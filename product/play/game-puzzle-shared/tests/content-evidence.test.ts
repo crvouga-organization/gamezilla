@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { readContentDraft } from '@libs/game-puzzle-shared-ts/content-store';
-import { publishPuzzleContentMutation as publish } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { startPuzzlePlaytestMutation as playtest } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { validatePuzzleContentDraftMutation as validate } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import sql from '@platform/sql-shared/sql';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { readContentDraft } from '@product/game-puzzle-shared/content-store';
+import { publishPuzzleContentMutation as publish } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation as save } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { startPuzzlePlaytestMutation as playtest } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { validatePuzzleContentDraftMutation as validate } from '@product/game-puzzle-shared/validate-content-mutation';
 import {
   CONTENT_BODY,
   type ContentFixture,

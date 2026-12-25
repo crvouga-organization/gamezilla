@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/scenario-catalog-harness-ts#src",
-        "@libs/scenario-player-harness-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/exploratory-testing-shared-ts#src",
-        "@pkgs/fs-server-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/exploratory-testing-shared#src",
+        "@platform/fs-server#src",
+        "@product/scenario-catalog-harness#src",
+        "@product/scenario-player-harness#src"
       ]
     }
   }

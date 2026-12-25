@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { sanitizePostgresUrlForBunSql } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-bun-sql';
-import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
+import { assert } from '@platform/assert-shared/singleton';
+import { sanitizePostgresUrlForBunSql } from '@platform/sql-client-postgres-shared/sanitize-url-for-bun-sql';
+import { postgresRejectsStartupSearchPathOption } from '@platform/sql-client-postgres-shared/session-schema';
 import type {
   PostgresSqlClient,
   PreparedStatement,
   RunResult,
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
 import { SQL } from 'bun';
 import { BunPostgresSqlClient, type BunSql } from './bun-postgres-client';
 

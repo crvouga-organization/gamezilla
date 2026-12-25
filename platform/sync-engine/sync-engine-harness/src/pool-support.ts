@@ -1,4 +1,4 @@
-import { isStorageFullError } from '@pkgs/sync-engine-shared-ts/storage-full-error';
+import { isStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type { SyncHarnessBase } from './harness-types';
 import { otherTabsSignedIn } from './lifecycle';

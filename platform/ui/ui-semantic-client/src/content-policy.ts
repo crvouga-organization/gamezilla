@@ -1,7 +1,7 @@
-import type { HeadingProps } from '@pkgs/ui-root-client-ts/heading';
-import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
-import type { TextProps } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-shared-ts/token-names';
+import type { HeadingProps } from '@platform/ui-client/heading';
+import type { LayoutMode } from '@platform/ui-client/layout-props';
+import type { TextProps } from '@platform/ui-client/text';
+import type { ColorTone } from '@platform/ui-shared/token-names';
 
 type ContentTreatment = Pick<
   TextProps,
@@ -237,9 +237,9 @@ export function messagePlan(
   };
 }
 
-import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
-import type { ToastPlacement } from '@pkgs/ui-root-client-ts/toast-stack';
-import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
+import { getLayoutMode } from '@platform/ui-client/layout-props';
+import type { ToastPlacement } from '@platform/ui-client/toast-stack';
+import type { BreakpointName } from '@platform/ui-shared/breakpoints';
 
 export type AlertScope =
   | 'page'

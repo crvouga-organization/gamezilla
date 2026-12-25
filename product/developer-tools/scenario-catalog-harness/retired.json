@@ -2,116 +2,116 @@
   {
     "retired": "regression late-departure-resigned-a-newer-game",
     "reason": "The corpus keeps one active case per fingerprint, and the case late-departure-after-failed-rejoin-resigned-a-newer-game (issue 3519) has the same fingerprint and the same broken contract, with a harder history: the call that told the room the member was back fails.",
-    "evidence": "libs/space-scenarios-harness-ts/regressions/late-departure-resigned-a-newer-game.json is marked superseded by the new case. Its history (a late departure that is overtaken by a join that arrives first) is still checked by libs/spaces-shared-ts/tests/space-membership-revision.test.ts and by the old-news defects in libs/space-scenarios-harness-ts/tests."
+    "evidence": "product/spaces/space-scenarios-harness/regressions/late-departure-resigned-a-newer-game.json is marked superseded by the new case. Its history (a late departure that is overtaken by a join that arrives first) is still checked by product/spaces/spaces-shared/tests/space-membership-revision.test.ts and by the old-news defects in product/spaces/space-scenarios-harness/tests."
   },
   {
     "retired": "regression no-tab-heard-of-changes",
     "reason": "The corpus keeps one active case per fingerprint, and the case busy-shared-worker-started-successor (issue 3530) has the same fingerprint (25db0510afed352c) and the same broken contract (browser-database.every-tab-shows-the-same) on browser-database/shared-worker, with a harder multi-tab history that also exercises cross-tab change announcements.",
-    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/no-tab-heard-of-changes.json is marked superseded by busy-shared-worker-started-successor. Cross-tab change announcements are still checked by pkgs/sql-client-sqlite-web-client-ts/tests/external-change-isolation.test.ts and by tells-nobody-of-a-change in libs/browser-database-scenarios-harness-ts/tests/recovery-defects.test.ts."
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/no-tab-heard-of-changes.json is marked superseded by busy-shared-worker-started-successor. Cross-tab change announcements are still checked by platform/sql/sql-client-sqlite-web-client/tests/external-change-isolation.test.ts and by tells-nobody-of-a-change in platform/sql/browser-database-scenarios-harness/tests/recovery-defects.test.ts."
   },
   {
     "retired": "regression left-page-releases-database",
     "reason": "The corpus keeps one active case per fingerprint. After #3532 shifted OPFS open timing, left-page-releases-database stopped landing in the resetDatabase close window and passed without a fix; left-page-during-reset-reopened-database (issue 3529) has the same fingerprint and fails on main before the OwnerRuntimeImpl.resetDatabase fix.",
-    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/left-page-releases-database.json is marked superseded by left-page-during-reset-reopened-database, and both left-page-during-reset-reopened-database and unit tests in pkgs/sql-client-sqlite-web-client-ts/tests/owner-open-unload.test.ts fail without the fix."
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/left-page-releases-database.json is marked superseded by left-page-during-reset-reopened-database, and both left-page-during-reset-reopened-database and unit tests in platform/sql/sql-client-sqlite-web-client/tests/owner-open-unload.test.ts fail without the fix."
   },
   {
     "retired": "regression frozen-tab-in-line-got-the-upload-duty",
     "reason": "The corpus keeps one active case per fingerprint, and the case hidden-takeover-never-holds-lock (issue 3592) has the same fingerprint (dee1c0a99474fb87) and the same broken contract (browser-device.a-running-tab-uploads) on browser-device/kept-values, with a harder history: a hidden tab takes the free lock and freezes before it runs, with another tab opened and left in between.",
-    "evidence": "libs/browser-device-scenarios-harness-ts/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in libs/app-root-shared-ts/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
+    "evidence": "product/app-shell/browser-device-scenarios-harness/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
   },
   {
     "retired": "regression left-page-kept-the-file-open",
     "reason": "The corpus keeps one active case per fingerprint. After #3549 shifted browser-model timing, left-page-kept-the-file-open stopped landing in the resetDatabase close window and passed even on commits before #3589 fixed OwnerRuntimeImpl.resetDatabase; left-page-during-shared-worker-reset-reopened-database (issue 3550) has the same fingerprint (fa71d17f57cc175a) on browser-database/shared-worker and fails on 0f64c0abbb immediately before #3589.",
-    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/left-page-kept-the-file-open.json is marked superseded by left-page-during-shared-worker-reset-reopened-database, and both left-page-during-shared-worker-reset-reopened-database and unit tests in pkgs/sql-client-sqlite-web-client-ts/tests/owner-open-unload.test.ts fail without the #3589 fix."
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/left-page-kept-the-file-open.json is marked superseded by left-page-during-shared-worker-reset-reopened-database, and both left-page-during-shared-worker-reset-reopened-database and unit tests in platform/sql/sql-client-sqlite-web-client/tests/owner-open-unload.test.ts fail without the #3589 fix."
   },
   {
     "retired": "regression seat-back-after-room-ended-live-game",
     "reason": "The corpus keeps one active case per fingerprint, and the case seat-back-after-room-ended-turn-game (issue 3547) has the same fingerprint (23a17193d7c1340b) and the same broken contract (matched-command.answer-says-what-happened) on matches/groups, covering DO-authoritative turn games where the room ended the game before a conflicting DB save persisted it.",
-    "evidence": "libs/match-scenarios-harness-ts/regressions/seat-back-after-room-ended-live-game.json is marked superseded by seat-back-after-room-ended-turn-game. Live simulation games where the room ended before the record heard of it are still checked by libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts, and both seat-back-after-room-ended-turn-game and the DO-authoritative turn-game unit tests in libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts fail without the fix."
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/seat-back-after-room-ended-live-game.json is marked superseded by seat-back-after-room-ended-turn-game. Live simulation games where the room ended before the record heard of it are still checked by product/play/game-matchmaking-shared/tests/live-game-seat-back.test.ts, and both seat-back-after-room-ended-turn-game and the DO-authoritative turn-game unit tests in product/play/game-matchmaking-shared/tests/live-game-seat-back.test.ts fail without the fix."
   },
   {
     "retired": "regression two-tabs-hidden-together-blocked-the-database",
     "reason": "The corpus keeps one active case per fingerprint, and the case orphaned-transactions-stalled-owner-queue (issue 3647) has the same fingerprint (6e774974694ce097) and the same broken contract (browser-database.every-tab-works-again) on browser-database/shared-worker, with a harder multi-tab freeze and transaction-queue history that stalls the owner queue until orphaned beginTx responses are rolled back.",
-    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/two-tabs-hidden-together-blocked-the-database.json is marked superseded by orphaned-transactions-stalled-owner-queue. Hidden-tab handover is still checked by pkgs/sql-client-sqlite-web-client-ts/tests/hidden-page-handover.test.ts and by nobody-takes-over in libs/browser-database-scenarios-harness-ts/tests/recovery-defects.test.ts, and orphaned-transactions-stalled-owner-queue plus the orphaned-transaction tests in pkgs/sql-client-sqlite-web-shared-ts/tests/broker-orphaned-tx.test.ts and pkgs/sql-client-sqlite-web-client-ts/tests/shared-worker-transport.test.ts fail without the fix."
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/two-tabs-hidden-together-blocked-the-database.json is marked superseded by orphaned-transactions-stalled-owner-queue. Hidden-tab handover is still checked by platform/sql/sql-client-sqlite-web-client/tests/hidden-page-handover.test.ts and by nobody-takes-over in platform/sql/browser-database-scenarios-harness/tests/recovery-defects.test.ts, and orphaned-transactions-stalled-owner-queue plus the orphaned-transaction tests in platform/sql/sql-client-sqlite-web-shared/tests/broker-orphaned-tx.test.ts and platform/sql/sql-client-sqlite-web-client/tests/shared-worker-transport.test.ts fail without the fix."
   },
   {
     "retired": "regression dropped-working-index",
     "reason": "The corpus keeps one active case per fingerprint, and the case dropped-index-rebuilt-by-another-server (issue 3518) has the same fingerprint (14e706e21948dd78) and the same broken contract (schema.nothing-that-works-is-removed) on storage/schema, with a shorter history: an interrupted index build, then several servers starting at once, one of which drops the index another has just rebuilt.",
-    "evidence": "libs/storage-scenarios-harness-ts/regressions/dropped-working-index.json is marked superseded by dropped-index-rebuilt-by-another-server. The abandoned index being checked and dropped under the reconcile lock is still checked by pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts, and the superseded history (an index left by another server, then servers starting together) is covered by the same race."
+    "evidence": "platform/db/storage-scenarios-harness/regressions/dropped-working-index.json is marked superseded by dropped-index-rebuilt-by-another-server. The abandoned index being checked and dropped under the reconcile lock is still checked by platform/db/db-schema-postgres-shared/tests/index-races.test.ts, and the superseded history (an index left by another server, then servers starting together) is covered by the same race."
   },
   {
     "retired": "regression a-stored-resignation-was-answered-with-game-over",
     "reason": "The corpus keeps one active case per fingerprint, and the case a-stored-draw-agreement-was-answered-with-game-over (issue 3670) has the same fingerprint (eceef7f5b90538a3) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, exposing the underlying DO-authoritative room replay omission for any command (not only resignation) whose room end was stored by a concurrent synchronizeLiveMatch.",
-    "evidence": "libs/command-scenarios-harness-ts/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by libs/game-matchmaking-shared-ts/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and libs/game-matchmaking-shared-ts/tests/live-ended-command-replay.test.ts fail without the fix."
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by product/play/game-matchmaking-shared/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and product/play/game-matchmaking-shared/tests/live-ended-command-replay.test.ts fail without the fix."
   },
   {
     "retired": "target commands/everybody performs commandAllSyntheticUsers",
     "reason": "The synthetic population was removed. commands/everybody no longer has a commandAllSyntheticUsers operation to exercise.",
-    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/everybody performs commandSyntheticUser",
     "reason": "The synthetic population was removed. commands/everybody no longer has a commandSyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/everybody performs configureSyntheticPopulation",
     "reason": "The synthetic population was removed. commands/everybody no longer has a configureSyntheticPopulation operation to exercise.",
-    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/everybody performs inspectSyntheticUser",
     "reason": "The synthetic population was removed. commands/everybody no longer has a inspectSyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/everybody performs replaySyntheticUser",
     "reason": "The synthetic population was removed. commands/everybody no longer has a replaySyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/rights performs commandAllSyntheticUsers",
     "reason": "The synthetic population was removed. commands/rights no longer has a commandAllSyntheticUsers operation to exercise.",
-    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/rights performs commandSyntheticUser",
     "reason": "The synthetic population was removed. commands/rights no longer has a commandSyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/rights performs configureSyntheticPopulation",
     "reason": "The synthetic population was removed. commands/rights no longer has a configureSyntheticPopulation operation to exercise.",
-    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/rights performs inspectSyntheticUser",
     "reason": "The synthetic population was removed. commands/rights no longer has a inspectSyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "target commands/rights performs replaySyntheticUser",
     "reason": "The synthetic population was removed. commands/rights no longer has a replaySyntheticUser operation to exercise.",
-    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
   },
   {
     "retired": "regression a-stored-draw-agreement-was-answered-with-game-over replays 84a5080138c625af for at least 1 steps",
     "reason": "This replay hash included inspectSyntheticUser in a concurrent step. Removing the synthetic population removed only that command from the replay.",
-    "evidence": "fc8a9a7eae changed only that nested action in libs/command-scenarios-harness-ts/regressions/a-stored-draw-agreement-was-answered-with-game-over.json. Replay cab891b0dcffa0f2 keeps synchronizeLiveMatch racing acceptMultiplayerDraw, the same schedule, commands.overlapping-saves-act-in-turn and the original minimum of 1 step."
+    "evidence": "fc8a9a7eae changed only that nested action in product/app-shell/command-scenarios-harness/regressions/a-stored-draw-agreement-was-answered-with-game-over.json. Replay cab891b0dcffa0f2 keeps synchronizeLiveMatch racing acceptMultiplayerDraw, the same schedule, commands.overlapping-saves-act-in-turn and the original minimum of 1 step."
   },
   {
     "retired": "regression checkout-retry-across-hour-keeps-one-pending-row replays 9586ab7a237c8fd8 for at least 22 steps",
     "reason": "This replay hash included commandAllSyntheticUsers in a concurrent step. Removing the synthetic population removed only that command from the replay.",
-    "evidence": "fc8a9a7eae changed only that nested action in libs/command-scenarios-harness-ts/regressions/checkout-retry-across-hour-keeps-one-pending-row.json. Replay 761a728c76927edb keeps startCheckout alongside ratePuzzleAttempt and the retry across the hour, the same schedule, commands.trouble-changes-no-outcome and the original minimum of 22 steps."
+    "evidence": "fc8a9a7eae changed only that nested action in product/app-shell/command-scenarios-harness/regressions/checkout-retry-across-hour-keeps-one-pending-row.json. Replay 761a728c76927edb keeps startCheckout alongside ratePuzzleAttempt and the retry across the hour, the same schedule, commands.trouble-changes-no-outcome and the original minimum of 22 steps."
   },
   {
     "retired": "regression configure-synthetic-population-with-lone-surrogate",
     "reason": "The synthetic population was removed, including the configureSyntheticPopulation input whose validation this case exercised.",
-    "evidence": "fc8a9a7eae deleted libs/command-scenarios-harness-ts/regressions/configure-synthetic-population-with-lone-surrogate.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
+    "evidence": "fc8a9a7eae deleted product/app-shell/command-scenarios-harness/regressions/configure-synthetic-population-with-lone-surrogate.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
   },
   {
     "retired": "regression configure-synthetic-population-with-nul-refused-before-rights",
     "reason": "The synthetic population was removed, including the configureSyntheticPopulation input whose validation this case exercised.",
-    "evidence": "fc8a9a7eae deleted libs/command-scenarios-harness-ts/regressions/configure-synthetic-population-with-nul-refused-before-rights.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
+    "evidence": "fc8a9a7eae deleted product/app-shell/command-scenarios-harness/regressions/configure-synthetic-population-with-nul-refused-before-rights.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
   }
 ]

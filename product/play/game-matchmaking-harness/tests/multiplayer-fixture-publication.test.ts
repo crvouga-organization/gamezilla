@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { publishMultiplayerFixture } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { present } from '@libs/game-matchmaking-harness-ts/present-value';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { publishMultiplayerFixture } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { present } from '@product/game-matchmaking-harness/present-value';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 // regression: multiplayer-clock-fixture-room-stale
 test('an eleven-second clock fixture publishes its accepted position to the match room', async () => {

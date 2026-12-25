@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   legalQuoridorActions,
   newQuoridor,
@@ -9,12 +10,11 @@ import {
   quoridorDistance,
   replayQuoridor,
   wallRefusal,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import {
   quoridorHillRules,
   quoridorRules,
-} from '@libs/quoridor-shared-ts/quoridor-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor-rules';
 
 const cells = Array.from({ length: 81 }, (_, i) => i);
 const neighbors = cells.map((a) =>

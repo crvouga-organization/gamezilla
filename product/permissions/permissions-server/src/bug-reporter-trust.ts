@@ -2,14 +2,14 @@ import {
   decideGrantsForActor,
   quotaLimitForActor,
   quotaLimitForRole,
-} from '@libs/permissions-shared-ts/decide-for-actor';
+} from '@product/permissions-shared/decide-for-actor';
 import {
   ACTION,
   type AppRole,
   PERMISSION,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import type { AccessReader } from '@libs/permissions-shared-ts/read-access';
+} from '@product/permissions-shared/permission-catalog';
+import type { AccessReader } from '@product/permissions-shared/read-access';
 
 export type BugReporterTrust = 'guest' | 'member' | 'developer';
 

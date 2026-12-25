@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { readPackageManifest } from '../package-manifest';
 
 const PROBES = import.meta.dir;
@@ -63,15 +63,15 @@ test('the check refuses a framework module outside its game API', () => {
   expect(
     gameApiViolations(
       'stray.ts',
-      "import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';"
+      "import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';"
     )
   ).toEqual([
-    "stray.ts: @libs/game-session-shared-ts/game-session-state is not in @libs/game-session-shared-ts's gameApi",
+    "stray.ts: @product/game-session-shared/game-session-state is not in @product/game-session-shared's gameApi",
   ]);
   expect(
     gameApiViolations(
       'fine.ts',
-      "import { defineGame } from '@libs/game-session-shared-ts/game-definition';"
+      "import { defineGame } from '@product/game-session-shared/game-definition';"
     )
   ).toEqual([]);
 });

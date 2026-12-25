@@ -3,8 +3,8 @@ import {
   type HarnessPanelRef,
   harnessPanels,
   resolveHarnessView,
-} from '@pkgs/harness-console-shared-ts/harness-windows';
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
+} from '@platform/test-console-shared/harness-windows';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
 import { type Accessor, createMemo, untrack } from 'solid-js';
 import type { HarnessConsoleNav } from './debugger-chrome';
 import { createLiveReading } from './live-reading';

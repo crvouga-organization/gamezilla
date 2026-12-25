@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { ReadySyncEngine } from '@libs/app-root-client-ts/create-sync-engine-boot-state';
+import type { ReadySyncEngine } from '@product/app-root-client/create-sync-engine-boot-state';
 import {
   createDeferredSyncEngine,
   localDbReadiness,
-} from '@libs/app-root-client-ts/deferred-sync-engine';
+} from '@product/app-root-client/deferred-sync-engine';
 
 // regression: first-visit-never-creates-a-profile
 test('a first visit is ready once the database behind its stand-in opens', () => {

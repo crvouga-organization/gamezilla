@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { openStackSql } from '@libs/harness-ts/postgres-handle';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import sql from '@platform/sql-shared/sql';
+import { openStackSql } from '@product/test-world-harness/postgres-handle';
 
 test('a stack fixture write survives a commit by the running application', async () => {
   // regression: stack-fixture-write-loses-to-live-server

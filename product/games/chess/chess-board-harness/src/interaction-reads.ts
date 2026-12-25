@@ -1,4 +1,4 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 import type { BoardWorld } from './board-world';
 import type { PieceName } from './interaction-fixtures';
 

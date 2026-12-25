@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { useSpaceDeviceTakeover } from '@libs/spaces-client-ts/use-space-device-takeover';
-import { UseSpaceDevice } from '@libs/spaces-shared-ts/space-device-control';
-import type { CommandResult } from '@pkgs/room-root-client-ts/room-client';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import type { CommandResult } from '@platform/room-client/room-client';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { useSpaceDeviceTakeover } from '@product/spaces-client/use-space-device-takeover';
+import { UseSpaceDevice } from '@product/spaces-shared/space-device-control';
 import { createRoot, flush } from 'solid-js';
 
 test('takeover waits for acknowledgment and exposes a rejected request for retry', async () => {

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { serverEnforcementLayer } from '@libs/permissions-shared-ts/server';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
+import { BATTLESHIP_HARNESS_GAME } from '@product/battleship-harness/battleship-harness-game';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { serverEnforcementLayer } from '@product/permissions-shared/server';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
 import {
   performGameSessionDecision,
   performParticipantCallOff,

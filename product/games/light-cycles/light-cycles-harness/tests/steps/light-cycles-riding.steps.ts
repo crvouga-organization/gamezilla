@@ -1,24 +1,22 @@
 import { expect } from 'bun:test';
-import { Given, Step, Then, When } from '@libs/harness-ts/define';
-import { settingUp } from '@libs/harness-ts/spec-world';
 import type {
   LightCyclesDirection,
   LightCyclesRiderName,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   establishLightCyclesGame,
   type LightCyclesCount,
   lightCyclesStarted,
-} from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   steerLightCyclesRider,
   steerQuickly,
-} from '@libs/light-cycles-harness-ts/light-cycles-person-steering';
+} from '@product/light-cycles-harness/light-cycles-person-steering';
 import {
   gameSessionStatusShown,
   riderShown,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   endCountdown,
   placeLightCyclesArena,
@@ -26,7 +24,9 @@ import {
   steerAsRoundEnds,
   takeNextStep,
   winRound,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { Given, Step, Then, When } from '@product/test-world-harness/define';
+import { settingUp } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1000;
 const THIS_STEP_MS = 50;

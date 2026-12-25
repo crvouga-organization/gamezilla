@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { Handles } from '@product/test-ids-shared/handles';
 
 export type ContentJourneyDevice = { ui: Driver; timeoutMs: number };
 export type PublishedJourneyContent = {

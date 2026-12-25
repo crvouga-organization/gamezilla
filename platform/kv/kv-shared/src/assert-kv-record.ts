@@ -1,5 +1,5 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { assertKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
+import type { Assert } from '@platform/assert-shared/assert';
+import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
 import type { KvRecord } from './interface';
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

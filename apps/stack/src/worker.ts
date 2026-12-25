@@ -1,19 +1,19 @@
-import api from '@apps/product-api-ts/server';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import api from '@apps/api/server';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
   mobileSeller,
   webSeller,
-} from '@libs/app-root-shared-ts/reward-sellers';
+} from '@product/app-root-shared/reward-sellers';
 import type {
   ExecutionContext,
   ExportedHandler,
-} from '@libs/app-root-shared-ts/worker-handler';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+} from '@product/app-root-shared/worker-handler';
 import { type AssetFetcher, serveAsset } from './asset-fallback';
 
-export { PubSubHub } from '@apps/product-api-ts/pubsub-hub';
-export { RoomServer } from '@apps/product-api-ts/room';
+export { PubSubHub } from '@apps/api/pubsub-hub';
+export { RoomServer } from '@apps/api/room';
 export { RoomStorageArchive } from './room-storage-archive';
 
 export type AppWorkerEnv = ApiWorkerEnv & {

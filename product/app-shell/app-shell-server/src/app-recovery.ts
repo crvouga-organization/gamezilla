@@ -1,25 +1,19 @@
 import { createHash } from 'node:crypto';
-import { RecoverAccountData } from '@libs/account-privacy-server-ts/recover-account-data';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
+import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@platform/db-schema-shared/types';
 import {
   readObjectBytes,
   writeUtf8,
-} from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { bulk, ident, join } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  mapSqlPerTable,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import type { Value } from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
+import { mapSqlPerTable, runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { RecoverAccountData } from '@product/account-privacy-server/recover-account-data';
+import { APP } from '@product/app-shell-shared/app-subs';
 
 type RecoveryCopy = Readonly<Record<string, readonly Record<string, Value>[]>>;
 const JOURNALS = new Set([

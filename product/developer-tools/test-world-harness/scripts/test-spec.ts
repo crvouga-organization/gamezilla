@@ -10,18 +10,18 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
-import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { specParallelism } from '@pkgs/os-server-ts/test-concurrency';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { wallClock } from '@platform/clock-shared/wall';
+import { specKey } from '@platform/conformance-shared/spec-paths';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { specParallelism } from '@platform/os-server/test-concurrency';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   modelStubFileName,
   modelStubSource,
-} from '@pkgs/quint-shared-ts/stubs';
+} from '@platform/quint-shared/stubs';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { testFailureSpans } from '@product/test-world-harness/test-failure-spans';
 import {
   packageSpecUnits,
   readReplayPlans,
@@ -41,7 +41,7 @@ import { specWorkspace } from './spec-workspace';
 const PACKAGE_DIR = process.cwd();
 const STEPS_ENTRY = join(PACKAGE_DIR, 'tests/steps/index.ts');
 const QUINT_ENTRY = join(PACKAGE_DIR, 'tests/quint/index.ts');
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const TEST_PACKAGE_NAME = process.env['npm_package_name'] ?? 'unknown';
 const TEST_SERVICE_NAME = `${TEST_PACKAGE_NAME}-spec`;
 
@@ -204,7 +204,7 @@ function writeStubs(units: readonly SpecUnit[]): readonly string[] {
 
 function writeFeatureStubs(features: readonly SpecUnit[]): string[] {
   const gherkinBridge = Bun.resolveSync(
-    '@pkgs/gherkin-server-ts/bun-test',
+    '@platform/gherkin-server/bun-test',
     import.meta.dir
   );
   return features.map(({ path: featurePath, slice }) => {
@@ -229,7 +229,7 @@ function writeFeatureStubs(features: readonly SpecUnit[]): string[] {
 function writeModelStubs(models: readonly SpecUnit[]): string[] {
   const plans = readReplayPlans(PACKAGE_DIR);
   const quintBridge = Bun.resolveSync(
-    '@pkgs/quint-server-ts/bun-test',
+    '@platform/quint-server/bun-test',
     import.meta.dir
   );
   return models.map(({ path: specPath, slice }) => {
@@ -282,11 +282,11 @@ function writeCheckStubs(units: readonly SpecUnit[]): readonly string[] {
 }
 
 const SOLID_PRELOAD = Bun.resolveSync(
-  '@pkgs/bun-test-solid-client-ts/preload',
+  '@platform/bun-test-solid-client/preload',
   import.meta.dir
 );
 const BASE_PRELOAD = Bun.resolveSync(
-  '@libs/harness-ts/preload',
+  '@product/test-world-harness/preload',
   import.meta.dir
 );
 

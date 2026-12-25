@@ -1,6 +1,6 @@
 // @io-wall-ok lifecycle
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
 import type { BestEffortFailures } from './product-harness-best-effort';
 import type { SnapshotSessionCtx } from './product-harness-snapshots';
 import { saveProductHarnessStickySnapshot } from './product-harness-snapshots';

@@ -1,7 +1,7 @@
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 export type NdjsonSpanExporterOptions = {
   readonly store: ObjectStore;

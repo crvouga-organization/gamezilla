@@ -1,20 +1,20 @@
 {
-  "name": "@libs/regression-corpus-harness-ts",
+  "name": "@product/regression-corpus-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/exploratory-findings-server-ts": "workspace:*",
-    "@libs/scenario-catalog-harness-ts": "workspace:*",
-    "@libs/scenario-player-harness-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/regression-testing-harness-ts": "workspace:*"
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@product/exploratory-findings-server": "workspace:*",
+    "@product/scenario-catalog-harness": "workspace:*",
+    "@product/scenario-player-harness": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

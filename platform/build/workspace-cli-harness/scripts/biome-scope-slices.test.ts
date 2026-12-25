@@ -57,7 +57,10 @@ test('the shared config and the slices hold every entry of biome.json', () => {
   const original = splitBiomeConfig(
     asRecord(
       JSON.parse(
-        readFileSync(join(import.meta.dirname, '../../../biome.json'), 'utf8')
+        readFileSync(
+          join(import.meta.dirname, '../../../../biome.json'),
+          'utf8'
+        )
       ),
       'biome.json'
     ),
@@ -71,13 +74,13 @@ test('the shared config and the slices hold every entry of biome.json', () => {
 test('biome.shared.json and each package biome-scope.json match biome.json', () => {
   expect(
     sliceDrift(),
-    'run `bun run libs/tools-harness-ts/scripts/biome-scope-slices.ts`'
+    'run `bun run platform/build/workspace-cli-harness/scripts/biome-scope-slices.ts`'
   ).toEqual([]);
 });
 
 // regression: biome-symlinked-skill-scripts
 test('a path Biome skips stays skipped when reached through a tracked symlink', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const biome = asRecord(
     JSON.parse(readFileSync(join(root, 'biome.json'), 'utf8')),
     'biome.json'

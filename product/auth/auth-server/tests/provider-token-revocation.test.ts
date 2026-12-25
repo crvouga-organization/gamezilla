@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { ProviderTokenRevocation } from '@platform/sign-in-shared/auth-provider-module';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import {
   recordReleasedProviderToken,
   registerProviderTokenRevocationConsumer,
-} from '@libs/auth-server-ts/provider-token-revocation';
-import type { ProviderTokenRevocation } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@product/auth-server/provider-token-revocation';
 import fc from 'fast-check';
 
 const RETRY_GAP_MS = 60 * 60_000;

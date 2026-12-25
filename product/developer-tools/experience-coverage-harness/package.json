@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/experience-coverage-harness-ts",
+  "name": "@product/experience-coverage-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,20 +7,20 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/a11y-shared-ts": "workspace:*",
-    "@pkgs/experience-harness-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/ui-quality-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-bun-webview-shared-ts": "workspace:*",
+    "@platform/a11y-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/ui-testing-bun-webview-shared": "workspace:*",
     "@playwright/test": "catalog:",
+    "@product/experience-harness": "workspace:*",
+    "@product/ui-quality-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "sharp": "0.35.5",

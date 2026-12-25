@@ -1,4 +1,4 @@
-import type { BoardArrow } from '@pkgs/chess-board-core-shared-ts/types';
+import type { BoardArrow } from '@product/chess-board-core-shared/types';
 import type { readAnnotationDom } from './annotation-dom';
 
 export function partitionArrows(

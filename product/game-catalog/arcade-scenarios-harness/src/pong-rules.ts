@@ -1,6 +1,6 @@
-import type { PongInput, PongState } from '@libs/pong-shared-ts/pong-state';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import type { PongInput, PongState } from '@product/pong-shared/pong-state';
 import type { ArcadeLaw } from './arcade-invariants';
 import { arcadeLaw } from './arcade-invariants';
 import type { Broken, Moment } from './arcade-match';
@@ -209,7 +209,7 @@ function pongLaw(
   );
 }
 
-const SCORING = 'specs/pong/pong-scoring.feature';
+const SCORING = 'product/games/pong/specs/pong-scoring.feature';
 
 export const PONG_LAWS: readonly ArcadeLaw[] = [
   pongLaw(
@@ -217,7 +217,7 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       id: 'pong.paddles-follow-their-players',
       contract:
         'Each player guides their own paddle within the court, never faster than a paddle can go, and a paddle without guidance stops.',
-      basis: 'specs/pong/pong-shared-control.feature',
+      basis: 'product/games/pong/specs/pong-shared-control.feature',
       trust: 'proven',
     },
     paddlesFollowTheirPlayers
@@ -228,7 +228,7 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'The ball flies straight between contacts, passes a paddle that does not reach it and comes back faster from one that does. A smash, a return at 85 % of the top speed or more, first holds it for two ticks.',
       basis:
-        'libs/pong-shared-ts/src/pong-config.ts and libs/pong-shared-ts/tests/pong-return-reference.test.ts',
+        'product/games/pong/pong-shared/src/pong-config.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts',
       trust: 'provisional',
     },
     theBallKeepsItsCourse
@@ -268,7 +268,7 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       id: 'pong.mirrored-play-mirrors-the-result',
       contract:
         'Turning the classic court upside down or swapping its sides turns the course of the match in the same way.',
-      basis: 'libs/pong-shared-ts/src/pong-config.ts',
+      basis: 'product/games/pong/pong-shared/src/pong-config.ts',
       trust: 'provisional',
     },
     mirrorsAgree

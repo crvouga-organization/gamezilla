@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isJsonRecord } from './json-fields';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const HELD: Record<string, string> = {
   swift:

@@ -1,23 +1,23 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { assertKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import type { SearchRequest } from '@pkgs/matchmaking-root-shared-ts/identity';
-import { searchIdFor } from '@pkgs/matchmaking-root-shared-ts/identity';
+import { assert } from '@platform/assert-shared/singleton';
+import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { SearchRequest } from '@platform/matchmaking-shared/identity';
+import { searchIdFor } from '@platform/matchmaking-shared/identity';
 import {
   assertWireFormulasInput,
   resolveJoinAttrs,
-} from '@pkgs/matchmaking-root-shared-ts/join-helpers';
+} from '@platform/matchmaking-shared/join-helpers';
 import type {
   JoinInputRaw,
   UpdateFormulasInputRaw,
-} from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+} from '@platform/matchmaking-shared/matchmaking';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import type {
   JoinResult,
   LeaveResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   partitionSignatureFor,
   primaryBucket,

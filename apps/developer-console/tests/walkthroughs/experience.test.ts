@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { barrier, redact } from '@libs/walkthrough-harness-ts/director';
-import { flagship } from '@pkgs/experience-harness-ts/catalog';
-import { square } from '@pkgs/experience-harness-ts/chess';
+import { flagship } from '@product/experience-harness/catalog';
+import { square } from '@product/experience-harness/chess';
 import {
   manifest,
   scenario,
   type Version,
-} from '@pkgs/experience-harness-ts/contracts';
-import { alignment, grid } from '@pkgs/experience-harness-ts/media';
+} from '@product/experience-harness/contracts';
+import { alignment, grid } from '@product/experience-harness/media';
+import { barrier, redact } from '@product/walkthrough-harness/director';
 import { plans } from '../../scripts/walkthroughs/plans';
 import {
   changedFiles,
@@ -88,16 +88,26 @@ test('each executable journey is unique, documented and well formed', () => {
 });
 test('change selection expands shared changes and ignores review CSS', () => {
   expect(
-    select(specs, 'changed', [], ['pkgs/ui-root-client-ts/src/reset.css'])
+    select(specs, 'changed', [], ['platform/ui/ui-client/src/reset.css'])
   ).toHaveLength(specs.length);
   expect(
-    select(specs, 'changed', [], ['apps/review-harness-ts/src/styles.css'])
+    select(specs, 'changed', [], ['apps/review-console/src/styles.css'])
   ).toHaveLength(0);
   expect(
-    select(specs, 'changed', [], ['libs/friends-client-ts/src/view.tsx'])
+    select(
+      specs,
+      'changed',
+      [],
+      ['product/friends/friends-client/src/view.tsx']
+    )
   ).toContain(flagship);
   expect(
-    select(specs, 'changed', [], ['libs/friends-client-ts/src/view.tsx']).length
+    select(
+      specs,
+      'changed',
+      [],
+      ['product/friends/friends-client/src/view.tsx']
+    ).length
   ).toBeLessThan(specs.length);
 });
 test('a typo must not silently skip requested recordings', () => {
@@ -107,7 +117,7 @@ test('a typo must not silently skip requested recordings', () => {
 });
 test('coverage keeps product gaps independent of recorded journeys', () => {
   const rows = discover(specs);
-  const source = 'specs/play/shared-victories.feature';
+  const source = 'product/play/specs/shared-victories.feature';
   const incomplete = discover(specs.filter((s) => s.id !== 'shared-hearts'));
   expect(incomplete.find((r) => r.source === source)?.status).toBe('missing');
   expect(rows.find((r) => r.source === source)?.related).toContain(
@@ -118,8 +128,9 @@ test('coverage keeps product gaps independent of recorded journeys', () => {
   );
   expect(rows.find((r) => r.id === 'party-queue')?.status).toBe('unsupported');
   expect(
-    rows.find((r) => r.source === 'specs/friends/friend-request-accept.feature')
-      ?.related
+    rows.find(
+      (r) => r.source === 'product/friends/specs/friend-request-accept.feature'
+    )?.related
   ).toContain('full');
   expect(coverage([flagship], [], v)[0]?.status).toBe('implemented');
 });
@@ -160,24 +171,24 @@ test('version comparison joins semantic ids even with different times', () => {
     changedFiles(v, {
       ...v,
       revision: 'dirty',
-      changed: ['libs/profile-client-ts/src/avatar.tsx'],
+      changed: ['product/profile/profile-client/src/avatar.tsx'],
     })
-  ).toEqual(['libs/profile-client-ts/src/avatar.tsx']);
+  ).toEqual(['product/profile/profile-client/src/avatar.tsx']);
   expect(manifest.safeParse({ ...m, schema: 2 }).success).toBe(false);
 });
 
 test('the product fingerprint excludes recording and test-only infrastructure', () => {
   for (const path of [
-    'apps/harness-ts/scripts/walkthroughs/play.ts',
-    'libs/runtime-harness-ts/src/numberlink-authoring-journey.ts',
-    'pkgs/experience-harness-ts/src/catalog.ts',
-    'apps/review-harness-ts/src/styles.css',
+    'apps/developer-console/scripts/walkthroughs/play.ts',
+    'product/app-shell/app-shell-harness/src/numberlink-authoring-journey.ts',
+    'product/developer-tools/experience-harness/src/catalog.ts',
+    'apps/review-console/src/styles.css',
   ])
     expect(productPath(path)).toBe(false);
   for (const path of [
-    'libs/game-matchmaking-client-ts/src/multiplayer-room-game.ts',
-    'libs/game-session-server-ts/src/multiplayer-room-server.ts',
-    'pkgs/outbox-shared-ts/src/run-delivery.ts',
+    'product/play/game-matchmaking-client/src/multiplayer-room-game.ts',
+    'product/play/game-session-server/src/multiplayer-room-server.ts',
+    'platform/outbox/outbox-shared/src/run-delivery.ts',
   ])
     expect(productPath(path)).toBe(true);
 });
@@ -226,7 +237,7 @@ test('profile changes select decisive and void matched games', () => {
     specs,
     'changed',
     [],
-    ['libs/profile-client-ts/src/profile.tsx']
+    ['product/profile/profile-client/src/profile.tsx']
   );
   expect(affected.map((s) => s.id)).toEqual(
     expect.arrayContaining(['standings', 'void-result'])

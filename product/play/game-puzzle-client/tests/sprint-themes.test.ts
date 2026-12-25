@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { SprintPuzzle } from '@libs/game-puzzle-client-ts/puzzle-sprint';
+import type { SprintPuzzle } from '@product/game-puzzle-client/puzzle-sprint';
 import {
   indexSprintPuzzles,
   missedReferences,
-} from '@libs/game-puzzle-client-ts/sprint-misses';
-import { recurringThemes } from '@libs/game-puzzle-client-ts/sprint-themes';
-import type { SprintRun } from '@libs/game-puzzle-client-ts/use-sprint-history';
+} from '@product/game-puzzle-client/sprint-misses';
+import { recurringThemes } from '@product/game-puzzle-client/sprint-themes';
+import type { SprintRun } from '@product/game-puzzle-client/use-sprint-history';
 
 function puzzle(id: string, ...themes: string[]): SprintPuzzle {
   return {

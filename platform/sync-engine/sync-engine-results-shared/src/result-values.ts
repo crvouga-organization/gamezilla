@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export function wireCount(value: unknown): number {
   const count =

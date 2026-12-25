@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { hintStageFromRoom } from '@libs/game-puzzle-shared-ts/hint-stage';
-import { puzzleNavFromState } from '@libs/game-puzzle-shared-ts/puzzle-nav';
+import { hintStageFromRoom } from '@product/game-puzzle-shared/hint-stage';
+import { puzzleNavFromState } from '@product/game-puzzle-shared/puzzle-nav';
 import {
   nextSolutionAction,
   projectBoardPosition,
   projectSolveStatus,
-} from '@libs/game-puzzle-shared-ts/solve-projection';
+} from '@product/game-puzzle-shared/solve-projection';
 import { PILE_GAME } from './pile-game';
 
 describe('projectSolveStatus', () => {

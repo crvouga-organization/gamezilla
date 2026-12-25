@@ -2,15 +2,15 @@ import { expect } from 'bun:test';
 import {
   arrangePersonalAttempt,
   finishContentAttempt,
-} from '@libs/game-puzzle-harness-ts/attempt-fixtures';
-import { earlierAttemptResumed } from '@libs/game-puzzle-harness-ts/attempt-observations';
-import { contentNotice } from '@libs/game-puzzle-harness-ts/content-observations';
-import { startPublishedPackPuzzle } from '@libs/game-puzzle-harness-ts/pack-play-actions';
+} from '@product/game-puzzle-harness/attempt-fixtures';
+import { earlierAttemptResumed } from '@product/game-puzzle-harness/attempt-observations';
+import { contentNotice } from '@product/game-puzzle-harness/content-observations';
+import { startPublishedPackPuzzle } from '@product/game-puzzle-harness/pack-play-actions';
 import {
   currentPackProgress,
   rememberedPositionRestored,
-} from '@libs/game-puzzle-harness-ts/pack-progress-observations';
-import { resumeEarlierContentAttempt } from '@libs/game-puzzle-harness-ts/retained-content-actions';
+} from '@product/game-puzzle-harness/pack-progress-observations';
+import { resumeEarlierContentAttempt } from '@product/game-puzzle-harness/retained-content-actions';
 import { Given, Then, When } from './world';
 
 Given(

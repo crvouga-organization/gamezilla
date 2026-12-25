@@ -1,36 +1,43 @@
-import { operateGameSessionControls } from '@libs/game-session-harness-ts/game-session-controls';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { operateGameSessionControls } from '@product/game-session-harness/game-session-controls';
 import {
   establishGameSession,
   type GameSessionSeat,
-} from '@libs/game-session-harness-ts/game-session-lineup';
+} from '@product/game-session-harness/game-session-lineup';
 import {
   GAME_SESSION_BOARD,
   gameSessionBoardTakes,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
+} from '@product/game-session-harness/game-session-moves';
 import {
   type GameSessionShown,
   readGameSessionScreen,
-} from '@libs/game-session-harness-ts/game-session-screen';
+} from '@product/game-session-harness/game-session-screen';
 import {
   chooseGameSession,
   configureGameSession,
-} from '@libs/game-session-harness-ts/game-session-ui';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@product/game-session-harness/game-session-ui';
 import {
   joinFromPrompt,
   openSpaceLink,
-} from '@libs/spaces-harness-ts/space-actions';
-import { expectJoinPrompt } from '@libs/spaces-harness-ts/space-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-harness/space-actions';
+import { expectJoinPrompt } from '@product/spaces-harness/space-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { type HeartsLine, heartsLineDraws } from './hearts-lines';
 import { type HeartsView, heartsView } from './hearts-view';
 

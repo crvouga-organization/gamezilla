@@ -1,8 +1,8 @@
 import {
   type SpaceStoryViewpoint,
   spaceStoryViewpointWith,
-} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
-import type { SpaceUpdate } from '@pkgs/space-ui-client-ts/visit';
+} from '@product/space-ui-client/testing/examples/space-story-viewpoint';
+import type { SpaceUpdate } from '@product/space-ui-client/visit';
 import { merge } from 'solid-js';
 import { SpaceControlSession } from './space-device-control-bar';
 import { SpaceHomeScreenView } from './space-home-screen-view';

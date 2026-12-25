@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import type {
+  MoveGrade,
+  MoveVerdict,
+} from '@platform/turn-game-shared/game-companion';
 import {
   type CompanionReview,
   notableGrade,
   reviewRead,
-} from '@libs/game-session-client-ts/companion-review-view';
-import { retryLines } from '@libs/game-session-client-ts/retry-lines';
+} from '@product/game-session-client/companion-review-view';
+import { retryLines } from '@product/game-session-client/retry-lines';
 import {
   currentReviewQuery,
   reviewQuery,
   useCompanionReview,
-} from '@libs/game-session-client-ts/use-companion-review';
-import type {
-  MoveGrade,
-  MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/game-session-client/use-companion-review';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function verdict(

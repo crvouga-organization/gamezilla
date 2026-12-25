@@ -1,5 +1,5 @@
 // @io-wall-ok coordination
-import type { TabChannels } from '@pkgs/browser-root-shared-ts/tab-channels';
+import type { TabChannels } from '@platform/browser-shared/tab-channels';
 import { maybeMissing } from './maybe-missing';
 
 function withData<T>(

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/user-search-shared-ts",
+  "name": "@product/user-search-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/moderation-shared-ts": "workspace:*",
-    "@libs/profile-shared-ts": "workspace:*",
-    "@pkgs/moderation-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/text-safety-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -26,6 +26,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

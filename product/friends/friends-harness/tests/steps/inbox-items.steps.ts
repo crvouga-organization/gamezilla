@@ -5,10 +5,10 @@ import {
   inboxItemState,
   markInboxRead,
   openInboxItem,
-} from '@libs/friends-harness-ts/inbox-items';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { rememberedUsername } from '@libs/profile-harness-ts/remembered-username';
+} from '@product/friends-harness/inbox-items';
+import { rememberedUsername } from '@product/profile-harness/remembered-username';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 const SECOND_MS = 1_000;
 

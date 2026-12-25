@@ -4,7 +4,7 @@ import {
   parseXml,
   textOf,
   XmlError,
-} from '@pkgs/dmn-shared-ts/xml';
+} from '@platform/dmn-shared/xml';
 
 function errorOf(source: string): XmlError {
   try {

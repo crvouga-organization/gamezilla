@@ -1,4 +1,4 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { seedPeople } from './example-people.example';

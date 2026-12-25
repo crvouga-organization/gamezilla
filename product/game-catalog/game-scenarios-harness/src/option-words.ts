@@ -1,4 +1,4 @@
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 
 const WORDS = [
   'classic',

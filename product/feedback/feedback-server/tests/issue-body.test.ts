@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { bugReportIssue } from '@pkgs/feedback-server-ts/issue-body';
-import type { BugReport } from '@pkgs/feedback-shared-ts/types';
+import { bugReportIssue } from '@product/feedback-server/issue-body';
+import type { BugReport } from '@product/feedback-shared/types';
 
 const REPORT: BugReport = {
   schema: 'bug-report/v1',

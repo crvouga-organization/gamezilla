@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { pushSokobanJourneyRight } from '@libs/sokoban-harness-ts/sokoban-journey-board';
+import { pushSokobanJourneyRight } from '@product/sokoban-harness/sokoban-journey-board';
 
 type Device = Parameters<typeof pushSokobanJourneyRight>[0];
 

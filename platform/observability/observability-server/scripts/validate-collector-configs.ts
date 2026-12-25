@@ -2,7 +2,7 @@
 
 import { join } from 'node:path';
 
-import { run } from '@pkgs/os-server-ts/command';
+import { run } from '@platform/os-server/command';
 
 const packageRoot = join(import.meta.dir, '..');
 const image = 'otel/opentelemetry-collector-contrib:0.157.0';

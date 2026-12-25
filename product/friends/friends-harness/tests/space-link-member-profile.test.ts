@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { focusActor } from '@libs/harness-ts/shell-actions';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { profileIdOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/profile-harness/profile-actions';
+import { profileIdOf } from '@product/profile-harness/profile-ui-reads';
 import {
   joinViaLink,
   openSpaceMembers,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   readSpaceLink,
   readSpacePresenceCount,
   spaceMemberName,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openHarness } from './open-friends-harness';
 
 test('a host sees the name of a person who joined by link', async () => {

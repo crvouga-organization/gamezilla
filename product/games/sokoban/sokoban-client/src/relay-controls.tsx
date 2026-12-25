@@ -1,14 +1,14 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { RelayFloor } from '@product/sokoban-board-client/warehouse';
 import {
   type RelayAction,
   type RelayRun,
   relayRows,
-} from '@libs/sokoban-shared-ts/relay-room';
-import { powered, readDepot } from '@libs/sokoban-shared-ts/relay-rules';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/sokoban-shared/relay-room';
+import { powered, readDepot } from '@product/sokoban-shared/relay-rules';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { ReplayControls } from './relay-replay';
 

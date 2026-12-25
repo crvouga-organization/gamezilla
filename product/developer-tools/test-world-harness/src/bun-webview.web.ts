@@ -1,7 +1,7 @@
 import type {
   Ports,
   Runtime,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@platform/test-runtime-shared/runtime-types';
 
 import type { BunWebviewRuntimeOptions } from './bun-webview';
 import type { ProductExtra } from './ports';

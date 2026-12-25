@@ -1,11 +1,11 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { isSamePosition } from '@pkgs/chess-rules-shared-ts/fen';
-import { applyUci } from '@pkgs/chess-rules-shared-ts/moves';
-import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import type {
   PuzzleRecord,
   PuzzlesCapability,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzles';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import { isSamePosition } from '@product/chess-rules-shared/fen';
+import { applyUci } from '@product/chess-rules-shared/moves';
+import { parseUci } from '@product/chess-rules-shared/uci';
 import { chessDaily } from './chess-daily-puzzles';
 import { lichessPuzzleSource } from './puzzle-records';
 import { puzzlePositionKey, validatePuzzleFields } from './puzzle-validation';

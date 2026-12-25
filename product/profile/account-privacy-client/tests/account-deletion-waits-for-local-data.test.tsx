@@ -1,24 +1,27 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useAccountDeletion } from '@libs/account-privacy-client-ts/use-account-deletion';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { AUTH_SESSION_INITIAL } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   LoggerProvider,
   type LoggerProviderProps,
-} from '@pkgs/logger-client-ts/solid';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/logger-client/solid';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { useAccountDeletion } from '@product/account-privacy-client/use-account-deletion';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

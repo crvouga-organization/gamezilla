@@ -1,11 +1,11 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
 import type {
   ContentAttempt,
   ContentCompletion,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
+} from '@product/game-puzzle-shared/attempt-types';
+import { formatPuzzleClock } from '@product/game-puzzle-shared/puzzle-clock';
+import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 
 export type AttemptScorecard = {

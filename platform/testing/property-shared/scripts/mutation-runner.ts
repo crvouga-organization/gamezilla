@@ -15,7 +15,7 @@ export type Mutant = {
   readonly test: string;
 };
 
-const REPO = join(import.meta.dirname, '../../..');
+const REPO = join(import.meta.dirname, '../../../..');
 type Campaign = {
   readonly entry: ImportMeta;
   readonly mutants: readonly Mutant[];
@@ -470,7 +470,7 @@ export function verifyMutations(campaign: Campaign): ReadonlySet<string> {
   if (baselines.length + mutants.length <= 2)
     verifySerialResults(campaign, baselines, mutants, killed);
   else verifyBatchResults(campaign, baselines, mutants, killed);
-  const root = new URL('../../../', import.meta.url).href;
+  const root = new URL('../../../../', import.meta.url).href;
   if (!campaign.entry.url.startsWith(root))
     throw new Error('Unexpected campaign outside repository');
   const origin = campaign.entry.url.slice(root.length);

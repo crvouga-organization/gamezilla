@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { Chess } from 'chess.js';
 import {
   PUZZLE_BOARD,

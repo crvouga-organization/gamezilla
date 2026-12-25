@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   analyzeSokobanSolution,
   sokobanSolutionWins,
-} from '@libs/sokoban-shared-ts/boxoban-import';
+} from '@product/sokoban-shared/boxoban-import';
 import {
   cropSokobanWalls,
   validateSokobanDefinition,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
-import { sokobanSymmetryKey } from '@libs/sokoban-shared-ts/sokoban-rows';
-import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/sokoban-shared/sokoban-definition';
+import { sokobanSymmetryKey } from '@product/sokoban-shared/sokoban-rows';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([
   ['Beginner', 0],

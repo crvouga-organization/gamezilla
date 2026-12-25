@@ -1,4 +1,4 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 
 export const ACCOUNT_PROOF_MAX_AGE_MS = 10 * 60_000;
 

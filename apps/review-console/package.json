@@ -1,5 +1,5 @@
 {
-  "name": "@apps/review-harness-ts",
+  "name": "@apps/review-console",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -16,7 +16,7 @@
     "@heroui/react": "3.2.9",
     "@heroui/styles": "3.2.9",
     "@internationalized/date": "3.12.4",
-    "@pkgs/experience-harness-ts": "workspace:*",
+    "@product/experience-harness": "workspace:*",
     "@react-aria/utils": "3.34.1",
     "react": "19.3.1",
     "react-aria": "3.54.0",

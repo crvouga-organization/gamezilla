@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
-import type { FaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { classifyLocalStorageFailure } from '@pkgs/sql-client-root-shared-ts/local-storage-failure';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createFailoverSqlClient } from '@platform/sql-client-shared/failover-sql-client';
+import type { FaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { classifyLocalStorageFailure } from '@platform/sql-client-shared/local-storage-failure';
 import {
   STATEMENT_ERRORS,
   STORAGE_FAULTS,
   type StorageFaultName,
-} from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/storage-faults';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 
 import fc from 'fast-check';
 import { disconnectAll, storageFaultNames } from './harness-helpers';

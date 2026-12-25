@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { retouchNotes } from '@pkgs/sync-engine-harness-ts/hardening-fixtures';
-import { setFolder, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveFolders, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { retouchNotes } from '@platform/sync-engine-harness/hardening-fixtures';
+import { setFolder, setNote } from '@platform/sync-engine-harness/mutations';
+import { liveFolders, liveNotes } from '@platform/sync-engine-harness/reads';
 import { SETTLE_MS } from './note-writes';
 import { app, ensureDevice, Given, Then, When } from './world';
 

@@ -1,16 +1,16 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { NotificationsScreenView } from '@libs/notifications-client-ts/notifications-screen-view';
+import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import {
   storyCardActions,
   storyDefaultCard,
   storyNotification,
   storySections,
-} from '@libs/notifications-client-ts/notifications-story.example';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@product/notifications-client/notifications-story.example';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

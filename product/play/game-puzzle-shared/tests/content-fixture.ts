@@ -1,17 +1,17 @@
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   openConformanceDb,
   uniqueTables,
-} from '@libs/permissions-shared-ts/world';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@product/permissions-shared/world';
 import { pileContent } from './pile-game';
 
 export const CONTENT_BODY = {

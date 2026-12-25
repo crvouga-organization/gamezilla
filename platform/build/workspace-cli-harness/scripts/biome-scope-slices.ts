@@ -22,7 +22,7 @@ type BiomeConfig = {
 
 export type Slice = Record<string, string[]>;
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 export const SLICE_FILE = 'biome-scope.json';
 export const SHARED_FILE = 'biome.shared.json';
 

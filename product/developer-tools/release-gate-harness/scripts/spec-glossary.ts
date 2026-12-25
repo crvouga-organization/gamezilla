@@ -6,18 +6,18 @@ import {
   contextSpecPaths,
   productSpecFile,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/conformance-server/spec-locations';
 import type {
   FeatureProse,
   Glossary,
   QuintSpecNames,
-} from '@pkgs/gherkin-shared-ts/glossary';
+} from '@platform/gherkin-shared/glossary';
 import {
   checkLanguage,
   featureProse,
   parseGlossary,
-} from '@pkgs/gherkin-shared-ts/glossary';
-import { quintNames } from '@pkgs/quint-shared-ts/names';
+} from '@platform/gherkin-shared/glossary';
+import { quintNames } from '@platform/quint-shared/names';
 import { alloyNames } from './spec-alloy-names';
 import { REPO_ROOT } from './spec-constants';
 
@@ -32,7 +32,7 @@ function readGlossary(
   const path = join(REPO_ROOT, uri);
   if (!existsSync(path)) {
     problems.push(
-      `${uri}: missing — every bounded context declares its ubiquitous language (libs/release-gate-harness-ts/scripts/spec-glossary.ts)`
+      `${uri}: missing — every bounded context declares its ubiquitous language (product/developer-tools/release-gate-harness/scripts/spec-glossary.ts)`
     );
     return { uri, domain, context: '', purpose: '', terms: [] };
   }

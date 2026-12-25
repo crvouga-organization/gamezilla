@@ -1,4 +1,4 @@
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentEditionScreen } from './content-edition-screen';

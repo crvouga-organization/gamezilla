@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { joinSpaceFromLink } from '@libs/spaces-harness-ts/space-link';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 function invitation(

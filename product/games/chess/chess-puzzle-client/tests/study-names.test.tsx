@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   isBook,
   LINE_NAME_LIMIT,
-} from '@libs/chess-study-client-ts/study-book';
-import { EMPTY_NOTE } from '@libs/chess-study-client-ts/study-notes';
-import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-book';
+import { EMPTY_NOTE } from '@product/chess-study-client/study-notes';
+import { importPgn } from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

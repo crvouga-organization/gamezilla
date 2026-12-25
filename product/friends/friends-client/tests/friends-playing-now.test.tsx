@@ -1,29 +1,29 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   FriendRequestRow,
   FriendRequestsAsideView,
-} from '@libs/friends-client-ts/friend-requests-aside';
-import { FriendsListScreenView } from '@libs/friends-client-ts/friends-list-screen-view';
+} from '@product/friends-client/friend-requests-aside';
+import { FriendsListScreenView } from '@product/friends-client/friends-list-screen-view';
 import {
   FriendRoomStatusView,
   FriendsPlayingNowView,
   liveFriendsFirst,
   type PlayingRoom,
   roomsByFriend,
-} from '@libs/friends-client-ts/friends-playing-now';
-import type { Friend } from '@libs/friends-shared-ts/friends-types';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+} from '@product/friends-client/friends-playing-now';
+import type { Friend } from '@product/friends-shared/friends-types';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   markWritten,
   storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/moderation-shared/user-written';
+import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
 
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

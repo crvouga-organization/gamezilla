@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { Listener } from '@pkgs/sync-engine-harness-ts/invariant-tracker';
-import { noteListeners } from '@pkgs/sync-engine-harness-ts/invariant-tracker';
-import { checkClientFrameworkInvariants } from '@pkgs/sync-engine-harness-ts/invariants';
-import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
-import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
+import sql from '@platform/sql-shared/sql';
+import type { Listener } from '@platform/sync-engine-harness/invariant-tracker';
+import { noteListeners } from '@platform/sync-engine-harness/invariant-tracker';
+import { checkClientFrameworkInvariants } from '@platform/sync-engine-harness/invariants';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
+import { formatCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { pushHost } from './push-delivery-fixture';
 
 // regression: checkpoint-monotonic-production-ids

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
+import { GameActionBar } from '@product/game-ui-client/game-action-bar';
 import { render } from '@solidjs/testing-library';
 
 test('a destructive command comes after every helper, whatever order the game wrote them in', () => {

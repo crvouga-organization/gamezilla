@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { registerPrivacyConsumers } from '@libs/account-privacy-server-ts/privacy-consumers';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
 import {
   eraseAccount,
   prepareExport,
-} from '@libs/account-privacy-shared-ts/messages';
+} from '@product/account-privacy-shared/messages';
 import {
   ERASE_AHEAD_OF_DEADLINE_MS,
   ERASE_WITHIN_MS,
   EXPORT_READY_WITHIN_MS,
   schedulePrivacyRequestDue,
-} from '@libs/account-privacy-shared-ts/privacy-deadlines';
-import { ACCOUNT_PRIVACY_TABLES } from '@libs/account-privacy-shared-ts/tables';
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/account-privacy-shared/privacy-deadlines';
+import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 
 const ASKED = Date.parse('2026-10-01T00:00:00.000Z');
 const MINUTE = 60_000;
@@ -289,7 +289,7 @@ async function seedReadyExportAndQueueExpiry(
   }).send({
     id: createId(),
     message: (
-      await import('@libs/account-privacy-shared-ts/messages')
+      await import('@product/account-privacy-shared/messages')
     ).expireExport({ accountId: ACCOUNT }),
   });
   await db.run(

@@ -1,12 +1,12 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { NameText } from '@platform/ui-client/name-text';
+import { Activate } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { People } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { People } from '@platform/ui-semantic-client/semantic-identity';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {

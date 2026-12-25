@@ -1,6 +1,6 @@
-import { dailyPuzzlePath } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import type { DailyStanding } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { dailyPuzzlePath } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import type { DailyStanding } from '@product/game-puzzle-daily-shared/daily-results';
 import { dailyShareText } from './daily-result-text';
 import { useShareOut } from './use-share-out';
 

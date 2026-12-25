@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   specParallelism,
   testConcurrency,
-} from '@pkgs/os-server-ts/test-concurrency';
+} from '@platform/os-server/test-concurrency';
 import { jsonField, jsonRecordField } from './json-fields';
 import { CI_RUNNER } from './package-hosts';
 import { readYamlFixture, valueAt } from './yaml-fixture';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 // regression: github-verify-test-concurrency-oversubscription
 // regression: github-spec-workers-ignore-concurrency
@@ -29,7 +29,13 @@ test('a two-core Verification runner never starts twenty concurrent test process
   expect(testConcurrency(env, 2)).toBe(1);
   expect(specParallelism(env)).toBe(1);
   expect(
-    readFileSync(join(ROOT, 'libs/harness-ts/scripts/test-spec.ts'), 'utf8')
+    readFileSync(
+      join(
+        ROOT,
+        'product/developer-tools/test-world-harness/scripts/test-spec.ts'
+      ),
+      'utf8'
+    )
   ).toContain('specParallelism(process.env)');
   expect(valueAt(workflow, ...gateEnv, 'MODEL_VERIFY_CONCURRENCY')).toBe(2);
   expect(valueAt(workflow, ...gateEnv, 'VERIFY_SOLVER_SLOTS')).toBe(1);

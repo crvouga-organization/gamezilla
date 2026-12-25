@@ -2,12 +2,12 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   browserPaintSchedulers,
   installDeviceExperience,
-} from '@pkgs/observability-root-client-ts/experience-device';
-import type { BrowserWindow } from '@pkgs/observability-root-client-ts/experience-frames';
+} from '@platform/observability-client/experience-device';
+import type { BrowserWindow } from '@platform/observability-client/experience-frames';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 
 type ForegroundPort = NonNullable<
   Parameters<typeof installDeviceExperience>[0]['foreground']

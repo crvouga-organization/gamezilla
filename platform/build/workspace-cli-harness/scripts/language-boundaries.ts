@@ -8,7 +8,7 @@ import {
 } from './languages';
 import { isPlatform } from './package-hosts';
 import { layerOf } from './package-names';
-import { tierOf, workspaceName } from './workspace-model';
+import { workspaceName } from './workspace-model';
 
 export type LanguageManifest = {
   readonly name?: string | undefined;
@@ -118,7 +118,7 @@ export function languageViolations(
     ];
   if (language !== NEUTRAL && !LANGUAGES[language].supported)
     return [
-      `${language} is reserved, not supported yet: register its toolchain first (libs/tools-harness-ts/scripts/language-boundaries.ts)`,
+      `${language} is reserved, not supported yet: register its toolchain first (platform/build/workspace-cli-harness/scripts/language-boundaries.ts)`,
     ];
   return [
     ...platformViolations(manifest, language, options.workspace),
@@ -284,23 +284,4 @@ export function nativeSourceViolations(
   const platforms = platformsOf(manifest) ?? [];
   const context: SourceContext = { manifest, native, language, platforms };
   return native.files.flatMap((file) => sourceViolations(file, context));
-}
-
-export function flatTierViolations(
-  manifest: LanguageManifest,
-  tier: string,
-  workspace: Workspace
-): string[] {
-  const out: string[] = [];
-  for (const field of ['dependencies', 'devDependencies'] as const)
-    for (const dep of workspaceDeps(manifest, field)) {
-      const depTier = workspace.get(dep)?.tier;
-      if (depTier === 'apps' && tier !== 'apps')
-        out.push(
-          `${field} names the app ${dep}: nothing outside apps/ depends on an app`
-        );
-      if (tierOf(tier) === 'platform' && depTier === 'product')
-        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);
-    }
-  return out;
 }

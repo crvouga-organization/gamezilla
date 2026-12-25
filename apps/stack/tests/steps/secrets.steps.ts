@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
-import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
+import { SECRETS } from '@product/infra-secrets-server/registry';
+import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
 import { Then } from './define';
 import { liveSecrets } from './live-secrets';
 

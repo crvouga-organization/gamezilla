@@ -1,37 +1,37 @@
 import {
-  installBrowserObservabilityBoundaries,
-  setBrowserTraceFlush,
-} from '@libs/app-env-client-ts/browser-boundaries';
-import { browserObservabilityIdentity } from '@libs/app-env-client-ts/browser-identity';
-import { hasEarlyCrash } from '@libs/app-env-client-ts/early-crash-capture';
-import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import {
   setDeferredDownloadObserver,
   setDeferredMountYield,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { LAYOUT_STABILITY_GLOBAL } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
-import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
+} from '@platform/async-client/deferred-component';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { LAYOUT_STABILITY_GLOBAL } from '@platform/layout-stability-shared/layout-stability';
+import { installLayoutStabilityMonitor } from '@platform/layout-stability-shared/layout-stability-monitor';
+import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import {
   browserPaintSchedulers,
   browserSyncCohort,
   installDeviceExperience,
   noteLayoutShift,
   personDeviceOs,
-} from '@pkgs/observability-root-client-ts/experience-device';
-import { createHttpSpanExporter } from '@pkgs/observability-root-client-ts/http-span-exporter';
-import { reportLayoutStability } from '@pkgs/observability-root-client-ts/layout-stability-telemetry';
-import { installMainThreadStallWatch } from '@pkgs/observability-root-client-ts/main-thread-stall';
-import { UNSTATED_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
+} from '@platform/observability-client/experience-device';
+import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
+import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
+import { installMainThreadStallWatch } from '@platform/observability-client/main-thread-stall';
+import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
+import { acknowledgedMetricExporter } from '@platform/observability-runtime-shared/acknowledged-metric-exporter';
+import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
+import { UNSTATED_ENVIRONMENT } from '@platform/observability-shared/deployment-environment';
 import {
   type ExperienceOsFamily,
   recordExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { AcknowledgedLogExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-log-exporter';
-import { acknowledgedMetricExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-metric-exporter';
-import { TelemetryOutbox } from '@pkgs/observability-runtime-shared-ts/telemetry-outbox';
+} from '@platform/observability-shared/experience-metrics';
+import {
+  installBrowserObservabilityBoundaries,
+  setBrowserTraceFlush,
+} from '@product/app-env-client/browser-boundaries';
+import { browserObservabilityIdentity } from '@product/app-env-client/browser-identity';
+import { hasEarlyCrash } from '@product/app-env-client/early-crash-capture';
+import { APP_VERSION } from '@product/app-root-shared/app-metadata';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 import type { BrowserObservabilityArgs } from './browser-observability-args';
 import { BROWSER_TRACE_SAMPLE_RATIO } from './browser-trace-sample-ratio';
 import { createOfflineHttp } from './offline-network-http';

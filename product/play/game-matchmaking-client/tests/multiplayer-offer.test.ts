@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { multiplayerOfferStatus } from '@libs/game-matchmaking-client-ts/multiplayer-offer';
+import { multiplayerOfferStatus } from '@product/game-matchmaking-client/multiplayer-offer';
 
 const TWO_SEAT = {
   white_id: 'alice',

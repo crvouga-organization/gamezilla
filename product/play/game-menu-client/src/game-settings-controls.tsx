@@ -1,10 +1,10 @@
 import {
   Entry,
   PreferenceToggle,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';

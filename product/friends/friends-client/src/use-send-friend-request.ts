@@ -1,7 +1,7 @@
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { assert } from '@platform/assert-shared/singleton';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
 
 export class SendFriendRequestError extends Error {
   readonly code: string;

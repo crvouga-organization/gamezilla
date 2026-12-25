@@ -4,7 +4,7 @@ import {
   dateTimeFormat,
   numberFormat,
   pluralRules,
-} from '@pkgs/intl-format-client-ts/intl-format';
+} from '@platform/intl-format-client/intl-format';
 
 test('one formatter serves every call with the same locale and options', () => {
   const first = dateTimeFormat('en-US', {

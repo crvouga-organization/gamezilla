@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
 import { withFrameworkRunners } from '../src/operation-query-runner';
 
 test('the operation outcome exposes a billing handoff with PostgreSQL timestamps', async () => {

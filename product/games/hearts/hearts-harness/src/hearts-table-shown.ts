@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 
 type HeartsSeatShown = {
   readonly name: string;

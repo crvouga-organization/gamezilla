@@ -1,36 +1,33 @@
-import { useIsSignedIn } from '@libs/auth-client-ts/access-facts';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { QuotaDenialMeta } from '@libs/permissions-shared-ts/consume-quota-mutation';
-import { consumeQuotaMutation } from '@libs/permissions-shared-ts/consume-quota-mutation';
-import { evaluateQuota } from '@libs/permissions-shared-ts/evaluate-quota';
-import { unitsSince } from '@libs/permissions-shared-ts/ledger-time';
-import type {
-  AppPolicyKey,
-  AppQuota,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  isQuotaAction,
-  PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import { useClock } from '@platform/clock-client/solid';
+import type { Decision } from '@platform/policy-shared/decision';
 import {
   decide,
   decideQuota,
   quotaWindowOf,
   resolveUnlockRef,
   treatmentOf,
-} from '@pkgs/permissions-shared-ts/decision';
+} from '@platform/policy-shared/decision';
+import type { UiTreatment, UnlockEntry } from '@platform/policy-shared/policy';
+import { policyVersionOf } from '@platform/policy-shared/policy';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { useIsSignedIn } from '@product/auth-client/access-facts';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { QuotaDenialMeta } from '@product/permissions-shared/consume-quota-mutation';
+import { consumeQuotaMutation } from '@product/permissions-shared/consume-quota-mutation';
+import { evaluateQuota } from '@product/permissions-shared/evaluate-quota';
+import { unitsSince } from '@product/permissions-shared/ledger-time';
 import type {
-  UiTreatment,
-  UnlockEntry,
-} from '@pkgs/permissions-shared-ts/policy';
-import { policyVersionOf } from '@pkgs/permissions-shared-ts/policy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+  AppPolicyKey,
+  AppQuota,
+} from '@product/permissions-shared/permission-catalog';
+import {
+  isQuotaAction,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
 import type { Accessor } from 'solid-js';
 import { usePermissionInputs } from './use-permission-subject';
 import { usePrivacyDecision } from './use-privacy-decision';

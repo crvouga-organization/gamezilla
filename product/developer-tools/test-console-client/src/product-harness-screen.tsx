@@ -2,24 +2,24 @@ import {
   HARNESS_APP_VIEW,
   type HarnessPanelRef,
   harnessEmulatorPanelId,
-} from '@pkgs/harness-console-shared-ts/harness-windows';
+} from '@platform/test-console-shared/harness-windows';
 import type {
   ProductHarnessEmulatorElement,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { InspectSession } from '@pkgs/ui-devtools-client-ts/inspector';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/test-console-shared/ports';
+import { InspectSession } from '@platform/ui-devtools-client/inspector';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   InteractionHost,
   TaskScope,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { TaskSearch, useFindTask } from '@pkgs/ui-shell-client-ts/tasks';
+} from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { TaskSearch, useFindTask } from '@product/ui-shell-client/tasks';
 import {
   PreviewShell,
   type PreviewShellProps,
-} from '@pkgs/ui-shell-client-ts/workspace-entry';
+} from '@product/ui-shell-client/workspace-entry';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

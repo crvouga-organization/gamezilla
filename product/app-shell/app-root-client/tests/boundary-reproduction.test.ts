@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { reportSolidBoundaryError } from '@libs/app-env-client-ts/browser-boundaries';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
+import { reportSolidBoundaryError } from '@product/app-env-client/browser-boundaries';
 
 afterEach(() => {
   trace.disable();

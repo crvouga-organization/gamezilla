@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/auth-inhouse-shared-ts#src",
-        "@pkgs/auth-root-client-ts#src",
-        "@pkgs/auth-root-shared-ts#src",
-        "@pkgs/browser-client-ts#src",
-        "@pkgs/browser-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src"
+        "@platform/browser-client#src",
+        "@platform/browser-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/sign-in-client#src",
+        "@platform/sign-in-inhouse-shared#src",
+        "@platform/sign-in-shared#src"
       ]
     }
   }

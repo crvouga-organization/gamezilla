@@ -1,7 +1,7 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { FloatingActionButton } from '@pkgs/ui-root-client-ts/floating-action-button';
-import { PlusIcon, SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { useTimers } from '@platform/clock-client/solid';
+import { FloatingActionButton } from '@platform/ui-client/floating-action-button';
+import { PlusIcon, SquarePenIcon } from '@platform/ui-client/icons';
+import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

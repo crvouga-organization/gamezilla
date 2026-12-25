@@ -1,4 +1,4 @@
-import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { type Accessor, createSignal, onSettled } from 'solid-js';
 import {
   NARROW_WINDOW_WIDTH,

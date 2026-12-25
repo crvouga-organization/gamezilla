@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { reachAccountMenu } from '@libs/harness-ts/driver-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
+import { reachAccountMenu } from '@product/test-world-harness/driver-gestures';
 
 // regression: minimize-pressed-again-mid-transition
 test('presses Minimize once while the space shrinks into its pill', async () => {

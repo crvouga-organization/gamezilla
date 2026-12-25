@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MutationUploadResult } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MutationUploadResult } from '@platform/sync-engine-client/mutation-upload-queue';
+import { captivePortal } from '@platform/ui-evidence-server/testing/portal';
 
 export type VerdictCorruption =
   | 'unknownStatus'

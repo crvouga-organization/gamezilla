@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { ResolveSpaceJoinSnapshotInput } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
-import { resolveSpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
+import type { ResolveSpaceJoinSnapshotInput } from '@product/spaces-shared/resolve-space-join-snapshot';
+import { resolveSpaceJoinSnapshot } from '@product/spaces-shared/resolve-space-join-snapshot';
 
 function input(
   row: ResolveSpaceJoinSnapshotInput['row']

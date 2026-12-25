@@ -1,5 +1,5 @@
-import type { SecretsEnv } from '@libs/infra-shared-ts/envs';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { SecretsEnv } from '@product/infra-shared/envs';
 
 export const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 

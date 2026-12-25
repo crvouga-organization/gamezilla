@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { arrayOf, isRecord, isString, optional } from './json-narrow';
 import { decodePlan, encodePlan } from './verify-plan-transfer';
@@ -48,7 +48,10 @@ function workflowJobs(text: string): Record<string, Job> {
 // regression: github-verify-plan-output-secret-masking
 test('Verification transfers the immutable plan as a CI artifact rather than a masked job output', () => {
   const text = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/verify-nightly.yml'),
+    join(
+      import.meta.dirname,
+      '../../../../.github/workflows/verify-nightly.yml'
+    ),
     'utf8'
   );
   const jobs = workflowJobs(text);
@@ -104,7 +107,7 @@ test('mise authenticates tool downloads inside nightly gate shards', () => {
     readFileSync(
       join(
         import.meta.dirname,
-        '../../../.github/workflows/verify-nightly.yml'
+        '../../../../.github/workflows/verify-nightly.yml'
       ),
       'utf8'
     )

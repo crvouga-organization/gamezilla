@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { BrokenContract } from './broken-contract';
 import { digestText } from './digest';
 import stackWorkspaces from './stack-workspaces.json';

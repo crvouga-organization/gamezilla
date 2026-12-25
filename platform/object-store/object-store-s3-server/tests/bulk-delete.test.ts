@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
 
 // regression: s3-ignores-injected-http
 // regression: s3-bulk-delete-browser-request-order

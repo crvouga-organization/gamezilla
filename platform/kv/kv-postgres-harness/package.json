@@ -1,18 +1,18 @@
 {
-  "name": "@pkgs/kv-postgres-harness-ts",
+  "name": "@platform/kv-postgres-harness",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test:contract": "bun test tests/kv.postgres.contract.test.ts"
   },
   "devDependencies": {
-    "@pkgs/kv-postgres-shared-ts": "workspace:*",
-    "@pkgs/kv-root-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/sql-client-postgres-server-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@platform/kv-postgres-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

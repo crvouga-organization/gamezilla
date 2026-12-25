@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem environment
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 
 export const PACKAGE_ROOT = join(import.meta.dir, '..');
 export const FORMAL_ROOT = join(PACKAGE_ROOT, 'formal');
-export const REPO_ROOT = join(import.meta.dir, '../../..');
+export const REPO_ROOT = join(import.meta.dir, '../../../..');
 export const WORK_ROOT = join(PACKAGE_ROOT, '.cache', 'formal');
 
 export const LEAN_VERSION = '4.36.0';
@@ -36,7 +36,7 @@ function resolveHome(
     fromEnv !== undefined && fromEnv.length > 0 ? fromEnv : miseWhere(tool);
   if (home === null || !existsSync(join(home, probe))) {
     throw new Error(
-      `formal verification toolchain: ${tool} is not installed (looked for ${probe}) — run \`mise install\` in pkgs/db-schema-root-harness-ts, or set ${variable}`
+      `formal verification toolchain: ${tool} is not installed (looked for ${probe}) — run \`mise install\` in platform/db/db-schema-harness, or set ${variable}`
     );
   }
   return home;

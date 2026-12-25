@@ -1,4 +1,4 @@
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+import { resolveSubject } from '@platform/policy-shared/resolve';
 
 import type { AccessInputs } from './access-facts';
 import { resolveAccessFacts } from './access-facts';

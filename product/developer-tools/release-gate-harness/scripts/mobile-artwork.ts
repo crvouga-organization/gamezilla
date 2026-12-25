@@ -1,19 +1,19 @@
 // @io-wall-ok filesystem
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
-import { writeGenerated } from '@libs/tools-harness-ts/write-generated';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { writeGenerated } from '@platform/workspace-cli-harness/write-generated';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import {
   type BrandImageArtifact,
   LAUNCH_CANVAS_COLORS,
   renderBrandImage,
-} from '@libs/ui-identity-harness-ts/artwork';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/ui-identity-harness/artwork';
 
 const root = findWorkspaceRoot(import.meta.dirname);
-const client = 'apps/product-client-ts';
+const client = 'apps/client';
 const ios = client + '/ios/App/App/Assets.xcassets';
-const swift = 'apps/product-client-swift/src/assets.xcassets';
+const swift = 'apps/client-swift/src/assets.xcassets';
 
 export function mobileImages(): BrandImageArtifact[] {
   const images: BrandImageArtifact[] = [];

@@ -1,16 +1,16 @@
-import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
-import { TestCommandProbe } from '@pkgs/ui-root-client-ts/test-command-probe';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
+import { ArrowKeyGroup } from '@platform/ui-client/arrow-key-group';
+import { TestCommandProbe } from '@platform/ui-client/test-command-probe';
+import { SwapText } from '@platform/ui-client/text';
 
 export { GameRule } from '../game-option-field/index';
 
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import type { ActionTask } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { ActionTask } from '@platform/ui-semantic-client/semantic-action';
 import {
   Action,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-semantic-client/semantic-action';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -163,7 +163,7 @@ export function GameCommand(props: Command): JSX.Element {
   );
 }
 
-import { LightbulbIcon, ScrollTextIcon } from '@pkgs/ui-root-client-ts/icons';
+import { LightbulbIcon, ScrollTextIcon } from '@platform/ui-client/icons';
 import { createMemo } from 'solid-js';
 import { GameActionBar, type GameActionItem } from '../game-action-bar/index';
 
@@ -262,9 +262,9 @@ export function TurnActions(props: Tasks): JSX.Element {
   );
 }
 
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type MatchFacts,
   matchPlan,

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { runMigrateIndexReconcile } from '@libs/runtime-server-ts/run-migrate-index-reconcile';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { HarnessDb } from '@platform/db-indexes-harness/db';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { createLogger } from '@platform/logger-shared/logger';
+import { runMigrateIndexReconcile } from '@product/app-shell-server/run-migrate-index-reconcile';
 
 function silentLogger() {
   return createLogger({ name: 'test:autoidx', level: 'silent', now: () => 0 });

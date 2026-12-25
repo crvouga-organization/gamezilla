@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import type { MutationFeedback } from '@pkgs/sync-engine-client-ts/mutation-status';
-import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
-import { exampleMutationRegistry } from '@pkgs/sync-engine-harness-ts/registries';
+import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
+import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
+import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
 import {
   addClient,
   mutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/regression-actions';
 import {
   crash,
   netSet,
   restart,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
-import { lastMutationOk } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
+import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
+import { lastMutationOk } from '@platform/sync-engine-harness/sync-observations';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 
 type Run = Awaited<ReturnType<typeof exampleSystem.run>>;
 type Feedback = WatchSubscription<readonly MutationFeedback[]>;

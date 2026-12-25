@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { CONFLICT_RETRY_ATTEMPTS } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { CONFLICT_RETRY_ATTEMPTS } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { UserObservatory } from '@product/observatory-server/user-observatory';
 import fc from 'fast-check';
 import { observatoryFixture } from './observatory-fixture';
 

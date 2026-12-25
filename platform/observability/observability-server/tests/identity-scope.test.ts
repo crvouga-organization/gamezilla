@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { createNodeTelemetry } from '@platform/observability-server/node-node';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   bindIdentity,
   withIdentityScope,
-} from '@pkgs/observability-root-shared-ts/identity-scope';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/observability-shared/identity-scope';
+import { withSpan } from '@platform/observability-shared/span';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 afterEach(() => {

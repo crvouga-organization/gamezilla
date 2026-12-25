@@ -1,11 +1,11 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import type { StateSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useClock } from '@platform/clock-client/solid';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { StateSubject } from '@platform/ui-semantic-client/semantic-state';
 import {
   type DenialView,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { useUnlock } from './unlock';

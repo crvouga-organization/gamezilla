@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { isGameRegistration } from '@libs/game-session-shared-ts/game-definition';
 import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
-} from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
+} from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import { isGameRegistration } from '@product/game-session-shared/game-definition';
 
 test('the product registers Numberlink and Sokoban with puzzle capabilities and no turn engine', () => {
   for (const id of ['numberlink', 'sokoban']) {

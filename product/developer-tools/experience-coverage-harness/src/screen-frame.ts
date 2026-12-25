@@ -1,5 +1,5 @@
-import { evaluateScreenStage1 } from '@pkgs/ui-quality-shared-ts/evaluate';
-import type { RawRgbaFrame } from '@pkgs/ui-quality-shared-ts/types';
+import { evaluateScreenStage1 } from '@product/ui-quality-shared/evaluate';
+import type { RawRgbaFrame } from '@product/ui-quality-shared/types';
 import sharp from 'sharp';
 import type { CapturedStoryFrame } from './browser-pool';
 import type { ManifestScenario } from './manifest';

@@ -1,13 +1,13 @@
-import { drawsFrom } from '@libs/game-scenarios-harness-ts/draws';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { RollbackTimeline } from '@libs/game-simulation-shared-ts/rollback-timeline';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { replicaTimeline } from '@libs/game-simulation-shared-ts/simulation-replica-origin';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import { drawsFrom } from '@product/game-scenarios-harness/draws';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import type { RollbackTimeline } from '@product/game-simulation-shared/rollback-timeline';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { replicaTimeline } from '@product/game-simulation-shared/simulation-replica-origin';
 import type { MatchChoice } from './arcade-words';
 import { startingPosition } from './arcade-words';
 

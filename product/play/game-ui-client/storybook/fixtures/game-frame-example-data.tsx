@@ -1,10 +1,10 @@
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import {
   AVATAR_SEAT_COLORS,
   Avatar,
   type AvatarKind,
   type AvatarSizeName,
-} from '@pkgs/ui-root-client-ts/avatar';
+} from '@platform/ui-client/avatar';
+import type { GameSeatLook } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
 
 export type ExampleSeat = {

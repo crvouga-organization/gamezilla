@@ -8,7 +8,7 @@ import {
   readScreenshots,
   readTeamBugReport,
   removeScreenshot,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import { Given, Then, When } from './world';
 
 Given("Alice's device cannot take a screenshot", (w) =>

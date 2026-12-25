@@ -5,27 +5,24 @@ import {
   items,
   maybeNatural,
   naturals,
-} from '@pkgs/db-indexes-formal-harness-ts/formal-json';
+} from '@platform/db-indexes-formal-harness/formal-json';
 import {
   buildLean,
   leanVectors,
-} from '@pkgs/db-indexes-formal-harness-ts/lean';
-import { generateCandidates } from '@pkgs/db-indexes-root-shared-ts/candidates';
-import { resolveConfig } from '@pkgs/db-indexes-root-shared-ts/config';
+} from '@platform/db-indexes-formal-harness/lean';
+import { generateCandidates } from '@platform/db-indexes-shared/candidates';
+import { resolveConfig } from '@platform/db-indexes-shared/config';
 import {
   compareNarrowestFirst,
   isOwnedRedundant,
   prefixCovers,
   shadowsKeptIndex,
-} from '@pkgs/db-indexes-root-shared-ts/redundancy';
+} from '@platform/db-indexes-shared/redundancy';
 import {
   keyServes,
   predicateServes,
-} from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import type {
-  AccessPath,
-  IndexInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/schema-coverage';
+import type { AccessPath, IndexInfo } from '@platform/db-indexes-shared/types';
 
 type LeanShape = {
   readonly eqs: readonly number[];

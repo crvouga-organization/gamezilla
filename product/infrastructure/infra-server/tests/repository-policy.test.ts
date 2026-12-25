@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   dict,
   either,
@@ -13,15 +15,13 @@ import {
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/infra-server/wire-shape';
+import { GLOBAL } from '@product/infra-shared/global';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig, parseExpression } from '@product/infra-shared/hcl-parse';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 
-const TOFU = join(import.meta.dirname, '../../infra-shared-ts/tofu');
+const TOFU = join(import.meta.dirname, '../../infra-shared/tofu');
 const repository = readFileSync(
   join(TOFU, 'modules/repository/main.tf'),
   'utf8'
@@ -243,7 +243,7 @@ test('only main may deploy to production and mobile release environments, and a 
     'module.repository.github_repository_environment_deployment_policy.main["mobile-internal"]'
   );
   const health = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/health.yml'),
+    join(import.meta.dirname, '../../../../.github/workflows/health.yml'),
     'utf8'
   );
   for (const line of health.match(/^\s*environment: .*$/gm) ?? [])
@@ -279,7 +279,7 @@ test('the repository is public only by its own declared edit, and is then scanne
 // regression: actions-pull-request-approval-refused-by-owner
 test('Actions is not allowed to create or approve pull requests, and no workflow asks to', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
-  const directory = join(TOFU, '../../../.github/workflows');
+  const directory = join(TOFU, '../../../../.github/workflows');
   for (const file of readdirSync(directory))
     expect(readFileSync(join(directory, file), 'utf8'), file).not.toMatch(
       /pull-requests:\s*write|write-all/
@@ -363,7 +363,7 @@ test('the real required-check registry expression evaluates under OpenTofu', () 
       'tofu',
       [`-chdir=${fixture}`, 'console', '-no-color'],
       {
-        cwd: join(TOFU, '../../..'),
+        cwd: join(TOFU, '../../../..'),
         input: `jsonencode(${expression})\n`,
         encoding: 'utf8',
       }
@@ -397,7 +397,7 @@ test('abandoned bootstrap lock recovery shares the policy lock and requires an e
   expect(unlockAt).toBeGreaterThan(-1);
   expect(applyAt).toBeGreaterThan(unlockAt);
   const workflowSource = readFileSync(
-    join(TOFU, '../../../.github/workflows/infra.yml'),
+    join(TOFU, '../../../../.github/workflows/infra.yml'),
     'utf8'
   );
   expect(workflowSource).toContain(

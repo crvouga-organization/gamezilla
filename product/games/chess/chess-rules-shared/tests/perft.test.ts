@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { START_FEN } from '@pkgs/chess-rules-shared-ts/fen';
-import { perft } from '@pkgs/chess-rules-shared-ts/moves';
+import { START_FEN } from '@product/chess-rules-shared/fen';
+import { perft } from '@product/chess-rules-shared/moves';
 
 const CASES: readonly [name: string, fen: string, counts: readonly number[]][] =
   [

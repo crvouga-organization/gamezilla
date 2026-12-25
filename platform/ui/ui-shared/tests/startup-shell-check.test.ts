@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
+import { APP_ICON_SVG } from '@platform/ui-shared/app-icon';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import { startupShellIssues } from '@platform/ui-shared/testing';
 
 function colorFindings(html: string): string[] {
   return startupShellIssues(html, 'harness').filter((issue) =>

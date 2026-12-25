@@ -1,5 +1,5 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
 
 import { assertKvRecord } from './assert-kv-record';
 import type { KvRecord } from './interface';

@@ -1,18 +1,18 @@
-import { clearNamespacedAuthClientStorage } from '@pkgs/auth-inhouse-client-ts/bearer-token-storage-web';
 import {
   deviceStorageArea,
   tabStorageArea,
-} from '@pkgs/browser-client-ts/web-storage-area';
+} from '@platform/browser-client/web-storage-area';
 import {
   clearPrefix,
   entriesWithPrefix,
   type StorageArea,
-} from '@pkgs/browser-root-shared-ts/storage-area';
+} from '@platform/browser-shared/storage-area';
 import {
   clearNamespacedKvWeb,
   dumpNamespacedKvWeb,
-} from '@pkgs/kv-web-client-ts/impl-kv-web-namespaced';
-import { clearNamespacedWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
+} from '@platform/kv-web-client/impl-kv-web-namespaced';
+import { clearNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import { clearNamespacedAuthClientStorage } from '@platform/sign-in-inhouse-client/bearer-token-storage-web';
 
 export type ClientStorageSnapshot = {
   readonly local: Record<string, string>;

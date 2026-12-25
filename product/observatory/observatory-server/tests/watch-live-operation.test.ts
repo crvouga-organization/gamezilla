@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   type LiveSessionResult,
   liveSession,
   liveSessionResultSchema,
-} from '@libs/observatory-shared-ts/live-session-query';
+} from '@product/observatory-shared/live-session-query';
 import {
   type AppPermission,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/permission-catalog';
 import { type Caller, engineSlot, okValue } from './observatory-engine';
 
 const slot = engineSlot();

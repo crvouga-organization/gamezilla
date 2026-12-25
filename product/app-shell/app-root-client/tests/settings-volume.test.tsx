@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SettingsScreenView } from '@libs/app-root-client-ts/settings-screen-view';
 import {
   FeedbackRecorder,
   type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import { SettingsScreenView } from '@product/app-root-client/settings-screen-view';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

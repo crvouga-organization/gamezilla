@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { openDueWork, Ping } from './due-work-fixture';
 
 // regression: outbox-drain-holds-whole-pass-transaction

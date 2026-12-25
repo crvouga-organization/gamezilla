@@ -1,10 +1,10 @@
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import {
   SimulationInputRelayed,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+} from '@product/game-simulation-shared/simulation-messages';
 import type { OnlineFault } from '../src/online-match';
 import { onlineTarget } from '../src/online-target';
 import { REAL_TIME_GAMES } from '../src/targets';

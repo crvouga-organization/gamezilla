@@ -1,7 +1,4 @@
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 
 export const unwired = (): never => {
   throw new Error('Unexpected driver call');

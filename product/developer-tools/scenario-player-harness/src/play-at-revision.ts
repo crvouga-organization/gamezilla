@@ -1,12 +1,13 @@
 // @io-wall-ok filesystem process
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import { plainEnvironment } from './plain-environment';
 import type { RequestedReplay } from './replay-request';
 import { exitCodeOf } from './replay-request';
 
-const PLAYER = 'libs/scenario-player-harness-ts/scripts/scenario.ts';
+const PLAYER =
+  'product/developer-tools/scenario-player-harness/scripts/scenario.ts';
 
 function run(cwd: string, cmd: readonly string[]): boolean {
   const { exitCode } = Bun.spawnSync([...cmd], {

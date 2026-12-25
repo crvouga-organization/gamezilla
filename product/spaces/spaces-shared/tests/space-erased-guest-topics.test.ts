@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SPACES_TOPIC_MAP } from '@libs/spaces-shared-ts/topic-map';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { SPACES_TOPIC_MAP } from '@product/spaces-shared/topic-map';
 
 const ctx = {
   actorId: 'ada',

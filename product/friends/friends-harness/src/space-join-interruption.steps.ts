@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   askToJoinWithoutAnswer,
   joinClaimShown,
   joinUnconfirmedShown,
   lobbyShown,
-} from '@libs/spaces-harness-ts/space-join-interruption';
-import { joinBeforeLosingAnswer } from '@libs/spaces-harness-ts/space-join-lost-answer';
+} from '@product/spaces-harness/space-join-interruption';
+import { joinBeforeLosingAnswer } from '@product/spaces-harness/space-join-lost-answer';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { rememberedSpaceLink } from './spaces.steps';
 
 Given(

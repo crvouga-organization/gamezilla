@@ -4,8 +4,8 @@ import {
   spaceGameFit,
   spaceGameFitDimmed,
   spaceGameFitWithBots,
-} from '@pkgs/space-ui-client-ts/space-game-fit';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
+} from '@product/space-ui-client/space-game-fit';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

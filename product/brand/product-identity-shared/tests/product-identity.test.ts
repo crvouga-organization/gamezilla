@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import {
   parseProductIdentity,
   productIdentitySchema,
-} from '@libs/product-identity-shared-ts/identity-schema';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/identity-schema';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import * as z from 'zod';
 import { mobileAssociations } from '../src/mobile-identity';
 
@@ -30,7 +30,7 @@ const SCHEMA = jsonSchema.parse(
     readFileSync(
       join(
         import.meta.dir,
-        '../../product-identity/product-identity.schema.json'
+        '../../product-identity-shared-neutral/product-identity.schema.json'
       ),
       'utf8'
     )

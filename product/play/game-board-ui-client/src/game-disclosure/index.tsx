@@ -1,8 +1,8 @@
-import styles from '@pkgs/game-ui-client-ts/game-ui.module.css';
-import { ChevronDownIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { ChevronDownIcon } from '@platform/ui-client/icons';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import styles from '@product/game-ui-client/game-ui.module.css';
 import type { JSX } from '@solidjs/web';
 import {
   CollapsiblePanel,

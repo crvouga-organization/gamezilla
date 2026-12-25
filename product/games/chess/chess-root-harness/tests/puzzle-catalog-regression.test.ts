@@ -2,27 +2,27 @@ import { expect, test } from 'bun:test';
 import {
   openNamedChessPuzzle,
   playUntilSolved,
-} from '@libs/chess-puzzle-harness-ts/chess-actions';
+} from '@product/chess-puzzle-harness/chess-actions';
 import {
   ingestChessPuzzleCsv,
   readLocalPuzzleRow,
   readServerPuzzles,
-} from '@libs/chess-puzzle-harness-ts/chess-puzzle-data';
-import { NAMED_PUZZLES } from '@libs/chess-puzzle-harness-ts/puzzle-fixtures';
-import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+} from '@product/chess-puzzle-harness/chess-puzzle-data';
+import { NAMED_PUZZLES } from '@product/chess-puzzle-harness/puzzle-fixtures';
+import { preparePuzzleModelPool } from '@product/chess-puzzle-harness/puzzle-model-pool';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   openPuzzleLink,
   puzzleLinkTo,
-} from '@libs/game-session-harness-ts/puzzle-link';
+} from '@product/game-session-harness/puzzle-link';
 import {
   isPuzzleSolved,
   readPuzzleOnBoard,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { retireCataloguePuzzle } from '@libs/game-session-harness-ts/puzzle-records';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/puzzle-probe';
+import { retireCataloguePuzzle } from '@product/game-session-harness/puzzle-records';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-chess-harness';
 import { ASSISTANT_PUZZLES } from './steps/assistant-fixtures';
 

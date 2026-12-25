@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { namedWorkingPackOrder } from '@libs/game-puzzle-harness-ts/pack-observations';
+import { namedWorkingPackOrder } from '@product/game-puzzle-harness/pack-observations';
 import { Then } from './world';
 
 Then(

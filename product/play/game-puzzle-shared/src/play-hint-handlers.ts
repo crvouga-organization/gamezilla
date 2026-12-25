@@ -1,5 +1,5 @@
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { PuzzleHintRevealed, PuzzleSolutionRevealed } from './play-messages';
 import type { PuzzleGame } from './puzzle-setup';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { limitProbeChoice } from './dmn/limit-probe-choice';
 
 // regression: clockless-games-sought-at-a-clock-in-unfinished-game-limit

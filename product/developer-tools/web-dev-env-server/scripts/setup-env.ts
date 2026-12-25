@@ -3,20 +3,20 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@libs/app-config-shared-ts/local-preview-api-origin';
+import { assert } from '@platform/assert-shared/singleton';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import {
+  assertCommitDateIso,
+  COMMIT_HASH_HEX_REGEX,
+} from '@platform/git-shared/git';
+import { createScriptSecretStore } from '@platform/secret-store-shared/create-script-secret-store';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@product/app-config-shared/local-preview-api-origin';
 import {
   assertTigerPolicyForResolvedApiOrigin,
   PRODUCTION_API_HTTP_HOSTNAMES,
   productionApiUrlTigerExceptionEnabled,
-} from '@libs/app-root-shared-ts/api-servers';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import {
-  assertCommitDateIso,
-  COMMIT_HASH_HEX_REGEX,
-} from '@pkgs/git-shared-ts/git';
-import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+} from '@product/app-root-shared/api-servers';
 
 const appRoot = process.cwd();
 const outPath = join(appRoot, '.env.local');
@@ -75,7 +75,7 @@ async function resolveLoopbackPreviewOrigin(
   if (trimmed !== null) return trimmed;
   process.stdout.write(
     '[setup-env] VITE_LOCAL_PREVIEW_API_ORIGIN missing in env and secrets; ' +
-      `using default ${DEFAULT_LOCAL_PREVIEW_API_ORIGIN} (wrangler dev in apps/product-api-ts).\n`
+      `using default ${DEFAULT_LOCAL_PREVIEW_API_ORIGIN} (wrangler dev in apps/api).\n`
   );
   return DEFAULT_LOCAL_PREVIEW_API_ORIGIN;
 }

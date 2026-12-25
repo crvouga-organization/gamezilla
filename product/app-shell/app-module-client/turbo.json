@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/sub-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@product/app-module-shared#src"
       ]
     }
   }

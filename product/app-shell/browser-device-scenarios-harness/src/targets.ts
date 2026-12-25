@@ -1,25 +1,25 @@
 import { join } from 'node:path';
-import { noFindings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
-import { timersOf } from '@pkgs/browser-model-harness-ts/browser-globals';
+import { assert } from '@platform/assert-shared/singleton';
+import { openBrowser } from '@platform/browser-model-harness/browser';
+import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import {
   CHROMIUM,
   FIREFOX,
   LINUX_WEBKIT,
-} from '@pkgs/browser-model-harness-ts/browser-kinds';
-import { closedTabs } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
-import type { BrowserGlobals } from '@pkgs/browser-model-harness-ts/scripts';
-import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';
-import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/browser-model-harness/browser-kinds';
+import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
+import { createSharedWorkers } from '@platform/browser-model-harness/browser-workers';
+import type { BrowserGlobals } from '@platform/browser-model-harness/scripts';
+import { bundleScript } from '@platform/browser-model-harness/scripts';
+import { openTab } from '@platform/browser-model-harness/tab-moves';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { DEVICE_ACTIONS, DEVICE_FAULTS, isDeviceStep } from './device-actions';
 import { DEVICE_INVARIANTS } from './device-invariants';
@@ -125,12 +125,12 @@ export function deviceTarget(parts: DeviceParts = {}): ScenarioTarget {
     title: 'Choices, sign-in and upload duty shared by the tabs of a browser',
     domain: 'persistence',
     sources: [
-      'pkgs/browser-client-ts',
-      'pkgs/kv-web-client-ts',
-      'pkgs/kv-root-client-ts',
-      'pkgs/secure-storage-web-client-ts',
-      'pkgs/secure-storage-root-shared-ts',
-      'libs/app-root-shared-ts',
+      'platform/system/browser-client',
+      'platform/kv/kv-web-client',
+      'platform/kv/kv-client',
+      'platform/secrets/secure-storage-web-client',
+      'platform/secrets/secure-storage-shared',
+      'product/app-shell/app-root-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { createCoverageMap } from 'istanbul-lib-coverage';
 import { createInstrumenter } from 'istanbul-lib-instrument';
 import { dependencyInputs } from './critical-dependencies';
@@ -416,7 +416,10 @@ test('coverage inputs include shared runtime dependencies and direct test toolin
 test('instrumented workers record imports belonging to other test partitions', async () => {
   const root = mkdtempSync(join(tmpdir(), 'cross-package-proof-'));
   try {
-    const loader = join(root, 'libs/harness-ts/scripts');
+    const loader = join(
+      root,
+      'product/developer-tools/test-world-harness/scripts'
+    );
     mkdirSync(loader, { recursive: true });
     writeFileSync(
       join(loader, 'critical-preload.ts'),

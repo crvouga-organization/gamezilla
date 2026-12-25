@@ -1,6 +1,6 @@
 // @io-wall-ok network environment
-import type { HubSocketData } from '@pkgs/pubsub-websocket-server-ts/hub-host';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { HubSocketData } from '@platform/pubsub-websocket-server/hub-host';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type { Harness } from './create-harness';
 import {
   type HarnessPubSubBridge,

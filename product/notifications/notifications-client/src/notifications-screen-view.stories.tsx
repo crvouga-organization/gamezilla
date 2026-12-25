@@ -1,9 +1,9 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
   buildNotificationSections,
   utcCalendarDay,
-} from '@libs/notifications-shared-ts/notifications-sections';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+} from '@product/notifications-shared/notifications-sections';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { NotificationsScreenView } from './notifications-screen-view';

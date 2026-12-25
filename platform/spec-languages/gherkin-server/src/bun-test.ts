@@ -1,27 +1,27 @@
 // @io-wall-ok environment
 import { describe, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Layer } from '@pkgs/conformance-shared-ts/evidence';
-import type { StepOutcome } from '@pkgs/gherkin-shared-ts/failure';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Layer } from '@platform/conformance-shared/evidence';
+import type { StepOutcome } from '@platform/gherkin-shared/failure';
 import {
   formatScenarioFailure,
   undefinedStepSnippet,
-} from '@pkgs/gherkin-shared-ts/failure';
-import { takeObservedCases } from '@pkgs/gherkin-shared-ts/observed-cases';
-import type { SpecScenario, SpecStep } from '@pkgs/gherkin-shared-ts/parse';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
+} from '@platform/gherkin-shared/failure';
+import { takeObservedCases } from '@platform/gherkin-shared/observed-cases';
+import type { SpecScenario, SpecStep } from '@platform/gherkin-shared/parse';
+import { parseFeature } from '@platform/gherkin-shared/parse';
 import type {
   ScenarioContext,
   ScenarioVariant,
   StepMatch,
   WorldStep,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
 import {
   matchStep,
   scenarioVariants,
   worldLifecycle,
-} from '@pkgs/gherkin-shared-ts/registry';
-import { tagFilter } from '@pkgs/gherkin-shared-ts/tags';
+} from '@platform/gherkin-shared/registry';
+import { tagFilter } from '@platform/gherkin-shared/tags';
 import { recordScenario } from './evidence';
 import { withScenarioCleanup } from './scenario-cleanup';
 

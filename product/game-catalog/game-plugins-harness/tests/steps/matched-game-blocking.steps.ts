@@ -1,9 +1,9 @@
 import {
   blockPerson,
   openPersonFromSearch,
-} from '@libs/friends-harness-ts/person-actions';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import { Given } from '@libs/harness-ts/define';
+} from '@product/friends-harness/person-actions';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { Given } from '@product/test-world-harness/define';
 import { pairedAt } from './matched-game';
 
 Given(

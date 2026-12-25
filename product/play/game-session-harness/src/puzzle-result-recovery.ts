@@ -1,18 +1,21 @@
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import {
+  GLICKO2_DEFAULT,
+  glicko2Update,
+} from '@platform/glicko2-shared/glicko2';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   accountIdOf,
   actorLocalSql,
   localAccountIdOf,
-} from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
-import {
-  GLICKO2_DEFAULT,
-  glicko2Update,
-} from '@pkgs/glicko2-shared-ts/glicko2';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { turnHarnessGameOf } from './harness-game-of';
 import { knownPuzzle, solveKnownPuzzle } from './puzzle-moves';
 import { retryGamePuzzle } from './puzzle-screen';

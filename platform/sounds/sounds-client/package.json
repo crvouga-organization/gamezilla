@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sounds-client-ts",
+  "name": "@platform/sounds-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,24 +10,24 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/kv-root-client-ts": "workspace:*",
-    "@pkgs/kv-root-shared-ts": "workspace:*",
-    "@pkgs/solid-context-client-ts": "workspace:*",
-    "@pkgs/sounds-shared-ts": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/ui-evidence-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

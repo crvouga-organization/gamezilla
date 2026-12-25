@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { present } from '@platform/assert-shared/present';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
 import { render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

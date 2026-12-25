@@ -7,7 +7,7 @@ import {
 } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 
 const MIME: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',

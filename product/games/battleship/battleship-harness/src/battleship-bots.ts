@@ -1,5 +1,5 @@
-import { configureGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
+import { configureGameSession } from '@product/game-session-harness/game-session-ui';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { establishBattleship } from './battleship-actions';
 
 export type BattleshipBotDifficulty = 'easy' | 'medium' | 'hard';

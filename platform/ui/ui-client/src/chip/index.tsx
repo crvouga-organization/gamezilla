@@ -1,6 +1,6 @@
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Toggle } from '@ui-sdk/solid/toggle';
 import { Show } from 'solid-js';

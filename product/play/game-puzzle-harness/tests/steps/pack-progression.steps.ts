@@ -1,20 +1,20 @@
 import { expect } from 'bun:test';
-import { restartContentAttempt } from '@libs/game-puzzle-harness-ts/attempt-actions';
+import { restartContentAttempt } from '@product/game-puzzle-harness/attempt-actions';
 import {
   arrangePersonalAttempt,
   finishContentAttempt,
-} from '@libs/game-puzzle-harness-ts/attempt-fixtures';
-import { currentAttemptView } from '@libs/game-puzzle-harness-ts/attempt-observations';
+} from '@product/game-puzzle-harness/attempt-fixtures';
+import { currentAttemptView } from '@product/game-puzzle-harness/attempt-observations';
 import {
   continuePublishedPack,
   openPublishedPack,
   startPublishedPackPuzzle,
-} from '@libs/game-puzzle-harness-ts/pack-play-actions';
+} from '@product/game-puzzle-harness/pack-play-actions';
 import {
   currentPackProgress,
   namedPackProgress,
   rememberedPositionRestored,
-} from '@libs/game-puzzle-harness-ts/pack-progress-observations';
+} from '@product/game-puzzle-harness/pack-progress-observations';
 import { Given, Then, When } from './world';
 
 Given('Bob has restarted the puzzle "River"', async (w) => {

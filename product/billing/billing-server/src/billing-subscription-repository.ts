@@ -1,8 +1,8 @@
-import { subscriptionProjectedEvent } from '@libs/billing-shared-ts/telemetry';
-import { telemetrySubjectId } from '@libs/observability-shared-ts/domain-event';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { subscriptionProjectedEvent } from '@product/billing-shared/telemetry';
+import { telemetrySubjectId } from '@product/infra-observability-shared/domain-event';
 
 export type MembershipProjection = {
   readonly provider: string;

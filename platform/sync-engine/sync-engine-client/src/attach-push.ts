@@ -1,13 +1,10 @@
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { warnPush } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
-import { clearRemovedPushApplied } from '@pkgs/sync-engine-shared-ts/push-applied';
-import type { QueryChannelsCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import { clearRemovedPushApplied } from '@platform/sync-engine-shared/push-applied';
+import type { QueryChannelsCtx } from '@platform/sync-engine-shared/queries-types';
 import { commitPendingPushSeqs, handlePush } from './attach-push-handle';
 import { deriveScopeRowTopics } from './attach-push-held-rows';
 import type {

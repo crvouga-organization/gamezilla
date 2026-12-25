@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import type {
+  GameCueMover,
+  TableCue,
+} from '@platform/turn-game-shared/game-cue';
 import {
   encodeQuoridor,
   type QuoridorMode,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { quoridorCues } from '@libs/quoridor-shared-ts/quoridor-cues';
-import type {
-  GameCueMover,
-  TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/quoridor-shared/quoridor';
+import { quoridorCues } from '@product/quoridor-shared/quoridor-cues';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

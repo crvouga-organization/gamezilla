@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Button } from '@platform/ui-client/button';
+import { SCREEN_MAX_WIDTH } from '@platform/ui-client/screen-base-types';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { SCREEN_MAX_WIDTH } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-ui-client/game-lobby';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

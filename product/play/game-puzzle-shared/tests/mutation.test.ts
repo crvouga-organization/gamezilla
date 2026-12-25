@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { puzzleCampaign } from './scripted-mutants';
 
 test('puzzle outcome, rating and rollback invariants detect every scripted mutation', () => {

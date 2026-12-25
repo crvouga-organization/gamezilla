@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
 
-import { openBilling } from '@libs/billing-harness-ts/billing-actions';
+import { openBilling } from '@product/billing-harness/billing-actions';
 import {
   checkoutTakesPayment,
   membershipsCharged,
   newestOpenCheckout,
-} from '@libs/billing-harness-ts/billing-payment-facts';
+} from '@product/billing-harness/billing-payment-facts';
 import {
   goBackFromCheckout,
   openCheckout,
   payAtCheckoutUnconfirmed,
   trySubscribingAgain,
-} from '@libs/billing-harness-ts/checkout-actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { recall, remember } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/checkout-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const earlierCheckoutKey = (actor: Actor) =>
   `billing-earlier-checkout:${actor}`;

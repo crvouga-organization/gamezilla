@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { Pressable } from '@platform/ui-client/pressable';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { UiCueProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

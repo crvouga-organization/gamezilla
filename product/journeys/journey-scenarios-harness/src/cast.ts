@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 export const PEOPLE = ['alice', 'bob', 'carol'] as const;
 export type Person = (typeof PEOPLE)[number];

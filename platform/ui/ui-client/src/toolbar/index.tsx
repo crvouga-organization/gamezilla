@@ -1,4 +1,4 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentId } from '@platform/ui-shared/component-id';
 import { dynamic, type JSX } from '@solidjs/web';
 import { Toolbar as SdkToolbar } from '@ui-sdk/solid/toolbar';
 import {

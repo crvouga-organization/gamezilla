@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { playRemainingGameSessionMoves } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { playRemainingGameSessionMoves } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

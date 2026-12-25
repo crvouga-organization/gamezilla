@@ -1,20 +1,20 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { useOtherGame } from '@libs/game-session-client-ts/game-session-other-game';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { useOtherGame } from '@product/game-session-client/game-session-other-game';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   GameChoicesName,
   SpacesNavProvider,
   useSpacesNavTitle,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-nav-context';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

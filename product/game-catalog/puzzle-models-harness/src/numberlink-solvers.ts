@@ -1,5 +1,11 @@
-import { nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import type { Thread, ThreadBoard } from '@libs/numberlink-harness-ts/threads';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { PropertyInvariant } from '@platform/deterministic-scenario-shared/property-target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { PuzzleSolution } from '@platform/turn-game-shared/puzzle-content';
+import { nextPick } from '@product/game-scenarios-harness/draws';
+import type { Thread, ThreadBoard } from '@product/numberlink-harness/threads';
 import {
   brokenRules,
   cellAt,
@@ -7,18 +13,12 @@ import {
   isFinished,
   isJoined,
   placeOf,
-} from '@libs/numberlink-harness-ts/threads';
-import type { PathCheck } from '@libs/numberlink-shared-ts/numberlink-path-check';
-import { checkNumberlinkPaths } from '@libs/numberlink-shared-ts/numberlink-path-check';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { findNumberlinkSolution } from '@libs/numberlink-shared-ts/numberlink-solver-fast';
-import type { NumberlinkState } from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { PropertyInvariant } from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { PuzzleSolution } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/numberlink-harness/threads';
+import type { PathCheck } from '@product/numberlink-shared/numberlink-path-check';
+import { checkNumberlinkPaths } from '@product/numberlink-shared/numberlink-path-check';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { findNumberlinkSolution } from '@product/numberlink-shared/numberlink-solver-fast';
+import type { NumberlinkState } from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
 import {
   definitionOf,
@@ -47,7 +47,7 @@ const LARGEST = 5;
 const QUICK_BUDGET = 400;
 const MOST_HINTS = 60;
 const BASIS =
-  'specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively';
+  'product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively';
 
 export const SHIPPED_THREAD_SOLVERS: NumberlinkSolvers = {
   solve: (definition) =>
@@ -352,7 +352,10 @@ export function numberlinkSolverTarget(
     title:
       'numberlink: solvers, hints and the path check against exhaustive search',
     domain: 'gameplay',
-    sources: ['libs/puzzle-models-harness-ts', 'libs/numberlink-shared-ts'],
+    sources: [
+      'product/game-catalog/puzzle-models-harness',
+      'product/games/numberlink/numberlink-shared',
+    ],
     mechanisms: ['property-based', 'model-based', 'metamorphic'],
     input: fc.array(fc.nat({ max: 999 }), { minLength: 6, maxLength: 70 }),
     isInput: (value): value is number[] =>

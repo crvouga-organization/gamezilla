@@ -1,6 +1,6 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
 import fc from 'fast-check';
 
 const OPTIONS = [

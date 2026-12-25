@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
+import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-four-playable';
 import {
   establishGameSession,
   type GameSessionLineup,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/game-session-lineup';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { openReplay } from './open-replay';
 

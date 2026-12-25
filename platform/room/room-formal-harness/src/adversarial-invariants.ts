@@ -1,5 +1,5 @@
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND } from '@pkgs/room-root-shared-ts/wire';
+import type { LogEntry } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND } from '@platform/room-shared/wire';
 import {
   type AdversarialWorld,
   CLIENT_CLOCK_MARKER,

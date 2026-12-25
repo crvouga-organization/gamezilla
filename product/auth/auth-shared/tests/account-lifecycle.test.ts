@@ -1,41 +1,41 @@
 import { expect, test } from 'bun:test';
-import { AccountDeviceMembership } from '@libs/auth-shared-ts/account-device-membership';
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
-import {
-  AUTH_PRIVACY,
-  deletedIdentity,
-} from '@libs/auth-shared-ts/account-privacy';
-import {
-  AnonUserService,
-  isGuestUser,
-} from '@libs/auth-shared-ts/anon-user-service';
-import { DeviceWriteRepository } from '@libs/auth-shared-ts/ensure-device-write';
-import {
-  BILLING_CUSTOMER_LINK_PREFIX,
-  billingCustomerLinkProvider,
-} from '@libs/auth-shared-ts/external-account-providers';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { ownAccountDevices } from '@libs/auth-shared-ts/own-account-devices-query';
-import { ownDevices } from '@libs/auth-shared-ts/own-devices-query';
-import {
-  ownExternalAccounts,
-  readCachedOwnExternalAccounts,
-} from '@libs/auth-shared-ts/own-external-accounts-query';
-import { ownUser } from '@libs/auth-shared-ts/own-user-query';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import {
   attachRequestReadScope,
   bumpRequestReadVersion,
   requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AccountDeviceMembership } from '@product/auth-shared/account-device-membership';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import {
+  AUTH_PRIVACY,
+  deletedIdentity,
+} from '@product/auth-shared/account-privacy';
+import {
+  AnonUserService,
+  isGuestUser,
+} from '@product/auth-shared/anon-user-service';
+import { DeviceWriteRepository } from '@product/auth-shared/ensure-device-write';
+import {
+  BILLING_CUSTOMER_LINK_PREFIX,
+  billingCustomerLinkProvider,
+} from '@product/auth-shared/external-account-providers';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { ownAccountDevices } from '@product/auth-shared/own-account-devices-query';
+import { ownDevices } from '@product/auth-shared/own-devices-query';
+import {
+  ownExternalAccounts,
+  readCachedOwnExternalAccounts,
+} from '@product/auth-shared/own-external-accounts-query';
+import { ownUser } from '@product/auth-shared/own-user-query';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 function noRooms(): never {
   throw new Error('Account lifecycle does not contact rooms');

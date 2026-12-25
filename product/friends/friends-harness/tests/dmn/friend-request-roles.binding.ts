@@ -1,28 +1,28 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { acceptFriendRequestMutation } from '@libs/friends-shared-ts/accept-friend-request-mutation';
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { scopedApplicationLayer } from '@libs/permissions-harness-ts/application';
-import type { FriendRequestScope } from '@libs/permissions-shared-ts/access-scope';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { scopedApplicationLayer } from '@product/permissions-harness/application';
+import type { FriendRequestScope } from '@product/permissions-shared/access-scope';
+import type { CaseInput } from '@product/permissions-shared/people';
 import {
   capabilityOf,
   identityFor,
   personOf,
-} from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-shared/people';
 import type {
   ServerCase,
   ServerOperation,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   allOperations,
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/server';
 
 const REQUEST_ID = 'decision-request';
 

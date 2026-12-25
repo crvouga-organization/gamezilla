@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   liveRelease,
   parseCrons,
   type RecordedDeployment,
   sameCrons,
-} from '@libs/infra-server-ts/promotion';
+} from '@product/infra-server/promotion';
 import {
   list,
   optional,
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-server/wire-shape';
 import fc from 'fast-check';
 
 const wranglerTriggers = shape({
@@ -120,7 +120,7 @@ test('crons come from the triggers table only', () => {
 
 test('the committed worker declares the crons the parser reads', () => {
   const toml = readFileSync(
-    join(import.meta.dirname, '../../../apps/product-ts/wrangler.toml'),
+    join(import.meta.dirname, '../../../../apps/stack/wrangler.toml'),
     'utf8'
   );
   const declared = parseShape(

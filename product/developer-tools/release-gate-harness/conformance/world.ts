@@ -3,39 +3,39 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  asRecord,
-  asString,
-  asStringMap,
-  optionalField,
-} from '@libs/tools-harness-ts/json-checks';
-import type { JsonRecord } from '@libs/tools-harness-ts/json-fields';
-import { MAIN_VERIFY_TASKS } from '@libs/tools-harness-ts/turbo-ci-run';
-import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
-import {
   contextSpecPaths,
   productSpecFile,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/conformance-server/spec-locations';
 import type {
   ClosureWorld,
   DecisionFacts,
   ObjectiveFacts,
-} from '@pkgs/conformance-shared-ts/closure';
-import type { ConformanceManifest } from '@pkgs/conformance-shared-ts/manifest';
-import { parseManifest } from '@pkgs/conformance-shared-ts/manifest';
+} from '@platform/conformance-shared/closure';
+import type { ConformanceManifest } from '@platform/conformance-shared/manifest';
+import { parseManifest } from '@platform/conformance-shared/manifest';
 import type {
   SpecFile,
   SpecFileKind,
-} from '@pkgs/conformance-shared-ts/proofs';
+} from '@platform/conformance-shared/proofs';
 import {
   claimsSpecFile,
   contextSpecAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
-import { parseDmn } from '@pkgs/dmn-shared-ts/model';
-import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@platform/conformance-shared/spec-paths';
+import { parseDmn } from '@platform/dmn-shared/model';
+import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import {
+  asRecord,
+  asString,
+  asStringMap,
+  optionalField,
+} from '@platform/workspace-cli-harness/json-checks';
+import type { JsonRecord } from '@platform/workspace-cli-harness/json-fields';
+import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 import { REPO_ROOT } from '../scripts/spec-constants';
 import type { SpecPackage } from '../scripts/spec-packages';
 import { specPackages } from '../scripts/spec-packages';

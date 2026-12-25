@@ -3,12 +3,12 @@ import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { changePlan } from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import { operationImplementations } from '@pkgs/sync-engine-harness-ts/operation-implementations';
-import { createOperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { changePlan } from '@platform/sync-engine-harness/operation-contracts';
+import { operationImplementations } from '@platform/sync-engine-harness/operation-implementations';
+import { createOperationWorker } from '@platform/sync-engine-server/operation-worker';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { createWorldTracker } from './operation-world-fixture';
 
 const worlds = createWorldTracker();

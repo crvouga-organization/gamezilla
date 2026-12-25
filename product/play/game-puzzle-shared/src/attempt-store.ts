@@ -1,12 +1,12 @@
-import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import {
   type MutationCtx,
   type MutationDb,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { requireInMutation } from '@product/permissions-shared/mutation-permission';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 import { bundledEdition, type ContentMutationCtx } from './content-store';
 

@@ -1,7 +1,7 @@
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { ContentScreen } from '@platform/ui-client/content-screen';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { Notice } from '@platform/ui-client/notice';
 import type { JSX } from '@solidjs/web';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';
 

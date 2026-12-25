@@ -1,26 +1,26 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import {
   ClearContentAttempt,
   ContentWatchAttr,
   PublishContentAttempt,
   type WatchedContentAttempt,
-} from '@libs/game-puzzle-shared-ts/content-trail-selection';
+} from '@product/game-puzzle-shared/content-trail-selection';
 import type {
   ContentDraft,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import type { ContentSection } from '@libs/puzzle-draft-client-ts/content-places';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
+} from '@product/game-puzzle-shared/content-types';
+import { useContentText } from '@product/moderation-client/use-content-text';
+import type { ContentSection } from '@product/puzzle-draft-client/content-places';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/spaces-client/use-space-room-selector';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

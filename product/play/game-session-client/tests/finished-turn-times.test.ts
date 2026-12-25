@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { finishedTurnTimes } from '@libs/game-session-client-ts/use-game-records';
+import { finishedTurnTimes } from '@product/game-session-client/use-game-records';
 
 const THREE_MOVES = '2,black,1500,58500;3,white,2000,58000;';
 

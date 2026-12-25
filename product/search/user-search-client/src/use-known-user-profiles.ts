@@ -1,15 +1,15 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { displayUsername } from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { displayUsername } from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
 import {
   storedText,
   type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
-import { scoreUserSearchMatch } from '@libs/user-search-shared-ts/user-search-match';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/moderation-shared/user-written';
+import { scoreUserSearchMatch } from '@product/user-search-shared/user-search-match';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import { type Accessor, createMemo } from 'solid-js';
 
 type KnownProfileRow = {

@@ -1,11 +1,11 @@
 import { parseArgs } from 'node:util';
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import { knownTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { regressionsHome } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
+import { knownTargets } from '@product/exploratory-testing-harness/catalog-targets';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { regressionsHome } from '@product/scenario-catalog-harness/catalog-files';
+import { SCENARIO_GROUPS } from '@product/scenario-catalog-harness/scenario-groups';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 import type { Command, CommandSurroundings } from './command';
 import {
   effectivenessReport,

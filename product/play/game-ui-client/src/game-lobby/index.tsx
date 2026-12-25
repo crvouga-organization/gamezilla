@@ -1,17 +1,17 @@
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
+import { ChevronRightIcon } from '@platform/ui-client/icons';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/pull-to-refresh';
+import { useScreenFocus } from '@platform/ui-client/screen-focus';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { SpeechBubble } from '@platform/ui-client/speech-bubble';
+import { StackVertical } from '@platform/ui-client/stack';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, createUniqueId, For, Show } from 'solid-js';

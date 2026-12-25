@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   QueryState,
   StateInputs,
   StoredSnapshot,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-snapshots-client/query-state';
 import {
   deriveFreshness,
   deriveQueryState,
   deriveSyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import type { ScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+} from '@platform/sync-engine-snapshots-client/query-state';
+import type { ScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 import fc from 'fast-check';
 
 const IDLE: ScopeActivity = {

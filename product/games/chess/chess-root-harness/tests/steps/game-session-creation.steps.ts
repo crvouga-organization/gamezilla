@@ -1,5 +1,5 @@
-import { changeGameSession } from '@libs/chess-root-harness-ts/chess-game-session-board';
-import { Given, When } from '@libs/harness-ts/define';
+import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
+import { Given, When } from '@product/test-world-harness/define';
 import { customFact, customHumans } from './game-session-world';
 
 Given(

@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
-import type { FramePort } from '@pkgs/clock-client-ts/solid';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
+import type { FramePort } from '@platform/clock-client/solid';
+import { AppFrameChromeProvider } from '@platform/ui-client/app-frame-chrome';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderUi } from './render';

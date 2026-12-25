@@ -12,7 +12,7 @@ import {
   type WorkspaceModel,
 } from './workspace-model';
 
-export const REPO_ROOT = join(import.meta.dirname, '../../..');
+export const REPO_ROOT = join(import.meta.dirname, '../../../..');
 export type PackageEdges = ReadonlyMap<string, readonly string[]>;
 
 function importedPackage(

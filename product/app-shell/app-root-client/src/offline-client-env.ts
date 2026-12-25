@@ -1,10 +1,10 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { ClientPubSubArgs } from '@libs/app-env-client-ts/create-client-pubsub';
-import { withNetworkState } from '@libs/app-root-shared-ts/app-sync-lifecycle';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { requestHref } from '@pkgs/http-client-shared-ts/origin-href';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { requestHref } from '@platform/http-client-shared/origin-href';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
+import { withNetworkState } from '@product/app-root-shared/app-sync-lifecycle';
 import { createOfflineAuthClient } from './offline-auth-client';
 import { createOfflineAudioPlayback } from './offline-network-audio';
 import {

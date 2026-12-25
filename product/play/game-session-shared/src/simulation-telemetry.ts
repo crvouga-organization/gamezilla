@@ -1,6 +1,6 @@
-import type { SimulationReplicaSample } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+import { recordExperience } from '@platform/observability-shared/experience-metrics';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import type { SimulationReplicaSample } from '@product/game-simulation-shared/simulation-replica';
 
 const dimensions = { 'game.mode': ['room', 'matched', 'local'] } as const;
 const tickDuration = createMetric({

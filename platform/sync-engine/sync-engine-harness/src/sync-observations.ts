@@ -1,11 +1,10 @@
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { mutationStatus } from '@platform/sync-engine-client/mutation-status';
 import {
   assertJsonValue,
   type JsonValue,
-} from '@pkgs/harness-root-shared-ts/json';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-
-import { mutationStatus } from '@pkgs/sync-engine-client-ts/mutation-status';
+} from '@platform/test-runtime-shared/json';
 import type { HarnessClient } from './client';
 import { isClosedDatabaseError, readOrElseWhenClosed } from './invariants';
 import type { SyncHarness } from './scenario-system';

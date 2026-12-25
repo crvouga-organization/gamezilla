@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
+import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 
 const NUMBERLINK_TABLE_CUES: readonly string[] = ['pair-connected', 'path-cut'];
 
@@ -51,7 +51,7 @@ test('the solving stroke leaves feedback to the puzzle completion cue', () => {
 test('Numberlink preloads its board assets and co-locates NumberlinkReview with NumberlinkPlayer', async () => {
   await numberlinkGameClient.preloadMenu();
   const playerModule = await import(
-    '@libs/numberlink-client-ts/numberlink-player'
+    '@product/numberlink-client/numberlink-player'
   );
   expect(typeof playerModule.NumberlinkPlayer).toBe('function');
   expect(typeof playerModule.NumberlinkReview).toBe('function');

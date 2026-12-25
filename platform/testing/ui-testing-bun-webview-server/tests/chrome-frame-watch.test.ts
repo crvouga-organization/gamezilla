@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { reviveBrowserError } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-channel';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { reviveBrowserError } from '@platform/ui-testing-bun-webview-server/browser-process-channel';
 import {
   type BrowserDevice,
   createBrowserRequestHandler,
-} from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
+} from '@platform/ui-testing-bun-webview-server/browser-process-server';
 import {
   FROZEN_FRAME_MS,
   frameMonitorScript,
   LAGGING_FRAME_MS,
   type LongFrame,
   MAIN_THREAD_FRAME_BINDING,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-monitor';
+} from '@platform/ui-testing-bun-webview-server/chrome-frame-monitor';
 import {
   isMainThreadFreezeError,
   watchChromeFrames,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
-import { watchChromeLayout } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-layout-watch';
+} from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
+import { watchChromeLayout } from '@platform/ui-testing-bun-webview-server/chrome-layout-watch';
 import { fakeDriver, fakeNode, messageField } from './browser-driver.fixture';
 
 const APP = 'http://app.test';

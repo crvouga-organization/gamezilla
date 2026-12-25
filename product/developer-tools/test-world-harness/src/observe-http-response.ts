@@ -1,4 +1,4 @@
-import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
 
 export function observeHttpResponse(
   work: Promise<Response>,

@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { lastOf } from '@pkgs/observability-archive-shared-ts/metric-query';
-import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
-import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
+import { assert } from '@platform/assert-shared/singleton';
+import { lastOf } from '@platform/observability-archive-shared/metric-query';
+import { alertedObjective } from '@platform/openslo-shared/alert-policy';
+import type { OpenSloDoc } from '@platform/openslo-shared/model';
 import type { AlertRule, Firing, RuleQuestion } from './alert-rule';
 import { ruleKey } from './alert-rule';
 import type { SliceCounts } from './indicator-counts';
@@ -137,7 +137,7 @@ export function certificateRules(): readonly AlertRule[] {
     owner: 'runtime',
     covers: [],
     summary: `The TLS certificate the outside probes were shown expires within ${String(days)} days. Once it expires nobody can open the app. Certificates are issued by Cloudflare for the edge hosts; check that renewal is not blocked (DNS validation, a paused zone).`,
-    runbook: `${REPOSITORY_URL}/libs/observability-server-ts/src/companion-alerts.ts`,
+    runbook: `${REPOSITORY_URL}/product/infrastructure/infra-observability-server/src/companion-alerts.ts`,
     investigate: 'bun obs last --window 1h --source prod',
     productionOnly: false,
     metrics: [PROBE_CERT_EXPIRY_METRIC.name],

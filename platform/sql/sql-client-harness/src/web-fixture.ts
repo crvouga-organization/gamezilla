@@ -4,11 +4,11 @@ import {
   type RpcResponse,
   type SqlWire,
   serializeSql,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   sqlDbHostSharedWorkerName,
   sqlDbHostSharedWorkerUrl,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
+} from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
 
 export function fixtureCommand(
   statement: SqlWire,

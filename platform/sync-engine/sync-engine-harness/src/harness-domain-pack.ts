@@ -1,13 +1,13 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { InvariantViolation } from './invariant-tracker';
 
 export type HarnessSessionQuery = {

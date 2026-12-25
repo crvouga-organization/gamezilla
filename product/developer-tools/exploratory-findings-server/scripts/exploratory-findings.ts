@@ -2,7 +2,7 @@
 // @io-wall-ok filesystem process environment
 import { appendFileSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import { fileFindings, filingSummary } from '../src/file-findings';
 import { EXPLORATORY_LABELS } from '../src/finding-labels';
 import { readFindingsFile } from '../src/findings-file';

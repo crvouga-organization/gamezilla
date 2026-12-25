@@ -1,15 +1,15 @@
 import { expect, spyOn, test } from 'bun:test';
-import * as user from '@libs/auth-client-ts/use-current-user';
-import { useTournamentRecords } from '@libs/game-session-client-ts/use-game-records';
-import { GameSessionHandsAttr } from '@libs/game-session-shared-ts/game-session-hands';
-import { GameSessionSetupsAttr } from '@libs/game-session-shared-ts/game-session-setup';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import * as user from '@product/auth-client/use-current-user';
+import { useTournamentRecords } from '@product/game-session-client/use-game-records';
+import { GameSessionHandsAttr } from '@product/game-session-shared/game-session-hands';
+import { GameSessionSetupsAttr } from '@product/game-session-shared/game-session-setup';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import * as room from '@libs/spaces-client-ts/use-space-room-selector';
-import * as turn from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import * as room from '@product/spaces-client/use-space-room-selector';
+import * as turn from '@product/turn-game-client/turn-games-context';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { raceGame } from './reference-race-game';
 

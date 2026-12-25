@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
+import { studyVariations } from '@product/chess-companion-shared/chess-reader';
 import { Chess } from 'chess.js';
 
 test('study shows distinct legal continuations and stops at mate', () => {

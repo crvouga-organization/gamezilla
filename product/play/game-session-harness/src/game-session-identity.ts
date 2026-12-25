@@ -1,6 +1,6 @@
-import { ensureActor } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { deviceMemberIdOf } from '@libs/harness-ts/identity';
+import { ensureActor } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { deviceMemberIdOf } from '@product/test-world-harness/identity';
 
 export async function readGameSessionIdentity(
   s: ProductHarness,

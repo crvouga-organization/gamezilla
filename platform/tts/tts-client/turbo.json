@@ -4,15 +4,15 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-shared-ts#src",
-        "@pkgs/http-client-client-ts#src",
-        "@pkgs/object-store-root-client-ts#src",
-        "@pkgs/object-store-root-shared-ts#src",
-        "@pkgs/solid-context-client-ts#src",
-        "@pkgs/sounds-client-ts#src",
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/tts-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/http-context-client#src",
+        "@platform/object-store-client#src",
+        "@platform/object-store-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/tts-shared#src"
       ]
     }
   }

@@ -3,7 +3,7 @@ import type {
   EndpointId,
   FlowKey,
   Network as KernelNetwork,
-} from '@pkgs/harness-root-shared-ts/network-state';
+} from '@platform/test-runtime-shared/network-state';
 
 import type { HarnessFaultOptions } from './faults';
 import type { ClientTraffic, HarnessTraffic } from './traffic';

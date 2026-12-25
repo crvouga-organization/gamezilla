@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const SQL_IDENTIFIER_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SQL_PREFIX_REGEX = /^([A-Za-z_][A-Za-z0-9_]*\.)?$/;

@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { matchedClockObservation } from '@libs/game-matchmaking-harness-ts/matched-clock-observation';
-import { matchedClockReferenceAt } from '@libs/game-matchmaking-harness-ts/matched-game-wait';
+import { matchedClockObservation } from '@product/game-matchmaking-harness/matched-clock-observation';
+import { matchedClockReferenceAt } from '@product/game-matchmaking-harness/matched-game-wait';
 import {
   acceptedMoves,
   bothBoards,
@@ -9,16 +9,16 @@ import {
   sameBoards,
   viewerOf,
   winner,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   multiplayerView,
   shownMultiplayerClock,
   shownMultiplayerClockDays,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { passMultiplayerDays } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { passMultiplayerDays } from '@product/game-matchmaking-harness/multiplayer-time';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { daily } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import { firstMoveOf, firstMoves, pairedAt } from './matched-game';

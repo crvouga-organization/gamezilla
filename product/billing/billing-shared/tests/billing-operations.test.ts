@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import {
   BILLING_OPERATION_REJECTIONS,
   BILLING_OPERATIONS,
@@ -7,9 +8,8 @@ import {
   openBillingPortal,
   refreshMembership,
   startCheckout,
-} from '@libs/billing-shared-ts/billing-operations';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/billing-shared/billing-operations';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
 
 describe('billing operations schemas and serialization', () => {
   test('validates checkout and portal return URLs and optional pricing fields', async () => {

@@ -1,7 +1,7 @@
 import type {
   DurableObjectKvStorage,
   DurableObjectKvTransaction,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/types';
 
 export class MemoryKv implements DurableObjectKvStorage {
   values = new Map<string, unknown>();

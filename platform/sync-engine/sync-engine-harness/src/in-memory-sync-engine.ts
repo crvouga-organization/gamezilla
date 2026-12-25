@@ -1,33 +1,33 @@
 import { Database } from 'bun:sqlite';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { assertSqlIdentifier } from '@pkgs/sql-root-shared-ts/assert-sql-identifier';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { MutationFeedback } from '@pkgs/sync-engine-client-ts/mutation-status';
-import type { WatchSqlHandle } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
-import { createSharedWatchRegistry } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
-import { createSubscribeQueries } from '@pkgs/sync-engine-client-ts/subscribe-queries';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { raw } from '@platform/sql-shared/sql';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
+import type { WatchSqlHandle } from '@platform/sync-engine-client/shared-watch-registry';
+import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { createSubscribeQueries } from '@platform/sync-engine-client/subscribe-queries';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   SyncEngineStatus,
   SyncStatusSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-status';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
+} from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { describeQuery } from '@pkgs/sync-engine-snapshots-client-ts/describe-query';
+} from '@platform/sync-engine-shared/queries-types';
+import { describeQuery } from '@platform/sync-engine-snapshots-client/describe-query';
 import type {
   QueryState,
   QueryWatch,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-snapshots-client/query-state';
 import { createMemoryBlobs } from './memory-blobs';
 
 function createStatusStore(): {

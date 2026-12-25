@@ -1,16 +1,10 @@
-import { RequestSimulationSnapshot } from '@libs/game-simulation-protocol-shared-ts/simulation-snapshot-request';
-import {
-  SpaceDeviceControlAttr,
-  SpaceDeviceControlChanged,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
 import {
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
   type Message,
-} from '@pkgs/message-shared-ts/message';
-import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/message-shared/message';
+import { isReservedRoomIdentity } from '@platform/room-shared/service-identity';
 import {
   type HandleResult,
   ROOM_ERROR_TYPE,
@@ -18,7 +12,13 @@ import {
   type RoomCommand,
   type RoomError,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { RequestSimulationSnapshot } from '@product/game-simulation-protocol-shared/simulation-snapshot-request';
+import {
+  SpaceDeviceControlAttr,
+  SpaceDeviceControlChanged,
+} from '@product/spaces-device-shared/space-device-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { NoteActivity } from './space-activity';
 import { AnnounceMemberJoined } from './space-log-messages';
 import { MarkQuiet } from './space-quiet';
@@ -26,8 +26,8 @@ import { MarkQuiet } from './space-quiet';
 export type {
   SpaceDeviceControl,
   SpaceDeviceControls,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-export { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
+} from '@product/spaces-device-shared/space-device-state';
+export { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 
 const nonempty = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;

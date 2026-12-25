@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { pubsubSocketUrl } from '@libs/app-env-client-ts/create-client-pubsub';
+import { pubsubSocketUrl } from '@product/app-env-client/create-client-pubsub';
 
 test('the synced live-update path opens on the API origin the device uses', () => {
   expect(pubsubSocketUrl('/api/pubsub', 'https://app.example.test')).toBe(

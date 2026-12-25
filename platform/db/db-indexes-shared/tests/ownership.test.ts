@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   isOwnedName,
   ownedIndexName,
-} from '@pkgs/db-indexes-root-shared-ts/naming';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/naming';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import type { GenDbState } from './db-state';
 import { genDbState } from './db-state';

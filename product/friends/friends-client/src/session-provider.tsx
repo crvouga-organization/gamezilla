@@ -1,10 +1,10 @@
-import { NotificationSourceProvider } from '@libs/notifications-client-ts/notification-sources';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { ProfileScreenSlotsProvider } from '@libs/profile-client-ts/profile-screen-slots';
-import { SearchResultSlotsProvider } from '@libs/search-client-ts/search-result-slots';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { NotificationSourceProvider } from '@product/notifications-client/notification-sources';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { ProfileScreenSlotsProvider } from '@product/profile-client/profile-screen-slots';
+import { SearchResultSlotsProvider } from '@product/search-client/search-result-slots';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 

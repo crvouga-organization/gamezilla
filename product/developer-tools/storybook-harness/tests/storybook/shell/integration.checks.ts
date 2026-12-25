@@ -28,7 +28,7 @@ test('storybook integration: space management stories document the production co
           reactComponentMeta: {
             exportName: name,
             filePath: expect.stringContaining(
-              `/libs/spaces-client-ts/src/${file}.tsx`
+              `/product/spaces/spaces-client/src/${file}.tsx`
             ),
           },
         },

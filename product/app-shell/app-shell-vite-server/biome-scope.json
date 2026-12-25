@@ -1,8 +1,8 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
-    "!**/pkgs/vite-workspace-resolver-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/product/app-shell/app-shell-vite-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/vite-workspace-resolver-server-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/product/app-shell/app-shell-vite-server/src/**/*.{ts,tsx}"
   ]
 }

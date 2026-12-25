@@ -1,9 +1,9 @@
-import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import {
   decodeArena,
   LIGHT_CYCLES_RIDERS,

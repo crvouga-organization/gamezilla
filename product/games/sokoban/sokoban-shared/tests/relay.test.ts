@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { gameRoomFixture } from '@libs/spaces-shared-ts/game-room.example';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
+import { gameRoomFixture } from '@product/spaces-shared/game-room.example';
 import {
   ChangeRelay,
   changeSchema,

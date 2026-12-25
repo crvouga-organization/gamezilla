@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { PERMISSIONS_PRIVACY } from './account-privacy';
 import { PERMISSIONS_MUTATIONS } from './mutations';
 import { PERMISSIONS_QUERIES } from './queries';

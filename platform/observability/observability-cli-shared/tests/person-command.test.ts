@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 const NOW_MS = Date.parse('2026-10-21T03:00:00.000Z');
 const AT_MS = Date.parse('2026-10-21T02:00:00.000Z');

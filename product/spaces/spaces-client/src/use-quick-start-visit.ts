@@ -1,14 +1,14 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  type QuickPlayKind,
-  quickPlayKind,
-} from '@libs/quick-play-client-ts/quick-play-kind';
-import type { QuickStart } from '@libs/quick-play-client-ts/quick-start-context';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  type QuickPlayKind,
+  quickPlayKind,
+} from '@product/quick-play-client/quick-play-kind';
+import type { QuickStart } from '@product/quick-play-client/quick-start-context';
 import {
   type Accessor,
   createEffect,

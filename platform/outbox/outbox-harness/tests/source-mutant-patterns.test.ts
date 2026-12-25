@@ -5,13 +5,13 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { SOURCE_MUTANTS } from '@pkgs/outbox-formal-harness-ts/source-mutants';
+} from '@platform/fs-server/workspaces';
+import { SOURCE_MUTANTS } from '@platform/outbox-formal-harness/source-mutants';
 
 const SOURCE_DIR = join(
   workspaceByName(
     readWorkspaces(findWorkspaceRoot(import.meta.dir)),
-    '@pkgs/outbox-shared-ts'
+    '@platform/outbox-shared'
   ).directory,
   'src'
 );

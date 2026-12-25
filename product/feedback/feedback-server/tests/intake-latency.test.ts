@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock } from '@platform/clock-shared/types';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   BUG_REPORT_PATH,
   createBugReportHttpApp,
-} from '@pkgs/feedback-server-ts/bug-report-http-app';
-import { objectStoreBugReportStore } from '@pkgs/feedback-server-ts/object-store-bug-reports';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@product/feedback-server/bug-report-http-app';
+import { objectStoreBugReportStore } from '@product/feedback-server/object-store-bug-reports';
 
 const ORIGIN = 'https://app.example';
 const ALICE = '22222222-2222-4222-8222-222222222222';

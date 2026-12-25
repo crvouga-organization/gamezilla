@@ -1,26 +1,25 @@
 import { expect } from 'bun:test';
-
-import { restartApp } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
 import {
   openSpacesTab,
   returnToLobby,
   returnToOwnSpace,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   forgetSpace,
   tryReachingSpaceAgain,
-} from '@libs/spaces-harness-ts/space-unreachable';
+} from '@product/spaces-harness/space-unreachable';
 import {
   lobbySpaceCardVisible,
   readSpaceLink,
   spaceRetryOffered,
   spaceUnreachableShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { restartApp } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 
 const SECOND_MS = 1_000;
 const SETTLES_MS = 20 * SECOND_MS;

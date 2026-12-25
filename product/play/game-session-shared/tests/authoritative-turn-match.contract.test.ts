@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { ROOM_WIRE_KIND } from '@platform/room-shared/wire';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MatchMoveApplied,
   MultiplayerGameChanged,
   matchRoomGame,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
-import { reconcileLiveGames } from '@libs/game-matchmaking-shared-ts/reconcile-live-games';
-import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { ROOM_WIRE_KIND } from '@pkgs/room-root-shared-ts/wire';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/game-matchmaking-shared/match-room';
+import { matchWinners } from '@product/game-matchmaking-shared/match-winners';
+import { reconcileLiveGames } from '@product/game-matchmaking-shared/reconcile-live-games';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   createAuthoritativeFixture,
   MINI_C4,

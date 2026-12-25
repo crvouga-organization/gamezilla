@@ -2,14 +2,14 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceCategory,
   workspaceOwner,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 
 export function source(path: string): ts.SourceFile {
@@ -209,7 +209,7 @@ export function componentModule(path: string): string | null {
     workspace === undefined ||
     workspaceCategory(workspace) !== 'client' ||
     workspace.manifest['language'] !== 'typescript' ||
-    workspace.name === '@pkgs/harness-console-client-ts'
+    workspace.name === '@product/test-console-client'
   )
     return null;
   const prefix = `${workspace.path}/src/`;

@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import { expectInSync } from '@pkgs/room-root-harness-ts/expect-in-sync';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
+import { expectInSync } from '@platform/room-harness/expect-in-sync';
+import type { RoomHarness } from '@platform/room-harness/harness';
 import {
   clientIds,
   connected,
   inSync,
-} from '@pkgs/room-root-harness-ts/observations';
+} from '@platform/room-harness/observations';
 import {
   expectHashMatch,
   readRejection,
-} from '@pkgs/room-root-harness-ts/read-state';
+} from '@platform/room-harness/read-state';
 import {
   addClient,
   connect,
   crash,
   disconnect,
   restart,
-} from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/room-actions';
 import type { RoomWorld } from './world';
 import { Given, Then, When } from './world';
 

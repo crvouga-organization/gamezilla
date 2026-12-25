@@ -1,12 +1,9 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import {
-  decideQuota,
-  quotaWindowOf,
-} from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type { Decision } from '@platform/policy-shared/decision';
+import { decideQuota, quotaWindowOf } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { sqlWindowStartIso, unitsSince } from './ledger-time';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';

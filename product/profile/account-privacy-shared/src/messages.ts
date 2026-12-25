@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 
 export type PrivacyAccount = { readonly accountId: string };
 const namespace = createMessageNamespace('profile', 'privacy');

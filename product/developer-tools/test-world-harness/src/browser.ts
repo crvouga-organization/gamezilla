@@ -1,18 +1,18 @@
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from '@pkgs/auth-inhouse-client-ts/auth-client-oauth';
-import { oauthNavigation } from '@pkgs/auth-inhouse-shared-ts/oauth-navigation';
-import type { OpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/sign-in-inhouse-client/auth-client-oauth';
+import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
+import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import type {
   ExternalPage,
   ExternalSession,
   ExternalTab,
   FormFields,
-} from '@pkgs/ui-shell-client-ts/external-session';
+} from '@product/ui-shell-client/external-session';
 import { type Accessor, createSignal } from 'solid-js';
 
 import { requestHref } from './http-request';

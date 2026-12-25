@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   createPostgresCluster,
   scheduleOn,
-} from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/storage-scenarios-harness/postgres-cluster';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import { createRng } from '@platform/test-runtime-shared/rng';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { acceptsStep, COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
 import { HOUSEKEEPING } from '../src/cases';
@@ -28,7 +28,7 @@ import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
 import { ask, type Commands, openCommands, signInAll } from './command-script';
 
-const REPOSITORY = join(import.meta.dir, '../../..');
+const REPOSITORY = join(import.meta.dir, '../../../..');
 const RECIPES = 40;
 const MOST_ROUNDS = 150;
 

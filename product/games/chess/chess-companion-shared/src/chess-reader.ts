@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { Chess } from 'chess.js';
 import { moveUci } from './engine-move-code';
 import { EngineSearch, mateDistance } from './engine-search';

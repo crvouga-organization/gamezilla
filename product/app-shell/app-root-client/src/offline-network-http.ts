@@ -1,6 +1,6 @@
-import { trackAbortableResponse } from '@pkgs/http-client-shared-ts/abortable-response';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import { trackAbortableResponse } from '@platform/http-client-shared/abortable-response';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { OfflineNetworkController } from './offline-network-controller';
 
 const VOLUNTARY_OFFLINE_MESSAGE =

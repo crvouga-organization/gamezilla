@@ -1,12 +1,12 @@
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import type {
-  Clock,
-  Timers,
-} from '@pkgs/harness-root-shared-ts/resting-timers';
 import type {
   RoomServicePort,
   RoomServiceReceipt,
-} from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/room-shared/room-service';
+import type {
+  Clock,
+  Timers,
+} from '@platform/test-runtime-shared/resting-timers';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { HOST } from './space-people';
 
 export type CallTrouble =

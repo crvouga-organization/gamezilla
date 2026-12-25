@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { CONFLICT_RETRY_ATTEMPTS } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { CONFLICT_RETRY_ATTEMPTS } from '@platform/sql-client-shared/conflict-retry';
+import sql from '@platform/sql-shared/sql';
 import { provisioningHost } from './account-provisioning-conflict-fixture';
 
 const conflict = Object.assign(

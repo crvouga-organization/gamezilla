@@ -1,4 +1,4 @@
-import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import type { SubscriptionProviderSecretDef } from '@platform/payments-shared/provider-module';
 
 import { StripeSecretKeys } from './secret-keys';
 

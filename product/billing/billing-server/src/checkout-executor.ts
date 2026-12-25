@@ -1,24 +1,24 @@
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import {
-  BILLING_OPERATION_REJECTIONS,
-  startCheckout,
-} from '@libs/billing-shared-ts/billing-operations';
-import { recordPendingCheckout } from '@libs/billing-shared-ts/checkout-settlement';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { decideForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { BILLING_LIFECYCLE_METRICS } from '@platform/observability-shared/billing-metrics';
+import { createMetric } from '@platform/observability-shared/metric-contract';
 import type {
   StartCheckoutInput,
   StartCheckoutResult,
   SubscriptionBilling,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { requireAction } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import { rejectOperation } from '@pkgs/sync-engine-server-ts/operation-errors';
+} from '@platform/payments-shared/subscription';
+import type { ExecuteCtx } from '@platform/sync-engine-results-shared/mutation-executor';
+import { requireAction } from '@platform/sync-engine-results-shared/mutation-executor';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import { rejectOperation } from '@platform/sync-engine-server/operation-errors';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import {
+  BILLING_OPERATION_REJECTIONS,
+  startCheckout,
+} from '@product/billing-shared/billing-operations';
+import { recordPendingCheckout } from '@product/billing-shared/checkout-settlement';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { decideForActor } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   applyCurrentMembership,
   transactWith,

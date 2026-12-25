@@ -1,6 +1,6 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { webStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { webStorageArea } from '@platform/browser-client/web-storage-area';
+import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import type { BrowserWindow } from './experience-frames';
 import {
   type LoadedResource,

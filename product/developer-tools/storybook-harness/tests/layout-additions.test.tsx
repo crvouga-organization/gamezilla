@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { Image } from '@pkgs/ui-root-client-ts/image';
-import { Layer } from '@pkgs/ui-root-client-ts/layer';
-import { Spacer } from '@pkgs/ui-root-client-ts/spacer';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Image } from '@platform/ui-client/image';
+import { Layer } from '@platform/ui-client/layer';
+import { Spacer } from '@platform/ui-client/spacer';
+import { StackHorizontal } from '@platform/ui-client/stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { mustQuery, renderUi } from './render';
 

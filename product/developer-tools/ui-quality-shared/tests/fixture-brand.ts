@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 const FIXTURE_PATH = resolve(
   import.meta.dirname,
-  '../../../libs/product-identity/fixtures/verification-identity.json'
+  '../../../brand/product-identity-shared-neutral/fixtures/verification-identity.json'
 );
 
 function readBrandName(): string {

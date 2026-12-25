@@ -194,34 +194,37 @@ function locationAssignments(source: ts.SourceFile): readonly ts.Node[] {
   });
 }
 
-const PLATFORM = ['pkgs/device-client-ts', 'pkgs/device-capacitor-client-ts'];
+const PLATFORM = [
+  'platform/device/device-client',
+  'platform/device/device-capacitor-client',
+];
 const WEB_ADAPTERS = new Set([
-  'pkgs/browser-client-ts',
-  'pkgs/kv-web-client-ts',
-  'pkgs/secure-storage-web-client-ts',
-  'pkgs/sql-client-sqlite-web-client-ts',
+  'platform/system/browser-client',
+  'platform/kv/kv-web-client',
+  'platform/secrets/secure-storage-web-client',
+  'platform/sql/sql-client-sqlite-web-client',
 ]);
 const GESTURE_PACKAGES = [
-  'pkgs/battleship-board-client-ts',
-  'pkgs/chess-board-root-client-ts',
-  'pkgs/hearts-board-client-ts',
-  'pkgs/quoridor-board-client-ts',
-  'pkgs/sokoban-board-client-ts',
-  'pkgs/ui-devtools-client-ts',
+  'product/games/battleship/battleship-board-client',
+  'product/games/chess/chess-board-client',
+  'product/games/hearts/hearts-board-client',
+  'product/games/quoridor/quoridor-board-client',
+  'product/games/sokoban/sokoban-board-client',
+  'platform/ui/ui-devtools-client',
 ];
 const DESIGN_SYSTEM = [...DESIGN_SYSTEM_PACKAGES];
-const MEASUREMENT = ['pkgs/observability-root-client-ts'];
+const MEASUREMENT = ['platform/observability/observability-client'];
 const SOUND_OWNERS = [
-  'pkgs/sounds-client-ts',
-  'pkgs/design-system-client-ts',
-  'pkgs/game-sensory-client-ts',
-  'pkgs/chess-board-root-client-ts',
-  'pkgs/tts-root-client-ts',
+  'platform/sounds/sounds-client',
+  'platform/ui/design-system-client',
+  'product/play/game-sensory-client',
+  'product/games/chess/chess-board-client',
+  'platform/tts/tts-client',
 ];
 const HAPTICS_OWNERS = [
   ...PLATFORM,
-  'pkgs/design-system-client-ts',
-  'pkgs/game-sensory-client-ts',
+  'platform/ui/design-system-client',
+  'product/play/game-sensory-client',
 ];
 
 const RULES: readonly Rule[] = [
@@ -229,7 +232,7 @@ const RULES: readonly Rule[] = [
     id: 'platform-sdk-import',
     message: 'imports a native platform SDK',
     instead:
-      'a typed port in @pkgs/device-shared-ts implemented once in @pkgs/device-client-ts',
+      'a typed port in @platform/device-shared implemented once in @platform/device-client',
     owners: PLATFORM,
     find: importsMatching(
       /^@(capacitor|capacitor-community|ionic|tauri-apps)\/|^cordova/
@@ -239,8 +242,8 @@ const RULES: readonly Rule[] = [
     id: 'router-import',
     message: 'imports the router directly',
     instead:
-      'the AppRouter facade from @pkgs/ui-root-client-ts/app-router (`useRouter`, `usePathname`, `useLocalSearchParams`)',
-    owners: [...DESIGN_SYSTEM, 'libs/app-root-client-ts'],
+      'the AppRouter facade from @platform/ui-client/app-router (`useRouter`, `usePathname`, `useLocalSearchParams`)',
+    owners: [...DESIGN_SYSTEM, 'product/app-shell/app-root-client'],
     find: importsMatching(/^@solidjs\/router$/),
   },
   {
@@ -256,7 +259,7 @@ const RULES: readonly Rule[] = [
     id: 'platform-sniffing',
     message: 'sniffs the platform',
     instead:
-      'a capability on a port in @pkgs/device-shared-ts, never a platform name',
+      'a capability on a port in @platform/device-shared, never a platform name',
     owners: [...PLATFORM, ...MEASUREMENT],
     find: (source) => chainMatches(source, (chain) => SNIFFING.has(chain)),
   },
@@ -275,12 +278,12 @@ const RULES: readonly Rule[] = [
     id: 'direct-clipboard',
     message: 'reads or writes the system clipboard directly',
     instead:
-      'the ClipboardPort (`env.clipboard` or `useClipboard` from `@pkgs/device-client-ts/solid`) so multi-actor and headless tests stay isolated',
+      'the ClipboardPort (`env.clipboard` or `useClipboard` from `@platform/device-client/solid`) so multi-actor and headless tests stay isolated',
     owners: [
       ...PLATFORM,
-      'pkgs/ui-recovery-client-ts',
-      'pkgs/feedback-client-ts',
-      'pkgs/harness-console-client-ts',
+      'platform/ui/ui-recovery-client',
+      'product/feedback/feedback-client',
+      'product/developer-tools/test-console-client',
     ],
     adapters: true,
     find: (source) =>
@@ -296,7 +299,7 @@ const RULES: readonly Rule[] = [
     message: 'reads device geolocation directly',
     instead:
       'the GeolocationPort (`env.geolocation`) on `ClientEnv` so location access is injected at the composition root',
-    owners: [...PLATFORM, 'libs/app-root-client-ts'],
+    owners: [...PLATFORM, 'product/app-shell/app-root-client'],
     adapters: true,
     find: (source) =>
       chainMatches(
@@ -310,7 +313,7 @@ const RULES: readonly Rule[] = [
     id: 'direct-sound-playback',
     message: 'plays or names a sound itself',
     instead:
-      'a cue: a design-system component or `useUiCue` for what a person did, the game `cues` declaration for what a board made happen, or `@pkgs/design-system-client-ts/sound-controls` for sound preferences; the theme in the composition root decides the sound',
+      'a cue: a design-system component or `useUiCue` for what a person did, the game `cues` declaration for what a board made happen, or `@platform/design-system-client/sound-controls` for sound preferences; the theme in the composition root decides the sound',
     owners: SOUND_OWNERS,
     find: soundPlaybackImports,
   },
@@ -319,8 +322,8 @@ const RULES: readonly Rule[] = [
     message:
       'imports a raw audio asset, sound catalog file, or constructs HTMLAudioElement directly',
     instead:
-      'semantic cues mapped in pkgs/sounds-shared-ts/sounds.yaml and played through the design system sound engine',
-    owners: [...SOUND_OWNERS, 'pkgs/sounds-shared-ts'],
+      'semantic cues mapped in platform/sounds/sounds-shared/sounds.yaml and played through the design system sound engine',
+    owners: [...SOUND_OWNERS, 'platform/sounds/sounds-shared'],
     find: rawSoundAssetsOrConstructors,
   },
   {
@@ -342,7 +345,7 @@ const RULES: readonly Rule[] = [
     id: 'gesture-recognizer',
     message: 'recognizes pointer, touch or wheel gestures itself',
     instead:
-      'a design-system primitive (Pressable, Button, ScrollView, sheet, swipe row); a new gesture is a new primitive in @pkgs/ui-root-client-ts',
+      'a design-system primitive (Pressable, Button, ScrollView, sheet, swipe row); a new gesture is a new primitive in @platform/ui-client',
     owners: [...DESIGN_SYSTEM, ...GESTURE_PACKAGES],
     find: gestureRecognizers,
   },
@@ -364,7 +367,7 @@ const RULES: readonly Rule[] = [
       ...DESIGN_SYSTEM,
       ...PLATFORM,
       ...MEASUREMENT,
-      'pkgs/clock-client-ts',
+      'platform/std/clock-client',
     ],
     find: (source) =>
       chainMatches(source, (chain) =>
@@ -383,7 +386,7 @@ const RULES: readonly Rule[] = [
   {
     id: 'animation-library-import',
     message: 'imports a third-party animation library',
-    instead: 'the CSS motion primitives in @pkgs/ui-root-client-ts',
+    instead: 'the CSS motion primitives in @platform/ui-client',
     owners: [],
     find: importsMatching(ANIMATION_LIBRARY_IMPORT),
   },
@@ -391,7 +394,7 @@ const RULES: readonly Rule[] = [
     id: 'module-scope-cache',
     message: 'keeps a module-scope Map or Set that nothing bounds',
     instead:
-      'a bounded cache (createBoundedCache from @pkgs/cache-shared-ts/bounded-cache) or state owned by a component, port or WeakMap',
+      'a bounded cache (createBoundedCache from @platform/cache-shared/bounded-cache) or state owned by a component, port or WeakMap',
     owners: [],
     find: moduleScopeCaches,
   },
@@ -451,7 +454,7 @@ function staleExceptions(
     )
     .map(
       (exception) =>
-        `${exception.path}: [${exception.rule}] stale exception — the violation is gone, delete the entry from libs/tools-harness-ts/scripts/platform-exceptions.ts`
+        `${exception.path}: [${exception.rule}] stale exception — the violation is gone, delete the entry from platform/build/workspace-cli-harness/scripts/platform-exceptions.ts`
     );
 }
 

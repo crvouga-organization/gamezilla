@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   checkGitignoreBaseline,
   checkGitRenames,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DRIFT_STOP_SIGNALS } from '@libs/infra-shared-ts/drift-process-policy';
+import { DRIFT_STOP_SIGNALS } from '@product/infra-shared/drift-process-policy';
 
 const SCRIPT = join(import.meta.dirname, '../scripts/drift-verify.ts');
 

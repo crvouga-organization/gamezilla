@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 
 const X_ANON_ID = 'x-anon-id';
 

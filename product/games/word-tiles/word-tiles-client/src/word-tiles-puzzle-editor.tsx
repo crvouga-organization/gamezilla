@@ -1,24 +1,24 @@
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { t } from '@lingui/core/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { ComposePosition } from '@product/game-board-ui-client/composition';
+import { WordPosition } from '@product/game-board-ui-client/letters';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
 import {
   cellName,
   parseCell,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { newPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-board';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { newPosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   readPuzzle,
   type WordTilesPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { t } from '@lingui/core/macro';
-import { ComposePosition } from '@pkgs/game-board-ui-client-ts/composition';
-import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';

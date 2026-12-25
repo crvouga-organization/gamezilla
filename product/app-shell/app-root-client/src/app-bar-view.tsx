@@ -1,7 +1,7 @@
-import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
-import { brandMarkSource } from '@libs/product-brand-shared-ts/brand-mark';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { Navigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Navigation } from '@platform/ui-semantic-client/semantic-page';
+import { isAppTabActive } from '@product/app-root-shared/is-app-tab-active';
+import { brandMarkSource } from '@product/product-brand-shared/brand-mark';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import type { JSX } from '@solidjs/web';
 import type { AppTabSpec } from './app-tabs';
 

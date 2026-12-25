@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CAPTURE } from '@pkgs/chess-board-root-harness-ts/positions';
+import { CAPTURE } from '@product/chess-board-harness/positions';
 import { useBrowserExample } from './browser-fixture';
 
 const browser = useBrowserExample();

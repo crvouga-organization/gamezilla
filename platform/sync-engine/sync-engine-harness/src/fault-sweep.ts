@@ -1,4 +1,4 @@
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import type { SyncArgs } from './args';
 import { exampleSystem, faultProfileRuntime } from './example-app-system';
 import type { FaultAdversary, FaultMove } from './fault-adversary';

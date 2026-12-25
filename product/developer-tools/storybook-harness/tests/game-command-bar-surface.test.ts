@@ -6,13 +6,13 @@ const source = (file: string): string =>
   readFileSync(join(import.meta.dirname, file), 'utf8');
 
 const FIXED_STAGE = source(
-  '../../game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
+  '../../../play/game-ui-client/src/game-session-layout/fixed-stage.module.css'
 );
 const BAR = source(
-  '../../ui-root-client-ts/src/app-bar/bar-surface.module.css'
+  '../../../../platform/ui/ui-client/src/app-bar/bar-surface.module.css'
 );
 const LOBBY = source(
-  '../../game-ui-client-ts/src/game-lobby/game-lobby.module.css'
+  '../../../play/game-ui-client/src/game-lobby/game-lobby.module.css'
 );
 
 function ruleBody(css: string, header: string): string {

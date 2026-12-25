@@ -1,5 +1,5 @@
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 
 export const DRIVER_KEY_TO_USER_EVENT: Record<DriverKey, string> = {
   enter: '{Enter}',

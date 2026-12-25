@@ -1,4 +1,4 @@
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   DatabaseIcon,
   FlaskConicalIcon,
@@ -7,7 +7,7 @@ import {
   PaintbrushIcon,
   ScrollTextIcon,
   TerminalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import type { TabStripItem } from '../tab-strip-types';

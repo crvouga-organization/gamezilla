@@ -2,7 +2,7 @@ import {
   type Lexicon,
   loadedLexicon,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export type LexiconState =

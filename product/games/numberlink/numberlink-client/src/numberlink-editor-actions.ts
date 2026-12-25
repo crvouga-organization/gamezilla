@@ -1,18 +1,18 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   reserved,
   terrainIssues,
-} from '@libs/numberlink-shared-ts/numberlink-terrain';
+} from '@product/numberlink-shared/numberlink-terrain';
 import type {
   Cell,
   EndpointPair,
   NumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 import {
   inBounds,
   PAIR_COLORS,
   sameCell,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/numberlink-shared/numberlink-types';
 
 export function initialNumberlinkDefinition(): string {
   return JSON.stringify({

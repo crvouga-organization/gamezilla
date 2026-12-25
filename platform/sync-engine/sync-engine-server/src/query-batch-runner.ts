@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseParamsSync } from '@pkgs/sync-engine-shared-ts/standard-schema';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { parseParamsSync } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryBatchItem } from './parse-batch-body';
 import {
   hasWarmSharedCacheEntry,

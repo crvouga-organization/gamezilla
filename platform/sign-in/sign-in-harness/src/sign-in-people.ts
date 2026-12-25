@@ -1,10 +1,10 @@
-import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import { UNSERVED_EMAIL_DOMAIN } from '@platform/sign-in-inhouse-harness/relying-party';
 import type {
   AuthSurface,
   ProviderAnswers,
-} from '@pkgs/auth-inhouse-harness-ts/types';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-inhouse-harness/types';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
 import fc from 'fast-check';
 import { asked, whoIsIn } from './sign-in-moments';
 import type { SignInWorld } from './sign-in-world';

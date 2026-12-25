@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   UsageInfo,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import { fixedClock, RECORDED_EPOCH, RecordingPort } from './recording-port';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

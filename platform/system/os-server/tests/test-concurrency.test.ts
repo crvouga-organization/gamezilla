@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
+import { memoryBudget } from '@platform/os-server/memory-budget';
 import {
   memoryWorkerCeiling,
   specParallelism,
   specWorkerCeiling,
   testConcurrency,
-} from '@pkgs/os-server-ts/test-concurrency';
+} from '@platform/os-server/test-concurrency';
 import { AGENT_FILES, GIB, probe } from './memory-probe-fixture';
 
 test('an 18 GB agent scope on a 64 GB, 24-CPU host gets a safe worker count', () => {

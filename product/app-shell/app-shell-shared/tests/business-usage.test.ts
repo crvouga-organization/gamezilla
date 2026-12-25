@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import type { AnalyticsEvent } from '@platform/observability-shared/event-analytics';
 import {
   businessUsage,
   gameCompletion,
-} from '@libs/runtime-shared-ts/business-usage';
-import type { AnalyticsEvent } from '@pkgs/observability-root-shared-ts/event-analytics';
+} from '@product/app-shell-shared/business-usage';
 
 const day = 86_400_000;
 const start: AnalyticsEvent = {

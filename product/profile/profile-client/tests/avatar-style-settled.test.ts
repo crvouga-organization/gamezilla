@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   avatarStyleSettled,
   renderAvatarSvg,
-} from '@libs/profile-client-ts/avatar-style';
+} from '@product/profile-client/avatar-style';
 import {
   loadedAvatarStyle,
   STYLE_KEYS,
-} from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-styles';
 import { createEffect, createRoot } from 'solid-js';
 
 test('avatarStyleSettled stays false until both the style and SVG renderer are ready', async () => {

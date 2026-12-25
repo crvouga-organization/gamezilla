@@ -1,6 +1,6 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { useTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   type Accessor,
   createEffect,

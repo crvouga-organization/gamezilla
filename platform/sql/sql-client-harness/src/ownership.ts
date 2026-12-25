@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { BrokerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { isSqlOwnerCapacityError } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BrokerPort } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { isSqlOwnerCapacityError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import { persistImage } from './owners';
 import type { SqlClientWebState } from './types';
 import { HARNESS_DB_NAME, nextRpcId, requireBroker, requireTab } from './types';

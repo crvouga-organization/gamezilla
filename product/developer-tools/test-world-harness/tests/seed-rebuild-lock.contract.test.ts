@@ -3,10 +3,10 @@ import { once } from 'node:events';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { withSeedRebuildLock } from '@libs/harness-ts/seed-rebuild-lock';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { withSeedRebuildLock } from '@product/test-world-harness/seed-rebuild-lock';
 
 const SEED_LOCK_POLL_LIMIT = 10_000;
 

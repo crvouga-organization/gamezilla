@@ -1,37 +1,37 @@
 import { expect, test } from 'bun:test';
-import { appendPuzzleInteractionMutation } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
-import { ATTEMPT_TOPIC_MAP } from '@libs/game-puzzle-shared-ts/attempt-topic-map';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { CONTENT_TOPIC_MAP } from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { PUZZLE_TOPIC_MAP } from '@libs/game-puzzle-shared-ts/puzzle-topic-map';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import {
-  createAppModeration,
-  SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { PERMISSIONS_TOPIC_MAP } from '@libs/permissions-shared-ts/topic-map';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import {
   attachPipelinedCommit,
   type SqlClient,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { processMutationsBatch } from '@pkgs/sync-engine-server-ts/process-mutations-batch';
-import { openSaveWave } from '@pkgs/sync-engine-server-ts/save-wave';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
+import { openSaveWave } from '@platform/sync-engine-server/save-wave';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
+import { ATTEMPT_TOPIC_MAP } from '@product/game-puzzle-shared/attempt-topic-map';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { CONTENT_TOPIC_MAP } from '@product/game-puzzle-shared/content-topic-map';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import {
+  createAppModeration,
+  SHIPPED_TEAM_RULES,
+} from '@product/moderation-shared/policy';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { pileContent } from './pile-game';
 
 const billingSubscriptions = defineTable({

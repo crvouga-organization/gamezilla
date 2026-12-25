@@ -1,9 +1,9 @@
-import { connectFourGameClient } from '@libs/connect-four-client-ts/connect-four-game-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { connectFourGameClient } from '@product/connect-four-client/connect-four-game-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   assertHarnessGame,
   sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import { CONNECT_FOUR_ACTIONS } from './connect-four-actions';
 import { establishConnectFourBotPosition } from './connect-four-bots';
 import { CONNECT_FOUR_PLAYABLE } from './connect-four-playable';

@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { registerSpaceRestrictions } from '@libs/spaces-server-ts/space-restrictions';
-import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
-import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { registerSpaceRestrictions } from '@product/spaces-server/space-restrictions';
+import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
+import { registerSpaceWithdrawal } from '@product/spaces-server/space-withdrawal-consumer';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import {
   SpaceMembersRoomAttr,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { ApplySpaceRestrictions } from '@libs/spaces-shared-ts/space-service-command';
+} from '@product/spaces-shared/space-members-messages';
+import { ApplySpaceRestrictions } from '@product/spaces-shared/space-service-command';
 import {
   changeSpaceRoomMembership,
   spaceRoomMembershipChanged,
-} from '@libs/spaces-shared-ts/space-withdrawal';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/spaces-shared/space-withdrawal';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 
 const BlockChanged = createMessageNamespace('space-membership-delivery')(
   'block-changed',

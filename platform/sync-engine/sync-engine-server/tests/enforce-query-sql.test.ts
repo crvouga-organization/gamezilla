@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   enforceEntitySql,
   enforceResultSql,
-} from '@pkgs/sync-engine-server-ts/enforce-query-sql';
+} from '@platform/sync-engine-server/enforce-query-sql';
 import {
   fastAnalyzeEntityRead,
   fastInferResultSources,
-} from '@pkgs/sync-engine-server-ts/fast-query-sql';
+} from '@platform/sync-engine-server/fast-query-sql';
 
 describe('entity query enforcement keeps tombstone rules', () => {
   test('a deleted_at predicate is refused because tombstones must sync', () => {

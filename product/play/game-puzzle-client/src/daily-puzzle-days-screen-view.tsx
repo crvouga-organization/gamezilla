@@ -1,15 +1,15 @@
-import {
-  DAILY_PUZZLES_PATH,
-  dailyPuzzlePath,
-} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import {
+  DAILY_PUZZLES_PATH,
+  dailyPuzzlePath,
+} from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 

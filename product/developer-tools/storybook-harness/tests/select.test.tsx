@@ -1,16 +1,16 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { PickerSection } from '@pkgs/ui-root-client-ts/picker-section';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { PickerSection } from '@platform/ui-client/picker-section';
+import { Select } from '@platform/ui-client/select';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   filterSelectOptions,
   isTypeAheadKey,
   nextSelectOptionIndex,
   selectOptionText,
   typeAheadIndex,
-} from '@pkgs/ui-root-shared-ts/select-logic';
-import type { SelectOption } from '@pkgs/ui-root-shared-ts/select-types';
+} from '@platform/ui-shared/select-logic';
+import type { SelectOption } from '@platform/ui-shared/select-types';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

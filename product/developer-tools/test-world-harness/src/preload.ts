@@ -2,15 +2,15 @@
 
 import { afterAll, afterEach } from 'bun:test';
 import { AsyncLocalStorage as NodeAsyncLocalStorage } from 'node:async_hooks';
-import { setDomWindow } from '@pkgs/bun-test-solid-client-ts/register';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { NodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { NdjsonSpanExporter } from '@pkgs/observability-runtime-shared-ts/ndjson-exporter';
+import { setDomWindow } from '@platform/bun-test-solid-client/register';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { setDefaultLogLevel } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { NdjsonSpanExporter } from '@platform/observability-runtime-shared/ndjson-exporter';
+import type { NodeTelemetry } from '@platform/observability-server/node-node';
+import { createNodeTelemetry } from '@platform/observability-server/node-node';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 declare global {
   var AsyncLocalStorage: typeof NodeAsyncLocalStorage | undefined;

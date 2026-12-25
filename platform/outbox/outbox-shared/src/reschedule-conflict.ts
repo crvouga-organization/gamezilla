@@ -1,15 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { present } from '@platform/assert-shared/present';
+import type { Clock } from '@platform/clock-shared/types';
+import type { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { resolveRetryPolicy } from './define-consumer';
 import {
   type ClaimRow,

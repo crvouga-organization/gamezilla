@@ -5,9 +5,9 @@ import {
   workspaceCategory,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
-import { matchChangedStoryIds } from '@pkgs/ui-quality-shared-ts/presets';
+} from '@platform/fs-server/workspaces';
+import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
+import { matchChangedStoryIds } from '@product/ui-quality-shared/presets';
 import { expandVisualScenarios, formFactorForWidth } from './manifest';
 import {
   matchesScopeAndPattern,
@@ -76,7 +76,9 @@ const root = findWorkspaceRoot(import.meta.dirname);
 const ownerOf = workspaceOwner(readWorkspaces(root), root);
 const storyPaths = {
   story: (path: string) =>
-    path.startsWith('../') ? posix.join('pkgs/ui-root-harness-ts', path) : path,
+    path.startsWith('../')
+      ? posix.join('product/developer-tools/storybook-harness', path)
+      : path,
   owner: (path: string) => ownerOf(path)?.path,
 };
 function isProductClientSource(file: string): boolean {

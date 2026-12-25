@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { redactInfraOutput } from '@libs/infra-shared-ts/redact-output';
+import { redactInfraOutput } from '@product/infra-shared/redact-output';
 
 // regression: infra-plan-credential-output
 test('a plan containing report and broker access identifiers never logs those credentials', () => {

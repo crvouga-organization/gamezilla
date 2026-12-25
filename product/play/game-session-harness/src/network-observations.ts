@@ -1,7 +1,7 @@
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import type { Delivery } from './delivery-actions';
 import type { NetworkSurface } from './live-network-system';
 import { decode, type RaceState } from './network-race';

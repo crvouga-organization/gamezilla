@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   BUMPER_SPEED_KICK,
   PORTAL_SPEED_KICK,

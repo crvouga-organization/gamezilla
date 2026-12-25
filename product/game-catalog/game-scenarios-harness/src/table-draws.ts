@@ -1,4 +1,4 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { Table } from './table';
 import { currentGame } from './table';
 import { mustAccept, mustRefuse, PROVEN, tableInvariant } from './table-claim';
@@ -27,7 +27,7 @@ export const DRAW_INVARIANT = tableInvariant({
   id: 'game.draw-offers-follow-the-rules',
   contract:
     'Somebody seated may offer a draw, only the others answer it, a move clears it, and whoever was declined offers again only after their next move.',
-  basis: 'specs/play/game-session-draw-offers.feature',
+  basis: 'product/play/specs/game-session-draw-offers.feature',
   evidence:
     'who said what and the answer, or the offer shown and the one the rules give',
   check: drawOffersHold,

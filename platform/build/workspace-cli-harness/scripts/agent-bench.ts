@@ -9,14 +9,14 @@ const roots = [
     repositoryWorkspace().packages.map((p) => p.dir.split('/')[0] ?? '')
   ),
 ];
-const pkg = 'libs/pong-shared-ts';
+const pkg = 'product/games/pong/pong-shared';
 const state = pkg + '/src/pong-state.ts';
 const step = pkg + '/src/pong-step.ts';
 const variant = pkg + '/src/pong-variant.ts';
 const symbol = 'otherPongSide';
 const test = ['bun', 'test', pkg + '/tests/pong-variant.test.ts'];
 const diagnostic = ['node_modules/.bin/tsc', '--agent-bench-invalid'];
-const cli = ['bun', 'libs/tools-harness-ts/scripts/agent.ts'];
+const cli = ['bun', 'platform/build/workspace-cli-harness/scripts/agent.ts'];
 const tasks: readonly [string, string[], string[], string[]][] = [
   [
     'definition',

@@ -1,17 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DURABLE_OBJECT_NAMES_TAG,
   LEGACY_PUBSUB_HUB_CLASS,
   LEGACY_ROOM_CLASS,
   PUBSUB_HUB_CLASS,
   ROOM_CLASS,
-} from '@libs/infra-shared-ts/durable-object-names';
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
+} from '@product/infra-shared/durable-object-names';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { ENV_FILES } from '@product/infra-shared/envs';
 import type {
   WorkerDomain,
   WorkerNamespace,
-} from '@libs/infra-shared-ts/worker-lifecycle';
+} from '@product/infra-shared/worker-lifecycle';
 import {
   assertRoomNamespacePreserved,
   assertWorkerRetirable,
@@ -20,8 +21,7 @@ import {
   ROOM_MIGRATION_TAG,
   retiredWorker,
   roomMigrations,
-} from '@libs/infra-shared-ts/worker-lifecycle';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-shared/worker-lifecycle';
 import fc from 'fast-check';
 
 const prd = ENV_FILES['prd'];

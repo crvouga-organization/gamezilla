@@ -2,13 +2,13 @@ import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
+} from '@platform/clock-client/solid';
 import {
   createFrameResizeObserver,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/observe-element-resize';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

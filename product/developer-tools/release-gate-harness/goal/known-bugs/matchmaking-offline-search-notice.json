@@ -1,4 +1,4 @@
 {
   "summary": "Offline search scenarios missed the connection guidance on the matchmaking home and open search.",
-  "regressionTest": "specs/play/finding-an-opponent.feature"
+  "regressionTest": "product/play/specs/finding-an-opponent.feature"
 }

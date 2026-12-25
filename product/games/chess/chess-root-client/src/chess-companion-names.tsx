@@ -1,4 +1,4 @@
-import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
+import type { CompanionRemark } from '@platform/turn-game-shared/game-companion';
 
 export type Lines = CompanionRemark['lines'];
 

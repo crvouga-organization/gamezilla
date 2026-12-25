@@ -1,4 +1,4 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 
 import { MemberOfSpaceIdsLoader } from './load-member-of-space-ids-sql';
 

@@ -4,7 +4,7 @@ import {
   MAX_RECORD_BYTES,
   readCsvHeader,
   scanCsvRecords,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-csv-scan';
+} from '@product/puzzle-import-shared/catalogue-csv-scan';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 

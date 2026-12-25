@@ -1,10 +1,10 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   type GameCuePort,
   GameCuePortProvider,
   TurnGamesProvider,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import type {

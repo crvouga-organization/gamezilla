@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { type I18n, type Messages, setupI18n } from '@lingui/core';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   I18nProvider,
   Trans as RuntimeTrans,
   useLingui as useRuntimeLingui,
-} from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@platform/lingui-solid-client/runtime';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

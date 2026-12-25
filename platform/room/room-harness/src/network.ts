@@ -1,12 +1,12 @@
+import { isPlainRecord } from '@platform/message-shared/message';
 import type {
   EndpointId,
   FlowKey,
   Network,
   NetworkFaults,
-} from '@pkgs/harness-root-shared-ts/network-state';
-import { RELIABLE_NETWORK } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+} from '@platform/test-runtime-shared/network-state';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import type { ConnectionFrames } from './connection-frames';
 import { createConnectionFrames } from './connection-frames';
 import type { NetEffect } from './net-effect';

@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   GameBots,
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 const PREFIX = 'pick:';
 const GUESSES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;

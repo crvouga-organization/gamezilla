@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { SpaceCardTestIds } from '@product/collab-ui-client/testing';
+import { SpacesList } from '@product/spaces-client/spaces-list';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
   JOINED_SPACE,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

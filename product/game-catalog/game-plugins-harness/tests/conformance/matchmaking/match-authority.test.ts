@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { sendMultiplayerCommand } from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import { opponentSearchView } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import { opponentSearchView } from '@product/game-matchmaking-harness/opponent-seeking';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   playedRulesOf,
   publicPosition,
-} from '@libs/game-session-harness-ts/played-rules';
+} from '@product/game-session-harness/played-rules';
 import { openConformanceHarness } from '../../conformance-world';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';

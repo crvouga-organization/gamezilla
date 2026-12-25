@@ -1,26 +1,26 @@
-import type { GameSessionFrameModel } from '@libs/game-session-client-ts/use-game-session-screen';
-import {
-  type GameSession,
-  type GameSessionSide,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   boardOnly,
   fixedPlayers,
   standingsByScore,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   GAME_SIDES,
   type GamePositionRules,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { GameSessionFrameModel } from '@product/game-session-client/use-game-session-screen';
+import {
+  type GameSession,
+  type GameSessionSide,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, flush } from 'solid-js';

@@ -1,5 +1,5 @@
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
 
 export function useUnblockUser() {
   const mutationClient = useMutationClient();

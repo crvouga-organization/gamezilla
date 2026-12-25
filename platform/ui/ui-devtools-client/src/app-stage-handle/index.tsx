@@ -1,5 +1,5 @@
-import { ArrowLeftRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { ArrowLeftRightIcon } from '@platform/ui-client/icons';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import styles from '../app-stage/app-stage.module.css';

@@ -2,97 +2,103 @@ import { parse } from 'yaml';
 import { isJsonRecord } from './json-shapes';
 
 export const offlineWorkerSource =
-  'pkgs/vite-workspace-resolver-server-ts/src/offline-worker.js';
+  'product/app-shell/app-shell-vite-server/src/offline-worker.js';
 
 export const productRouteFeatures = {
   'Export, expiry and permanent account deletion':
-    'specs/app-shell/account-closure.feature',
+    'product/app-shell/specs/account-closure.feature',
   'Solve a first puzzle and deliberately move on':
-    'specs/app-shell/changing-places.feature',
+    'product/app-shell/specs/changing-places.feature',
   'A guest starts multiplayer search':
-    'specs/app-shell/changing-places.feature',
+    'product/app-shell/specs/changing-places.feature',
   'Google sign-in preserves the profile':
-    'specs/app-shell/changing-places.feature',
-  'Signing out affects this device': 'specs/app-shell/changing-places.feature',
+    'product/app-shell/specs/changing-places.feature',
+  'Signing out affects this device':
+    'product/app-shell/specs/changing-places.feature',
   'A bug report that cannot be sent yet still reaches the team':
-    'specs/app-shell/interruption-return.feature',
+    'product/app-shell/specs/interruption-return.feature',
   'Opening offline and updating keep an app to return to':
-    'specs/app-shell/interruption-return.feature',
+    'product/app-shell/specs/interruption-return.feature',
   "Signing out everywhere clears this device's current identity":
-    'specs/app-shell/manage.feature',
-  'A refused profile edit can be corrected': 'specs/app-shell/manage.feature',
+    'product/app-shell/specs/manage.feature',
+  'A refused profile edit can be corrected':
+    'product/app-shell/specs/manage.feature',
   'Device preferences survive closing the app':
-    'specs/app-shell/manage.feature',
-  'Host, share, rename and stop a space': 'specs/app-shell/manage.feature',
+    'product/app-shell/specs/manage.feature',
+  'Host, share, rename and stop a space':
+    'product/app-shell/specs/manage.feature',
   'Plus credit pays before an expired card':
-    'specs/app-shell/membership-return.feature',
+    'product/app-shell/specs/membership-return.feature',
   'Plus unlocks another hosted space':
-    'specs/app-shell/membership-return.feature',
+    'product/app-shell/specs/membership-return.feature',
   'Cancellation keeps access through the period and grace':
-    'specs/app-shell/membership-return.feature',
+    'product/app-shell/specs/membership-return.feature',
   'The User Observatory shows who is online':
-    'specs/developer-tools/model-administration.feature',
+    'product/developer-tools/specs/model-administration.feature',
   'Puzzle import refuses a silent failure':
-    'specs/developer-tools/model-administration.feature',
+    'product/developer-tools/specs/model-administration.feature',
   'A complete general match hands into chess play':
-    'specs/developer-tools/model-boards.feature',
+    'product/developer-tools/specs/model-boards.feature',
   'Board gestures, promotion and personal marks stay on their board':
-    'specs/developer-tools/model-boards.feature',
+    'product/developer-tools/specs/model-boards.feature',
   'Independent notes preserve offline writing and deletion':
-    'specs/developer-tools/model-examples.feature',
+    'product/developer-tools/specs/model-examples.feature',
   'Independent room ownership connects to its timed match':
-    'specs/developer-tools/model-examples.feature',
+    'product/developer-tools/specs/model-examples.feature',
   'Maintenance interruption, recovery and retirement stay explicit':
-    'specs/developer-tools/model-examples.feature',
+    'product/developer-tools/specs/model-examples.feature',
   'Test worlds and checkpoints keep independent devices':
-    'specs/developer-tools/model-tools.feature',
+    'product/developer-tools/specs/model-tools.feature',
   'A notebook copy waits for its own answer':
-    'specs/developer-tools/model-tools.feature',
+    'product/developer-tools/specs/model-tools.feature',
   'A release refusal cannot be cleared by old evidence':
-    'specs/developer-tools/model-tools.feature',
-  'Explore the whole product': 'specs/developer-tools/model-tour.feature',
+    'product/developer-tools/specs/model-tools.feature',
+  'Explore the whole product':
+    'product/developer-tools/specs/model-tour.feature',
   'A multiplayer draw offer does not freeze play':
-    'specs/app-shell/multiplayer-return.feature',
+    'product/app-shell/specs/multiplayer-return.feature',
   'Offering the multiplayer draw back accepts it':
-    'specs/app-shell/multiplayer-return.feature',
+    'product/app-shell/specs/multiplayer-return.feature',
   'Multiplayer search, game and rematch form one journey':
-    'specs/app-shell/multiplayer-return.feature',
+    'product/app-shell/specs/multiplayer-return.feature',
   'Returning to multiplayer sees the completed outcome':
-    'specs/app-shell/multiplayer-return.feature',
+    'product/app-shell/specs/multiplayer-return.feature',
   'Returning to a puzzle observes the saved wrong-move result':
-    'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
   'Hints, wrong moves and review keep one attempt':
-    'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
   'Signing in lifts the guest puzzle limit':
-    'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
   'A watched board catches up then its space stops':
-    'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
   'Preview and save a puzzle feed then keep playing':
-    'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
   'A shared puzzle opens in practice without another rated start':
-    'specs/app-shell/puzzle-return.feature',
-  'Puzzle results remain reviewable': 'specs/app-shell/puzzle-return.feature',
+    'product/app-shell/specs/puzzle-return.feature',
+  'Puzzle results remain reviewable':
+    'product/app-shell/specs/puzzle-return.feature',
   "A Game Session draw refusal needs the sender's next move":
-    'specs/app-shell/session-return.feature',
+    'product/app-shell/specs/session-return.feature',
   'A Game Session clock needs mating material for a win':
-    'specs/app-shell/session-return.feature',
+    'product/app-shell/specs/session-return.feature',
   'A Game Session with a bot uses the same readiness and play flow':
-    'specs/app-shell/session-return.feature',
+    'product/app-shell/specs/session-return.feature',
   'An invited participant agrees to the current Game Session':
-    'specs/app-shell/session-return.feature',
+    'product/app-shell/specs/session-return.feature',
   'An early away claim cannot steal a Game Session':
-    'specs/app-shell/session-return.feature',
+    'product/app-shell/specs/session-return.feature',
   'An incoming friendship becomes discoverable and can be removed':
-    'specs/app-shell/social-return.feature',
+    'product/app-shell/specs/social-return.feature',
   'Inbox outcomes do not revive ended requests':
-    'specs/app-shell/social-return.feature',
-  'Opening the app lands on Spaces': 'specs/app-shell/app-shell.feature',
+    'product/app-shell/specs/social-return.feature',
+  'Opening the app lands on Spaces':
+    'product/app-shell/specs/app-shell.feature',
   'Joining an open space keeps leaving available':
-    'specs/journeys/join-and-offline.feature',
+    'product/journeys/specs/join-and-offline.feature',
   'A left space can be joined again while open':
-    'specs/journeys/join-and-offline.feature',
+    'product/journeys/specs/join-and-offline.feature',
   'A stopped space link cannot restart its game':
-    'specs/journeys/join-and-offline.feature',
+    'product/journeys/specs/join-and-offline.feature',
 } as const;
 export type DrivenRoute = keyof typeof productRouteFeatures;
 

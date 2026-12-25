@@ -4,23 +4,23 @@ import {
   ListObjectsV2Command,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { envFile } from '@libs/infra-shared-ts/envs';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import { envResourceNames } from '@libs/infra-shared-ts/naming';
+import { envFile } from '@product/infra-shared/envs';
+import { GLOBAL } from '@product/infra-shared/global';
+import { envResourceNames } from '@product/infra-shared/naming';
 import {
   backupHoldsRenamedDatabase,
   lacksProductionBranch,
   parseTofuState,
   restoreRenamedDatabase,
   type TofuState,
-} from '@libs/infra-shared-ts/renamed-database-state';
+} from '@product/infra-shared/renamed-database-state';
 import {
   initArgs,
   statePullArgs,
   statePushFromStdinArgs,
   type Target,
   type TofuPaths,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import { backupState } from './state-backup';
 import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofuInit } from './tofu-process';

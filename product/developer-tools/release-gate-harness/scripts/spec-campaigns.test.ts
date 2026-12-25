@@ -5,7 +5,7 @@ import {
 } from './spec-campaigns';
 
 const campaign = {
-  dir: 'apps/product-ts',
+  dir: 'apps/stack',
   domain: 'system',
   folder: 'specs/system',
 };
@@ -15,7 +15,7 @@ const scripts = {
 };
 const inputs = [
   '$TURBO_ROOT$/specs/system/**',
-  '$TURBO_ROOT$/specs/friends/**',
+  '$TURBO_ROOT$/product/friends/specs/**',
 ];
 const tasks = { test: { inputs }, 'test:contract': { inputs } };
 
@@ -26,7 +26,7 @@ describe('Quint spec campaigns', () => {
         ...campaign,
         scripts,
         tasks,
-        sources: ['specs/friends'],
+        sources: ['product/friends/specs'],
       })
     ).toEqual([]);
     expect(
@@ -34,11 +34,11 @@ describe('Quint spec campaigns', () => {
         ...campaign,
         scripts,
         tasks,
-        sources: ['specs/friends', 'specs/profile'],
+        sources: ['product/friends/specs', 'product/profile/specs'],
       })
     ).toEqual([
-      'apps/product-ts/turbo.json: test inputs must include "$TURBO_ROOT$/specs/profile/**"',
-      'apps/product-ts/turbo.json: test:contract inputs must include "$TURBO_ROOT$/specs/profile/**"',
+      'apps/stack/turbo.json: test inputs must include "$TURBO_ROOT$/product/profile/specs/**"',
+      'apps/stack/turbo.json: test:contract inputs must include "$TURBO_ROOT$/product/profile/specs/**"',
     ]);
   });
 
@@ -48,11 +48,11 @@ describe('Quint spec campaigns', () => {
         ...campaign,
         scripts: { test: 'bun test tests/quint/simulation.test.ts' },
         tasks,
-        sources: ['specs/friends'],
+        sources: ['product/friends/specs'],
       })
     ).toEqual([
-      'apps/product-ts/package.json: test must run tests/quint/effectiveness.test.ts',
-      'apps/product-ts/package.json: test:contract must run tests/quint/model-checks.test.ts',
+      'apps/stack/package.json: test must run tests/quint/effectiveness.test.ts',
+      'apps/stack/package.json: test:contract must run tests/quint/model-checks.test.ts',
     ]);
   });
 
@@ -60,13 +60,13 @@ describe('Quint spec campaigns', () => {
     expect(
       campaignOwnershipProblems(
         [campaign],
-        new Map([['system', ['apps/product-ts']]])
+        new Map([['system', ['apps/stack']]])
       )
     ).toEqual([]);
     expect(
       campaignOwnershipProblems(
         [campaign],
-        new Map([['system', ['apps/product-ts', 'product/play/example']]])
+        new Map([['system', ['apps/stack', 'product/play/example']]])
       )
     ).toEqual(['system: a Quint campaign must have exactly one owner']);
   });

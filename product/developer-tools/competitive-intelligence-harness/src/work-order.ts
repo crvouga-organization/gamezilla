@@ -9,15 +9,15 @@ import {
   scoreboard,
   scoreOf,
   type Verdict,
-} from '@libs/competitive-intelligence-shared-ts/comparison';
+} from '@product/competitive-intelligence-shared/comparison';
 import {
   decisionFor,
   isGap,
-} from '@libs/competitive-intelligence-shared-ts/decisions';
+} from '@product/competitive-intelligence-shared/decisions';
 import type {
   Evidence,
   Knowledge,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/knowledge-model';
 
 export type ComparisonScope = {
   readonly competitor?: string | undefined;

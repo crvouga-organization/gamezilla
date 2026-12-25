@@ -1,9 +1,20 @@
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
-import { decideGrant } from '@libs/permissions-shared-ts/decide-for-actor';
-import { unitsSince } from '@libs/permissions-shared-ts/ledger-time';
-import { decideMatchedGameAllowance } from '@libs/permissions-shared-ts/matched-game-allowance';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import {
+  decide,
+  decideLimit,
+  decideQuota,
+  quotaWindowOf,
+} from '@platform/policy-shared/decision';
+import type { PolicyVersion } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import type { Subject } from '@platform/policy-shared/subject';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import { decideGrant } from '@product/permissions-shared/decide-for-actor';
+import { unitsSince } from '@product/permissions-shared/ledger-time';
+import { decideMatchedGameAllowance } from '@product/permissions-shared/matched-game-allowance';
+import type { CaseInput } from '@product/permissions-shared/people';
 import {
   CASE_NOW_MS,
   capabilityOf,
@@ -13,22 +24,22 @@ import {
   identityFor,
   personOf,
   spacePresenceOf,
-} from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-shared/people';
 import type {
   AppLimit,
   AppPolicyKey,
   AppQuota,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import {
   ACTION,
   LIMIT,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import {
   DEFAULT_PERMISSION_POLICY,
   permissionPolicyForAdmins,
-} from '@libs/permissions-shared-ts/permission-policy';
-import { startedEntries } from '@libs/permissions-shared-ts/puzzle-ledger';
+} from '@product/permissions-shared/permission-policy';
+import { startedEntries } from '@product/permissions-shared/puzzle-ledger';
 import {
   ACCESS_REASONS,
   answerOnly,
@@ -36,21 +47,10 @@ import {
   DAILY_PUZZLE_LIMIT_REASONS,
   HOSTING_LIMIT_REASONS,
   tableAnswer,
-} from '@libs/permissions-shared-ts/reasons';
-import { resolveResourceRoles } from '@libs/permissions-shared-ts/resource-roles';
-import { resolveSpaceRoles } from '@libs/permissions-shared-ts/space-roles';
-import type { AppPolicy } from '@libs/permissions-shared-ts/world';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import {
-  decide,
-  decideLimit,
-  decideQuota,
-  quotaWindowOf,
-} from '@pkgs/permissions-shared-ts/decision';
-import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import type { Subject } from '@pkgs/permissions-shared-ts/subject';
+} from '@product/permissions-shared/reasons';
+import { resolveResourceRoles } from '@product/permissions-shared/resource-roles';
+import { resolveSpaceRoles } from '@product/permissions-shared/space-roles';
+import type { AppPolicy } from '@product/permissions-shared/world';
 import { startedMatchedGameTimes } from './started-matched-games';
 
 type Active = PolicyVersion<AppPolicyKey, AppLimit>;

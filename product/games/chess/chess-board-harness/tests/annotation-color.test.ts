@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { defaultBoardTheme } from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import { appearanceColor } from '@pkgs/chess-board-root-harness-ts/annotation-appearance';
+import { defaultBoardTheme } from '@product/chess-board-client/testing/evidence';
+import { appearanceColor } from '@product/chess-board-harness/annotation-appearance';
 
 // regression: annotation-reader-retired-palette
 // regression: annotation-reader-table-palette

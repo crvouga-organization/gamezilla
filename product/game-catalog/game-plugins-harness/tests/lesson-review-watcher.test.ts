@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { dumpProductHarnessClientDurable } from '@libs/harness-ts/client-durable';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { pickGame } from '@product/game-session-harness/game-navigation';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { dumpProductHarnessClientDurable } from '@product/test-world-harness/client-durable';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 
 function reviewLog(s: ProductHarness, actor: string) {

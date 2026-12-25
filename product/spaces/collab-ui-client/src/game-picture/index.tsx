@@ -1,14 +1,14 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
 import type {
   GameTileMotif,
   GameTileSize,
-} from '@pkgs/game-ui-client-ts/game-tile';
-import frame from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
+} from '@product/game-ui-client/game-tile';
+import frame from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, dynamicComponent, Show } from 'solid-js';
 
 const gamePictures = deferredModule(
-  () => import('@pkgs/game-ui-client-ts/game-tile')
+  () => import('@product/game-ui-client/game-tile')
 );
 
 export async function loadGamePictures(): Promise<void> {

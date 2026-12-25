@@ -1,10 +1,9 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { t } from '@lingui/core/macro';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

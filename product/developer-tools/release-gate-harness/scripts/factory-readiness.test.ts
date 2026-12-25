@@ -4,42 +4,48 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PR_TASKS } from '@libs/tools-harness-ts/ci-stage';
+import { PR_TASKS } from '@platform/workspace-cli-harness/ci-stage';
 import {
   FACTORY_SCOPE_LITERALS,
   GOVERNANCE_FILE_CAP,
   NIGHTLY_CEILING_SECONDS,
   PR_DEADLINE_SECONDS,
-} from '@libs/tools-harness-ts/factory-limits';
-import { repositoryReadinessViolations } from '@libs/tools-harness-ts/factory-readiness';
+} from '@platform/workspace-cli-harness/factory-limits';
+import { repositoryReadinessViolations } from '@platform/workspace-cli-harness/factory-readiness';
 import {
   governanceInvariantViolations,
   RELEASE_CEILING_SECONDS,
-} from '@libs/tools-harness-ts/governance-violations';
-import { MAIN_VERIFY_TASKS } from '@libs/tools-harness-ts/turbo-ci-catalog';
+} from '@platform/workspace-cli-harness/governance-violations';
+import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import {
   hasRemoteCreds,
   resolveCacheFlag,
   turboChildEnv,
-} from '@libs/tools-harness-ts/turbo-ci-run';
+} from '@platform/workspace-cli-harness/turbo-ci-run';
 import {
   catalogStageViolations,
   verificationStage,
-} from '@libs/tools-harness-ts/verification-stage';
-import { NIGHTLY_SUITES } from '@libs/tools-harness-ts/verify-profile';
-import { runBodies } from '@libs/tools-harness-ts/workflow-run-bodies';
-import { fieldOf, listItems } from '@libs/tools-harness-ts/workflow-yaml';
-import { readYamlFixture, valueAt } from '@libs/tools-harness-ts/yaml-fixture';
+} from '@platform/workspace-cli-harness/verification-stage';
+import { NIGHTLY_SUITES } from '@platform/workspace-cli-harness/verify-profile';
+import { runBodies } from '@platform/workspace-cli-harness/workflow-run-bodies';
+import {
+  fieldOf,
+  listItems,
+} from '@platform/workspace-cli-harness/workflow-yaml';
+import {
+  readYamlFixture,
+  valueAt,
+} from '@platform/workspace-cli-harness/yaml-fixture';
 import { criticalCoverageFailures } from './coverage-thresholds';
 import { mutationEvidenceFailures } from './verify-coverage';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test('every catalog and nightly task has a pr, release, or nightly stage', () => {
   const nightly = Object.values(NIGHTLY_SUITES).flatMap((suite) => [
     ...suite.tasks,
   ]);
-  const costs = { '@apps/product-ts#test': 132, lint: 50 };
+  const costs = { '@apps/stack#test': 132, lint: 50 };
   const options = { prTasks: PR_TASKS, costs };
   expect(
     catalogStageViolations({
@@ -50,26 +56,24 @@ test('every catalog and nightly task has a pr, release, or nightly stage', () =>
   ).toEqual([]);
   expect(verificationStage('lint', { prTasks: PR_TASKS, costs })).toBe('pr');
   expect(
-    verificationStage('@apps/product-ts#test', { prTasks: PR_TASKS, costs })
+    verificationStage('@apps/stack#test', { prTasks: PR_TASKS, costs })
   ).toBe('nightly');
   expect(
-    verificationStage('@apps/product-ts#test', {
+    verificationStage('@apps/stack#test', {
       prTasks: PR_TASKS,
-      costs: { '@apps/product-ts#test': 60 },
+      costs: { '@apps/stack#test': 60 },
     })
   ).toBe('pr');
   expect(
-    verificationStage('@libs/tools-harness-ts#verify:secrets', options)
+    verificationStage('@platform/workspace-cli-harness#verify:secrets', options)
   ).toBe('release');
   expect(
     verificationStage(
-      '@libs/runtime-server-ts#verify:schema-evolution',
+      '@product/app-shell-server#verify:schema-evolution',
       options
     )
   ).toBe('release');
-  expect(verificationStage('@apps/product-ts#test:spec:0', options)).toBe(
-    'nightly'
-  );
+  expect(verificationStage('@apps/stack#test:spec:0', options)).toBe('nightly');
   expect(PR_DEADLINE_SECONDS).toBe(300);
   expect(RELEASE_CEILING_SECONDS).toBe(300);
   expect(NIGHTLY_CEILING_SECONDS).toBe(3600);
@@ -115,7 +119,7 @@ const HEAD = 'a'.repeat(40);
 
 function steps(file: string, job: string) {
   const workflow = readYamlFixture(
-    join(import.meta.dirname, '../../../.github/workflows', file + '.yml')
+    join(import.meta.dirname, '../../../../.github/workflows', file + '.yml')
   );
   return listItems(valueAt(workflow, 'jobs', job, 'steps'), job);
 }
@@ -268,7 +272,7 @@ test('unverified migration mode blocks publication before any data write', () =>
   for (const mode of ['migration', '', 'unknown'])
     expect(shell(gate, { MODE: mode })).toBe(1);
   const workflow = readYamlFixture(
-    join(import.meta.dirname, '../../../.github/workflows/deploy.yml')
+    join(import.meta.dirname, '../../../../.github/workflows/deploy.yml')
   );
   expect(valueAt(workflow, 'jobs', 'release-integrity', 'needs')).toEqual([
     'release-build',
@@ -402,7 +406,7 @@ test('policy installation rejects missing identities and an invalid release reco
 });
 
 test('critical package floors reject missing results, duplicate evidence and regressions hidden by totals', () => {
-  const name = '@pkgs/glicko2-shared-ts';
+  const name = '@platform/glicko2-shared';
   const exact = {
     tier: 'pkgs',
     branchesHit: 0,
@@ -436,23 +440,23 @@ test('critical package floors reject missing results, duplicate evidence and reg
 
 test('the critical campaign rejects removed, duplicate and skipped mutation results', () => {
   const cases = [
-    '<testcase file="libs/chess-rules-shared-ts/tests/mutation.test.ts" name="chess setup, replay and adjudication reject every scripted mutation"/>',
-    '<testcase file="libs/quoridor-shared-ts/tests/mutation.test.ts" name="Quoridor walls, jumps and replay detect every scripted mutation"/>',
-    '<testcase file="libs/quoridor-shared-ts/tests/mutation.test.ts" name="wall placement alone cannot certify pawn jumps"/>',
-    '<testcase file="libs/battleship-shared-ts/tests/mutation.test.ts" name="Battleship privacy and move validation detect every scripted mutation"/>',
-    '<testcase file="libs/battleship-shared-ts/tests/mutation.test.ts" name="opening move validation alone cannot certify hidden fleet privacy"/>',
-    '<testcase file="libs/hearts-shared-ts/tests/mutation.test.ts" name="Hearts scoring detects every scripted mutation"/>',
-    '<testcase file="libs/hearts-shared-ts/tests/mutation.test.ts" name="opening move validation alone cannot certify the queen penalty"/>',
-    '<testcase file="pkgs/db-indexes-root-shared-ts/tests/mutation.test.ts" name="index retirement protects live data under every scripted mutation"/>',
-    '<testcase file="libs/permissions-shared-ts/tests/mutation.test.ts" name="authorization boundaries detect every scripted mutation"/>',
-    '<testcase file="libs/auth-shared-ts/tests/mutation.test.ts" name="return navigation and pending lifetime reject every scripted mutation"/>',
-    '<testcase file="libs/game-matchmaking-shared-ts/tests/mutation.test.ts" name="multiplayer clock and rating properties kill every scripted mutation"/>',
-    '<testcase file="pkgs/billing-root-shared-ts/tests/mutation.test.ts" name="paid access rejects every scripted mutation"/>',
-    '<testcase file="libs/connect-four-shared-ts/tests/mutation.test.ts" name="the variant model detects every scripted rules mutation"/>',
-    '<testcase file="libs/connect-four-shared-ts/tests/mutation.test.ts" name="a syntax-only replay suite cannot certify a scoring change"/>',
-    '<testcase file="libs/game-simulation-shared-ts/tests/mutation.test.ts" name="authority input invariants detect every scripted mutation"/>',
-    '<testcase file="libs/game-puzzle-shared-ts/tests/mutation.test.ts" name="puzzle outcome, rating and rollback invariants detect every scripted mutation"/>',
-    '<testcase file="pkgs/assert-root-shared-ts/tests/mutation.test.ts" name="assert package rejects every scripted mutation"/>',
+    '<testcase file="product/games/chess/chess-match-shared/tests/mutation.test.ts" name="chess setup, replay and adjudication reject every scripted mutation"/>',
+    '<testcase file="product/games/quoridor/quoridor-shared/tests/mutation.test.ts" name="Quoridor walls, jumps and replay detect every scripted mutation"/>',
+    '<testcase file="product/games/quoridor/quoridor-shared/tests/mutation.test.ts" name="wall placement alone cannot certify pawn jumps"/>',
+    '<testcase file="product/games/battleship/battleship-shared/tests/mutation.test.ts" name="Battleship privacy and move validation detect every scripted mutation"/>',
+    '<testcase file="product/games/battleship/battleship-shared/tests/mutation.test.ts" name="opening move validation alone cannot certify hidden fleet privacy"/>',
+    '<testcase file="product/games/hearts/hearts-shared/tests/mutation.test.ts" name="Hearts scoring detects every scripted mutation"/>',
+    '<testcase file="product/games/hearts/hearts-shared/tests/mutation.test.ts" name="opening move validation alone cannot certify the queen penalty"/>',
+    '<testcase file="platform/db/db-indexes-shared/tests/mutation.test.ts" name="index retirement protects live data under every scripted mutation"/>',
+    '<testcase file="product/permissions/permissions-shared/tests/mutation.test.ts" name="authorization boundaries detect every scripted mutation"/>',
+    '<testcase file="product/auth/auth-shared/tests/mutation.test.ts" name="return navigation and pending lifetime reject every scripted mutation"/>',
+    '<testcase file="product/play/game-matchmaking-shared/tests/mutation.test.ts" name="multiplayer clock and rating properties kill every scripted mutation"/>',
+    '<testcase file="platform/payments/payments-shared/tests/mutation.test.ts" name="paid access rejects every scripted mutation"/>',
+    '<testcase file="product/games/connect-four/connect-four-shared/tests/mutation.test.ts" name="the variant model detects every scripted rules mutation"/>',
+    '<testcase file="product/games/connect-four/connect-four-shared/tests/mutation.test.ts" name="a syntax-only replay suite cannot certify a scoring change"/>',
+    '<testcase file="product/play/game-simulation-shared/tests/mutation.test.ts" name="authority input invariants detect every scripted mutation"/>',
+    '<testcase file="product/play/game-puzzle-shared/tests/mutation.test.ts" name="puzzle outcome, rating and rollback invariants detect every scripted mutation"/>',
+    '<testcase file="platform/std/assert-shared/tests/mutation.test.ts" name="assert package rejects every scripted mutation"/>',
   ];
   expect(mutationEvidenceFailures(cases)).toEqual([]);
   for (const item of cases) {

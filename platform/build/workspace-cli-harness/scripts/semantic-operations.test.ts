@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { contractViolations } from './semantic-boundary';
 
 const action =
-  "import {Action as Save} from '@pkgs/ui-semantic-client-ts/semantic-action';";
+  "import {Action as Save} from '@platform/ui-semantic-client/semantic-action';";
 function errors(text: string, path = 'src/widget.tsx') {
-  return contractViolations('libs/auth-client-ts', [{ text, path }]);
+  return contractViolations('product/auth/auth-client', [{ text, path }]);
 }
 
 test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
@@ -20,7 +20,7 @@ test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
 );
 
 describe('example inputs and the runtime boundary', () => {
-  const fixture = '@pkgs/ui-semantic-client-ts/testing/examples';
+  const fixture = '@platform/ui-semantic-client/testing/examples';
   const imported = `import { ExampleContext } from '${fixture}'`;
   test.each(['src/start.tsx', 'src/module.ts', 'src/workers/start.js'])(
     'production module %s cannot depend on stories or test subjects',
@@ -43,8 +43,8 @@ describe('example inputs and the runtime boundary', () => {
     expect(errors(imported, path)).toEqual([]);
     for (const body of [
       'const v=<div/>',
-      "import { Button } from '@pkgs/ui-root-client-ts/button'",
-      "import { CSS } from '@pkgs/ui-semantic-client-ts/testing'",
+      "import { Button } from '@platform/ui-client/button'",
+      "import { CSS } from '@platform/ui-semantic-client/testing'",
       `export * from '${fixture}'`,
       `import('${fixture}')`,
       `import * as x from '${fixture}'`,
@@ -60,9 +60,9 @@ describe('example inputs and the runtime boundary', () => {
 
 test.each([
   "import tailwind from '@tailwindcss/vite'",
-  "export * from '@pkgs/tailwind-shared-ts/compiler'",
-  "import '@pkgs/ui-root-client-ts/src/hosts.css'",
-  "import '@pkgs/ui-root-shared-ts/design-tokens'",
+  "export * from '@platform/tailwind-shared/compiler'",
+  "import '@platform/ui-client/src/hosts.css'",
+  "import '@platform/ui-shared/design-tokens'",
 ])('build configuration cannot select visual primitives via %s', (text) => {
   expect(errors(text, 'vite.config.mts').length).toBeGreaterThan(0);
 });
@@ -117,7 +117,8 @@ describe('browser controls and renderer factories', () => {
   ])('rejects %s in a new client module', (text) => {
     for (const path of ['src/view.tsx', 'src/helper.ts', 'src/helper.js']) {
       expect(
-        contractViolations('pkgs/device-client-ts', [{ path, text }]).length
+        contractViolations('platform/device/device-client', [{ path, text }])
+          .length
       ).toBeGreaterThan(0);
     }
   });
@@ -156,7 +157,7 @@ test.each(['scripts/widget.tsx', 'scripts/compile.ts', 'scripts/mobile.mjs'])(
   'build helpers also enforce the rendering boundary in %s',
   (path) => {
     expect(
-      errors("export * from '@pkgs/ui-root-client-ts/button'", path).length
+      errors("export * from '@platform/ui-client/button'", path).length
     ).toBeGreaterThan(0);
     expect(
       errors("document.createElement('button')", path).length
@@ -173,7 +174,7 @@ test.each([
   (path) => {
     expect(
       errors(
-        "import {TaskContext} from '@pkgs/ui-semantic-client-ts/testing'",
+        "import {TaskContext} from '@platform/ui-semantic-client/testing'",
         path
       )
     ).toEqual([]);
@@ -181,8 +182,8 @@ test.each([
       "readFileSync(join(root,'control.module.css'),'utf8')",
       "Bun.file(new URL('../theme.scss', import.meta.url))",
       "fetch('/button.css')",
-      "import {Button} from '@pkgs/ui-root-client-ts/button'",
-      "export * from '@pkgs/ui-root-shared-ts/color-palette'",
+      "import {Button} from '@platform/ui-client/button'",
+      "export * from '@platform/ui-shared/color-palette'",
       "import '@tailwindcss/vite'",
       "import('./colors.css')",
       "const library=import('@solidjs/web')",
@@ -201,12 +202,12 @@ test('application fixtures use observations and semantic operations', () => {
   ).toBeGreaterThan(0);
   expect(
     errors(
-      "import {Observation} from '@pkgs/ui-evidence-client-ts/testing';const el=<Observation>ready</Observation>",
+      "import {Observation} from '@platform/ui-evidence-client/testing';const el=<Observation>ready</Observation>",
       'tests/feature.test.tsx'
     )
   ).toEqual([]);
   expect(
-    errors("import {Observation} from '@pkgs/ui-evidence-client-ts/testing'")
+    errors("import {Observation} from '@platform/ui-evidence-client/testing'")
       .length
   ).toBeGreaterThan(0);
 });
@@ -252,12 +253,12 @@ test.each([
 test('only the public operation document compiler can be used', () => {
   expect(
     errors(
-      "import {renderToolDocument} from '@pkgs/ui-tools-server-ts/setup'; renderToolDocument(request)"
+      "import {renderToolDocument} from '@platform/ui-tools-server/setup'; renderToolDocument(request)"
     )
   ).toEqual([]);
   expect(
     errors(
-      "import {render} from '@pkgs/ui-tools-server-ts/src/render'; render(task)"
+      "import {render} from '@platform/ui-tools-server/src/render'; render(task)"
     )
   ).not.toHaveLength(0);
 });
@@ -269,9 +270,9 @@ test('developer commands cannot publish presentation code', () => {
       text: "export const config='<form><input name=password></form>'",
     },
   ];
-  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
-    0
-  );
+  expect(
+    contractViolations('platform/build/workspace-cli-harness', files)
+  ).not.toHaveLength(0);
 });
 test('reading a snapshot with a regular expression does not render markup', () => {
   expect(errors("const name=new RegExp('<p>(.*?)</p>')")).toEqual([]);
@@ -279,26 +280,26 @@ test('reading a snapshot with a regular expression does not render markup', () =
 
 test('server test documents cannot reach application code', () => {
   const load =
-    "import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal'";
+    "import { captivePortal } from '@platform/ui-evidence-server/testing/portal'";
   expect(errors(load)).not.toHaveLength(0);
 });
 
 test.each([
-  "import { Button } from '@pkgs/ui-root-client-ts/button'",
-  "import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette'",
-  "import { SURFACE_ROLES } from '@pkgs/ui-root-shared-ts/shadows'",
-  "export * from '@libs/ui-identity-harness-ts/artwork'",
-  "import('@pkgs/ui-evidence-server-ts/proof')",
+  "import { Button } from '@platform/ui-client/button'",
+  "import { COLOR_PALETTE } from '@platform/ui-shared/color-palette'",
+  "import { SURFACE_ROLES } from '@platform/ui-shared/shadows'",
+  "export * from '@product/ui-identity-harness/artwork'",
+  "import('@platform/ui-evidence-server/proof')",
 ])('task scripts cannot bypass design system exports with %s', (text) => {
   const files = [{ path: 'scripts/setup.ts', text }];
-  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
-    0
-  );
+  expect(
+    contractViolations('platform/build/workspace-cli-harness', files)
+  ).not.toHaveLength(0);
 });
 test('application code cannot import tooling artwork', () => {
   expect(
     errors(
-      "import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork'"
+      "import { renderBrandImage } from '@product/ui-identity-harness/artwork'"
     )
   ).not.toHaveLength(0);
 });

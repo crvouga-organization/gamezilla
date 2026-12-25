@@ -3,9 +3,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   classifyHttpFetchError,
   isHttpAbortError,
-} from '@pkgs/http-client-shared-ts/errors';
-import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+} from '@platform/http-client-shared/errors';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 
 describe('http-client errors', () => {
   test('classifies AbortError as HttpAbortError', () => {

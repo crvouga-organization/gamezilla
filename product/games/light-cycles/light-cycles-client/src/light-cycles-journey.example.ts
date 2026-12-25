@@ -1,11 +1,11 @@
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { parseLightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
-import { initialLightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { parseLightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
+import { initialLightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { createSignal, onCleanup } from 'solid-js';
 import { storyTimeDetail } from './light-cycles-story-time';
 

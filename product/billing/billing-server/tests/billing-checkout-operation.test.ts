@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { startCheckout } from '@libs/billing-shared-ts/billing-operations';
 import type {
   StartCheckoutInput,
   StartCheckoutResult,
   SubscriptionBilling,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/payments-shared/subscription';
+import sql from '@platform/sql-shared/sql';
+import { startCheckout } from '@product/billing-shared/billing-operations';
 import { engineScope } from './billing-engine';
 import {
   linkCustomer,

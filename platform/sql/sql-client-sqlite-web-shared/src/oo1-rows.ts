@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 type Sqlite3Static = Awaited<ReturnType<typeof sqlite3InitModule>>;

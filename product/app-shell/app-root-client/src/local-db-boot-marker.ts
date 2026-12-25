@@ -1,4 +1,4 @@
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 
 const LOCAL_DB_READY_KEY = 'product.local-db.ready';
 

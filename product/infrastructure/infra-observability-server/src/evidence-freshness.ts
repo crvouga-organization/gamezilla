@@ -1,15 +1,18 @@
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import {
+  is,
+  not,
+} from '@platform/observability-archive-shared/metric-selector';
 import {
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
+} from '@platform/observability-shared/billing-metrics';
 import {
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/outbox-metrics';
-import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
+} from '@platform/observability-shared/outbox-metrics';
+import type { OpenSloDoc } from '@platform/openslo-shared/model';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 import type { AlertRule, Firing, RuleQuestion } from './alert-rule';
 import { ruleKey } from './alert-rule';
 import {
@@ -33,7 +36,7 @@ import {
 
 const SEEN_WITHIN = '3d';
 
-const RUNBOOK = `${REPOSITORY_URL}/libs/observability-server-ts/src/evidence-freshness.ts`;
+const RUNBOOK = `${REPOSITORY_URL}/product/infrastructure/infra-observability-server/src/evidence-freshness.ts`;
 
 export type EvidenceSource = {
   readonly key: string;
@@ -198,7 +201,7 @@ export function freshnessIssues(): readonly string[] {
     );
     if (indicator.evidence === 'schedule' && !covered) {
       issues.push(
-        `${indicator.sli}: its evidence is scheduled but no source in EVIDENCE_SOURCES (libs/observability-server-ts/src/evidence-freshness.ts) alerts when it stops`
+        `${indicator.sli}: its evidence is scheduled but no source in EVIDENCE_SOURCES (product/infrastructure/infra-observability-server/src/evidence-freshness.ts) alerts when it stops`
       );
     }
     if (indicator.evidence === 'people' && covered) {

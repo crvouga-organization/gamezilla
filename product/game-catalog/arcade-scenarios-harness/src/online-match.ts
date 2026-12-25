@@ -1,22 +1,22 @@
-import { chosen, drawsFrom } from '@libs/game-scenarios-harness-ts/draws';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { SimulationAuthority } from '@libs/game-session-shared-ts/simulation-authority';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { chosen, drawsFrom } from '@product/game-scenarios-harness/draws';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import { SimulationAuthority } from '@product/game-session-shared/simulation-authority';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   RequestSimulationSnapshot,
   SimulationInputRelayed,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { decoded } from './arcade-match';
 import type { MatchChoice } from './arcade-words';
 import { arcadeInputs, startingPosition } from './arcade-words';

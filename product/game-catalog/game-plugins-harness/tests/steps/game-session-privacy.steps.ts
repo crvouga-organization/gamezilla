@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { readExportedGameSessions } from '@libs/game-session-harness-ts/game-session-export';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { recall, remember } from '@libs/harness-ts/spec-world';
-import { openSpaceLink } from '@libs/spaces-harness-ts/space-actions';
-import { activeSpaceVisible } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { readExportedGameSessions } from '@product/game-session-harness/game-session-export';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { openSpaceLink } from '@product/spaces-harness/space-actions';
+import { activeSpaceVisible } from '@product/spaces-harness/spaces-ui-reads';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 import { seesNoGameSession, tryToWatch } from './game-session-access.steps';
 import { current } from './game-session-set-up-world';
 import {

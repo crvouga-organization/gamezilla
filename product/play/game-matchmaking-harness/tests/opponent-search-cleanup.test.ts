@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
-import { withOpponentSearchCleanup } from '@libs/game-matchmaking-harness-ts/opponent-search-cleanup';
+import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
+import { withOpponentSearchCleanup } from '@product/game-matchmaking-harness/opponent-search-cleanup';
 import { fakeOpenHarness } from './fake-open-harness';
 import { partialProductHarness } from './partial-harness-fixture';
 import { searchHub } from './search-hub-fixture';

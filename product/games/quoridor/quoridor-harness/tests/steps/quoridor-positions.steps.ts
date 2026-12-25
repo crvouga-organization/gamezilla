@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { moveQuoridorPawn } from '@libs/quoridor-harness-ts/quoridor-actions';
+import { moveQuoridorPawn } from '@product/quoridor-harness/quoridor-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { quoridorBefore, setupQuoridor, viewQuoridor } from './quoridor-world';
 
 Given('Alice has a new Classic Quoridor game', (w) => setupQuoridor(w));

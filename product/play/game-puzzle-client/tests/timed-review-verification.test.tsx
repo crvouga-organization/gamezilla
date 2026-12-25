@@ -1,6 +1,6 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { SprintMode } from '@product/game-puzzle-client/puzzle-sprint';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { game, mountSprint } from './sprint-fixture';

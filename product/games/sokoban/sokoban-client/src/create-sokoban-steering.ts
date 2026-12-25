@@ -3,15 +3,15 @@ import {
   decodeSokobanAction,
   encodeSokobanAction,
   walkingRoute,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { solveSokobanByPushes } from '@libs/sokoban-shared-ts/sokoban-push-solver';
+} from '@product/sokoban-shared/sokoban-position';
+import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
 import type {
   SokobanBoard,
   SokobanDirection,
   SokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { isStandable } from '@libs/sokoban-shared-ts/sokoban-types';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/sokoban-shared/sokoban-types';
+import { isStandable } from '@product/sokoban-shared/sokoban-types';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { cellOf } from './sokoban-board-view';
 

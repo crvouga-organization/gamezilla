@@ -1,30 +1,30 @@
 import { expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachPipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { attachPipelinedCommit } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   createMutationClient,
   prefetchMutationCapture,
-} from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+} from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyResultSnapshot,
   applyRowImages,
-} from '@pkgs/sync-engine-client-ts/merge';
-import { bindTxToDb } from '@pkgs/sync-engine-client-ts/merge-upsert';
-import { MutationUploadQueue } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { isOptimisticPeerCacheKnownEmpty } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { buildPushAppliedUpsertStatement } from '@pkgs/sync-engine-shared-ts/push-applied';
+} from '@platform/sync-engine-client/merge';
+import { bindTxToDb } from '@platform/sync-engine-client/merge-upsert';
+import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
+import { isOptimisticPeerCacheKnownEmpty } from '@platform/sync-engine-client/optimistic-peer-rows';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { buildPushAppliedUpsertStatement } from '@platform/sync-engine-shared/push-applied';
 
 const budgetNotes = defineTable({
   domain: 'budget',

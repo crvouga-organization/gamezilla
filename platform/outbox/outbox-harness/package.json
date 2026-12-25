@@ -1,25 +1,25 @@
 {
-  "name": "@pkgs/outbox-harness-ts",
+  "name": "@platform/outbox-harness",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/outbox-formal-harness-ts": "workspace:*",
-    "@pkgs/outbox-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/outbox-formal-harness": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

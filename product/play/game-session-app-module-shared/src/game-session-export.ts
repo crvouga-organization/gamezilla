@@ -1,8 +1,8 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 
 export async function snapshotGameSessions(
   ctx: MutationCtx,

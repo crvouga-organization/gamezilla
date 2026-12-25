@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 
 export function lesson(
   [id, title, description, definition, width, paths, difficulty = 'Easy']: [

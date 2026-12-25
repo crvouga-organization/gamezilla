@@ -1,4 +1,4 @@
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
+import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import { createSignal } from 'solid-js';
 import {
   FriendUserScreenView,

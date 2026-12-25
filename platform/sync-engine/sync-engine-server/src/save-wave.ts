@@ -1,22 +1,22 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import type {
   MutationDb,
   TopicPrefetchRow,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import {
   bindSaveWaveSeal,
   bindSaveWaveTableListener,
   saveWaveTables,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/predicted-write';
 import {
   resolveTopicsByRow,
   type TopicMap,
   type TopicMapCtx,
   type TopicMapEntry,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
 
 type PrefetchedSlot = {

@@ -1,16 +1,16 @@
-import {
-  matchRoomGame,
-  matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { anyOf, anyPick } from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/test-runtime-shared/effect';
+import type { Gen } from '@platform/test-runtime-shared/gen';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import {
+  matchRoomGame,
+  matchRoomTopic,
+} from '@product/game-matchmaking-shared/match-room';
+import { anyOf, anyPick } from '@product/game-scenarios-harness/draws';
 import type { Account } from './account';
 import { isPlayedBy, setupPending } from './account';
 import type { Choice } from './choices';

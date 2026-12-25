@@ -1,11 +1,11 @@
 // @io-wall-ok random
 
 import { expect } from 'bun:test';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   exchangeUnissuedGoogleCode,
   googleRedirectUri,
-} from '@libs/secrets-shared-ts/google-oauth-client';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/infra-secrets-shared/google-oauth-client';
 import { Then } from './define';
 import { liveSecret } from './live-secrets';
 import { requireSecret } from './live-world';

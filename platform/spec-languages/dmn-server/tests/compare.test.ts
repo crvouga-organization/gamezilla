@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateCases } from '@pkgs/dmn-shared-ts/cases';
+import { generateCases } from '@platform/dmn-shared/cases';
 import {
   bindingProblems,
   compareLayer,
   formatMismatches,
-} from '@pkgs/dmn-shared-ts/compare';
-import { parseDmn } from '@pkgs/dmn-shared-ts/model';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
+} from '@platform/dmn-shared/compare';
+import { parseDmn } from '@platform/dmn-shared/model';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
 
 import {
   applicationLayer,

@@ -1,13 +1,13 @@
-import { invalidateBearerAccountCache } from '@libs/auth-shared-ts/bearer-resolve';
-import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import type { AuthIdentity } from '@platform/sign-in-shared/auth-identity';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
-} from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { invalidateBearerAccountCache } from '@product/auth-shared/bearer-resolve';
 
 type MirrorRow = {
   readonly id: string;

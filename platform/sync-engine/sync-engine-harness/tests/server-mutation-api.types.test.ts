@@ -1,30 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import {
   createQuery,
   useMutationOutcome,
-} from '@pkgs/sync-engine-client-ts/create-query';
-import type { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+} from '@platform/sync-engine-client/create-query';
+import type { setNote } from '@platform/sync-engine-harness/mutations';
 import {
   changePlan,
   type startCheckout,
   subscriptionSummary,
-} from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { MutationImplementation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import type { ComposedImplementation } from '@pkgs/sync-engine-server-ts/implement-query';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@platform/sync-engine-harness/operation-contracts';
+import type { ExecuteCtx } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { MutationImplementation } from '@platform/sync-engine-server/implement-mutation';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import type { ComposedImplementation } from '@platform/sync-engine-server/implement-query';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type {
   AnyServerMutation,
   MutationArgs,
   MutationResult,
   ServerMutationInput,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import * as z from 'zod';
 
 type Equals<A, B> =

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { QUORIDOR_HILL_PLAYABLE } from '@libs/quoridor-harness-ts/quoridor-playable';
-import { completeGameSessionParty } from '@libs/runtime-harness-ts/game-session-party-journey';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
+import { completeGameSessionParty } from '@product/app-shell-harness/game-session-party-journey';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { QUORIDOR_HILL_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import { delayedPartyHost } from './game-session-party-fixture';
 
 // regression: party-journey-replays-stale-peer-turn

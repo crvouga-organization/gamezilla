@@ -3,8 +3,8 @@ import {
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

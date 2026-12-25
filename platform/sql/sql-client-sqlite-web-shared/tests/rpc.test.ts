@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { PendingRpc } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+import type { PendingRpc } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   awaitRpcResponse,
   createRpcIdFactory,
@@ -11,7 +11,7 @@ import {
   serializeError,
   serializeSql,
   settleRpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 describe('web rpc wire format', () => {
   test('serializeSql copies sql + values (CloneSafe wire)', () => {

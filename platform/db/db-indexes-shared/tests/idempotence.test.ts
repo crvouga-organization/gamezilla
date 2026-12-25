@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { genSchemaWithManifest } from './manifest';
 import { fixedClock, RecordingPort } from './recording-port';

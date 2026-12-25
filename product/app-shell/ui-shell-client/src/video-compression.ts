@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { attachmentName } from '@pkgs/feedback-shared-ts/bug-report';
+import { assert } from '@platform/assert-shared/singleton';
+import { attachmentName } from '@product/feedback-shared/bug-report';
 
 export const VIDEO_COMPRESSION_LIMITS = {
   maxLongEdge: 1280,

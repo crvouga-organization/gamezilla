@@ -1,11 +1,11 @@
 import type {
   AppleOauthEndpoints,
   GoogleOauthEndpoints,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { GOOGLE_PRODUCTION_ENDPOINTS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { IDP_PROVIDER_LABEL } from '@pkgs/auth-inhouse-shared-ts/provider-label';
-import type { AuthProviderEnv } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { AuthProviderConfigError } from '@pkgs/auth-root-shared-ts/auth-provider-module';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
+import { GOOGLE_PRODUCTION_ENDPOINTS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import type { AuthProviderEnv } from '@platform/sign-in-shared/auth-provider-module';
+import { AuthProviderConfigError } from '@platform/sign-in-shared/auth-provider-module';
 import type { AppleProviderConfig } from './apple-oauth';
 import { isRecordLike } from './json-record';
 import type { OauthProvidersConfig } from './registry';

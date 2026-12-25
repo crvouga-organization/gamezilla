@@ -1,25 +1,25 @@
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   type CompanionReviewStoryArgs,
   renderCompanionReview,
-} from '@libs/game-session-client-ts/companion-review-story.example';
+} from '@product/game-session-client/companion-review-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { parseProposal } from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { cellName } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { chooseWordTilesProposal } from '@libs/word-tiles-shared-ts/word-tiles-bot';
+} from '@product/game-session-client/game-frame-table.example';
+import { parseProposal } from '@product/word-tiles-shared/word-tiles-action';
+import { cellName } from '@product/word-tiles-shared/word-tiles-board';
+import { chooseWordTilesProposal } from '@product/word-tiles-shared/word-tiles-bot';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
   requireLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { newPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import { newPosition } from '@product/word-tiles-shared/word-tiles-position';
+import { WORD_TILES_RULES } from '@product/word-tiles-shared/word-tiles-rules';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { WordTilesBoardView } from './word-tiles-board-view';

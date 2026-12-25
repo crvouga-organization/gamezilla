@@ -1,12 +1,12 @@
 // @io-wall-ok process
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
   S3_REGION,
   S3_SECRET_ACCESS_KEY,
   startS3Server,
-} from '@pkgs/s3-server-ts/s3-server';
+} from '@platform/s3-server/s3-server';
 
 import { runLocalMigrate } from './run-local-postgres-migrate';
 import { runLocalSeed } from './run-local-postgres-seed';

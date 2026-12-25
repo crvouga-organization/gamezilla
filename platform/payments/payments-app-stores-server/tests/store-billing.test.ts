@@ -1,11 +1,11 @@
 // @io-wall-ok random
 import { expect, test } from 'bun:test';
 import { generateKeyPairSync } from 'node:crypto';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { subscriptionGrantsAccess } from '@pkgs/billing-root-shared-ts/precedence';
-import { AppleSubscriptionBilling } from '@pkgs/billing-store-server-ts/apple-subscription';
-import { GoogleSubscriptionBilling } from '@pkgs/billing-store-server-ts/google-subscription';
-import { timingSafeEqualStrings } from '@pkgs/billing-store-server-ts/store-jwt';
+import { AppleSubscriptionBilling } from '@platform/payments-app-stores-server/apple-subscription';
+import { GoogleSubscriptionBilling } from '@platform/payments-app-stores-server/google-subscription';
+import { timingSafeEqualStrings } from '@platform/payments-app-stores-server/store-jwt';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import { subscriptionGrantsAccess } from '@platform/payments-shared/precedence';
 
 const { privateKey: ecPrivateKey } = generateKeyPairSync('ec', {
   namedCurve: 'P-256',

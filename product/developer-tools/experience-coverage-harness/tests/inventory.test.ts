@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { inventory, screenEvidence } from '../src/inventory';
 import type { StoryCatalogEntry } from '../src/scoring';
 
-const base = 'libs/game-menu-client-ts/src/';
+const base = 'product/play/game-menu-client/src/';
 function source(name: string, text: string) {
   return ts.createSourceFile(
     base + name + '.tsx',
@@ -41,7 +41,10 @@ function story(suffix: string): StoryCatalogEntry {
     type: 'story',
     name: 'Custom name',
     tags: [],
-    importPath: posix.relative('pkgs/ui-root-harness-ts', csf.fileName),
+    importPath: posix.relative(
+      'product/developer-tools/storybook-harness',
+      csf.fileName
+    ),
   };
 }
 
@@ -95,7 +98,7 @@ test('production inventory requires variant-specific games and route views even 
     'word-tiles-3: missing game story screens-games-word-tiles-board--three-player-match'
   );
   expect(result.gaps).toContain(
-    'libs/profile-client-ts/src/sub-client.tsx: no registered screen for /profile'
+    'product/profile/profile-client/src/sub-client.tsx: no registered screen for /profile'
   );
   expect(result.routes).toContain('/admin/observatory/live/:sessionId');
   expect(result.routes).toContain('/admin/puzzles/:gameId');

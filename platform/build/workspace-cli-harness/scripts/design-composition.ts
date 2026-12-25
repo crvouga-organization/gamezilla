@@ -91,7 +91,7 @@ function attributeViolation(
   if (isGlyphInternal(name, owner))
     return `${at}: glyph attribute "${name}" — an icon takes \`size="xs | sm | md | lg | xl | 2xl | 3xl"\`, \`tone\` and \`bold\`; the design system decides its ink and stroke`;
   if (!RESTYLING_ATTRIBUTES.has(name)) return undefined;
-  return `${at}: restyling attribute "${name}" — compose a design-system component and pick its props or variant; a new look is a new variant in @pkgs/ui-root-client-ts`;
+  return `${at}: restyling attribute "${name}" — compose a design-system component and pick its props or variant; a new look is a new variant in @platform/ui-client`;
 }
 
 function attributeViolations(

@@ -1,7 +1,7 @@
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import { type GamePreference, VALUE_ATTR } from './game-preferences';

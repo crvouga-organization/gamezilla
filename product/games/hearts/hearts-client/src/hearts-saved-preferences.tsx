@@ -1,6 +1,6 @@
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import type { JSX } from '@solidjs/web';
 import { heartsPreferences } from './hearts-preferences';
 

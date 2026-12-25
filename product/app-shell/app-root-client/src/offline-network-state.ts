@@ -2,9 +2,9 @@ import {
   type NetworkState,
   type NetworkStatePort,
   networkStateNone,
-} from '@pkgs/device-shared-ts/network-state';
-import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
-import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
+} from '@platform/device-shared/network-state';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import type { OfflineNetworkController } from './offline-network-controller';
 
 export function createOfflineNetworkState(

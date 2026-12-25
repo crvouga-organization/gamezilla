@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export type Mode = 'daily' | 'timed' | 'survival';
 export type Run = {

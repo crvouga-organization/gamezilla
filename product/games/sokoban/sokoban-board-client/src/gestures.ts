@@ -1,8 +1,8 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import {
   type TileBoardDirection,
   tileBoardSwipe,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
+} from '@product/game-board-ui-client/tile-board';
 import { createEffect, createSignal } from 'solid-js';
 
 type Play = {

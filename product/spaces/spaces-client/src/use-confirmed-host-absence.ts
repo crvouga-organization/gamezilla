@@ -1,4 +1,4 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export function useConfirmedHostAbsence(

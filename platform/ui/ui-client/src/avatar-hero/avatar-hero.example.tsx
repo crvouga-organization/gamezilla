@@ -1,8 +1,8 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarHero } from '@pkgs/ui-root-client-ts/avatar-hero';
-import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useThemeTokens } from '@pkgs/ui-root-client-ts/theme-context';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Avatar } from '@platform/ui-client/avatar';
+import { AvatarHero } from '@platform/ui-client/avatar-hero';
+import { ShuffleIcon } from '@platform/ui-client/icons';
+import { useThemeTokens } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { sampleAvatarSvg } from '../../storybook/fixtures/avatar-sample-svg';

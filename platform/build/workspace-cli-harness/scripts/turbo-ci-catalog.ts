@@ -9,7 +9,7 @@ export const STORYBOOK_PARTS =
   STORYBOOK_GENERAL_PARTS + STORYBOOK_JOURNEY_PARTS;
 export const STORYBOOK_TASKS = Array.from(
   { length: STORYBOOK_PARTS },
-  (_, part) => `@pkgs/ui-root-harness-ts#ci:storybook:${String(part)}`
+  (_, part) => `@product/storybook-harness#ci:storybook:${String(part)}`
 );
 export const MAIN_VERIFY_TASKS = [
   ...workspace.verification.root,
@@ -34,10 +34,10 @@ export const MAIN_VERIFY_TASKS = [
   ...workspace.verification.beforeJourneys,
   ...RELEASE_JOURNEY_TASKS,
   ...workspace.verification.packages,
-  '@libs/tools-harness-ts#verify:actionlint',
+  '@platform/workspace-cli-harness#verify:actionlint',
   ...workspace.verification.identity,
-  '@libs/tools-harness-ts#verify:secrets',
-  '@libs/tools-harness-ts#verify:workflow-security',
-  '@libs/tools-harness-ts#verify:holdouts',
+  '@platform/workspace-cli-harness#verify:secrets',
+  '@platform/workspace-cli-harness#verify:workflow-security',
+  '@platform/workspace-cli-harness#verify:holdouts',
   'verify:board-contract',
 ] as const;

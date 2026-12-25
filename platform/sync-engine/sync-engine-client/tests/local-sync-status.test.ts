@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createLocalSyncStatusStore } from '@pkgs/sync-engine-client-ts/local-sync-status';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { present } from '@platform/assert-shared/present';
+import { createLocalSyncStatusStore } from '@platform/sync-engine-client/local-sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 
 // regression: sync-status-noop-patch-repaints
 test('repeating online=true preserves the initial snapshot without notifying', () => {

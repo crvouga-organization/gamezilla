@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { wallWebShareLink } from '@pkgs/device-client-ts/wall-web-device';
+import { wallWebShareLink } from '@platform/device-client/wall-web-device';
 
 const originalShare = Object.getOwnPropertyDescriptor(
   globalThis.navigator,

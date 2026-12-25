@@ -1,13 +1,14 @@
 // @io-wall-ok locale
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
+
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import {
   nodeAttribute,
   nodeText,
   shownText,
   visible,
-} from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/observations';
 
 import {
   providerPeriodEndMs,

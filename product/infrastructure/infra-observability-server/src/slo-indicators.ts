@@ -1,19 +1,22 @@
+import type { MetricMatcher } from '@platform/observability-archive-shared/metric-selector';
 import {
-  INTERACTIVE_ROUTE_GROUPS,
-  PEOPLE_ROUTE_GROUPS,
-} from '@libs/observability-shared-ts/route-groups';
-import {
-  BUG_REPORT_SEND_DURATION_METRIC,
-  BUG_REPORT_SENDS_METRIC,
-} from '@pkgs/feedback-server-ts/send-metrics';
-import type { MetricMatcher } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
+  is,
+  not,
+} from '@platform/observability-archive-shared/metric-selector';
 import {
   HTTP_DURATION_METRIC,
   HTTP_REQUESTS_METRIC,
-} from '@pkgs/observability-root-shared-ts/http-metrics';
-import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
-import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-shared/http-metrics';
+import { MUTATION_REPLAYS_METRIC } from '@platform/observability-shared/mutation-metrics';
+import { OUTBOX_DRAIN_RUNS_METRIC } from '@platform/observability-shared/outbox-metrics';
+import {
+  BUG_REPORT_SEND_DURATION_METRIC,
+  BUG_REPORT_SENDS_METRIC,
+} from '@product/feedback-server/send-metrics';
+import {
+  INTERACTIVE_ROUTE_GROUPS,
+  PEOPLE_ROUTE_GROUPS,
+} from '@product/infra-observability-shared/route-groups';
 import type { ProbeCheck } from './probe-metrics';
 import {
   PROBE_DIMENSION,

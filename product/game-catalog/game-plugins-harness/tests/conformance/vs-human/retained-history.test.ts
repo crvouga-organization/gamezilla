@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { playGameSessionMove } from '@libs/game-session-shared-ts/game-session-play';
-import { gameSessionPositionAt } from '@libs/game-session-shared-ts/game-session-position';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
 import {
   createTurnGames,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { playGameSessionMove } from '@product/game-session-shared/game-session-play';
+import { gameSessionPositionAt } from '@product/game-session-shared/game-session-position';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';
 

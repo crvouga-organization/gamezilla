@@ -1,20 +1,20 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { lockOwners } from '@platform/matchmaking-sql-shared/owner-repository';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   personApplicationLayer,
   personTargetOf,
   seedPerson,
-} from '@libs/permissions-harness-ts/person-world';
+} from '@product/permissions-harness/person-world';
 import {
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
+} from '@product/permissions-shared/server';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const sendRequest = replayOperation(sendFriendRequestMutation, (c) => ({
   requestId: 'decision-request',

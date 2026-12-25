@@ -3,13 +3,13 @@ import {
   emitServerOperation,
   FORBIDDEN_SERVER_DDL,
   pgStatStatementsExtensionSql,
-} from '@pkgs/db-schema-postgres-shared-ts/emit';
+} from '@platform/db-schema-postgres-shared/emit';
 import {
   asSchemaIdent,
   fingerprintForIndexDef,
-} from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
-import { SERVER_OPERATION_KINDS } from '@pkgs/db-schema-root-shared-ts/operations';
+} from '@platform/db-schema-shared/index-fingerprint';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
+import { SERVER_OPERATION_KINDS } from '@platform/db-schema-shared/operations';
 
 const operations: readonly ServerOperation[] = [
   {

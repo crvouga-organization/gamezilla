@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { OperationWorld } from '@pkgs/sync-engine-harness-ts/operation-world';
+import type { OperationWorld } from '@platform/sync-engine-harness/operation-world';
 import {
   sha256BytesHex,
   treeDigestOfBytes,
-} from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 import {
   BLOB_CHUNK_BYTES,
   MAX_ACTOR_BLOBS,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BlobRefusedError } from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import { createWorldTracker } from './operation-world-fixture';
 
 const worlds = createWorldTracker();

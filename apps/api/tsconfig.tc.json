@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": [
-    "../../libs/app-root-shared-ts/src/cloudflare.d.ts",
+    "../../product/app-shell/app-root-shared/src/cloudflare.d.ts",
     "./src/**/*.ts",
     "./src/**/*.d.ts",
     "./tests/**/*.ts",

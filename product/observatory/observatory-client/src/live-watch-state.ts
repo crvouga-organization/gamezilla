@@ -1,4 +1,4 @@
-import type { LiveSessionResult } from '@libs/observatory-shared-ts/live-session-query';
+import type { LiveSessionResult } from '@product/observatory-shared/live-session-query';
 import type { LiveWatchState } from './live-watch-screen-view';
 import type { ObservedRead } from './observed-read';
 

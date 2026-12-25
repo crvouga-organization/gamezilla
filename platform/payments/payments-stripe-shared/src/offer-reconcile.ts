@@ -1,9 +1,9 @@
+import type { Logger } from '@platform/logger-shared/logger';
 import type {
   CancellationReason,
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-shared/offer';
 import type Stripe from 'stripe';
 
 import { STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES } from './callback-events';

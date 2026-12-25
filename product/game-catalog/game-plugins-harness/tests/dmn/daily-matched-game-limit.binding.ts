@@ -1,19 +1,19 @@
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { opponentSearchGuard } from '@libs/game-session-server-ts/opponent-search-guard';
-import { dailyMatchedGameLimitApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { startedMatchedGameTimes } from '@libs/permissions-harness-ts/started-matched-games';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { DAILY_MATCHED_GAME_LIMIT_REASONS } from '@libs/permissions-shared-ts/reasons';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import sql from '@platform/sql-shared/sql';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { opponentSearchGuard } from '@product/game-session-server/opponent-search-guard';
+import { dailyMatchedGameLimitApplicationLayer } from '@product/permissions-harness/application';
+import { startedMatchedGameTimes } from '@product/permissions-harness/started-matched-games';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { DAILY_MATCHED_GAME_LIMIT_REASONS } from '@product/permissions-shared/reasons';
 import {
   replayOperation,
   type ServerCase,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/server';
 import { gamesHeldTo } from '../conformance-world';
 import { limitProbeChoice } from './limit-probe-choice';
 import {
@@ -23,7 +23,7 @@ import {
   seedUnfinishedGames,
 } from './unfinished-game-limit-world';
 
-const GAMES = gamesHeldTo('specs/play/daily-matched-game-limit.dmn');
+const GAMES = gamesHeldTo('product/play/specs/daily-matched-game-limit.dmn');
 
 function otherGame(game: HarnessGame): HarnessGame {
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length];

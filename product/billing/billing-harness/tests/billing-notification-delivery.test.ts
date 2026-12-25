@@ -3,7 +3,7 @@ import {
   DELIVER_EVERY_NOTIFICATION,
   type NotificationPolicy,
   SUPPRESS_EVERY_NOTIFICATION,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
+} from '@platform/test-runtime-shared/notification-policy';
 import { localMemberships } from './billing-convergence-reads';
 import {
   billingStep,

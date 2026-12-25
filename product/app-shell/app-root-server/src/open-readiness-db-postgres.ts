@@ -1,9 +1,9 @@
 // @api-wall-ok
 
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
-import { openReadinessPgClient } from '@pkgs/sql-client-postgres-server-ts/ping';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { crash } from '@platform/assert-shared/crash';
+import { openReadinessPgClient } from '@platform/sql-client-postgres-server/ping';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 export const WORKER_PG_CLIENT_OPTIONS = {
   connectionTimeoutMillis: 2_000,

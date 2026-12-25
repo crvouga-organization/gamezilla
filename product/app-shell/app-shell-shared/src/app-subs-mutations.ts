@@ -1,22 +1,22 @@
-import { ACCOUNT_PRIVACY_SUB } from '@libs/account-privacy-shared-ts/sub';
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { createDeferredGamePuzzleSub } from '@libs/game-puzzle-shared-ts/sub';
-import { createDeferredGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
-import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import type {
   Mutation,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { ACCOUNT_PRIVACY_SUB } from '@product/account-privacy-shared/sub';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import type { SubManifest } from '@product/app-module-shared/manifest';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { BILLING_SUB } from '@product/billing-shared/sub';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { createDeferredGamePuzzleSub } from '@product/game-puzzle-shared/sub';
+import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
 import { BOOT_PUZZLE_CONTENTS, loadBootGamePlugins } from './boot-game-plugins';
 
 const MUTATION_SUBS: readonly SubManifest[] = [

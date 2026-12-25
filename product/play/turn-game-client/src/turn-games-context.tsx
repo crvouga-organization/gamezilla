@@ -1,9 +1,9 @@
 import type {
   GameAmbienceTheme,
   GameCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-cue';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

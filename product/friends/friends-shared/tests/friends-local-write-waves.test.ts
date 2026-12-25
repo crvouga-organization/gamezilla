@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { acceptFriendRequestMutation } from '@libs/friends-shared-ts/accept-friend-request-mutation';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import { removeFriendMutation } from '@libs/friends-shared-ts/remove-friend-mutation';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import {
   createPredictedWriteSlot,
   predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
+import { removeFriendMutation } from '@product/friends-shared/remove-friend-mutation';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const ALICE = '11111111-1111-4111-8111-111111111111';
 const BOB = '22222222-2222-4222-8222-222222222222';

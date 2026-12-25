@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { signInWithApple } from '@libs/harness-ts/auth-actions';
+import { signInWithApple } from '@product/test-world-harness/auth-actions';
 import {
   deviceMemberIdOf,
   localSignInMethodsOf,
   signedInAccountOf,
-} from '@libs/harness-ts/identity';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/identity';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openHarness } from './open-profile-harness';
 
 // regression: same-account-sign-in-keeps-guest-snapshots

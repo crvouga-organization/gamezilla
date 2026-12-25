@@ -1,7 +1,19 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type {
+  CompanionSuggestion,
+  HintRequest,
+  HintSearch,
+} from '@platform/turn-game-shared/game-companion';
+import {
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@platform/turn-game-shared/hint-area';
 import {
   formatAction,
   parseAction,
-} from '@libs/word-tiles-shared-ts/word-tiles-action';
+} from '@product/word-tiles-shared/word-tiles-action';
 import {
   bonusSquareAt,
   cellAt,
@@ -9,45 +21,33 @@ import {
   cellName,
   cellRow,
   neighbours,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/word-tiles-shared/word-tiles-board';
 import {
   bestExchangePlan,
   movesNearBestEquity,
-} from '@libs/word-tiles-shared-ts/word-tiles-equity';
-import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
+} from '@product/word-tiles-shared/word-tiles-equity';
+import { parseHand } from '@product/word-tiles-shared/word-tiles-hidden';
 import {
   type Lexicon,
   loadedLexicon,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   type GeneratedMove,
   type SlicedMoveSearch,
   searchMoves,
-} from '@libs/word-tiles-shared-ts/word-tiles-moves';
+} from '@product/word-tiles-shared/word-tiles-moves';
 import {
   boardIsEmpty,
   evaluatePlacement,
   isOccupied,
   unknownWords,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
+} from '@product/word-tiles-shared/word-tiles-placement';
 import {
   decodePosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { BLANK, tileSymbol } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type {
-  CompanionSuggestion,
-  HintRequest,
-  HintSearch,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import {
-  type HintStep,
-  hintArea,
-  hintSpan,
-} from '@pkgs/turn-game-shared-ts/hint-area';
+} from '@product/word-tiles-shared/word-tiles-position';
+import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 
 const HINT_BUDGET = 120_000;
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createInMemoryStorageArea } from '@pkgs/browser-root-shared-ts/in-memory-storage-area';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createNamespacedWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createInMemoryStorageArea } from '@platform/browser-shared/in-memory-storage-area';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 
 const TOKEN = 'token';
 

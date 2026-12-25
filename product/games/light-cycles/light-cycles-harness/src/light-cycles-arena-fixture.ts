@@ -1,12 +1,12 @@
+import { present } from '@platform/assert-shared/present';
 import {
   restoreDeviceSimulation,
   restoreSharedSimulation,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { LightCyclesRiderCount } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/simulation-fixtures';
+import type { LightCyclesRiderCount } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { lightCyclesGameId, lightCyclesLineup } from './light-cycles-lineup';
 
 const CODECS = ([2, 3, 4] as const).map((count: LightCyclesRiderCount) =>

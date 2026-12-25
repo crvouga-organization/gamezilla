@@ -1,9 +1,9 @@
 import {
   assertHarnessGame,
   type SimulationHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
+} from '@product/game-session-harness/harness-game';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 import { PONG_ACTIONS } from './pong-actions';
 import { PONG_LOCAL_ACTIONS } from './pong-local-actions';
 import { readPongRecord } from './pong-record-reading';

@@ -1,12 +1,12 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
 import type {
   PlayableGame,
   TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+} from '@product/game-session-harness/harness-game';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { COUNTING_RACE_FIXTURES } from './counting-race-fixtures';
 import {
   COUNTING_RACE_CLIENT,

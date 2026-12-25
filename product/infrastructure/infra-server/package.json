@@ -1,5 +1,5 @@
 {
-  "name": "@libs/infra-server-ts",
+  "name": "@product/infra-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -23,7 +23,7 @@
     "apply:restore-drill": "bun run scripts/tofu.ts apply --stack restore-drill",
     "drift:fleet": "bun run scripts/tofu.ts drift --stack fleet",
     "drift:repository-policy": "bun run scripts/tofu.ts drift --stack bootstrap --repository-policy",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "lint:tofu": "bun run scripts/lint-tofu.ts",
     "plan:bootstrap": "bun run scripts/tofu.ts plan --stack bootstrap",
     "plan:edge": "bun run scripts/tofu.ts plan --stack edge",
@@ -39,16 +39,16 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
-    "@libs/product-brand-shared-ts": "workspace:*",
-    "@libs/product-identity-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@product/product-brand-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*"
   },
   "devDependencies": {
-    "@libs/infra-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/os-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

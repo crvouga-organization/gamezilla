@@ -1,9 +1,9 @@
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryContract } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { RegisteredGame } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
+import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
+import type { RegisteredGame } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type {
   AccountPrivacyContribution,
   AccountPrivacyGuard,

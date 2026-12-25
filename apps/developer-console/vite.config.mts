@@ -2,17 +2,17 @@
 
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { sqliteWebAssets } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   compileDesignSystem,
   designSystemViteSetup,
-} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
-import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
+} from '@product/app-shell-vite-server/design-system-plugins';
+import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
+import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
+import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type PluginOption } from 'vite';
 

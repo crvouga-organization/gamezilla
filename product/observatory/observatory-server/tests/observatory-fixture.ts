@@ -1,12 +1,12 @@
-import { listOnlineNow } from '@libs/observatory-server-ts/online-now-list';
-import type { ObservatoryPorts } from '@libs/observatory-server-ts/ports';
-import { OBSERVATORY_TABLES } from '@libs/observatory-shared-ts/tables';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { listOnlineNow } from '@product/observatory-server/online-now-list';
+import type { ObservatoryPorts } from '@product/observatory-server/ports';
+import { OBSERVATORY_TABLES } from '@product/observatory-shared/tables';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 export async function observatoryFixture() {
   const { clock } = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });

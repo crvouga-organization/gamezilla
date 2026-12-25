@@ -1,7 +1,7 @@
 import type {
   AppRouter,
   Href,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
 
 export type InboxRouteFilter = 'all' | 'action_required' | 'archived';
 

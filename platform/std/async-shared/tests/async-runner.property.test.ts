@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   AsyncRunner,
   AsyncState,
-} from '@pkgs/async-root-shared-ts/async-runner';
-import { createAsyncRunner } from '@pkgs/async-root-shared-ts/async-runner';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/async-shared/async-runner';
+import { createAsyncRunner } from '@platform/async-shared/async-runner';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 type Outcome =

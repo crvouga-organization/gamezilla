@@ -1,20 +1,20 @@
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
 import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   battleshipRules,
   resolveBattleshipShot,
-} from '@libs/battleship-shared-ts/battleship-rules';
+} from '@product/battleship-shared/battleship-rules';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@product/game-session-client/game-frame-table.example';
 import { createSignal, merge, untrack } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

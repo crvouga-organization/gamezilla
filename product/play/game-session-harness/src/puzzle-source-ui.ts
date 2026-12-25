@@ -1,6 +1,10 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   forgetSavedCatalogueFile,
   seedSavedCatalogueFile,

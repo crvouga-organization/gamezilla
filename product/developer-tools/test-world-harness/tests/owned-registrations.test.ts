@@ -9,15 +9,15 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   bundledRegistrations,
   ownedRegistrations,
-} from '@libs/harness-ts/owned-registrations';
+} from '@product/test-world-harness/owned-registrations';
 import {
   parameterSpecs,
   SPEC_PARAMETER_TYPES,
-} from '@libs/harness-ts/spec-parameter-types';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@product/test-world-harness/spec-parameter-types';
 
 test.each(['journey', 'parameter'] as const)(
   '%s discovery checks all siblings before loading in canonical order',

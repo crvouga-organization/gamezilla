@@ -1,4 +1,4 @@
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import type { RoomActor } from '@platform/room-shared/types';
 
 export function gameSessionHostKnownAbsent(view: {
   readonly connected: boolean;

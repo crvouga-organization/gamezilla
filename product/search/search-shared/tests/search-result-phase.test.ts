@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   peopleSearchShowsAnswer,
   searchResultPhase,
-} from '@libs/search-shared-ts/search-result-phase';
+} from '@product/search-shared/search-result-phase';
 
 const hidden = {
   loading: false,

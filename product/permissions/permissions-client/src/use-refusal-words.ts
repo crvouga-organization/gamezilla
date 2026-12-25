@@ -1,8 +1,5 @@
-import { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import {
-  isDecision,
-  resolveUnlockRef,
-} from '@pkgs/permissions-shared-ts/decision';
+import { isDecision, resolveUnlockRef } from '@platform/policy-shared/decision';
+import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { denialReasonTitle, unlockCopy } from './unlock-copy';
 import { usePermissionPolicy } from './use-permission-policy';
 

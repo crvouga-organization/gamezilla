@@ -1,5 +1,5 @@
-import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
-import { matchesWebShortcut } from '@pkgs/ui-root-shared-ts/match';
+import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
+import { matchesWebShortcut } from '@platform/ui-shared/match';
 import type { Accessor } from 'solid-js';
 import type { CommandRegistryStore } from './command-registry-store';
 import type { CommandId, RegisteredCommand } from './types';

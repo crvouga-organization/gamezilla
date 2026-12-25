@@ -1,4 +1,4 @@
 {
   "summary": "A fully downloaded Lichess file can fail before any upload when the browser's native File stream cannot open it. Read bounded file slices instead.",
-  "regressionTest": "libs/game-puzzle-client-ts/tests/catalogue-file-reading.test.ts"
+  "regressionTest": "product/play/game-puzzle-client/tests/catalogue-file-reading.test.ts"
 }

@@ -6,7 +6,7 @@ import {
   lessonSetback,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-companion-shared-ts/practice-voice';
+} from '@product/game-companion-shared/practice-voice';
 
 const hard = { game: 'sokoban', easy: false, misses: 0, hinted: false };
 const easy = { ...hard, easy: true };

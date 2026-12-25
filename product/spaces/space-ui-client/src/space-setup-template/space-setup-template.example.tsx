@@ -1,4 +1,4 @@
-import { SpaceSetupTemplate } from '@pkgs/space-ui-client-ts/space-setup-template';
+import { SpaceSetupTemplate } from '@product/space-ui-client/space-setup-template';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

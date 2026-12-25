@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
 import { hybridRaceGame, timedRaceCodec } from './reference-hybrid-race';
 import { liveSessionRoom } from './reference-live-session-room';
 import {

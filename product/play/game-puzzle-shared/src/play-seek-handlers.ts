@@ -1,6 +1,6 @@
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { PuzzlePlayStepped } from './play-messages';
 import type { PuzzleGameLookup } from './puzzle-game-lookup';

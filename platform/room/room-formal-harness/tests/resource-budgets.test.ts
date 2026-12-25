@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { CountingStorage } from '@pkgs/room-formal-harness-ts/counting-storage';
-import { fieldOf } from '@pkgs/room-formal-harness-ts/json-guard';
-import { AddOne, gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { SealNote } from '@pkgs/room-root-harness-ts/game-room-notes';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import type { Message } from '@platform/message-shared/message';
+import { CountingStorage } from '@platform/room-formal-harness/counting-storage';
+import { fieldOf } from '@platform/room-formal-harness/json-guard';
+import { AddOne, gameRoomModule } from '@platform/room-harness/game-room';
+import { SealNote } from '@platform/room-harness/game-room-notes';
+import { RoomServer } from '@platform/room-server/room-server';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 
 const READERS = 12;
 

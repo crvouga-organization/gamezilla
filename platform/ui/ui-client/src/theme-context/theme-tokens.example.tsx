@@ -1,25 +1,22 @@
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Chip } from '@pkgs/ui-root-client-ts/chip';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { COLOR_REFERENCES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { Chip } from '@platform/ui-client/chip';
+import { ProgressBar } from '@platform/ui-client/progress-bar';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { Switch } from '@platform/ui-client/switch';
+import { COLOR_REFERENCES } from '@platform/ui-shared/color-palette';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   COLOR_TOKEN_NAMES,
   colorValue,
   kebab,
   materialVariables,
-} from '@pkgs/ui-root-shared-ts/document-palette';
-import { duration, easing } from '@pkgs/ui-root-shared-ts/motion';
-import { radiusRole, spaceSize } from '@pkgs/ui-root-shared-ts/scale';
-import {
-  SURFACE_ROLES,
-  type SurfaceRole,
-} from '@pkgs/ui-root-shared-ts/shadows';
-import { textStyles } from '@pkgs/ui-root-shared-ts/typography';
+} from '@platform/ui-shared/document-palette';
+import { duration, easing } from '@platform/ui-shared/motion';
+import { radiusRole, spaceSize } from '@platform/ui-shared/scale';
+import { SURFACE_ROLES, type SurfaceRole } from '@platform/ui-shared/shadows';
+import { textStyles } from '@platform/ui-shared/typography';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, onCleanup } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

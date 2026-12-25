@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   isLikelyOpfsLockError,
   openWithWaitRetry,
   WEB_OPEN_RETRY_DELAYS_MS,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/open-retry';
-import { isSqlOwnerWipeWorthyError } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
+} from '@platform/sql-client-sqlite-web-shared/open-retry';
+import { isSqlOwnerWipeWorthyError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 
 test('open-retry: openWithWaitRetry backs off on lock errors then succeeds', async () => {
   const delays: number[] = [];

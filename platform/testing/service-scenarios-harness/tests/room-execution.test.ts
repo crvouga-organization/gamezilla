@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { crash } from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM, ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { crash } from '@platform/room-harness/room-actions';
+import { ROOM, ROOM_TARGET } from '@platform/room-harness/system';
 import {
   roomLifecycle,
   useRoomWorld,
-} from '@pkgs/room-root-harness-ts/testing/steps';
+} from '@platform/room-harness/testing/steps';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import {
   expectFailedThen,
   expectRegression,
@@ -19,9 +19,9 @@ import {
   recordFeature,
 } from './record-feature';
 
-const FEATURE = 'specs/room/match-recovery.feature';
+const FEATURE = 'platform/room/specs/match-recovery.feature';
 const STORY = 'Returning keeps all time left when the match became unavailable';
-const run = await loadStory('@pkgs/room-root-harness-ts', FEATURE, STORY);
+const run = await loadStory('@platform/room-harness', FEATURE, STORY);
 const authored = (target: typeof ROOM_TARGET) =>
   recordFeature({
     run,
@@ -94,7 +94,7 @@ test('a room that loses a phone during recovery fails the example, exploration a
 }, 30000);
 
 const wrongClock = await loadStory(
-  '@pkgs/room-root-harness-ts',
+  '@platform/room-harness',
   FEATURE,
   STORY,
   (source) =>

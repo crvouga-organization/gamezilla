@@ -1,16 +1,16 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import type { BrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
-import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
+import { present } from '@platform/assert-shared/present';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import type { BrowserTelemetry } from '@platform/observability-client/browser';
+import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import {
   installMainThreadStallWatch,
   STALL_PROBE_MS,
   STALL_THRESHOLD_MS,
-} from '@pkgs/observability-root-client-ts/main-thread-stall';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+} from '@platform/observability-client/main-thread-stall';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 const START_MS = 1_700_000_000_000;
 

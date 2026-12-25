@@ -1,7 +1,7 @@
 import type {
   PuzzleGameLogEntry,
   PuzzleStats,
-} from '@libs/game-puzzle-shared-ts/stats';
+} from '@product/game-puzzle-shared/stats';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import type { PracticeQueue } from './puzzle-practice-schedule';

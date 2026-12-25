@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   dropDisc,
   newConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { chooseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/connect-four-shared/connect-four';
+import { chooseConnectFourColumn } from '@product/connect-four-shared/connect-four-bot';
 
 // regression: connect-four-bot-misses-immediate-defense
 test.each(['easy', 'medium', 'hard'] as const)(

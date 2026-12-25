@@ -1,9 +1,9 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { HarnessOpfsStore } from '@pkgs/sql-client-sqlite-web-shared-ts/harness-opfs-sql-owner';
-import { createHarnessOpfsSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/harness-opfs-sql-owner';
-import { createMemorySqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/memory-sql-owner';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { HarnessOpfsStore } from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
+import { createHarnessOpfsSqlOwner } from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
+import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { SqlClientWebState } from './types';
 import { HARNESS_DB_NAME, requireStore } from './types';
 

@@ -1,19 +1,19 @@
-import { AccountDeviceMembership } from '@libs/auth-shared-ts/account-device-membership';
-import { assertDeviceId } from '@libs/auth-shared-ts/device-id';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { AuthUser } from '@platform/sign-in-shared/auth-user';
+import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { assertUuid } from '@platform/uuid-shared/uuid';
+import { AccountDeviceMembership } from '@product/auth-shared/account-device-membership';
+import { assertDeviceId } from '@product/auth-shared/device-id';
 import {
   DEVICE_ATTRIBUTE_COLUMNS,
   deviceAttribute,
   nextDeviceAttribute,
-} from '@libs/auth-shared-ts/ensure-device-write';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { managedInsertColumns } from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@product/auth-shared/ensure-device-write';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
 import { LinkedIdentityMirror } from './linked-identity-mirror';
 
 type DeviceAttributes = Record<string, string | null>;

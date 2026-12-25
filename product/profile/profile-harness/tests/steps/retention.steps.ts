@@ -3,28 +3,28 @@ import {
   confirmDeletion,
   privacyTimePasses,
   proveAccount,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
-import { privacyStatus } from '@libs/account-privacy-harness-ts/privacy-reads';
+} from '@product/account-privacy-harness/privacy-actions';
+import { privacyStatus } from '@product/account-privacy-harness/privacy-reads';
 import {
   ordinaryProfileData,
   preserveProfileForLegalObligation,
   retainedForPurpose,
-} from '@libs/account-privacy-harness-ts/retention';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/account-privacy-harness/retention';
+import { ageUsername } from '@product/profile-harness/age-username';
+import {
+  openProfileEdit,
+  setUsername,
+} from '@product/profile-harness/profile-actions';
+import { profileVisibleToPeople } from '@product/profile-harness/profile-visibility';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   recall,
   remember,
   signedInAccountKey,
-} from '@libs/harness-ts/spec-world';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import {
-  openProfileEdit,
-  setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { profileVisibleToPeople } from '@libs/profile-harness-ts/profile-visibility';
+} from '@product/test-world-harness/spec-world';
 
 async function personalAccount(w: HarnessWorld, actor: Actor) {
   await w.s.apply(proveAccount, actor);

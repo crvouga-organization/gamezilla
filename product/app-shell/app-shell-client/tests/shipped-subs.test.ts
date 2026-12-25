@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_SUB_CLIENTS } from '@libs/runtime-client-ts/app-sub-clients';
-import { APP, APP_SUBS } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
+import { APP, APP_SUBS } from '@product/app-shell-shared/app-subs';
 
 const DATA_NAMES = [
   'auth',

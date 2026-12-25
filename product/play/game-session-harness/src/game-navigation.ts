@@ -1,11 +1,21 @@
-import { MULTIPLAYER_SCREEN } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { chooseGameMode, gameTile } from '@libs/harness-ts/game-tiles';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront, visible } from '@libs/harness-ts/observations';
-import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
-import { SPACE_WAIT_MS } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { MULTIPLAYER_SCREEN } from '@product/game-matchmaking-harness/multiplayer-places';
+import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
+import { SPACE_WAIT_MS } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import {
+  chooseGameMode,
+  gameTile,
+} from '@product/test-world-harness/game-tiles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  bringToFront,
+  visible,
+} from '@product/test-world-harness/observations';
 import {
   closeGameSessionSheets,
   gameSessionScreen,

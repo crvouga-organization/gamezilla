@@ -1,9 +1,9 @@
+import { present } from '@platform/assert-shared/present';
 import type {
   Cell,
   NumberlinkAction,
   NumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/numberlink-shared/numberlink-types';
 
 const TWO_ROWS: NumberlinkDefinition = {
   format: 1,

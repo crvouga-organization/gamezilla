@@ -8,17 +8,17 @@ import {
   windowGroups,
   windowOfPanel,
   windowPanels,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
+} from '@platform/ui-devtools-shared/window-layout';
 import {
   parseWindowLayout,
   serializeWindowLayout,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-codec';
+} from '@platform/ui-devtools-shared/window-layout-codec';
 import {
   windowDropCommand,
   windowDropTarget,
   windowFrames,
   windowNeighbor,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
+} from '@platform/ui-devtools-shared/window-layout-geometry';
 
 function run(
   layout: WindowLayout,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { preservationTargets } from '@pkgs/quint-server-ts/induction-frame';
+import { preservationTargets } from '@platform/quint-server/induction-frame';
 
 function targets(body: string, step: string): readonly string[] {
   return preservationTargets({

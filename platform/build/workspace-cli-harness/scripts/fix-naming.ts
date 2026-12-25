@@ -12,8 +12,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import type { RenamePlan } from '../naming/rename-plan';
 import { planRenames } from '../naming/rename-plan';
 import type { Finding, RewriteContext } from '../naming/rewrite-references';
@@ -31,7 +31,7 @@ import {
 } from '../naming/workspace-resolver';
 import { jsonField, jsonRecordField, jsonString } from './json-fields';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const STAGING = '.naming-fix-staging';
 const MAX_TEXT_BYTES = 4 * 1024 * 1024;
 const BIOME_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts|json|jsonc|css)$/;
@@ -272,7 +272,7 @@ function apply(
   }
   const gate = spawnSync(
     'bun',
-    ['run', 'libs/tools-harness-ts/scripts/verify-naming.ts'],
+    ['run', 'platform/build/workspace-cli-harness/scripts/verify-naming.ts'],
     {
       cwd: ROOT,
       stdio: 'inherit',

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   MULTIPLAYER_NOTICE_NAMESPACE,
   MULTIPLAYER_RESULT_NOTICE,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { registerMultiplayerNoticeActions } from '@libs/game-session-server-ts/multiplayer-notices-consumer';
-import { dispatchNotificationAction } from '@libs/notifications-server-ts/action-registry';
-import { rowToNotification } from '@libs/notifications-shared-ts/row-mapper';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/game-matchmaking-shared/multiplayer-notices';
+import { registerMultiplayerNoticeActions } from '@product/game-session-server/multiplayer-notices-consumer';
+import { dispatchNotificationAction } from '@product/notifications-server/action-registry';
+import { rowToNotification } from '@product/notifications-shared/row-mapper';
 
 const STAMP = '2026-12-09T00:00:00.000Z';
 

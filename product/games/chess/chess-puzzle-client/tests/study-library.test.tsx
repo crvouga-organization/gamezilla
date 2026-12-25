@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { Entry } from '@libs/chess-study-client-ts/study-book';
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { exportStudy } from '@libs/chess-study-client-ts/study-pgn';
+import type { Entry } from '@product/chess-study-client/study-book';
+import { START } from '@product/chess-study-client/study-lines';
+import { exportStudy } from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

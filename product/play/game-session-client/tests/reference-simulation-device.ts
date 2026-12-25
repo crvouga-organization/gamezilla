@@ -1,11 +1,11 @@
-import { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulation-session';
-import type { SimulationPresentation } from '@libs/game-session-client-ts/simulation-presentation-session';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { CheckpointLocalSimulation } from '@libs/game-session-shared-ts/simulation-session-state';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { readable } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { readable } from '@platform/room-client/room-client';
+import type { RoomLiveState } from '@platform/room-shared/live-state';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
+import type { SimulationPresentation } from '@product/game-session-client/simulation-presentation-session';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { CheckpointLocalSimulation } from '@product/game-session-shared/simulation-session-state';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { raceGame } from './reference-race-game';
 import { virtualFrames } from './virtual-frames';
 

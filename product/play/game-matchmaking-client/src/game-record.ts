@@ -1,13 +1,13 @@
 import {
-  isFinished,
-  type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
-import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import {
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  isFinished,
+  type MultiplayerGame,
+} from '@product/game-matchmaking-shared/game-state';
+import { matchWinners } from '@product/game-matchmaking-shared/match-winners';
+import { timeControlOf } from '@product/game-matchmaking-shared/time-control';
 export type GameRecordNames = {
   readonly white: string;
   readonly black: string;

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSqlWatchRegistry } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import sql from '@platform/sql-shared/sql';
+import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { fakeSqlClient } from './fake-sql-client';
 
 function flushMicrotasks(): Promise<void> {

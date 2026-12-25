@@ -1,24 +1,24 @@
+import { expect } from '@playwright/test';
 import {
   openTab,
   stopActiveSpace,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { expectNextPuzzleReady } from '@libs/runtime-harness-ts/puzzle-gestures';
+} from '@product/app-shell-harness/journey-gestures';
+import { expectNextPuzzleReady } from '@product/app-shell-harness/puzzle-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
-} from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+} from '@product/app-shell-harness/space-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { accounts, authenticate, friends } from './actions/people';
 import { host, join } from './actions/play';
 import { finishSolution } from './puzzles';

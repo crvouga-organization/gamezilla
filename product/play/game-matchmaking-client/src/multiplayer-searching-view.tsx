@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import { OpponentSearch } from '@pkgs/game-ui-client-ts/game-subject';
-import { Players, WaitingSeat } from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { TurnActions } from '@product/game-ui-client/game-command';
+import { OpponentSearch } from '@product/game-ui-client/game-subject';
+import { Players, WaitingSeat } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

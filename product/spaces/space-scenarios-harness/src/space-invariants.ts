@@ -1,7 +1,7 @@
-import { gameSessionTerminal } from '@libs/game-session-shared-ts/game-session-state';
-import { Increment } from '@libs/spaces-shared-ts/counter';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { gameSessionTerminal } from '@product/game-session-shared/game-session-state';
+import { Increment } from '@product/spaces-shared/counter';
 import type { SpaceLook } from './space-look';
 import { roomState } from './space-look';
 import { HOST, PEOPLE } from './space-people';
@@ -70,7 +70,7 @@ const STORED: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the space and its people in the database',
     severity: 'critical',
     evidence: 'the people whose stored place differs from what they chose',
-    basis: 'specs/spaces/space-add-person.feature',
+    basis: 'product/spaces/specs/space-add-person.feature',
     trust: 'proven',
     ...holds('the database keeps another membership', ({ record }, now) => {
       if (now.storedAsStopped !== (record.stoppedBy() !== null))
@@ -94,7 +94,7 @@ const GAMES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every game two members started',
     severity: 'critical',
     evidence: 'how the game ended and who played it',
-    basis: 'specs/play/game-session-completion.feature',
+    basis: 'product/play/specs/game-session-completion.feature',
     trust: 'proven',
     ...holds('a game ended although both players stayed', (world) => {
       const { record, games } = world;
@@ -124,7 +124,7 @@ const HOSTING: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the seats and the host of the room',
     severity: 'critical',
     evidence: 'the people seated and the host the room names',
-    basis: 'specs/spaces/space-host-leaves.feature',
+    basis: 'product/spaces/specs/space-host-leaves.feature',
     trust: 'proven',
     ...holds('the host lost their seat', ({ founding, record }, now) =>
       !isDelivered(now, founding) ||
@@ -143,7 +143,7 @@ const HOSTING: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the seats of the room after the stop was delivered',
     severity: 'critical',
     evidence: 'the people seated and whether the room is stopped',
-    basis: 'specs/spaces/space-disconnect-reconnect.feature',
+    basis: 'product/spaces/specs/space-disconnect-reconnect.feature',
     trust: 'proven',
     ...holds('the stopped space is open again', ({ record }, now) =>
       !isDelivered(now, record.stoppedBy()) ||
@@ -164,7 +164,7 @@ const DEPARTURES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every command of somebody who is out, on any connection',
     severity: 'critical',
     evidence: 'the people whose commands the room accepted',
-    basis: 'specs/spaces/space-roles.dmn',
+    basis: 'product/spaces/specs/space-roles.dmn',
     trust: 'proven',
     ...holds('somebody who is out changed the space', ({ intrusions }) =>
       intrusions.length === 0 ? null : listed(intrusions)
@@ -179,7 +179,7 @@ const DEPARTURES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the connections people opened while they were members',
     severity: 'high',
     evidence: 'the people who are out and still connected as members',
-    basis: 'specs/spaces/space-disconnect-reconnect.feature',
+    basis: 'product/spaces/specs/space-disconnect-reconnect.feature',
     trust: 'provisional',
     ...holds('somebody who is out is still connected', ({ record }, now) =>
       peopleWho(
@@ -198,7 +198,8 @@ const DEPARTURES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the departures in the log of the room',
     severity: 'medium',
     evidence: 'the people, how often they left and how often it was told',
-    basis: 'libs/spaces-harness-ts/tests/space-membership-delivery.test.ts',
+    basis:
+      'product/spaces/spaces-harness/tests/space-membership-delivery.test.ts',
     trust: 'provisional',
     ...holds('a departure was told again', ({ record }, { departuresTold }) =>
       peopleWho(
@@ -220,7 +221,7 @@ const SEATS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the seats of the room and the people in the database',
     severity: 'critical',
     evidence: 'the people seated and the members',
-    basis: 'specs/spaces/space-live-presence.feature',
+    basis: 'product/spaces/specs/space-live-presence.feature',
     trust: 'proven',
     ...holds('the room seats other people than the members', (_world, now) => {
       if (now.undelivered.size > 0) return null;
@@ -243,7 +244,7 @@ const RECOVERY: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the changes that still wait after recovery',
     severity: 'critical',
     evidence: 'the changes that still wait',
-    basis: 'specs/app-shell/background-work.openslo.yaml',
+    basis: 'product/app-shell/specs/background-work.openslo.yaml',
     trust: 'provisional',
     ...holds('a change never arrives', (_world, { undelivered }) =>
       undelivered.size === 0 ? null : [...undelivered].join(', ')
@@ -258,7 +259,7 @@ const RECOVERY: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every member of a space that was not stopped',
     severity: 'critical',
     evidence: 'the members and what became of a command they sent',
-    basis: 'specs/spaces/space-remove-person.feature',
+    basis: 'product/spaces/specs/space-remove-person.feature',
     trust: 'proven',
     ...holds('a member cannot take part', async ({ record, phones }) => {
       const answers = await Promise.all(

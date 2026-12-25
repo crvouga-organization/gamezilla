@@ -1,4 +1,4 @@
-import { SOUND_PRESET_NAMES } from '@pkgs/sounds-shared-ts/sound-presets';
+import { SOUND_PRESET_NAMES } from '@platform/sounds-shared/sound-presets';
 import {
   REQUIRED_EVENTS,
   SOUND_ID_PATTERN,
@@ -69,12 +69,12 @@ function buildWorkflowMetadata(): Record<string, unknown> {
         '+ game.check: tabletop.oak.check',
       ],
       resultingFiles: [
-        'pkgs/sounds-shared-ts/sounds.yaml',
-        'pkgs/sounds-shared-ts/sounds.lock.json',
-        'pkgs/sounds-shared-ts/assets/tabletop-oak-check/1.mp3',
-        'pkgs/sounds-shared-ts/assets/tabletop-oak-check/2.mp3',
-        'pkgs/sounds-shared-ts/assets/tabletop-oak-check/3.mp3',
-        'pkgs/sounds-shared-ts/src/sounds.generated.ts',
+        'platform/sounds/sounds-shared/sounds.yaml',
+        'platform/sounds/sounds-shared/sounds.lock.json',
+        'platform/sounds/sounds-shared/assets/tabletop-oak-check/1.mp3',
+        'platform/sounds/sounds-shared/assets/tabletop-oak-check/2.mp3',
+        'platform/sounds/sounds-shared/assets/tabletop-oak-check/3.mp3',
+        'platform/sounds/sounds-shared/src/sounds.generated.ts',
       ],
     },
     recovery: {
@@ -83,7 +83,7 @@ function buildWorkflowMetadata(): Record<string, unknown> {
       replaceOneTake:
         'Run `bun run sounds:warm -- --replace <soundId>/<slot>` to swap only that take while preserving every other locked slot.',
       resolveLicenseRejection:
-        'Select a CC0-1.0 master from Kenney CC0 packs or the SFXMint public library (https://sfxmint.com/sounds/), commit its JSON license evidence under pkgs/sounds-shared-ts/licenses/, and re-run `bun run sounds:warm`. Never use ElevenLabs SFX or SFXMint private AI orders (/api/v1/orders).',
+        'Select a CC0-1.0 master from Kenney CC0 packs or the SFXMint public library (https://sfxmint.com/sounds/), commit its JSON license evidence under platform/sounds/sounds-shared/licenses/, and re-run `bun run sounds:warm`. Never use ElevenLabs SFX or SFXMint private AI orders (/api/v1/orders).',
     },
   };
 }

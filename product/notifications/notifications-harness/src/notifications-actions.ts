@@ -1,12 +1,12 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import {
   expectShellShown,
   minimizeSpace,
   spaceBarShown,
-} from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 const WAIT_MS = 10_000;
 

@@ -1,5 +1,5 @@
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import type { JourneyHost, JourneyWorld } from './journey-types';
 import {
   establishMultiplayerSearch,
@@ -101,4 +101,4 @@ Then('{actor} has no multiplayer chess game', (w, actor: Actor) =>
   device(w.journey, actor)('expectNoMultiplayerGame', expectNoMultiplayerGame)
 );
 
-import '@libs/harness-ts/define';
+import '@product/test-world-harness/define';

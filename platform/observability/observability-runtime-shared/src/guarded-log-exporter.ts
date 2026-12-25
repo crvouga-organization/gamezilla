@@ -3,11 +3,11 @@ import type {
   LogRecordExporter,
   ReadableLogRecord,
 } from '@opentelemetry/sdk-logs';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
-import { validateEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { SCHEMA_VIOLATIONS_METRIC } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
-import { allowlistedAttributes } from '@pkgs/observability-root-shared-ts/redaction';
+import { assert } from '@platform/assert-shared/singleton';
+import type { EventContract } from '@platform/observability-shared/event-contract';
+import { validateEvent } from '@platform/observability-shared/event-contract';
+import { SCHEMA_VIOLATIONS_METRIC } from '@platform/observability-shared/pipeline-metrics';
+import { allowlistedAttributes } from '@platform/observability-shared/redaction';
 
 const ENVELOPE_KEYS = new Set([
   'event.id',

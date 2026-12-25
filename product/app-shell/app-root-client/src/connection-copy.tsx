@@ -1,9 +1,9 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import type { Accessor } from 'solid-js';
 import {
   type ConnectionCause,

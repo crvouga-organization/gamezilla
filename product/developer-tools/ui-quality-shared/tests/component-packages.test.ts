@@ -3,7 +3,7 @@ import {
   isComponentPackage,
   isFeaturePackage,
   PRODUCT_COMPONENT_PACKAGES,
-} from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@product/ui-quality-shared/component-packages';
 
 test('a component package stays one in either tier', () => {
   for (const name of PRODUCT_COMPONENT_PACKAGES)

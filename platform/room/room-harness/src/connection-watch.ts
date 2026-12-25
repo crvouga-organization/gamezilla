@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 
 const BEAT_MS = 4_000;
 const BEATS_BETWEEN_PINGS = 5;

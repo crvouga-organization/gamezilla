@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import { failed } from '@pkgs/observability-root-shared-ts/span-filter';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
+import { failed } from '@platform/observability-shared/span-filter';
 import { loadHangQueries } from '../src/load-trace-diagnostics';
 import { collectProductionDiagnostics } from '../src/production-diagnostics-io';
 import { archiveTraces, attribute, otlpSpan } from './archive-fixture';

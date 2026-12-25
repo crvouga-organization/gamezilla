@@ -1,17 +1,17 @@
-import { projectAttemptPosition } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { projectAttemptPosition } from '@product/game-puzzle-shared/attempt-library';
 import type {
   AttemptPosition,
   ContentAttempt,
   ContentCompletion,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import type { PackIndex } from '@libs/game-puzzle-shared-ts/pack-progress';
+} from '@product/game-puzzle-shared/attempt-types';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PackIndex } from '@product/game-puzzle-shared/pack-progress';
 import {
   type PuzzleStars,
   savedStars,
-} from '@libs/game-puzzle-shared-ts/puzzle-stars';
-import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/puzzle-stars';
 import type { DailyPuzzle } from './content-daily-puzzle';
 import {
   matchesPackItem,

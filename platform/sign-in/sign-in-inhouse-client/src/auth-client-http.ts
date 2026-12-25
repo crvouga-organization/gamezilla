@@ -1,6 +1,6 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
 
 export const AUTH_SSO_CANCELLED_ERROR =
   "Sign-in was cancelled or didn't finish.";

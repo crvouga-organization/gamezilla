@@ -1,9 +1,9 @@
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import type { GameSetups } from '@platform/turn-game-shared/game-rules';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   battleshipRules,
   resolveBattleshipShot,
-} from '@libs/battleship-shared-ts/battleship-rules';
-import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/battleship-shared/battleship-rules';
 import { expect } from 'storybook/test';
 export async function checkSetupScreenOnPhone(
   root: HTMLElement

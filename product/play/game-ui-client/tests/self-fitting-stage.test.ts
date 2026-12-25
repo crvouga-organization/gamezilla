@@ -1,7 +1,7 @@
 // @io-wall-ok timers
 import { expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createFitObserver } from '@platform/ui-client/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import {

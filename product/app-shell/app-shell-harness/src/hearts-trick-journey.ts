@@ -1,7 +1,7 @@
-import { type Card, DECK } from '@libs/hearts-shared-ts/hearts-cards';
-import { selectAndPassHeartsCards } from '@libs/hearts-shared-ts/hearts-pass-controls';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
+import { selectAndPassHeartsCards } from '@product/hearts-shared/hearts-pass-controls';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
 import { check, JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';

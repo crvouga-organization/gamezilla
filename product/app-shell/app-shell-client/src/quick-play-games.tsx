@@ -1,8 +1,8 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type QuickPlayGame,
   QuickPlayGamesContext,
-} from '@libs/quick-play-client-ts/quick-play-games';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/quick-play-client/quick-play-games';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 

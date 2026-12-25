@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
-import { isSoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
-import { UI_CUES as SOUND_UI_CUES } from '@pkgs/sounds-shared-ts/ui-cues';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createRecordingHaptics } from '@platform/device-shared/haptics';
+import { isSoundId, sounds } from '@platform/sounds-shared/sounds.generated';
+import { UI_CUES as SOUND_UI_CUES } from '@platform/sounds-shared/ui-cues';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { UI_CUES } from '@platform/ui-client/theme-context';
 import {
   cuePlaybackVolume,
   OUTCOME_QUIET_MS,

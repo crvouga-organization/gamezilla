@@ -1,7 +1,7 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { NotFoundScreenView } from './not-found-screen-view';

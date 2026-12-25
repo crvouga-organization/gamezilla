@@ -1,25 +1,25 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { frameOffersDraws } from '@platform/turn-game-shared/game-frame';
+import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
 import {
   gameSessionAwayClaimAt,
   gameSessionCancelRefusal,
-} from '@libs/game-session-shared-ts/game-session-refusal';
+} from '@product/game-session-shared/game-session-refusal';
 import {
   type GameSession,
   gameSessionAwaitingSetup,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   canTakeBack,
   takebackVote,
-} from '@libs/game-session-shared-ts/game-session-takeback';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
+} from '@product/game-session-shared/game-session-takeback';
+import type { SessionPosition } from '@product/game-ui-client/game-activity';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { frameOffersDraws } from '@pkgs/turn-game-shared-ts/game-frame';
-import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 import { type Accessor, createMemo } from 'solid-js';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {

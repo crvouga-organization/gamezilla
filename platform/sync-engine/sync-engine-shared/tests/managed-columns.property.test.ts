@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
-} from '@pkgs/sync-engine-shared-ts/managed-columns';
+} from '@platform/sync-engine-shared/managed-columns';
 import fc from 'fast-check';
 
 const arbNowMs = fc.integer({ min: 0, max: 7_258_118_400_000 });

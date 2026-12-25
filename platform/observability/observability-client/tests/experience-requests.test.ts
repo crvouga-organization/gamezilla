@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { measureApiRequests } from '@pkgs/observability-root-client-ts/experience-requests';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { measureApiRequests } from '@platform/observability-client/experience-requests';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 
 const API = 'https://api.example';
 const releases: (() => void)[] = [];

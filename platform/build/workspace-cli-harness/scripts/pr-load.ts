@@ -99,12 +99,12 @@ function spawnGate(
     [
       'bun',
       'run',
-      'libs/secrets-server-ts/scripts/secrets-run.ts',
+      'product/infrastructure/infra-secrets-server/scripts/secrets-run.ts',
       '--fixture',
       '--',
       'bun',
       'run',
-      'libs/tools-harness-ts/scripts/turbo-ci-run.ts',
+      'platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts',
       ...gate,
     ],
     { stdout: logFile, stderr: logFile, env }

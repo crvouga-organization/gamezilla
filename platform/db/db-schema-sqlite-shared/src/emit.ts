@@ -1,13 +1,13 @@
-import { printBackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
+import { printBackfillExpression } from '@platform/db-schema-shared/backfill-expression';
 import type {
   ClientOperation,
   CreateTableColumn,
-} from '@pkgs/db-schema-root-shared-ts/operations';
-import { assertPhysicalSqlite } from '@pkgs/db-schema-root-shared-ts/physical-types';
-import { SQLITE_TYPE_SQL } from '@pkgs/db-schema-root-shared-ts/type-map';
-import type { ColumnType } from '@pkgs/db-schema-root-shared-ts/types';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/operations';
+import { assertPhysicalSqlite } from '@platform/db-schema-shared/physical-types';
+import { SQLITE_TYPE_SQL } from '@platform/db-schema-shared/type-map';
+import type { ColumnType } from '@platform/db-schema-shared/types';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { ident, join, raw } from '@platform/sql-shared/sql';
 
 function sqliteTypeOf(col: {
   type: ColumnType;

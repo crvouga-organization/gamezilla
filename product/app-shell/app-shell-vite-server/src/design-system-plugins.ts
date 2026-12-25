@@ -4,12 +4,12 @@ import { resolve } from 'node:path';
 import {
   compileOpening,
   type OpeningSubject,
-} from '@pkgs/ui-root-shared-ts/document-build';
+} from '@platform/ui-shared/document-build';
 import type { Plugin, PluginOption } from 'vite';
 import { inlineDocumentFragments } from './inline-document-fragments.ts';
 import { preloadFont } from './preload-font.ts';
 
-export { compileDesignSystem } from '@pkgs/tailwind-shared-ts/compiler';
+export { compileDesignSystem } from '@platform/tailwind-shared/compiler';
 
 export type DesignSystemViteSetup = {
   readonly warmup: readonly string[];

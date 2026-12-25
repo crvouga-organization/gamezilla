@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const WRITERS = 6;
 const PUTS = 40;

@@ -1,4 +1,4 @@
 {
   "summary": "The thin f3-e5 instructional arrow was hard to distinguish; outline both endpoints while leaving pieces readable.",
-  "regressionTest": "pkgs/chess-board-root-client-ts/tests/puzzle-board-feedback.test.ts"
+  "regressionTest": "product/games/chess/chess-board-client/tests/puzzle-board-feedback.test.ts"
 }

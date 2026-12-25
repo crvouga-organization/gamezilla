@@ -1,6 +1,6 @@
-import type { DevMenuPort } from '@libs/app-root-shared-ts/ports';
-import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { DevMenuPort } from '@product/app-root-shared/ports';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 

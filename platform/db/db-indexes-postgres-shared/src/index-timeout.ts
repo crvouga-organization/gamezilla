@@ -1,6 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { unsafe } from '@platform/sql-shared/sql';
 
 const MAX_MS = 2_147_483_647;
 const SETTINGS = ['lock_timeout', 'statement_timeout'] as const;

@@ -1,5 +1,5 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { assertValidTopic } from '@platform/pubsub-shared/topic';
 import type { QueryChannelsCtx, QueryContract } from './queries-types';
 
 const SENTINEL_CHANNELS_CTX: QueryChannelsCtx = {

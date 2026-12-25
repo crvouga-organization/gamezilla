@@ -1,17 +1,17 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { ClockIcon, RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Icon } from '@platform/ui-client/icon';
+import { ClockIcon, RefreshCwIcon } from '@platform/ui-client/icons';
+import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+} from '@platform/ui-client/pull-to-refresh';
+import { useRelativeTimeLabel } from '@platform/ui-client/relative-time';
 import type {
   ScreenBaseAction,
   ScreenBaseBreadcrumb,
-} from '@pkgs/ui-root-client-ts/screen-base-types';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+} from '@platform/ui-client/screen-base-types';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { type Option, optionPolicy, profilePolicy } from './action-policy';
@@ -321,10 +321,10 @@ export function InboxMessage(props: MessageProps) {
   );
 }
 
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
-import { MultiSelectSwatchGrid } from '@pkgs/ui-root-client-ts/multi-select-swatch-grid';
-import { PickerSection } from '@pkgs/ui-root-client-ts/picker-section';
-import type { ComboboxOption } from '@pkgs/ui-root-shared-ts/combobox-types';
+import { Combobox } from '@platform/ui-client/combobox';
+import { MultiSelectSwatchGrid } from '@platform/ui-client/multi-select-swatch-grid';
+import { PickerSection } from '@platform/ui-client/picker-section';
+import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 import { Command } from './semantic-action';
 import { Field } from './semantic-field';
 export function PortraitSeed(props: {

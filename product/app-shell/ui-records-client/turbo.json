@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@platform/lingui-solid-client#src",
+        "@platform/ui-client#src"
       ]
     }
   }

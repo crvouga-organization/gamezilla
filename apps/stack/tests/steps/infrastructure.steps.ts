@@ -1,4 +1,4 @@
-import { verifyDeclaredEnvironment } from '@libs/infra-server-ts/drift-verify';
+import { verifyDeclaredEnvironment } from '@product/infra-server/drift-verify';
 import { Then } from './define';
 
 Then(

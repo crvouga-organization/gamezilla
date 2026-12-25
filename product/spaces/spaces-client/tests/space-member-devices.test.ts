@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { memberDevices } from '@libs/spaces-client-ts/space-member-devices';
+import { memberDevices } from '@product/spaces-client/space-member-devices';
 
 const roster = [
   { id: 'host', clientId: 'phone' },

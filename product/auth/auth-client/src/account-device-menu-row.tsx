@@ -1,10 +1,10 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   Entry,
   EntryOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Subject } from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
 import { AccountDeviceListCaptionText } from './account-device-list-caption-text';

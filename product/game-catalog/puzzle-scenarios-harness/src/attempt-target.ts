@@ -1,10 +1,10 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
 import type { Attempt, AttemptAspect, PuzzleGame } from './attempt';
 import { isOnTheLine, isSolved, openPuzzle } from './attempt';
@@ -17,8 +17,9 @@ type AttemptInput = {
   readonly shape: readonly number[];
 };
 
-const KEEP_ATTEMPTS = 'specs/puzzles/keep-attempts.feature';
-const PUZZLE_CONTENT = 'pkgs/turn-game-shared-ts/src/puzzle-content.ts';
+const KEEP_ATTEMPTS = 'product/puzzles/specs/keep-attempts.feature';
+const PUZZLE_CONTENT =
+  'platform/turn-game/turn-game-shared/src/puzzle-content.ts';
 
 const CONTRACTS: readonly Contract<AttemptAspect>[] = [
   {
@@ -72,7 +73,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract: 'Every position reached by accepted actions is a valid one.',
     evidence: 'the actions and the position',
     basis:
-      'libs/game-puzzle-shared-ts/src/attempt-library.ts: a kept position is checked again whenever it is opened',
+      'product/play/game-puzzle-shared/src/attempt-library.ts: a kept position is checked again whenever it is opened',
     trust: 'provisional',
   },
   {
@@ -91,7 +92,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
       'While a puzzle can be solved there is a hint, it can be played, and the hints finish the puzzle.',
     evidence: 'the position and the hint',
     basis:
-      'specs/play/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
+      'product/play/specs/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
     trust: 'provisional',
   },
   {
@@ -101,7 +102,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
       'The number of moves is the number of actions taken, hints are counted, and nobody needs fewer moves than the best possible number.',
     evidence: 'the actions and both numbers',
     basis:
-      'specs/sokoban/move-and-push.feature: every move counts one move; the move target of a puzzle',
+      'product/games/sokoban/specs/move-and-push.feature: every move counts one move; the move target of a puzzle',
     trust: 'provisional',
   },
 ];
@@ -168,8 +169,8 @@ export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
     domain: 'gameplay',
     sources: [
       ...rulesPackages({ id }),
-      'libs/game-puzzle-shared-ts',
-      'libs/puzzle-models-harness-ts',
+      'product/play/game-puzzle-shared',
+      'product/game-catalog/puzzle-models-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'differential'],
     simulation:

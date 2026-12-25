@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   AUTH_SSO_CANCELLED_ERROR,
   AUTH_SSO_POPUP_BLOCKED_ERROR,
-} from '@pkgs/auth-inhouse-client-ts/auth-client-http';
-import type { OpenAuthSession } from '@pkgs/auth-inhouse-client-ts/auth-client-oauth';
+} from '@platform/sign-in-inhouse-client/auth-client-http';
+import type { OpenAuthSession } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import {
   clearBearerOnUnauthorizedSession,
   createInhouseAuthClient,
-} from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
+} from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
 
 const BASE_URL = 'http://auth.test';
 const CALLBACK = 'myapp://sso-callback';

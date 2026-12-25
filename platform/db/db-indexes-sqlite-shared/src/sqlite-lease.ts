@@ -1,9 +1,9 @@
 import type { Database } from 'bun:sqlite';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { emitSqliteCreateStatements } from '@pkgs/db-schema-sqlite-shared-ts/emit-sqlite-create';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { emitSqliteCreateStatements } from '@platform/db-schema-sqlite-shared/emit-sqlite-create';
 
 const LEASE_KEY = 'reconcile';
 

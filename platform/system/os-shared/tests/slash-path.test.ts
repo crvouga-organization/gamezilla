@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { posix, win32 } from 'node:path';
-import { lastSegment, slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { lastSegment, slashPath } from '@platform/os-shared/slash-path';
 
 test('a relative path reads the same on every OS', () => {
   expect(

@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   billingProviders,
   customerAt,

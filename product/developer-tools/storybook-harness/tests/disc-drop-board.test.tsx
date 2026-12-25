@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
-import GameArenaExample from '@pkgs/game-board-ui-client-ts/disc-drop-board/game-arena.example';
-import { WinningLine } from '@pkgs/game-board-ui-client-ts/disc-drop-board/winning-line';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
+import GameArenaExample from '@product/game-board-ui-client/disc-drop-board/game-arena.example';
+import { WinningLine } from '@product/game-board-ui-client/disc-drop-board/winning-line';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameTile } from '@product/game-ui-client/game-tile';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
@@ -269,7 +269,7 @@ function boardCss(): string {
   return readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/disc-drop-board/disc-drop-board.module.css'
+      '../../../play/game-board-ui-client/src/disc-drop-board/disc-drop-board.module.css'
     ),
     'utf8'
   );

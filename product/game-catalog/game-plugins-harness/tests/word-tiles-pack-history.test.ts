@@ -3,10 +3,10 @@ import {
   goBackInGame,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 
 test('Word Tiles opens puzzle history and match history independently', async () => {

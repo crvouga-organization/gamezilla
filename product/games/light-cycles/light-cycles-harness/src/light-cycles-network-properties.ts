@@ -1,10 +1,10 @@
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import {
   simulationRoomGame,
   simulationRoomResult,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+} from '@product/game-session-harness/simulation-room-fixture';
 import {
   type ArenaSample,
   type ArenaViolation,

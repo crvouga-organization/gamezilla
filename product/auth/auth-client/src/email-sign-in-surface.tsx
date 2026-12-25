@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   CONTENT_TRAILS,
   ContentTrailShown,
   contentTrailOf,
   ShowContentTrail,
-} from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/content-trail-selection';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 
 const module = CONTENT_TRAILS.bind(createTurnGames([]));
 const commands = module.commandRouters[0];

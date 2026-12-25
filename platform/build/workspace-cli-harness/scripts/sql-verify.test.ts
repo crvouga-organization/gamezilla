@@ -62,10 +62,10 @@ function rules(text: string, tables?: SqlCatalog, path?: string): string[] {
 }
 
 const SQL_IMPORT =
-  "import sql, { ident, idents, raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';\n";
+  "import sql, { ident, idents, raw, unsafe } from '@platform/sql-shared/sql';\n";
 
 test('join and bulk of static lists keep a parseable shape', () => {
-  const text = `import sql, { join, bulk } from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import sql, { join, bulk } from '@platform/sql-shared/sql';
     const updated = sql\`UPDATE books SET \${join([sql\`title = \${'a'}\`, sql\`pages = \${1}\`])} WHERE id = \${'b'}\`;
     const inserted = sql\`INSERT INTO books (id, title) VALUES \${bulk([['a', 'b']])}\`;
     const conflict = sql\`INSERT INTO books (id, title) VALUES (\${'a'}, \${'b'}) ON CONFLICT (id) DO NOTHING\`;
@@ -116,7 +116,7 @@ test('idents accepts a static qualified map and a defineTable name', () => {
 });
 
 test('a value map and a fragment map stay analyzable', () => {
-  const text = `import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import sql, { join } from '@platform/sql-shared/sql';
     declare const ids: readonly string[];
     declare const rows: readonly { title: string }[];
     const assignments = rows.map((row) => sql\`title = \${row.title}\`);
@@ -135,7 +135,7 @@ test('a value map and a fragment map stay analyzable', () => {
 });
 
 test('annotated value lists and chunked value lists are parameters', () => {
-  const text = `import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import sql, { join } from '@platform/sql-shared/sql';
     declare function runSqlChunks(items: readonly string[], size: number, run: (chunk: readonly string[]) => Promise<void>): Promise<void>;
     export async function load(ids: readonly string[]) {
       return sql\`SELECT id FROM books WHERE id IN (\${join(ids)})\`;
@@ -201,7 +201,7 @@ test('a long identifier line does not stall discovery', () => {
 
 test('an alias of the sql tag is still checked against the schema', () => {
   const found = rules(
-    "import { default as query } from '@pkgs/sql-root-shared-ts/sql';\nexport const q = query`SELECT missing FROM books`;\n"
+    "import { default as query } from '@platform/sql-shared/sql';\nexport const q = query`SELECT missing FROM books`;\n"
   );
   expect(found).toContain('sql-unknown-column');
 });
@@ -210,7 +210,7 @@ test('a re-export of the sql tag is still checked', () => {
   const files = new Map<string, string>([
     [
       'product/play/example-shared/src/alias.ts',
-      "export { default } from '@pkgs/sql-root-shared-ts/sql';\n",
+      "export { default } from '@platform/sql-shared/sql';\n",
     ],
   ]);
   const found = sqlVerifyViolations(
@@ -306,7 +306,7 @@ test('FOR UPDATE is rejected in product SQL and accepted as an engine parser gap
   const engine = rules(
     `${SQL_IMPORT}export const q = sql\`SELECT id FROM books FOR UPDATE\`;\n`,
     catalog(),
-    'pkgs/sql-client-postgres-server-ts/src/lock.ts'
+    'platform/sql/sql-client-postgres-server/src/lock.ts'
   );
   expect(engine).not.toContain('sql-parse');
 });
@@ -321,12 +321,12 @@ test('a fixture CREATE TABLE shadows a product table of the same name', () => {
       ]),
     ],
   ]);
-  const text = `import sql from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import sql from '@platform/sql-shared/sql';
     const create = sql\`CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)\`;
     export const read = sql\`SELECT k, v FROM kv ORDER BY k\`;
     export const write = sql\`INSERT INTO kv (k, v) VALUES (\${'a'}, \${'b'})\`;
   `;
-  const path = 'pkgs/sql-client-contract-harness-ts/tests/kv-fixture.ts';
+  const path = 'platform/sql/sql-client-contract-harness/tests/kv-fixture.ts';
   expect(rules(text, tables, path)).not.toContain('sql-unknown-column');
 });
 
@@ -341,21 +341,24 @@ test('a fixture defineTable overrides a product table inside that package', () =
       ]),
     ],
   ]);
-  const schema = `import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+  const schema = `import { defineTable } from '@platform/db-schema-shared/define-table';
     export const spaces = defineTable({
       domain: 'spaces',
       name: 'spaces',
       columns: { title: 'text', owner_id: 'text' },
     });
   `;
-  const query = `import sql from '@pkgs/sql-root-shared-ts/sql';
+  const query = `import sql from '@platform/sql-shared/sql';
     export const q = sql\`SELECT owner_id FROM spaces WHERE id = \${'s'}\`;
   `;
   const found = sqlVerifyViolations(
     [
-      { path: 'pkgs/sync-engine-harness-ts/src/schema.ts', text: schema },
       {
-        path: 'pkgs/sync-engine-harness-ts/src/membership-query.ts',
+        path: 'platform/sync-engine/sync-engine-harness/src/schema.ts',
+        text: schema,
+      },
+      {
+        path: 'platform/sync-engine/sync-engine-harness/src/membership-query.ts',
         text: query,
       },
     ],
@@ -363,18 +366,21 @@ test('a fixture defineTable overrides a product table inside that package', () =
   );
   expect(found.join('\n')).not.toContain('sql-unknown-column');
   const product = sqlVerifyViolations(
-    [{ path: 'libs/spaces-shared-ts/src/read.ts', text: query }],
+    [{ path: 'product/spaces/spaces-shared/src/read.ts', text: query }],
     { catalog: tables, read: () => null }
   );
   expect(product.join('\n')).toContain('sql-unknown-column');
-  const host = `import sql from '@pkgs/sql-root-shared-ts/sql';
+  const host = `import sql from '@platform/sql-shared/sql';
     export const q = sql\`SELECT host_id FROM spaces WHERE id = \${'s'}\`;
   `;
   const kept = sqlVerifyViolations(
     [
-      { path: 'pkgs/sync-engine-harness-ts/src/schema.ts', text: schema },
       {
-        path: 'pkgs/sync-engine-harness-ts/src/membership-query.ts',
+        path: 'platform/sync-engine/sync-engine-harness/src/schema.ts',
+        text: schema,
+      },
+      {
+        path: 'platform/sync-engine/sync-engine-harness/src/membership-query.ts',
         text: host,
       },
     ],
@@ -385,7 +391,7 @@ test('a fixture defineTable overrides a product table inside that package', () =
 
 test('json_each exposes only its portable columns for a bound set', () => {
   const query = (column: string, source: string) =>
-    rules(`import sql from '@pkgs/sql-root-shared-ts/sql';
+    rules(`import sql from '@platform/sql-shared/sql';
       export const q = sql\`SELECT id FROM books
       WHERE id IN (SELECT saved.${column} FROM ${source} AS saved)\`;`);
   const ids = "json_each(${'[]'})";
@@ -413,19 +419,23 @@ test('nondeterministic SQL stays banned outside engine fixtures', () => {
   const text = `${SQL_IMPORT}export const q = sql\`SELECT now()\`;\n`;
   expect(rules(text)).toContain('sql-nondeterministic');
   expect(
-    rules(text, catalog(), 'pkgs/sql-client-postgres-server-ts/src/clock.ts')
+    rules(
+      text,
+      catalog(),
+      'platform/sql/sql-client-postgres-server/src/clock.ts'
+    )
   ).toContain('sql-nondeterministic');
   expect(
     rules(
       text,
       catalog(),
-      'pkgs/sql-client-postgres-server-ts/tests/clock.test.ts'
+      'platform/sql/sql-client-postgres-server/tests/clock.test.ts'
     )
   ).not.toContain('sql-nondeterministic');
 });
 
 test('a fixture probe with no FROM is not a schema column', () => {
-  const text = `import sql from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import sql from '@platform/sql-shared/sql';
     export const q = sql\`SELECT fail\`;
   `;
   expect(rules(text)).toContain('sql-unknown-column');
@@ -433,7 +443,7 @@ test('a fixture probe with no FROM is not a schema column', () => {
     rules(
       text,
       catalog(),
-      'pkgs/sql-client-postgres-shared-ts/tests/probe.test.ts'
+      'platform/sql/sql-client-postgres-shared/tests/probe.test.ts'
     )
   ).not.toContain('sql-unknown-column');
 });
@@ -442,7 +452,7 @@ test('engine-boundary raw SQL is accounted and fixture tables are allowed there'
   const found = violations(
     `${SQL_IMPORT}export const setup = raw('PRAGMA foreign_keys = ON');\nexport const q = sql\`SELECT missing FROM not_a_table\`;\n`,
     catalog(),
-    'pkgs/db-schema-root-shared-ts/src/fixture.ts'
+    'platform/db/db-schema-shared/src/fixture.ts'
   );
   expect(found).toEqual([]);
 });
@@ -491,8 +501,8 @@ test('unknown functions, ambiguous columns, missing joins, and retired columns a
 });
 
 test('an interpolated subquery does not invent a schema column', () => {
-  const text = `import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-    import sql from '@pkgs/sql-root-shared-ts/sql';
+  const text = `import type { Sql } from '@platform/sql-shared/sql';
+    import sql from '@platform/sql-shared/sql';
     export function wrap(query: Sql<unknown>) {
       return sql\`SELECT *, deleted_at FROM (\${query}) AS _sync_q\`;
     }
@@ -500,8 +510,8 @@ test('an interpolated subquery does not invent a schema column', () => {
   const found = rules(text);
   expect(found).not.toContain('sql-unproven-column');
   expect(found).not.toContain('sql-unknown-column');
-  const mixed = `import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-    import sql from '@pkgs/sql-root-shared-ts/sql';
+  const mixed = `import type { Sql } from '@platform/sql-shared/sql';
+    import sql from '@platform/sql-shared/sql';
     export function wrap(query: Sql<unknown>) {
       return sql\`SELECT title FROM books, (\${query}) AS q\`;
     }
@@ -529,7 +539,7 @@ test('a listed subquery projection rejects columns it does not output', () => {
 
 test('direct Sql construction and a direct driver import are rejected', () => {
   const found = rules(
-    "import { Sql } from '@pkgs/sql-root-shared-ts/sql';\nimport { Database } from 'bun:sqlite';\nexport const built = new Sql(['SELECT 1'], []);\nexport const db = Database;\n"
+    "import { Sql } from '@platform/sql-shared/sql';\nimport { Database } from 'bun:sqlite';\nexport const built = new Sql(['SELECT 1'], []);\nexport const db = Database;\n"
   );
   expect(found).toContain('sql-constructor');
   expect(found).toContain('sql-direct-driver');
@@ -567,7 +577,7 @@ test('identical statement text is parsed once', () => {
 test('module loader ignores type-only imports and non-TypeScript asset imports', () => {
   const reads: string[] = [];
   const files: Readonly<Record<string, string>> = {
-    'product/play/example-shared/src/query.ts': `import { sql } from '@pkgs/sql-root-shared-ts/sql';
+    'product/play/example-shared/src/query.ts': `import { sql } from '@platform/sql-shared/sql';
       import type { Unused } from './types';
       import styles from './card.module.css';
       export const q = sql\`SELECT id FROM books WHERE id = \${'b'}\`;

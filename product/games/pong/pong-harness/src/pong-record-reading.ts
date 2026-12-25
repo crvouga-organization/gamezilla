@@ -1,4 +1,4 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 
 export function readPongRecord(record: string): Omit<ReadGameRecord, 'moves'> {
   const value: unknown = JSON.parse(record);

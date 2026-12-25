@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import { openClient, welcome } from './client-rig';
 import { connectPerson, framesOfKind, startServer } from './server-rig';
 

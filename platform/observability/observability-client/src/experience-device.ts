@@ -1,10 +1,10 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import {
   type ExperienceOsFamily,
   recordExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { SyncCohort } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/experience-metrics';
+import type { SyncCohort } from '@platform/observability-shared/metric-contract';
 import {
   type BrowserWindow,
   type ForegroundPort,

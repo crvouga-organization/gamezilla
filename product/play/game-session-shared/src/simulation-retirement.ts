@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationStep } from '@pkgs/turn-game-shared-ts/simulation';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationStep } from '@platform/turn-game-shared/simulation';
 
 export class SimulationRetirement {
   private readonly from = new Map<GameSide, number>();

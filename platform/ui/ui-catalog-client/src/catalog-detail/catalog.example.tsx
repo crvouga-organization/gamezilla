@@ -1,5 +1,5 @@
-import { Catalog, type CatalogItem } from '@pkgs/ui-catalog-client-ts/catalog';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { Catalog, type CatalogItem } from '@platform/ui-catalog-client/catalog';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

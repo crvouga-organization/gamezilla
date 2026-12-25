@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { billingSubscriptions } from '@libs/billing-shared-ts/tables';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { billingSubscriptions } from '@product/billing-shared/tables';
+import { readAccess } from '@product/permissions-shared/read-access';
 
 const ACCOUNT = 'acct_1';
 const NOW_MS = Date.parse('2020-01-01T00:00:00.000Z');

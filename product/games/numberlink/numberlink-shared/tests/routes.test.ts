@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
 import {
   canGenerate,
   generateNumberlink,
-} from '@libs/numberlink-shared-ts/numberlink-generate';
-import { formatNumberlinkNotation } from '@libs/numberlink-shared-ts/numberlink-notation';
-import { notationOfDefinition } from '@libs/numberlink-shared-ts/numberlink-notation-definition';
-import { numberlinkPuzzleContent as content } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+} from '@product/numberlink-shared/numberlink-generate';
+import { formatNumberlinkNotation } from '@product/numberlink-shared/numberlink-notation';
+import { notationOfDefinition } from '@product/numberlink-shared/numberlink-notation-definition';
+import { numberlinkPuzzleContent as content } from '@product/numberlink-shared/numberlink-puzzle-content';
 import {
   routePacks,
   signals,
-} from '@libs/numberlink-shared-ts/numberlink-routes';
-import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
-import { numberlinkComplete } from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-routes';
+import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
+import { numberlinkComplete } from '@product/numberlink-shared/numberlink-state';
 
 const initial = '{"paths":[]}';
 test('each route has one solution, a playable witness and complete hints', () => {

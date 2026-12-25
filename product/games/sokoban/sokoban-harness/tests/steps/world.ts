@@ -1,11 +1,11 @@
-import type { SokobanHarness } from '@libs/sokoban-harness-ts/sokoban-system';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
+import type { SokobanHarness } from '@product/sokoban-harness/sokoban-system';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
 
 type SokobanWorld = { readonly s: SystemScript<SokobanHarness> };
 export const { Given, When, Then } = stepsFor<SokobanWorld>();

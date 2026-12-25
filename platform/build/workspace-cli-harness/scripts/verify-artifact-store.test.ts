@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { localVerifyEnv } from './local-verify-queue';
 import {
   publishVerifyArtifacts,
@@ -32,7 +32,7 @@ test('an unlimited local run retains a completed proof beyond the bounded allowa
       {
         tasks: [
           {
-            taskId: '@libs/games-harness-ts#verify:models:2',
+            taskId: '@product/game-plugins-harness#verify:models:2',
             hash,
             execution: { startTime: 0, endTime: 645_400, exitCode: 0 },
           },
@@ -66,7 +66,7 @@ test('a zero exit after the task budget is not reusable passing evidence', () =>
       {
         tasks: [
           {
-            taskId: '@pkgs/matchmaking-root-harness-ts#test:spec:4',
+            taskId: '@platform/matchmaking-harness#test:spec:4',
             hash,
             execution: {
               startTime: 1791601508533,

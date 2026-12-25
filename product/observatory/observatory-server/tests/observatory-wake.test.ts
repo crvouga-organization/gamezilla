@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import {
   PRESENCE_TABLES,
   presenceWake,
-} from '@libs/observatory-server-ts/observatory-wake';
-import { OBSERVATORY_TOPIC } from '@libs/observatory-shared-ts/live-session';
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+} from '@product/observatory-server/observatory-wake';
+import { OBSERVATORY_TOPIC } from '@product/observatory-shared/live-session';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { onlineNow } from '@product/observatory-shared/online-now-query';
 import { openObservatoryEngine } from './observatory-engine';
 
 const SESSION = '5b0e7c2a-0000-4000-8000-0000000000a1';

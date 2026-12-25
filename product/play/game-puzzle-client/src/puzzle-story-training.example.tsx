@@ -1,27 +1,27 @@
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import {
-  PUZZLE_PLAY_STATUS,
-  PuzzlePlayAttr,
-} from '@libs/game-puzzle-shared-ts/play-attr';
-import { setupPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { GameScreenProvider } from '@libs/spaces-client-ts/use-game-screen';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
 import {
   createTurnGames,
   type GameRules,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
+import {
+  PUZZLE_PLAY_STATUS,
+  PuzzlePlayAttr,
+} from '@product/game-puzzle-shared/play-attr';
+import { setupPuzzle } from '@product/game-puzzle-shared/puzzle-setup';
+import { GameScreenProvider } from '@product/spaces-client/use-game-screen';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup, untrack } from 'solid-js';
 import { waitFor } from 'storybook/test';

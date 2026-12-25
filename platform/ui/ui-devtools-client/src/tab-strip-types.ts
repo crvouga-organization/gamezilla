@@ -1,4 +1,4 @@
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 
 export type TabStripItem = {
   readonly id: string;

@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/product-identity-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@product/product-identity-shared#src"
       ],
       "inputs": ["$TURBO_EXTENDS$", "!tofu/modules/repository/**"]
     },
@@ -18,8 +18,8 @@
         "!**/*.md",
         "$TURBO_ROOT$/mise.toml",
         "$TURBO_ROOT$/.github/workflows/**",
-        "$TURBO_ROOT$/apps/product-ts/wrangler.toml",
-        "$TURBO_ROOT$/libs/infra-server-ts/package.json"
+        "$TURBO_ROOT$/apps/stack/wrangler.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-server/package.json"
       ],
       "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
       "outputLogs": "errors-only",

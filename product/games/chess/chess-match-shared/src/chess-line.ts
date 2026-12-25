@@ -2,7 +2,7 @@ import type {
   GameRules,
   PlayedPosition,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import { Chess, DEFAULT_POSITION, type Move } from 'chess.js';
 import { readChessPosition } from './chess-position';
 import { Repetitions } from './repetitions';

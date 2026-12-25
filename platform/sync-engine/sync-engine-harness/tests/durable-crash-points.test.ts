@@ -4,7 +4,7 @@ import {
   durableStep,
   recordDurableBoundaries,
   runCrashPoint,
-} from '@pkgs/sync-engine-harness-ts/durable-crash-sweep';
+} from '@platform/sync-engine-harness/durable-crash-sweep';
 
 const SEED = 1;
 

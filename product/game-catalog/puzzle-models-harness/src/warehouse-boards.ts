@@ -1,6 +1,6 @@
-import { nextPick, pickBelow } from '@libs/game-scenarios-harness-ts/draws';
-import { numbersBelow } from '@libs/turn-game-scenarios-harness-ts/counting';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { nextPick, pickBelow } from '@product/game-scenarios-harness/draws';
+import { numbersBelow } from '@product/turn-game-scenarios-harness/counting';
 import type { Warehouse, Way } from './warehouse';
 import { beside, carries, WAYS } from './warehouse';
 

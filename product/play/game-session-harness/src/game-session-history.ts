@@ -1,22 +1,25 @@
+import { present } from '@platform/assert-shared/present';
+import { hostLimit } from '@platform/gherkin-shared/registry';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { multiplayerDeviceControl } from '@libs/game-matchmaking-harness-ts/multiplayer-device-control';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { partitioned } from '@libs/harness-ts/observations';
+} from '@product/auth-shared/auth-storage-keys';
+import { multiplayerDeviceControl } from '@product/game-matchmaking-harness/multiplayer-device-control';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   openRoomCommandProbe,
   type RoomAnswer,
   type RoomCommandProbe,
-} from '@libs/spaces-harness-ts/room-command-probe';
-import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/spaces-harness/room-command-probe';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { partitioned } from '@product/test-world-harness/observations';
 import { openGameHistory } from './game-history-actions';
 import { openGameHistoryRecord } from './game-history-review';
 import { readGameSessionProbe } from './game-session-probe';

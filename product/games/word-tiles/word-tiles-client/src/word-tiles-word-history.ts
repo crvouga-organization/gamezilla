@@ -1,8 +1,8 @@
-import { parseAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { cellName } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { evaluatePlacement } from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import { parseAction } from '@product/word-tiles-shared/word-tiles-action';
+import { cellName } from '@product/word-tiles-shared/word-tiles-board';
+import { evaluatePlacement } from '@product/word-tiles-shared/word-tiles-placement';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 
 export function playedWords(moves: readonly RecordedMove[]) {
   return moves.flatMap((move, index) => {

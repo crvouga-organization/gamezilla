@@ -1,7 +1,7 @@
-import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { MetricStrip } from '@platform/ui-client/metric-strip';
+import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

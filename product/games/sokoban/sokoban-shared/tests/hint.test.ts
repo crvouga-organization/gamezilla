@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const { rules, hint } = sokobanPuzzleContent;
 const MAX_HINTS = 500;

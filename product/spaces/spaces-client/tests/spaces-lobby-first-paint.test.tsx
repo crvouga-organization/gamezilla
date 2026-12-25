@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LobbyAccountActionView } from '@libs/spaces-client-ts/lobby-account-action';
+import { present } from '@platform/assert-shared/present';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SpaceCardTestIds } from '@product/collab-ui-client/testing';
+import { LobbyAccountActionView } from '@product/spaces-client/lobby-account-action';
 import {
   preloadSpacesList,
   SpacesScreenView,
-} from '@libs/spaces-client-ts/spaces-screen-view';
-import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-screen-view';
+import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

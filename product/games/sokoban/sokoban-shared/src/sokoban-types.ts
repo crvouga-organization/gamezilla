@@ -1,4 +1,4 @@
-import type { DeadlockCell } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+import type { DeadlockCell } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 
 export type Cell = DeadlockCell;
 

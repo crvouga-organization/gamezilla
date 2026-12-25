@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { GameSessionsChanged } from '@libs/game-session-shared-ts/game-session-commands';
-import { withGameSessions } from '@libs/game-session-shared-ts/game-session-definition';
+import {
+  CancelScheduleEffect,
+  ScheduleEffect,
+} from '@platform/room-shared/builtin';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { GameSessionsChanged } from '@product/game-session-shared/game-session-commands';
+import { withGameSessions } from '@product/game-session-shared/game-session-definition';
 import {
   BOT_GAME_SESSION_SIDE,
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
-import {
-  CancelScheduleEffect,
-  ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
 import { forEveryGame } from '../game-suite';
 
 type GameSessionsRules = ReturnType<typeof withGameSessions>;

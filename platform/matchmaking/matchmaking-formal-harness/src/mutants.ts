@@ -6,9 +6,9 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { capture } from '@pkgs/os-server-ts/command';
-import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/fs-server/workspaces';
+import { capture } from '@platform/os-server/command';
+import { failedTestRun } from '@platform/property-shared/mutation-runner';
 import { PACKAGE_DIR } from './paths';
 
 const REPO_ROOT = findWorkspaceRoot(PACKAGE_DIR);

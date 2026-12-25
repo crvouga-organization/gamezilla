@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { DECK, distinctCards, sortCards } from './hearts-cards';
 import {
   type HeartsPosition,

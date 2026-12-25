@@ -1,17 +1,17 @@
-import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
+import { resolveUnlockRef } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import type { DeviceMutations } from '@libs/harness-ts/webview-mutations';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { resolveUnlockRef } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import type { DeviceMutations } from '@product/test-world-harness/webview-mutations';
 import { describeCommandWait } from './multiplayer-command-wait';
 import { multiplayerDeviceControl } from './multiplayer-device-control';
 import { multiplayerSpaceId } from './multiplayer-spaces';

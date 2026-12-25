@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { openGamesDb } from './result-query-fixture';
 

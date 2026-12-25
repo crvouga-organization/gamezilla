@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import {
   taggedActorUsername,
   taggedCreateId,
   taggedUsername,
-} from '@libs/harness-ts/run-scope';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@product/test-world-harness/run-scope';
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

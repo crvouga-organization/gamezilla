@@ -3,8 +3,8 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/room-shared/types';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
 type GenCtx<S extends RoomState> = {
   readonly rng: SeededRng;

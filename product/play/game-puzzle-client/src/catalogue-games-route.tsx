@@ -1,9 +1,9 @@
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useDenialView } from '@product/permissions-client/denial-surface';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { denialWithWayForward } from './catalogue-denial';
 import {

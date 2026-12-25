@@ -1,4 +1,4 @@
-import type { HttpClient, HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient, HttpFetch } from '@platform/http-client-shared/types';
 
 const SIMPLE_METHODS = new Set(['GET', 'HEAD', 'POST']);
 const SIMPLE_REQUEST_HEADERS = new Set([

@@ -9,11 +9,11 @@ import {
   workspaceFiles,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   isFeaturePackage,
   PRODUCT_COMPONENT_PACKAGES,
-} from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@product/ui-quality-shared/component-packages';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 const WORKSPACES = readWorkspaces(ROOT).filter(
@@ -164,7 +164,11 @@ test("an area's stories share its prefix in every level", () => {
 test('the sidebar lists the most composed level first and collapses every root by default', () => {
   const read = (file: string) =>
     readFileSync(
-      resolve(ROOT, 'pkgs/ui-root-harness-ts/storybook', file),
+      resolve(
+        ROOT,
+        'product/developer-tools/storybook-harness/storybook',
+        file
+      ),
       'utf8'
     );
   const order = [...LEVELS].reverse();

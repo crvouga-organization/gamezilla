@@ -1,10 +1,10 @@
 import { test } from 'bun:test';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/auth-actions';
+import { actorUsername } from '@product/test-world-harness/run-scope';
 import { openConformanceHarness } from './conformance-world';
 import { openReplay } from './open-replay';
 import { finishedAt } from './steps/matched-game';
@@ -20,7 +20,7 @@ test('each player can open only their opponent’s profile from a finished match
       s,
       memo: new Map(),
       ctx: {
-        packageName: '@libs/games-harness-ts',
+        packageName: '@product/game-plugins-harness',
         featureUri: 'replay-profile',
         featureName: 'Matched game history',
         scenarioName: 'Open an opponent profile from replay',

@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   chromeVersionFromManifest,
   writePlatformCacheKey,
@@ -16,7 +16,7 @@ import {
 
 test('chromeVersionFromManifest extracts Chrome for Testing version from mise.toml', () => {
   const toml = readFileSync(
-    join(import.meta.dirname, '../../../mise.toml'),
+    join(import.meta.dirname, '../../../../mise.toml'),
     'utf8'
   );
   expect(chromeVersionFromManifest(toml)).toMatch(
@@ -52,7 +52,7 @@ test('Verify planning uses the pinned Chrome key and still generates spec inputs
   const root = mkdtempSync(join(tmpdir(), 'platform-key-'));
   try {
     for (const dir of [
-      'apps/product-ts/scripts',
+      'apps/stack/scripts',
       'product/play/demo',
       'platform',
       'specs',
@@ -67,7 +67,7 @@ test('Verify planning uses the pinned Chrome key and still generates spec inputs
       JSON.stringify({ workspaces: ['apps/*', 'product/*/*', 'platform/*/*'] })
     );
     writeFileSync(
-      join(root, 'apps/product-ts/scripts/browser-version.ts'),
+      join(root, 'apps/stack/scripts/browser-version.ts'),
       'console.log(JSON.stringify({ chrome: "Google Chrome 154.0.8037.40" }));'
     );
     writeFileSync(join(root, 'package.json'), '{"workspaces":["product/*/*"]}');

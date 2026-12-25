@@ -1,4 +1,4 @@
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 export function DiscDropBoardExample(props: {

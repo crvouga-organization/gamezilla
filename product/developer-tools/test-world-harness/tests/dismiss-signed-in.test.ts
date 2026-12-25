@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { dismissSignedIn } from '@libs/harness-ts/auth-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
+import { dismissSignedIn } from '@product/test-world-harness/auth-actions';
 
 // regression: sign-in-done-taps-closing-modal
 test('Done dismisses sign-in once while the close control remains visible during its exit', async () => {

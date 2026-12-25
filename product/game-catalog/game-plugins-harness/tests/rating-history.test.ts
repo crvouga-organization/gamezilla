@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   playedRulesOf,
   publicPosition,
-} from '@libs/game-session-harness-ts/played-rules';
-import { actorUi } from '@libs/harness-ts/actor-ui';
+} from '@product/game-session-harness/played-rules';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { actorUsername } from '@product/test-world-harness/run-scope';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
@@ -72,7 +72,7 @@ async function playBlitz(
       s,
       memo: new Map(),
       ctx: {
-        packageName: '@libs/games-harness-ts',
+        packageName: '@product/game-plugins-harness',
         featureUri: 'rating-history',
         featureName: 'Rating history',
         scenarioName: 'Review a completed Blitz match',

@@ -1,7 +1,11 @@
-import { letTimePass } from '@libs/harness-ts/actions';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { HARNESS_LOAD_BALANCER_ID } from '@libs/harness-ts/load-balancer';
+import { letTimePass } from '@product/test-world-harness/actions';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { HARNESS_LOAD_BALANCER_ID } from '@product/test-world-harness/load-balancer';
 import {
   BILLING_WAIT_MS,
   backOnBilling,

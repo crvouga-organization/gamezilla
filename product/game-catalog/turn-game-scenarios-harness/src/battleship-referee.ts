@@ -1,11 +1,11 @@
-import type { BattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { present } from '@platform/assert-shared/present';
+import type { BattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   readBattleshipPosition,
   replayBattleship,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { blockedTargetCells } from '@libs/battleship-shared-ts/position-helpers';
-import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/battleship-shared/battleship-position';
+import { blockedTargetCells } from '@product/battleship-shared/position-helpers';
+import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Attack, Sea, Ship, Side } from './battleship-sea';
 import {
   attacked,

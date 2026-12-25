@@ -5,8 +5,8 @@ import {
   chessBoardPromotionTestId,
   parseChessBoardPaint,
   parseChessBoardProbe,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Move, Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/probe';
+import type { Move, Square } from '@product/chess-board-core-shared/types';
 import type { ExampleInputArgs } from './example-pointer';
 import { createPointerInputs } from './example-pointer';
 

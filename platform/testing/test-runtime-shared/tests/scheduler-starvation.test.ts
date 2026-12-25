@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { createScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { createScheduler } from '@platform/test-runtime-shared/scheduler';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 describe('starved advances are visible to waiters', () => {
   // regression: scheduler-overdue-task-rewind

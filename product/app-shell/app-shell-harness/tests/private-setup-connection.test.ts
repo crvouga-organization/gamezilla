@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { BATTLESHIP_PLAYABLE } from '@libs/battleship-harness-ts/battleship-playable';
-import { readyKnownSetups } from '@libs/runtime-harness-ts/game-journey';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { readyKnownSetups } from '@product/app-shell-harness/game-journey';
+import { BATTLESHIP_PLAYABLE } from '@product/battleship-harness/battleship-playable';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 function setupAttribute(

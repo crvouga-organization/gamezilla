@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FEED, mountSetup, none } from './puzzle-play-view-fixture';

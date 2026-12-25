@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { settleDueGame } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { matchedProjection } from './reference-matched-projection';
 
 test('a continuous match has no turn clock and schedules existing outbox result projection', async () => {

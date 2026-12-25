@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'bun:test';
-import type { GameSettingsPlace } from '@libs/game-menu-client-ts/game-settings';
-import { GameSettingsScreenView } from '@libs/game-menu-client-ts/game-settings-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { GameSettingsPlace } from '@product/game-menu-client/game-settings';
+import { GameSettingsScreenView } from '@product/game-menu-client/game-settings-screen-view';
 
 const ROOT: GameSettingsPlace = { screen: 'settings' };
 const DEVELOPER: GameSettingsPlace = { screen: 'settings/developer' };

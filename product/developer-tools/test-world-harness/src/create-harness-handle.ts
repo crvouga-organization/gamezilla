@@ -1,9 +1,9 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import { createClient } from '@libs/app-root-client-ts/create-client';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { Client } from '@product/app-root-client/create-client';
+import { createClient } from '@product/app-root-client/create-client';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import type { HarnessBrowser } from './browser';
 import { browserLookup } from './browser';
 import { makeHarnessClientEnv } from './client-env';

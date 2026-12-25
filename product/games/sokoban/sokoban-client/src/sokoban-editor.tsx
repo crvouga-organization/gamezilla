@@ -1,20 +1,20 @@
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { sokobanCorrections } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
+import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
 import {
   checkSokobanBoardSolvability,
   type SokobanBoardSolvability,
-} from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+} from '@product/sokoban-shared/sokoban-puzzle-content';
 import {
   type SokobanBoard,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { WarehouseBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';

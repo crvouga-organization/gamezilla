@@ -1,6 +1,6 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ExecutionLimits } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ExecutionLimits } from '@platform/deterministic-scenario-shared/target';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 
 const STALL_MS: Readonly<Record<Fidelity, number>> = {
   'in-process': 120_000,

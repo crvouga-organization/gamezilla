@@ -1,17 +1,17 @@
+import { t } from '@lingui/core/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { WordPosition } from '@product/game-board-ui-client/letters';
 import {
   type PuzzlePlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@libs/game-puzzle-client-ts/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-content-client';
 import {
   readPuzzle,
   type WordTilesPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { t } from '@lingui/core/macro';
-import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

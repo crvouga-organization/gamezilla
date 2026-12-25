@@ -1,10 +1,10 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+} from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import {
   AUTH_STATUSES,

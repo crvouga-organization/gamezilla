@@ -1,10 +1,10 @@
-import { closeAccount } from '@libs/runtime-harness-ts/journey-account-closure';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { closeAccount } from '@product/app-shell-harness/journey-account-closure';
 import {
   type AppWorld,
   finish,
   start,
-} from '@libs/runtime-harness-ts/journey-route';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-route';
 
 const { When, Then } = stepsFor<AppWorld>();
 When(

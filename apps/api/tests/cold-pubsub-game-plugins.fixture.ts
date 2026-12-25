@@ -1,5 +1,5 @@
 import { mock } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 const counts = {
   gamePlugins: 0,
@@ -7,47 +7,45 @@ const counts = {
   turnGames: 0,
 };
 
-await mock.module('@libs/games-shared-ts/game-plugins', () => {
+await mock.module('@product/game-plugins-shared/game-plugins', () => {
   counts.gamePlugins += 1;
   return { GAME_DEFINITIONS: [] };
 });
 
-await mock.module('@libs/runtime-shared-ts/app-subs', () => {
+await mock.module('@product/app-shell-shared/app-subs', () => {
   counts.appSubs += 1;
   return { APP: {}, APP_SUBS: [] };
 });
 
-await mock.module('@libs/game-catalog-shared-ts/turn-games', () => {
+await mock.module('@product/game-catalog-shared/turn-games', () => {
   counts.turnGames += 1;
   return { TURN_GAMES: { games: [] } };
 });
 
 const { createHarnessClock } = await import(
-  '@pkgs/clock-shared-ts/harness-clock'
+  '@platform/clock-shared/harness-clock'
 );
 const { ObjectStoreImplInMemory } = await import(
-  '@pkgs/object-store-root-shared-ts/impl-in-memory'
+  '@platform/object-store-shared/impl-in-memory'
 );
 const { createRecordSecretStore } = await import(
-  '@pkgs/secret-store-shared-ts/record-secret-store'
+  '@platform/secret-store-shared/record-secret-store'
 );
 const { attachRequestReadScope } = await import(
-  '@pkgs/sql-client-root-shared-ts/statement-cache'
+  '@platform/sql-client-shared/statement-cache'
 );
-const { mountProductApp } = await import(
-  '@apps/product-api-ts/product-server-mount'
-);
+const { mountProductApp } = await import('@apps/api/product-server-mount');
 const { DEFERRED_FOREGROUND_OUTBOX_TYPES } = await import(
-  '@libs/runtime-server-ts/deferred-game-servers'
+  '@product/app-shell-server/deferred-game-servers'
 );
 const { prepareOutboxConsumers } = await import(
-  '@libs/app-root-server-ts/outbox-drain'
+  '@product/app-root-server/outbox-drain'
 );
 const { APP_AUTH_PROVIDER } = await import(
-  '@libs/runtime-server-ts/app-auth-provider'
+  '@product/app-shell-server/app-auth-provider'
 );
 const { shippedModerationRules } = await import(
-  '@libs/moderation-shared-ts/moderation-rules'
+  '@product/moderation-shared/moderation-rules'
 );
 
 const unavailable = (): never => {
@@ -117,9 +115,9 @@ await prepareOutboxConsumers([
 await prepareOutboxConsumers();
 const afterPubsubTopics = { ...counts };
 
-await import('@libs/games-shared-ts/game-plugins');
-await import('@libs/runtime-shared-ts/app-subs');
-await import('@libs/game-catalog-shared-ts/turn-games');
+await import('@product/game-plugins-shared/game-plugins');
+await import('@product/app-shell-shared/app-subs');
+await import('@product/game-catalog-shared/turn-games');
 
 process.stdout.write(
   `${JSON.stringify({ topics, afterPubsubTopics, afterTouch: { ...counts } })}\n`

@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem process environment
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
-import { foundationUnlockEnvironment } from '@libs/infra-shared-ts/foundation-unlock';
-import { initArgs, stackDir } from '@libs/infra-shared-ts/tofu-command';
-import { stateUnlockArgs } from '@libs/infra-shared-ts/tofu-process-policy';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
+import { foundationUnlockEnvironment } from '@product/infra-shared/foundation-unlock';
+import { initArgs, stackDir } from '@product/infra-shared/tofu-command';
+import { stateUnlockArgs } from '@product/infra-shared/tofu-process-policy';
 import { tofu } from './tofu-process';
 import { writeResolvedVarFiles } from './tofu-var-files';
 

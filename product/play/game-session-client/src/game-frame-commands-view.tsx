@@ -1,11 +1,11 @@
-import { SessionDecisions } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Perspective } from '@pkgs/space-ui-client-ts/visit';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
   EntryOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { SessionDecisions } from '@product/game-ui-client/game-command';
+import { Perspective } from '@product/space-ui-client/visit';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';

@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SimulationContext } from '@pkgs/turn-game-shared-ts/simulation';
+import { present } from '@platform/assert-shared/present';
+import type { SimulationContext } from '@platform/turn-game-shared/simulation';
 import { pickups } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { deferredModule } from '@platform/async-shared/deferred';
 import { loadStoryCode } from '../storybook/story-code';
 
 // regression: storybook-deferred-boards-not-loaded

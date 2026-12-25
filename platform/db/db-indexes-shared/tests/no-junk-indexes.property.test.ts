@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { orderColumnExtendsIndex } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import { orderColumnExtendsIndex } from '@platform/db-indexes-shared/schema-coverage';
 import type {
   AccessPath,
   IndexInfo,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { fixedClock, RecordingPort } from './recording-port';
 

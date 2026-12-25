@@ -1,4 +1,4 @@
-import { onInputInterrupted } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
 
 export type Contact = { x: number; y: number };
 type Interaction = {

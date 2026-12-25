@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { openSpaceDetail } from './space-routes';

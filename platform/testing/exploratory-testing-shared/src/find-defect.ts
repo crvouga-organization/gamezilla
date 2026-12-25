@@ -1,4 +1,4 @@
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { ExploratoryCampaignEvent } from './exploratory-campaign';
 import { runExploratoryCampaign } from './exploratory-campaign';
 import type { ExploratoryFinding } from './exploratory-finding';

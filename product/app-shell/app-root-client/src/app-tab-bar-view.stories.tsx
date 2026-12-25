@@ -1,5 +1,5 @@
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
+import { ExampleContext } from '@platform/ui-semantic-client/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AppTabBarView } from './app-tab-bar-view';

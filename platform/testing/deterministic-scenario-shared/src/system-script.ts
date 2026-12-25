@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { runNever, runUntil } from '@pkgs/harness-root-shared-ts/run';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Action } from '@platform/test-runtime-shared/effect';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import { runNever, runUntil } from '@platform/test-runtime-shared/run';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import type { ScenarioOutcome } from './outcome';
 import { IncompatibleReplay, scenarioReplay } from './replay';
 import type { ScenarioSetup, ScenarioStep } from './scenario';

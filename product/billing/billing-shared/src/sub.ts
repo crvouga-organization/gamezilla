@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { BILLING_PRIVACY } from './account-privacy';
 import { BILLING_OPERATIONS } from './billing-operations';
 import { BILLING_QUERIES } from './queries';

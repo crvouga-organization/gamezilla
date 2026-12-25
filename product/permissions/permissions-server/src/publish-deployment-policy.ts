@@ -1,14 +1,14 @@
-import { EnsureClientConfigMaterialized } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import { clientConfigChannels } from '@libs/app-config-shared-ts/sync-topics';
+import type { Clock } from '@platform/clock-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
+import { clientConfigChannels } from '@product/app-config-shared/sync-topics';
 import {
   buildPermissionPolicy,
   parseUsageLimitsConfig,
   type UsageLimitsConfig,
-} from '@libs/permissions-shared-ts/permission-policy';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+} from '@product/permissions-shared/permission-policy';
 
 export type PublishDeploymentPolicyConfig = {
   readonly adminAccountIds: readonly string[];

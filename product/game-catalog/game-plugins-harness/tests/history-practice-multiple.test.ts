@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

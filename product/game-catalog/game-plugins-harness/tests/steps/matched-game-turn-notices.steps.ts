@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { closeApp } from '@libs/game-matchmaking-harness-ts/matched-game-app.steps';
+import { closeApp } from '@product/game-matchmaking-harness/matched-game-app.steps';
 import {
   acceptedMoves,
   move,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   givenOpenedTurnNotice,
   shownMultiplayerNotices,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-notices';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { passMultiplayerDays } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-notices';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { passMultiplayerDays } from '@product/game-matchmaking-harness/multiplayer-time';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { daily } from './finding-an-opponent-world';
 import { turnGameOf } from './game-world';
 import {

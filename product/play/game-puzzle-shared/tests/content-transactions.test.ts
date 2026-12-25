@@ -3,11 +3,11 @@ import {
   readContentDocument,
   readContentDraft,
   readContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-store';
-import { createPuzzleContentMutation as create } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { publishPuzzleContentMutation as publish } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { withdrawPuzzleContentMutation as withdraw } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
+} from '@product/game-puzzle-shared/content-store';
+import { createPuzzleContentMutation as create } from '@product/game-puzzle-shared/create-content-mutation';
+import { publishPuzzleContentMutation as publish } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation as save } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { withdrawPuzzleContentMutation as withdraw } from '@product/game-puzzle-shared/withdraw-content-mutation';
 import {
   CONTENT_BODY,
   type ContentFixture,

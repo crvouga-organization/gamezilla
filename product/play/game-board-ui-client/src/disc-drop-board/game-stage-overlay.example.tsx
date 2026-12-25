@@ -1,14 +1,14 @@
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
+} from '@product/game-ui-client/game-player-rail';
 import {
   GameResultOverlay,
   type GameResultOverlayProps,
-} from '@pkgs/game-ui-client-ts/game-stage-overlay';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+} from '@product/game-ui-client/game-stage-overlay';
 import type { JSX } from '@solidjs/web';
 import { DiscDropBoardExample } from '../../storybook/fixtures/disc-drop-board-example';
 

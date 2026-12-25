@@ -1,4 +1,4 @@
-import { MarkdownEditor } from '@pkgs/ui-root-client-ts/markdown-editor';
+import { MarkdownEditor } from '@platform/ui-client/markdown-editor';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

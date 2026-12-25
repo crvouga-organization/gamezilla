@@ -2,13 +2,13 @@ import {
   allowedCorsOriginsForServer,
   corsHeadersForRequest,
   preflightResponse,
-} from '@libs/app-root-shared-ts/cors';
+} from '@product/app-root-shared/cors';
 import {
   type ApiWorkerEnv,
   readDeploymentProtection,
   readOptionalApiUrlOverride,
-} from '@libs/app-root-shared-ts/env';
-import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
+} from '@product/app-root-shared/env';
+import { resolveWebClientOrigin } from '@product/app-root-shared/web-client-origin';
 
 export { corsHeadersForRequest, preflightResponse };
 

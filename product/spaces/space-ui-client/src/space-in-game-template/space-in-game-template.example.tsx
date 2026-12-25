@@ -1,8 +1,8 @@
-import { SpaceInGameTemplate } from '@pkgs/space-ui-client-ts/space-in-game-template';
+import { SpaceInGameTemplate } from '@product/space-ui-client/space-in-game-template';
 import type {
   SpaceGame,
   SpaceGamePlay,
-} from '@pkgs/space-ui-client-ts/space-types';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import { type Component, createMemo, Show } from 'solid-js';
 import {

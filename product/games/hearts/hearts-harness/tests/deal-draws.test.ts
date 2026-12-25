@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { heartsHandAfter } from '@libs/hearts-harness-ts/hearts-lines';
+import { heartsHandAfter } from '@product/hearts-harness/hearts-lines';
 
 const suit = (letter: string) =>
   [...'23456789TJQKA'].map((rank) => `${rank}${letter}`).join('');

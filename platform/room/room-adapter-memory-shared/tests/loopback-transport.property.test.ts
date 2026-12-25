@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { LoopbackRoomHost } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { LoopbackRoomHost } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
 import fc from 'fast-check';
 
 type Frame = {

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { wallWebAudioPort } from '@libs/app-root-client-ts/wall-client-env';
+import { wallWebAudioPort } from '@product/app-root-client/wall-client-env';
 
 test('wallWebAudioPort does not eagerly construct AudioContext on startup', () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');

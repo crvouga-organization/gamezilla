@@ -1,7 +1,7 @@
 import {
   type HarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import { present } from '../present-value';
 
 export function measuredChoice(game: HarnessGame, index: number) {

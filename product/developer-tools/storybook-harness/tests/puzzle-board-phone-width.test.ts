@@ -7,7 +7,7 @@ test('puzzle boards fit both dimensions and preserve their aspect ratio', () => 
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+      '../../../play/game-ui-client/src/puzzle-screen/puzzle-screen.module.css'
     ),
     'utf8'
   );

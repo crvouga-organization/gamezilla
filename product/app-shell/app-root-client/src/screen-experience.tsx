@@ -1,7 +1,7 @@
-import { createScreenExperience } from '@libs/app-env-client-ts/browser-boundaries';
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { useClock } from '@platform/clock-client/solid';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createScreenExperience } from '@product/app-env-client/browser-boundaries';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { BeforeLeaveEventArgs } from '@solidjs/router';
 import { useBeforeLeave, useIsRouting, useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';

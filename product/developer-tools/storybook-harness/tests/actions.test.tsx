@@ -1,28 +1,25 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Chip } from '@pkgs/ui-root-client-ts/chip';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { Chip } from '@platform/ui-client/chip';
+import { ChipGroup } from '@platform/ui-client/chip-group';
 import {
   CopyToClipboardField,
   DEFAULT_COPIED_RESET_MS,
-} from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { FormActionsFooter } from '@pkgs/ui-root-client-ts/form-actions-footer';
+} from '@platform/ui-client/copy-to-clipboard-field';
+import { FormActionsFooter } from '@platform/ui-client/form-actions-footer';
 import {
   MultiSelectSwatchGrid,
   toggleSwatch,
-} from '@pkgs/ui-root-client-ts/multi-select-swatch-grid';
-import {
-  NumberStepper,
-  stepValue,
-} from '@pkgs/ui-root-client-ts/number-stepper';
+} from '@platform/ui-client/multi-select-swatch-grid';
+import { NumberStepper, stepValue } from '@platform/ui-client/number-stepper';
 import {
   SegmentedControl,
   segmentIndicatorCss,
-} from '@pkgs/ui-root-client-ts/segmented-control';
-import { SocialSignInButton } from '@pkgs/ui-root-client-ts/social-sign-in-button';
-import { arraysEqualAsSets } from '@pkgs/ui-root-shared-ts/arrays-equal-as-sets';
+} from '@platform/ui-client/segmented-control';
+import { SocialSignInButton } from '@platform/ui-client/social-sign-in-button';
+import { arraysEqualAsSets } from '@platform/ui-shared/arrays-equal-as-sets';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';

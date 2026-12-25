@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { Fields } from './commands';
 import { COMMANDS, commandNamed } from './commands';
 import type { Contents, Row } from './database';
@@ -19,11 +19,11 @@ type Right = {
   readonly needsRecentProof?: true;
 };
 
-const ACCESS = 'specs/billing/access.dmn';
-const PRIVACY = 'specs/profile/privacy-access.dmn';
-const PUZZLE_CONTENT = 'specs/puzzles/puzzle-content-access.dmn';
-const SPACE_ROLES = 'specs/spaces/space-roles.dmn';
-const REQUEST_ROLES = 'specs/friends/friend-request-roles.dmn';
+const ACCESS = 'product/billing/specs/access.dmn';
+const PRIVACY = 'product/profile/specs/privacy-access.dmn';
+const PUZZLE_CONTENT = 'product/puzzles/specs/puzzle-content-access.dmn';
+const SPACE_ROLES = 'product/spaces/specs/space-roles.dmn';
+const REQUEST_ROLES = 'product/friends/specs/friend-request-roles.dmn';
 
 export const LEAVING = 'confirmAccountDeletion';
 
@@ -147,7 +147,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'puzzles:customize-feed': withAnAccount('savePuzzleFeedSettings'),
   'puzzles:manage': {
     crowd: 'the team',
-    basis: 'specs/play/puzzle-management-access.dmn',
+    basis: 'product/play/specs/puzzle-management-access.dmn',
     commands: [
       'startPuzzleImport',
       'stopPuzzleImport',
@@ -157,12 +157,12 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'observatory:watch': {
     crowd: 'the team',
     strangersHear: 'not_granted',
-    basis: 'specs/observatory/observatory-access.dmn',
+    basis: 'product/observatory/specs/observatory-access.dmn',
     commands: ['observatory.watchLiveSession'],
   },
   'admin:access': {
     crowd: 'the team',
-    basis: 'specs/friends/report-player.feature',
+    basis: 'product/friends/specs/report-player.feature',
     commands: ['reviewReport'],
   },
 };
@@ -303,7 +303,7 @@ const byTheReceiver = ofTheRequest(
 const byWhoWasTold: Role = {
   named: 'the person who was told',
   refusal: 'NOTIFICATIONS_NOT_FOUND',
-  basis: 'specs/friends/inbox-items.feature',
+  basis: 'product/friends/specs/inbox-items.feature',
   belongs: (asked) =>
     ownedBy(asked, {
       table: 'notifications',
@@ -315,7 +315,7 @@ const byWhoWasTold: Role = {
 const byAPlayer: Role = {
   named: 'a player of the game',
   refusal: 'CHESS_MATCHED_ONLY',
-  basis: 'specs/play/matched-game-ownership.feature',
+  basis: 'product/play/specs/matched-game-ownership.feature',
   belongs: (asked) =>
     ownedBy(asked, {
       table: 'chess_multiplayer_games',

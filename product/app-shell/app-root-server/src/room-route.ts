@@ -1,28 +1,28 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
+import { assert } from '@platform/assert-shared/singleton';
+import { injectRequestHeaders } from '@platform/observability-server/worker-worker';
+import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import { isUuid } from '@platform/uuid-shared/uuid';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import {
+  SPACE_ROOM_MODULE_NAME,
+  SPACE_ROOM_SCHEMA_VERSION,
+} from '@product/app-module-shared/room-schema';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
   type AppAuth,
   appAuth,
   sessionAccountId,
-} from '@libs/auth-shared-ts/auth-context';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+} from '@product/auth-shared/auth-context';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   leftWhileConnecting,
   matchRoomAdmits,
   spaceRoomAdmits,
   takesPartInSpace,
-} from '@libs/permissions-shared-ts/space-roles';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
-import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import {
-  SPACE_ROOM_MODULE_NAME,
-  SPACE_ROOM_SCHEMA_VERSION,
-} from '@libs/sub-shared-ts/room-schema';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
-import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@product/permissions-shared/space-roles';
+import { createRoomService } from '@product/room-app-shared/create-room-service';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { settleAfterResponse } from './after-response';

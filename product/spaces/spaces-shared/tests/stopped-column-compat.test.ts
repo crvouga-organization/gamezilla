@@ -1,22 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { closeStoppedOpenSessionsMutation } from '@libs/spaces-shared-ts/close-stopped-open-sessions-mutation';
-import { SPACE_MUTATIONS } from '@libs/spaces-shared-ts/mutations';
-import { stopSpace } from '@libs/spaces-shared-ts/space-mutation-helpers';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { closeStoppedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
+import { SPACE_MUTATIONS } from '@product/spaces-shared/mutations';
+import { stopSpace } from '@product/spaces-shared/space-mutation-helpers';
 import {
   isSpaceStopped,
   spaceStoppedAt,
-} from '@libs/spaces-shared-ts/space-participation-policy';
+} from '@product/spaces-shared/space-participation-policy';
 import {
   SPACES_TABLES,
   spacesOpenSessions,
-} from '@libs/spaces-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/spaces-shared/tables';
 
 const HOST = 'host-device';
 const NOW = '2026-09-19T08:00:00.000Z';

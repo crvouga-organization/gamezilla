@@ -1,5 +1,5 @@
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
-import { releaseWebFocus } from '@pkgs/ui-root-shared-ts/release-web-focus';
+import type { Href } from '@platform/ui-shared/href';
+import { releaseWebFocus } from '@platform/ui-shared/release-web-focus';
 import { type AppRouter, useRouter } from './app-router/index';
 
 export function useBreadcrumbNav(): (fallbackHref: Href) => () => void {

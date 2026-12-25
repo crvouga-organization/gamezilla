@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { signInAsked } from '@libs/harness-ts/auth-actions';
 import {
   inboxAsksToSignIn,
   openInbox,
-} from '@libs/notifications-harness-ts/notifications-actions';
-import { openSpacesTab } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/notifications-harness/notifications-actions';
+import { openSpacesTab } from '@product/spaces-harness/space-actions';
+import { signInAsked } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-friends-harness';
 
 // regression: guest-inbox-sign-in-reopens-every-visit

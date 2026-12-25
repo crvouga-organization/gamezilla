@@ -1,21 +1,21 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import sql, { join } from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   BUNDLED_OWNER_ID,
   starterEditions,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { contentDocuments } from '@libs/game-puzzle-shared-ts/content-publication';
+} from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { contentDocuments } from '@product/game-puzzle-shared/content-publication';
 import {
   type ContentDocument,
   type ContentDraftRow,
   type ContentPublication,
   type ContentRevision,
   contentDraftOf,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/content-types';
 import { type Accessor, createMemo } from 'solid-js';
 
 function includeMissing<T extends { readonly id: string }>(

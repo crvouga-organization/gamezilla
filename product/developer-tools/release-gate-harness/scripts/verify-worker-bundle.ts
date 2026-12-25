@@ -5,17 +5,17 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { resolveIdentityPlaceholders } from '@libs/product-identity-shared-ts/identity-placeholders';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   isJsonRecord,
   jsonRecordField,
-} from '@libs/tools-harness-ts/json-fields';
+} from '@platform/workspace-cli-harness/json-fields';
 import {
   compatibilityDateProblem,
   readCompatibilityDate,
   readWorkerdSupportedDate,
-} from '@libs/tools-harness-ts/worker-compat-date';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/worker-compat-date';
+import { resolveIdentityPlaceholders } from '@product/product-identity-shared/identity-placeholders';
 
 const WORKER_GZIP_LIMIT_BYTES = 3 * 1024 * 1024;
 

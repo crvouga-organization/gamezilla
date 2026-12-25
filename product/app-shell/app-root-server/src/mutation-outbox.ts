@@ -1,9 +1,9 @@
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import type {
   CommittedMutations,
   MutationTxWrapper,
-} from '@pkgs/sync-engine-server-ts/mutation-lifecycle';
+} from '@platform/sync-engine-server/mutation-lifecycle';
 import { drainAndNotifyOutbox } from './outbox-drain';
 import { capturedOutboxScope } from './outbox-event-scope';
 

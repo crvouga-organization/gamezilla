@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { layoutDomTree } from '@pkgs/ui-testing-solid-dom-client-ts/dom-tree-layout';
+import { layoutDomTree } from '@platform/ui-testing-solid-dom-client/dom-tree-layout';
 
 describe('layoutDomTree', () => {
   test('places header overflow trigger on the trailing edge', () => {

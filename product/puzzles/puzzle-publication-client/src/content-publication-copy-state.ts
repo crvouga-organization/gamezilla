@@ -1,8 +1,8 @@
+import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
 import type {
   ContentDocument,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import type { MutationFeedback } from '@pkgs/sync-engine-client-ts/mutation-status';
+} from '@product/game-puzzle-shared/content-types';
 
 export type ContentPublicationCopyState =
   | { readonly kind: 'draft' }

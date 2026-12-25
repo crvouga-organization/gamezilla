@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { type PromotePorts, promote } from '@libs/infra-server-ts/promote';
-import { recover } from '@libs/infra-server-ts/recover';
+import { type PromotePorts, promote } from '@product/infra-server/promote';
+import { recover } from '@product/infra-server/recover';
 import {
   lostRollbackResponse,
   NEW_COMMIT,

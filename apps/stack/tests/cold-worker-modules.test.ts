@@ -40,10 +40,10 @@ const FORBIDDEN_COLD = [
   'worker-http',
 ] as const;
 const FORBIDDEN_ENTRY = [
-  'pkgs/room-root-shared-ts/src/wire.ts',
-  'pkgs/keyword-shared-ts/src/keyword.ts',
-  'pkgs/feedback-shared-ts/src/bug-report.ts',
-  'apps/product-ts/src/retained-asset-store.ts',
+  'platform/room/room-shared/src/wire.ts',
+  'platform/std/keyword-shared/src/keyword.ts',
+  'product/feedback/feedback-shared/src/bug-report.ts',
+  'apps/stack/src/retained-asset-store.ts',
 ] as const;
 const FORBIDDEN_WORKER = [
   'pg-pool',
@@ -266,17 +266,17 @@ function assertColdReadinessGraph(
   expect(worker).toContain('RoomStorageArchive');
   expect(
     coldInputs.some((path) =>
-      path.endsWith('libs/app-root-server-ts/src/readiness.ts')
+      path.endsWith('product/app-shell/app-root-server/src/readiness.ts')
     )
   ).toBe(true);
   expect(
-    coldInputs.some((path) =>
-      path.endsWith('apps/product-api-ts/src/readiness-db.ts')
-    )
+    coldInputs.some((path) => path.endsWith('apps/api/src/readiness-db.ts'))
   ).toBe(true);
   expect(
     coldInputs.some((path) =>
-      path.endsWith('libs/app-root-server-ts/src/open-readiness-db-postgres.ts')
+      path.endsWith(
+        'product/app-shell/app-root-server/src/open-readiness-db-postgres.ts'
+      )
     )
   ).toBe(true);
   expect(coldInputs.some((path) => path.includes('pg/lib/client'))).toBe(true);

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type {
   Classroom,
   SkillResult,
-} from '@libs/how-to-play-client-ts/classroom';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
-import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/how-to-play-client/classroom';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
+import { ClassroomView } from '@product/how-to-play-client/tour';
 import { createSignal, flush } from 'solid-js';
 
 const LESSON: GameLesson = [

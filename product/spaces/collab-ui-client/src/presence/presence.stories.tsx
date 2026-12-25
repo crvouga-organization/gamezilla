@@ -1,7 +1,7 @@
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { Presence } from './index';
 

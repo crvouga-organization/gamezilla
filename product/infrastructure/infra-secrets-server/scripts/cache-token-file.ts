@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@platform/os-server/tool-form';
 export function storeCacheToken(token: string) {
   const file = join(
     process.env['XDG_CONFIG_HOME'] || join(homedir(), '.config'),

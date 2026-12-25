@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import {
   computeSavingsPercent,
   currencyForCountry,
@@ -8,7 +8,7 @@ import {
   matchesOfferPriceHandle,
   offerSupportsCurrency,
   resolveOfferPrice,
-} from '@pkgs/billing-root-shared-ts/regional-pricing';
+} from '@platform/payments-shared/regional-pricing';
 
 const emptyOffer: SubscriptionOffer = {
   product: {

@@ -1,4 +1,4 @@
-import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
 import type { Arcade } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import type { PongPaddle, PongState } from './pong-state';

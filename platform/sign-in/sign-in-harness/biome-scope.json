@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/auth-root-harness-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sign-in/sign-in-harness/src/**/*.{ts,tsx}"
   ]
 }

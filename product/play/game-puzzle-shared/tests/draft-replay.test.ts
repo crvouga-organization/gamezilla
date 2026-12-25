@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   readContentDocument,
   readContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-store';
-import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/content-store';
+import { savePuzzleContentDraftMutation as save } from '@product/game-puzzle-shared/save-content-draft-mutation';
 import {
   CONTENT_BODY,
   createContentFixture,

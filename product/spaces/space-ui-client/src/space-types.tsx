@@ -1,7 +1,7 @@
-import type { GameOptionFieldProps } from '@pkgs/game-ui-client-ts/game-option-field';
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
+import type { GameSeatLook } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
 
 export type SpaceViewerCan = {
@@ -10,7 +10,7 @@ export type SpaceViewerCan = {
   readonly managePeople: boolean;
 };
 
-import type { SpaceEvent } from '@pkgs/ui-records-client-ts/history';
+import type { SpaceEvent } from '@product/ui-records-client/history';
 
 export type SpaceUpdate = {
   readonly id: string;
@@ -127,7 +127,7 @@ export function activityTone(event: SpaceUpdate['event']) {
   }
 }
 
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 
 export function spaceDataSet(
   base: ComponentDataSet,

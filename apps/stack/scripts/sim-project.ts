@@ -1,4 +1,4 @@
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { iosSimName } from './ios-sim-name';
 
 export const SIM_PROJECT_SLUG = NAMESPACE;

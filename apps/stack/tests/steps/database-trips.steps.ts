@@ -1,11 +1,11 @@
 // @io-wall-ok clock timers random
 
 import { expect } from 'bun:test';
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   readDatabaseOpenMs,
   requestDatabaseTrace,
-} from '@libs/observability-server-ts/app-trace-probe';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+} from '@product/infra-observability-server/app-trace-probe';
 import { eventually, Then } from './define';
 import { traceArchive } from './trace-archive';
 import { wallWait } from './wall-wait';

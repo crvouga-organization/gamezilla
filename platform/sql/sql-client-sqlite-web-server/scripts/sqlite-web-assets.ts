@@ -11,11 +11,14 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { readWorkspaces, workspaceByName } from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import {
+  readWorkspaces,
+  workspaceByName,
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import { build, type Plugin, type UserConfig } from 'vite';
 
 const WORKER_BUNDLES = [
@@ -56,7 +59,7 @@ type SqliteWasmOptions = {
   outDir: string;
 };
 
-const CLIENT_PACKAGE = '@pkgs/sql-client-sqlite-web-client-ts';
+const CLIENT_PACKAGE = '@platform/sql-client-sqlite-web-client';
 
 function clientPackageDir(repoRoot: string): string {
   return workspaceByName(readWorkspaces(repoRoot), CLIENT_PACKAGE).directory;

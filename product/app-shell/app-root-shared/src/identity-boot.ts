@@ -1,19 +1,20 @@
 // @io-wall-ok platform
+
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_EXPIRES_AT_KEY,
   SESSION_EXTERNAL_USER_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { ensureAnonAuth } from '@libs/auth-shared-ts/ensure-anon-auth-fetch';
+} from '@product/auth-shared/auth-storage-keys';
+import { ensureAnonAuth } from '@product/auth-shared/ensure-anon-auth-fetch';
 import {
   isUnauthorizedRefreshError,
   refreshAuth,
-} from '@libs/auth-shared-ts/refresh-auth-fetch';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-shared/refresh-auth-fetch';
 
 export type LocalIdentity = {
   readonly deviceId: string;

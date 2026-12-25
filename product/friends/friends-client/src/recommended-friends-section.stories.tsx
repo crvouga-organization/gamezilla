@@ -1,22 +1,22 @@
-import type { RecommendedFriend } from '@libs/friends-shared-ts/recommended-friends-query';
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { ProfileScreenView } from '@libs/profile-client-ts/profile-screen-view';
+import type { RecommendedFriend } from '@product/friends-shared/recommended-friends-query';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import {
   STORY_NEW_PROFILE_VIEW,
   STORY_PROFILE_VIEW,
   type StoryFriendsTab,
   StorySocialTabs,
-} from '@libs/profile-client-ts/profile-social-story.example';
+} from '@product/profile-client/profile-social-story.example';
 import {
   STORY_FRIEND_COUNT,
   STORY_IDENTITY,
   StoryFriendsCount,
   StoryFriendsPlaying,
-} from '@libs/profile-client-ts/profile-story.example';
-import type { ProfileTabKey } from '@libs/profile-client-ts/social-profile-tabs-view';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
+} from '@product/profile-client/profile-story.example';
+import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

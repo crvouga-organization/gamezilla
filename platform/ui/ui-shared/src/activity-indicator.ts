@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const ACTIVITY_PETALS = 8;
 const PETAL_STEPS = ACTIVITY_PETALS - 1;

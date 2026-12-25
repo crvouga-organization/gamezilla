@@ -1,25 +1,25 @@
 import { Database } from 'bun:sqlite';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import {
   boardOnly,
   fixedPlayers,
   type GameFrame,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
   GamePositionRules,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 
 import type { JSX } from '@solidjs/web';
 

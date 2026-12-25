@@ -1,19 +1,19 @@
+import { t } from '@lingui/core/macro';
 import {
   GameSessionsAttr,
   gameSessionTerminal,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   ChangeTournament,
   type TournamentRequest,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpaceOpenRooms } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
+} from '@product/game-session-shared/space-tournament';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceOpenRooms } from '@product/spaces-client/space-open-rooms-store';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { t } from '@lingui/core/macro';
+} from '@product/spaces-client/use-space-room-selector';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';

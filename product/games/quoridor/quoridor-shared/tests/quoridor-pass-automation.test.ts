@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { quoridorHillGameShared } from '@libs/quoridor-shared-ts/quoridor-game';
+import { quoridorHillGameShared } from '@product/quoridor-shared/quoridor-game';
 
 function unused(): never {
   throw new Error('The forced-pass board exposes only its pass control');

@@ -1,8 +1,8 @@
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { GAME_SESSION_SIDES } from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { GAME_SESSION_SIDES } from '@product/game-session-shared/game-session-state';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 
 export async function gameSessionInvitationShown(
   s: ProductHarness,

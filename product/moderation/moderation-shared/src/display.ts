@@ -1,4 +1,4 @@
-import type { DisplayText } from '@pkgs/moderation-shared-ts/moderator';
+import type { DisplayText } from '@platform/text-safety-shared/moderator';
 
 import type { AppModeration, ContentKind } from './policy';
 import { storedText, type UserWritten } from './stored-text';

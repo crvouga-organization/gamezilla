@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { installPingAutoResponse } from '@pkgs/room-adapter-durable-object-server-ts/ping-auto-response';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import {
-  PING_FRAME_TEXT,
-  PONG_FRAME_TEXT,
-} from '@pkgs/room-root-shared-ts/wire';
+import { installPingAutoResponse } from '@platform/room-adapter-durable-object-server/ping-auto-response';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import { PING_FRAME_TEXT, PONG_FRAME_TEXT } from '@platform/room-shared/wire';
 
 class FakePair {
   constructor(

@@ -1,4 +1,4 @@
-import { SecretString } from '@pkgs/secret-string-shared-ts/secret-string';
+import { SecretString } from '@platform/secret-string-shared/secret-string';
 
 export function wrapSecret(name: string, value: string): SecretString {
   return new SecretString(name, value);

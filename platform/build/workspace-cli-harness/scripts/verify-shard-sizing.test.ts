@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { needsBrowser } from './verify-browser-tasks';
 import { task } from './verify-shard-fixtures';
@@ -71,39 +71,39 @@ test('imbalance validation warns about load and unknown concentration', () => {
 });
 
 test('renderer setup only serves uncached native browser tasks', () => {
-  expect(needsBrowser([task('@apps/product-ts#test:release-journeys:1')])).toBe(
+  expect(needsBrowser([task('@apps/stack#test:release-journeys:1')])).toBe(
     true
   );
-  expect(needsBrowser([task('@apps/product-ts#test:contract')])).toBe(false);
+  expect(needsBrowser([task('@apps/stack#test:contract')])).toBe(false);
   expect(
-    needsBrowser([task('@pkgs/ui-testing-bun-webview-server-ts#test')])
+    needsBrowser([task('@platform/ui-testing-bun-webview-server#test')])
   ).toBe(true);
   expect(
     needsBrowser([
-      { ...task('@pkgs/ui-testing-bun-webview-server-ts#test'), hit: true },
+      { ...task('@platform/ui-testing-bun-webview-server#test'), hit: true },
     ])
   ).toBe(false);
-  expect(needsBrowser([task('@apps/product-ts#tc')])).toBe(false);
+  expect(needsBrowser([task('@apps/stack#tc')])).toBe(false);
 });
 
 test('an unmeasured spec part is estimated from its own suite before the family', () => {
   const costs = {
-    '@libs/chess-root-harness-ts#test:spec:0': 300,
-    '@libs/chess-root-harness-ts#test:spec:1': 200,
-    '@libs/chess-root-harness-ts#test:spec:2': 250,
-    '@libs/runtime-harness-ts#test:spec:0': 8,
-    '@libs/runtime-harness-ts#test:spec:1': 10,
-    '@libs/runtime-harness-ts#test:spec:2': 12,
-    '@libs/runtime-harness-ts#test:spec:3': 9,
+    '@product/chess-root-harness#test:spec:0': 300,
+    '@product/chess-root-harness#test:spec:1': 200,
+    '@product/chess-root-harness#test:spec:2': 250,
+    '@product/app-shell-harness#test:spec:0': 8,
+    '@product/app-shell-harness#test:spec:1': 10,
+    '@product/app-shell-harness#test:spec:2': 12,
+    '@product/app-shell-harness#test:spec:3': 9,
   };
   expect(
-    estimateScheduledTask('@libs/chess-root-harness-ts#test:spec:9', costs)
+    estimateScheduledTask('@product/chess-root-harness#test:spec:9', costs)
   ).toEqual({ seconds: 250, durationSource: 'family' });
   expect(
-    estimateScheduledTask('@libs/runtime-harness-ts#test:spec:9', costs)
+    estimateScheduledTask('@product/app-shell-harness#test:spec:9', costs)
   ).toEqual({ seconds: 10, durationSource: 'family' });
   expect(
-    estimateScheduledTask('@libs/chess-root-harness-ts#test:spec:0', costs)
+    estimateScheduledTask('@product/chess-root-harness#test:spec:0', costs)
   ).toEqual({ seconds: 300, durationSource: 'history' });
   expect(
     estimateScheduledTask('@product/new-harness#test:spec:0', costs)

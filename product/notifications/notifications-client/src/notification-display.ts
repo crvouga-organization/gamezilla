@@ -1,9 +1,9 @@
 import {
   displayUsername,
   usernameLabel,
-} from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+} from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
+import type { Notification } from '@product/notifications-shared/notification';
 
 type UsernameSnapshot = {
   readonly raw: string;

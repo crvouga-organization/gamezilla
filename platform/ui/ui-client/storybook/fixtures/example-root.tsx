@@ -1,8 +1,8 @@
-import { spaced } from '@pkgs/ui-root-client-ts/layout-classes';
-import { spacingClass } from '@pkgs/ui-root-client-ts/space-classes';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { SpaceToken } from '@pkgs/ui-root-shared-ts/token-names';
+import { spaced } from '@platform/ui-client/layout-classes';
+import { spacingClass } from '@platform/ui-client/space-classes';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { SpaceToken } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import styles from './example-root.module.css';
 

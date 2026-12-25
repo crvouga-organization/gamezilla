@@ -1,4 +1,4 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { LaneReport, ShardReport } from './exploration-report';
 import { SHARD_SCHEMA, SHARD_VERSION } from './exploration-report';
 import type { LanePlan, LaneStint } from './stint-plan';

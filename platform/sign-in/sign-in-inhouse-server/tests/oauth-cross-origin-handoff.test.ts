@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';
-import { oauthCallbackResponse } from '@pkgs/auth-inhouse-server-ts/oauth-callback-response';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { GOOGLE_PRODUCTION_ENDPOINTS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
+import { oauthCallbackResponse } from '@platform/sign-in-inhouse-server/oauth-callback-response';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { GOOGLE_PRODUCTION_ENDPOINTS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 const HANDOFF_SECRET = 'handoff-test-secret-0123456789abcdef';
 const HANDOFF_CALLBACK_URL = 'http://127.0.0.1:5428/sso-callback';

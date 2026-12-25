@@ -2,14 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { readFailures } from '@pkgs/openslo-server-ts/failures';
-import { sloStubFileName, sloStubSource } from '@pkgs/openslo-shared-ts/stubs';
+import { readEvidence } from '@platform/conformance-server/evidence-store';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { readFailures } from '@platform/openslo-server/failures';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
 
 const PACKAGE_DIR = join(import.meta.dir, '..');
 const SPEC_URI =
-  'pkgs/openslo-server-ts/tests/fixtures/requests-served.openslo.yaml';
+  'platform/spec-languages/openslo-server/tests/fixtures/requests-served.openslo.yaml';
 
 function runStub(entryDir: string, environment?: string) {
   const outDir = join(

@@ -1,4 +1,4 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import type { ScreenMeasure } from '../screen-base-types';
 import styles from '../screen-layouts.module.css';

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const GLICKO2_DEFAULT_RATING = 1500;
 export const GLICKO2_DEFAULT_RD = 350;

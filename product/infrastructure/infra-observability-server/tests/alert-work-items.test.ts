@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import type { ObsOutcome } from '@libs/observability-server-ts/alert-evidence';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import type { ObsOutcome } from '@product/infra-observability-server/alert-evidence';
 import {
   buildWorkItemsDocument,
   collectEvidence,
-} from '@libs/observability-server-ts/alert-evidence';
+} from '@product/infra-observability-server/alert-evidence';
 import {
   type AlertEvidence,
   evidenceArgs,
   redact,
   traceArgs,
   traceMessages,
-} from '@libs/observability-server-ts/alert-work-items';
+} from '@product/infra-observability-server/alert-work-items';
 import {
   decodeLogBlock,
   encodeLogBlock,
   renderEvidence,
   renderWorkItems,
-} from '@libs/observability-server-ts/alert-work-items-render';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+} from '@product/infra-observability-server/alert-work-items-render';
 import { requiredValue } from './required-value';
 
-const SPEC = 'specs/app-shell/request-success.openslo.yaml';
+const SPEC = 'product/app-shell/specs/request-success.openslo.yaml';
 const RUNBOOK =
   'https://example.test/product/blob/main/docs/SLO_RUNBOOK.md#the-app-serves-people';
 const NOW = Date.parse('2026-11-09T12:00:00Z');
@@ -286,7 +286,7 @@ describe('work items: the investigate command and the fixes', () => {
       `bun obs trace ${'a'.repeat(32)} --source prod --env prd`
     );
     expect(requiredValue(doc.items[0], 'doc.items[0]').provesFixed[0]).toBe(
-      `SECRETS_ENV=prd bun run --filter @apps/product-ts health:objectives ${SPEC}   # every check of the objective passes`
+      `SECRETS_ENV=prd bun run --filter @apps/stack health:objectives ${SPEC}   # every check of the objective passes`
     );
   });
 });

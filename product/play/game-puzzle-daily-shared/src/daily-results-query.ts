@@ -1,8 +1,8 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import type { DailyResultRow } from './daily-results';
 
 const DAILY_RESULTS_LIMIT = DEFAULT_QUERY_LIMIT;

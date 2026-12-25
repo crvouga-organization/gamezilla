@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readTlcManifest } from '@pkgs/sync-engine-harness-ts/formal-tools';
+import { readTlcManifest } from '@platform/sync-engine-harness/formal-tools';
 import * as z from 'zod';
 import { MUTANTS } from '../scripts/mutation-evidence';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');
-const REPO_DIR = join(import.meta.dirname, '../../..');
+const REPO_DIR = join(import.meta.dirname, '../../../..');
 
 const mutantSchema = z.object({
   id: z.string(),
@@ -125,12 +125,14 @@ test('each cited mutant has an executable violation check or a matching injectio
               check.expect === 'violation' &&
               !!check.violates &&
               mutant.killedBy ===
-                'pkgs/sync-engine-harness-ts/formal/tla/' + check.config
+                'platform/sync-engine/sync-engine-harness/formal/tla/' +
+                  check.config
           )
         : MUTANTS.some(
             (target) =>
               target.id === mutant.id &&
-              mutant.killedBy === 'pkgs/sync-engine-harness-ts/' + target.test
+              mutant.killedBy ===
+                'platform/sync-engine/sync-engine-harness/' + target.test
           );
       expect(registered, mutant.id).toBe(true);
     }

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/auth-root-shared-ts",
+  "name": "@platform/sign-in-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,22 +10,22 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
-  "language": "typescript"
+  "category": "shared",
+  "language": "typescript",
+  "scenarioBoundary": true
 }

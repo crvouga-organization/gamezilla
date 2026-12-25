@@ -1,10 +1,10 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import {
   PRUNE_BLOB_BATCH,
   SETTLED_BLOB_RETENTION_MS,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-wire';
 import { deleteBlobRecords, isoOf } from './blob-records';
 
 export type PruneBlobsDeps = {

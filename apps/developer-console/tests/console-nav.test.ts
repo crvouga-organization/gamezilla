@@ -6,7 +6,7 @@ import {
   DEFAULT_CONSOLE_NAV,
   parseConsoleNav,
   resolvePaneNav,
-} from '@apps/harness-ts/console-nav';
+} from '@apps/developer-console/console-nav';
 
 const SHOW = 'client:bob';
 

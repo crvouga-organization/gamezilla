@@ -2,7 +2,7 @@ import type {
   GestureOptions,
   PointerButton,
   TapPosition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import type { LayoutProvider } from './dom-layout';
 import { ensureElementLayout, pointFromRatio } from './dom-layout';
 import { dispatchSettled } from './settle';

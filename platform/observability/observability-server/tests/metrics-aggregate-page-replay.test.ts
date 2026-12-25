@@ -1,15 +1,15 @@
 // @io-wall-ok timers
 
 import { expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { parseStoredAggregateState } from '@pkgs/observability-root-server-ts/metrics-aggregate-export';
+import type { Timers } from '@platform/clock-shared/types';
+import { parseStoredAggregateState } from '@platform/observability-server/metrics-aggregate-export';
 import {
   createMetricsAggregator,
   flushMetricsAggregateTarget,
   METRICS_INGEST_PATH,
   type MetricsAggregateStorage,
   sendMetricsAggregateRequest,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+} from '@platform/observability-server/metrics-aggregate-handler';
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;

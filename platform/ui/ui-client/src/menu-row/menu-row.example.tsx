@@ -1,17 +1,17 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge, HostBadge } from '@pkgs/ui-root-client-ts/badge';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Badge, HostBadge } from '@platform/ui-client/badge';
 import {
   BellIcon,
   EllipsisIcon,
   SettingsIcon,
   UserIcon,
   UserPlusIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow, MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+} from '@platform/ui-client/icons';
+import { MenuList } from '@platform/ui-client/menu-list';
+import { MenuRow, MenuRowActionMark } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
+import { Switch } from '@platform/ui-client/switch';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

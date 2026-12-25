@@ -4,8 +4,8 @@ import type { VerifyPlan } from './verify-shards';
 
 export function timingSensitiveTask(taskId: string): boolean {
   return (
-    taskId.startsWith('@apps/product-ts#test:release-journeys:') ||
-    taskId === '@pkgs/chess-board-root-harness-ts#test:contract'
+    taskId.startsWith('@apps/stack#test:release-journeys:') ||
+    taskId === '@product/chess-board-harness#test:contract'
   );
 }
 

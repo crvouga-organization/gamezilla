@@ -4,14 +4,14 @@ import {
   SOUND_THEME_IDS,
   type SoundPresetName,
   type SoundThemeId,
-} from '@pkgs/sounds-shared-ts/sound-presets';
-import { UI_CUES, type UiCue } from '@pkgs/sounds-shared-ts/ui-cues';
+} from '@platform/sounds-shared/sound-presets';
+import { UI_CUES, type UiCue } from '@platform/sounds-shared/ui-cues';
 import {
   GAME_AMBIENCE_THEMES,
   GAME_CUES,
   type GameAmbienceTheme,
   type GameCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import { parseStrictYaml, type YamlLocation } from './yaml-strict';
 
 export type FeedbackEventId =
@@ -430,7 +430,7 @@ function checkRootKeysAndUnbound(
 
 export function validateCatalogYaml(
   text: string,
-  filePath = 'pkgs/sounds-shared-ts/sounds.yaml'
+  filePath = 'platform/sounds/sounds-shared/sounds.yaml'
 ): CatalogValidationResult {
   const parsed = parseStrictYaml(text, filePath);
   if (!parsed.ok) return { ok: false, diagnostics: parsed.diagnostics };

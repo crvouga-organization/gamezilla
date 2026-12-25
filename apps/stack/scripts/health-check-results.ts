@@ -1,17 +1,17 @@
-import { recordMetricsDocument } from '@libs/observability-server-ts/metric-records';
-import type { FeatureVerdict } from '@libs/observability-server-ts/synthetic-checks';
+import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { gaugeSeries } from '@platform/observability-archive-shared/metric-query';
+import { is } from '@platform/observability-archive-shared/metric-selector';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { recordMetricsDocument } from '@product/infra-observability-server/metric-records';
+import type { FeatureVerdict } from '@product/infra-observability-server/synthetic-checks';
 import {
   checkResults,
   checkResultsRequest,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
-} from '@libs/observability-server-ts/synthetic-checks';
-import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { gaugeSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
-import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+} from '@product/infra-observability-server/synthetic-checks';
 
 const CONFIRM_LOOKBACK_MS = 30 * 60_000;
 

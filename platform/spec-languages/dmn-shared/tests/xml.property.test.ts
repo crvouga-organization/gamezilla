@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { escapeXml, parseXml, textOf } from '@pkgs/dmn-shared-ts/xml';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { escapeXml, parseXml, textOf } from '@platform/dmn-shared/xml';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 function isXmlChar(ch: string): boolean {

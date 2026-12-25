@@ -1,7 +1,7 @@
-import { FORBIDDEN_SERVER_DDL } from '@pkgs/db-schema-postgres-shared-ts/emit';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
-import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { FORBIDDEN_SERVER_DDL } from '@platform/db-schema-postgres-shared/emit';
+import sql, { ident, join } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { CatalogFacts, Outcome, World } from './reconcile-world-model';
 import { versionAt } from './reconcile-world-model';
 import type { ChainVersion } from './schema-chain';

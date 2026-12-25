@@ -1,7 +1,7 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessHttpFault } from './edge-faults';
 import { toBoundaryMove } from './fault-adversary-boundary';

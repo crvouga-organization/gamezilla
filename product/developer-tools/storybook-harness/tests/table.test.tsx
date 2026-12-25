@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { Table } from '@pkgs/ui-root-client-ts/table';
+import type { TableColumn } from '@platform/ui-client/table';
+import { Table } from '@platform/ui-client/table';
 import { screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { mustQuery, renderUi } from './render';

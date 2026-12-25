@@ -1,9 +1,9 @@
+import { useNamedRoomLog } from '@platform/room-client/room-clients-context';
+import type { LogEntry } from '@platform/room-shared/types';
 import {
   createSpaceFeed,
   type SpaceFeedItem,
-} from '@libs/spaces-shared-ts/space-feed';
-import { useNamedRoomLog } from '@pkgs/room-root-client-ts/room-clients-context';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-feed';
 import { type Accessor, createMemo } from 'solid-js';
 import { useOptionalSpaceModule } from './space-module-context';
 import { SPACE_ROOM_NAME } from './use-space-room-selector';

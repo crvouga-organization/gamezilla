@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { installS3DomParser } from '@pkgs/object-store-s3-shared-ts/s3-dom-parser';
+import { installS3DomParser } from '@platform/object-store-s3-shared/s3-dom-parser';
 
 const INDEX_KEY =
   'spec-reports/index/0000000000001-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json';

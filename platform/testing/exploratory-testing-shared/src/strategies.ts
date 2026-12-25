@@ -1,9 +1,9 @@
-import { performedFeature } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { FaultLevel } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { FAULT_LEVELS } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import { performedFeature } from '@platform/deterministic-scenario-shared/features';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { FaultLevel } from '@platform/deterministic-scenario-shared/taxonomy';
+import { FAULT_LEVELS } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 
 export const EXPLORATION_STRATEGIES = [
   'baseline',

@@ -1,7 +1,7 @@
-import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import type { SimulationSnapshotPayload } from '@product/game-simulation-shared/simulation-messages';
 import type { SimulationSessionView } from './simulation-session-view';
 
 export type SimulationFrame = {

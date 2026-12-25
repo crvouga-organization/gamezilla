@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { CatalogValue } from '@pkgs/permissions-shared-ts/catalog';
-import { defineCatalog } from '@pkgs/permissions-shared-ts/catalog';
+import type { CatalogValue } from '@platform/policy-shared/catalog';
+import { defineCatalog } from '@platform/policy-shared/catalog';
 
 const CATALOG = defineCatalog({
   friendsUse: 'friends:use',

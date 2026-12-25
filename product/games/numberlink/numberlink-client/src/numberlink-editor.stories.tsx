@@ -1,5 +1,5 @@
-import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { StoryPuzzleBuilder } from '@product/game-puzzle-client/content-builder-story.example';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

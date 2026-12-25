@@ -2,15 +2,15 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { HarnessDb } from '@platform/db-indexes-harness/db';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 const REMOTE_DB_TIMEOUT_MS = 30_000;
 const TEST_SCHEMA = 'db_indexes_contract';
@@ -105,7 +105,7 @@ async function defersLockTimeoutWithoutViolatingOwnership() {
 
 async function roundTripsPortWithRealDatabaseUrl() {
   const { createPostgresPort } = await import(
-    '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port'
+    '@platform/db-indexes-postgres-shared/create-postgres-port'
   );
   const clock = createHarnessClock(0);
   const dbScope = createPostgresDbScope(TEST_SCHEMA);
@@ -131,7 +131,7 @@ describe('postgres port contract', () => {
   });
   test('createPostgresPort is exported', async () => {
     const mod = await import(
-      '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port'
+      '@platform/db-indexes-postgres-shared/create-postgres-port'
     );
     expect(typeof mod.createPostgresPort).toBe('function');
   });

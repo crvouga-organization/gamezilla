@@ -2,8 +2,8 @@ import type {
   Layer,
   Obligation,
   SpecKind,
-} from '@pkgs/conformance-shared-ts/evidence';
-import type { SpecVariants } from '@pkgs/conformance-shared-ts/variants';
+} from '@platform/conformance-shared/evidence';
+import type { SpecVariants } from '@platform/conformance-shared/variants';
 
 export const key = (layer: Layer, id: string): string => `${layer}\n${id}`;
 

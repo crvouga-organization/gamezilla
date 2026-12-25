@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   WordTileBoard,
   type WordTileBoardCell,
-} from '@pkgs/game-board-ui-client-ts/word-tile-board';
+} from '@product/game-board-ui-client/word-tile-board';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { renderUi as render } from './render';

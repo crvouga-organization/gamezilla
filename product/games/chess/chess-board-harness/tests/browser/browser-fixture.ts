@@ -1,6 +1,6 @@
 import { afterAll, beforeAll } from 'bun:test';
 import { resolve } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { build, preview } from 'vite';
 
 async function openBrowserExample() {

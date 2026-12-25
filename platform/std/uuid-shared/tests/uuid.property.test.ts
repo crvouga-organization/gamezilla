@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   createHarnessIds,
   createSeededCreateId,
   type HarnessIds,
-} from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { assertUuid, isUuid } from '@pkgs/uuid-shared-ts/uuid';
-import { createUuidV7 } from '@pkgs/uuid-shared-ts/uuid-v7';
+} from '@platform/uuid-shared/seeded-create-id';
+import { assertUuid, isUuid } from '@platform/uuid-shared/uuid';
+import { createUuidV7 } from '@platform/uuid-shared/uuid-v7';
 import fc from 'fast-check';
 
 const HEX = '0123456789abcdef'.split('');

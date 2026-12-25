@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   type BattleshipSide,
   decodeBattleshipPosition,
   replayBattleship,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/battleship-shared/battleship-position';
 import {
   occupancy,
   other,

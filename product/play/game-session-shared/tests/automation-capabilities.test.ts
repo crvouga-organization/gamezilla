@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   defineGame,
   type SimulationGame,
-} from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-shared/game-definition';
 import { continuousRaceGame } from './reference-continuous-game';
 
 test('continuous input automation registers without a turn decision or legal move list', () => {

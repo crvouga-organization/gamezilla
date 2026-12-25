@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { cutConnection } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { GAME_SESSION_STAND_IN_MS } from '@product/game-session-shared/game-session-stand-in';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { cutConnection } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import {
   choose,

@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { changeGameSession } from '@libs/chess-root-harness-ts/chess-game-session-board';
-import { chessCustomBoard as gameSessionChess } from '@libs/chess-rules-shared-ts/chess-harness';
-import { Then, When } from '@libs/harness-ts/define';
-import { remember } from '@libs/harness-ts/spec-world';
+import { chessCustomBoard as gameSessionChess } from '@product/chess-match-shared/chess-harness';
+import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
+import { Then, When } from '@product/test-world-harness/define';
+import { remember } from '@product/test-world-harness/spec-world';
 import { customSide } from './game-session-choices.steps';
 import { customPerson, gameSession } from './game-session-world';
 import { lastMoveKey, promotionPiece } from './puzzle-world';

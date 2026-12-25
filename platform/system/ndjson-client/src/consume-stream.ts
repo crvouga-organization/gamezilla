@@ -1,5 +1,5 @@
-import { NdjsonStreamDecoder } from '@pkgs/ndjson-shared-ts/decode';
-import type { NdjsonFrame } from '@pkgs/ndjson-shared-ts/frames';
+import { NdjsonStreamDecoder } from '@platform/ndjson-shared/decode';
+import type { NdjsonFrame } from '@platform/ndjson-shared/frames';
 import type { OnNdjsonErrorFrame } from './indexed-collector';
 import { IndexedNdjsonCollector } from './indexed-collector';
 

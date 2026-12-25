@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { disconnectAll } from './harness-helpers';
 
 const openClients: SqlClientImplEmulatesSqlite[] = [];

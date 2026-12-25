@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PgStatementStat,
   PgStatsResult,
   PgStatsSource,
-} from '@pkgs/observability-root-shared-ts/pg-stats';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/observability-shared/pg-stats';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 
 const MAX_STATEMENTS = 100;
 

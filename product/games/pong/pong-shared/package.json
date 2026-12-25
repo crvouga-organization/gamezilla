@@ -1,5 +1,5 @@
 {
-  "name": "@libs/pong-shared-ts",
+  "name": "@product/pong-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -8,28 +8,28 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@libs/game-simulation-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "pong",
   "language": "typescript"
 }

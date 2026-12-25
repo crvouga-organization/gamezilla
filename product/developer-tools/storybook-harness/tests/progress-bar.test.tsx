@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { ProgressBar } from '@platform/ui-client/progress-bar';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { renderUi } from './render';

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import {
   returnToTabs,
   signInWithGoogle,
   signOut,
-} from '@libs/harness-ts/auth-actions';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/auth-actions';
+import { openAccount } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
 const enterTwice = scenarioAction({

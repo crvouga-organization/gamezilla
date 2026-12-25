@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import {
   establishHearts,
   playHeartsCard,
-} from '@libs/hearts-harness-ts/hearts-actions';
+} from '@product/hearts-harness/hearts-actions';
 import {
   lineAt,
   WEST_LEADS_FOURTH_TABLE,
-} from '@libs/hearts-harness-ts/hearts-tables';
+} from '@product/hearts-harness/hearts-tables';
 import {
   heartsHeard,
   heartsTrickWinnerShown,
   heartsView,
-} from '@libs/hearts-harness-ts/hearts-view';
+} from '@product/hearts-harness/hearts-view';
 import { openHarness } from './open-hearts-harness';
 
 // regression: hearts-trick-winner-seat-name-mismatch

@@ -1,10 +1,10 @@
-import type { SyncActor } from '@libs/auth-shared-ts/auth-context';
-import { appAuth, syncActorOf } from '@libs/auth-shared-ts/auth-context';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
+import { isUuid } from '@platform/uuid-shared/uuid';
+import type { SyncActor } from '@product/auth-shared/auth-context';
+import { appAuth, syncActorOf } from '@product/auth-shared/auth-context';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 
 import { apiRequestAsyncLocalStorage } from './request-scope';
 

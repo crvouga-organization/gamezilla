@@ -1,4 +1,4 @@
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import artistPaletteImage from '../../assets/fluent-emoji/artist-palette.webp?inline';
 import barChartImage from '../../assets/fluent-emoji/bar-chart.webp?inline';

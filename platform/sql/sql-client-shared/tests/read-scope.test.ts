@@ -7,8 +7,8 @@ import {
   hasPipelinedCommit,
   type SnapshotCompanionReader,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   attachRequestReadScope,
   bumpRequestReadVersion,
@@ -17,8 +17,8 @@ import {
   propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 test('statement reuse never crosses connections and evicts the least recently used SQL', () => {

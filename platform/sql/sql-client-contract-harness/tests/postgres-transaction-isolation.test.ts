@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { raw } from '@platform/sql-shared/sql';
 
 test('a callback sharing its current session can query through the root client', async () => {
   // regression: postgres-simulated-transaction-callback-deadlock

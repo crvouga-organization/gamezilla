@@ -5,8 +5,8 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 export type RoomDispatch<S extends RoomState, Identity> = Pick<
   RoomModule<S, RoomCommandPayload, RoomEvent, Identity | string>,

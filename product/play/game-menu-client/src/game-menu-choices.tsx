@@ -1,17 +1,17 @@
-import { FindOpponentOffer } from '@libs/game-matchmaking-client-ts/find-opponent-offer';
-import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places';
-import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
-import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
-import { PlayFriendScreen } from '@libs/game-session-client-ts/play-friend-screen';
-import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameCapability } from '@platform/turn-game-shared/game-rules';
+import { FindOpponentOffer } from '@product/game-matchmaking-client/find-opponent-offer';
+import type { ContentSection } from '@product/game-puzzle-client/content-places';
+import { PuzzlePlayScreen } from '@product/game-puzzle-client/puzzle-play-screen';
+import { PlayBotsScreen } from '@product/game-session-client/play-bots-screen';
+import { PlayFriendScreen } from '@product/game-session-client/play-friend-screen';
+import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import type {
   GameScreen,
   VisitedGameScreen,
-} from '@libs/spaces-client-ts/use-game-screen';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameCapability } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
@@ -19,11 +19,11 @@ import { GameHistoryHomeScreen } from './game-history-home-screen';
 import { MultiplayerScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
 
 const ContentExperience = deferredComponent(
-  () => import('@libs/game-puzzle-client-ts/content-experience'),
+  () => import('@product/game-puzzle-client/content-experience'),
   'ContentExperience'
 );
 const GameHistory = deferredComponent(
-  () => import('@libs/game-session-client-ts/game-history'),
+  () => import('@product/game-session-client/game-history'),
   'GameHistory'
 );
 const GameSettingsScreen = deferredComponent(
@@ -31,11 +31,11 @@ const GameSettingsScreen = deferredComponent(
   'GameSettingsScreen'
 );
 const PuzzleReviewScreen = deferredComponent(
-  () => import('@libs/game-puzzle-client-ts/puzzle-review-screen'),
+  () => import('@product/game-puzzle-client/puzzle-review-screen'),
   'PuzzleReviewScreen'
 );
 const PuzzleStatsScreen = deferredComponent(
-  () => import('@libs/game-puzzle-client-ts/puzzle-stats-screen'),
+  () => import('@product/game-puzzle-client/puzzle-stats-screen'),
   'PuzzleStatsScreen'
 );
 

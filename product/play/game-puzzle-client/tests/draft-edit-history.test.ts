@@ -6,7 +6,7 @@ import {
   draftEditTarget,
   recordDraftEdit,
   steppedDraftEdit,
-} from '@libs/puzzle-draft-client-ts/draft-edit-history';
+} from '@product/puzzle-draft-client/draft-edit-history';
 
 const edited = (...ids: string[]): DraftEditHistory | undefined =>
   ids

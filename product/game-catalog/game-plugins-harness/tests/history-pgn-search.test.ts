@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   playedRulesOf,
   publicPosition,
-} from '@libs/game-session-harness-ts/played-rules';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/played-rules';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

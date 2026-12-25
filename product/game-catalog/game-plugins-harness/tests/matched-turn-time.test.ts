@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

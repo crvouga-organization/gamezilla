@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { assert } from '@platform/assert-shared/singleton';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import {

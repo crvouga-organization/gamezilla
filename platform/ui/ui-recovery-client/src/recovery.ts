@@ -1,8 +1,8 @@
 // @io-wall-ok platform
 /// <reference lib="dom" />
 
-import type { CrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { CrashHandler } from '@platform/assert-shared/crash-handler';
+import type { Timers } from '@platform/clock-shared/types';
 
 const FAILURE = 'assert-crash-overlay';
 

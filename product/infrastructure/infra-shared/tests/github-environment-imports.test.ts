@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig, parseExpression } from '@product/infra-shared/hcl-parse';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 import manifest from '../tofu/stacks/foundation/secrets.json';
 
 test('foundation imports its existing production variables', async () => {

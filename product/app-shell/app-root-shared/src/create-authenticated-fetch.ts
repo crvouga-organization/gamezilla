@@ -1,5 +1,5 @@
-import type { ClientRequestAuth } from '@libs/auth-shared-ts/client-request-auth';
-import { clientAuthHeaders } from '@libs/auth-shared-ts/client-request-auth';
+import type { ClientRequestAuth } from '@product/auth-shared/client-request-auth';
+import { clientAuthHeaders } from '@product/auth-shared/client-request-auth';
 
 export function createAuthenticatedFetch(
   httpFetch: (

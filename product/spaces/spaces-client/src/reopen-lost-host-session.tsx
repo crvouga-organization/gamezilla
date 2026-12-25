@@ -1,4 +1,4 @@
-import type { SpacePresence } from '@libs/spaces-shared-ts/resolve-space-presence';
+import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import {
   type Accessor,
   createEffect,

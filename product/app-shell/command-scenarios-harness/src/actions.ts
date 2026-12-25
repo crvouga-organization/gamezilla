@@ -1,14 +1,14 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/test-runtime-shared/effect';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 import { between, oneOf, recipeFor, weighted } from './arguments';
 import type { Command } from './commands';
 import { COMMANDS, commandNamed } from './commands';

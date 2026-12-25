@@ -1,4 +1,4 @@
-import { waitUntil } from '@pkgs/sync-engine-harness-ts/wait-until';
+import { waitUntil } from '@platform/sync-engine-harness/wait-until';
 import type { ContentHarness } from './content-system';
 
 const HARNESS_RPC_TIMEOUT_MS = 5_000;

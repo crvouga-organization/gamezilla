@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { squareFromIndex } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { chessBoardLayerTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import { assert } from '@platform/assert-shared/singleton';
+import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
+import { squareFromIndex } from '@product/chess-board-core-shared/geometry';
+import { chessBoardLayerTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   Piece,
   PieceType,
   Position,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import {
   boardThemeToCssVars,
   defaultBoardTheme,
   mergeBoardTheme,
   type PieceSetId,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { defaultCursorSquare } from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
-import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/chess-board-shared/board-theme';
+import { defaultCursorSquare } from '@product/chess-board-shared/keyboard-nav';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { ChessBoardBackground } from '../chess-board-background/index';

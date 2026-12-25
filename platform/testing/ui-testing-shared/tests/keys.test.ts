@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 
 describe('driver keys', () => {
   test('every portable key has a DOM identifier', () => {

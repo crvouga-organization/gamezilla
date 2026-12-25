@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 import { join } from 'node:path';
-import { enterDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-entry';
-import { superviseDev } from '@pkgs/dev-owner-server-ts/dev-owner-supervisor';
+import { enterDevOwner } from '@platform/dev-owner-server/dev-owner-entry';
+import { superviseDev } from '@platform/dev-owner-server/dev-owner-supervisor';
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 const args = process.argv.slice(2);
 if (args[0] === '--') args.shift();
 const command = args.shift();

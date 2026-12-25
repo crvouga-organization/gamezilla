@@ -1,17 +1,17 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { TestDevicePorts } from '@libs/app-root-client-ts/test-device-ports';
-import { TEST_DEVICE_PORTS_GLOBAL } from '@libs/app-root-client-ts/test-device-ports';
-import { isRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
+import { isRecordingHaptics } from '@platform/device-shared/haptics';
 import type {
   MotionPreferencePort,
   MutableMotionPreferencePort,
-} from '@pkgs/device-shared-ts/motion-preference';
-import { readPersistedSoundsOn } from '@pkgs/sounds-client-ts/solid';
+} from '@platform/device-shared/motion-preference';
+import { readPersistedSoundsOn } from '@platform/sounds-client/solid';
 import type {
   AudioPlaybackPort,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
-import type { RecordingAudioPlaybackPort } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
+} from '@platform/sounds-shared/ports';
+import type { RecordingAudioPlaybackPort } from '@platform/sounds-shared/recording-audio-playback-port';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { TestDevicePorts } from '@product/app-root-client/test-device-ports';
+import { TEST_DEVICE_PORTS_GLOBAL } from '@product/app-root-client/test-device-ports';
 import type { HarnessDevice } from './harness';
 
 const RECORDING_AUDIO_METHODS = [

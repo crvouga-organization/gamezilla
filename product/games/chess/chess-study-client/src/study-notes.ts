@@ -1,4 +1,4 @@
-import { withoutClockTags } from '@pkgs/chess-rules-shared-ts/moves';
+import { withoutClockTags } from '@product/chess-rules-shared/moves';
 import type { Entry, StudyPath } from './study-book';
 
 export const COMMENT_LIMIT = 200;

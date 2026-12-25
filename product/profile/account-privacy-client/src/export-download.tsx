@@ -1,16 +1,16 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import {
   Destination,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Alert,
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {

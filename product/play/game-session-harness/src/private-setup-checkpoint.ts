@@ -1,28 +1,28 @@
-import { DEVICE_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { multiplayerDeviceControl } from '@libs/game-matchmaking-harness-ts/multiplayer-device-control';
-import { hostedSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import {
-  ChangeGameSession,
-  gameSessionChangeAnswer,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import {
-  GameSessionsAttr,
-  gameSessionAwaitingSetup,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { harnessRoomGateway } from '@libs/harness-ts/room-gateway';
-import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import {
   isClientCommandId,
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import { DEVICE_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { multiplayerDeviceControl } from '@product/game-matchmaking-harness/multiplayer-device-control';
+import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import {
+  ChangeGameSession,
+  gameSessionChangeAnswer,
+} from '@product/game-session-shared/game-session-commands';
+import {
+  GameSessionsAttr,
+  gameSessionAwaitingSetup,
+} from '@product/game-session-shared/game-session-state';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { harnessRoomGateway } from '@product/test-world-harness/room-gateway';
 import { readGameSessionIdentity } from './game-session-identity';
 import { readGameSessionProbe } from './game-session-probe';
 

@@ -1,5 +1,5 @@
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { ServerToClientWire } from '@pkgs/room-root-shared-ts/wire';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { ServerToClientWire } from '@platform/room-shared/wire';
 
 export function queueTransport() {
   let receive = (_raw: unknown): void => {};

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decodeNumberlinkDefinition,
   decodeNumberlinkDraft,
   encodeNumberlinkDefinition,
   validateNumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/numberlink-shared/numberlink-definition';
 import fc from 'fast-check';
 import { rowBoard, TWO_ROWS } from './numberlink-fixtures';
 

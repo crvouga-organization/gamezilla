@@ -1,10 +1,10 @@
-import { HISTOGRAM_BOUNDARIES } from '@pkgs/observability-root-shared-ts/metric-contract';
+import { HISTOGRAM_BOUNDARIES } from '@platform/observability-shared/metric-contract';
 import {
   alertedObjective,
   bundleIssues,
   standardAlerts,
-} from '@pkgs/openslo-shared-ts/alert-policy';
-import type { OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
+} from '@platform/openslo-shared/alert-policy';
+import type { OpenSloDoc, Slo } from '@platform/openslo-shared/model';
 import type { AlertRule } from './alert-rule';
 import {
   EMITTED_METRICS,
@@ -58,7 +58,7 @@ function bindingIssues(file: ObjectiveFile): readonly string[] {
     const bound = INDICATORS.some((i) => i.sli === slo.indicator);
     if (file.live && !bound) {
       issues.push(
-        `${file.path}: SLO ${slo.name} uses indicator ${slo.indicator}, which the catalog (libs/observability-server-ts/src/slo-indicators.ts) does not bind to an instrument`
+        `${file.path}: SLO ${slo.name} uses indicator ${slo.indicator}, which the catalog (product/infrastructure/infra-observability-server/src/slo-indicators.ts) does not bind to an instrument`
       );
     }
     if (!file.live && bound) {

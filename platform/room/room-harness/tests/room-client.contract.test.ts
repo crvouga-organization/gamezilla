@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { AddOne, readTally } from '@pkgs/room-root-harness-ts/game-room';
-import { MAX_PENDING_OUTBOUND_COMMANDS } from '@pkgs/room-root-shared-ts/bounds';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { present } from '@platform/assert-shared/present';
+import { AddOne, readTally } from '@platform/room-harness/game-room';
+import { MAX_PENDING_OUTBOUND_COMMANDS } from '@platform/room-shared/bounds';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import type { ClientRig } from './client-rig';
 import {
   ACTOR,

@@ -1,14 +1,11 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { MAX_ROSTER_SIZE } from '@pkgs/room-root-shared-ts/bounds';
+import { Assert } from '@platform/assert-shared/assert';
+import { MAX_ROSTER_SIZE } from '@platform/room-shared/bounds';
 import {
   type RoomConnection,
   rejectedFrame,
-} from '@pkgs/room-root-shared-ts/room-server-types';
-import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
-import {
-  ROOM_ERROR_TYPE,
-  type RoomActor,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/room-server-types';
+import { isReservedRoomIdentity } from '@platform/room-shared/service-identity';
+import { ROOM_ERROR_TYPE, type RoomActor } from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 

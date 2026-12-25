@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { contentEditionAvailable } from '@libs/game-puzzle-client-ts/content-availability';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import { contentEditionAvailable } from '@product/game-puzzle-client/content-availability';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { markWritten } from '@product/moderation-shared/user-written';
 
 test('a selected pack edition stays startable after a later edition becomes current', () => {
   // regression: puzzle-old-pack-disabled-after-republish

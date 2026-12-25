@@ -3,7 +3,7 @@ import {
   checkReplacement,
   preparationOutcome,
   releaseAfterCheck,
-} from '@libs/runtime-server-ts/environment-release';
+} from '@product/app-shell-server/environment-release';
 import {
   readPreparationPolicy,
   readReleasePolicy,

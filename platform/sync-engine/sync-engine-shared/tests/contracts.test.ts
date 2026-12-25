@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
 import {
   BLOB_REFUSAL_MESSAGES,
   BlobRefusedError,
@@ -7,16 +7,16 @@ import {
   isBlobRefusalCode,
   isMutationError,
   mutationErrorToFailure,
-} from '@pkgs/sync-engine-shared-ts/failures';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { LocalWriteReplay } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/failures';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { LocalWriteReplay } from '@platform/sync-engine-shared/predicted-write';
 import {
   emptyObjectSchema,
   InvalidQueryParams,
   parseParamsSync,
   parseStandardSchema,
   schemaIssuesToFailures,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/standard-schema';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 test('BlobRefusedError validates code and preserves message', () => {

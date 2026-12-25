@@ -1,9 +1,9 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
-import type { CallbackResult } from '@pkgs/billing-root-shared-ts/subscription';
+import type { CallbackResult } from '@platform/payments-shared/subscription';
 import type {
   ExternalEvent,
   ExternalEventOutcome,
-} from '@pkgs/sync-engine-results-shared-ts/external-event';
+} from '@platform/sync-engine-results-shared/external-event';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import * as z from 'zod';
 import { membershipChangeShape } from './membership-change-schema';
 import { reconcileVerifiedChange } from './reconcile-verified-change';

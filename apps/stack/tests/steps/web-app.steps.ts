@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { version } from '@apps/product-client-ts/package.json';
-import { readLocation } from '@apps/product-ts/live-browser';
-import { appBooted } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { httpProbe } from '@libs/secrets-server-ts/http-probe';
+import { version } from '@apps/client/package.json';
+import { readLocation } from '@apps/stack/live-browser';
+import { appBooted } from '@product/app-shell-harness/anonymous-gestures';
+import { httpProbe } from '@product/infra-secrets-server/http-probe';
 import { Then } from './define';
 import type { LiveWorld } from './live-world';
 

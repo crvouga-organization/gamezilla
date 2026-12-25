@@ -1,4 +1,4 @@
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import { ancestorChain } from './dom-bounds';
 import { isDomVisible } from './dom-visibility';
 

@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { posix } from 'node:path';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import { repositoryWorkspace } from './workspace-model';
 
 export type TestPackage = {
@@ -9,7 +9,7 @@ export type TestPackage = {
   readonly command: string;
 };
 
-const SOLID_PRELOAD = '@pkgs/bun-test-solid-client-ts/preload';
+const SOLID_PRELOAD = '@platform/bun-test-solid-client/preload';
 const SOLID_FLAGS = '--conditions=browser --conditions=development';
 const MAX_PACKAGES = 4;
 
@@ -26,7 +26,11 @@ export function batchWorkspace(directory: string) {
 
 function profile(item: TestPackage): 'plain' | 'solid' | null {
   if (!batchWorkspace(item.directory)) return null;
-  if (['pkgs/feedback-server-ts', 'pkgs/os-server-ts'].includes(item.directory))
+  if (
+    ['product/feedback/feedback-server', 'platform/system/os-server'].includes(
+      item.directory
+    )
+  )
     return null;
   if (item.command === 'bun test tests' || item.command === 'bun test tests/')
     return 'plain';
@@ -82,7 +86,7 @@ export function batchArguments(
       '--conditions=browser',
       '--conditions=development',
       '--preload',
-      './pkgs/bun-test-solid-client-ts/src/preload.ts'
+      './platform/testing/bun-test-solid-client/src/preload.ts'
     );
   }
   return [...args, ...batch.map((item) => './' + item.directory + '/tests/')];

@@ -1,5 +1,5 @@
-import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { ActionNotice } from '@platform/ui-client/action-notice';
+import { Notice } from '@platform/ui-client/notice';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

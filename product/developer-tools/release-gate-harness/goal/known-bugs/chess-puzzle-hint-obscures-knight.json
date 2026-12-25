@@ -1,4 +1,4 @@
 {
   "summary": "The centered hint dot obscured the knight on f3 in chess puzzles.",
-  "regressionTest": "pkgs/chess-board-root-client-ts/tests/puzzle-board-feedback.test.ts"
+  "regressionTest": "product/games/chess/chess-board-client/tests/puzzle-board-feedback.test.ts"
 }

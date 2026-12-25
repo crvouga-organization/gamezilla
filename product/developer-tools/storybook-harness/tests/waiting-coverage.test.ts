@@ -8,9 +8,9 @@ import {
   workspaceFiles,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { isComponentPackage } from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { isComponentPackage } from '@product/ui-quality-shared/component-packages';
 import ts from 'typescript';
 import {
   componentModule,
@@ -24,7 +24,7 @@ const DRAWS_A_WAIT = /<(?:LoadingState|Spinner)\b/;
 const WAITING_EXPORT =
   /^export const \w*(?:Loading|Downloading|Reading|Pending|Waiting|Opening|Saving|Sending|Creating|Uploading|Checking|Connecting|Searching|Signing|Working)/m;
 const CONNECTED: ReadonlySet<string> = new Set([
-  'libs/friends-client-ts/src/profile-friends-stats-view.tsx',
+  'product/friends/friends-client/src/profile-friends-stats-view.tsx',
 ]);
 const MAX_HOPS = 5;
 

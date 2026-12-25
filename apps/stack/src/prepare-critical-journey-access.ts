@@ -1,4 +1,4 @@
-import type { JourneyAccess } from '@libs/runtime-harness-ts/journey-types';
+import type { JourneyAccess } from '@product/app-shell-harness/journey-types';
 
 export type CriticalJourneyAccessSetup = {
   readonly access: JourneyAccess;

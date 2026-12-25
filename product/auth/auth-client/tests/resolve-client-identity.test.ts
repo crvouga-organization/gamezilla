@@ -6,7 +6,7 @@ import {
   shouldBindAnonUserAfterEnsure,
   shouldClearAccountOnExternalUserChange,
   shouldClearCapabilityOnBaSignedOut,
-} from '@libs/auth-shared-ts/resolve-client-identity';
+} from '@product/auth-shared/resolve-client-identity';
 
 describe('resolveIsSignedIn', () => {
   test('requires user id, token, and non-anon', () => {

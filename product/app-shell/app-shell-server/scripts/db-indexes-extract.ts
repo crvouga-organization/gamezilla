@@ -1,6 +1,6 @@
 // @io-wall-ok process
 
-import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
+import { extractAppWorkload } from '@product/app-shell-server/app-workload';
 import { renderPlanMarkdown } from './render-index-plan';
 
 async function main(): Promise<void> {

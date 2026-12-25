@@ -5,7 +5,7 @@ import { archiveEntries, extractEvidence } from './verify-evidence-archive';
 import { evidencePaths } from './verify-evidence-selection';
 import { verifyPlanOf } from './verify-plan-json';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 export function consumeEvidence(archive: string, mode: string): void {
   if (!['prerequisites', 'consumers', 'verdict'].includes(mode))

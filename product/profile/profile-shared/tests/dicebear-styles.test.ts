@@ -5,7 +5,7 @@ import {
   loadAvatarStyle,
   loadedAvatarStyle,
   STYLE_KEYS,
-} from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-styles';
 
 test('a style has no art until it is loaded, then the same art every time', async () => {
   expect(loadedAvatarStyle('pixelArt')).toBeUndefined();

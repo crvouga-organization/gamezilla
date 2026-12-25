@@ -1,11 +1,11 @@
-import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(

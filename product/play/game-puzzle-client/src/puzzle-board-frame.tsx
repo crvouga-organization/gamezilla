@@ -1,8 +1,8 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
-import { Attempt } from '@pkgs/game-companion-client-ts/review';
-import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { PuzzleFinish } from '@product/game-companion-client/puzzle-tasks';
+import { Attempt } from '@product/game-companion-client/review';
+import { useResultReveal } from '@product/game-ui-client/game-activity';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';

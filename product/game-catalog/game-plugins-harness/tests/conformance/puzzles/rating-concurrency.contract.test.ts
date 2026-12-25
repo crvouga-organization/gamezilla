@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { puzzleOwnerKey } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { CONCURRENT_DRIVERS } from '@pkgs/sql-client-root-harness-ts/open-concurrent-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { CONCURRENT_DRIVERS } from '@platform/sql-client-harness/open-concurrent-postgres';
+import sql from '@platform/sql-shared/sql';
+import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';

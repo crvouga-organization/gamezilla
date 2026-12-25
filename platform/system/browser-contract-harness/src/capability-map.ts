@@ -1,8 +1,8 @@
 import { CONTRACT_CASES } from './contract-cases';
 
-const PORTS = 'pkgs/browser-root-shared-ts/src';
-export const ADAPTERS = 'pkgs/browser-client-ts/src';
-const MODEL = 'pkgs/browser-model-harness-ts/src';
+const PORTS = 'platform/system/browser-shared/src';
+export const ADAPTERS = 'platform/system/browser-client/src';
+const MODEL = 'platform/system/browser-model-harness/src';
 
 export type BrowserCapability = {
   readonly name: string;
@@ -64,8 +64,8 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
   },
   {
     name: 'Timers and the order of tasks',
-    port: 'pkgs/clock-shared-ts/src/types.ts',
-    adapters: ['pkgs/clock-shared-ts/src/wall.ts'],
+    port: 'platform/std/clock-shared/src/types.ts',
+    adapters: ['platform/std/clock-shared/src/wall.ts'],
     model: `${MODEL}/browser-thread.ts`,
     proves: ['lifecycle/'],
     gap: 'Sleep of the device and jumps of its clock are not compared with a real browser.',
@@ -91,7 +91,7 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
   },
   {
     name: 'Network',
-    port: 'pkgs/device-shared-ts/src/network-state.ts',
+    port: 'platform/device/device-shared/src/network-state.ts',
     adapters: [],
     model: null,
     proves: [],
@@ -136,7 +136,7 @@ export function capabilityDocument(): string {
 
 Product code reaches the browser through ports. An adapter is the only place that touches the real thing, and a model plays the same part in scenarios. Contract cases run against both, in Chromium, Firefox and WebKit.
 
-This file is written by \`bun run --cwd pkgs/browser-contract-harness-ts map\`, and a test fails when it no longer fits the code. \`map --users\` also lists who uses each adapter.
+This file is written by \`bun run --cwd platform/system/browser-contract-harness map\`, and a test fails when it no longer fits the code. \`map --users\` also lists who uses each adapter.
 
 | Capability | Port | Adapter | Model | Contract cases | What is not covered |
 |---|---|---|---|---|---|
@@ -145,9 +145,9 @@ ${rows.join('\n')}
 ## Commands
 
 \`\`\`sh
-bun run --cwd pkgs/browser-contract-harness-ts test                   # the model against the contract
-bun run --cwd pkgs/browser-contract-harness-ts real                   # real browsers against the contract
-bun run --cwd pkgs/browser-contract-harness-ts real --engine firefox --only=locks/
+bun run --cwd platform/system/browser-contract-harness test                   # the model against the contract
+bun run --cwd platform/system/browser-contract-harness real                   # real browsers against the contract
+bun run --cwd platform/system/browser-contract-harness real --engine firefox --only=locks/
 \`\`\`
 
 \`browser-contracts.yml\` runs the real browsers on every pull request that touches these packages, on every such push to \`main\` and twice a day.

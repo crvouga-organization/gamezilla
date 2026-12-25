@@ -1,13 +1,13 @@
-import { walkingRoute } from '@libs/sokoban-shared-ts/sokoban-position';
-import type { sokobanReplay } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+import { assert } from '@platform/assert-shared/singleton';
+import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
+import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-content';
 import {
   type Cell,
   isStandable,
   type SokobanBoard,
   sameCell,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/sokoban-shared/sokoban-types';
 
 export function cellOf(board: SokobanBoard, index: number): Cell {
   assert.positiveInteger(

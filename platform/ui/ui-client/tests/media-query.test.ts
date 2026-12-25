@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   createMediaQuery,
   type MediaQuerySource,
-} from '@pkgs/ui-root-client-ts/media-query';
+} from '@platform/ui-client/media-query';
 import { createRoot, flush } from 'solid-js';
 
 test('createMediaQuery updates when a plain change event is dispatched on the MediaQueryList', () => {

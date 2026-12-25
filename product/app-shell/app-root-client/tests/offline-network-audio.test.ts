@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import type { AudioPlayerKind } from '@pkgs/sounds-shared-ts/ports';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { AudioPlayerKind } from '@platform/sounds-shared/ports';
 import { createOfflineAudioPlayback } from '../src/offline-network-audio';
 import type { OfflineNetworkController } from '../src/offline-network-controller';
 

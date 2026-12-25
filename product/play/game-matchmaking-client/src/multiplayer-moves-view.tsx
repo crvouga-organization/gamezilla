@@ -1,16 +1,16 @@
-import { ReviewJump } from '@libs/game-session-client-ts/review-jump';
 import { t } from '@lingui/core/macro';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Transfer } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { ReviewJump } from '@product/game-session-client/review-jump';
+import { TurnActions } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Boundary, Square } from '@product/quoridor-board-client/position';
 import {
   pawnMoves,
   type Quoridor,
@@ -7,10 +10,7 @@ import {
   quoridorGoal,
   quoridorGoalDirection,
   quoridorWall,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Boundary, Square } from '@pkgs/quoridor-board-client-ts/position';
+} from '@product/quoridor-shared/quoridor';
 
 export type QuoridorTool = 'move' | 'h' | 'v';
 

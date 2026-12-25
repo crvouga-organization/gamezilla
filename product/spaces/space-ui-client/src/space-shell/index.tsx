@@ -1,16 +1,14 @@
-import { useShownChoice } from '@pkgs/clock-client-ts/solid';
-import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { ReplayHost } from '@pkgs/game-ui-client-ts/game-screen';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Bar } from '@pkgs/ui-root-client-ts/app-bar';
+import { useShownChoice } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Bar } from '@platform/ui-client/app-bar';
 import {
   useAppFrameGlobalStatus,
   useAppFrameNotifications,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
+} from '@platform/ui-client/app-frame-chrome';
+import { BadgedIcon } from '@platform/ui-client/badged-icon';
+import { Button } from '@platform/ui-client/button';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { IconButton } from '@platform/ui-client/icon-button';
 import {
   ActivityIcon,
   ChevronLeftIcon,
@@ -20,30 +18,29 @@ import {
   SettingsIcon,
   UserPlusIcon,
   UsersIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
+} from '@platform/ui-client/icons';
+import { useWithinMain } from '@platform/ui-client/landmarks';
 import {
   PullToRefreshIndicator,
   pullToRefreshStyles,
   type ScreenRefreshHandler,
   usePullToRefresh,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import {
-  type UiCueChoice,
-  useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/pull-to-refresh';
+import { type UiCueChoice, useUiCue } from '@platform/ui-client/theme-context';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import {
   SessionState,
   type SpaceSessionStatus,
   useSpaceSessionStatus,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-session';
+import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
+import { ReplayHost } from '@product/game-ui-client/game-screen';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {

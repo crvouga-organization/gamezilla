@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createAsync } from '@pkgs/async-root-client-ts/solid';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { createAsync } from '@platform/async-client/solid';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 
 describe('createAsync', () => {

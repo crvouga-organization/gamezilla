@@ -1,10 +1,10 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { PongBoard } from '@libs/pong-client-ts/pong-board';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
 import { i18n } from '@lingui/core';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PongBoard } from '@product/pong-client/pong-board';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
 
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

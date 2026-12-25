@@ -1,3 +1,15 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  type HintSquare,
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@platform/turn-game-shared/hint-area';
 import {
   decodeQuoridor,
   pawnMoves,
@@ -9,22 +21,10 @@ import {
   quoridorGoal,
   quoridorMustPass,
   quoridorWall,
-} from '@libs/quoridor-shared-ts/quoridor';
-import type { QuoridorEvaluation } from '@libs/quoridor-shared-ts/quoridor-bot';
-import { quoridorConnected } from '@libs/quoridor-shared-ts/quoridor-geometry';
-import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  type HintSquare,
-  type HintStep,
-  hintArea,
-  hintSpan,
-} from '@pkgs/turn-game-shared-ts/hint-area';
+} from '@product/quoridor-shared/quoridor';
+import type { QuoridorEvaluation } from '@product/quoridor-shared/quoridor-bot';
+import { quoridorConnected } from '@product/quoridor-shared/quoridor-geometry';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 
 function race(
   game: Quoridor,

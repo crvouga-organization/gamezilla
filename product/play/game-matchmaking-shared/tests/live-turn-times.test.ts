@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { present } from '@platform/assert-shared/present';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
+import sql from '@platform/sql-shared/sql';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MatchMoveApplied,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomModule,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+} from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { synchronizeLockedLiveMatch } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/world';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const GAME_ID = 'timed-live-game';

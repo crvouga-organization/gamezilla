@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
   useSpaceRoomClientId,

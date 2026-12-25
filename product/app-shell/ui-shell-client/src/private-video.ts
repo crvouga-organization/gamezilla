@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { attachmentType } from '@pkgs/feedback-shared-ts/bug-report';
+import { assert } from '@platform/assert-shared/singleton';
+import { attachmentType } from '@product/feedback-shared/bug-report';
 import type {
   CompressedVideo,
   VideoCompressionInput,
   VideoCompressionOptions,
   VideoCompressionPort,
-} from '@pkgs/feedback-shared-ts/evidence';
+} from '@product/feedback-shared/evidence';
 import {
   compressedVideoName,
   pickVideoMimeType,

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createAuthProvider } from '@libs/app-root-shared-ts/auth-provider';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import {
   buildAuthTrustedOrigins,
   isTrustedCallbackUrl,
-} from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+} from '@platform/sign-in-inhouse-shared/trusted-origins';
+import { createAuthProvider } from '@product/app-root-shared/auth-provider';
 
 // regression: dev-apex-oauth-callback-rejected
 test('auth composition trusts both configured web hosts, without trusting other environments', async () => {

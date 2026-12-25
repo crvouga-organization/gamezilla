@@ -1,8 +1,8 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type {
   GameNoticeText,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import {
   quoridorBots,
   quoridorFourRules,

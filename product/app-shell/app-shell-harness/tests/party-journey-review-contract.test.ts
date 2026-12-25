@@ -1,15 +1,15 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { QUORIDOR_HILL_PLAYABLE } from '@libs/quoridor-harness-ts/quoridor-playable';
 import {
   observeGameSessionPartyJourney,
   type PublicGameSession,
   playGameSessionPartyJourney,
-} from '@libs/runtime-harness-ts/game-session-party-journey';
-import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
-import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
+} from '@product/app-shell-harness/game-session-party-journey';
+import { harnessJourneyHost } from '@product/app-shell-harness/journey-harness-host';
+import type { JourneyHost } from '@product/app-shell-harness/journey-types';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { QUORIDOR_HILL_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import { openHarness } from './open-app-harness';
 
 function readPartyView(

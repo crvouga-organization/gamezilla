@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');
 const ZOD_TRANSLATION = /\/zod\/v4\/locales\/(?!index\.)([\w-]+)\.js$/;
@@ -65,7 +65,8 @@ test('the Wrangler bundle a cold API Worker loads has no zod translation but Eng
   expect(
     bundled.filter(
       (path) =>
-        path.includes('libs/infra-shared-ts/') || path.endsWith('.tfvars.json')
+        path.includes('product/infrastructure/infra-shared/') ||
+        path.endsWith('.tfvars.json')
     )
   ).toEqual([]);
 }, 60_000);

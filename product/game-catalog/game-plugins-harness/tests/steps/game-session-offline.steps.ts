@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { reviewGameSessionMove } from '@libs/game-session-harness-ts/game-history-actions';
+import { reviewGameSessionMove } from '@product/game-session-harness/game-history-actions';
 import {
   firstLegalMove,
   makeGameSessionMove,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { gameSessionShownUnrated } from '@libs/game-session-harness-ts/game-session-reads';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { cutConnection } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { gameSessionShownUnrated } from '@product/game-session-harness/game-session-reads';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { cutConnection } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   choose,
   clockChoice,

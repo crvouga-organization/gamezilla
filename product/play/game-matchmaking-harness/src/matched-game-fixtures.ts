@@ -1,8 +1,8 @@
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { defaultMatchChoice } from '@product/game-matchmaking-shared/match-choice';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import {
   awaitGameMatch,
   givenOpponentSearch,

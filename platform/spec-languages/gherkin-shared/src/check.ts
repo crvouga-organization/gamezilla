@@ -2,7 +2,7 @@ import {
   CucumberExpression,
   type ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
 import type { ExtractedStep } from './extract';
 import type { SpecFeature, SpecStep } from './parse';
 import { domainOf } from './tags';

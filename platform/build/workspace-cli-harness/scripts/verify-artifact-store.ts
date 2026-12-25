@@ -8,8 +8,8 @@ import {
   readdirSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import { jsonField } from './json-fields';
 import { clearAbandonedPublishes } from './verify-artifact-cleanup';
 import { findBudgetOverruns, type RunSummary } from './verify-budget';

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { retryPromotion } from './promotion-retry';
 import { fieldOf, listItems } from './workflow-yaml';
 import { readYamlFixture, valueAt } from './yaml-fixture';
@@ -181,7 +181,7 @@ test('a late deadline failure needs affirmative evidence that traffic was never 
 
 test('only pre-traffic deadline failures signal a promotion retry', () => {
   const workflow = readYamlFixture(
-    join(import.meta.dirname, '../../../.github/workflows/deploy.yml')
+    join(import.meta.dirname, '../../../../.github/workflows/deploy.yml')
   );
   const steps = listItems(
     valueAt(workflow, 'jobs', 'release-promote', 'steps'),
@@ -230,7 +230,7 @@ ${command}`,
 // regression: promotion-window-raced-the-workflow-clock
 test('a promotion admitted late in the run still gets its whole safety window', () => {
   const workflow = readYamlFixture(
-    join(import.meta.dirname, '../../../.github/workflows/deploy.yml')
+    join(import.meta.dirname, '../../../../.github/workflows/deploy.yml')
   );
   const job = valueAt(workflow, 'jobs', 'release-promote');
   const steps = listItems(fieldOf(job, 'steps'), 'promotion');

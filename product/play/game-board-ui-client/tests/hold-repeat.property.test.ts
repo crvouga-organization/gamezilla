@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   createHoldRepeat,
   HOLD_DELAY_MS,
   HOLD_INTERVAL_MS,
-} from '@pkgs/game-board-ui-client-ts/direction-pad';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-board-ui-client/direction-pad';
 import fc from 'fast-check';
 
 function held(heldMs: number, intervalMs = HOLD_INTERVAL_MS): number {

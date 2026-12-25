@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# shellcheck source=libs/tools-harness-ts/workspace/lib.sh
+# shellcheck source=platform/build/workspace-cli-harness/workspace/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-# shellcheck source=libs/tools-harness-ts/workspace/install.sh
+# shellcheck source=platform/build/workspace-cli-harness/workspace/install.sh
 . "$(dirname "${BASH_SOURCE[0]}")/install.sh"
 
 step_install() {

@@ -1,5 +1,5 @@
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
-import { spaceStoryViewpointOf } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+import { SPACE_STORY_VIEWPOINT_MATRIX } from '@product/space-ui-client/testing/examples/space-story-globals';
+import { spaceStoryViewpointOf } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import { expect, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PeopleExample } from './space-management.example';

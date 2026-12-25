@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   PERMISSION_QUOTA_LEDGER_LIMIT,
   permissionQuotaLedgerQuery,
-} from '@libs/permissions-shared-ts/permission-quota-ledger-query';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/permissions-shared/permission-quota-ledger-query';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 
 const OWNER = 'user_1';
 const CONSUMED_AT = '2024-06-01T00:00:00.000Z';

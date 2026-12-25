@@ -1,10 +1,10 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { Message } from '@platform/message-shared/message';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import type {
   DealtHandsRules,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import type { GameSessionChoice } from './game-session-choice';
 import {
   gameSessionHandEvents,

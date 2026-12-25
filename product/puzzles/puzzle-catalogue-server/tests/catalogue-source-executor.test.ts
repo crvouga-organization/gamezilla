@@ -1,33 +1,33 @@
 import { expect, test } from 'bun:test';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { scanCsvRecords } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-csv-scan';
-import type { SavedCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import {
-  catalogueSourcePartKey,
-  savedCatalogueSourceKey,
-  savedCatalogueSourceSchema,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { uploadCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import {
-  catalogueSourceRunner,
-  type SliceOptions,
-  uploadCatalogueSourceExecutor,
-} from '@libs/game-puzzle-server-ts/catalogue-source-executor';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { treeDigestOfBytes } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import { treeDigestOfBytes } from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
 import type {
   ExecuteCtx,
   ReadOnlyDb,
   StepEffect,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ComposeCtx } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { OperationFault } from '@pkgs/sync-engine-server-ts/operation-errors';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ComposeCtx } from '@platform/sync-engine-results-shared/result-runner';
+import { OperationFault } from '@platform/sync-engine-server/operation-errors';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
+import {
+  catalogueSourceRunner,
+  type SliceOptions,
+  uploadCatalogueSourceExecutor,
+} from '@product/puzzle-catalogue-server/catalogue-source-executor';
+import { scanCsvRecords } from '@product/puzzle-import-shared/catalogue-csv-scan';
+import type { SavedCatalogueSource } from '@product/puzzle-import-shared/catalogue-load';
+import {
+  catalogueSourcePartKey,
+  savedCatalogueSourceKey,
+  savedCatalogueSourceSchema,
+} from '@product/puzzle-import-shared/catalogue-load';
+import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 import {
   PILE_HEADER,
   PILE_OFFER,

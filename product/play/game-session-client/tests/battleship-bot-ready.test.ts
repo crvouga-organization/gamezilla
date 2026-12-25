@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
 import {
   type GameSessionChoice,
   gameSessionChoiceSchema,
-} from '@libs/game-session-shared-ts/game-session-choice';
+} from '@product/game-session-shared/game-session-choice';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import { createMemo, createRoot, createSignal } from 'solid-js';
 
 const GAME_ID = '2fd7f12e-9c66-437c-a3af-6d7259e5d9c0';

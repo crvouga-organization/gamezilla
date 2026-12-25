@@ -1,14 +1,15 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { promote } from '@libs/infra-server-ts/promote';
-import { rollbackWorstCaseSeconds } from '@libs/infra-server-ts/release-health';
+import { present } from '@platform/assert-shared/present';
+import { promote } from '@product/infra-server/promote';
+import { rollbackWorstCaseSeconds } from '@product/infra-server/release-health';
 import {
   dataOutputLines,
   parseClaimRecord,
   releaseOutputLines,
-} from '@libs/infra-server-ts/release-outputs';
-import { cloudflare, healthy } from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/release-outputs';
+import { cloudflare, healthy } from '@product/infra-server/rollback';
 import {
   bool,
   dict,
@@ -20,8 +21,7 @@ import {
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/infra-server/wire-shape';
 
 import {
   NEW_VERSION,
@@ -31,7 +31,7 @@ import {
   world,
 } from './promotion-world';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const step = shape({
   uses: optional(text),
@@ -76,7 +76,10 @@ const budgets = parseShape(
     }),
   }),
   JSON.parse(
-    readFileSync(join(ROOT, 'libs/tools-harness-ts/ci-budgets.json'), 'utf8')
+    readFileSync(
+      join(ROOT, 'platform/build/workspace-cli-harness/ci-budgets.json'),
+      'utf8'
+    )
   ),
   'ci-budgets.json'
 );
@@ -265,7 +268,7 @@ test('the promotion reads the committed cron schedule through its sparse checkou
     s.uses?.startsWith('actions/checkout@')
   );
   expect(checkout?.with?.['sparse-checkout']).toContain(
-    'apps/product-ts/wrangler.toml'
+    'apps/stack/wrangler.toml'
   );
 });
 
@@ -273,7 +276,7 @@ test('the worker declares no routes or domains a promotion would have to apply',
   const wrangler = parseShape(
     isJsonRecord,
     Bun.TOML.parse(
-      readFileSync(join(ROOT, 'apps/product-ts/wrangler.toml'), 'utf8')
+      readFileSync(join(ROOT, 'apps/stack/wrangler.toml'), 'utf8')
     ),
     'wrangler.toml'
   );

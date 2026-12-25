@@ -1,21 +1,21 @@
-import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
-import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
-import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import {
-  matchmakingStats,
-  PROFILE_MATCH_QUERIES,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import {
-  MULTIPLAYER_FOREIGN_TOPICS,
-  MULTIPLAYER_TOPIC_MAP,
-} from '@libs/game-matchmaking-shared-ts/topic-map';
-import { defineSub } from '@libs/sub-shared-ts/manifest';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import type {
   RegisteredGame,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineSub } from '@product/app-module-shared/manifest';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import {
+  matchmakingStats,
+  PROFILE_MATCH_QUERIES,
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import {
+  MULTIPLAYER_FOREIGN_TOPICS,
+  MULTIPLAYER_TOPIC_MAP,
+} from '@product/game-matchmaking-shared/topic-map';
 import { GAME_SESSION_PRIVACY } from './account-privacy';
 import {
   GAME_SESSION_SEATS_TABLES,

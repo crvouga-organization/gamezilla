@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type {
   EvidenceRecord,
   Obligation,
-} from '@pkgs/conformance-shared-ts/evidence';
+} from '@platform/conformance-shared/evidence';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
 import { evaluateLines } from '../conformance/evaluate';
 import { EVIDENCE_MAP } from '../conformance/evidence-map';
@@ -14,7 +14,7 @@ import {
 } from '../conformance/verdict';
 
 const FEATURE: ReportSpec = {
-  path: 'specs/spaces/space-start.feature',
+  path: 'product/spaces/specs/space-start.feature',
   context: 'spaces',
   kind: 'behavior',
   sha256: 'feature-now',
@@ -27,7 +27,7 @@ const FEATURE: ReportSpec = {
 };
 
 const DECISIONS: ReportSpec = {
-  path: 'specs/spaces/hosting-limit.dmn',
+  path: 'product/spaces/specs/hosting-limit.dmn',
   context: 'spaces',
   kind: 'decisions',
   required: [
@@ -94,7 +94,7 @@ describe('evaluateLines', () => {
     // regression: conformance-semantic-decision-server
     const semantic: ReportSpec = {
       ...DECISIONS,
-      path: 'specs/chess/assistant-observation.dmn',
+      path: 'product/games/chess/specs/assistant-observation.dmn',
       context: 'chess',
       required: [
         {

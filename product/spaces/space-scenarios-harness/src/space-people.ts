@@ -1,5 +1,5 @@
-import { SPACE_ID } from '@libs/spaces-harness-ts/space-decision-world';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
+import { SPACE_ID } from '@product/spaces-harness/space-decision-world';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 export { SPACE_ID };
 export const SPACE_TOPIC = spaceRoomTopic(SPACE_ID);

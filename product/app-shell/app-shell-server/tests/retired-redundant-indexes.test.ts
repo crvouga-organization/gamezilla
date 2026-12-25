@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { DECLARED_SCHEMAS } from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { RETIRED_DECLARED_INDEX_NAMES } from '@libs/runtime-server-ts/reconcile-postgres';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { DECLARED_SCHEMAS } from '@product/app-shell-server/reconcile-declared-schemas';
+import { RETIRED_DECLARED_INDEX_NAMES } from '@product/app-shell-server/reconcile-postgres';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 const REDUNDANT_DECLARED_INDEXES: readonly (readonly [
   string,

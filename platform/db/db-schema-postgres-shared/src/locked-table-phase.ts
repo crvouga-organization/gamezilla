@@ -1,16 +1,16 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type ConstantBackfill,
   constantBackfill,
   lockBudgetDrift,
   MAX_LOCKED_REWRITE_ROWS,
   tablesNeedingRowBound,
-} from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident, raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/db-schema-postgres-shared/lock-budget';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { ident, raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 
 export const TABLE_PHASE_LOCK_TIMEOUT_MS = 3000;
 export const TABLE_PHASE_LOCK_ATTEMPTS = 5;

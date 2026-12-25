@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { recordGameTransition } from '@libs/game-matchmaking-shared-ts/telemetry';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { recordGameTransition } from '@product/game-matchmaking-shared/telemetry';
 import * as z from 'zod';
 
 const game: MultiplayerGame = {

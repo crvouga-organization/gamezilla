@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import type { GameLaw } from '@libs/game-session-harness-ts/game-law-framework';
-import { gameRulesLaws } from '@libs/game-session-harness-ts/game-rules-laws';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { ConformanceRow } from '@libs/games-harness-ts/game-conformance';
+import type { ConformanceRow } from '@product/game-plugins-harness/game-conformance';
 import {
   planConformance,
   SHARED_SPECIFICATION_KINDS,
   SHARED_SPECIFICATIONS,
-} from '@libs/games-harness-ts/game-conformance';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+} from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import type { GameLaw } from '@product/game-session-harness/game-law-framework';
+import { gameRulesLaws } from '@product/game-session-harness/game-rules-laws';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
 import { planCodeSuites } from './conformance/game-suite';
 import { CONFORMANCE_GAMES } from './conformance-world';
 import {
@@ -20,14 +20,14 @@ import {
 import { definedWith } from './reference-game/faulty-game';
 
 const SPECS = [
-  ...new Bun.Glob('*').scanSync(join(import.meta.dir, '../../../specs/play')),
+  ...new Bun.Glob('*').scanSync(join(import.meta.dir, '../../../play/specs')),
 ]
   .filter((file) =>
     SHARED_SPECIFICATION_KINDS.some((kind) => file.endsWith(kind))
   )
   .filter((file) => file !== 'events.qnt')
   .sort()
-  .map((file) => `specs/play/${file}`);
+  .map((file) => `product/play/specs/${file}`);
 
 const byGame = (rows: readonly ConformanceRow[]) =>
   Object.fromEntries(rows.map((row) => [row.game, row.cells]));

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import type { AuthIdentity } from '@platform/sign-in-shared/auth-identity';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import {
   recordChangedAuthUser,
   registerChangedAuthUserConsumer,
-} from '@libs/auth-server-ts/changed-auth-user-consumer';
-import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+} from '@product/auth-server/changed-auth-user-consumer';
 import {
   authServerListing,
   EXTERNAL_USER,

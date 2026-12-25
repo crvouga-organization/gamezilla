@@ -1,8 +1,8 @@
-import type { ScoringPlay } from '@libs/word-tiles-shared-ts/word-tiles-review';
 import { plural, t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { ScoringPlay } from '@product/word-tiles-shared/word-tiles-review';
 import { For, Show } from 'solid-js';
 import { scoreLine, type WordTilesPreview } from './word-tiles-preview';
 import { wordDetail } from './word-tiles-score-detail';

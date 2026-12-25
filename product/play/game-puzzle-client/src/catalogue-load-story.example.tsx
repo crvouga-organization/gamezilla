@@ -1,4 +1,4 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 import { fn } from 'storybook/test';

@@ -1,14 +1,14 @@
 // @io-wall-ok process
 
-import { present } from '@libs/billing-harness-ts/present-value';
-import type { ManifestCheck } from '@libs/billing-harness-ts/reconciliation-manifest';
-import { readReconciliationManifest } from '@libs/billing-harness-ts/reconciliation-manifest';
+import { present } from '@product/billing-harness/present-value';
+import type { ManifestCheck } from '@product/billing-harness/reconciliation-manifest';
+import { readReconciliationManifest } from '@product/billing-harness/reconciliation-manifest';
 import {
   NIGHTLY_LIMITS,
   runTlcPool,
   type TlcResult,
   type TlcRun,
-} from '@libs/billing-harness-ts/reconciliation-tlc';
+} from '@product/billing-harness/reconciliation-tlc';
 
 function selectedChecks(only: string | undefined): readonly ManifestCheck[] {
   return readReconciliationManifest().nightly.filter(

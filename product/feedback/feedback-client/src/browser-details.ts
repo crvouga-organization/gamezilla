@@ -1,5 +1,5 @@
-import type { DiagnosticProvider } from '@pkgs/feedback-shared-ts/types';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import type { DiagnosticProvider } from '@product/feedback-shared/types';
 
 function detectTheme(window: Window): 'dark' | 'light' {
   try {

@@ -1,21 +1,21 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type {
+  BlobReader,
+  BlobRef,
+} from '@platform/sync-engine-results-shared/blob-ref';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
 import {
   CatalogueSourceError,
   MAX_RECORD_BYTES,
   scanCsvRecords,
   verifiedCatalogueHeader,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-csv-scan';
+} from '@product/puzzle-import-shared/catalogue-csv-scan';
 import {
   CATALOGUE_UPLOAD_MAX_BYTES,
   CATALOGUE_UPLOAD_MAX_CHUNKS,
   catalogueSourcePartKey,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type {
-  BlobReader,
-  BlobRef,
-} from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/puzzle-import-shared/catalogue-load';
 import * as z from 'zod';
 
 export const SLICE_BYTES = 8 * 1024 * 1024;

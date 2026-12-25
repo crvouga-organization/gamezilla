@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import type {
   ColorScheme,
   ColorTokenName,
-} from '@pkgs/ui-root-shared-ts/colors-types';
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
+} from '@platform/ui-shared/colors-types';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 
 function contrast(
   scheme: ColorScheme,

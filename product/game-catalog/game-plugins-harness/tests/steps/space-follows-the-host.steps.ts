@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { putOtherDeviceInSpace } from '@libs/friends-harness-ts/space-idle.steps';
-import { rememberedSpaceGuests } from '@libs/friends-harness-ts/spaces.steps';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
+import { putOtherDeviceInSpace } from '@product/friends-harness/space-idle.steps';
+import { rememberedSpaceGuests } from '@product/friends-harness/spaces.steps';
+import { pickGame } from '@product/game-session-harness/game-navigation';
 import {
   attemptGoBackToGameChoice,
   attemptOpenGameChoice,
@@ -12,17 +12,17 @@ import {
   pickGameOffered,
   readSpaceView,
   type SpaceView,
-} from '@libs/game-session-harness-ts/space-game-choice';
-import { partition } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { useThisDevice } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/space-game-choice';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { useThisDevice } from '@product/spaces-harness/space-device-control-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { partition } from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 
 const SECOND_MS = 1000;

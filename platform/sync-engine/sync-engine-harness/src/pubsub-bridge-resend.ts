@@ -1,5 +1,5 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 import type { PubSubPeer } from './pubsub-peer';
 
 const MAX_RESEND_BUFFER = 256;

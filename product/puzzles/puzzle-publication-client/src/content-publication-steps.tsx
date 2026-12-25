@@ -1,12 +1,12 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
 import {
   type MilestoneTask,
   Workflow,
-} from '@pkgs/ui-records-client-ts/authoring';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/ui-records-client/authoring';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { FilesThread } from '@pkgs/browser-model-harness-ts/origin-files';
-import { createOriginFiles } from '@pkgs/browser-model-harness-ts/origin-files';
+import type { FilesThread } from '@platform/browser-model-harness/origin-files';
+import { createOriginFiles } from '@platform/browser-model-harness/origin-files';
 
 const PAGE: FilesThread = {
   later: (run: () => void) => queueMicrotask(run),

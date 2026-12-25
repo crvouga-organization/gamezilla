@@ -3,8 +3,8 @@ import { expect } from 'bun:test';
 import {
   runFreeTrialToDaysLeft,
   switchPlusInterval,
-} from '@libs/billing-harness-ts/billing-actions';
-import type { PlanShown } from '@libs/billing-harness-ts/billing-plans-reads';
+} from '@product/billing-harness/billing-actions';
+import type { PlanShown } from '@product/billing-harness/billing-plans-reads';
 import {
   dayAfterPeriodEnd,
   freeTrialEndDay,
@@ -15,14 +15,14 @@ import {
   paidAccessLastDayShown,
   planShown,
   subscribePriceShown,
-} from '@libs/billing-harness-ts/billing-plans-reads';
+} from '@product/billing-harness/billing-plans-reads';
 import {
   billingNotice,
   membershipShown,
-} from '@libs/billing-harness-ts/billing-reads';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-reads';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';

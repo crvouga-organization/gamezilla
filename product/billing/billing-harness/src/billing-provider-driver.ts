@@ -1,21 +1,24 @@
 // @io-wall-ok clock
 
-import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { letTimePass } from '@libs/harness-ts/actions';
+import sql from '@platform/sql-shared/sql';
+import { HARNESS_FIRST_BILLING_PROVIDER } from '@product/app-module-shared/harness-constants';
+import { billingCustomerLinkProvider } from '@product/auth-shared/external-account-providers';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { letTimePass } from '@product/test-world-harness/actions';
 import {
   type HarnessBillingProvider,
   type HarnessBillingProviders,
   renewalChargedMs,
-} from '@libs/harness-ts/billing';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { providerFaults } from '@libs/harness-ts/stack-billing';
+} from '@product/test-world-harness/billing';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { providerFaults } from '@product/test-world-harness/stack-billing';
 import {
   type LocalFixtureStack,
   withFixtureDatabase,
-} from '@libs/harness-ts/stack-fixtures';
-import { HARNESS_FIRST_BILLING_PROVIDER } from '@libs/sub-shared-ts/harness-constants';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/stack-fixtures';
 import type Stripe from 'stripe';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -410,7 +413,7 @@ async function recoverPayment(at: Subscriber) {
 
 export async function localSubscriber(origin: string) {
   const { localBillingClient, advanceLocalBillingClock } = await import(
-    '@libs/harness-ts/stack-billing'
+    '@product/test-world-harness/stack-billing'
   );
   const stripe = localBillingClient(origin);
   const list = await stripe.subscriptions.list({ status: 'all', limit: 2 });

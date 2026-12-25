@@ -1,9 +1,9 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   CellGridBoard,
   type CellGridBoardProps,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/game-board-ui-client/cell-grid-board';
 import { createEffect } from 'solid-js';
 import { bindGrid } from './bind';
 import type { ShipDrag } from './contact';

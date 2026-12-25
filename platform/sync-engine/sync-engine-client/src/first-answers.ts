@@ -1,4 +1,4 @@
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { Held } from './scope-progress';
 import type { PendingEntry } from './subscription-pending';
 

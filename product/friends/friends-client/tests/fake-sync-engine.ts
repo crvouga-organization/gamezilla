@@ -1,8 +1,8 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/sync-engine-port';
 
 function unusedMember(): never {
   throw new Error('sync engine member is not used by this test');

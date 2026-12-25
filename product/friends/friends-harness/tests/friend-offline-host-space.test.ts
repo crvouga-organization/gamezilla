@@ -1,17 +1,20 @@
 import { expect, test } from 'bun:test';
-import { openFriendsList } from '@libs/friends-harness-ts/friends-actions';
-import { friendLiveBadgeVisible } from '@libs/friends-harness-ts/friends-ui-reads';
-import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { openFriendsList } from '@product/friends-harness/friends-actions';
+import { friendLiveBadgeVisible } from '@product/friends-harness/friends-ui-reads';
+import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
 import {
   openSpacesTab,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   lobbySpaceCardVisible,
   readSpaceLink,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-friends-harness';
 
 test('a friend space stops being advertised when its host goes offline and returns when they reconnect', async () => {

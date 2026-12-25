@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
-import { puzzleStatusKindFromState } from '@libs/game-puzzle-shared-ts/status-kind';
+import type { PuzzleStatusKind } from '@product/game-puzzle-shared/status-kind';
+import { puzzleStatusKindFromState } from '@product/game-puzzle-shared/status-kind';
 
 describe('puzzleStatusKindFromState', () => {
   test('maps loading status to loading kind regardless of orientation', () => {

@@ -1,9 +1,9 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { Notification } from '@product/notifications-shared/notification';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
 
 export type NotificationActionContext = {
   readonly db: SqlClient;

@@ -1,7 +1,7 @@
-import { AUTH_PENDING_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { AUTH_PENDING_LINK_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
 import { runClient } from './actor';
 import {

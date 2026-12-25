@@ -1,14 +1,11 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import { pairMatch } from '@pkgs/matchmaking-root-shared-ts/compatibility';
-import type { FormulaWire } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
-import { planGroups } from '@pkgs/matchmaking-root-shared-ts/groups';
-import type { RadiusOptions } from '@pkgs/matchmaking-root-shared-ts/types';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import { pairMatch } from '@platform/matchmaking-shared/compatibility';
+import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
+import { planGroups } from '@platform/matchmaking-shared/groups';
+import type { RadiusOptions } from '@platform/matchmaking-shared/types';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import type { WaitingRow } from './matchmaker-internals';
 import { epochMs, parseJsonObject } from './matchmaker-internals';
 import {

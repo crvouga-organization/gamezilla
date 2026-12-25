@@ -1,9 +1,9 @@
 // @io-wall-ok clock timers
 
 import { lstatSync } from 'node:fs';
-import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { verifyRatingTransactions } from './native-rating-concurrency';
 
 async function connect(root: string) {

@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { readServerPuzzles } from '@libs/chess-puzzle-harness-ts/chess-puzzle-data';
-import { GOOD_PUZZLE } from '@libs/chess-puzzle-harness-ts/puzzle-pool-stock';
-import type { ChessPuzzleTheme } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
-import { isChessPuzzleTheme } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+import { readServerPuzzles } from '@product/chess-puzzle-harness/chess-puzzle-data';
+import { GOOD_PUZZLE } from '@product/chess-puzzle-harness/puzzle-pool-stock';
+import type { ChessPuzzleTheme } from '@product/chess-puzzle-shared/chess-puzzle-themes';
+import { isChessPuzzleTheme } from '@product/chess-puzzle-shared/chess-puzzle-themes';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   closePuzzleFeedSettings,
   closePuzzleFeedSettingsNoWait,
   openPuzzleFeedSettings,
   setPuzzleFeedTheme,
-} from '@libs/game-session-harness-ts/puzzle-feed';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-feed';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { servedPuzzle, stock, trackPuzzle } from './puzzle-world';
 
 function chessTheme(name: string): ChessPuzzleTheme {

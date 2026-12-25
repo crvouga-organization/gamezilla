@@ -1,21 +1,21 @@
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import {
-  ChangeGameSession,
-  ChangeLocalGameSession,
-  gameSessionChangeAnswer,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { localGameSessionChoiceAllowed } from '@libs/game-session-shared-ts/game-session-local';
-import { GameSessionNoticeAttr } from '@libs/game-session-shared-ts/game-session-router';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { RoomClient } from '@platform/room-client/room-client';
 import type {
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import {
+  ChangeGameSession,
+  ChangeLocalGameSession,
+  gameSessionChangeAnswer,
+} from '@product/game-session-shared/game-session-commands';
+import { localGameSessionChoiceAllowed } from '@product/game-session-shared/game-session-local';
+import { GameSessionNoticeAttr } from '@product/game-session-shared/game-session-router';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { gameSessionChoiceWaits } from './game-session-waiting-move';
 
 type GameSessionRoom = RoomClient<

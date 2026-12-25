@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SpaceOpenSessionStore } from '@libs/spaces-shared-ts/space-open-session-store';
-import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
+import { SpaceOpenSessionStore } from '@product/spaces-shared/space-open-session-store';
 
 function storage(values = new Map<string, string>()) {
   return {

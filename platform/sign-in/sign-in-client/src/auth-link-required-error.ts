@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 
 export class AuthLinkRequiredError extends Error {
   readonly token: string;

@@ -7,12 +7,12 @@
       "domain": "persistence",
       "system": "browser-device",
       "sources": [
-        "pkgs/browser-client-ts",
-        "pkgs/kv-web-client-ts",
-        "pkgs/kv-root-client-ts",
-        "pkgs/secure-storage-web-client-ts",
-        "pkgs/secure-storage-root-shared-ts",
-        "libs/app-root-shared-ts"
+        "platform/system/browser-client",
+        "platform/kv/kv-web-client",
+        "platform/kv/kv-client",
+        "platform/secrets/secure-storage-web-client",
+        "platform/secrets/secure-storage-shared",
+        "product/app-shell/app-root-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -74,7 +74,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the left page that keeps the duty",
-      "basis": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts",
+      "basis": "product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -86,7 +86,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the running pages of which none uploads",
-      "basis": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts",
+      "basis": "product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -98,7 +98,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the choices that are gone",
-      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -110,7 +110,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the list with the repeated choice",
-      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -122,7 +122,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "what still waits",
-      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -134,7 +134,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the page, whom it shows and who is signed in",
-      "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
+      "basis": "platform/secrets/secure-storage-web-client/tests/return-to-a-page.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -146,7 +146,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "how much is unsaved",
-      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -158,7 +158,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error",
-      "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
+      "basis": "platform/secrets/secure-storage-web-client/tests/return-to-a-page.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -170,7 +170,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "who should be signed in and who is kept",
-      "basis": "pkgs/secure-storage-web-client-ts/tests/impl-web.test.ts",
+      "basis": "platform/secrets/secure-storage-web-client/tests/impl-web.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

@@ -1,15 +1,15 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ClientRoomStorage } from '@pkgs/room-root-shared-ts/core-storage';
-import type { RoomEffectHandler } from '@pkgs/room-root-shared-ts/handler';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
+import type { RoomEffectHandler } from '@platform/room-shared/handler';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { RoomStatus } from './room-readable';
 
 export type RoomClientConfig<

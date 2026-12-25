@@ -1,12 +1,12 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   PuzzleGameLogEntry,
   PuzzleStats,
-} from '@libs/game-puzzle-shared-ts/stats';
+} from '@product/game-puzzle-shared/stats';
 import {
   derivePuzzleGameLog,
   derivePuzzleStats,
-} from '@libs/game-puzzle-shared-ts/stats';
+} from '@product/game-puzzle-shared/stats';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleAllInteractions } from './puzzle-play-queries';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';

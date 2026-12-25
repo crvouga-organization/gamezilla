@@ -1,12 +1,12 @@
-import { searchPeople } from '@libs/runtime-harness-ts/account-gestures';
-import { expectGameSessionReady } from '@libs/runtime-harness-ts/game-session-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { searchPeople } from '@product/app-shell-harness/account-gestures';
+import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
+} from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 
 const firstMove = 'game-session-review-move-1';

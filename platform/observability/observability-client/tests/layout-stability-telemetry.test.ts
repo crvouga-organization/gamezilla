@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import type {
   LayoutShiftViolation,
   LayoutStabilityReading,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { reportLayoutStability } from '@pkgs/observability-root-client-ts/layout-stability-telemetry';
+} from '@platform/layout-stability-shared/layout-stability';
+import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
 
 function report(
   reading: LayoutStabilityReading,

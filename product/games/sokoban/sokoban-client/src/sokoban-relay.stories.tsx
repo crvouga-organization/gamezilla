@@ -1,11 +1,11 @@
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   ChangeRelay,
   type RelayAction,
   roomRelay,
-} from '@libs/sokoban-shared-ts/relay-room';
-import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
-import { gameRoomFixture } from '@libs/spaces-shared-ts/game-room.example';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/sokoban-shared/relay-room';
+import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
+import { gameRoomFixture } from '@product/spaces-shared/game-room.example';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -202,7 +202,7 @@ export const Watching: StoryObj<typeof meta> = {
   },
 };
 
-import { shifts } from '@libs/sokoban-shared-ts/relay-rules';
+import { shifts } from '@product/sokoban-shared/relay-rules';
 import { RelayEditor } from './sokoban-relay-editor';
 
 function scrollableEditorExample(rows: readonly string[]) {

@@ -1,5 +1,5 @@
-import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { mySubscription } from '@product/billing-shared/my-subscription-query';
 import type { MembershipDatabase } from './membership-server';
 import { deviceOf, readerOf } from './membership-server';
 import type { ProviderMembership, ProviderRecord } from './provider-record';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
 import { createDemoClock, DemoApp } from './demo-app';
 
 test('range input selects an absolute value while text input appends', async () => {

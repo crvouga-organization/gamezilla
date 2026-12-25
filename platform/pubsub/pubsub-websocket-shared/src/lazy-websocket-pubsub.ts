@@ -2,8 +2,8 @@ import type {
   PubSub,
   PubSubBatchMessage,
   PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+} from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
 
 type PendingSub = {
   readonly topic: Topic;

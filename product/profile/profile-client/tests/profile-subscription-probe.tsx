@@ -1,7 +1,7 @@
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import { profilesByIds } from '@libs/profile-shared-ts/profiles-by-ids-query';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';
 import type { Accessor } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';

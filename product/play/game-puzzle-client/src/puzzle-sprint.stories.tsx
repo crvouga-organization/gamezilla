@@ -1,4 +1,4 @@
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import type { Kv } from '@platform/kv-shared/interface';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';

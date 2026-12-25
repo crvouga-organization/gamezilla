@@ -1,5 +1,5 @@
 import { newIdGenerator, parsePhase1fromText } from '@informalsystems/quint';
-import type { ModelParameters } from '@pkgs/quint-shared-ts/registry';
+import type { ModelParameters } from '@platform/quint-shared/registry';
 
 type Parameter = {
   readonly name: string;

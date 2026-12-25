@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   type SpaceCardData,
   type SpaceCardQuickActions,
   SpaceDirectory,
-} from '@pkgs/collab-ui-client-ts/space-directory';
+} from '@product/collab-ui-client/space-directory';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { SpacePersonAvatar } from './space-person-view';
 

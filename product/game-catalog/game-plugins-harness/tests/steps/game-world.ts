@@ -1,22 +1,25 @@
-import type { GameSessionLineup } from '@libs/game-session-harness-ts/game-session-lineup';
+import type { GameCapability } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionLineup } from '@product/game-session-harness/game-session-lineup';
 import {
   establishGameSession,
   returnToGameSessions,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import type {
   HarnessGame,
   TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import {
   activeSpaceVisible,
   readSpaceLink,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
-import type { GameCapability } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-harness/spaces-ui-reads';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   CONFORMANCE_GAMES,
   conformanceGameOf,

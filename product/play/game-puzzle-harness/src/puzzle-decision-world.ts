@@ -1,16 +1,16 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
-import { identityFor, personOf } from '@libs/permissions-shared-ts/people';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
+import type { CaseInput } from '@product/permissions-shared/people';
+import { identityFor, personOf } from '@product/permissions-shared/people';
 import {
   replayOperation,
   type ServerCase,
-} from '@libs/permissions-shared-ts/server';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
+} from '@product/permissions-shared/server';
+import { uniqueTables } from '@product/permissions-shared/world';
 import { exampleContentCatalog } from './example-app';
 
 export const PUZZLE_DECISION_TABLES = uniqueTables([

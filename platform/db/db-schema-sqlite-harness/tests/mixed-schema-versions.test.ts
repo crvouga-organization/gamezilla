@@ -1,11 +1,11 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { readSqliteCatalog } from '@platform/db-schema-sqlite-shared/catalog';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { raw } from '@platform/sql-shared/sql';
 
 function schema(args: {
   readonly title?: boolean;

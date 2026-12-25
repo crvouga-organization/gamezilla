@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   defaultCursorSquare,
   moveCursor,
-} from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
+} from '@product/chess-board-shared/keyboard-nav';
 
 describe('keyboard-nav', () => {
   it('starts at the viewer bottom-left', () => {

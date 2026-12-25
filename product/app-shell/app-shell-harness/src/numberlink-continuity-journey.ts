@@ -1,23 +1,23 @@
+import { requirePresent } from '@product/app-shell-harness/present-value';
 import {
   type ContentJourneyDevice,
   contentAttribute,
   contentTap,
   leaveContentStage,
   showContentControl,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import type { PublishedJourneyPack } from '@libs/game-puzzle-harness-ts/content-journey-pack';
+} from '@product/game-puzzle-harness/content-journey-device';
+import type { PublishedJourneyPack } from '@product/game-puzzle-harness/content-journey-pack';
 import {
   expectJourneyCompletion,
   openJourneyAttempt,
   restartJourneyAttempt,
   startJourneyAttempt,
   waitForJourneyPosition,
-} from '@libs/game-puzzle-harness-ts/content-journey-playing';
+} from '@product/game-puzzle-harness/content-journey-playing';
 import {
   drawNumberlinkJourneyRow,
   observeNumberlinkJourneyRow,
-} from '@libs/numberlink-harness-ts/numberlink-journey-board';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
+} from '@product/numberlink-harness/numberlink-journey-board';
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import { authorNumberlinkJourney } from './numberlink-authoring-journey';

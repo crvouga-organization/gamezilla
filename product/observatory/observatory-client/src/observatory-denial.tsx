@@ -1,8 +1,8 @@
-import { ADMINISTRATION_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
+import { ADMINISTRATION_PATH } from '@product/observatory-shared/observatory-routes';
 
 import type { JSX } from '@solidjs/web';
 

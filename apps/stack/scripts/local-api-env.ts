@@ -1,4 +1,4 @@
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
 import { localProcessEnv } from './local-process-env';
 
 export const LOCAL_MONITOR_TOKEN =

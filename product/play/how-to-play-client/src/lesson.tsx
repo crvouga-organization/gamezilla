@@ -1,10 +1,13 @@
-import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import type {
   GameBoardProps,
   GameSimulationControls,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameRules, GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleRules } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/game-presentation';
+import type {
+  GameRules,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleRules } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
 import type { JSX } from '@solidjs/web';
 
 export type PracticeBoardProps = {

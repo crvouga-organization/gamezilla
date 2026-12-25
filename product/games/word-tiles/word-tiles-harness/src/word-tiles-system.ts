@@ -1,9 +1,9 @@
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import { TABLE_INVARIANTS } from './table-invariants';
 import {
   challengePublished,
@@ -46,7 +46,10 @@ export const WORD_TILES_TABLE: SystemDefinition<WordTilesTable> = {
   id: 'games/word-tiles/challenges',
   title: 'Word Tiles deals, turns and one-move challenges',
   domain: 'gameplay',
-  sources: ['libs/word-tiles-harness-ts', 'libs/word-tiles-shared-ts'],
+  sources: [
+    'product/games/word-tiles/word-tiles-harness',
+    'product/games/word-tiles/word-tiles-shared',
+  ],
   mechanisms: ['invariant'],
   simulation:
     'Uses the shipped authority, lexicon, moves and challenge rules with explicit deals. There is no room, transport or rendered board.',

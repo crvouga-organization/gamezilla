@@ -50,7 +50,7 @@ export const DBC_RULES: readonly DbcRule[] = [
     'DBC-1-CANONICAL-ASSERT',
     'Canonical assertion package only',
     'Importing `node:assert`, calling `console.assert`, defining duplicate `assert`/`invariant` primitives, calling `Assert.noop()`, or using `hotAssert()` for type narrowing.',
-    'Use `@pkgs/assert-root-shared-ts/singleton` (`assert`) or `@pkgs/assert-root-shared-ts/present` (`present`); reserve `hotAssert()` for non-narrowing diagnostic invariants.',
+    'Use `@platform/assert-shared/singleton` (`assert`) or `@platform/assert-shared/present` (`present`); reserve `hotAssert()` for non-narrowing diagnostic invariants.',
     'proof',
     'Syntax and import verification is complete; aliasing across dynamic imports is blocked separately by P10-1-DYNAMIC-CODE.',
   ]),
@@ -151,7 +151,7 @@ export const DBC_ENFORCEMENT_FILES: readonly string[] = [
   'regression-extract',
   'rules',
   'type-check',
-].map((name) => `libs/tools-harness-ts/scripts/dbc-${name}.ts`);
+].map((name) => `platform/build/workspace-cli-harness/scripts/dbc-${name}.ts`);
 
 export function dbcRule(id: DbcRuleId): DbcRule {
   const found = DBC_RULES.find((entry) => entry.id === id);

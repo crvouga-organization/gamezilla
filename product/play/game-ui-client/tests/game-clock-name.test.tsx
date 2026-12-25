@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
+import { GameClock } from '@product/game-ui-client/game-clock';
 import { render, screen } from '@solidjs/testing-library';
 
 // regression: game-clock-name-on-generic-span

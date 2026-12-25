@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/object-store-root-shared-ts/src/interface.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/object-store/object-store-shared/src/interface.ts"
   ]
 }

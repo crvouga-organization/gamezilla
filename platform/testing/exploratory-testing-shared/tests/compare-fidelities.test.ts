@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import type {
   Scenario,
   ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { FidelityComparison } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
-import { compareFidelities } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
+} from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { FidelityComparison } from '@platform/exploratory-testing-shared/compare-fidelities';
+import { compareFidelities } from '@platform/exploratory-testing-shared/compare-fidelities';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
 import type { Defect } from './shared-tally';
 import { tallyTarget } from './shared-tally-target';
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { STRIPE_CHECKOUT_SELECTION_KEY } from '@pkgs/billing-stripe-server-ts/stripe-checkout-reuse';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import { STRIPE_CHECKOUT_SELECTION_KEY } from '@platform/payments-stripe-server/stripe-checkout-reuse';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 
 const NOW_MS = 1_800_000_000_000;
 const NOW_S = NOW_MS / 1000;

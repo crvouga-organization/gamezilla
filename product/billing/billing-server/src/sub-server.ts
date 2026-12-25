@@ -1,13 +1,13 @@
-import { notifyUserChannels } from '@libs/app-root-server-ts/notify-user-channels';
-import type { ExternalReadsAccess } from '@libs/app-root-server-ts/server-hosts';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { BILLING_EXTERNAL_SOURCE } from '@libs/billing-shared-ts/billing-summary-query';
-import { BILLING_TELEMETRY } from '@libs/billing-shared-ts/telemetry';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { notifyUserChannels } from '@product/app-root-server/notify-user-channels';
+import type { ExternalReadsAccess } from '@product/app-root-server/server-hosts';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { BILLING_EXTERNAL_SOURCE } from '@product/billing-shared/billing-summary-query';
+import { BILLING_TELEMETRY } from '@product/billing-shared/telemetry';
 import { registerBillingPrivacyConsumers } from './account-privacy-consumers';
 import { BillingApp } from './billing-app';
 import {

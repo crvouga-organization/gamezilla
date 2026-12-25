@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PongBoard } from '@libs/pong-client-ts/pong-board';
-import { pongFrame } from '@libs/pong-client-ts/pong-frame';
-import { pongLesson } from '@libs/pong-client-ts/pong-lesson';
-import { pongStatus } from '@libs/pong-client-ts/pong-status';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PongBoard } from '@product/pong-client/pong-board';
+import { pongFrame } from '@product/pong-client/pong-frame';
+import { pongLesson } from '@product/pong-client/pong-lesson';
+import { pongStatus } from '@product/pong-client/pong-status';
 import {
   pongGameShared,
   pongPositionCodec,
-} from '@libs/pong-shared-ts/pong-game';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/pong-shared/pong-game';
 import { cleanup } from '@solidjs/testing-library';
 import { renderOnDevice } from './render';
 

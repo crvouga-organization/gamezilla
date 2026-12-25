@@ -1,6 +1,6 @@
-import { nextInFocusOrder } from '@pkgs/a11y-shared-ts/focus';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { nextInFocusOrder } from '@platform/a11y-shared/focus';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { ExampleApp } from './example-app';
 import {
   descriptionField,

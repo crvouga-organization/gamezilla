@@ -1,9 +1,9 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
-import { useSpaceRoomStatusField } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useCanLeadSpacePuzzle(): Accessor<boolean> {

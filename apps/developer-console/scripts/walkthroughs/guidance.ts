@@ -1,6 +1,6 @@
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Player } from '@product/walkthrough-harness/director';
 import {
   ideaHint,
   mistakeMark,

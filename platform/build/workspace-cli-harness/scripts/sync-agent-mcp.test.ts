@@ -10,7 +10,7 @@ import {
   syncAgentMcp,
 } from './sync-agent-mcp';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const target = {
   path: '.mcp.json',

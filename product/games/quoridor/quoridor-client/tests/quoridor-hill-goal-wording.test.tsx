@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { quoridorHillGameClient } from '@libs/quoridor-client-ts/quoridor-game-client';
+import { quoridorHillGameClient } from '@product/quoridor-client/quoridor-game-client';
 
 test('Hill introduction identifies the center destination and its coordinate', () => {
   // regression: quoridor-hill-coordinate-only-goal

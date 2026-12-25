@@ -1,5 +1,5 @@
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import {
   BLUE_FLEET,
   BLUE_VICTORY,

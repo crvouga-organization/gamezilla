@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import fc from 'fast-check';
 import type { FaultProfileName } from './fault-profiles';
 import { FAULT_PROFILES } from './fault-profiles';

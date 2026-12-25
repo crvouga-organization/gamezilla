@@ -1,5 +1,5 @@
-import { SYNTHETIC_MONITOR_CODE_PATH } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
-import { defineInteractiveReturn } from '@pkgs/notification-adapter-shared-ts/notification-route';
+import { defineInteractiveReturn } from '@platform/notification-adapter-shared/notification-route';
+import { SYNTHETIC_MONITOR_CODE_PATH } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
 import { Hono } from 'hono';
 import { appleNotificationRoute } from './apple-notification-route';
 import {

@@ -6,76 +6,76 @@ export type Probe = {
 
 export const LAYER_PROBES: readonly Probe[] = [
   {
-    path: 'libs/game-session-shared-ts/src/concrete.ts',
-    source: "import { rules } from '@libs/chess-rules-shared-ts/chess-rules';",
+    path: 'product/play/game-session-shared/src/concrete.ts',
+    source: "import { rules } from '@product/chess-match-shared/chess-rules';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-session-client-ts/src/concrete.ts',
-    source: "export { Board } from '@libs/connect-four-client-ts/board';",
+    path: 'product/play/game-session-client/src/concrete.ts',
+    source: "export { Board } from '@product/connect-four-client/board';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-session-shared-ts/src/hearts.ts',
-    source: "import { rules } from '@libs/hearts-shared-ts/rules';",
+    path: 'product/play/game-session-shared/src/hearts.ts',
+    source: "import { rules } from '@product/hearts-shared/rules';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/spaces-client-ts/src/sokoban.ts',
-    source: "import { Board } from '@pkgs/sokoban-board-client-ts/board';",
+    path: 'product/spaces/spaces-client/src/sokoban.ts',
+    source: "import { Board } from '@product/sokoban-board-client/board';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-matchmaking-shared-ts/src/concrete.ts',
+    path: 'product/play/game-matchmaking-shared/src/concrete.ts',
     source: "const game = import('chess.js');",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'pkgs/turn-game-client-ts/src/concrete.ts',
-    source: "const rules = require('@libs/game-catalog-shared-ts/turn-games');",
+    path: 'product/play/turn-game-client/src/concrete.ts',
+    source: "const rules = require('@product/game-catalog-shared/turn-games');",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-menu-client-ts/src/concrete.ts',
+    path: 'product/play/game-menu-client/src/concrete.ts',
     source: "import { Chess } from 'chess.js';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-session-harness-ts/src/concrete.ts',
+    path: 'product/play/game-session-harness/src/concrete.ts',
     source:
-      "import { probe } from '@libs/chess-root-harness-ts/chess-game-session-board';",
+      "import { probe } from '@product/chess-root-harness/chess-game-session-board';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-matchmaking-harness-ts/src/concrete.ts',
+    path: 'product/play/game-matchmaking-harness/src/concrete.ts',
     source:
-      "import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';",
+      "import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';",
     message:
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/game-menu-client-ts/src/port.ts',
+    path: 'product/play/game-menu-client/src/port.ts',
     source:
-      "import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';",
+      "import type { GameAutomation } from '@platform/turn-game-shared/game-automation';",
     message: null,
   },
   {
-    path: 'libs/game-session-client-ts/src/port.ts',
+    path: 'product/play/game-session-client/src/port.ts',
     source:
-      "import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';",
+      "import { useGamePresentation } from '@product/turn-game-client/turn-games-context';",
     message: null,
   },
   {
-    path: 'libs/chess-root-harness-ts/tests/concrete.test.ts',
-    source: "import { rules } from '@libs/chess-rules-shared-ts/chess-rules';",
+    path: 'product/games/chess/chess-root-harness/tests/concrete.test.ts',
+    source: "import { rules } from '@product/chess-match-shared/chess-rules';",
     message: null,
   },
   {
@@ -120,56 +120,54 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'pkgs/observability-root-shared-ts/src/sdk.ts',
+    path: 'platform/observability/observability-shared/src/sdk.ts',
     source:
       "import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';",
     message: 'core and query are runtime-agnostic',
   },
   {
-    path: 'pkgs/observability-root-shared-ts/src/api.ts',
+    path: 'platform/observability/observability-shared/src/api.ts',
     source: "import { trace } from '@opentelemetry/api';",
     message: null,
   },
   {
-    path: 'libs/app-root-server-ts/src/request-telemetry.ts',
-    source:
-      "import { withSpan } from '@pkgs/observability-root-shared-ts/span';",
+    path: 'product/app-shell/app-root-server/src/request-telemetry.ts',
+    source: "import { withSpan } from '@platform/observability-shared/span';",
     message: null,
   },
   {
     path: 'product/probe/zz-client/src/observability-feature.ts',
-    source:
-      "import { withSpan } from '@pkgs/observability-root-shared-ts/span';",
+    source: "import { withSpan } from '@platform/observability-shared/span';",
     message: 'confined to the ADR boundary-file inventory',
   },
   {
     path: 'product/probe/zz-client/src/reproducible-error.ts',
     source:
-      "import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';",
+      "import { ReproducibleError } from '@platform/observability-shared/reproducible-error';",
     message: null,
   },
   {
-    path: 'libs/game-simulation-shared-ts/src/simulation-failure.ts',
+    path: 'product/play/game-simulation-shared/src/simulation-failure.ts',
     source:
-      "import { recordException } from '@pkgs/observability-root-shared-ts/span';",
+      "import { recordException } from '@platform/observability-shared/span';",
     message: 'confined to the ADR boundary-file inventory',
   },
   {
-    path: 'apps/product-client-ts/src/main.tsx',
+    path: 'apps/client/src/main.tsx',
     source:
-      "import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';",
+      "import { createNodeTelemetry } from '@platform/observability-server/node-node';",
     message: 'Node observability runtime is restricted',
   },
   {
-    path: 'apps/product-api-ts/src/room.ts',
+    path: 'apps/api/src/room.ts',
     source:
-      "import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';",
+      "import { createBrowserTelemetry } from '@platform/observability-client/browser';",
     message: 'browser observability runtime is restricted',
   },
   {
-    path: 'libs/app-root-client-ts/src/browser-boundaries.ts',
+    path: 'product/app-shell/app-root-client/src/browser-boundaries.ts',
     source:
-      "import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';",
+      "import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';",
     message: 'Worker observability runtime is restricted',
   },
   {
@@ -195,7 +193,7 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'pkgs/equal-shared-ts/src/view.ts',
+    path: 'platform/std/equal-shared/src/view.ts',
     source: "import { createSignal } from 'solid-js';",
     message: 'Framework-agnostic core must not import solid-js',
   },
@@ -205,7 +203,7 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'pkgs/equal-shared-ts/src/plain.ts',
+    path: 'platform/std/equal-shared/src/plain.ts',
     source: "import { x } from './x';",
     message: null,
   },
@@ -221,7 +219,7 @@ export const LAYER_PROBES: readonly Probe[] = [
   },
   {
     path: 'platform/probe/zz-shared/src/leaf.ts',
-    source: "import { a } from '@libs/auth-shared-ts/x';",
+    source: "import { a } from '@product/auth-shared/x';",
     message: 'Platform packages depend only on platform packages',
   },
   {
@@ -231,42 +229,42 @@ export const LAYER_PROBES: readonly Probe[] = [
   },
   {
     path: 'product/probe/zz/src/app.ts',
-    source: "import { a } from '@apps/product-client-ts/x';",
+    source: "import { a } from '@apps/client/x';",
     message: 'Product packages cannot import apps',
   },
   {
     path: 'product/probe/zz-shared/src/net.ts',
-    source: "import { a } from '@pkgs/http-client-shared-ts/http-client';",
+    source: "import { a } from '@platform/http-client-shared/http-client';",
     message: 'Shared game/domain logic must not import networking',
   },
   {
     path: 'product/probe/zz-shared/src/transport.ts',
     source:
-      "export { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';",
+      "export { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';",
     message: 'Shared game/domain logic must not import networking',
   },
   {
     path: 'product/probe/zz-client/src/harness-user.ts',
     source:
-      "import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';",
-    message: '@pkgs/harness-root-shared-ts is harness-only',
+      "import { defineSystem } from '@platform/test-runtime-shared/define-system';",
+    message: '@platform/test-runtime-shared is harness-only',
   },
   {
     path: 'product/probe/zz-client/src/report-user.ts',
-    source: "import { r } from '@pkgs/harness-console-client-ts/app';",
+    source: "import { r } from '@product/test-console-client/app';",
     message: null,
   },
   {
-    path: 'pkgs/harness-root-shared-ts/src/core.ts',
+    path: 'platform/testing/test-runtime-shared/src/core.ts',
     source: "import fc from 'fast-check';",
     message:
-      '@pkgs/harness-root-shared-ts core (except src/fast-check/ and tests)',
+      '@platform/test-runtime-shared core (except src/fast-check/ and tests)',
   },
   {
     path: 'product/probe/zz-server/src/route.ts',
     source:
-      "import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
+      "import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';",
     message:
-      'Product code knows billing only through the @pkgs/billing-root-shared-ts',
+      'Product code knows billing only through the @platform/payments-shared',
   },
 ];

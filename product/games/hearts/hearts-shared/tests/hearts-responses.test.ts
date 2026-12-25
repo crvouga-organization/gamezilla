@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { trickResponses } from '@libs/hearts-shared-ts/hearts-responses';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
+import { trickResponses } from '@product/hearts-shared/hearts-responses';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 
 function table(actions: string[]) {
   return present(

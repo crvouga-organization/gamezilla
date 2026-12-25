@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { sanitizeBrowserOtlp } from '@pkgs/observability-root-server-ts/browser-otlp';
+import { present } from '@platform/assert-shared/present';
+import { sanitizeBrowserOtlp } from '@platform/observability-server/browser-otlp';
 
 function payload(
   target: string,

@@ -36,10 +36,10 @@ test('piped machine data and native HTML inputs remain available', () => {
 });
 
 test('Tools owns the only web launcher and report modules cannot import siblings', () => {
-  const server = "import {serveSetup} from '@pkgs/os-server-ts/setup-web'";
+  const server = "import {serveSetup} from '@platform/os-server/setup-web'";
   expect(terminalViolations('tools.ts', server)).toEqual([]);
   expect(terminalViolations('scripts/another.ts', server)).toHaveLength(1);
-  const file = 'libs/tools-harness-ts/scripts/tools/one.ts';
+  const file = 'platform/build/workspace-cli-harness/scripts/tools/one.ts';
   expect(terminalViolations(file, "import other from './other'")).toHaveLength(
     1
   );

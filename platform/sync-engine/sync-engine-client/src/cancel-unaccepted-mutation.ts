@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import {
   type MutationRegistrySource,
   resolveMutationRegistry,

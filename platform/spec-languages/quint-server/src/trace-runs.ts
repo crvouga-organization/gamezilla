@@ -1,16 +1,16 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ItfTrace } from '@pkgs/quint-shared-ts/itf';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ItfTrace } from '@platform/quint-shared/itf';
 import type {
   ModelParameters,
   TraceContext,
   TraceVariant,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 import {
   replayCover,
   replaySelection,
-} from '@pkgs/quint-shared-ts/replay-budget';
-import { DEFAULT_REPLAY_TRACES } from '@pkgs/quint-shared-ts/wall';
+} from '@platform/quint-shared/replay-budget';
+import { DEFAULT_REPLAY_TRACES } from '@platform/quint-shared/wall';
 
 export type TraceRun = { readonly variant?: TraceVariant };
 export const ONCE: readonly TraceRun[] = [{}];

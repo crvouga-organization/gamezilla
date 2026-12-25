@@ -1,9 +1,9 @@
-import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
+import { useClock } from '@platform/clock-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
+import { i18n } from '@product/app-root-shared/i18n-boot';
+import { OpeningContent } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Errored, onSettled } from 'solid-js';
 import { CrashScreen } from './crash-screen';

@@ -1,7 +1,7 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import type { Assert } from '@platform/assert-shared/assert';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import type { Timers } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
 import { installDomSizeAssertion } from './dom-size-assertion';
 import {
   isDocumentVisible,

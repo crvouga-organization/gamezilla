@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { deviceView } from '@pkgs/matchmaking-root-harness-ts/devices';
+import { deviceView } from '@platform/matchmaking-harness/devices';
 import {
   connection,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+} from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 
 test('Alice begins after all eight connected devices open their current views', async () => {
   await using s = await MATCHMAKING_TARGET.open(

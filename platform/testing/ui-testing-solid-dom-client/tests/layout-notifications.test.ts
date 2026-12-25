@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ELEMENT_LAYOUT_EVENT } from '@pkgs/ui-testing-solid-dom-client-ts/dom-layout';
-import { layoutDomTree } from '@pkgs/ui-testing-solid-dom-client-ts/dom-tree-layout';
+import { ELEMENT_LAYOUT_EVENT } from '@platform/ui-testing-solid-dom-client/dom-layout';
+import { layoutDomTree } from '@platform/ui-testing-solid-dom-client/dom-tree-layout';
 
 // regression: solid-dom-unchanged-layout-remeasures
 test('an unchanged 390 by 844 layout does not notify measurements again', () => {

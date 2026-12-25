@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import { expectBoardFacing } from '@libs/runtime-harness-ts/game-session-journey';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { expectBoardFacing } from '@product/app-shell-harness/game-session-journey';
 
 function productionBoard(side: 'white' | 'black' | null): Driver {
   const unused = (): never => {

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   arrayOf,
   checked,
@@ -30,7 +30,7 @@ const workflow = checked(
   Bun.YAML.parse(
     readFileSync(
       new URL(
-        '../../../.github/workflows/ci-failure-issues.yml',
+        '../../../../.github/workflows/ci-failure-issues.yml',
         import.meta.url
       ),
       'utf8'
@@ -461,7 +461,7 @@ test('suppresses Release and Infra failure issues while manual factory-paused is
 
 // regression: failure-issues-assigned-to-organization
 test('no workflow falls back to the repository owner, which can be an organization GitHub cannot assign', () => {
-  const directory = new URL('../../../.github/workflows/', import.meta.url);
+  const directory = new URL('../../../../.github/workflows/', import.meta.url);
   const owners = readdirSync(directory).flatMap((name) =>
     [
       ...readFileSync(new URL(name, directory), 'utf8').matchAll(

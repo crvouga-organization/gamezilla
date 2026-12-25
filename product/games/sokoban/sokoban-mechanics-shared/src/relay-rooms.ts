@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Frame } from './relay-frame';
 
 type Plan = { width: number; floor: string; centers: number[] };

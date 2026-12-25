@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { gaps, overlaps } from '@pkgs/dmn-shared-ts/analyze';
-import { generateCases } from '@pkgs/dmn-shared-ts/cases';
-import { evaluateDecision } from '@pkgs/dmn-shared-ts/evaluate';
-import { inputClasses } from '@pkgs/dmn-shared-ts/partition';
+import { gaps, overlaps } from '@platform/dmn-shared/analyze';
+import { generateCases } from '@platform/dmn-shared/cases';
+import { evaluateDecision } from '@platform/dmn-shared/evaluate';
+import { inputClasses } from '@platform/dmn-shared/partition';
 import type { TableSpec } from './fixtures/table';
 import { decisionOf } from './fixtures/table';
 

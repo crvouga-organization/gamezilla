@@ -1,30 +1,30 @@
-import { boardFor, PRESETS } from '@libs/battleship-shared-ts/battleship-board';
-import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
-import {
-  BATTLESHIP_PREFIX,
-  type BattleshipPosition,
-  decodeBattleshipPosition,
-  otherSide,
-  readBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
-import {
-  powerRuleOf,
-  turnRuleOf,
-} from '@libs/battleship-shared-ts/battleship-salvo';
-import { isNoTouch } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   boardOnly,
   fixedPlayers,
   type GameFrame,
   type GameOptionGroup,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import {
   requireTwoPlayerSide,
   TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { boardFor, PRESETS } from '@product/battleship-shared/battleship-board';
+import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
+import {
+  BATTLESHIP_PREFIX,
+  type BattleshipPosition,
+  decodeBattleshipPosition,
+  otherSide,
+  readBattleshipPosition,
+} from '@product/battleship-shared/battleship-position';
+import {
+  powerRuleOf,
+  turnRuleOf,
+} from '@product/battleship-shared/battleship-salvo';
+import { isNoTouch } from '@product/battleship-shared/battleship-spacing';
 import type { JSX } from '@solidjs/web';
 import { statusText } from './battleship-status';
 

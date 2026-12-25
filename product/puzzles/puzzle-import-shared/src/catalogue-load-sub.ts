@@ -1,5 +1,8 @@
-import { defineSub, type SubManifest } from '@libs/sub-shared-ts/manifest';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import {
+  defineSub,
+  type SubManifest,
+} from '@product/app-module-shared/manifest';
 import { catalogueSources } from './catalogue-load';
 import { CATALOGUE_LOAD_MUTATIONS } from './catalogue-load-mutations';
 import { catalogueLoadQuery } from './catalogue-load-query';

@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   applySokobanMove,
   decodeSokobanAction,
   encodeSokobanAction,
   sokobanComplete,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { solveSokoban } from '@libs/sokoban-shared-ts/sokoban-solver';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/sokoban-shared/sokoban-position';
+import { solveSokoban } from '@product/sokoban-shared/sokoban-solver';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
+import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
 import fc from 'fast-check';
 import {
   boardOf,

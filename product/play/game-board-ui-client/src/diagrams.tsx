@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { usePreviewLabel } from '@pkgs/ui-root-client-ts/preview-thumbnail';
+import { assert } from '@platform/assert-shared/singleton';
+import { usePreviewLabel } from '@platform/ui-client/preview-thumbnail';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { CellGridBoard, type CellGridCell } from './cell-grid-board';

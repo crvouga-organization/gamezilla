@@ -5,10 +5,10 @@ import {
   type SqlClient,
   type SqlTx,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import { retypeSql } from '@platform/sql-shared/sql';
 import { isCoalescableRead } from './coalesce-postgres-reads';
 import { createTxChunkScheduler } from './dispatch-postgres-tx-chunks';
 import { partitionTxWave } from './partition-postgres-tx-wave';
@@ -27,7 +27,7 @@ const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
 const TX_BATCHED_SYMBOL = Symbol.for(
-  '@pkgs/sql-client-postgres-server-ts/tx-batched'
+  '@platform/sql-client-postgres-server/tx-batched'
 );
 
 export function isPostgresTransactionBatched(db: object): boolean {

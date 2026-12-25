@@ -7,10 +7,10 @@
       "domain": "multiplayer",
       "system": "live-counting-race-network",
       "sources": [
-        "libs/game-session-client-ts",
-        "libs/game-session-shared-ts",
-        "libs/game-simulation-shared-ts",
-        "pkgs/room-root-server-ts"
+        "product/play/game-session-client",
+        "product/play/game-session-shared",
+        "product/play/game-simulation-shared",
+        "platform/room/room-server"
       ],
       "mechanisms": ["invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -26,14 +26,14 @@
       "domain": "multiplayer",
       "system": "live.games",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-shared-ts",
-        "libs/game-session-client-ts",
-        "libs/game-session-harness-ts",
-        "libs/spaces-shared-ts",
-        "pkgs/room-root-client-ts",
-        "pkgs/room-root-server-ts",
-        "pkgs/room-root-harness-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-shared",
+        "product/play/game-session-client",
+        "product/play/game-session-harness",
+        "product/spaces/spaces-shared",
+        "platform/room/room-client",
+        "platform/room/room-server",
+        "platform/room/room-harness"
       ],
       "mechanisms": [
         "model-based",
@@ -100,7 +100,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the committed race, each displayed distance and the controls applied",
-      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "basis": "product/play/game-session-harness/tests/live-network-regression.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -112,7 +112,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the two moments that contradict each other",
-      "basis": "specs/play/game-sessions.feature",
+      "basis": "product/play/specs/game-sessions.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -124,7 +124,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the part of the game and the number of the moment",
-      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "basis": "product/play/game-session-harness/tests/concurrent-live-rooms.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -136,7 +136,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first result and the later one",
-      "basis": "specs/play/game-session-connection.feature",
+      "basis": "product/play/specs/game-session-connection.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -148,7 +148,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input that counted without being sent once more",
-      "basis": "specs/play/game-session-connection.feature",
+      "basis": "product/play/specs/game-session-connection.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -160,7 +160,7 @@
       "timing": "closed",
       "severity": "medium",
       "evidence": "who still runs something and how much",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -172,7 +172,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the device and the moment it did not ask for",
-      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "basis": "product/play/game-session-harness/tests/concurrent-live-rooms.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -184,7 +184,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "who runs more than one loop and how many",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -196,7 +196,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the input nobody chose",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -208,7 +208,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the result and what was missing for it",
-      "basis": "specs/light-cycles/light-cycles-connection.feature",
+      "basis": "product/games/light-cycles/specs/light-cycles-connection.feature",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -220,7 +220,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
-      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -232,7 +232,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "what still runs, the status of the game and who is away",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -244,7 +244,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the viewer and the two distances",
-      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "basis": "product/play/game-session-harness/tests/live-network-regression.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -256,7 +256,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the viewers that differ and how",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
     }

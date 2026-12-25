@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nearbyClock } from '@libs/game-matchmaking-client-ts/nearby-clock';
+import { nearbyClock } from '@product/game-matchmaking-client/nearby-clock';
 
 const queues = (...clocks: readonly string[]) =>
   clocks.map((timeControl) => ({ timeControl, searching: 1 }));

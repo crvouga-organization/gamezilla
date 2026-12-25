@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ScreenBreadcrumbTrail } from '@pkgs/ui-root-client-ts/screen-breadcrumb-trail';
+import { ScreenBreadcrumbTrail } from '@platform/ui-client/screen-breadcrumb-trail';
 import { screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';

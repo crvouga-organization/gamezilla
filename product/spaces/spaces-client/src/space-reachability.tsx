@@ -1,8 +1,8 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

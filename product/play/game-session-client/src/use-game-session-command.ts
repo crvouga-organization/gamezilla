@@ -1,26 +1,26 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { gameSessionCreatorRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { usePrepareSpaceCommand } from '@libs/spaces-client-ts/space-module-context';
-import { useSpaceOpenRooms } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { gameSessionCreatorRefusal } from '@product/game-session-shared/game-session-refusal';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { usePrepareSpaceCommand } from '@product/spaces-client/space-module-context';
+import { useSpaceOpenRooms } from '@product/spaces-client/space-open-rooms-store';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   SpaceField,
   useSpaceColumn,
-} from '@libs/spaces-client-ts/use-space-column';
-import { useSpaceHostConnection } from '@libs/spaces-client-ts/use-space-host-connection';
+} from '@product/spaces-client/use-space-column';
+import { useSpaceHostConnection } from '@product/spaces-client/use-space-host-connection';
 import {
   SPACE_ROOM_NAME,
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/spaces-client/use-space-room-selector';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createSignal, onCleanup } from 'solid-js';
 import { confirmGameSessionChoice } from './confirm-game-session-choice';
 import { gameSessionHostKnownAbsent } from './game-session-host-absence';

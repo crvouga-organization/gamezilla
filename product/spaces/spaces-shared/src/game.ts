@@ -1,26 +1,26 @@
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   Message,
   MessageNamespace,
-} from '@pkgs/message-shared-ts/message';
-import type { MessageRouter } from '@pkgs/message-shared-ts/router';
-import type { ROOM_SERVICE_GRANT } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/message-shared/message';
+import type { MessageRouter } from '@platform/message-shared/router';
+import type { ROOM_SERVICE_GRANT } from '@platform/room-shared/service-identity';
 import type {
   HandleResult,
   RoomEffect,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/room-shared/types';
+import type { GameAutomation } from '@platform/turn-game-shared/game-automation';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
   RegisteredGame,
   RegisteredTurnGame,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { Random } from '@platform/uuid-shared/create-id';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { GamesRoomAttr } from './games';
 import type { SpaceFeedProjector } from './space-feed';

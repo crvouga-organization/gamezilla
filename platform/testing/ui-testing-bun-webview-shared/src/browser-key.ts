@@ -1,5 +1,5 @@
 // @io-wall-ok platform
-import type { KeyPhase } from '@pkgs/ui-testing-root-shared-ts/keys';
+import type { KeyPhase } from '@platform/ui-testing-shared/keys';
 import type { BunWebView } from './bun-webview-host';
 
 function browserKeyInit(key: string): KeyboardEventInit {

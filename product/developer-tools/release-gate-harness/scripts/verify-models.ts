@@ -3,24 +3,24 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { withSolverSlot } from '@libs/tools-harness-ts/solver-slots';
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { modelInvariants } from '@pkgs/quint-server-ts/simulate';
+import { recordEvidence } from '@platform/conformance-server/evidence-store';
+import { sha256 } from '@platform/conformance-shared/evidence';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { modelInvariants } from '@platform/quint-server/simulate';
 import {
   modelTemporalProperties,
   type TemporalResult,
   verifyTemporal,
-} from '@pkgs/quint-server-ts/temporal';
-import type { VerifyResult } from '@pkgs/quint-server-ts/verify';
-import { verify as quintVerify } from '@pkgs/quint-server-ts/verify';
+} from '@platform/quint-server/temporal';
+import type { VerifyResult } from '@platform/quint-server/verify';
+import { verify as quintVerify } from '@platform/quint-server/verify';
 import {
   DEFAULT_VERIFY_STEPS,
   DEFAULT_VERIFY_TIMEOUT_MS,
-} from '@pkgs/quint-shared-ts/registry';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
-import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
+} from '@platform/quint-shared/registry';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
+import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
+import { withSolverSlot } from '@platform/workspace-cli-harness/solver-slots';
 import type { PhaseArg } from './model-phase';
 import { parsePhaseArg } from './model-phase';
 import { withModelWorkspace } from './model-verify-workspace';

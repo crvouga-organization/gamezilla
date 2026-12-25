@@ -1,8 +1,10 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { RelayFloor } from '@product/sokoban-board-client/warehouse';
 import {
   type RelayAction,
   type RelayRun,
   relayRows,
-} from '@libs/sokoban-shared-ts/relay-room';
+} from '@product/sokoban-shared/relay-room';
 import {
   type Depot,
   delivered,
@@ -11,11 +13,9 @@ import {
   readDepot,
   relayWalk,
   stepRelay,
-} from '@libs/sokoban-shared-ts/relay-rules';
-import type { SokobanDirection } from '@libs/sokoban-shared-ts/sokoban-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/sokoban-shared/relay-rules';
+import type { SokobanDirection } from '@product/sokoban-shared/sokoban-types';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 
 import { createEffect, createMemo } from 'solid-js';
 

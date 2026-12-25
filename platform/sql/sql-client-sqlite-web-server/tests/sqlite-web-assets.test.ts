@@ -10,15 +10,15 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, win32 } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   buildSqlWorkers,
   hashedSqliteWorker,
   sqliteWebAssets,
-} from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
+} from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
 import { build, createServer } from 'vite';
 
-const REPO_ROOT = resolve(import.meta.dirname, '../../..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 
 // regression: flat-sqlite-worker-assets
 test('flat client workers produce every asset referenced by the browser', async () => {
@@ -164,7 +164,7 @@ test('a release names the database worker and its engine by their content', asyn
   const root = mkdtempSync(join(tmpdir(), 'sqlite-web-hashed-'));
   const urlModule = resolve(
     REPO_ROOT,
-    'pkgs/sql-client-sqlite-web-shared-ts/src/sqlite-worker-url.ts'
+    'platform/sql/sql-client-sqlite-web-shared/src/sqlite-worker-url.ts'
   );
   writeFileSync(
     join(root, 'index.html'),

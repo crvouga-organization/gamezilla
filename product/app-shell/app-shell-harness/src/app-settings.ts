@@ -1,12 +1,12 @@
-import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { nodeText, visible } from '@libs/harness-ts/observations';
-import { chooseOfflineCommand } from '@libs/harness-ts/offline-gestures';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import { markSoundBoundary } from '@libs/harness-ts/sounds-preference';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { APP_VERSION } from '@product/app-root-shared/app-metadata';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { nodeText, visible } from '@product/test-world-harness/observations';
+import { chooseOfflineCommand } from '@product/test-world-harness/offline-gestures';
+import { openSettings } from '@product/test-world-harness/shell-actions';
+import { markSoundBoundary } from '@product/test-world-harness/sounds-preference';
 
 const WAIT_MS = 15_000;
 

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { BLOCKED_TERMS } from '@pkgs/word-filter-shared-ts/blocklist';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { BLOCKED_TERMS } from '@platform/word-filter-shared/blocklist';
 import {
   containsAllowedWord,
   containsBlockedTerm,
   normalizeForMatch,
-} from '@pkgs/word-filter-shared-ts/match';
+} from '@platform/word-filter-shared/match';
 import fc from 'fast-check';
 
 const LEET: Readonly<Record<string, readonly string[]>> = {

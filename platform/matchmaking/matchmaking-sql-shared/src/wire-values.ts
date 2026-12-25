@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { FormulaWire } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
+import { assert } from '@platform/assert-shared/singleton';
+import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
 import { parseJsonValue } from './matchmaker-internals';
 
 type UnknownRecord = Record<string, unknown>;

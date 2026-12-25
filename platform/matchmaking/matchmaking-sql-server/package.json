@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/matchmaking-sql-server-ts",
+  "name": "@platform/matchmaking-sql-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-root-server-ts": "workspace:*",
-    "@pkgs/matchmaking-root-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-sql-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/matchmaking-server": "workspace:*",
+    "@platform/matchmaking-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
     "hono": "catalog:"
   },
   "devDependencies": {

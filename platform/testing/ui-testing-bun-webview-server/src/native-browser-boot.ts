@@ -1,6 +1,6 @@
 // @io-wall-ok platform environment
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import { browserCallDiagnostics } from './browser-call-diagnostics';
 import { serveBrowserProcess } from './browser-process-server';
 import { chromeDocumentLoad } from './chrome-document-load';

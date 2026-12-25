@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { QuotaGrant } from '@pkgs/permissions-shared-ts/quota-window';
-import { quotaWindowBounds } from '@pkgs/permissions-shared-ts/quota-window';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import type { QuotaGrant } from '@platform/policy-shared/quota-window';
+import { quotaWindowBounds } from '@platform/policy-shared/quota-window';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const HOUR = 3_600_000;

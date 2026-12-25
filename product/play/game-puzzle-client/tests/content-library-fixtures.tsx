@@ -1,6 +1,6 @@
-import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { libraryView } from './puzzle-fixture-views';

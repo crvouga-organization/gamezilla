@@ -4,7 +4,7 @@ variable "project" {
 
 variable "envs" {
   type        = any
-  description = "Every env file by name, resolved (envs.tfvars.json, written by libs/infra-server-ts/scripts/tofu.ts)."
+  description = "Every env file by name, resolved (envs.tfvars.json, written by product/infrastructure/infra-server/scripts/tofu.ts)."
 }
 
 variable "state" {

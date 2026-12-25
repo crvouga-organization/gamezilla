@@ -1,18 +1,18 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type {
-  GameCommandContext,
-  SharedGameModule,
-} from '@libs/spaces-shared-ts/game';
-import { GameScreenShown, GameSelected } from '@libs/spaces-shared-ts/games';
-import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
   type Message,
-} from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type {
+  GameCommandContext,
+  SharedGameModule,
+} from '@product/spaces-shared/game';
+import { GameScreenShown, GameSelected } from '@product/spaces-shared/games';
+import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
 
 export type ContentTrails = Readonly<
   Record<string, Readonly<Record<string, string | null>>>

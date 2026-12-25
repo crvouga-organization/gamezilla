@@ -1,12 +1,12 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 
 function readSelectedReviewPuzzleId(v: unknown): string | null {
   if (v === null) return null;

@@ -1,11 +1,11 @@
+import { t } from '@lingui/core/macro';
+import type { CompanionRemark } from '@platform/turn-game-shared/game-companion';
+import type { ChessVerdict } from '@product/chess-companion-shared/game-review';
+import type { MoveFact } from '@product/chess-companion-shared/move-facts';
 import {
   firstTold,
   pieceName,
-} from '@libs/chess-study-client-ts/chess-move-words';
-import { t } from '@lingui/core/macro';
-import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
-import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
-import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/chess-study-client/chess-move-words';
 import type { Lines } from './chess-companion-names';
 
 export const SLIP = {

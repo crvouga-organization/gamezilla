@@ -1,15 +1,18 @@
 import { expect, test } from 'bun:test';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { readGameSessionSeconds } from '@libs/game-session-harness-ts/game-session-clocks';
-import { returnToGameSessions } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { readGameSessionSeconds } from '@product/game-session-harness/game-session-clocks';
+import { returnToGameSessions } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

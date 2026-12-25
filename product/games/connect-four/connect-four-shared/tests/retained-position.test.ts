@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 
 // regression: connect-four-replay-normalizes-invalid-actions
 test('an empty accepted action is never replayed as a drop in column zero', () => {

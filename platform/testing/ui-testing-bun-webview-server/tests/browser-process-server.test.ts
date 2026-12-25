@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type BrowserDevice,
   createBrowserRequestHandler,
-} from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
-import { remoteBrowserDriver } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
+} from '@platform/ui-testing-bun-webview-server/browser-process-server';
+import { remoteBrowserDriver } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
 import {
   fakeDriver,
   messageField,

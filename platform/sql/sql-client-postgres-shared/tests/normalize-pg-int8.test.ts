@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   bigintToJsonSafe,
   normalizePgInt8Rows,
   normalizePgInt8Value,
-} from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
+} from '@platform/sql-client-postgres-shared/normalize-pg-int8';
 
 describe('bigintToJsonSafe', () => {
   test('safe int8 becomes number via decimal text (engine-safe)', () => {

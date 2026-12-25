@@ -1,9 +1,9 @@
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { GameSessionLayout } from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ScreenExampleFrame } from '@pkgs/ui-root-client-ts/fixtures/screen-example-frame';
+import { Button } from '@platform/ui-client/button';
+import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-frame';
+import { GameScreen } from '@product/game-ui-client/game-screen';
+import { GameSection } from '@product/game-ui-client/game-section';
+import { GameSessionLayout } from '@product/game-ui-client/game-session-layout';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import {

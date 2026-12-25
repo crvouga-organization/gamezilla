@@ -1,18 +1,18 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   type EventContract,
   validateEvent,
-} from '@pkgs/observability-root-shared-ts/event-contract';
-import { EXPERIENCE_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/event-contract';
+import { EXPERIENCE_TARGET_METRIC } from '@platform/observability-shared/experience-metrics';
 import {
   type MetricContract,
   SYNC_TARGET_METRIC,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
-import { allowlistedAttributes } from '@pkgs/observability-root-shared-ts/redaction';
+} from '@platform/observability-shared/metric-contract';
+import { allowlistedAttributes } from '@platform/observability-shared/redaction';
 import {
   LAYOUT_STABILITY_EVENT,
   WEB_VITAL_EVENT,
-} from '@pkgs/observability-root-shared-ts/web-vital';
+} from '@platform/observability-shared/web-vital';
 
 type RecordValue = Record<string, unknown>;
 const BROWSER_EVENTS: readonly EventContract[] = [

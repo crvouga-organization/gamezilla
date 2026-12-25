@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/bun-test-solid-client-ts",
+  "name": "@platform/bun-test-solid-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -25,9 +25,9 @@
     "@lingui/babel-plugin-lingui-macro": "catalog:",
     "@lingui/conf": "catalog:",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
     "@solidjs/babel-plugin": "catalog:",
     "@solidjs/testing-library": "catalog:",
     "@solidjs/web": "catalog:",
@@ -36,8 +36,8 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/babel__core": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

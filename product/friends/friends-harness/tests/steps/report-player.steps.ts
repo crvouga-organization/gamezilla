@@ -1,13 +1,13 @@
 import {
   blockPerson,
   openPersonFromSearch,
-} from '@libs/friends-harness-ts/person-actions';
+} from '@product/friends-harness/person-actions';
 import {
   harassmentReportStored,
   noLocalReports,
-} from '@libs/friends-harness-ts/relationship-reads';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/friends-harness/relationship-reads';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 When(
   '{actor} reports {actor} for harassment and blocks him',

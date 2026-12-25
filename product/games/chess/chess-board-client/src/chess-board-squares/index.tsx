@@ -1,22 +1,22 @@
 import {
   indexFromSquare,
   isSquare,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
-import { chessBoardLayerTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/geometry';
+import { chessBoardLayerTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   CellHighlight,
   Move,
   Position,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import {
   BOARD_UNITS,
   BOARD_VIEW_BOX,
   CELL_UNITS,
   cellTransform,
-} from '@pkgs/chess-board-root-shared-ts/board-units';
-import { bumpChessBoardRender } from '@pkgs/chess-board-root-shared-ts/render-counts';
+} from '@product/chess-board-shared/board-units';
+import { bumpChessBoardRender } from '@product/chess-board-shared/render-counts';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';

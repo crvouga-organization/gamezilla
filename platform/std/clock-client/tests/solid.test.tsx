@@ -8,9 +8,9 @@ import {
   useOptionalVisibilityPort,
   useShownChoice,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, onCleanup } from 'solid-js';
 

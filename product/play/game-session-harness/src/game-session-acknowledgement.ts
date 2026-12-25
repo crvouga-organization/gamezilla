@@ -1,8 +1,8 @@
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 type Acknowledged = { commandId: string; choice: GameSessionChoice };
 const acknowledged = new WeakMap<ProductHarness, Map<string, Acknowledged>>();

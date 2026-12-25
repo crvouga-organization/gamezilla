@@ -1,28 +1,28 @@
 import { expect } from 'bun:test';
-import { inMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { shownBoardPosition } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
+import { inMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
+import { shownBoardPosition } from '@product/game-matchmaking-harness/multiplayer-review';
 import {
   gameHistoryReviewPosition,
   openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+} from '@product/game-session-harness/game-history-review';
 import {
   anotherCompleteSetup,
   changeGameSessionPrivateSetup,
   chooseGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
-} from '@libs/game-session-harness-ts/game-session-private-setup';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+} from '@product/game-session-harness/game-session-private-setup';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   changeMatchedPrivateSetup,
   chooseMatchedPrivateSetup,
   matchedSideReadinessShown,
   ownMatchedPrivateSetup,
   showMatchedGame,
-} from '@libs/game-session-harness-ts/matched-game-private-setup';
-import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-setup-reach';
-import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/matched-game-private-setup';
+import { privateSetupsReaching } from '@product/game-session-harness/private-setup-reach';
+import { gameSessionSetupReadySides } from '@product/game-session-shared/game-session-state';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { toldOf } from './game-session-set-up-world';
 import { turnGameOf } from './game-world';
 import { told } from './matched-game';

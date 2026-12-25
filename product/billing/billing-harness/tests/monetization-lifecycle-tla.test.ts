@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@libs/billing-harness-ts/present-value';
+import { present } from '@product/billing-harness/present-value';
 import {
   RECONCILIATION_TLA_DIR,
   runModuleTlcPool,
   type TlcResult,
-} from '@libs/billing-harness-ts/reconciliation-tlc';
+} from '@product/billing-harness/reconciliation-tlc';
 
 const MONETIZATION_MODULE = 'monetization.tla';
 

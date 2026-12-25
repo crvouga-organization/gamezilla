@@ -1,9 +1,9 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
 import { type HubSocket, PubSubHub } from './hub';
 import {
   decodeHubGrants,

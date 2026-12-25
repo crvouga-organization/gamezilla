@@ -1,4 +1,4 @@
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+import { createMetric } from '@platform/observability-shared/metric-contract';
 
 const roundTrip = createMetric({
   name: 'app.room.round_trip.duration',

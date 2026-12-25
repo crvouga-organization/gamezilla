@@ -3,13 +3,13 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gcDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-gc';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
+import { gcDevOwner } from '@platform/dev-owner-server/dev-owner-gc';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
 import {
   ownerProcess,
   processSnapshot,
-} from '@pkgs/dev-owner-server-ts/dev-owner-state';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/dev-owner-server/dev-owner-state';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const fixture = join(import.meta.dirname, 'dev-owner-node-fixture.cjs');
 const runFixture = join(import.meta.dirname, 'dev-owner-run-fixture.cjs');

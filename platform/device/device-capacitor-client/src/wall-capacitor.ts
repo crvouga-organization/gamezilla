@@ -11,13 +11,13 @@ import { type ConnectionStatus, Network } from '@capacitor/network';
 import {
   buildHapticsPort,
   type HapticsPort,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
-} from '@pkgs/device-shared-ts/network-state';
-import { readWebNetworkState } from '@pkgs/device-shared-ts/web-network-state';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/device-shared/network-state';
+import { readWebNetworkState } from '@platform/device-shared/web-network-state';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { answerAppFileReads } from './wall-capacitor-app-files';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
 import {

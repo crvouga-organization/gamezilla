@@ -1,5 +1,5 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useTimers } from '@platform/clock-client/solid';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { type Accessor, createEffect, onCleanup } from 'solid-js';
 
 export const DEPARTURE_SETTLE_MS = 1_000;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { SpecUnit } from '@libs/harness-ts/spec-parts';
-import { partsOf } from '@libs/harness-ts/spec-parts';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { SpecUnit } from '@product/test-world-harness/spec-parts';
+import { partsOf } from '@product/test-world-harness/spec-parts';
 import type { StackPackage, StackRun } from './stack-shards';
 import {
   choosePartition,

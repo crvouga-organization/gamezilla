@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
-import { observePongRematch } from '@libs/runtime-harness-ts/pong-rematch-journey';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { JourneyHost } from '@product/app-shell-harness/journey-types';
+import { observePongRematch } from '@product/app-shell-harness/pong-rematch-journey';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 function wideCourt(

@@ -1,8 +1,8 @@
+import { t } from '@lingui/core/macro';
 import {
   type ConnectFour,
   decodeConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { t } from '@lingui/core/macro';
+} from '@product/connect-four-shared/connect-four';
 
 const verticalFour = '0101010';
 const verticalFive = '010101010';

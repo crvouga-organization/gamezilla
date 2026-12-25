@@ -1,14 +1,14 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import {
   getRequestReadScope,
   type RequestReadScope,
   requestReadSharing,
   requestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 
 type Row = Record<string, unknown>;
 

@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { Button } from '../button/index';

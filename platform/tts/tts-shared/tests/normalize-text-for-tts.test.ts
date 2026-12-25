@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
+import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
 
 describe('normalizeTextForTts', () => {
   test('replaces em dash with comma', () => {

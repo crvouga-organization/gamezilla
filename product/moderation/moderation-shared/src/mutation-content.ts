@@ -1,7 +1,7 @@
 import type {
   ContentRules,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 
 import type { ContentKind } from './policy';
 

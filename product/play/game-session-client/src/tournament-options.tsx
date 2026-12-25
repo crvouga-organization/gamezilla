@@ -1,19 +1,19 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import type { GamePositionRules } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   type Tournament,
   tournamentPosition,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/game-session-shared/space-tournament';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePositionRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { GameFrameOptions } from './game-frame-options';
 

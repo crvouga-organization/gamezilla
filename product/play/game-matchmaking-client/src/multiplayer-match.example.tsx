@@ -1,8 +1,14 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { connectFourAfter } from '@libs/game-session-client-ts/connect-four-story-game.example';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { IdProvider } from '@platform/uuid-client/solid';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
+import { GameSubject } from '@product/game-ui-client/game-subject';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   AVERY,
   CASEY,
@@ -11,14 +17,8 @@ import {
   PLAYBOT,
   ROBIN,
   SAM,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/spaces-story.example';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';

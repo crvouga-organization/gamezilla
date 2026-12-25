@@ -1,8 +1,8 @@
-import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
-import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { ContentAttemptPlace } from '@product/puzzle-draft-client/content-places';
+import type { PuzzleContentFrame } from '@product/puzzle-draft-client/puzzle-content-client';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';

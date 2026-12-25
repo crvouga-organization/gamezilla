@@ -1,4 +1,4 @@
-import { fieldOf } from '@pkgs/auth-inhouse-server-ts/json-record';
+import { fieldOf } from '@platform/sign-in-inhouse-server/json-record';
 
 export function stringFieldOf(body: unknown, field: string): string {
   const value = fieldOf(body, field);

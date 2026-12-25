@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { tournamentResults } from '@libs/game-session-client-ts/weekly-standings';
+import { gameFamily, gameSides } from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { tournamentResults } from '@product/game-session-client/weekly-standings';
 import {
   type HarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { initialHarnessPosition } from '@libs/game-session-harness-ts/simulation-fixtures';
+} from '@product/game-session-harness/harness-game';
+import { initialHarnessPosition } from '@product/game-session-harness/simulation-fixtures';
 import {
   ChangeTournament,
   tournamentRevision,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { gameFamily, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/space-tournament';
 import { present } from './present-value';
 import {
   tournamentRules as games,

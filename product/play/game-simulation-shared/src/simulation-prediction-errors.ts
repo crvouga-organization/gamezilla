@@ -1,5 +1,5 @@
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 
 export function simulationPredictionErrors(
   simulation: RegisteredSimulation,

@@ -1,13 +1,13 @@
 // @io-wall-ok timers
 import { expect, test } from 'bun:test';
-import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
 import {
   pgQueryRows,
   readLastInsertRowid,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { scope, session } from './pg-session';
 
 const balances = sql<

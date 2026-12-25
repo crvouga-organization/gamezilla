@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { RoomClient } from '@platform/room-client/room-client';
+import { gameRoomModule } from '@platform/room-harness/game-room';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { FakeTransport } from './fake-transport';
 import { CountingClientStorage } from './memory-storage';
 import { testPorts } from './ports';

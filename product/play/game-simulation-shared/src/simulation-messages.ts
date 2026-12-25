@@ -1,4 +1,4 @@
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
 
 const ns = createMessageNamespace('game-simulation');
 
@@ -121,4 +121,4 @@ export const SimulationInputRelayed = ns<SimulationRelayedInputPayload>(
   isRelayedInputPayload
 );
 
-export { RequestSimulationSnapshot } from '@libs/game-simulation-protocol-shared-ts/simulation-snapshot-request';
+export { RequestSimulationSnapshot } from '@product/game-simulation-protocol-shared/simulation-snapshot-request';

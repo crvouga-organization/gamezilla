@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem
 import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
-import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
 import { EXAMPLES } from '../src/example-group';
 import { refuseOutsideNetwork } from '../src/outside-network';
 import { limitsWith } from '../src/player-limits';

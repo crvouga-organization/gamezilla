@@ -1,17 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { IndexTimeoutResetError } from '@platform/db-indexes-postgres-shared/index-timeout';
 import {
   MIGRATE_RECONCILE_CONFIG,
   resolveConfig,
-} from '@pkgs/db-indexes-root-shared-ts/config';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+} from '@platform/db-indexes-shared/config';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   DbPort,
   ReconcileReport,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/db-indexes-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 import { remainingMigrationMs } from './index-deadline';
 
 const MAX_MIGRATE_RECONCILE_ROUNDS = 64;

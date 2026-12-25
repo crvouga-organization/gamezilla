@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { compileCssModule } from '@pkgs/bun-test-solid-client-ts/css-module';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { compileCssModule } from '@platform/bun-test-solid-client/css-module';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 test('report CSS isolates chess cells from table cells and flush content from markdown', () => {

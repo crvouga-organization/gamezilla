@@ -1,9 +1,9 @@
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import { holdStackLock } from '@libs/harness-ts/stack-lock';
-import { stackManifestPath } from '@libs/harness-ts/stack-manifest';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import { holdStackLock } from '@product/test-world-harness/stack-lock';
+import { stackManifestPath } from '@product/test-world-harness/stack-manifest';
 import { multiplayerTransaction } from './multiplayer-fixtures-core';
 
 const POOL_WAIT_MS = 180_000;

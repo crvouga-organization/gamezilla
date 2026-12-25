@@ -1,15 +1,15 @@
-import { simulationDevicePayload } from '@libs/game-session-harness-ts/simulation-device-room';
-import {
-  SimulationStateChanged,
-  SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ROOM_SERVER_ENDPOINT } from '@pkgs/room-root-harness-ts/network';
+import { assert } from '@platform/assert-shared/singleton';
+import { ROOM_SERVER_ENDPOINT } from '@platform/room-harness/network';
 import {
   type ClientToServerWire,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import { simulationDevicePayload } from '@product/game-session-harness/simulation-device-room';
+import {
+  SimulationStateChanged,
+  SubmitSimulationInput,
+} from '@product/game-simulation-shared/simulation-messages';
 
 type Tally = { frames: number; bytes: number; maxFrameBytes: number };
 const empty = (): Tally => ({ frames: 0, bytes: 0, maxFrameBytes: 0 });

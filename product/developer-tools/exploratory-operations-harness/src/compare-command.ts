@@ -1,26 +1,26 @@
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { comparisonStarter } from '@libs/exploratory-testing-harness-ts/comparison-process';
-import { readExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import { comparisonStarter } from '@product/exploratory-testing-harness/comparison-process';
+import { readExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
 import type {
   ComparisonPlan,
   ComparisonReport,
   PlannedComparison,
-} from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
+} from '@product/exploratory-testing-harness/fidelity-comparisons';
 import {
   compareScenarios,
   comparisonSummary,
-} from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
+} from '@product/exploratory-testing-harness/fidelity-comparisons';
 import {
   readJsonFile,
   writeJsonFile,
-} from '@libs/exploratory-testing-harness-ts/json-files';
-import { currentCommit } from '@libs/scenario-player-harness-ts/checkout';
-import { whyNoStack } from '@libs/scenario-player-harness-ts/plain-environment';
-import { playReplays } from '@libs/scenario-player-harness-ts/play-replays';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+} from '@product/exploratory-testing-harness/json-files';
+import { currentCommit } from '@product/scenario-player-harness/checkout';
+import { whyNoStack } from '@product/scenario-player-harness/plain-environment';
+import { playReplays } from '@product/scenario-player-harness/play-replays';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 import type { Command, CommandSurroundings } from './command';
 import { required } from './command';
 import { readFinding } from './tracked-findings';

@@ -9,7 +9,7 @@ import {
   STORY_RESULT,
   STORY_SOLVED,
   withScreenFrame,
-} from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
+} from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';

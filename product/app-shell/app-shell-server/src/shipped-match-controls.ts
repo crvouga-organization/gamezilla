@@ -1,4 +1,4 @@
-import type { MatchControlEntry } from '@libs/game-session-server-ts/match-control-catalog';
+import type { MatchControlEntry } from '@product/game-session-server/match-control-catalog';
 
 export const SHIPPED_MATCH_CONTROLS: readonly MatchControlEntry[] = [
   { id: 'chess', namespace: '', clockChoices: true, customIncrement: true },

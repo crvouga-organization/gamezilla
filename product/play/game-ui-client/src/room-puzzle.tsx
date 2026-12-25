@@ -1,21 +1,21 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { CompanionPrompt } from '@pkgs/ui-root-client-ts/companion-voice';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import type { CompanionPrompt } from '@platform/ui-client/companion-voice';
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
   ListChecksIcon,
   RotateCcwIcon,
   UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-client/icons';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import type { RoomPuzzlePack } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

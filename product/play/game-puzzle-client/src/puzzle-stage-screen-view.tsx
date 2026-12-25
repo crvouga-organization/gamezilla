@@ -1,5 +1,5 @@
-import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Audience } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { PuzzleBoardFrame } from './puzzle-board-frame';

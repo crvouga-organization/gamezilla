@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createRoomConnectionKey } from '@pkgs/room-root-client-ts/room-connection-key';
+import { createRoomConnectionKey } from '@platform/room-client/room-connection-key';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 test('seventy fresh projections retain one connection until its identity changes', () => {

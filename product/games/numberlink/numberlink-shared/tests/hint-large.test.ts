@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { numberlinkImportedPacks } from '@libs/numberlink-shared-ts/numberlink-catalog';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import { numberlinkImportedPacks } from '@product/numberlink-shared/numberlink-catalog';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 
 const { rules, hint } = numberlinkPuzzleContent;
 const LARGEST = numberlinkImportedPacks.filter((pack) =>

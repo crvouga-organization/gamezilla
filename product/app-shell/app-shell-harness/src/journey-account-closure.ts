@@ -2,29 +2,32 @@ import { expect } from 'bun:test';
 import {
   exportDetailCategories,
   parseExportDetail,
-} from '@libs/account-privacy-harness-ts/export-detail';
+} from '@product/account-privacy-harness/export-detail';
 import {
   completeExport,
   confirmDeletion,
   openPrivacy,
   requestExport,
   reviewDeletion,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
+} from '@product/account-privacy-harness/privacy-actions';
 import {
   downloadedExport,
   privacyStatus,
-} from '@libs/account-privacy-harness-ts/privacy-reads';
+} from '@product/account-privacy-harness/privacy-reads';
 import {
   cancellationPending,
   membershipCannotRenew,
   pauseCancellation,
   resumeCancellation,
-} from '@libs/billing-harness-ts/account-privacy';
-import { openBilling } from '@libs/billing-harness-ts/billing-actions';
-import { restartApp } from '@libs/harness-ts/actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/billing-harness/account-privacy';
+import { openBilling } from '@product/billing-harness/billing-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { restartApp } from '@product/test-world-harness/actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import {
+  backToTabs,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 import { existing } from './journey-account';
 import { type Device, device } from './journey-app';
 import { checkout } from './journey-membership-return';

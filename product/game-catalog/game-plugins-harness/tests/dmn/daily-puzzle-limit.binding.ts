@@ -1,36 +1,36 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { chessPuzzlePlayerMoves } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { chessPuzzlePlayerMoves } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   RATE_PUZZLE_ATTEMPT,
   ratedPuzzleStartKey,
-} from '@libs/game-session-harness-ts/puzzle-fixtures';
-import { puzzleNamespaceOfGame } from '@libs/game-session-harness-ts/puzzle-pool';
-import { dailyPuzzleLimitApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { dailyPuzzleLimitClientLayer } from '@libs/permissions-harness-ts/client-layers';
-import { PERMISSIONS_MUTATIONS } from '@libs/permissions-shared-ts/mutations';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
-import { identityFor, personOf } from '@libs/permissions-shared-ts/people';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { startedEntries } from '@libs/permissions-shared-ts/puzzle-ledger';
-import { DAILY_PUZZLE_LIMIT_REASONS } from '@libs/permissions-shared-ts/reasons';
+} from '@product/game-session-harness/puzzle-fixtures';
+import { puzzleNamespaceOfGame } from '@product/game-session-harness/puzzle-pool';
+import { dailyPuzzleLimitApplicationLayer } from '@product/permissions-harness/application';
+import { dailyPuzzleLimitClientLayer } from '@product/permissions-harness/client-layers';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
+import type { CaseInput } from '@product/permissions-shared/people';
+import { identityFor, personOf } from '@product/permissions-shared/people';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { startedEntries } from '@product/permissions-shared/puzzle-ledger';
+import { DAILY_PUZZLE_LIMIT_REASONS } from '@product/permissions-shared/reasons';
 import {
   allOperations,
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { dailyPuzzleLimitServerLayer } from '@libs/permissions-shared-ts/server-layers';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/server';
+import { dailyPuzzleLimitServerLayer } from '@product/permissions-shared/server-layers';
 import { turnGamesHeldTo } from '../conformance-world';
 import { gamesSharingAllowance } from './shared-allowance';
 
 const [consumeQuota] = PERMISSIONS_MUTATIONS;
 
-const GAMES = turnGamesHeldTo('specs/play/daily-puzzle-limit.dmn');
+const GAMES = turnGamesHeldTo('product/play/specs/daily-puzzle-limit.dmn');
 
 function otherGame(game: TurnHarnessGame): TurnHarnessGame {
   const index = GAMES.indexOf(game);

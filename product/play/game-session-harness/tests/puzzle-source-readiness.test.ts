@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { usePuzzleFileGame } from '@libs/game-session-harness-ts/puzzle-file-game';
-import { savePuzzleFile } from '@libs/game-session-harness-ts/puzzle-source-ui';
+import { usePuzzleFileGame } from '@product/game-session-harness/puzzle-file-game';
+import { savePuzzleFile } from '@product/game-session-harness/puzzle-source-ui';
 import { fakeProductHarness } from './fake-product-harness';
 import { PILE_HEADER, pileSource } from './pile-catalogue-game';
 

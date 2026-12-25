@@ -1,4 +1,4 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import '../fonts';
 import '../application.css';
 import type { JSX } from '@solidjs/web';

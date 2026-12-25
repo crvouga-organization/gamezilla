@@ -10,9 +10,9 @@ import {
 } from '../src/capability-map';
 import { CONTRACT_CASES } from '../src/contract-cases';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
-test('docs/BROWSER.md is what the code says, else `bun run --cwd pkgs/browser-contract-harness-ts map`', () => {
+test('docs/BROWSER.md is what the code says, else `bun run --cwd platform/system/browser-contract-harness map`', () => {
   const written = readFileSync(join(ROOT, 'docs/BROWSER.md'), 'utf8');
   expect(written).toBe(capabilityDocument());
 });

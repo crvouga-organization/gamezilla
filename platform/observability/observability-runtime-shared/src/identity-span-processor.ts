@@ -4,15 +4,15 @@ import type {
   Span as SdkSpan,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 import type {
   IdentitySource,
   ObservabilityIdentity,
-} from '@pkgs/observability-root-shared-ts/identity';
-import { stampIdentity } from '@pkgs/observability-root-shared-ts/identity';
-import type { IdentityScope } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { scopeOf } from '@pkgs/observability-root-shared-ts/identity-scope';
+} from '@platform/observability-shared/identity';
+import { stampIdentity } from '@platform/observability-shared/identity';
+import type { IdentityScope } from '@platform/observability-shared/identity-scope';
+import { scopeOf } from '@platform/observability-shared/identity-scope';
 
 type OpenSpan = { readonly scope: IdentityScope; readonly span: SdkSpan };
 

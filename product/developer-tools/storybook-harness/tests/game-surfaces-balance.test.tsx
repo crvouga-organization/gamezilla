@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
-import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { GameStat } from '@pkgs/game-ui-client-ts/game-stat';
-import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { ProgressBar } from '@platform/ui-client/progress-bar';
+import { GamePlayerBar } from '@product/game-ui-client/game-player-bar';
+import { GameActions, GameSection } from '@product/game-ui-client/game-section';
+import { GameStat } from '@product/game-ui-client/game-stat';
+import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 
 const UI_SOURCE_ROOTS = [
-  '../../ui-root-client-ts/src',
-  '../../game-ui-client-ts/src',
-  '../../game-board-ui-client-ts/src',
-  '../../space-ui-client-ts/src',
+  '../../../../platform/ui/ui-client/src',
+  '../../../play/game-ui-client/src',
+  '../../../play/game-board-ui-client/src',
+  '../../../spaces/space-ui-client/src',
 ].map((path) => join(import.meta.dirname, path));
 const uiPath = (file: string): string =>
   UI_SOURCE_ROOTS.map((dir) => join(dir, file)).find((path) =>

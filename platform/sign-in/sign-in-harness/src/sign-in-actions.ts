@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   linkFlow,
   prepareLinkFlow,
@@ -6,24 +6,24 @@ import {
   signOutFlow,
   stealBearerFlow,
   unlinkFlow,
-} from '@pkgs/auth-inhouse-harness-ts/account-flows';
+} from '@platform/sign-in-inhouse-harness/account-flows';
 import {
   confirmPendingFlow,
   declinePendingFlow,
   signInFlow,
-} from '@pkgs/auth-inhouse-harness-ts/client-flows';
+} from '@platform/sign-in-inhouse-harness/client-flows';
 import {
   openEmailLinkFlow,
   requestEmailLinkFlow,
-} from '@pkgs/auth-inhouse-harness-ts/email-link-flows';
-import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
-import { seenIdentity } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
-import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
-import { requireActor } from '@pkgs/auth-inhouse-harness-ts/types';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+} from '@platform/sign-in-inhouse-harness/email-link-flows';
+import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import { seenIdentity } from '@platform/sign-in-inhouse-harness/provider-grants';
+import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
+import { requireActor } from '@platform/sign-in-inhouse-harness/types';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action } from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import { SIGN_IN_EVENTS, SIGN_IN_TROUBLE } from './sign-in-events';
 import { asked, somebodyIsIn } from './sign-in-moments';

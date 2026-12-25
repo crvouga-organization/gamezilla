@@ -1,6 +1,6 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join, raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { join, raw } from '@platform/sql-shared/sql';
 
 export type DispatchableTxItem = {
   readonly kind: 'read' | 'write';

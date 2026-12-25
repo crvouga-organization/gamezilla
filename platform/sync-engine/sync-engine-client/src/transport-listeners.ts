@@ -1,5 +1,5 @@
-import { checkpointTimeMs } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { checkpointTimeMs } from '@platform/sync-engine-shared/commit-checkpoint';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import type { MutationUploadRow } from './mutation-upload-queue';
 

@@ -4,7 +4,7 @@ import type {
   SpanExporter,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { FlushExportQueue } from './flush-export-queue';
 
 export const MAX_HELD_SPANS = 2_000;

@@ -1,8 +1,8 @@
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { blobField } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { SYNC_ENGINE_OPERATIONS } from '@pkgs/sync-engine-shared-ts/tables';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import { blobField } from '@platform/sync-engine-results-shared/blob-ref';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { SYNC_ENGINE_OPERATIONS } from '@platform/sync-engine-shared/tables';
 import * as z from 'zod';
 import {
   CATALOGUE_SOURCE_CONTENT_TYPE,

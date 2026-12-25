@@ -1,4 +1,4 @@
-import type { ScreenReport } from '@pkgs/experience-harness-ts/contracts';
+import type { ScreenReport } from '@product/experience-harness/contracts';
 
 export type Screen = ScreenReport['rows'][number];
 export const statuses = [

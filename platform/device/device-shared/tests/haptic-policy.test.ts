@@ -4,14 +4,14 @@ import {
   IMPACT_QUIET_MS,
   OUTCOME_REPEAT_MS,
   SELECTION_QUIET_MS,
-} from '@pkgs/device-shared-ts/haptic-policy';
-import type { HapticKind } from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptic-policy';
+import type { HapticKind } from '@platform/device-shared/haptics';
 import {
   createRecordingHaptics,
   HAPTIC_KINDS,
   isRecordingHaptics,
   noopHaptics,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 
 type Trigger = { readonly kind: HapticKind; readonly at: number };
 

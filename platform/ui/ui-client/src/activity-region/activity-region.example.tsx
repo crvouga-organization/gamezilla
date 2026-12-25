@@ -1,7 +1,7 @@
-import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ActivityRegion } from '@platform/ui-client/activity-region';
+import { Button } from '@platform/ui-client/button';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

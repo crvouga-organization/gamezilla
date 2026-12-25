@@ -89,7 +89,7 @@ function runs(job: Job | undefined): string {
   return (job?.steps ?? []).map((step) => step.run ?? '').join('\n');
 }
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 // regression: release-red-for-days-unnoticed
 test.each([

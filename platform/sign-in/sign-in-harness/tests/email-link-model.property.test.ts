@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   admitEmailLinkRequest,
   issueEmailLink,
   spendEmailLink,
-} from '@pkgs/auth-inhouse-harness-ts/email-link-model';
+} from '@platform/sign-in-inhouse-harness/email-link-model';
 import type {
   AuthModel,
   ModelEmailLink,
-} from '@pkgs/auth-inhouse-harness-ts/model';
-import { createAuthModel } from '@pkgs/auth-inhouse-harness-ts/model';
+} from '@platform/sign-in-inhouse-harness/model';
+import { createAuthModel } from '@platform/sign-in-inhouse-harness/model';
 import {
   AUTH_EMAIL_LINK_REQUEST_LIMIT,
   AUTH_EMAIL_LINK_TTL_MS,
   AUTH_EMAIL_LINK_WINDOW_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
 import fc from 'fast-check';
 
 const NUM_RUNS = 100;

@@ -1,13 +1,13 @@
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import {
   createPostgresDbScope,
   quotePgIdent,
-} from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
 
 export type EmulatesPostgresTestClientBundle = {
   readonly sqlClient: PostgresSqlClient;

@@ -1,8 +1,8 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Button } from '@platform/ui-client/button';
 import {
   DismissibleBanner,
   DismissibleBannerPortalProvider,
-} from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+} from '@platform/ui-client/dismissible-top-banner';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

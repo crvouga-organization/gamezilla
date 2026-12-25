@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 
 export const TELEMETRY_FLUSH_WINDOW_MS = 10_000;
 

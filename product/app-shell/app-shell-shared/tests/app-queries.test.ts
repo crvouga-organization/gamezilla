@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_QUERIES } from '@libs/runtime-shared-ts/app-queries';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { analyzeIndexability } from '@pkgs/db-indexes-root-shared-ts/indexability';
-import type { SchemaIndex } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import { pkSchemaIndexes } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
+import { analyzeIndexability } from '@platform/db-indexes-shared/indexability';
+import type { SchemaIndex } from '@platform/db-indexes-shared/schema-coverage';
+import { pkSchemaIndexes } from '@platform/db-indexes-shared/schema-coverage';
 import {
   assertQueryRegistryIndexable,
   extractWorkload,
-} from '@pkgs/sync-engine-shared-ts/extract-workload';
+} from '@platform/sync-engine-shared/extract-workload';
+import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 const CATALOG_TABLES = new Set<string>(['client_config']);
 

@@ -1,9 +1,9 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { PlusIcon } from '@platform/ui-client/icons';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Tabs, TabsList } from '@ui-sdk/solid/tabs';

@@ -1,19 +1,19 @@
+import { describeControl, keyboardStops } from '@platform/a11y-shared/controls';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorPage,
   keyboardElement,
   keyboardToStart,
   pressTab,
-} from '@libs/harness-ts/actor-page';
+} from '@product/test-world-harness/actor-page';
 import {
   actorUi,
   ensureActor,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { describeControl, keyboardStops } from '@pkgs/a11y-shared-ts/controls';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { openSettings } from '@product/test-world-harness/shell-actions';
+import { readSoundsOn } from '@product/test-world-harness/sounds-preference';
 import { turnSoundsOff } from './app-settings';
 
 function offeredControls(page: HTMLElement) {

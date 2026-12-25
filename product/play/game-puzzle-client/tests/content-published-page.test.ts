@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   CONTENT_PAGE_SIZE,
   PUBLISHED_PAGE_START,
-} from '@libs/game-puzzle-shared-ts/content-query-scope';
-import type { ContentDocument } from '@libs/game-puzzle-shared-ts/content-types';
-import { createPublishedPage } from '@libs/puzzle-draft-client-ts/use-content-pages';
+} from '@product/game-puzzle-shared/content-query-scope';
+import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
+import { createPublishedPage } from '@product/puzzle-draft-client/use-content-pages';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 const STAMP = Date.parse('2026-11-01T00:00:00.000Z');

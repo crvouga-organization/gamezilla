@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import type { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
+import { WebClientStorage } from '@platform/room-adapter-web-shared/client-storage';
+import type { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { WebClientStorage } from '@pkgs/room-adapter-web-shared-ts/client-storage';
+} from '@product/game-simulation-shared/simulation-messages';
 
 export function localByteStorage(bytes: Map<string, string>) {
   return new WebClientStorage('local-race', {

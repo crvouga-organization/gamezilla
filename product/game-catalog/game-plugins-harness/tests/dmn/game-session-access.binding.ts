@@ -1,28 +1,28 @@
-import { useGameSessionCan } from '@libs/game-session-client-ts/use-game-session-can';
-import { resourceRolesApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { useGameSessionCan } from '@product/game-session-client/use-game-session-can';
+import { resourceRolesApplicationLayer } from '@product/permissions-harness/application';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import type { CaseInput } from '@product/permissions-shared/people';
 import {
   capabilityOf,
   identityFor,
   personOf,
   spacePresenceOf,
-} from '@libs/permissions-shared-ts/people';
-import { serverEnforcementLayer } from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/people';
+import { serverEnforcementLayer } from '@product/permissions-shared/server';
 import {
   SPACE_ID,
   SPACE_TABLES,
   seedPlaceInSpaceOnDevice,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+} from '@product/spaces-harness/space-decision-world';
 import { gamesHeldTo } from '../conformance-world';
 import {
   performGameSessionDecision,
   seedGameSessionDecision,
 } from './game-session-decision-operations';
 
-const GAMES = gamesHeldTo('specs/play/game-session-access.dmn');
+const GAMES = gamesHeldTo('product/play/specs/game-session-access.dmn');
 
 function creatorOf(input: CaseInput, actorId: string): string {
   return spacePresenceOf(input) === 'host' ? actorId : 'someone-else';

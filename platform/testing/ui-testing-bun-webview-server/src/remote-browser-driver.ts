@@ -1,14 +1,14 @@
-import { isInventory } from '@pkgs/ui-testing-bun-webview-shared-ts/inventory-guard';
+import { isInventory } from '@platform/ui-testing-bun-webview-shared/inventory-guard';
 import type {
   ActiveFocus,
   Driver,
   DriverNode,
   ElementLayout,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import type {
   Inventory,
   InventoryCapable,
-} from '@pkgs/ui-testing-root-shared-ts/inventory';
+} from '@platform/ui-testing-shared/inventory';
 import type { ScreencastFrame } from './chrome-screencast';
 import type { VisibleRegion } from './document-region';
 

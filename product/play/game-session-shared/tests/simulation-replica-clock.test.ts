@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { continuousRaceGame } from './reference-continuous-game';
 
 test('presentation runs ahead of the latest snapshot, never falls behind what it showed, and restarts with a new game', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import type { SyncBillingOfferOptions } from '@libs/billing-shared-ts/sync-billing-offer';
-import { syncBillingOffer } from '@libs/billing-shared-ts/sync-billing-offer';
-import type { SubscriptionProviderModule } from '@pkgs/billing-root-shared-ts/provider-module';
-import { subscriptionCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionProviderModule } from '@platform/payments-shared/provider-module';
+import { subscriptionCallbackPath } from '@platform/payments-shared/providers';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import type { SyncBillingOfferOptions } from '@product/billing-shared/sync-billing-offer';
+import { syncBillingOffer } from '@product/billing-shared/sync-billing-offer';
 
 const now = () => 123;
 const log = createNoopLogger();

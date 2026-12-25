@@ -1,9 +1,9 @@
-import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
-import { isAuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isSignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { isAuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import { isSignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 
 export type CallbackOutcome =
   | { readonly kind: 'code'; readonly code: string }

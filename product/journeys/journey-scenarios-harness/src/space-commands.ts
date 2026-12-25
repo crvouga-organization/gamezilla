@@ -1,6 +1,4 @@
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { deviceMemberIdOf } from '@libs/harness-ts/identity';
+import { present } from '@platform/assert-shared/present';
 import {
   leaveSpace,
   reopenSpaceLink,
@@ -8,21 +6,23 @@ import {
   startSpace,
   startSpaceForOutcome,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { joinSpaceFromLink } from '@libs/spaces-harness-ts/space-link';
+} from '@product/spaces-harness/space-actions';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
 import {
   closeSpaceShare,
   removePersonFromSpace,
-} from '@libs/spaces-harness-ts/space-removal-actions';
-import { spaceScreenOf } from '@libs/spaces-harness-ts/space-screen-read';
+} from '@product/spaces-harness/space-removal-actions';
+import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
 import {
   hostingLimitShown,
   readSpaceLink,
   serverKnowsSpace,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { deviceMemberIdOf } from '@product/test-world-harness/identity';
 import type { Begun } from './belief';
 import { begun, createBelief } from './belief';
 import type { Device, Member } from './cast';

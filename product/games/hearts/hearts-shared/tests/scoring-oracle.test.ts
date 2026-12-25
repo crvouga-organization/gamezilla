@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { stepHearts } from '@libs/hearts-shared-ts/hearts-actions';
-import type { Card } from '@libs/hearts-shared-ts/hearts-cards';
+import { present } from '@platform/assert-shared/present';
+import { stepHearts } from '@product/hearts-shared/hearts-actions';
+import type { Card } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsFormat,
   type HeartsPosition,
   type Seat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsHands } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/hearts-shared/hearts-position';
+import { heartsHands } from '@product/hearts-shared/hearts-rules';
 import {
   penaltyPointsTaken,
   takenPoints,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-shared/hearts-tricks';
+import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 import { SUITS_HANDS, suitsDealPlays } from './hearts-deals';
 import { newTable, play } from './hearts-table';
 

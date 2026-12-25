@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   squareCenter,
   squareFromIndex,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
+} from '@product/chess-board-core-shared/geometry';
 import {
   measureBoardBox,
   squareAt,
-} from '@pkgs/chess-board-root-shared-ts/board-box';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-shared/board-box';
 import fc from 'fast-check';
 import { normalizeBoardSize } from '../src/chess-board-controller';
 

@@ -1,5 +1,5 @@
-import { extractQueryTables } from '@pkgs/sync-engine-shared-ts/extract-workload';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { extractQueryTables } from '@platform/sync-engine-shared/extract-workload';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 
 import { flattenSubs } from './flatten';
 import type { SubManifest } from './manifest';

@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   authorLeaderboard,
   folderNotes,
   folderSummary,
   notesTotal,
-} from '@pkgs/sync-engine-harness-ts/result-queries';
+} from '@platform/sync-engine-harness/result-queries';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-shared/queries-types';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 
 type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

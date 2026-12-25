@@ -1,15 +1,15 @@
-import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
-import {
-  type ApiRequestAsyncStore,
-  apiRequestAsyncLocalStorage,
-} from '@libs/app-root-shared-ts/request-scope';
-import { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   createHarnessAdapters,
   type HarnessAdapters,
-} from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/uuid-shared/harness-adapters';
+import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
+import {
+  type ApiRequestAsyncStore,
+  apiRequestAsyncLocalStorage,
+} from '@product/app-root-shared/request-scope';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 
 export const DEVICE = 'f362fe7c-d338-4893-b6f9-6654cc3b746d';
 

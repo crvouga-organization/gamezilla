@@ -1,7 +1,7 @@
 // @io-wall-ok clock timers random
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { present } from '@platform/assert-shared/present';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import type { RoomServerEnv } from './room-server-env';
 
 function unpredictableRandom(): number {

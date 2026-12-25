@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import {
   acceptBlack,
   becomeReady,
@@ -6,13 +7,12 @@ import {
   playGameSessionE4,
   readWhiteName,
   startReadyGame,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { stopActiveSpace } from '@libs/runtime-harness-ts/journey-gestures';
-import { startChessPuzzle } from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/app-shell-harness/game-session-journey';
+import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
+import { startChessPuzzle } from '@product/app-shell-harness/space-gestures';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { ride } from './actions/arcade';
 import { type Finish, flag } from './actions/material';
 import { accounts, friends, privacy } from './actions/people';

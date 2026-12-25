@@ -1,13 +1,13 @@
 // @io-wall-ok timers process environment
 
-import type { ConftestRunner } from '@libs/infra-shared-ts/plan-policy';
-import { providerInstallIsTransient } from '@libs/infra-shared-ts/plan-retry';
-import { redactInfraOutput } from '@libs/infra-shared-ts/redact-output';
+import type { ConftestRunner } from '@product/infra-shared/plan-policy';
+import { providerInstallIsTransient } from '@product/infra-shared/plan-retry';
+import { redactInfraOutput } from '@product/infra-shared/redact-output';
 import {
   mayPrintToolStdout,
   toolDeadline,
   toolProcessEnv,
-} from '@libs/infra-shared-ts/tofu-process-policy';
+} from '@product/infra-shared/tofu-process-policy';
 import { writeLine } from './stdout-line';
 
 export type ToolResult = {

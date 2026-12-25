@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
 import {
   brandHost,
   brandOrigin,
-} from '@libs/product-identity-shared-ts/brand-hosts';
+} from '@product/product-identity-shared/brand-hosts';
 import {
   resolveIdentityPlaceholders,
   resolveIdentityString,
-} from '@libs/product-identity-shared-ts/identity-placeholders';
+} from '@product/product-identity-shared/identity-placeholders';
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/product-identity';
 import {
   serviceName,
   technicalKey,
   technicalName,
-} from '@libs/product-identity-shared-ts/technical-names';
+} from '@product/product-identity-shared/technical-names';
 
 const SYNTHETIC: ProductIdentity = syntheticIdentity();
 

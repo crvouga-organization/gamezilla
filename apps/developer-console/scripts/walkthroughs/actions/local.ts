@@ -1,23 +1,23 @@
-import { observeBotGameJourney } from '@libs/runtime-harness-ts/bot-game-journey';
-import { readPublicGameSession } from '@libs/runtime-harness-ts/game-session-party-turn';
+import { expect } from '@playwright/test';
+import { observeBotGameJourney } from '@product/app-shell-harness/bot-game-journey';
+import { readPublicGameSession } from '@product/app-shell-harness/game-session-party-turn';
 import {
   openGameSetupInSpace,
   openTab,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
-import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+} from '@product/app-shell-harness/journey-gestures';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import {
   journey,
   localGames,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { authenticate } from './people';
 import { host, presence } from './play';
 import { hosting } from './variants';

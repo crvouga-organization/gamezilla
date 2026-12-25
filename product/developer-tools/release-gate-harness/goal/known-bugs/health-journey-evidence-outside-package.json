@@ -1,4 +1,4 @@
 {
-  "summary": "Live journey failures wrote evidence into apps/.cache instead of apps/product-ts/.cache, so Health and Deploy uploaded no artifacts.",
-  "regressionTest": "apps/product-ts/tests/live-browser.test.ts"
+  "summary": "Live journey failures wrote evidence into apps/.cache instead of apps/stack/.cache, so Health and Deploy uploaded no artifacts.",
+  "regressionTest": "apps/stack/tests/live-browser.test.ts"
 }

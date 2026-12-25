@@ -1,16 +1,16 @@
-import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node';
-import { MemberLeft } from '@libs/spaces-shared-ts/space-log-messages';
+import type { RoomState } from '@platform/room-shared/types';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import { MemberLeft } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceMembersRoomAttr,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/spaces-shared/space-members-messages';
 import {
   spaceRoomFounded,
   spaceRoomJoined,
   spaceRoomMembershipChanged,
-} from '@libs/spaces-shared-ts/space-withdrawal';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-shared/space-withdrawal';
 import type { SpaceDatabase } from './space-database';
 import type { SpaceDoor } from './space-door';
 import { PEOPLE, SPACE_ID, SPACE_TOPIC } from './space-people';

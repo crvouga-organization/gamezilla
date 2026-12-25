@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { readGameSessionName } from '@libs/game-session-harness-ts/game-session-names';
+import { readGameSessionName } from '@product/game-session-harness/game-session-names';
 import {
   gameSessionInvitationShown,
   readGameSessionInvitation,
-} from '@libs/game-session-harness-ts/game-session-reads';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { GAME_SESSION_SIDES } from '@libs/game-session-shared-ts/game-session-state';
-import { Then, When } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/game-session-reads';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { GAME_SESSION_SIDES } from '@product/game-session-shared/game-session-state';
+import { Then, When } from '@product/test-world-harness/define';
 import {
   choose,
   current,

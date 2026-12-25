@@ -1,21 +1,22 @@
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import { composeSubs } from '@product/app-module-shared/compose';
 import {
   AppStory,
   type AppStoryProps,
-} from '@libs/app-root-client-ts/app-story.example';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
+} from '@product/app-root-client/app-story.example';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { BILLING_SUB } from '@product/billing-shared/sub';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import { SEARCH_CLIENT } from '@product/search-client/sub-client';
 import {
   seedFriends,
   seedRequest,
-} from '@libs/spaces-client-ts/example-friendships.example';
+} from '@product/spaces-client/example-friendships.example';
 import {
   AVERY,
   CASEY,
@@ -24,15 +25,14 @@ import {
   ROBIN,
   SAM,
   seedPeople,
-} from '@libs/spaces-client-ts/example-people.example';
+} from '@product/spaces-client/example-people.example';
 import {
   GAME_NIGHT,
   ROBINS_SPACE,
   seedSpace,
-} from '@libs/spaces-client-ts/example-spaces.example';
-import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
+} from '@product/spaces-client/example-spaces.example';
+import { createSpacesClient } from '@product/spaces-client/sub-client';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
 import type { JSX } from '@solidjs/web';
 import { FRIENDS_CLIENT } from './sub-client';
 

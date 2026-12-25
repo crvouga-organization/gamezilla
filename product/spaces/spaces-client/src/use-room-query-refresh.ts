@@ -1,6 +1,6 @@
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useLogger } from '@platform/logger-client/solid';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { type Accessor, createEffect } from 'solid-js';
 
 export function useRoomQueryRefresh(

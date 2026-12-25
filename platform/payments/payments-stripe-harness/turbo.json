@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/billing-stripe-server-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/payments-stripe-server#src"
       ]
     }
   }

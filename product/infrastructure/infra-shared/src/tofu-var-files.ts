@@ -1,7 +1,7 @@
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/product-identity';
 import { ENV_SOURCES } from './envs';
 import { GLOBAL_SOURCE } from './global';
 import { ENVS_VAR_FILE, envVarFile, GLOBAL_VAR_FILE } from './tofu-command';

@@ -1,7 +1,7 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { puzzleClosingTransport } from '@libs/game-session-harness-ts/puzzle-closing-transport';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { puzzleClosingTransport } from '@product/game-session-harness/puzzle-closing-transport';
 import { fakeProductHarness } from './fake-product-harness';
 
 class Socket {

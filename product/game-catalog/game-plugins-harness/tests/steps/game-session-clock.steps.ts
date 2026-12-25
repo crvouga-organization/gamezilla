@@ -1,21 +1,21 @@
 import { expect } from 'bun:test';
-import { passMatchedGameTime } from '@libs/game-matchmaking-harness-ts/matched-game-wait';
+import { passMatchedGameTime } from '@product/game-matchmaking-harness/matched-game-wait';
 import {
   inMatchedGame,
   matchedGameOf,
   pairOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { clockLeftMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { clockLeftMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   readGameSessionSeconds,
   readGameSessionTime,
-} from '@libs/game-session-harness-ts/game-session-clocks';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionTimeLeft } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-session-clocks';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   choose,
   chosen,

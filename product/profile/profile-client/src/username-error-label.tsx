@@ -1,8 +1,8 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
-} from '@libs/profile-shared-ts/username';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/profile-shared/username';
 
 export function useUsernameErrorText(): (
   error: { readonly code: string } | null

@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/object-store-node-fs-server-ts#src",
-        "@pkgs/object-store-root-shared-ts#src",
-        "@pkgs/postgres-local-shared-ts#src"
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/postgres-local-shared#src"
       ]
     }
   }

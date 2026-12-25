@@ -1,13 +1,13 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
+import { Avatar } from '@platform/ui-client/avatar';
 
 import {
   LogOutIcon,
   MenuIcon,
   SettingsIcon,
   UserIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+} from '@platform/ui-client/icons';
+import type { OverflowMenuAction } from '@platform/ui-client/overflow-menu-button';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

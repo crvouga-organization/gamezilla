@@ -1,7 +1,7 @@
-import { EmbeddedFrame } from '@pkgs/ui-root-client-ts/embedded-frame';
-import { Pane } from '@pkgs/ui-root-client-ts/pane';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { EmbeddedFrame } from '@platform/ui-client/embedded-frame';
+import { Pane } from '@platform/ui-client/pane';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

@@ -1,13 +1,12 @@
 import { expect, test } from 'bun:test';
-import { ChessPuzzleAttr } from '@libs/chess-puzzle-shared-ts/chess-puzzle-entities';
-import { chessPuzzles } from '@libs/chess-puzzle-shared-ts/chess-puzzles';
+import { present } from '@platform/assert-shared/present';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
+import { ChessPuzzleAttr } from '@product/chess-puzzle-shared/chess-puzzle-entities';
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 import {
   lichessPuzzleSource,
   validateLichessPuzzleRow,
-} from '@libs/chess-puzzle-shared-ts/puzzle-records';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/chess-puzzle-shared/puzzle-records';
 
 const entry = {
   PuzzleId: 'castle',

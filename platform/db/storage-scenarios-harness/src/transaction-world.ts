@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { createBankTables } from './fixture-tables';
 import type { Schedule } from './postgres-cluster';
 import { scheduleOn } from './postgres-cluster';

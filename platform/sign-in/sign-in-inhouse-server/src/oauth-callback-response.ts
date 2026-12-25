@@ -1,4 +1,4 @@
-import { renderAuthorizationReturn } from '@pkgs/ui-tools-server-ts/documents';
+import { renderAuthorizationReturn } from '@platform/ui-tools-server/documents';
 export function oauthCallbackResponse(
   target: URL,
   requestUrl: string

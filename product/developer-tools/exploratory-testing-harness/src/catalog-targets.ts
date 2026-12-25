@@ -1,6 +1,6 @@
-import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { RunsAtFidelities } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+import type { RunsAtFidelities } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import { committedCatalog } from '@product/scenario-catalog-harness/catalog-files';
+import { SCENARIO_GROUPS } from '@product/scenario-catalog-harness/scenario-groups';
 import type { TargetGroup } from './stint-plan';
 
 export type KnownTarget = RunsAtFidelities & {

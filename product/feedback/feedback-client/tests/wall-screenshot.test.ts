@@ -1,7 +1,7 @@
 // @io-wall-ok network clock timers
 
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { captureEvidence } from '@pkgs/ui-shell-client-ts/evidence';
+import { captureEvidence } from '@product/ui-shell-client/evidence';
 import * as screenshotLibrary from 'modern-screenshot';
 import { SCREENSHOT_DEADLINE_MS } from '../src/controller';
 

@@ -2,17 +2,20 @@ import { expect } from 'bun:test';
 import {
   knownPuzzleLinePoint,
   knownPuzzlePreviousPoint,
-} from '@libs/game-session-harness-ts/puzzle-line-layout';
+} from '@product/game-session-harness/puzzle-line-layout';
 import {
   readPuzzleBoardPosition,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { useReviewControl } from '@libs/game-session-harness-ts/puzzle-review-records';
-import { stepThroughPuzzleLine } from '@libs/game-session-harness-ts/puzzle-screen';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor, PuzzleLinePoint } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-probe';
+import { useReviewControl } from '@product/game-session-harness/puzzle-review-records';
+import { stepThroughPuzzleLine } from '@product/game-session-harness/puzzle-screen';
+import { Then, When } from '@product/test-world-harness/define';
+import type {
+  Actor,
+  PuzzleLinePoint,
+} from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   focusPuzzle,

@@ -6,7 +6,7 @@ import {
   type Workspace,
   workspaceCategory,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { isRecord, parseJson } from './json-narrow';
 import { workspaceGlobs } from './workspace-globs';
 
@@ -62,11 +62,7 @@ function storyInputs(workspaces: readonly Workspace[]): string[] {
   });
 }
 
-const MUTATION_APPS = new Set([
-  '@apps/product-ts',
-  '@apps/product-client-ts',
-  '@apps/product-api-ts',
-]);
+const MUTATION_APPS = new Set(['@apps/stack', '@apps/client', '@apps/api']);
 
 function mutationInputs(workspaces: readonly Workspace[]): string[] {
   const files = new Bun.Glob(MUTATIONS.slice(1));
@@ -95,25 +91,25 @@ type InputRule = {
 
 const RULES: readonly InputRule[] = [
   {
-    name: '@apps/product-client-ts',
+    name: '@apps/client',
     task: /^test$/,
     suffixes: [MANIFEST],
     inputs: gameManifestInputs,
   },
   {
-    name: '@libs/games-harness-ts',
+    name: '@product/game-plugins-harness',
     task: /^test(?:$|:contract(?:$|:))/,
     suffixes: [MANIFEST],
     inputs: gameManifestInputs,
   },
   {
-    name: '@pkgs/ui-root-harness-ts',
+    name: '@product/storybook-harness',
     task: /^storybook:build$/,
     suffixes: STORIES,
     inputs: storyInputs,
   },
   {
-    name: '@pkgs/sync-engine-harness-ts',
+    name: '@platform/sync-engine-harness',
     task: /^test$/,
     suffixes: [MUTATIONS],
     inputs: mutationInputs,
@@ -134,7 +130,7 @@ function repositoryInputRules(root: string): readonly InputRule[] {
   const catalogGlobs = legacy ? ['libs/*'] : packageGlobs;
   return [
     {
-      name: '@pkgs/db-schema-root-harness-ts',
+      name: '@platform/db-schema-harness',
       task: /^test$/,
       suffixes: [TYPESCRIPT],
       inputs: () => [
@@ -145,7 +141,7 @@ function repositoryInputRules(root: string): readonly InputRule[] {
       ],
     },
     {
-      name: '@libs/scenario-catalog-harness-ts',
+      name: '@product/scenario-catalog-harness',
       task: /^test$/,
       suffixes: [CATALOG, MANIFEST, SCENARIO_SOURCES],
       inputs: () => [

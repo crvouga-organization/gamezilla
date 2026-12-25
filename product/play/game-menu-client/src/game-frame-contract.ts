@@ -1,12 +1,12 @@
-import type { PuzzleContentFrame } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import type {
   GameFrame,
   GameOptionGroup,
   GamePlayers,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import { FRAME_SEAT_LIMIT } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePositionRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { GAME_SIDES, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-frame';
+import { FRAME_SEAT_LIMIT } from '@platform/turn-game-shared/game-frame';
+import type { GamePositionRules } from '@platform/turn-game-shared/game-rules';
+import { GAME_SIDES, gameSides } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
 
 const isSeatCount = (count: unknown): count is number =>
   typeof count === 'number' &&

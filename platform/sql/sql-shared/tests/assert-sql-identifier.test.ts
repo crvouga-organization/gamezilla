@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   assertSqlIdentifier,
   assertSqlPrefix,
-} from '@pkgs/sql-root-shared-ts/assert-sql-identifier';
+} from '@platform/sql-shared/assert-sql-identifier';
 
 function registerThrowingCrashHandlerForTests(): () => void {
   return assert.registerCrashHandler({

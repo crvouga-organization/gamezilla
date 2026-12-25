@@ -1,4 +1,4 @@
-import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
 import catalog from './numberlink-catalog.json';
 import { type CatalogEntry, CatalogPuzzle } from './numberlink-catalog-puzzle';
 import { crossroads } from './numberlink-crossroads';

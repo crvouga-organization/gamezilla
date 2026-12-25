@@ -3,7 +3,7 @@ import {
   claimReleaseData,
   migratePostgresApp,
   selectMigrateDatabaseUrl,
-} from '@libs/runtime-server-ts/migrate';
+} from '@product/app-shell-server/migrate';
 
 // regression: deploy-migrate-stale-database-url
 test('migration prefers the live post-foundation database URL', () => {

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { longestOwnTurn } from '../src/history-turns';

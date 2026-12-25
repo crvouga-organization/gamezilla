@@ -2,18 +2,18 @@ import {
   leaveCheckout,
   managePlus,
   openBilling,
-} from '@libs/billing-harness-ts/billing-actions';
-import { STRIPE_PAGE } from '@libs/billing-harness-ts/billing-gestures';
+} from '@product/billing-harness/billing-actions';
+import { STRIPE_PAGE } from '@product/billing-harness/billing-gestures';
 import {
   fillTestCheckout,
   onCheckout,
   openCheckout,
   returnFromPortal,
-} from '@libs/billing-harness-ts/checkout-actions';
-import { registerBillingPages } from '@libs/billing-harness-ts/provider-pages.steps';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { visible } from '@libs/harness-ts/observations';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/checkout-actions';
+import { registerBillingPages } from '@product/billing-harness/provider-pages.steps';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { visible } from '@product/test-world-harness/observations';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 registerBillingPages<HarnessWorld>({
   showPlans: async (w) => {

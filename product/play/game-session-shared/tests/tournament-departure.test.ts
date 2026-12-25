@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { defineGame } from '../src/game-definition';
 import { gameSessionWinners } from '../src/game-session-outcome';
 import { GameSessionsAttr, newGameSession } from '../src/game-session-state';

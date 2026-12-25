@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createMatchmakingApp } from '@pkgs/matchmaking-root-server-ts/app';
-import { MatchmakingSchemaDriftError } from '@pkgs/matchmaking-root-shared-ts/errors';
+import { assert } from '@platform/assert-shared/singleton';
+import { createMatchmakingApp } from '@platform/matchmaking-server/app';
+import { MatchmakingSchemaDriftError } from '@platform/matchmaking-shared/errors';
 import type {
   CurrentSearch,
   SearchRequest,
-} from '@pkgs/matchmaking-root-shared-ts/identity';
+} from '@platform/matchmaking-shared/identity';
 import type {
   JoinInputRaw,
   Matchmaking,
@@ -14,8 +14,8 @@ import type {
   TickOptions,
   TickResult,
   UpdateFormulasInputRaw,
-} from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+} from '@platform/matchmaking-shared/matchmaking';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import type {
   DistanceFormula,
   JoinInput,
@@ -24,15 +24,15 @@ import type {
   RadiusOptions,
   StatusResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { FormationPorts } from '@pkgs/matchmaking-sql-shared-ts/match-pass';
-import type { MatchmakerOptions } from '@pkgs/matchmaking-sql-shared-ts/matchmaker';
-import { Matchmaker } from '@pkgs/matchmaking-sql-shared-ts/matchmaker';
-import { migrate } from '@pkgs/matchmaking-sql-shared-ts/migrate';
+} from '@platform/matchmaking-shared/types';
+import type { FormationPorts } from '@platform/matchmaking-sql-shared/match-pass';
+import type { MatchmakerOptions } from '@platform/matchmaking-sql-shared/matchmaker';
+import { Matchmaker } from '@platform/matchmaking-sql-shared/matchmaker';
+import { migrate } from '@platform/matchmaking-sql-shared/migrate';
 import { Hono } from 'hono';
 
 export type MatchmakingImplSqlOptions = MatchmakingConfig & {
-  readonly sqlClient: import('@pkgs/sql-client-root-shared-ts/interface').SqlClient;
+  readonly sqlClient: import('@platform/sql-client-shared/interface').SqlClient;
   readonly onFormed?: FormationPorts['onFormed'];
   readonly restrictionsFor?: FormationPorts['restrictionsFor'];
 };

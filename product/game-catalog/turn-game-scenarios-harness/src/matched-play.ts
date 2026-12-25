@@ -1,9 +1,12 @@
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { GameSide, TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides, winningSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type {
+  GameSide,
+  TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Playout, Verdict } from './referee';
 import { advance, legalAction } from './referee';
 

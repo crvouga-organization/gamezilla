@@ -1,9 +1,9 @@
+import sql from '@platform/sql-shared/sql';
 import {
   type DailyResultRow,
   dailyScore,
   dailyStreak,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-daily-shared/daily-results';
 import { contentClient } from './content-actions';
 import { contentActorId } from './content-identity';
 import type { ContentHarness } from './content-system';

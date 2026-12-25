@@ -1,12 +1,12 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
-import { useWaitForPaint } from '@pkgs/clock-client-ts/use-wait-for-paint';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   changeDestination,
   useOutcome,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import {
   type Accessor,
   createEffect,

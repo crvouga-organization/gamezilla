@@ -3,7 +3,7 @@ import {
   type ChessBoardLayer,
   chessBoardLayerTestId,
   parseChessBoardPaint,
-} from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/probe';
 import { flush } from 'solid-js';
 import { controls, session } from './study-view';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { harnessJourneyBrowser } from '@libs/runtime-harness-ts/harness-journey-browser';
+import { harnessJourneyBrowser } from '@product/app-shell-harness/harness-journey-browser';
 
 test('a native stack exposes browser observation with trusted provider and callback origins', async () => {
   const href = 'http://127.0.0.1:34307/o/oauth2/v2/auth';

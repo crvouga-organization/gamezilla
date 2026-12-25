@@ -1,9 +1,9 @@
-import { SIGNED_OUT_NOTICE_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import { SIGNED_OUT_NOTICE_KEY } from '@product/auth-shared/auth-storage-keys';
 import {
   parseSignedOutNotice,
   type SignedOutNotice,
-} from '@libs/auth-shared-ts/signed-out-notice';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
+} from '@product/auth-shared/signed-out-notice';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useSignedOutNotice(): {

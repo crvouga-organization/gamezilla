@@ -1,6 +1,6 @@
-import { actorVisibleLiveSpacesPredicateSql } from '@libs/spaces-shared-ts/actor-visible-spaces-sql';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { actorVisibleLiveSpacesPredicateSql } from '@product/spaces-shared/actor-visible-spaces-sql';
 
 export class MySpaceIdsLoader {
   constructor(private readonly db: SqlClient) {}

@@ -1,14 +1,14 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import {
   readJsonFile,
   readJsonIfPresent,
-} from '@libs/exploratory-testing-harness-ts/json-files';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { Player } from '@libs/scenario-player-harness-ts/player-process';
-import { startPlayer } from '@libs/scenario-player-harness-ts/player-process';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+} from '@product/exploratory-testing-harness/json-files';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
+import type { Player } from '@product/scenario-player-harness/player-process';
+import { startPlayer } from '@product/scenario-player-harness/player-process';
 import * as z from 'zod';
 import type { DetectionRequest, Explored } from './detection-request';
 import { readExplored } from './detection-request';
@@ -33,7 +33,7 @@ export type Answer =
 
 const ENTRY = join(import.meta.dir, 'detection-player.ts');
 const INSTALL_EDIT =
-  'libs/exploratory-self-test-harness-ts/src/install-edit.ts';
+  'product/developer-tools/exploratory-self-test-harness/src/install-edit.ts';
 const WATCH_EVERY_MS = 500;
 const LOADING_LIMIT_MS = 180_000;
 const SILENT_LIMIT_MS = 45_000;

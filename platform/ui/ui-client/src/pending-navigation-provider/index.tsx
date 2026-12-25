@@ -1,4 +1,4 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ConfirmationModal } from '../confirmation-modal/index';

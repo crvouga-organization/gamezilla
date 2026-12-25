@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isTabRoutePath } from '@libs/app-root-client-ts/product-app';
+import { isTabRoutePath } from '@product/app-root-client/product-app';
 
 const ROUTES = [
   { path: '/', tab: true },

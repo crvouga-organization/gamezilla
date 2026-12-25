@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import {
   type ColJson,
   declaredFromInput,
@@ -11,15 +8,18 @@ import {
   postColumns,
   TABLE,
   type VectorFile,
-} from '@pkgs/db-schema-root-harness-ts/conformance';
-import { FORMAL_ROOT } from '@pkgs/db-schema-root-harness-ts/toolchain';
-import { parseVectorFile } from '@pkgs/db-schema-root-harness-ts/vector-file-parse';
-import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+} from '@platform/db-schema-harness/conformance';
+import { FORMAL_ROOT } from '@platform/db-schema-harness/toolchain';
+import { parseVectorFile } from '@platform/db-schema-harness/vector-file-parse';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { fingerprintForIndexDef } from '@platform/db-schema-shared/index-fingerprint';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { raw } from '@platform/sql-shared/sql';
 
 const file = parseVectorFile(
   readFileSync(join(FORMAL_ROOT, 'vectors', 'server-plan.json'), 'utf8')

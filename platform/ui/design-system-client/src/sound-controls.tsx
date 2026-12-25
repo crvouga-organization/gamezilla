@@ -1,9 +1,9 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Volume2Icon, VolumeXIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Volume2Icon, VolumeXIcon } from '@platform/ui-client/icons';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { RangeControl } from '@platform/ui-client/range-control';
+import { SwapText } from '@platform/ui-client/text';
+import type { Tracking } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { PreferenceSwitchRow } from './preference-switches';

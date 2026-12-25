@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { publishDeploymentPolicy } from '@libs/permissions-server-ts/publish-deployment-policy';
-import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { buildPermissionPolicy } from '@libs/permissions-shared-ts/permission-policy';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
+import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 
 const clock: Clock = {
   now: () => Date.UTC(2026, 11, 21, 12),

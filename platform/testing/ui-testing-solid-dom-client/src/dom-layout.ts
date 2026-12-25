@@ -1,8 +1,8 @@
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
 import type {
   ElementLayout,
   TapPosition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 
 export const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
 

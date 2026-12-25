@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { readableSource } from '@pkgs/notification-adapter-shared-ts/authoritative-source';
-import { isNotificationShapedPath } from '@pkgs/notification-adapter-shared-ts/notification-paths';
+import { readableSource } from '@platform/notification-adapter-shared/authoritative-source';
+import { isNotificationShapedPath } from '@platform/notification-adapter-shared/notification-paths';
 import type {
   NotificationObservation,
   NotificationRoute,
-} from '@pkgs/notification-adapter-shared-ts/notification-route';
+} from '@platform/notification-adapter-shared/notification-route';
 import {
   auditNotificationRoutes,
   defineInteractiveReturn,
   defineNotificationRoute,
-} from '@pkgs/notification-adapter-shared-ts/notification-route';
+} from '@platform/notification-adapter-shared/notification-route';
 import { Hono } from 'hono';
 
 type Hint = { readonly orderId: string };

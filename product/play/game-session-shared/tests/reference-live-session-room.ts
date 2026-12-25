@@ -1,43 +1,43 @@
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import {
+  assertRoomModuleName,
+  type RoomState,
+} from '@platform/room-shared/types';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   MATCH_GAME_KEY,
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
+} from '@product/game-matchmaking-shared/match-room';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import {
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { SubmitMatchSimulationInput } from '@libs/game-session-shared-ts/simulation-match-input';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { gameModules } from '@libs/spaces-shared-ts/game-modules';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
+} from '@product/game-session-shared/game-session-state';
+import { SubmitMatchSimulationInput } from '@product/game-session-shared/simulation-match-input';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { gameModules } from '@product/spaces-shared/game-modules';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { ClientRoomStorage } from '@pkgs/room-root-shared-ts/core-storage';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import {
-  assertRoomModuleName,
-  type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-device-control';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 import { continuousRaceGame } from './reference-continuous-game';
 
 type HarnessTime = ReturnType<typeof createHarnessClock>;

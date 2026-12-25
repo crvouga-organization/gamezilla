@@ -1,7 +1,7 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import type { PortraitPurpose } from '@platform/ui-semantic-client/semantic-identity';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 
 export type FriendProfileAvatarProps = {

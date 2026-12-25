@@ -162,7 +162,7 @@ const CAPACITOR_IOS_SEGMENTS = new Set([
 ]);
 
 function isNativeHostSegment(path: string): boolean {
-  const host = 'apps/product-client-ts/';
+  const host = 'apps/client/';
   if (path.startsWith(host + 'ios/'))
     return CAPACITOR_IOS_SEGMENTS.has(path.slice(host.length + 4));
   const android = host + 'android/app/src/';

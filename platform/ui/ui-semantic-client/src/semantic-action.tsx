@@ -1,11 +1,8 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import {
-  createFocusTarget,
-  type FocusTarget,
-} from '@pkgs/ui-root-client-ts/focus';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
+import { Button } from '@platform/ui-client/button';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { createFocusTarget, type FocusTarget } from '@platform/ui-client/focus';
+import { Icon } from '@platform/ui-client/icon';
+import { IconButton } from '@platform/ui-client/icon-button';
 import {
   ArrowLeftIcon,
   ArrowLeftRightIcon,
@@ -55,20 +52,20 @@ import {
   UserPlusIcon,
   UsersIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
-import { explanationOf } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/ui-client/icons';
+import { getLayoutMode } from '@platform/ui-client/layout-props';
+import { explanationOf } from '@platform/ui-client/mutation-outcome-unknown-error';
+import { Pressable } from '@platform/ui-client/pressable';
 import {
   type UiCueChoice,
   useOptionalBreakpoint,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/theme-context';
 import {
   type UseMutationButtonParams,
   type UseMutationButtonResult,
   useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+} from '@platform/ui-client/use-mutation-button';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, untrack } from 'solid-js';
 import {
@@ -498,7 +495,7 @@ const taskSymbols = {
 
 export type ActionTask = keyof typeof taskSymbols;
 
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useToast } from '@platform/ui-client/toaster';
 import { outcomePlan } from './action-policy';
 
 type Outcome =
@@ -533,6 +530,6 @@ export function useOutcome() {
 export {
   useConfirmNavigation,
   usePendingOperation,
-} from '@pkgs/ui-root-client-ts/pending-navigation';
-export { useAfterOpeningReveal } from '@pkgs/ui-root-client-ts/render-application';
-export { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+} from '@platform/ui-client/pending-navigation';
+export { useAfterOpeningReveal } from '@platform/ui-client/render-application';
+export { changeDestination } from '@platform/ui-client/use-breadcrumb-nav';

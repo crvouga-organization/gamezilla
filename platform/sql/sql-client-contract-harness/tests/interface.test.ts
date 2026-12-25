@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { SqlClientWithPubSub } from '@pkgs/sql-client-root-shared-ts/impl-with-pub-sub';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import { SqlClientWithPubSub } from '@platform/sql-client-shared/impl-with-pub-sub';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { disconnectQuietly } from './harness-helpers';
 
 const adapters = createHarnessAdapters({ seed: 1 });

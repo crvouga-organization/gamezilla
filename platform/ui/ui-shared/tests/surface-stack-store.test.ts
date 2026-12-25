@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import {
   collectTabbable,
   nextTabStop,
-} from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+} from '@platform/ui-shared/focus-trap-logic';
 import {
   SURFACE_STACK_BASE,
   SURFACE_STACK_STEP,
-} from '@pkgs/ui-root-shared-ts/layers';
-import { createSurfaceStackStore } from '@pkgs/ui-root-shared-ts/surface-stack-store';
+} from '@platform/ui-shared/layers';
+import { createSurfaceStackStore } from '@platform/ui-shared/surface-stack-store';
 
 describe('createSurfaceStackStore', () => {
   test('assigns monotonic z-indexes and restores a remounted underlay slot', () => {

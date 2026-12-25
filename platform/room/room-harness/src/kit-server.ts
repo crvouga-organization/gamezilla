@@ -1,10 +1,10 @@
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { RoomHarnessServerPorts } from './api';
 import { scheduledCommandSink } from './command-views';
 import type { RoomKernel } from './room-kernel';

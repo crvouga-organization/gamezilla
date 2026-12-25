@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { killProcessTree } from './kill-process-tree';
 import { createRunnerResourceDiagnostics } from './runner-resource-io';
 import { dryRunPlan, resolveTurboCacheDir } from './turbo-preflight';
@@ -24,7 +24,7 @@ import { redactSecrets, taskStream } from './verify-shard-stream';
 import type { VerifyPlan } from './verify-shards';
 import { assignedTests } from './verify-unit-batches';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const MAX_DEPENDENCY_NODES = 100_000;
 const MAX_EXECUTION_PASSES = 1000;

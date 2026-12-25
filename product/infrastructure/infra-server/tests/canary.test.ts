@@ -5,7 +5,7 @@ import {
   isReadinessBody,
   measureWindow,
   type ProbeWindow,
-} from '@libs/infra-server-ts/canary';
+} from '@product/infra-server/canary';
 
 function windowOf(partial: Partial<ProbeWindow>): ProbeWindow {
   return {

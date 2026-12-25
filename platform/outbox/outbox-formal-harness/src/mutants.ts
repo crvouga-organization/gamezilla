@@ -6,16 +6,16 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { PACKAGE_DIR } from './paths';
 import { runTool } from './tool-run';
 
 const REPO_ROOT = findWorkspaceRoot(PACKAGE_DIR);
 const WORKSPACES = readWorkspaces(REPO_ROOT);
-const TARGET_PACKAGE = '@pkgs/outbox-shared-ts';
+const TARGET_PACKAGE = '@platform/outbox-shared';
 const TEST_PACKAGE = workspaceByName(
   WORKSPACES,
-  '@pkgs/outbox-harness-ts'
+  '@platform/outbox-harness'
 ).directory;
 
 export type Mutant = {

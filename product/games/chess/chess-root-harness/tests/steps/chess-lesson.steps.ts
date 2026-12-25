@@ -3,15 +3,15 @@ import {
   movePracticeQueen,
   openPracticeLesson,
   practiceQueen,
-} from '@libs/chess-root-harness-ts/chess-lesson-actions';
+} from '@product/chess-root-harness/chess-lesson-actions';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   '{actor} is practising how to avoid a stalemate',

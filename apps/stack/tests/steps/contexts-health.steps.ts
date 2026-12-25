@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { crossOriginFetch } from '@apps/product-ts/cross-origin-fetch';
+import { crossOriginFetch } from '@apps/stack/cross-origin-fetch';
 import { Then } from './define';
 import type { LiveWorld } from './live-world';
 import {

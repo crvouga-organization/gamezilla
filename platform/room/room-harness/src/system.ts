@@ -1,15 +1,15 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type {
   SystemDefinition,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+} from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { RoomArgs } from './args';
 import { ROOM_ARGS, ROOM_DRAW } from './args';
 import type { BootRoomOpts } from './boot';
@@ -34,11 +34,11 @@ import { recoverAll } from './room-actions';
 import type { RoomApp } from './scenario-app';
 
 const SOURCES = [
-  'pkgs/room-root-shared-ts',
-  'pkgs/room-root-server-ts',
-  'pkgs/room-root-client-ts',
-  'pkgs/room-adapter-memory-shared-ts',
-  'pkgs/room-root-harness-ts',
+  'platform/room/room-shared',
+  'platform/room/room-server',
+  'platform/room/room-client',
+  'platform/room/room-adapter-memory-shared',
+  'platform/room/room-harness',
 ] as const;
 
 const STEP = {
@@ -59,7 +59,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the durable event log of one room',
     severity: 'critical',
     evidence: 'the sequence number that was expected and the one found',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -73,7 +73,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the deduplication table and the event log of one room',
     severity: 'critical',
     evidence: 'the command id and the log entry that differs',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -85,7 +85,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the deduplication table and the event log of one room',
     severity: 'critical',
     evidence: 'the events in the log and the events its commands account for',
-    basis: 'specs/room/tally.feature',
+    basis: 'platform/room/specs/tally.feature',
     check: ({ surface: { kit } }) => {
       const { entries, dedup } = kit.storage.exportTopic(kit.topic) ?? {};
       const claimed = Object.values(dedup ?? {}).flatMap((outcome) =>
@@ -113,7 +113,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the memory and storage of each running client',
     severity: 'high',
     evidence: 'the ids queued in storage and in memory',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -125,7 +125,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the server state and the event log of one room',
     severity: 'critical',
     evidence: 'the hash of the live state and of the rebuilt state',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -138,7 +138,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'every connected client, once nothing is in flight',
     severity: 'high',
     evidence: 'three quiet checkpoints in a row with a diverged client',
-    basis: 'specs/room/tally.feature',
+    basis: 'platform/room/specs/tally.feature',
   },
   {
     ...STEP,
@@ -150,7 +150,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the committed state of one room',
     severity: 'high',
     evidence: 'the owner before and after',
-    basis: 'pkgs/room-root-harness-ts/src/game-room.ts',
+    basis: 'platform/room/room-harness/src/game-room.ts',
   },
   {
     id: 'room.recovers-to-agreement',
@@ -164,7 +164,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'every client and the server after recovery',
     severity: 'high',
     evidence: 'the last value polled while waiting for agreement',
-    basis: 'pkgs/room-root-harness-ts/src/expect-in-sync.ts',
+    basis: 'platform/room/room-harness/src/expect-in-sync.ts',
     check: async ({ run }) => {
       await run.until(inSync);
     },

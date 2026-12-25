@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type LightCyclesDifficulty,
   lightCyclesBotInput,
-} from '@libs/light-cycles-shared-ts/light-cycles-bot';
+} from '@product/light-cycles-shared/light-cycles-bot';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesConfig,
   type LightCyclesRiderCount,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { isReversal } from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import { parseLightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { isReversal } from '@product/light-cycles-shared/light-cycles-heading';
+import { parseLightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
 import {
   initialLightCyclesState,
   type LightCyclesState,
   plannedHeading,
   trailMark,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import fc from 'fast-check';
 import {
   playLightCycles,

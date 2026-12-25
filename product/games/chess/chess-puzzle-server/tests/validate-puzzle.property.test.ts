@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { partitionPuzzleBatch } from '@libs/chess-puzzle-server-ts/puzzle-ingest';
-import { puzzleTableRowOf } from '@libs/chess-puzzle-server-ts/row';
-import { validateLichessPuzzleRow } from '@libs/chess-puzzle-shared-ts/puzzle-records';
-import { START_FEN, sideToMoveOf } from '@pkgs/chess-rules-shared-ts/fen';
-import { legalMovesOf, playUci } from '@pkgs/chess-rules-shared-ts/moves';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { partitionPuzzleBatch } from '@product/chess-puzzle-server/puzzle-ingest';
+import { puzzleTableRowOf } from '@product/chess-puzzle-server/row';
+import { validateLichessPuzzleRow } from '@product/chess-puzzle-shared/puzzle-records';
+import { START_FEN, sideToMoveOf } from '@product/chess-rules-shared/fen';
+import { legalMovesOf, playUci } from '@product/chess-rules-shared/moves';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 

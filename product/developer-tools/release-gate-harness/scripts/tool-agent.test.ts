@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { AgentTool } from '@pkgs/os-server-ts/tool-form';
+import type { AgentTool } from '@platform/os-server/tool-form';
 import { agentRequest } from './tool-agent';
 import { reportPage } from './tool-output';
 

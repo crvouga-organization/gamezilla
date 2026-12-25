@@ -1,5 +1,5 @@
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { GameActions, GameSection } from '../game-section/index';

@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
+import { SvgFinish } from '@platform/ui-client/create-icon';
 import {
   CycleHull,
   TRAIL_PALETTE,
   TrailPattern,
-} from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
-import { SvgFinish } from '@pkgs/ui-root-client-ts/create-icon';
+} from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import {

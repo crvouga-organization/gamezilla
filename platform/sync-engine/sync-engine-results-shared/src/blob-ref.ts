@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { BlobRefusalCode } from '@pkgs/sync-engine-shared-ts/failures';
+import { assert } from '@platform/assert-shared/singleton';
+import type { BlobRefusalCode } from '@platform/sync-engine-shared/failures';
 import { MAX_BLOB_BYTES } from './blob-wire';
 
 export type BlobRef = {

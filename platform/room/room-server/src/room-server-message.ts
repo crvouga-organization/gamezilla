@@ -1,12 +1,12 @@
 import {
   PONG_FRAME,
   type RoomConnection,
-} from '@pkgs/room-root-shared-ts/room-server-types';
+} from '@platform/room-shared/room-server-types';
 import {
   type ClientToServerWire,
   parseClientToServerWire,
   ROOM_WIRE_KIND,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 
 export function routeRoomMessage(
   connection: RoomConnection,

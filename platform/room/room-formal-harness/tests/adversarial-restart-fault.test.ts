@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   AdversarialWorld,
   payloadOf,
-} from '@pkgs/room-formal-harness-ts/adversarial-world';
+} from '@platform/room-formal-harness/adversarial-world';
 
 test('nightly seed 1911233803: a restart that fails at boot reports the failure instead of leaving it unhandled', async () => {
   const world = await AdversarialWorld.open();

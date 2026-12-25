@@ -1,9 +1,9 @@
-import { userTextArg } from '@libs/moderation-shared-ts/moderated-args';
-import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { userTextArg } from '@product/moderation-shared/moderated-args';
+import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import * as z from 'zod';
 
 import { serializeDefaultAvatarConfig } from './avatar-config';

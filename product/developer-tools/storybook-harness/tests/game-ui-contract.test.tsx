@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import GameArenaExample from '@pkgs/game-board-ui-client-ts/disc-drop-board/game-arena.example';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { GameCountdown } from '@pkgs/game-ui-client-ts/game-countdown';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
+import { LOADING_FACE_DELAY_MS } from '@platform/ui-client/use-mutation-button';
+import GameArenaExample from '@product/game-board-ui-client/disc-drop-board/game-arena.example';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { GameCountdown } from '@product/game-ui-client/game-countdown';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -237,7 +237,10 @@ test(
 // regression: first-move-countdown-label-resizes-between-wordings
 test('the visible countdown wording fills its cell so its own box never resizes', () => {
   const css = readFileSync(
-    join(import.meta.dirname, '../../game-ui-client-ts/src/game-ui.module.css'),
+    join(
+      import.meta.dirname,
+      '../../../play/game-ui-client/src/game-ui.module.css'
+    ),
     'utf8'
   );
   expect(css).toMatch(/\.countdownLabel \{[^}]*justify-items: stretch;/);

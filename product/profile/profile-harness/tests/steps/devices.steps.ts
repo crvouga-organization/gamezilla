@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { signOut } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
   currentDeviceMarked,
   devicesShown,
   openDevices,
-} from '@libs/profile-harness-ts/account-devices';
+} from '@product/profile-harness/account-devices';
+import { signOut } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { openAccount } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1_000;
 const LIST_WAIT_MS = 15_000;

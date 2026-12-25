@@ -1,4 +1,4 @@
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { JSX } from '@solidjs/web';
 import { createRenderEffect, onCleanup, untrack } from 'solid-js';
 import { PongBoardView, type PongBoardViewProps } from './pong-board-view';

@@ -1,4 +1,4 @@
-import { sanitize } from '@pkgs/exploratory-testing-shared-ts/sanitize';
+import { sanitize } from '@platform/exploratory-testing-shared/sanitize';
 
 const LONGEST_FENCE = 12;
 

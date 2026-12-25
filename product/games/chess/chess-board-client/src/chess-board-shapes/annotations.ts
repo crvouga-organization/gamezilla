@@ -1,9 +1,9 @@
 import type {
   BoardShape,
   ShapeBrush,
-} from '@pkgs/chess-board-core-shared-ts/board-shapes';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/board-shapes';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 

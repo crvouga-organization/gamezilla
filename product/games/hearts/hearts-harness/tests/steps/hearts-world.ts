@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   establishHearts,
   type HeartsLineup,
   passAnyThreeHeartsCards,
   passHeartsCards,
-} from '@libs/hearts-harness-ts/hearts-actions';
-import type { HeartsLine } from '@libs/hearts-harness-ts/hearts-lines';
+} from '@product/hearts-harness/hearts-actions';
+import type { HeartsLine } from '@product/hearts-harness/hearts-lines';
 import {
   type HeartsTable,
   lineAt,
-} from '@libs/hearts-harness-ts/hearts-tables';
+} from '@product/hearts-harness/hearts-tables';
 import {
   type HeartsView,
   heartsView,
-} from '@libs/hearts-harness-ts/hearts-view';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-view';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type HeartsWorld = Pick<HarnessWorld, 's' | 'memo'>;
 

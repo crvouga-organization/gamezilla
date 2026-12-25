@@ -1,5 +1,5 @@
 import { afterAll } from 'bun:test';
-import { registerRealStackBooter } from '@libs/harness-ts/real-stack';
+import { registerRealStackBooter } from '@product/test-world-harness/real-stack';
 
 import { createMaxFidelityStack } from './real-mode-stack';
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import { connected } from '@pkgs/room-root-harness-ts/observations';
+import { TallyChanged } from '@platform/room-harness/game-room';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import { connected } from '@platform/room-harness/observations';
 import {
   addClient,
   connect,
@@ -9,9 +9,9 @@ import {
   disconnect,
   injectFromServer,
   restart,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/room-actions';
+import { ROOM_TARGET } from '@platform/room-harness/system';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 
 import { TWO_PHONES } from './two-phones';
 

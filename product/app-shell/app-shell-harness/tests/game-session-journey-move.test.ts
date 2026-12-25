@@ -1,12 +1,9 @@
 import { expect, test } from 'bun:test';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import {
   expectGameSessionReady,
   playGameSessionE4,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/app-shell-harness/game-session-journey';
 
 function boardIgnoring(ignoredPairs: number): {
   readonly ui: Driver;

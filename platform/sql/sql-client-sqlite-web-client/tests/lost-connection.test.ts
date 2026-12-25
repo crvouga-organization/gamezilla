@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createConnectionGate } from '@pkgs/sql-client-sqlite-web-client-ts/connection-gate';
-import type { WebSqlTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createConnectionGate } from '@platform/sql-client-sqlite-web-client/connection-gate';
+import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { settle } from './fake-browser';
 
 function openGate(failures: number) {

@@ -1,13 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ConnectionStatusIndicator } from '@libs/app-root-client-ts/app-status-story.example';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ConnectionStatusIndicator } from '@product/app-root-client/app-status-story.example';
 import {
   type ConnectionCause,
   resolveConnectionCause,
-} from '@libs/app-root-client-ts/connection-cause';
-
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/app-root-client/connection-cause';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

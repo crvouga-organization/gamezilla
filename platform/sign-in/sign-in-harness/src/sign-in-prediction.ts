@@ -1,4 +1,4 @@
-import { expectedUser } from '@pkgs/auth-inhouse-harness-ts/session-model';
+import { expectedUser } from '@platform/sign-in-inhouse-harness/session-model';
 import { reportPrediction } from './sign-in-judge';
 import type { Snapshot } from './sign-in-record';
 import { accountOn } from './sign-in-record';

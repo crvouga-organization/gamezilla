@@ -6,18 +6,15 @@ import {
   readBoard,
   replacePosition,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   finishEarlierAnimation,
   readCurrentArrivals,
   readEarlierCompletion,
-} from '@pkgs/chess-board-root-harness-ts/lifecycle-actions';
-import { readLifecycle } from '@pkgs/chess-board-root-harness-ts/lifecycle-reads';
-import { clearBoardEvidence } from '@pkgs/chess-board-root-harness-ts/options-actions';
-import {
-  CAPTURE,
-  REPLACEMENT,
-} from '@pkgs/chess-board-root-harness-ts/positions';
+} from '@product/chess-board-harness/lifecycle-actions';
+import { readLifecycle } from '@product/chess-board-harness/lifecycle-reads';
+import { clearBoardEvidence } from '@product/chess-board-harness/options-actions';
+import { CAPTURE, REPLACEMENT } from '@product/chess-board-harness/positions';
 
 import { Given, Then, When } from './world';
 

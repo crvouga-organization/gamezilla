@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
 
 export class LiveStateWriter {
   private serial: Promise<void> = Promise.resolve();

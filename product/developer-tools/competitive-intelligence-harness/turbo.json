@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/competitive-intelligence-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/fs-server-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/fs-server#src",
+        "@product/competitive-intelligence-shared#src"
       ]
     },
     "test": {

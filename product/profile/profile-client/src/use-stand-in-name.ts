@@ -1,6 +1,6 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { displayUsername } from '@libs/moderation-shared-ts/display';
-import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { displayUsername } from '@product/moderation-shared/display';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useStandInName(

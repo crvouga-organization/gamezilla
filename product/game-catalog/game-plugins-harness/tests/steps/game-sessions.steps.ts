@@ -3,22 +3,25 @@ import {
   bothBoards,
   inMatchedGame,
   ownerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { returnToGameIfOffered } from '@libs/game-matchmaking-harness-ts/return-to-game';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
-import { leaveGameSessionSpace } from '@libs/game-session-harness-ts/game-session-departure';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { returnToGameIfOffered } from '@product/game-matchmaking-harness/return-to-game';
+import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
+import { leaveGameSessionSpace } from '@product/game-session-harness/game-session-departure';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   finishingSimulationExample,
   restoreSharedSimulationAt,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-session-harness/simulation-fixtures';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { present } from '../present-value';
 import { choose } from './game-session-set-up-world';
 import {

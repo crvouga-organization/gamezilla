@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { BlockingSurface } from '@pkgs/ui-root-client-ts/blocking-surface';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { BlockingSurface } from '@platform/ui-client/blocking-surface';
+import { Button } from '@platform/ui-client/button';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

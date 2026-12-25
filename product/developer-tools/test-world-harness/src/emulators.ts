@@ -1,4 +1,4 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import type { HarnessBillingProviders } from './billing';
 import type { HarnessIdps } from './idp';
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { unexploredGames } from '@libs/scenario-catalog-harness-ts/participation';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { committedCatalog } from '@product/scenario-catalog-harness/catalog-files';
+import { unexploredGames } from '@product/scenario-catalog-harness/participation';
+import { scenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 
 const GROUPS_OF_GAMES = ['games', 'turn-games', 'arcade', 'puzzles'];
 

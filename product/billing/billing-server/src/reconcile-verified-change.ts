@@ -1,14 +1,14 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { schedulePaymentAccessCheck } from '@libs/billing-shared-ts/payment-access';
-import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
+import type { Logger } from '@platform/logger-shared/logger';
 import type {
   CallbackResult,
   SubscriptionBilling,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { schedulePaymentAccessCheck } from '@product/billing-shared/payment-access';
+import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
 import { transactWith } from './apply-membership-change';
 import {
   notifyReconciled,

@@ -1,27 +1,27 @@
+import { plural, t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type Card,
   cardLabel,
   parseCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
-import { practiceEnding } from '@libs/hearts-shared-ts/hearts-ending';
+} from '@product/hearts-shared/hearts-cards';
+import { practiceEnding } from '@product/hearts-shared/hearts-ending';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsSide,
   seatOfSide,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { trickResponses } from '@libs/hearts-shared-ts/hearts-responses';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/hearts-shared/hearts-position';
+import { trickResponses } from '@product/hearts-shared/hearts-responses';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import {
   type GameLesson,
   type LessonStep,
   practiceBoard,
   turnLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { plural, t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/how-to-play-client/lesson';
 
 const HeartsBoard = deferredComponent(
   () => import('./hearts-board'),

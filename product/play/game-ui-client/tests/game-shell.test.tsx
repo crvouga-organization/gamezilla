@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   GameLobbyScreen,
   GameModeCard,
   GameOpponentCard,
   GameSetupDetails,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+} from '@product/game-ui-client/game-lobby';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-ui-client/game-player-rail';
+import { SpectatorIndicator } from '@product/game-ui-client/spectator-indicator';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 

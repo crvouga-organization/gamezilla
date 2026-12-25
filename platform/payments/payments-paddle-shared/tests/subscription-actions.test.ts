@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { PaddleFetch } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import type { PaddleFetch } from '@platform/payments-paddle-shared/paddle-api';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import { customer, fixture, now, subscription } from './settlement-fixture';
 
 function billingWith(fetch: PaddleFetch) {

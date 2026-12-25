@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import { APPLIED, danaAtApple } from './apple-notice-fixture';
 import { FABRICS } from './email-link-fixture';
 

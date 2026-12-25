@@ -2,7 +2,7 @@ import {
   contextSpecAt,
   replaceSpecFolders,
   specKey,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 
 const STORED_CONTEXT_IDS: Readonly<Record<string, string>> = {
   'app-shell': 'runtime',

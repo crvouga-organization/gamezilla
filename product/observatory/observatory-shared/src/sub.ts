@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { OBSERVATORY_PRIVACY } from './account-privacy';
 import { liveSession } from './live-session-query';
 import { OBSERVATORY_OPERATIONS } from './observatory-operations';

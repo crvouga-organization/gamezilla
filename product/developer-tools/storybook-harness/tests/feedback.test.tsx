@@ -3,23 +3,23 @@ import {
   DismissibleBanner,
   DismissibleBannerPortalProvider,
   EdgeBanner,
-} from '@pkgs/ui-root-client-ts/dismissible-top-banner';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MutationError } from '@pkgs/ui-root-client-ts/mutation-modal-parts';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+} from '@platform/ui-client/dismissible-top-banner';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { ErrorState } from '@platform/ui-client/error-state';
+import { LoadingState } from '@platform/ui-client/loading-state';
+import { MutationError } from '@platform/ui-client/mutation-modal-parts';
+import { Spinner } from '@platform/ui-client/spinner';
 import {
   SPIN_DURATION_MS,
   SpinnerProvider,
-} from '@pkgs/ui-root-client-ts/spinner-context';
-import { StateBlock } from '@pkgs/ui-root-client-ts/state-block';
-import { SuccessState } from '@pkgs/ui-root-client-ts/success-state';
-import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
+} from '@platform/ui-client/spinner-context';
+import { StateBlock } from '@platform/ui-client/state-block';
+import { SuccessState } from '@platform/ui-client/success-state';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import {
   ACTIVITY_PETALS,
   ACTIVITY_REVOLUTION_MS,
-} from '@pkgs/ui-root-shared-ts/activity-indicator';
+} from '@platform/ui-shared/activity-indicator';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, Show } from 'solid-js';
@@ -97,7 +97,7 @@ describe('Spinner ring and provider', () => {
   test('the ring steps once per petal each revolution', async () => {
     const css = await Bun.file(
       new URL(
-        '../../ui-root-client-ts/src/spinner/spinner.module.css',
+        '../../../../platform/ui/ui-client/src/spinner/spinner.module.css',
         import.meta.url
       )
     ).text();
@@ -159,20 +159,24 @@ describe('Visible activity marks', () => {
   test('stylesheets do not stop a visible activity mark', async () => {
     const [spinner, harness, browser, thinking] = await Promise.all(
       [
-        '../../ui-root-client-ts/src/spinner/spinner.module.css',
-        '../../ui-shell-client-ts/src/harness-opening.css',
-        '../../ui-shell-client-ts/src/browser-opening.css',
-        '../../game-ui-client-ts/src/game-ui.module.css',
+        '../../../../platform/ui/ui-client/src/spinner/spinner.module.css',
+        '../../../app-shell/ui-shell-client/src/harness-opening.css',
+        '../../../app-shell/ui-shell-client/src/browser-opening.css',
+        '../../../play/game-ui-client/src/game-ui.module.css',
       ].map(readSibling)
     );
     for (const css of [spinner, harness, browser, thinking]) {
       expect(css).not.toContain('animation: none');
     }
-    const motion = await readSibling('../../ui-root-client-ts/src/motion.css');
+    const motion = await readSibling(
+      '../../../../platform/ui/ui-client/src/motion.css'
+    );
     expect(motion).not.toMatch(
       /pullRefreshSpinning[\s\S]{0,120}animation:\s*none/
     );
-    const skin = await readSibling('../../ui-root-client-ts/skin.css');
+    const skin = await readSibling(
+      '../../../../platform/ui/ui-client/skin.css'
+    );
     expect(skin).toContain(':not([data-activity-motion])');
     expect(skin).not.toContain('[data-reduced-motion="true"] *');
   });
@@ -228,7 +232,9 @@ describe('State blocks', () => {
 
 describe('State blocks: loading and empty', () => {
   test('content replacements show progress from the first frame', async () => {
-    const motion = await readSibling('../../ui-root-client-ts/src/motion.css');
+    const motion = await readSibling(
+      '../../../../platform/ui/ui-client/src/motion.css'
+    );
     renderUi(() => <LoadingState />);
     const content = screen.getByRole('status').closest('.loadingContent');
     expect(content).not.toBeNull();

@@ -2,7 +2,7 @@ import {
   decodeSokobanBoard,
   encodeSokobanBoard,
   sokobanBoardRows,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-definition';
 
 export type LayoutTable = readonly (readonly string[])[];
 

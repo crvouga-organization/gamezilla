@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SimulationInput,
   SimulationInputResult,
   SimulationOptions,
-} from '@pkgs/turn-game-shared-ts/simulation';
-import { simulationInteger } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
+import { simulationInteger } from '@platform/turn-game-shared/simulation';
 
 function compareInputs<I>(
   a: SimulationInput<I>,

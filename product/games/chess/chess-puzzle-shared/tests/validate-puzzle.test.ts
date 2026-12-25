@@ -3,11 +3,11 @@ import {
   validateLichessPuzzleRow,
   validatePuzzleRecord,
   validateStoredPuzzleRow,
-} from '@libs/chess-puzzle-shared-ts/puzzle-records';
+} from '@product/chess-puzzle-shared/puzzle-records';
 import type {
   PuzzleRejectionReason,
   PuzzleValidation,
-} from '@libs/chess-puzzle-shared-ts/puzzle-validation';
+} from '@product/chess-puzzle-shared/puzzle-validation';
 
 type Cells = {
   readonly id?: string;

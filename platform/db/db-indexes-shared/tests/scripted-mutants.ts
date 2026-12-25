@@ -1,12 +1,12 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const plan = 'pkgs/db-indexes-root-shared-ts/src/plan.ts';
-const dropSafety = 'pkgs/db-indexes-root-shared-ts/src/drop-safety.ts';
-const redundancy = 'pkgs/db-indexes-root-shared-ts/src/redundancy.ts';
-const reconcile = 'pkgs/db-indexes-root-shared-ts/src/reconcile.ts';
+const plan = 'platform/db/db-indexes-shared/src/plan.ts';
+const dropSafety = 'platform/db/db-indexes-shared/src/drop-safety.ts';
+const redundancy = 'platform/db/db-indexes-shared/src/redundancy.ts';
+const reconcile = 'platform/db/db-indexes-shared/src/reconcile.ts';
 const mutants: readonly Mutant[] = [
   {
     id: 'unique-imposter',

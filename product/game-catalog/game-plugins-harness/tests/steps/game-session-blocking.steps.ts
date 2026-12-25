@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { multiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { readGameSessionAlert } from '@libs/game-session-harness-ts/game-session-reads';
-import { Then } from '@libs/harness-ts/define';
+import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { readGameSessionAlert } from '@product/game-session-harness/game-session-reads';
+import { Then } from '@product/test-world-harness/define';
 import { toldOf } from './game-session-set-up-world';
 import { gameOf } from './game-world';
 

@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { bindingExecutionProblems } from './spec-execution';
 
 test.each([
-  "import { openRun as open } from '@pkgs/harness-root-shared-ts/run';",
-  "import type { Run } from '@pkgs/harness-root-shared-ts/run-types';",
-  "import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';",
+  "import { openRun as open } from '@platform/test-runtime-shared/run';",
+  "import type { Run } from '@platform/test-runtime-shared/run-types';",
+  "import { defineSystem } from '@platform/test-runtime-shared/define-system';",
   'await app.run({seed: 1})',
   "await app['run']({seed})",
 ])('reject a direct simulation binding in %s', (code) => {

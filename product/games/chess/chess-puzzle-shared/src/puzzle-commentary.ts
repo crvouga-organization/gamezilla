@@ -1,15 +1,15 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { CompanionMood } from '@platform/turn-game-shared/game-companion';
 import {
   applyUci,
   hasMateInOne,
   type PositionStatus,
   positionStatus,
-} from '@pkgs/chess-rules-shared-ts/moves';
+} from '@product/chess-rules-shared/moves';
 import {
   hangingPieces,
   knightForks,
-} from '@pkgs/chess-rules-shared-ts/tactics';
-import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/chess-rules-shared/tactics';
 import type { ObservationFacts, ObservationKind } from './observation-policy';
 import { chooseObservation } from './observation-policy';
 import {

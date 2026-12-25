@@ -1,24 +1,24 @@
-import { buildPuzzleMoveHistory } from '@libs/game-puzzle-shared-ts/move-history';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { buildPuzzleMoveHistory } from '@product/game-puzzle-shared/move-history';
 import {
   PUZZLE_PLAY_STATUS,
   PuzzlePlayAttr,
-} from '@libs/game-puzzle-shared-ts/play-attr';
+} from '@product/game-puzzle-shared/play-attr';
 import {
   SeekPuzzlePlay,
   StepBackPuzzlePlay,
   StepForwardPuzzlePlay,
-} from '@libs/game-puzzle-shared-ts/play-messages';
+} from '@product/game-puzzle-shared/play-messages';
 import {
   PUZZLE_NAV_INTENT,
   type PuzzleNavIntent,
   puzzleNavFromState,
   resolvePuzzleNavTarget,
-} from '@libs/game-puzzle-shared-ts/puzzle-nav';
+} from '@product/game-puzzle-shared/puzzle-nav';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import type { PuzzleLineModel } from './puzzle-play-screen-model';

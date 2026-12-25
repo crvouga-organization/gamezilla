@@ -1,5 +1,5 @@
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { HarnessClient } from './client';
 import { buildHarnessClient } from './client-factory';
 import type { HarnessAuthControl } from './client-factory-parts';

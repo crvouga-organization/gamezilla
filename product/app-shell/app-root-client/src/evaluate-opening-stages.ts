@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { preloadOpening } from '@pkgs/ui-recovery-client-ts/opening';
+import type { Timers } from '@platform/clock-shared/types';
+import { preloadOpening } from '@platform/ui-recovery-client/opening';
 
 export async function evaluateOpeningStages(
   document: Document,

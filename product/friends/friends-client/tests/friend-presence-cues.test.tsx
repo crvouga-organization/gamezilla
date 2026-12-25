@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { useFriendPresenceCues } from '@libs/friends-client-ts/use-friend-presence-cues';
+import {
+  FeedbackRecorder,
+  type UiCue,
+} from '@platform/ui-semantic-client/testing';
+import { useFriendPresenceCues } from '@product/friends-client/use-friend-presence-cues';
 import {
   type FriendPresence,
   friendPresence,
   presenceChange,
   watchFriendPresence,
-} from '@libs/friends-client-ts/watch-friend-presence';
-import {
-  FeedbackRecorder,
-  type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/friends-client/watch-friend-presence';
 
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

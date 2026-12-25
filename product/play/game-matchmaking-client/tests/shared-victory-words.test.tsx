@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { multiplayerResultShown } from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
-import { MultiplayerResultCard } from '@libs/game-matchmaking-client-ts/multiplayer-result-card';
-import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-status';
-import { useMultiplayerViewer } from '@libs/game-matchmaking-client-ts/use-multiplayer-viewer';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { multiplayerResultShown } from '@product/game-matchmaking-client/multiplayer-outcome';
+import { MultiplayerResultCard } from '@product/game-matchmaking-client/multiplayer-result-card';
+import { MultiplayerStatus } from '@product/game-matchmaking-client/multiplayer-status';
+import { useMultiplayerViewer } from '@product/game-matchmaking-client/use-multiplayer-viewer';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import {

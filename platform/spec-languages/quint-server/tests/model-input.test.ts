@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, win32 } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { rootlessPath } from '@pkgs/quint-server-ts/copy-model-input';
-import { instantiatedModelInput } from '@pkgs/quint-server-ts/model-input';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { rootlessPath } from '@platform/quint-server/copy-model-input';
+import { instantiatedModelInput } from '@platform/quint-server/model-input';
 
 test('a closed input retains transitive imports and ignores quoted examples', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quint-model-input-'));

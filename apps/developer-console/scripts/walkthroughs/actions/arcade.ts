@@ -1,17 +1,17 @@
-import { battleshipFleetsSeenBeyondShots } from '@libs/runtime-harness-ts/battleship-journey';
-import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
+import { expect } from '@playwright/test';
+import { battleshipFleetsSeenBeyondShots } from '@product/app-shell-harness/battleship-journey';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   createPongJourneyGuide,
   pongJourneyCourt,
   pongJourneyStart,
-} from '@libs/runtime-harness-ts/pong-journey-court';
+} from '@product/app-shell-harness/pong-journey-court';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { find } from './games';
 import { hosting } from './variants';
 

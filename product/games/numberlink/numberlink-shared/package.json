@@ -1,5 +1,5 @@
 {
-  "name": "@libs/numberlink-shared-ts",
+  "name": "@product/numberlink-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -11,26 +11,26 @@
   },
   "scripts": {
     "import:tsunagi": "bun run scripts/import-tsunagi.ts",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "numberlink",
   "language": "typescript"
 }

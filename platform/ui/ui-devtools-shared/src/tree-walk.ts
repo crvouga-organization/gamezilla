@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 const MAX_VISITS = Number.MAX_SAFE_INTEGER;
 

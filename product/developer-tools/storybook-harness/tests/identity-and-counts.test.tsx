@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
+import { Avatar } from '@platform/ui-client/avatar';
+import { AvatarGroup } from '@platform/ui-client/avatar-group';
 import {
   Badge,
   CurrentBadge,
   HostBadge,
   LiveBadge,
-} from '@pkgs/ui-root-client-ts/badge';
-import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { AutomationArt } from '@pkgs/ui-root-client-ts/illustration';
-import { List, ListItem } from '@pkgs/ui-root-client-ts/list';
-import { MenuRow, MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+} from '@platform/ui-client/badge';
+import { BadgedIcon } from '@platform/ui-client/badged-icon';
+import { UserPlusIcon } from '@platform/ui-client/icons';
+import { AutomationArt } from '@platform/ui-client/illustration';
+import { List, ListItem } from '@platform/ui-client/list';
+import { MenuRow, MenuRowActionMark } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
 import { screen } from '@solidjs/testing-library';
 import { For } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';

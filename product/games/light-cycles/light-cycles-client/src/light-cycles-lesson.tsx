@@ -1,21 +1,21 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   type LessonStep,
   practiceBoard,
-} from '@libs/how-to-play-client-ts/lesson';
+} from '@product/how-to-play-client/lesson';
 import {
   type LightCyclesRiderCount,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { parseLightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { parseLightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/light-cycles-shared/light-cycles-position';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 const LightCyclesBoardView = deferredComponent(
   () => import('./light-cycles-board-view'),

@@ -1,21 +1,21 @@
-import { describeSubscriptionSourceContract } from '@pkgs/billing-root-harness-ts/subscription-source-contract';
-import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { describeSubscriptionSourceContract } from '@platform/payments-harness/subscription-source-contract';
+import type { ContractSituation } from '@platform/payments-shared/contract-fixtures';
 import {
   CONTRACT_ENDED_AT_MS,
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
+} from '@platform/payments-shared/contract-fixtures';
+import { describeSubscriptionBillingContract } from '@platform/payments-shared/subscription-billing-contract';
 import type {
   ContractCallbackKind,
   ContractSubscription,
   SubscriptionBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
+} from '@platform/payments-shared/subscription-contract-harness';
 
-import type { PinnedSubscription } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import type { PinnedSubscription } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 
 const STRIPE_STATUS: Readonly<Record<ContractSituation, string>> = {
   trialing: 'trialing',

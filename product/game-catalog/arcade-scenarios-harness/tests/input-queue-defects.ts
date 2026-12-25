@@ -1,4 +1,4 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type { QueuedInput } from '../src/accepted-inputs';
 import type { QueueRule, QueueServer } from '../src/input-queue';
 import { inputQueueTarget } from '../src/input-queue-target';

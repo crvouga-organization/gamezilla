@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { RatingAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
+import { RatingAttr } from '@platform/matchmaking-harness/attrs';
 import {
   pairUp,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import { statusOf } from '@pkgs/matchmaking-root-harness-ts/observations';
-import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import { statusOf } from '@platform/matchmaking-harness/observations';
+import { expectStatus } from '@platform/matchmaking-harness/result-guards';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 
 test('an earlier incompatible choice cannot hide a complete group', async () => {
   await using s = await MATCHMAKING_TARGET.open(

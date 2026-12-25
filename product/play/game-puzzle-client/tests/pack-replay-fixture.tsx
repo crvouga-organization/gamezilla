@@ -1,27 +1,27 @@
 import { expect } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
 import {
   ContentAttemptReplay,
   useContentAttemptRestart,
-} from '@libs/game-puzzle-client-ts/content-attempt-restart';
-import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-screen';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-client/content-attempt-restart';
+import { useLibraryLists } from '@product/game-puzzle-client/content-library-screen';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { markWritten } from '@product/moderation-shared/user-written';
 import {
   type ContentGame,
   ContentGameProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
+} from '@product/puzzle-draft-client/game-context';
 import {
   ContentLibraryProvider,
   type ContentLibraryState,
-} from '@libs/puzzle-draft-client-ts/library-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/puzzle-draft-client/library-context';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { renderPlace } from './content-library-fixtures';

@@ -1,34 +1,34 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
-import {
-  CHESS_BOARD,
-  CHESS_BOARD_TARGET,
-  openBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+import { present } from '@platform/assert-shared/present';
 import {
   executionDigest,
   type ScenarioOutcome,
-} from '@pkgs/deterministic-scenario-shared-ts/outcome';
+} from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/deterministic-scenario-shared/replay';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import type { BoardScript } from '@product/chess-board-harness/board-world';
+import {
+  CHESS_BOARD,
+  CHESS_BOARD_TARGET,
+  openBoard,
+} from '@product/chess-board-harness/chess-board';
 import './steps/index';
 
-const FEATURE = 'specs/chess/board-motion.feature';
+const FEATURE = 'product/games/chess/specs/board-motion.feature';
 const CAPTURE = 'A capture settles on the destination';
 const cases = new Map<string, () => Promise<void>>();
 runFeature(
-  await Bun.file(new URL(`../../../${FEATURE}`, import.meta.url)).text(),
+  await Bun.file(new URL(`../../../../../${FEATURE}`, import.meta.url)).text(),
   {
-    packageName: '@pkgs/chess-board-root-harness-ts',
+    packageName: '@product/chess-board-harness',
     featureUri: FEATURE,
     tags: '',
   },

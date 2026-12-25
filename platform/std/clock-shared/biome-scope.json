@@ -1,7 +1,7 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/clock-shared-ts/src/harness-clock.ts",
-    "**/pkgs/clock-shared-ts/src/types.ts",
-    "**/pkgs/clock-shared-ts/src/wall.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/std/clock-shared/src/harness-clock.ts",
+    "**/platform/std/clock-shared/src/types.ts",
+    "**/platform/std/clock-shared/src/wall.ts"
   ]
 }

@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   CancelScheduleEffect,
   ROOM_SCHEDULER_IDENTITY,

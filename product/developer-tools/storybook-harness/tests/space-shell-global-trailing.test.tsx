@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { AppFrameChromeProvider } from '@platform/ui-client/app-frame-chrome';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { renderUi } from './render';

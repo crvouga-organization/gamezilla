@@ -1,11 +1,11 @@
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { SchemaField } from '@libs/profile-shared-ts/dicebear-schema';
-import { getFieldsByTab } from '@libs/profile-shared-ts/dicebear-schema';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import type { SchemaField } from '@product/profile-shared/dicebear-schema';
+import { getFieldsByTab } from '@product/profile-shared/dicebear-schema';
 import type {
   AvatarStyle,
   StyleKey,
-} from '@libs/profile-shared-ts/dicebear-styles';
-import { styleKeyOrDefault } from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-styles';
+import { styleKeyOrDefault } from '@product/profile-shared/dicebear-styles';
 
 export type AvatarEnumField = Extract<SchemaField, { kind: 'enum' }>;
 export type AvatarColorField = Extract<SchemaField, { kind: 'color' }>;

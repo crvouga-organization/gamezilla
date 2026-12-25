@@ -3,14 +3,14 @@ import {
   pairOf,
   searchFor,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerRatingAt,
   multiplayerView,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { Given, Then } from '@libs/harness-ts/define';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { Given, Then } from '@product/test-world-harness/define';
 import { present } from '../present-value';
 import { gameOf } from './game-world';
 import { otherDevice, readyPeople, timeControlFor, told } from './matched-game';

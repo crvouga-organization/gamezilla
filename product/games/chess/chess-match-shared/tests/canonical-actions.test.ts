@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
 
 // regression: chess-play-accepts-noncanonical-actions
 test('only the canonical spelling of a legal move is accepted', () => {

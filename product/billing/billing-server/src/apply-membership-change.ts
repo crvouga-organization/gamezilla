@@ -1,13 +1,10 @@
-import { scheduleMembershipRecheck } from '@libs/billing-shared-ts/membership-recheck';
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import { BILLING_LIFECYCLE_METRICS } from '@platform/observability-shared/billing-metrics';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { scheduleMembershipRecheck } from '@product/billing-shared/membership-recheck';
 
 import { BillingSubscriptionRepository } from './billing-subscription-repository';
 import { scheduleMembershipShown } from './membership-shown';

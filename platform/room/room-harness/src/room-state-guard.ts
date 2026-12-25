@@ -1,6 +1,6 @@
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { RoomError, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 export type RejectionView = {
   readonly type?: string;

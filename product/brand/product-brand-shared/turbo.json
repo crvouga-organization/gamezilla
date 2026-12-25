@@ -3,8 +3,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/product-identity-shared-ts#src",
-        "@pkgs/ui-evidence-shared-ts#src"
+        "@platform/ui-evidence-shared#src",
+        "@product/product-identity-shared#src"
       ]
     }
   }

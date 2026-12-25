@@ -1,4 +1,4 @@
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 import type { JSX } from '@solidjs/web';
 
 export type WindowPanel = {

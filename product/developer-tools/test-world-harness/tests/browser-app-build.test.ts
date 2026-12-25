@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { createHarnessAppBuilds } from '@libs/harness-ts/app-build';
-import {
-  launchWebviewActor,
-  type WebviewBrowserStorage,
-} from '@libs/harness-ts/launch-actor';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { createHarnessAppBuilds } from '@product/test-world-harness/app-build';
+import {
+  launchWebviewActor,
+  type WebviewBrowserStorage,
+} from '@product/test-world-harness/launch-actor';
 import { unwired, unwiredDriver } from './unwired-driver';
 
 type Page = {

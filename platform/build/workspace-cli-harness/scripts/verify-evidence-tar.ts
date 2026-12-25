@@ -7,8 +7,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { present } from '@platform/assert-shared/present';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 function memberFiles(root: string, path: string): string[] {
   const absolute = join(root, path);

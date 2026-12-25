@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import {
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { visible } from '@libs/harness-ts/observations';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+} from '@product/game-session-harness/game-navigation';
 import {
   closeSpaceScreen,
   joinViaLink,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   cutRoomConnection,
   restoreRoomConnection,
-} from '@libs/spaces-harness-ts/space-unreachable';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-unreachable';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import {
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { visible } from '@product/test-world-harness/observations';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
 function watchForGameMenus(page: HTMLElement, game: string) {

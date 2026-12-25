@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   CONNECTION_SETTLE_MS,
   createSettledConnectionCause,
@@ -9,7 +8,8 @@ import {
   hearConnection,
   type UiCue,
   useConnectionCues,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import type { ConnectionCause } from '@product/app-root-client/connection-cause';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

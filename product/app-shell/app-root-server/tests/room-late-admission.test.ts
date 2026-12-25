@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import {
   createRoomApp,
   ROOM_ACTOR_GRANTS_HEADER,
   ROOM_ACTOR_ID_HEADER,
-} from '@libs/app-root-server-ts/room-route';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/app-root-server/room-route';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import {
   INSTALL_ID,
   NO_BEARER_AUTH_SERVER,

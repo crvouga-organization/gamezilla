@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { GameCommand } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { FrameNext, FrameRematch } from './game-frame-view-types';

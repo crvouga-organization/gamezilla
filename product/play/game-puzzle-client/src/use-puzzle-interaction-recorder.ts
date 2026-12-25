@@ -1,11 +1,11 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { hasPendingPlay } from '@libs/game-puzzle-shared-ts/derive';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { PUZZLE_INTERACTION_KIND } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { syncInteractionForRoomStatus } from '@libs/game-puzzle-shared-ts/interaction-status-sync';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { PUZZLE_PLAY_STATUS } from '@libs/game-puzzle-shared-ts/play-attr';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { hasPendingPlay } from '@product/game-puzzle-shared/derive';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
+import { PUZZLE_INTERACTION_KIND } from '@product/game-puzzle-shared/interaction-entities';
+import { syncInteractionForRoomStatus } from '@product/game-puzzle-shared/interaction-status-sync';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
 import { type Accessor, createEffect, untrack } from 'solid-js';
 import { usePuzzleInteractionWrites } from './use-puzzle-interaction-writes';
 

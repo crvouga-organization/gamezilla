@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import {
   FIVE_BY_FIVE,
   SOLUTION,
-} from '@libs/numberlink-client-ts/numberlink-player.example';
+} from '@product/numberlink-client/numberlink-player.example';
 import { fireEvent } from '@solidjs/testing-library';
 import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
 

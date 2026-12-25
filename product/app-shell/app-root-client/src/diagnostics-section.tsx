@@ -1,9 +1,9 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-collection';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For } from 'solid-js';
 

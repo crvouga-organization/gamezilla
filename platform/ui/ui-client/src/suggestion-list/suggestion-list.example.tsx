@@ -1,5 +1,5 @@
-import { SuggestionList } from '@pkgs/ui-root-client-ts/suggestion-list';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { SuggestionList } from '@platform/ui-client/suggestion-list';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

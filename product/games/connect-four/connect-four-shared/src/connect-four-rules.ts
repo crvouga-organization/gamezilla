@@ -2,7 +2,7 @@ import type {
   GameBots,
   GameRecordMetadata,
   GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   type ConnectFour,
   canStillConnect,

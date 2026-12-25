@@ -1,14 +1,14 @@
-import { measureFindings } from '@libs/exploratory-findings-server-ts/effectiveness';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
+import type { ComparisonVerdict } from '@platform/exploratory-testing-shared/compare-fidelities';
+import { measureFindings } from '@product/exploratory-findings-server/effectiveness';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
 import {
   classificationOf,
   resolutionOf,
-} from '@libs/exploratory-findings-server-ts/tracked-finding';
-import type { KnownTarget } from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import { COMPARED_AT } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
-import type { Generation } from '@libs/exploratory-testing-harness-ts/generation';
-import type { ComparisonVerdict } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
+} from '@product/exploratory-findings-server/tracked-finding';
+import type { KnownTarget } from '@product/exploratory-testing-harness/catalog-targets';
+import type { ExplorationState } from '@product/exploratory-testing-harness/exploration-state';
+import { COMPARED_AT } from '@product/exploratory-testing-harness/fidelity-comparisons';
+import type { Generation } from '@product/exploratory-testing-harness/generation';
 import type { WorkflowRun } from './workflow-runs';
 import { isActive } from './workflow-runs';
 

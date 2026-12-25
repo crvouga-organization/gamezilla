@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { collectDiagnostics } from '@pkgs/feedback-shared-ts/diagnostics';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { collectDiagnostics } from '@product/feedback-shared/diagnostics';
 
 // regression: feedback-optional-context-budget
 test('details that together pass the budget are marked missing, not sent', async () => {

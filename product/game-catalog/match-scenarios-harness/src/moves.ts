@@ -1,12 +1,12 @@
+import { present } from '@platform/assert-shared/present';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   anyOf,
   anyPick,
   drawsFrom,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-scenarios-harness/draws';
 import type { Account } from './account';
 import type { Opening } from './choices';
 import { turnRulesOf, WINNING_LINES } from './choices';

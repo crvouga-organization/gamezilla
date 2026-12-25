@@ -1,4 +1,4 @@
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
+import { lineActions } from '@product/game-puzzle-shared/step';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 

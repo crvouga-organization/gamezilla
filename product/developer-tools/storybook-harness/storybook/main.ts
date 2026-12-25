@@ -7,11 +7,11 @@ import {
   readWorkspaces,
   workspaceCategory,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
-import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
-import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
+} from '@platform/fs-server/workspaces';
+import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
+import { compileDesignSystem } from '@product/app-shell-vite-server/design-system-plugins';
+import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
+import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
 import type { StorybookConfig } from 'storybook-solidjs-vite';
 import { configureDocgen } from './docgen.ts';
 import { previewAnnotations } from './entrypoints.ts';
@@ -48,7 +48,7 @@ const docgenSources = {
     .map(({ source }) => source),
 };
 const productFavicon = `data:image/x-icon;base64,${readFileSync(
-  resolve(root, 'apps/product-client-ts/public/favicon.ico')
+  resolve(root, 'apps/client/public/favicon.ico')
 ).toString('base64')}`;
 const checks = process.env['STORYBOOK_CHECKS'] === '1';
 const playInput = resolve(import.meta.dirname, 'play-input.ts');

@@ -1,6 +1,6 @@
-import { battleshipGameClient } from '@libs/battleship-client-ts/battleship-game-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { battleshipGameClient } from '@product/battleship-client/battleship-game-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
 import { BATTLESHIP_ACTIONS } from './battleship-actions';
 import { BATTLESHIP_BOT_ACTIONS } from './battleship-bots';
 import { BLUE_VICTORY_LABELS } from './battleship-fixtures';

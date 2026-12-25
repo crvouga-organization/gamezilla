@@ -1,10 +1,10 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   EntryOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

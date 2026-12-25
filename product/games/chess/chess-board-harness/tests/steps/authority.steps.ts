@@ -7,27 +7,27 @@ import {
   startUnusableBoard,
   supplyBlackReply,
   supplyUnusablePosition,
-} from '@pkgs/chess-board-root-harness-ts/authority-actions';
+} from '@product/chess-board-harness/authority-actions';
 import {
   closeBoard,
   configureBoard,
   readProbe,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { WHITE_PROMOTION } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/chess-board';
+import { WHITE_PROMOTION } from '@product/chess-board-harness/interaction-fixtures';
 import {
   readActivityMoves,
   readAnnouncement,
   readInteraction,
   readPiece,
   readPromotionChoices,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 import {
   OPENING_BOARD,
   readOpeningBoard,
-} from '@pkgs/chess-board-root-harness-ts/opening-actions';
-import { INITIAL } from '@pkgs/chess-board-root-harness-ts/positions';
-import { readPromotionAccess } from '@pkgs/chess-board-root-harness-ts/promotion-access';
+} from '@product/chess-board-harness/opening-actions';
+import { INITIAL } from '@product/chess-board-harness/positions';
+import { readPromotionAccess } from '@product/chess-board-harness/promotion-access';
 
 import { Given, Then, When } from './world';
 

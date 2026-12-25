@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   type Manifest,
   manifestSchema,
-} from '@libs/competitive-intelligence-shared-ts/exploration-manifest';
+} from '@product/competitive-intelligence-shared/exploration-manifest';
 import {
   type Competitor,
   competitorSchema,
@@ -18,7 +18,7 @@ import {
   procedureSchema,
   type Taxonomy,
   taxonomySchema,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/knowledge-model';
 import {
   type Candidates,
   type Changes,
@@ -27,7 +27,7 @@ import {
   type Policy,
   policySchema,
   runSchema,
-} from '@libs/competitive-intelligence-shared-ts/operations-model';
+} from '@product/competitive-intelligence-shared/operations-model';
 import type * as z from 'zod';
 import { canonicalJson } from './canonical-json';
 import { writeJson } from './repository-files';

@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
-import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useClipboard } from '@platform/device-client/solid';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { AnalysisLine, PreparedVariation } from './companion-analysis';
 import {

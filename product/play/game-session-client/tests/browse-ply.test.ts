@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { browsePly } from '@libs/game-session-client-ts/browse-ply';
+import { browsePly } from '@product/game-session-client/browse-ply';
 
 test('board travel steps or jumps without seeking beyond the record', () => {
   const visited: number[] = [];

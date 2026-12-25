@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   isLayoutStabilityReading,
   LAYOUT_STABILITY_GLOBAL,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import type { Browser, Page, PlaywrightWorkerOptions } from '@playwright/test';
 import { expect, test } from '../../storybook/browser-test';
 import {

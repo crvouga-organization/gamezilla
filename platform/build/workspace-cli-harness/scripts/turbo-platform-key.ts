@@ -1,12 +1,12 @@
 // @io-wall-ok filesystem process platform
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 import { isRecord } from './json-narrow';
 import { writeHostKey } from './package-hosts';
 import { workspace } from './workspace-tools';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 type PlatformKeyMode = 'runtime' | 'pr' | 'verify-plan';
 

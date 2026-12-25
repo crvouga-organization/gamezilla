@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { sokobanLesson } from '@libs/sokoban-client-ts/sokoban-lesson';
-import { reviewSokobanDeadlock } from '@libs/sokoban-shared-ts/sokoban-cues';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { decodeSokobanPosition } from '@libs/sokoban-shared-ts/sokoban-position';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { sokobanLesson } from '@product/sokoban-client/sokoban-lesson';
+import { reviewSokobanDeadlock } from '@product/sokoban-shared/sokoban-cues';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { decodeSokobanPosition } from '@product/sokoban-shared/sokoban-position';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 
 function lesson(id: string) {
   const step = present(

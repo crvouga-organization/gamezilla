@@ -1,26 +1,26 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { createDeferredGameRegistry } from '@libs/spaces-client-ts/games-provider';
-import * as leave from '@libs/spaces-client-ts/leave-space-modal-provider';
-import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
-import * as stop from '@libs/spaces-client-ts/stop-space-modal-provider';
-import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
-import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   NavigationSession,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { createDeferredGameRegistry } from '@product/spaces-client/games-provider';
+import * as leave from '@product/spaces-client/leave-space-modal-provider';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
+import * as stop from '@product/spaces-client/stop-space-modal-provider';
+import { createSpacesClient } from '@product/spaces-client/sub-client';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

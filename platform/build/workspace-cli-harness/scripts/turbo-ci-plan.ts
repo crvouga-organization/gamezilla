@@ -108,7 +108,7 @@ function runnerLoad(task: DryRunTask, cost: number): number {
 function usesWebBuild(task: DryRunTask): boolean {
   return (
     Array.isArray(task.dependencies) &&
-    task.dependencies.includes('@apps/product-ts#build')
+    task.dependencies.includes('@apps/stack#build')
   );
 }
 
@@ -127,7 +127,7 @@ function runnerForTask(loads: readonly number[]) {
 }
 
 function reservesSuiteSlot(task: DryRunTask): boolean {
-  return task.taskId === '@apps/product-ts#tc' || usesWebBuild(task);
+  return task.taskId === '@apps/stack#tc' || usesWebBuild(task);
 }
 
 type RunnerSets = {
@@ -199,7 +199,7 @@ export function partitionPrTasks(
     .sort((a, b) => (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0));
   const buildCost = web.reduce(
     (sum, task) => sum + estimatedTaskCost(task.taskId, costs),
-    costs['@apps/product-ts#build'] ?? 0
+    costs['@apps/stack#build'] ?? 0
   );
   const priority = (task: DryRunTask) =>
     usesWebBuild(task) ? buildCost : estimatedTaskCost(task.taskId, costs);

@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
 import type {
   ActionResult,
   Candidate,
@@ -14,7 +14,7 @@ import type {
   Stmt,
   TableInfo,
   UsageInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 
 export type RecordingPortSeed = {
   readonly indexes: readonly IndexInfo[];

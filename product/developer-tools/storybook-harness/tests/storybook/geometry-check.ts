@@ -3,12 +3,12 @@ import {
   geometryViolations,
   obstructionViolations,
   probePoints,
-} from '@pkgs/a11y-shared-ts/geometry-audit';
+} from '@platform/a11y-shared/geometry-audit';
 import {
   GEOMETRY_COLLECT_SCRIPT,
   geometryProbeScript,
-} from '@pkgs/a11y-shared-ts/geometry-script';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+} from '@platform/a11y-shared/geometry-script';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import type { Page } from '@playwright/test';
 import { expect } from '../../storybook/browser-test';
 

@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { readGameSessionName } from '@libs/game-session-harness-ts/game-session-names';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { Then } from '@libs/harness-ts/define';
+import { readGameSessionName } from '@product/game-session-harness/game-session-names';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { Then } from '@product/test-world-harness/define';
 import { backToGameSessions, hostOf } from './game-world';
 
 Then(

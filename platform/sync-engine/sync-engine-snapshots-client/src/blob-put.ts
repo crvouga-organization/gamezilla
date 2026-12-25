@@ -1,16 +1,16 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { TreeDigest } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import { createTreeDigest } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { CONTENT_TYPE_PATTERN } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { TreeDigest } from '@platform/sync-engine-results-shared/blob-bytes';
+import { createTreeDigest } from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import { CONTENT_TYPE_PATTERN } from '@platform/sync-engine-results-shared/blob-ref';
 import {
   BLOB_CHUNK_BYTES,
   chunkCountOf,
   MAX_BLOB_BYTES,
   MAX_STAGED_BLOB_BYTES,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BlobRefusedError } from '@pkgs/sync-engine-shared-ts/failures';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { BlobSource } from './blob-source';
 import { sourceStream } from './blob-source';
 import {

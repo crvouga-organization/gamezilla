@@ -4,7 +4,10 @@ import { validateCatalogYaml } from '../scripts/catalog-schema';
 import { generateClientSource } from '../scripts/codegen';
 import { parseLockfile } from '../scripts/lockfile';
 
-const SHARED = path.resolve(import.meta.dir, '../../sounds-shared-ts');
+const SHARED = path.resolve(
+  import.meta.dir,
+  '../../../../platform/sounds/sounds-shared'
+);
 
 async function generated(): Promise<string> {
   const catalog = validateCatalogYaml(

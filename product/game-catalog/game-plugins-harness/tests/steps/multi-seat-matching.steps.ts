@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   gameCommand,
   groupBoards,
   groupMatchedGame,
   matchedGameOf,
   searchFor,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { findGameOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { findGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   multiplayerOwner,
   multiplayerPeople,
   multiplayerVotes,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { turnGameOf } from './game-world';
 import { readyPeople, timeControlFor } from './matched-game';

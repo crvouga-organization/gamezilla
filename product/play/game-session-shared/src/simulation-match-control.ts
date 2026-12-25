@@ -1,13 +1,13 @@
-import { decideResourceGrant } from '@libs/permissions-shared-ts/decide-resource-grant';
-import type { SpacePresenceRole } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import type { RoomState } from '@platform/room-shared/types';
+import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import type { MatchSimulationControl as ControlProof } from './simulation-match-input';
 
 const MATCH_CONTROL_REFRESH_MS = 250;

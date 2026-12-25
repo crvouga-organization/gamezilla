@@ -1,15 +1,15 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
 import type {
   DecisionInput,
   DecisionOutput,
-} from '@pkgs/dmn-shared-ts/evaluate';
+} from '@platform/dmn-shared/evaluate';
 import {
   bindDecisions,
   type DecisionLayer,
-} from '@pkgs/dmn-shared-ts/registry';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@platform/dmn-shared/registry';
+import { decide } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 
 const MANAGER_ID = 'puzzle-manager';
 

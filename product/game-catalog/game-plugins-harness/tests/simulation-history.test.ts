@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
 const openHistory = scenarioAction({

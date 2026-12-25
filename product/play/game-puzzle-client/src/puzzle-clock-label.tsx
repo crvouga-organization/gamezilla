@@ -1,7 +1,7 @@
-import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import { formatPuzzleClock } from '@product/game-puzzle-shared/puzzle-clock';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

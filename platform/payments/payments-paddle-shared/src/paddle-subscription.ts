@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import {
   governingSubscription,
   isSubscriptionLive,
-} from '@pkgs/billing-root-shared-ts/precedence';
-import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
+} from '@platform/payments-shared/precedence';
+import { matchesOfferPriceHandle } from '@platform/payments-shared/regional-pricing';
 import type {
   CallbackResult,
   OpenPortalInput,
@@ -16,7 +16,7 @@ import type {
   SubscriptionChange,
   SubscriptionListPage,
   SubscriptionListRequest,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
 
 import {
   PADDLE_PAYMENT_CALLBACK_EVENT,

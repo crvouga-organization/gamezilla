@@ -1,16 +1,16 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type {
   ScenarioSetup,
   ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/scenario';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { OVERLAPPING_SIGN_IN, SIGN_IN_ACTIONS } from './sign-in-actions';
 import { SIGN_IN_INVARIANTS } from './sign-in-invariants';
@@ -181,12 +181,12 @@ export function signInDefinition(
     title: 'Sign-in: accounts, sign-in methods and sign-ins on several devices',
     domain: 'auth',
     sources: [
-      'pkgs/auth-inhouse-harness-ts',
-      'pkgs/auth-inhouse-server-ts',
-      'pkgs/auth-inhouse-client-ts',
-      'pkgs/auth-inhouse-shared-ts',
-      'pkgs/auth-root-shared-ts',
-      'pkgs/auth-root-harness-ts',
+      'platform/sign-in/sign-in-inhouse-harness',
+      'platform/sign-in/sign-in-inhouse-server',
+      'platform/sign-in/sign-in-inhouse-client',
+      'platform/sign-in/sign-in-inhouse-shared',
+      'platform/sign-in/sign-in-shared',
+      'platform/sign-in/sign-in-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

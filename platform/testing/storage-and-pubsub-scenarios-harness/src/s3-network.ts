@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { scheduleOn } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { assert } from '@platform/assert-shared/singleton';
+import { scheduleOn } from '@platform/storage-scenarios-harness/postgres-cluster';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { createRuntime } from 'emulates/s3';
 
 export const BUCKET = 'shop-bucket';

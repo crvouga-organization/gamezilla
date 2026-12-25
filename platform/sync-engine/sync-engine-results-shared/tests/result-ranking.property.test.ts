@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   rankEntries,
   topEntries,
-} from '@pkgs/sync-engine-results-shared-ts/result-ranking';
+} from '@platform/sync-engine-results-shared/result-ranking';
 import fc from 'fast-check';
 
 const arbEntries = fc

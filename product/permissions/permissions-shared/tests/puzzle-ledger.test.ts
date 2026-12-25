@@ -1,12 +1,19 @@
 import { expect, test } from 'bun:test';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import sql from '@platform/sql-shared/sql';
+import {
+  type Mutation,
+  MutationError,
+} from '@platform/sync-engine-shared/mutations-types';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   insertStarted,
   startedEntries,
   utcMidnightOf,
-} from '@libs/permissions-shared-ts/puzzle-ledger';
+} from '@product/permissions-shared/puzzle-ledger';
 import {
   allOperations,
   authorizeOperation,
@@ -18,15 +25,8 @@ import {
   routeGuardOperation,
   type ServerOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  type Mutation,
-  MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/server';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import * as z from 'zod';
 
 const billingSubscriptionsFixture = defineTable({

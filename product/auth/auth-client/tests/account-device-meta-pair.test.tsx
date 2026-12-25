@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 // regression: isolated-auth-component-entrypoint
-import { AccountDeviceMetaPair } from '@libs/auth-client-ts/account-device-meta-pair';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { AccountDeviceMetaPair } from '@product/auth-client/account-device-meta-pair';
 
 import { cleanup } from '@solidjs/testing-library';
 

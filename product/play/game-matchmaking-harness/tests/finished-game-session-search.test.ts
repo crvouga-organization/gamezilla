@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Handles } from '@product/test-ids-shared/handles';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: finished-game-session-result-covers-search

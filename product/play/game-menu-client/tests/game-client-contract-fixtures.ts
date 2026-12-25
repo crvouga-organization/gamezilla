@@ -1,20 +1,20 @@
-import type { GameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-client';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/turn-game-shared/game-frame';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
 import type {
   GameRules,
   GameSide,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { GameClient } from '@product/game-menu-client/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
+import { defineGame } from '@product/game-session-shared/game-definition';
 
 export const rules: GameRules = {
   id: 'race',

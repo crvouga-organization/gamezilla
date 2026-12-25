@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { DMN_INPUT } from '@libs/permissions-shared-ts/people';
+import { DMN_INPUT } from '@product/permissions-shared/people';
 import {
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   SPACE_ID,
   SPACE_TABLES,
   seedPlaceInSpace,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { renameSpaceMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
+} from '@product/spaces-harness/space-decision-world';
+import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 
 test.each(['guest', 'free account', 'Plus member'])(
   '%s host renames a space through the permission replay host',

@@ -1,21 +1,21 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import {
-  PRACTICE_ANSWER_MS,
-  useWaitingPractice,
-} from '@libs/game-matchmaking-client-ts/use-waiting-practice';
-import {
-  SLOW_SEARCH_SECONDS,
-  waitingCrowd,
-} from '@libs/game-matchmaking-client-ts/waiting-help-view';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/turn-game-shared/game-rules';
+import { IdProvider } from '@platform/uuid-client/solid';
+import {
+  PRACTICE_ANSWER_MS,
+  useWaitingPractice,
+} from '@product/game-matchmaking-client/use-waiting-practice';
+import {
+  SLOW_SEARCH_SECONDS,
+  waitingCrowd,
+} from '@product/game-matchmaking-client/waiting-help-view';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mountScreen } from './matchmaking-screen-fixture';

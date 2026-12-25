@@ -1,34 +1,5 @@
-import {
-  formatAction,
-  type PlacedLetter,
-  parseAction,
-} from '@libs/word-tiles-shared-ts/word-tiles-action';
-import {
-  bonusSquareAt,
-  cellName,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { openTripleWordRisk } from '@libs/word-tiles-shared-ts/word-tiles-equity';
-import {
-  DEFAULT_LEXICON_KEY,
-  loadedLexicon,
-  loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import {
-  type GeneratedMove,
-  generateMoves,
-} from '@libs/word-tiles-shared-ts/word-tiles-moves';
-import {
-  evaluatePlacement,
-  type PlacementScore,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import {
-  decodePosition,
-  type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { RULESET, sideOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { BLANK, TILES } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type BetterMove,
   type CompanionRemark,
@@ -36,9 +7,38 @@ import {
   isRegretted,
   type MoveGrade,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import {
+  formatAction,
+  type PlacedLetter,
+  parseAction,
+} from '@product/word-tiles-shared/word-tiles-action';
+import {
+  bonusSquareAt,
+  cellName,
+} from '@product/word-tiles-shared/word-tiles-board';
+import { openTripleWordRisk } from '@product/word-tiles-shared/word-tiles-equity';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadedLexicon,
+  loadLexicon,
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import {
+  type GeneratedMove,
+  generateMoves,
+} from '@product/word-tiles-shared/word-tiles-moves';
+import {
+  evaluatePlacement,
+  type PlacementScore,
+} from '@product/word-tiles-shared/word-tiles-placement';
+import {
+  decodePosition,
+  type WordTilesPosition,
+} from '@product/word-tiles-shared/word-tiles-position';
+import { RULESET, sideOf } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { BLANK, TILES } from '@product/word-tiles-shared/word-tiles-tiles';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { searchWordTilesHint } from './word-tiles-hints';
 import { rackComparison, reviewRacks } from './word-tiles-rack-review';

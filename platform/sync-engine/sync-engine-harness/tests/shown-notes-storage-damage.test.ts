@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { AbstractState } from '@pkgs/sync-engine-harness-ts/abstract-state';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { AbstractState } from '@platform/sync-engine-harness/abstract-state';
 import {
   rememberShown,
   type ShownBefore,
   textTakenBack,
-} from '@pkgs/sync-engine-harness-ts/shown-notes';
-import { SYNC_TARGET } from '@pkgs/sync-engine-harness-ts/system';
-import type { LedgerWrite } from '@pkgs/sync-engine-harness-ts/write-ledger';
+} from '@platform/sync-engine-harness/shown-notes';
+import { SYNC_TARGET } from '@platform/sync-engine-harness/system';
+import type { LedgerWrite } from '@platform/sync-engine-harness/write-ledger';
 
 const WRITE: LedgerWrite = {
   clientId: 'c1',

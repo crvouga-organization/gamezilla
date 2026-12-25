@@ -1,4 +1,4 @@
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 export const ACCOUNT_PRIVACY_TOPIC_MAP = {
   profile_legal_preservations: {

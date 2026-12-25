@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { usernameLabel } from '@product/moderation-shared/display';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/moderation-shared/policy';
 import fc from 'fast-check';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);

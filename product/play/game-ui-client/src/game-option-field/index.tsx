@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { NumberStepper } from '@platform/ui-client/number-stepper';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

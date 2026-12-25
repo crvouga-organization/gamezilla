@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createHarnessAppBuilds } from '@libs/harness-ts/app-build';
+import { createHarnessAppBuilds } from '@product/test-world-harness/app-build';
 import {
   launchWebviewActor,
   type WebviewBrowserStorage,
-} from '@libs/harness-ts/launch-actor';
+} from '@product/test-world-harness/launch-actor';
 import { unwired, unwiredDriver } from './unwired-driver';
 
 const savedGame = '/game-session/pong?seat=left#court';

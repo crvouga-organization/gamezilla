@@ -1,9 +1,9 @@
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { AuthModalsProvider } from '@libs/auth-client-ts/auth-modals-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { Journey } from '@platform/ui-semantic-client/semantic-page';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { AuthModalsProvider } from '@product/auth-client/auth-modals-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { contentExampleAuth } from './content-example-auth';

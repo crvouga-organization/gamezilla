@@ -1,9 +1,9 @@
 import { resolve } from 'node:path';
 import { getConfig } from '@lingui/conf';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
-import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
+import { compileDesignSystem } from '@product/app-shell-vite-server/design-system-plugins';
+import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vite';
 

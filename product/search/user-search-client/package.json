@@ -1,5 +1,5 @@
 {
-  "name": "@libs/user-search-client-ts",
+  "name": "@product/user-search-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,25 +10,25 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@libs/auth-client-ts": "workspace:*",
-    "@libs/moderation-client-ts": "workspace:*",
-    "@libs/moderation-shared-ts": "workspace:*",
-    "@libs/permissions-client-ts": "workspace:*",
-    "@libs/permissions-shared-ts": "workspace:*",
-    "@libs/profile-client-ts": "workspace:*",
-    "@libs/profile-shared-ts": "workspace:*",
-    "@libs/test-ids-shared-ts": "workspace:*",
-    "@libs/user-search-shared-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-client-ts": "workspace:*",
-    "@pkgs/sync-engine-snapshots-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/auth-client": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-client": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@product/user-search-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

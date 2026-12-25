@@ -1,13 +1,13 @@
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   paintCells,
   rider,
-} from '@pkgs/game-board-ui-client-ts/fixtures/trail-arena-example-data';
-import { TrailArena } from '@pkgs/game-board-ui-client-ts/trail-arena';
-import type { GameOptionFieldProps } from '@pkgs/game-ui-client-ts/game-option-field';
-import type { GameSeatColor } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-board-ui-client/fixtures/trail-arena-example-data';
+import { TrailArena } from '@product/game-board-ui-client/trail-arena';
+import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
+import type { GameSeatColor } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import type {

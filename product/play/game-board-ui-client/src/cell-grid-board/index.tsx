@@ -1,18 +1,18 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   BoardRefusal,
   type BoardRefusalProps,
-} from '@pkgs/game-ui-client-ts/game-board-stage';
-import '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
+} from '@product/game-ui-client/game-board-stage';
+import '@product/game-ui-client/game-tile/game-tile.module.css';
 import {
   emitCue,
   type UiCueChoice,
   type UiCuePort,
   useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { GameSurfaceName } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-client/theme-context';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { GameSurfaceName } from '@platform/ui-shared/css-vars';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';

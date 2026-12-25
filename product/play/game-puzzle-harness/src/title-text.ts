@@ -1,7 +1,7 @@
 import {
   storedText,
   type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/user-written';
 
 export function titleText(
   title: UserWritten | string | null | undefined

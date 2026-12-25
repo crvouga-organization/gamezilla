@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SimulationPlayhead } from '@libs/game-simulation-shared-ts/simulation-playhead';
+import { SimulationPlayhead } from '@product/game-simulation-shared/simulation-playhead';
 
 const TICK_RATE = 30;
 const FRAME_MS = 1000 / 60;

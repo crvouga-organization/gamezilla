@@ -1,5 +1,5 @@
 {
-  "name": "@libs/game-matchmaking-search-shared-ts",
+  "name": "@product/game-matchmaking-search-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -8,20 +8,20 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-root-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-sql-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/matchmaking-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*"
   },
   "devDependencies": {
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

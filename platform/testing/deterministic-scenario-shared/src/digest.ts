@@ -1,8 +1,8 @@
 import {
   assertJsonValue,
   canonicalJsonStringify,
-} from '@pkgs/harness-root-shared-ts/json';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/test-runtime-shared/json';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import fc from 'fast-check';
 
 export function digestText(text: string): string {

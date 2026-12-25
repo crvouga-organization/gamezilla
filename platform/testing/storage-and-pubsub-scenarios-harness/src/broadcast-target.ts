@@ -1,20 +1,20 @@
-import {
-  breakRule,
-  keptContracts,
-} from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import {
+  breakRule,
+  keptContracts,
+} from '@platform/storage-scenarios-harness/kept-contracts';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import {
   announce,
@@ -208,10 +208,11 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-const HUB_TESTS = 'pkgs/pubsub-websocket-harness-ts/tests/hub.test.ts';
+const HUB_TESTS = 'platform/pubsub/pubsub-websocket-harness/tests/hub.test.ts';
 const LIFECYCLE =
-  'pkgs/pubsub-websocket-harness-ts/tests/connection-lifecycle.test.ts';
-const CONTRACT_TESTS = 'pkgs/pubsub-contract-harness-ts/src/contract-core.ts';
+  'platform/pubsub/pubsub-websocket-harness/tests/connection-lifecycle.test.ts';
+const CONTRACT_TESTS =
+  'platform/pubsub/pubsub-contract-harness/src/contract-core.ts';
 
 const BROADCAST_INVARIANTS = keptContracts(
   {
@@ -256,7 +257,7 @@ const BROADCAST_INVARIANTS = keptContracts(
       scope: 'the messages of one topic that a person heard',
       severity: 'high',
       evidence: 'the two messages',
-      basis: 'pkgs/pubsub-websocket-server-ts/src/hub.ts',
+      basis: 'platform/pubsub/pubsub-websocket-server/src/hub.ts',
       trust: 'provisional',
     },
     {
@@ -282,7 +283,7 @@ const BROADCAST_INVARIANTS = keptContracts(
       scope: 'every person',
       severity: 'critical',
       evidence: 'who is still away and what they missed',
-      basis: 'pkgs/pubsub-contract-harness-ts/src/contract-status.ts',
+      basis: 'platform/pubsub/pubsub-contract-harness/src/contract-status.ts',
       trust: 'proven',
     },
     {
@@ -379,9 +380,9 @@ export function broadcastTarget(
     title: 'Broadcast: a hub, its publishers and three listeners',
     domain: 'realtime',
     sources: [
-      'pkgs/pubsub-root-shared-ts',
-      'pkgs/pubsub-websocket-shared-ts',
-      'pkgs/pubsub-websocket-server-ts',
+      'platform/pubsub/pubsub-shared',
+      'platform/pubsub/pubsub-websocket-shared',
+      'platform/pubsub/pubsub-websocket-server',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

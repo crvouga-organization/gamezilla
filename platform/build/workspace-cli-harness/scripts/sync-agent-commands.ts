@@ -11,7 +11,7 @@ import {
 } from './agent-text';
 import { syncAgentMcp } from './sync-agent-mcp';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 export function trackedPaths(root = ROOT): readonly string[] | undefined {
   const listed = spawnSync(

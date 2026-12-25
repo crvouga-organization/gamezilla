@@ -1,15 +1,12 @@
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
   pendingRoomChangeIds,
   stopAsRoomChangeCounts,
-} from '@pkgs/room-root-harness-ts/commit-recovery';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import { clientIds } from '@pkgs/room-root-harness-ts/observations';
-import {
-  dispatch,
-  pauseNetwork,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-harness/commit-recovery';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import { clientIds } from '@platform/room-harness/observations';
+import { dispatch, pauseNetwork } from '@platform/room-harness/room-actions';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
 
 export async function interruptedRoomChange(
   s: SystemScript<RoomHarness>,

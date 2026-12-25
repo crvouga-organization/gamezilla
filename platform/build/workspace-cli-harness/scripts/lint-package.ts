@@ -3,9 +3,9 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { evaluatePackageSrp } from '@libs/srp-lint-harness-ts/evaluate';
-import { WORKSPACE_SRP_RATCHET } from '@libs/srp-lint-harness-ts/ratchet';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { evaluatePackageSrp } from '@platform/srp-lint-harness/evaluate';
+import { WORKSPACE_SRP_RATCHET } from '@platform/srp-lint-harness/ratchet';
 import { macrosOutsideCatalog } from '../catalog/lingui-scope';
 import {
   ALLOWED_MARKDOWN_BYTES,
@@ -96,7 +96,7 @@ function dataBoundaryOk(
 ): boolean {
   return clean(
     pkg,
-    `data access is a query or a mutation, never a network call from a feature (libs/tools-harness-ts/scripts/data-boundaries.ts); a file that must keep a network client is an entry with a category and a reason in ${DATA_TRANSPORT_REGISTRY}`,
+    `data access is a query or a mutation, never a network call from a feature (platform/build/workspace-cli-harness/scripts/data-boundaries.ts); a file that must keep a network client is an entry with a category and a reason in ${DATA_TRANSPORT_REGISTRY}`,
     isDataGoverned(pkg)
       ? dataBoundaryViolations({
           pkgDir: pkg,
@@ -141,7 +141,7 @@ function powerOfTenOk(
 ): boolean {
   return clean(
     pkg === '' ? '(root)' : pkg,
-    'Power of 10 engineering standard — simple control flow, small functions, explicit failure handling (libs/tools-harness-ts/scripts/p10-rules.ts)',
+    'Power of 10 engineering standard — simple control flow, small functions, explicit failure handling (platform/build/workspace-cli-harness/scripts/p10-rules.ts)',
     p10Violations({
       sources: sources.map((source) => ({
         path: pkg === '' ? source.path : `${pkg}/${source.path}`,
@@ -173,7 +173,7 @@ function enforcementConfigOk(): boolean {
   );
   return clean(
     '(root)',
-    'the enforcement configuration must stay at full strength (libs/tools-harness-ts/scripts/p10-config-policy.ts)',
+    'the enforcement configuration must stay at full strength (platform/build/workspace-cli-harness/scripts/p10-config-policy.ts)',
     [
       ...biomeViolations(readJsonValue('biome.json')),
       ...oxlintViolations(
@@ -182,7 +182,10 @@ function enforcementConfigOk(): boolean {
       ...workflowViolations(workflows),
       ...wiringViolations(
         readFileSync(
-          join(REPO_ROOT, 'libs/tools-harness-ts/scripts/lint-package.ts'),
+          join(
+            REPO_ROOT,
+            'platform/build/workspace-cli-harness/scripts/lint-package.ts'
+          ),
           'utf8'
         )
       ),
@@ -223,7 +226,7 @@ function unstructuredTextOk(
   }
   return clean(
     scope,
-    'unstructured text is forbidden outside the legal and structured-data allowlist (libs/tools-harness-ts/scripts/agent-text.ts)',
+    'unstructured text is forbidden outside the legal and structured-data allowlist (platform/build/workspace-cli-harness/scripts/agent-text.ts)',
     [
       ...unstructuredTextPathErrors(files),
       ...byteBudgetErrors(sizes),
@@ -252,7 +255,7 @@ function danglingDocsOk(
   }));
   return clean(
     pkg,
-    'dangling reference to removed documentation (libs/tools-harness-ts/scripts/agent-text.ts)',
+    'dangling reference to removed documentation (platform/build/workspace-cli-harness/scripts/agent-text.ts)',
     danglingDocReferenceErrors(files)
   );
 }
@@ -304,7 +307,7 @@ function sourceRules(input: PackageInput): boolean[] {
     wordsOk(pkg, files ?? []),
     clean(
       pkg,
-      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to libs/tools-harness-ts/catalog/lingui-scope.ts",
+      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
       macrosOutsideCatalog(
         sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
       )
@@ -356,7 +359,7 @@ function policyRules({
   return [
     clean(
       pkg,
-      'behavior tests are specs, and a package has one example app (libs/tools-harness-ts/scripts/behavior-tests.ts)',
+      'behavior tests are specs, and a package has one example app (platform/build/workspace-cli-harness/scripts/behavior-tests.ts)',
       behaviorTestViolations({ files: pkgFiles })
     ),
     clean(
@@ -378,7 +381,7 @@ function policyRules({
     ),
     clean(
       pkg,
-      'single responsibility & anti-slop standard — one package, one module, one function, one reason to change (libs/srp-lint-harness-ts)',
+      'single responsibility & anti-slop standard — one package, one module, one function, one reason to change (platform/build/srp-lint-harness)',
       evaluatePackageSrp({
         target: { pkg, manifest, modules },
         ratchet: WORKSPACE_SRP_RATCHET,
@@ -415,7 +418,7 @@ async function lintPackage(pkg: string): Promise<boolean> {
 }
 
 const TASK_RUNNER_RULE =
-  'Turborepo is the only task runner (libs/tools-harness-ts/scripts/task-runner-policy.ts)';
+  'Turborepo is the only task runner (platform/build/workspace-cli-harness/scripts/task-runner-policy.ts)';
 
 function rootToolchainOk(files: readonly string[]): boolean {
   const mise: unknown = Bun.TOML.parse(
@@ -426,7 +429,7 @@ function rootToolchainOk(files: readonly string[]): boolean {
   const text = (path: string) => readFileSync(join(REPO_ROOT, path), 'utf8');
   return clean(
     '(root)',
-    'toolchain policy — one canonical tool per responsibility (libs/tools-harness-ts/scripts/toolchain-policy.ts)',
+    'toolchain policy — one canonical tool per responsibility (platform/build/workspace-cli-harness/scripts/toolchain-policy.ts)',
     rootToolchainViolations({
       manifest: readChecked('package.json', isPackageManifest),
       miseTools: mise.tools ?? {},

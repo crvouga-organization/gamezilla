@@ -1,4 +1,4 @@
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@platform/os-server/tool-form';
 import type { AppleClient } from './mobile-release-asc-check';
 
 type Group = Awaited<ReturnType<AppleClient['list']>>[number];

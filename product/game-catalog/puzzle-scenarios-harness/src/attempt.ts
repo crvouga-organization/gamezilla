@@ -1,27 +1,27 @@
-import type { advanceAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-history';
+import { present } from '@platform/assert-shared/present';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type {
+  PuzzleChange,
+  PuzzleContent,
+  replayPuzzleEvidence,
+} from '@platform/turn-game-shared/puzzle-content';
+import type { advanceAttemptHistory } from '@product/game-puzzle-shared/attempt-history';
 import {
   attemptHistoryStates,
   currentAttemptState,
-} from '@libs/game-puzzle-shared-ts/attempt-history';
+} from '@product/game-puzzle-shared/attempt-history';
 import type {
   AttemptCommand,
   AttemptHistory,
   decodeAttemptHistory,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
+} from '@product/game-puzzle-shared/attempt-types';
 import type {
   Puzzle,
   PuzzleGuide,
   Refused,
   Ruled,
   Umpire,
-} from '@libs/puzzle-models-harness-ts/umpire';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type {
-  PuzzleChange,
-  PuzzleContent,
-  replayPuzzleEvidence,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/puzzle-models-harness/umpire';
 import type { Doubt } from './doubts';
 
 export type AttemptDesk = {

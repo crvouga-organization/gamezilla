@@ -1,7 +1,6 @@
-import type { FeedbackCategory } from '@pkgs/feedback-shared-ts/types';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { FileDropZone } from '@pkgs/ui-root-client-ts/file-drop-zone';
-import { Form } from '@pkgs/ui-root-client-ts/form';
+import { Button } from '@platform/ui-client/button';
+import { FileDropZone } from '@platform/ui-client/file-drop-zone';
+import { Form } from '@platform/ui-client/form';
 import {
   BugIcon,
   CompassIcon,
@@ -12,11 +11,12 @@ import {
   PaintbrushIcon,
   SquarePenIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-client/icons';
+import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { FeedbackCategory } from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { EvidenceDraft } from './evidence';

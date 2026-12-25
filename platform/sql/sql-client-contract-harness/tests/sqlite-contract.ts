@@ -1,5 +1,5 @@
 import { afterEach, beforeEach } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { disconnectQuietly } from './harness-helpers';
 import { registerSqliteDdlTests } from './sqlite-contract-ddl';
 import { registerSqliteQueryTests } from './sqlite-contract-query';

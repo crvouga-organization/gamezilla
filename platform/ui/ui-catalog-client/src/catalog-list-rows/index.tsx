@@ -1,11 +1,11 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { groupCatalogItems } from '@pkgs/ui-root-shared-ts/catalog-item';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { CatalogItem } from '@platform/ui-shared/catalog-item';
+import { groupCatalogItems } from '@platform/ui-shared/catalog-item';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 

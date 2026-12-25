@@ -1,3 +1,22 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type {
+  CompanionRemark,
+  CompanionSuggestion,
+  GameCompanion,
+  MoveVerdict,
+} from '@platform/turn-game-shared/game-companion';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@platform/turn-game-shared/hint-area';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { Water } from '@product/battleship-board-client/waters';
 import {
   boardFor,
   type CellCoordinates,
@@ -5,45 +24,26 @@ import {
   cellLabel,
   ORTHOGONAL,
   offsetCell,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   densestSalvo,
   shotDensity,
-} from '@libs/battleship-shared-ts/battleship-bot-density';
+} from '@product/battleship-shared/battleship-bot-density';
 import {
   type ShotIntel,
   shotIntel,
-} from '@libs/battleship-shared-ts/battleship-intel';
+} from '@product/battleship-shared/battleship-intel';
 import {
   type BattleshipPosition,
   type BattleshipSide,
   parseRound,
   readBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { shotStats } from '@libs/battleship-shared-ts/battleship-review';
+} from '@product/battleship-shared/battleship-position';
+import { shotStats } from '@product/battleship-shared/battleship-review';
 import {
   salvoProposal,
   salvoShotCount,
-} from '@libs/battleship-shared-ts/battleship-salvo';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Water } from '@pkgs/battleship-board-client-ts/waters';
-import type {
-  CompanionRemark,
-  CompanionSuggestion,
-  GameCompanion,
-  MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  type HintStep,
-  hintArea,
-  hintSpan,
-} from '@pkgs/turn-game-shared-ts/hint-area';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/battleship-shared/battleship-salvo';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { shipName } from './battleship-copy';
 

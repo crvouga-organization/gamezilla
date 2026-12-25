@@ -1,14 +1,11 @@
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import type {
   OperationAction,
   OperationStatus,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { BLOCKING_OPERATION_STATUSES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { BLOCKING_OPERATION_STATUSES } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 type OperationIdentity = {
   readonly actorId: string;

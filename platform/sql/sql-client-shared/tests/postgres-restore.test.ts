@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { bindSqlDataSnapshot } from '@pkgs/sql-client-root-shared-ts/port';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import { bindSqlDataSnapshot } from '@platform/sql-client-shared/port';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 function catalog() {

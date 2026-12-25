@@ -1,5 +1,5 @@
 {
-  "name": "@libs/puzzle-workspace-client-ts",
+  "name": "@product/puzzle-workspace-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,18 +10,18 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/game-puzzle-shared-ts": "workspace:*",
-    "@libs/moderation-client-ts": "workspace:*",
-    "@libs/puzzle-draft-client-ts": "workspace:*",
-    "@libs/puzzle-publication-client-ts": "workspace:*",
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-records-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/puzzle-draft-client": "workspace:*",
+    "@product/puzzle-publication-client": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

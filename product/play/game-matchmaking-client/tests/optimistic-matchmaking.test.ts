@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import {
+  createTurnGames,
+  type DealtHandsRules,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
 import {
   applyOptimisticGame,
   applyOptimisticSearch,
@@ -6,15 +12,9 @@ import {
   createOptimisticMatchmaking,
   isOptimisticGameSettled,
   isOptimisticSearchSettled,
-} from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
-import { useUnmatchedSearch } from '@libs/game-matchmaking-client-ts/use-multiplayer-data';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  createTurnGames,
-  type DealtHandsRules,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-client/optimistic-matchmaking';
+import { useUnmatchedSearch } from '@product/game-matchmaking-client/use-multiplayer-data';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {

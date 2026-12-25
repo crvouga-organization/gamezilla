@@ -1,7 +1,7 @@
 import type {
   AttributeState,
   AttributeTag,
-} from '@pkgs/attribute-shared-ts/attribute';
+} from '@platform/attribute-shared/attribute';
 import type { OwnerRequest } from './identity';
 
 export type MatchedParticipant = {

@@ -11,11 +11,11 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CommandResult } from '@pkgs/alloy-shared-ts/receipt';
-import { parseReceipt, solutionSummary } from '@pkgs/alloy-shared-ts/receipt';
-import type { SigInfo } from '@pkgs/alloy-shared-ts/sigs';
-import { modelSigs } from '@pkgs/alloy-shared-ts/sigs';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import type { CommandResult } from '@platform/alloy-shared/receipt';
+import { parseReceipt, solutionSummary } from '@platform/alloy-shared/receipt';
+import type { SigInfo } from '@platform/alloy-shared/sigs';
+import { modelSigs } from '@platform/alloy-shared/sigs';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { javaCommand } from './java-command';
 
 const ALLOY_TIMEOUT_MS = 120_000;

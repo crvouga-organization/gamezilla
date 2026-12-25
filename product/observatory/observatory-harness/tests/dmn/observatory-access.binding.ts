@@ -1,11 +1,11 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { capabilityKey } from '@libs/permissions-shared-ts/capabilities';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import { administrationServerLayer } from '@libs/permissions-shared-ts/server-layers';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { decide } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { capabilityKey } from '@product/permissions-shared/capabilities';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
+import { administrationServerLayer } from '@product/permissions-shared/server-layers';
 
 const ACCOUNT_ID = '00000000-0000-4000-8000-000000000123';
 bindDecisions({

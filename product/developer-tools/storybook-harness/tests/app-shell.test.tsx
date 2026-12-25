@@ -1,12 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { AppBar, LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+import { AppBar, LiveSpacePill } from '@platform/ui-client/app-bar';
+import { AppFrame } from '@platform/ui-client/app-frame';
 import {
   AppFrameChromeProvider,
   usePublishLiveSpace,
   useSetAppFrameHeader,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { HouseIcon, SettingsIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/app-frame-chrome';
+import { HouseIcon, SettingsIcon } from '@platform/ui-client/icons';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

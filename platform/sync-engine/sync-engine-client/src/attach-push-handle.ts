@@ -1,17 +1,17 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { warnPush } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
-import type { PushAppliedClock } from '@pkgs/sync-engine-shared-ts/push-applied';
+import { present } from '@platform/assert-shared/present';
+import { beginSyncMeasurement } from '@platform/observability-shared/metric-contract';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import type { PushAppliedClock } from '@platform/sync-engine-shared/push-applied';
 import {
   compareCheckpoint,
   isContiguousNext,
   raiseScopeCheckpoints,
   readLastPushSeq,
   recordPushApplied,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
-import { fanoutRowsWithinCap } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
-import type { PushMessage } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/push-applied';
+import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
+import type { PushMessage } from '@platform/sync-engine-shared/v2';
 import { applyRowImages } from './merge';
 import type { OrderedPush, PushSubscriptions } from './push-subscriptions';
 import {

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export function assertSqliteQuery(query: string): asserts query is string {
   const trimmed = query.trimStart().toUpperCase();

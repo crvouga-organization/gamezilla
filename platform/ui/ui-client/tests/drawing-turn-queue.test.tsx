@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { useDrawingTurn } from '../src/screen-slot';

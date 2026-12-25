@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
+import { exportSecretsMapLive } from '@product/infra-secrets-server/secrets-io';
 import type { LiveWorld } from './live-world';
 
 const STORED = 'stored-secrets';

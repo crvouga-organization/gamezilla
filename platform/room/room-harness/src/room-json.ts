@@ -1,4 +1,4 @@
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
+import { arbJsonValue } from '@platform/property-shared/json';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 

@@ -6,19 +6,19 @@ import {
   rotateBattleshipShip,
   showFleetSetup,
   startBattleship,
-} from '@libs/battleship-harness-ts/battleship-actions';
+} from '@product/battleship-harness/battleship-actions';
 import {
   BLUE_FOUR_SHIPS,
   SHIP_LENGTHS,
-} from '@libs/battleship-harness-ts/battleship-fixtures';
+} from '@product/battleship-harness/battleship-fixtures';
 import {
   battleshipFleetLockedShown,
   battleshipSetupRefusal,
   battleshipSetupStatus,
   shipCells,
-} from '@libs/battleship-harness-ts/battleship-view';
-import { SHIP_IDS } from '@libs/battleship-shared-ts/battleship-board';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/battleship-harness/battleship-view';
+import { SHIP_IDS } from '@product/battleship-shared/battleship-board';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   cellNamed,
   cellsNamed,

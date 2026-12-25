@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
-import {
-  readPuzzleOnBoard,
-  readPuzzleState,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import {
   expectMultiplayerWaiting,
   expectNoMultiplayerGame,
   tapFindOpponent,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
-import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
-import { solveChessPuzzle } from '@libs/runtime-harness-ts/puzzle-gestures';
-import { expectPuzzlePlayable } from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/multiplayer-journey';
+import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multiplayer-time-control-gesture';
+import { solveChessPuzzle } from '@product/app-shell-harness/puzzle-gestures';
+import { expectPuzzlePlayable } from '@product/app-shell-harness/space-gestures';
+import {
+  readPuzzleOnBoard,
+  readPuzzleState,
+} from '@product/game-session-harness/puzzle-probe';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import { chess, type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';

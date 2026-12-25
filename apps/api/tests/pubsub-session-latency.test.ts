@@ -3,27 +3,27 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mountProductApp } from '@apps/product-api-ts/product-server-mount';
-import { createServer } from '@libs/app-root-server-ts/create-server';
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { mountProductApp } from '@apps/api/product-server-mount';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   decodeHubGrants,
   HUB_GRANTS_HEADER,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/pubsub-websocket-server/hub-http';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import { createServer } from '@product/app-root-server/create-server';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { noRooms } from './mounted-api.fixture';
 
 const ANON_USER_ID = '11111111-1111-4111-8111-111111111111';

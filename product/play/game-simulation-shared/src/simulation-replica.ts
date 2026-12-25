@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { RollbackTimeline } from './rollback-timeline';
 import { SimulationAuthorityClock } from './simulation-authority-clock';
 import type { SimulationCommandOutbox } from './simulation-command-outbox';

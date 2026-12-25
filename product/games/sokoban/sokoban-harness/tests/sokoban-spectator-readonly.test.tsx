@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SokobanPlayerView } from '@libs/sokoban-client-ts/sokoban-player';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

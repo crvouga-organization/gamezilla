@@ -1,6 +1,6 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

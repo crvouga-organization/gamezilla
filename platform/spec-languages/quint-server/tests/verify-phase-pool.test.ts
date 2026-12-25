@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { runVerifyPhaseGroup } from '@pkgs/quint-server-ts/verify-phase-pool';
+import { runVerifyPhaseGroup } from '@platform/quint-server/verify-phase-pool';
 
 // regression: local-verify-verifier-phase-concurrency
 test('one configured solver serializes all phases without dropping a proof', async () => {

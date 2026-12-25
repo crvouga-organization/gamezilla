@@ -1,35 +1,35 @@
 import { expect, test } from 'bun:test';
-import { GameSelected } from '@libs/spaces-shared-ts/games';
+import {
+  acceptUnknownPayload,
+  createMessageNamespace,
+  type Message,
+} from '@platform/message-shared/message';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { LogEntry } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { GameSelected } from '@product/spaces-shared/games';
 import {
   createSpaceFeed,
   type SpaceFeedProjector,
   spaceFeedAboutPeople,
   spaceFeedImportant,
   spaceFeedPeople,
-} from '@libs/spaces-shared-ts/space-feed';
+} from '@product/spaces-shared/space-feed';
 import {
   MemberJoined,
   MemberLeft,
   SpaceEnded,
   SpaceRenamed,
-} from '@libs/spaces-shared-ts/space-log-messages';
+} from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceSeatJoined,
   SpaceSeatLeft,
-} from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/spaces-shared/space-members-messages';
 import {
   ApplySpaceMembership,
   spaceServiceCommandRouter,
-} from '@libs/spaces-shared-ts/space-service-command';
-import {
-  acceptUnknownPayload,
-  createMessageNamespace,
-  type Message,
-} from '@pkgs/message-shared-ts/message';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-service-command';
 
 const DemoMove = createMessageNamespace('demo')('move', acceptUnknownPayload);
 

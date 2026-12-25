@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import type { CellGridCell } from '@product/game-board-ui-client/cell-grid-board';
 
 type Mode = 'classic' | 'four' | 'hill';
 export type Boundary = 'top' | 'right' | 'bottom' | 'left';

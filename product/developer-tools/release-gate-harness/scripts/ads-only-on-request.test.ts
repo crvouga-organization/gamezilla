@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
 import {
   listFiles,
   REPO_ROOT,
-} from '@libs/tools-harness-ts/lint-package-inputs';
-import { sourceOwner } from '@libs/tools-harness-ts/workspace-model';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@platform/workspace-cli-harness/lint-package-inputs';
+import { sourceOwner } from '@platform/workspace-cli-harness/workspace-model';
 
 type Source = { readonly path: string; readonly text: string };
 
 const PLAYERS: ReadonlySet<string> = new Set([
-  'pkgs/device-capacitor-client-ts/src/wall-rewards.ts',
-  'pkgs/device-client-ts/src/wall-h5-reward.ts',
-  'pkgs/device-client-ts/src/wall-web-device.ts',
+  'platform/device/device-capacitor-client/src/wall-rewards.ts',
+  'platform/device/device-client/src/wall-h5-reward.ts',
+  'platform/device/device-client/src/wall-web-device.ts',
 ]);
-const ASKS = 'libs/permissions-client-ts/src/reward-transport.ts';
-const DEFINES_PLAYER = 'pkgs/device-client-ts/src/solid.tsx';
-const OFFERS = 'libs/permissions-client-ts/src/usage-screen.tsx';
+const ASKS = 'product/permissions/permissions-client/src/reward-transport.ts';
+const DEFINES_PLAYER = 'platform/device/device-client/src/solid.tsx';
+const OFFERS = 'product/permissions/permissions-client/src/usage-screen.tsx';
 
 const SHOWS_AD =
   /adsbygoogle|pagead2\.|googletag|\badBreak\b|@capacitor-community\/admob|\b(?:show|prepare)(?:Banner|Interstitial|Reward\w*)\b/;
@@ -98,17 +98,26 @@ test('the one offer to watch an ad starts it from a press and nowhere else', () 
     /\bonWatchAd\b/.test(text)
   );
   expect(users.map(({ path }) => path).sort()).toEqual([
-    'libs/permissions-client-ts/src/usage-screen-view.tsx',
+    'product/permissions/permissions-client/src/usage-screen-view.tsx',
     OFFERS,
   ]);
 });
 
 test.each([
-  ['libs/game-session-client-ts/src/end.tsx', 'adBreak({ type: "next" })'],
-  ['libs/spaces-client-ts/src/home.tsx', 'AdMob.showBanner()'],
-  ['pkgs/device-client-ts/src/wall-h5-reward.ts', "place({ type: 'preroll' })"],
-  ['libs/game-menu-client-ts/src/menu.tsx', 'useRewardProvider()?.play(a, b)'],
-  ['libs/game-menu-client-ts/src/menu.tsx', 'useRewardRequests().play(offer)'],
+  ['product/play/game-session-client/src/end.tsx', 'adBreak({ type: "next" })'],
+  ['product/spaces/spaces-client/src/home.tsx', 'AdMob.showBanner()'],
+  [
+    'platform/device/device-client/src/wall-h5-reward.ts',
+    "place({ type: 'preroll' })",
+  ],
+  [
+    'product/play/game-menu-client/src/menu.tsx',
+    'useRewardProvider()?.play(a, b)',
+  ],
+  [
+    'product/play/game-menu-client/src/menu.tsx',
+    'useRewardRequests().play(offer)',
+  ],
 ])('an ad added in %s is caught', (path, text) => {
   expect(unaskedAds([{ path, text }])).toHaveLength(1);
 });

@@ -1,5 +1,5 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
 import { type Accessor, createMemo } from 'solid-js';
 
 import { stoppedHostedSpaceIdsSql } from './my-live-space-seat-sql';

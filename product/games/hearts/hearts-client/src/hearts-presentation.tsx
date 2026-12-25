@@ -1,12 +1,12 @@
-import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
-import { heartsCues } from '@libs/hearts-shared-ts/hearts-cues';
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import type { GameClientPresentation } from '@product/game-menu-client/game-client';
+import { heartsCues } from '@product/hearts-shared/hearts-cues';
 import {
   decodeHearts,
   positionRules,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { HEARTS_REASON } from '@libs/hearts-shared-ts/hearts-rules';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/hearts-shared/hearts-position';
+import { HEARTS_REASON } from '@product/hearts-shared/hearts-rules';
 import { heartsCompanionTip } from './hearts-companion';
 import { heartsRefusal, heartsSeatName } from './hearts-copy';
 import { heartsFrame, heartsHistoryVariant } from './hearts-frame';

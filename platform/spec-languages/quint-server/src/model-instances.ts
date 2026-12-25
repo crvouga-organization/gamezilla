@@ -7,7 +7,7 @@ import {
   type ModelParameters,
   type QuintBinding,
   traceVariants,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 import {
   instantiateModel,
   modelParameterId,

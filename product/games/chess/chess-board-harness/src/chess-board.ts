@@ -1,14 +1,14 @@
-import { auditTree } from '@pkgs/a11y-shared-ts/audit';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { auditTree } from '@platform/a11y-shared/audit';
+import { present } from '@platform/assert-shared/present';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { Square } from '@product/chess-board-core-shared/types';
 import { Chess, SQUARES } from 'chess.js';
 import { annotationActions } from './annotation-actions';
 import { appearanceActions } from './annotation-appearance';
@@ -238,9 +238,9 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
   title: 'Chessboard input, presentation and independent boards',
   domain: 'ui',
   sources: [
-    'pkgs/chess-board-root-client-ts',
-    'pkgs/chess-board-root-shared-ts',
-    'pkgs/chess-board-core-shared-ts',
+    'product/games/chess/chess-board-client',
+    'product/games/chess/chess-board-shared',
+    'product/games/chess/chess-board-core-shared',
   ],
   mechanisms: ['invariant', 'differential'],
   simulation:
@@ -259,7 +259,7 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
       severity: 'high',
       trust: 'proven',
       needs: [],
-      basis: 'specs/chess/board-accessibility.feature',
+      basis: 'product/games/chess/specs/board-accessibility.feature',
       evidence:
         'the current position, painted squares and accessibility violations',
     },
@@ -275,7 +275,7 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
       severity: 'high',
       trust: 'proven',
       needs: [],
-      basis: 'specs/chess/board-independence.feature',
+      basis: 'product/games/chess/specs/board-independence.feature',
       evidence:
         'the pieces derived from each position, DOM squares and attached board roots',
     },

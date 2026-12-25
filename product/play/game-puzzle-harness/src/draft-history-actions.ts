@@ -1,11 +1,11 @@
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   type ContentLibrary,
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import { storedText } from '@product/moderation-shared/user-written';
 import { fireEvent } from '@solidjs/testing-library';
 import { builderField, openBuilderDetails } from './builder-session';
 import { contentClient } from './content-actions';

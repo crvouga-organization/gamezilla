@@ -1,39 +1,39 @@
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { deferredModule } from '@platform/async-shared/deferred';
 import {
   type ClockContextValue,
   ClockProvider,
-} from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   ConfirmationModal,
   type ConfirmationModalProps,
-} from '@pkgs/ui-root-client-ts/confirmation-modal';
-import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { EllipsisIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+} from '@platform/ui-client/confirmation-modal';
+import type { IconProps } from '@platform/ui-client/create-icon';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { EllipsisIcon } from '@platform/ui-client/icons';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
 import {
   ModalBody,
   ModalButton,
   ModalFooter,
   ModalHeader,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
+} from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
 import {
   MutationModal,
   type MutationModalProps,
-} from '@pkgs/ui-root-client-ts/mutation-modal';
+} from '@platform/ui-client/mutation-modal';
 import {
   OVERLAY_PORTAL_Z_INDEX,
   OverlayPortalProvider,
-} from '@pkgs/ui-root-client-ts/overlay-portal';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
+} from '@platform/ui-client/overlay-portal';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
+import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
 import {
@@ -281,7 +281,7 @@ const illustrationCache: {
   rewards?: Component<IllustrationProps>;
 } = {};
 const ILLUSTRATION_MODULE = deferredModule(
-  () => import('@pkgs/ui-root-client-ts/illustration')
+  () => import('@platform/ui-client/illustration')
 );
 
 function cachedIllustration(
@@ -438,7 +438,7 @@ export function renderReport(
   );
 }
 
-import { Popover } from '@pkgs/ui-root-client-ts/popover';
+import { Popover } from '@platform/ui-client/popover';
 import { Action } from './semantic-action';
 
 export function SessionOptions(props: {
@@ -503,4 +503,4 @@ export {
   type CompanionQuery,
   CompanionVoiceProvider,
   useCompanionBusy,
-} from '@pkgs/ui-root-client-ts/companion-voice';
+} from '@platform/ui-client/companion-voice';

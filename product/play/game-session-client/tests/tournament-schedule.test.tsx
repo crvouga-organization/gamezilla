@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { setupI18n } from '@lingui/core';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   Schedule,
   useStartReady,
-} from '@libs/game-session-client-ts/tournament-schedule';
-import { setupI18n } from '@lingui/core';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/tournament-schedule';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { SyncedClock } from './synced-clock-fixture';

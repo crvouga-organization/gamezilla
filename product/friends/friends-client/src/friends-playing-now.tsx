@@ -1,24 +1,24 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Emblem, People } from '@platform/ui-semantic-client/semantic-identity';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
 import {
   type FriendLiveSpaceAction,
   FriendLiveSpaceJoinView,
   FriendLiveSpaceStatusView,
-} from '@libs/spaces-client-ts/friend-live-space';
-import { openSpaceDetail } from '@libs/spaces-client-ts/space-routes';
-import { useLiveSpaceTitles } from '@libs/spaces-client-ts/use-live-space-titles';
-import { useLiveSpacesByPerson } from '@libs/spaces-client-ts/use-live-spaces-by-person';
-import { useOpenSpaceSessionIds } from '@libs/spaces-client-ts/use-open-space-session-ids';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Emblem, People } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/spaces-client/friend-live-space';
+import { openSpaceDetail } from '@product/spaces-client/space-routes';
+import { useLiveSpaceTitles } from '@product/spaces-client/use-live-space-titles';
+import { useLiveSpacesByPerson } from '@product/spaces-client/use-live-spaces-by-person';
+import { useOpenSpaceSessionIds } from '@product/spaces-client/use-open-space-session-ids';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';

@@ -1,6 +1,6 @@
 // @io-wall-ok locale
-import type { MatchRange } from '@pkgs/ui-root-shared-ts/fuzzy-match';
-import { fuzzyMatch } from '@pkgs/ui-root-shared-ts/fuzzy-match';
+import type { MatchRange } from '@platform/ui-shared/fuzzy-match';
+import { fuzzyMatch } from '@platform/ui-shared/fuzzy-match';
 import type { CommandGroup, RegisteredCommand } from './types';
 import { commandSearchText, isCommandVisible } from './types';
 

@@ -185,15 +185,15 @@ describe('product composition', () => {
 
 describe('designProfile', () => {
   test('names the profile of each kind of UI package', () => {
-    expect(designProfile('pkgs/ui-root-client-ts')).toBe('design-system');
-    expect(designProfile('libs/spaces-client-ts')).toBe('product');
-    expect(designProfile('apps/product-client-ts')).toBe('product');
-    expect(designProfile('pkgs/feedback-client-ts')).toBe('product');
-    expect(designProfile('pkgs/chess-board-root-client-ts')).toBe(
+    expect(designProfile('platform/ui/ui-client')).toBe('design-system');
+    expect(designProfile('product/spaces/spaces-client')).toBe('product');
+    expect(designProfile('apps/client')).toBe('product');
+    expect(designProfile('product/feedback/feedback-client')).toBe('product');
+    expect(designProfile('product/games/chess/chess-board-client')).toBe(
       'design-system'
     );
-    expect(designProfile('pkgs/device-client-ts')).toBe('component');
-    expect(designProfile('libs/spaces-shared-ts')).toBeNull();
+    expect(designProfile('platform/device/device-client')).toBe('component');
+    expect(designProfile('product/spaces/spaces-shared')).toBeNull();
   });
 });
 

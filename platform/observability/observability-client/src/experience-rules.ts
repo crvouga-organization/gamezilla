@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   ExperienceOsFamily,
   ExperienceStage,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 
 export type RequestResult =
   | { readonly kind: 'response'; readonly status: number }

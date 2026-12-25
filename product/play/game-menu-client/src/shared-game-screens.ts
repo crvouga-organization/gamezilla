@@ -1,14 +1,14 @@
-import { SHARED_MATCHMAKING_SCREEN } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import { PUZZLE_SCREEN } from '@libs/game-puzzle-client-ts/puzzle-screens';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { SHARED_MATCHMAKING_SCREEN } from '@product/game-matchmaking-shared/multiplayer-link';
+import { PUZZLE_SCREEN } from '@product/game-puzzle-client/puzzle-screens';
 import {
   VS_BOT_SCREEN,
   VS_HUMAN_SCREEN,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { CLASSROOM_SCREEN } from '@libs/spaces-shared-ts/games';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/game-session-shared/game-session-state';
+import { CLASSROOM_SCREEN } from '@product/spaces-shared/games';
 
 export const MultiplayerScreen = deferredComponent(
-  () => import('@libs/game-matchmaking-client-ts/multiplayer-screen')
+  () => import('@product/game-matchmaking-client/multiplayer-screen')
 );
 
 export const SHARED_GAME_SCREEN = {

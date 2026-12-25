@@ -1,5 +1,5 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 
 export const PROFILE_PRIVACY: AccountPrivacyContribution = {
   name: 'profile',

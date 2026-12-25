@@ -1,10 +1,14 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { expectShellShown } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { USER_SEARCH_DEBOUNCE_MS } from '@libs/user-search-shared-ts/user-search-types';
+import { searchUsername } from '@product/search-harness/search-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { expectShellShown } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorUsername } from '@product/test-world-harness/run-scope';
+import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
 
 const WAIT_MS = 10_000;
 const HIDDEN_MS = 5_000;

@@ -1,24 +1,24 @@
-import '@libs/app-root-server-ts/install-native-als';
+import '@product/app-root-server/install-native-als';
 import { createHash } from 'node:crypto';
-import { createServer } from '@libs/app-root-server-ts/create-server';
-import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
-import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
-import { withoutCryptoThreads } from '@libs/infrastructure-scenarios-harness-ts/crypto-without-threads';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import { assert } from '@platform/assert-shared/singleton';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import {
   retryingConflicts,
   timerBackoff,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withoutCryptoThreads } from '@platform/storage-and-pubsub-scenarios-harness/crypto-without-threads';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { createServer } from '@product/app-root-server/create-server';
+import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
+import { createServerHosts } from '@product/app-root-server/server-hosts';
+import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type {
   FileStore,
   Files,

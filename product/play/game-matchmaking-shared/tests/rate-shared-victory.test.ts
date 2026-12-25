@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { present } from '@platform/assert-shared/present';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
 import {
   type MultiplayerRating,
   rateMultiplayerRound,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { rateFinishedGame } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
-import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished-game';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { multiseatGame } from './multiseat-fixture';
 
 type Score = 0 | 0.5 | 1 | null;

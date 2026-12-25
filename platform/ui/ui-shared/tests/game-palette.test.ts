@@ -3,15 +3,15 @@ import {
   COLOR_PALETTES,
   type ColorScheme,
   isColorTokenName,
-} from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-shared/color-palette';
 import {
   compositeOver,
   contrastRatio,
   parseColor,
   relativeLuminance,
-} from '@pkgs/ui-root-shared-ts/contrast';
-import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@platform/ui-shared/css-color';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 
 const GAMES = [
   'ConnectFour',

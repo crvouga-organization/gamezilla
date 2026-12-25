@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 const tally = defineQuery({

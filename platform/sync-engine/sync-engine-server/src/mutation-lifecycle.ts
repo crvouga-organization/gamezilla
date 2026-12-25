@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { ReplayAuth } from './replay-mutation';
 
 export type MutationTxWrapper = (args: {

@@ -30,7 +30,7 @@ export async function isolated<T>(
   const child = spawn(
     'bun',
     [
-      'apps/product-ts/scripts/isolated-browser-stack.ts',
+      'apps/stack/scripts/isolated-browser-stack.ts',
       ...(team ? ['--local-team'] : []),
     ],
     {

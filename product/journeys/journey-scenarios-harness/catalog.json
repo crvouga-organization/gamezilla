@@ -6,7 +6,10 @@
       "title": "Several people use the whole app at once, through its screens",
       "domain": "multiplayer",
       "system": "journeys",
-      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "sources": [
+        "product/app-shell/app-shell-harness",
+        "product/app-shell/app-root-client"
+      ],
       "mechanisms": [
         "model-based",
         "invariant",
@@ -123,10 +126,10 @@
       "domain": "ui",
       "system": "journeys/feedback",
       "sources": [
-        "pkgs/feedback-harness-ts",
-        "pkgs/feedback-client-ts",
-        "pkgs/feedback-server-ts",
-        "pkgs/feedback-shared-ts"
+        "product/feedback/feedback-harness",
+        "product/feedback/feedback-client",
+        "product/feedback/feedback-server",
+        "product/feedback/feedback-shared"
       ],
       "mechanisms": ["fault-injection", "invariant"],
       "fidelities": ["in-process"],
@@ -154,7 +157,10 @@
       "title": "Several people sign in and out, and become and stop being friends",
       "domain": "multiplayer",
       "system": "journeys",
-      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "sources": [
+        "product/app-shell/app-shell-harness",
+        "product/app-shell/app-root-client"
+      ],
       "mechanisms": [
         "model-based",
         "invariant",
@@ -234,7 +240,10 @@
       "title": "Several people meet in spaces and play games and puzzles there",
       "domain": "multiplayer",
       "system": "journeys",
-      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "sources": [
+        "product/app-shell/app-shell-harness",
+        "product/app-shell/app-root-client"
+      ],
       "mechanisms": [
         "model-based",
         "invariant",
@@ -328,7 +337,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device, the account it shows and the accounts it may show",
-      "basis": "specs/auth/sign-in-ends.feature",
+      "basis": "product/auth/specs/sign-in-ends.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -340,7 +349,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device, the names it shows and where it shows them",
-      "basis": "specs/friends/friends-gates.feature and the lobby in specs/spaces/ubiquitous-language.yml",
+      "basis": "product/friends/specs/friends-gates.feature and the lobby in product/spaces/specs/ubiquitous-language.yml",
       "needs": [],
       "trust": "proven"
     },
@@ -352,7 +361,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the device and where it is",
-      "basis": "libs/harness-ts/src/define-product-system.ts",
+      "basis": "product/developer-tools/test-world-harness/src/define-product-system.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -364,7 +373,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the puzzle before and after",
-      "basis": "libs/chess-puzzle-harness-ts/src/chess-properties.ts",
+      "basis": "product/games/chess/chess-puzzle-harness/src/chess-properties.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -376,7 +385,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the device and the error it shows",
-      "basis": "libs/harness-ts/src/define-product-system.ts",
+      "basis": "product/developer-tools/test-world-harness/src/define-product-system.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -388,7 +397,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the device, what the person was doing and where it stopped",
-      "basis": "specs/journeys/critical-journeys.feature",
+      "basis": "product/journeys/specs/critical-journeys.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -400,7 +409,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device, where it was and what it shows",
-      "basis": "specs/spaces/space-host-leaves.feature",
+      "basis": "product/spaces/specs/space-host-leaves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -412,7 +421,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the device whose search is still loading",
-      "basis": "libs/search-harness-ts/src/search-properties.ts",
+      "basis": "product/search/search-harness/src/search-properties.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -424,7 +433,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the repeated report ID",
-      "basis": "specs/feedback/delivery.feature",
+      "basis": "product/feedback/specs/delivery.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -436,7 +445,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "what each device shows about the other person",
-      "basis": "specs/friends/friend-request-accept.feature",
+      "basis": "product/friends/specs/friend-request-accept.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -448,7 +457,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "what each device shows and what the choices lead to",
-      "basis": "specs/friends/friend-request-decline-cancel.feature",
+      "basis": "product/friends/specs/friend-request-decline-cancel.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -460,7 +469,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the game a device shows and the games the moves lead to",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -472,7 +481,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the game each device shows",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -484,7 +493,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the devices of that person and whether each of them acts",
-      "basis": "specs/spaces/space-device-control.feature",
+      "basis": "product/spaces/specs/space-device-control.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -496,7 +505,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device, its person and the space",
-      "basis": "specs/spaces/space-links.feature",
+      "basis": "product/spaces/specs/space-links.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -508,7 +517,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device and whether it offers to stop the space",
-      "basis": "specs/spaces/space-host-leaves.feature",
+      "basis": "product/spaces/specs/space-host-leaves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -520,7 +529,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the device and the screen it shows",
-      "basis": "specs/spaces/space-host-leaves.feature",
+      "basis": "product/spaces/specs/space-host-leaves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -532,7 +541,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the number a device shows and the people who are there",
-      "basis": "specs/spaces/space-live-presence.feature",
+      "basis": "product/spaces/specs/space-live-presence.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -544,7 +553,7 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "the device and where the way back led",
-      "basis": "specs/spaces/ubiquitous-language.yml",
+      "basis": "product/spaces/specs/ubiquitous-language.yml",
       "needs": [],
       "trust": "proven"
     }

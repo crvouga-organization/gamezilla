@@ -1,23 +1,23 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import { isEqual } from '@platform/equal-shared/is-equal';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 import type {
   ResultPeriod,
   ResultQueryDef,
-} from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/result-query';
 import {
   InvalidQueryParams,
   parseParamsSync,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/standard-schema';
 import type { QueryDescription } from './describe-query';
 import { describeQuery, scopeOfDescription } from './describe-query';
 import type { SnapshotRow } from './query-snapshots';

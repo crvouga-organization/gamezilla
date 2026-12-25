@@ -2,7 +2,7 @@ import {
   deferredModule,
   isDeferredDownloadError,
   registerDeferred,
-} from '@pkgs/async-root-shared-ts/deferred';
+} from '@platform/async-shared/deferred';
 
 export { deferredModule, isDeferredDownloadError };
 

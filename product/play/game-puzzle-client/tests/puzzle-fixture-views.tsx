@@ -1,19 +1,19 @@
 import {
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
+} from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import {
   PuzzlePacksHomeScreenView,
   type PuzzlePacksHomeScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
+} from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import {
   ContentPublicationControlsView,
   type ContentPublicationControlsViewProps,
-} from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
+} from '@product/puzzle-publication-client/content-publication-controls-view';
 import {
   ContentAuthorScreenView,
   type ContentAuthorScreenViewProps,
-} from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
+} from '@product/puzzle-workspace-client/content-author-screen-view';
 export function attemptView(state: PuzzlePackStageScreenViewProps) {
   return (
     <PuzzlePackStageScreenView

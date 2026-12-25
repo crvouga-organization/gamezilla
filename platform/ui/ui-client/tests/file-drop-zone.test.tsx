@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { FileDropZone } from '@pkgs/ui-root-client-ts/file-drop-zone';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { FileDropZone } from '@platform/ui-client/file-drop-zone';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 
 const VIDEO = new File(['v'], 'crash.mp4', { type: 'video/mp4' });

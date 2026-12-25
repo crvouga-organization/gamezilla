@@ -1,13 +1,13 @@
 import {
   BottomTabBar,
   type BottomTabBarItem,
-} from '@pkgs/ui-root-client-ts/bottom-tab-bar';
+} from '@platform/ui-client/bottom-tab-bar';
 import {
   BellIcon,
   HouseIcon,
   SearchIcon,
   UserIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

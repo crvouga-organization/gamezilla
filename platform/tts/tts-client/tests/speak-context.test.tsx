@@ -1,30 +1,26 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import { ObjectStoreProvider } from '@pkgs/object-store-root-client-ts/solid';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { ObjectStorePrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { present } from '@platform/assert-shared/present';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { ObjectStoreProvider } from '@platform/object-store-client/solid';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
-} from '@pkgs/sounds-shared-ts/ports';
-import type { SpeakArgs, SpeakResult } from '@pkgs/tts-root-client-ts/solid';
-import {
-  createSpeak,
-  TtsProvider,
-  useTts,
-} from '@pkgs/tts-root-client-ts/solid';
+} from '@platform/sounds-shared/ports';
+import type { SpeakArgs, SpeakResult } from '@platform/tts-client/solid';
+import { createSpeak, TtsProvider, useTts } from '@platform/tts-client/solid';
 import {
   companionRecordings,
   companionScript,
-} from '@pkgs/tts-root-shared-ts/companion-script';
-import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
+} from '@platform/tts-shared/companion-script';
+import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
 import {
   DEFAULT_TTS_VOICE,
   ttsProviderIdForVoice,
-} from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-shared/tts-voice';
 import { render } from '@solidjs/testing-library';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 

@@ -1,4 +1,4 @@
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 import { connectFourBots } from './connect-four-rules';
 import { configFromAction, parseRulesAction } from './connect-four-steps';
 

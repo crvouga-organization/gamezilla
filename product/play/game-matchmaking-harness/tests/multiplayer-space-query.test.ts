@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import {
   DEVICE,
   HOST,

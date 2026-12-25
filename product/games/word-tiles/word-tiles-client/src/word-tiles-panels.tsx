@@ -1,7 +1,7 @@
-import { WORD_TILES_SEATS } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { t } from '@lingui/core/macro';
-import { WordProspect } from '@pkgs/game-board-ui-client-ts/letters';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { WordProspect } from '@product/game-board-ui-client/letters';
+import { WORD_TILES_SEATS } from '@product/word-tiles-shared/word-tiles-ruleset';
 
 import type { JSX } from '@solidjs/web';
 import type { WordTilesPreview } from './word-tiles-preview';

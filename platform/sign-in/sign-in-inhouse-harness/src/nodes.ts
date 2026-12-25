@@ -1,16 +1,16 @@
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { createEmailInboxEmulator } from '@pkgs/auth-inhouse-server-ts/email-inbox-emulator';
-import { reconcileIdpPostgres } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-postgres';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { createEmailInboxEmulator } from '@platform/sign-in-inhouse-server/email-inbox-emulator';
+import { reconcileIdpPostgres } from '@platform/sign-in-inhouse-server/reconcile-idp-postgres';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type {
   Ports,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+} from '@platform/test-runtime-shared/runtime-types';
 import type { Hono } from 'hono';
 import { APPLE_CLIENT_ID } from './provider-settings';
 import type { AuthIdps } from './providers';

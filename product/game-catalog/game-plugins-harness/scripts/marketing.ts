@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem process
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { videoPalette as palette } from '@libs/ui-identity-harness-ts/artwork';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { present } from '@platform/assert-shared/present';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { videoPalette as palette } from '@product/ui-identity-harness/artwork';
 import sharp from 'sharp';
 import { packageFamilyProblems } from '../src/conformance-enrollment';
 import {

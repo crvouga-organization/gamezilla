@@ -1,31 +1,31 @@
-import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
-import { brandMarkSource } from '@libs/product-brand-shared-ts/brand-mark';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
-import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
+import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   AccountMenuTrigger,
   Portrait,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { i18n } from '@product/app-root-shared/i18n-boot';
+import { isAppTabActive } from '@product/app-root-shared/is-app-tab-active';
+import { brandMarkSource } from '@product/product-brand-shared/brand-mark';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import {
   OpeningContent,
   OpeningStep,
   type OpeningTopic,
   OpeningWorkspace,
   useOpening,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+export { deferredModule } from '@platform/async-shared/deferred';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }

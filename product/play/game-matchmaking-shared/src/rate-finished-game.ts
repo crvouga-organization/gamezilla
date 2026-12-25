@@ -1,13 +1,13 @@
+import { present } from '@platform/assert-shared/present';
+import { primaryBucket } from '@platform/matchmaking-sql-shared/matching';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   OPPONENT_RATING_KEY,
   OPPONENT_SEARCH_SCHEMA,
   OPPONENT_TIME_CONTROL_KEY,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { primaryBucket } from '@pkgs/matchmaking-sql-shared-ts/matching';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-search-shared/search-config';
 import { isFinished, type MultiplayerGame } from './game-state';
 import { matchChoiceOf, stakesOf } from './match-choice';
 import { standInSides } from './match-turn-limit';

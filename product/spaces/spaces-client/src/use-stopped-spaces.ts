@@ -1,4 +1,4 @@
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
 import { useSpaceCardData } from './use-space-card-data';
 import { useStoppedSpaceIds } from './use-stopped-space-ids';

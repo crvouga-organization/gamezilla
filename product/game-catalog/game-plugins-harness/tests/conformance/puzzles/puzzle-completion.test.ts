@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   PUZZLE_PLAY_STATUS,
   PuzzlePlayAttr,
-} from '@libs/game-puzzle-shared-ts/play-attr';
+} from '@product/game-puzzle-shared/play-attr';
 import {
   ClearPuzzlePlay,
   RequestPuzzleHint,
@@ -10,12 +12,10 @@ import {
   ShowPuzzleSolution,
   SkipPuzzlePlay,
   SubmitPuzzleMove,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/play-messages';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
+import { lineActions } from '@product/game-puzzle-shared/step';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';
 import {

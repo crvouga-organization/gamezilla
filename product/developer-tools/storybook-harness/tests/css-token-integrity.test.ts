@@ -5,12 +5,12 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   GAME_SURFACE_NAMES,
   renderThemeCss,
   renderTokensCss,
-} from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/css-vars';
 import { DESIGN_SYSTEM_PACKAGES, designSystemPackage } from './css-resolution';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
@@ -107,7 +107,10 @@ test('every game surface is declared in tokens CSS and wired in board TSX', () =
     }
   }
   const cellGrid = readFileSync(
-    join(ROOT, 'pkgs/game-board-ui-client-ts/src/cell-grid-board/index.tsx'),
+    join(
+      ROOT,
+      'product/play/game-board-ui-client/src/cell-grid-board/index.tsx'
+    ),
     'utf8'
   );
   expect(cellGrid).toContain("'quoridor'");

@@ -1,8 +1,8 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '@pkgs/space-ui-client-ts/testing/examples/launcher-games';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '@product/space-ui-client/testing/examples/launcher-games';
+import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
 import type { SpaceHomeGame } from './space-home-screen-view';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import type { SpacePerson } from './space-person-view';

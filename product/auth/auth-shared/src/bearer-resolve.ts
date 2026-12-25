@@ -1,10 +1,10 @@
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
+import type { Clock } from '@platform/clock-shared/types';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { assertUuid } from '@platform/uuid-shared/uuid';
 import { bearerAccountCache } from './account-privacy';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuthContext } from './auth-context';

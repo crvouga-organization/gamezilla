@@ -35,7 +35,7 @@ test('api GET /health returns ok when the API is already running', async () => {
         `Probe failed: ${healthUrl}`,
         `Last error: ${lastErr}`,
         '',
-        'Start the stack first:\n  bun run dev\n\nOr use the orchestrator:\n  bun run --filter @apps/product-api-ts verify:api',
+        'Start the stack first:\n  bun run dev\n\nOr use the orchestrator:\n  bun run --filter @apps/api verify:api',
         '',
       ].join('\n')
     );

@@ -1,6 +1,6 @@
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { createTimedValue } from '@platform/clock-client/solid';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
 import styles from '../game-ui.module.css';

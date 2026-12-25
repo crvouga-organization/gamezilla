@@ -1,12 +1,12 @@
 import type {
   ButtonIntent,
   ButtonVariant,
-} from '@pkgs/ui-root-client-ts/button-face';
-import type { ButtonSize } from '@pkgs/ui-root-client-ts/button-parts';
-import type { IconGlyphProps } from '@pkgs/ui-root-client-ts/icon';
-import type { IconButtonProps } from '@pkgs/ui-root-client-ts/icon-button';
-import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
-import type { PressableProps } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/ui-client/button-face';
+import type { ButtonSize } from '@platform/ui-client/button-parts';
+import type { IconGlyphProps } from '@platform/ui-client/icon';
+import type { IconButtonProps } from '@platform/ui-client/icon-button';
+import type { LayoutMode } from '@platform/ui-client/layout-props';
+import type { PressableProps } from '@platform/ui-client/pressable';
 
 type CommandTreatment = Pick<
   IconButtonProps,
@@ -252,8 +252,8 @@ import {
   Volume2Icon,
   VolumeXIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+} from '@platform/ui-client/icons';
+import type { OverflowMenuAction } from '@platform/ui-client/overflow-menu-button';
 import type { Availability } from './semantic-status';
 import type { Tracking } from './structure-policy';
 

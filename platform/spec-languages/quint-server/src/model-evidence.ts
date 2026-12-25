@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
 
 import { readFileSync } from 'node:fs';
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import type { Layer, Obligation } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
+import { recordEvidence } from '@platform/conformance-server/evidence-store';
+import type { Layer, Obligation } from '@platform/conformance-shared/evidence';
+import { sha256 } from '@platform/conformance-shared/evidence';
 
 export type ModelEvidenceInput = {
   readonly packageName: string;

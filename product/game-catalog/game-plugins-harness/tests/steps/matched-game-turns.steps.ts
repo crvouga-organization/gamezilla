@@ -4,16 +4,16 @@ import {
   inMatchedGame,
   move,
   pairOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   multiplayerView,
   shownMoveCount,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   refusedGameSessionMove,
   refusedGameSessionMoveReason,

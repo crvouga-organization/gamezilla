@@ -4,8 +4,8 @@ type Confinement = {
 };
 
 const DENIED: ReadonlyMap<string, string> = new Map([
-  ['uuid', 'mints ids from entropy; inject createId (@pkgs/uuid-shared-ts)'],
-  ['nanoid', 'mints ids from entropy; inject createId (@pkgs/uuid-shared-ts)'],
+  ['uuid', 'mints ids from entropy; inject createId (@platform/uuid-shared)'],
+  ['nanoid', 'mints ids from entropy; inject createId (@platform/uuid-shared)'],
   ['ulid', 'mints ids from the clock and entropy; inject createId'],
   ['cuid', 'mints ids from the clock and entropy; inject createId'],
   ['@paralleldrive/cuid2', 'mints ids from entropy; inject createId'],
@@ -40,35 +40,35 @@ const DENIED: ReadonlyMap<string, string> = new Map([
   ],
   [
     '@faker-js/faker',
-    'unseeded entropy; use a seeded generator from @pkgs/uuid-shared-ts',
+    'unseeded entropy; use a seeded generator from @platform/uuid-shared',
   ],
   [
     'faker',
-    'unseeded entropy; use a seeded generator from @pkgs/uuid-shared-ts',
+    'unseeded entropy; use a seeded generator from @platform/uuid-shared',
   ],
   [
     'chance',
-    'unseeded entropy; use a seeded generator from @pkgs/uuid-shared-ts',
+    'unseeded entropy; use a seeded generator from @platform/uuid-shared',
   ],
   [
     'axios',
-    'opens its own sockets; inject an HttpClient (@pkgs/http-client-shared-ts)',
+    'opens its own sockets; inject an HttpClient (@platform/http-client-shared)',
   ],
   [
     'node-fetch',
-    'opens its own sockets; inject an HttpClient (@pkgs/http-client-shared-ts)',
+    'opens its own sockets; inject an HttpClient (@platform/http-client-shared)',
   ],
   [
     'got',
-    'opens its own sockets; inject an HttpClient (@pkgs/http-client-shared-ts)',
+    'opens its own sockets; inject an HttpClient (@platform/http-client-shared)',
   ],
   [
     'ky',
-    'opens its own sockets; inject an HttpClient (@pkgs/http-client-shared-ts)',
+    'opens its own sockets; inject an HttpClient (@platform/http-client-shared)',
   ],
   [
     'undici',
-    'opens its own sockets; inject an HttpClient (@pkgs/http-client-shared-ts)',
+    'opens its own sockets; inject an HttpClient (@platform/http-client-shared)',
   ],
   ['ws', 'opens its own sockets; use the room transport ports'],
 ]);
@@ -77,7 +77,10 @@ const CONFINED: ReadonlyMap<string, Confinement> = new Map([
   [
     'jose',
     {
-      packages: ['pkgs/auth-inhouse-server-ts', 'pkgs/billing-store-server-ts'],
+      packages: [
+        'platform/sign-in/sign-in-inhouse-server',
+        'platform/payments/payments-app-stores-server',
+      ],
       why: 'signs and verifies with the wall clock unless given the instant; every call there passes it explicitly',
     },
   ],
@@ -85,11 +88,11 @@ const CONFINED: ReadonlyMap<string, Confinement> = new Map([
     'stripe',
     {
       packages: [
-        'pkgs/billing-stripe-server-ts',
-        'pkgs/billing-stripe-shared-ts',
-        'pkgs/billing-stripe-harness-ts',
-        'libs/billing-harness-ts',
-        'libs/harness-ts',
+        'platform/payments/payments-stripe-server',
+        'platform/payments/payments-stripe-shared',
+        'platform/payments/payments-stripe-harness',
+        'product/billing/billing-harness',
+        'product/developer-tools/test-world-harness',
       ],
       why: 'mints idempotency keys and reads the clock; reached only through the billing provider port',
     },
@@ -97,7 +100,7 @@ const CONFINED: ReadonlyMap<string, Confinement> = new Map([
   [
     'pg',
     {
-      packages: ['pkgs/sql-client-postgres-server-ts'],
+      packages: ['platform/sql/sql-client-postgres-server'],
       why: 'the Postgres driver; reached only through the SqlClient port',
     },
   ],
@@ -105,8 +108,8 @@ const CONFINED: ReadonlyMap<string, Confinement> = new Map([
     'better-sqlite3',
     {
       packages: [
-        'pkgs/sql-client-sqlite-root-server-ts',
-        'pkgs/sql-client-root-harness-ts',
+        'platform/sql/sql-client-sqlite-server',
+        'platform/sql/sql-client-harness',
       ],
       why: 'the SQLite driver; reached only through the SqlClient port',
     },
@@ -115,10 +118,10 @@ const CONFINED: ReadonlyMap<string, Confinement> = new Map([
     '@aws-sdk/client-s3',
     {
       packages: [
-        'pkgs/object-store-s3-server-ts',
-        'pkgs/object-store-s3-shared-ts',
-        'libs/infra-server-ts',
-        'libs/secrets-server-ts',
+        'platform/object-store/object-store-s3-server',
+        'platform/object-store/object-store-s3-shared',
+        'product/infrastructure/infra-server',
+        'product/infrastructure/infra-secrets-server',
       ],
       why: 'signs requests with the wall clock; reached only through the ObjectStore port or infrastructure tooling',
     },

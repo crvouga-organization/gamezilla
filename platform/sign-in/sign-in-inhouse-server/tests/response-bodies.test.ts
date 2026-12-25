@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createAppleProvider } from '@pkgs/auth-inhouse-server-ts/apple-oauth';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { createAppleProvider } from '@platform/sign-in-inhouse-server/apple-oauth';
 import {
   createGoogleProvider,
   exchangeGoogleAuthorizationCode,
-} from '@pkgs/auth-inhouse-server-ts/google-oauth';
-import { createJwksVerifier } from '@pkgs/auth-inhouse-server-ts/jwks-verifier';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
+} from '@platform/sign-in-inhouse-server/google-oauth';
+import { createJwksVerifier } from '@platform/sign-in-inhouse-server/jwks-verifier';
 
 const google = {
   clientId: 'fixture',

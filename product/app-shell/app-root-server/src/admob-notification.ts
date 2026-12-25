@@ -1,4 +1,4 @@
-import { defineNotificationRoute } from '@pkgs/notification-adapter-shared-ts/notification-route';
+import { defineNotificationRoute } from '@platform/notification-adapter-shared/notification-route';
 import { type createKeyReader, verifiedCompletion } from './admob';
 
 type Event = { ticket: string; tid: string };

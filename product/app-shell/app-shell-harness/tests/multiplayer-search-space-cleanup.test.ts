@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { stopActiveSpace } from '@libs/runtime-harness-ts/journey-gestures';
-import { stopMultiplayerSpace } from '@libs/runtime-harness-ts/multiplayer-search-recovery';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
+import { stopMultiplayerSpace } from '@product/app-shell-harness/multiplayer-search-recovery';
+import { Handles } from '@product/test-ids-shared/handles';
 import { loadingScreen } from './loading-permission-screen';
 
 // regression: failed-multiplayer-journey-leaves-search

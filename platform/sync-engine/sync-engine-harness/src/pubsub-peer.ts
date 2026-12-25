@@ -1,11 +1,8 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { assertValidTopic } from '@platform/pubsub-shared/topic';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 import type { SyncNetwork } from './network';
 import { isWireRecord } from './wire-record';
 

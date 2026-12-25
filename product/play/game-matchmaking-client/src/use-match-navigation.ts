@@ -1,7 +1,7 @@
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
 import { handOverText } from './hand-over-text';
 import { matchNavigationState } from './match-navigation-state';
 import type { ScreenProps, useMultiplayerScreen } from './multiplayer-screen';

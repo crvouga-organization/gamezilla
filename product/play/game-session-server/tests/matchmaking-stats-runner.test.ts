@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import {
-  matchmakingStatsRunner,
-  medianWaitSeconds,
-} from '@libs/game-session-server-ts/matchmaking-stats-runner';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   createTurnGames,
   type GameRules,
   type RegisteredGame,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import {
+  matchmakingStatsRunner,
+  medianWaitSeconds,
+} from '@product/game-session-server/matchmaking-stats-runner';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const gameARules: GameRules = {
   id: 'game-a',

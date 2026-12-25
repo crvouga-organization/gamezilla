@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import {
   establishQuoridor,
   moveQuoridorPawn,
   quoridorView,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
+} from '@product/quoridor-harness/quoridor-actions';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openHarness } from './open-quoridor-harness';
 
 const checkReviewEnd = scenarioAction({

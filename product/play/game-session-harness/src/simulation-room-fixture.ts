@@ -1,27 +1,27 @@
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import type { Clock } from '@platform/clock-shared/types';
+import type { RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import {
+  createTurnGames,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import type { Random } from '@platform/uuid-shared/create-id';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   ChangeLocalGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+} from '@product/game-session-shared/game-session-commands';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   BOT_GAME_SESSION_SIDE,
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { initialHarnessPosition } from './simulation-fixtures';
 
 export function simulationRoomFixture(

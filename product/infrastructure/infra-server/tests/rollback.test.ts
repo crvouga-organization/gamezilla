@@ -2,20 +2,20 @@ import { expect, test } from 'bun:test';
 import {
   type Deployment,
   deploymentsOf,
-} from '@libs/infra-server-ts/cloudflare-wire';
-import { type PromotePorts, promote } from '@libs/infra-server-ts/promote';
-import { liveRelease } from '@libs/infra-server-ts/promotion';
-import { recover } from '@libs/infra-server-ts/recover';
+} from '@product/infra-server/cloudflare-wire';
+import { type PromotePorts, promote } from '@product/infra-server/promote';
+import { liveRelease } from '@product/infra-server/promotion';
+import { recover } from '@product/infra-server/recover';
 import {
   PROMOTION_SMOKE_POLICY,
   RECOVERY_SMOKE_POLICY,
-} from '@libs/infra-server-ts/release-health';
+} from '@product/infra-server/release-health';
 import {
   type CloudflareCall,
   productTargets,
   rollback,
   rollbackTarget,
-} from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/rollback';
 import {
   cloudflare,
   deployed,

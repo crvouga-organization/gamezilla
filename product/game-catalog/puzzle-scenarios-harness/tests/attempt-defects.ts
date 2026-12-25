@@ -1,11 +1,11 @@
-import type { AttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type {
   PuzzleChange,
   PuzzleContent,
   PuzzleRules,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import type { AttemptHistory } from '@product/game-puzzle-shared/attempt-types';
 import type { AttemptDesk, PuzzleGame } from '../src/attempt';
 import { attemptTarget } from '../src/attempt-target';
 import { PUZZLE_GAMES } from '../src/targets';

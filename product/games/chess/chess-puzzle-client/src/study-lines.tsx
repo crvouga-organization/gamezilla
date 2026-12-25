@@ -1,19 +1,19 @@
+import { t } from '@lingui/core/macro';
+import { createTimedValue } from '@platform/clock-client/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
   Entry,
   TrainingSide,
-} from '@libs/chess-study-client-ts/study-book';
-import { firstSide, trace } from '@libs/chess-study-client-ts/study-lines';
+} from '@product/chess-study-client/study-book';
+import { firstSide, trace } from '@product/chess-study-client/study-lines';
 import type {
   Rehearsal,
   Session,
   StudyState,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/chess-study-client/study-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 

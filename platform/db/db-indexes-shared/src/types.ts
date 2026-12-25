@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { LIMITS } from './limits';
 
 export type OwnedIndexName = string & { readonly __brand: 'OwnedIndexName' };

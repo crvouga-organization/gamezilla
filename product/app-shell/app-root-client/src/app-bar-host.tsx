@@ -1,8 +1,8 @@
 import {
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Visit } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { Visit } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
 import { AppBarView } from './app-bar-view';

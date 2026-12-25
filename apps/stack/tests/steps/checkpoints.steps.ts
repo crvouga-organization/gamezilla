@@ -13,8 +13,8 @@ import {
   saveCheckpoint,
   stillBeforeRestore,
   stillKept,
-} from '@apps/harness-ts/developer-checkpoints';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@apps/developer-console/developer-checkpoints';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   'the team is investigating a test world with Alice and Bob',

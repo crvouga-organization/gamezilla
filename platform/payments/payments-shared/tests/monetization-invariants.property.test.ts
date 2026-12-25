@@ -2,15 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
+} from '@platform/payments-shared/offer';
 import type {
   SubscriptionReading,
   SubscriptionStanding,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
 import {
   outranksSubscription,
   subscriptionGrantsAccess,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
 import {
   COUNTRY_TO_CURRENCY,
   CURRENCY_MINOR_UNIT_EXPONENTS,
@@ -22,9 +22,9 @@ import {
   matchesOfferPriceHandle,
   offerSupportsCurrency,
   resolveOfferPrice,
-} from '@pkgs/billing-root-shared-ts/regional-pricing';
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/payments-shared/regional-pricing';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const FOURTEEN_CURRENCIES = [

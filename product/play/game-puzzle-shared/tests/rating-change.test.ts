@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { derivePuzzleRatingChange } from '@libs/game-puzzle-shared-ts/rating-change';
-import type { PuzzleRatingEvent } from '@libs/game-puzzle-shared-ts/rating-event';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
+import { derivePuzzleRatingChange } from '@product/game-puzzle-shared/rating-change';
+import type { PuzzleRatingEvent } from '@product/game-puzzle-shared/rating-event';
 
 function row(
   kind: PuzzleInteractionRow['kind'],

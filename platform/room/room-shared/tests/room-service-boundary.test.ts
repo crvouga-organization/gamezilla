@@ -4,24 +4,24 @@ import {
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/room-shared/builtin';
 import {
   cacheWasInvalidated,
   RoomCacheInvalidated,
-} from '@pkgs/room-root-shared-ts/cache-invalidation';
+} from '@platform/room-shared/cache-invalidation';
 import {
   entriesFor,
   privateEntryView,
   RoomEventWithheld,
-} from '@pkgs/room-root-shared-ts/private-events';
-import { eraseRoomIdentity } from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/room-shared/private-events';
+import { eraseRoomIdentity } from '@platform/room-shared/room-service';
 import {
   isReservedRoomIdentity,
   ROOM_SERVICE_GRANT,
   ROOM_SERVICE_IDENTITY,
   withoutServiceGrant,
-} from '@pkgs/room-root-shared-ts/service-identity';
-import type { LogEntry, RoomEvent } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/service-identity';
+import type { LogEntry, RoomEvent } from '@platform/room-shared/types';
 
 test('participant grants cannot carry privileged service roles across a room boundary', () => {
   for (const identity of [

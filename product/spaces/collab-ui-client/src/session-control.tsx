@@ -1,17 +1,17 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { ActivityIcon, WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useTimers } from '@platform/clock-client/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Icon } from '@platform/ui-client/icon';
+import { ActivityIcon, WifiOffIcon } from '@platform/ui-client/icons';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
   Status,
   Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import { SpaceSessionStatusProvider } from '@product/space-ui-client/space-shell';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {

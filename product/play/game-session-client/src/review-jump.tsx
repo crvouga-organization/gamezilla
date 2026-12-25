@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

@@ -1,5 +1,5 @@
-import { QUEEN_OF_SPADES } from '@libs/hearts-shared-ts/hearts-cards';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
+import { QUEEN_OF_SPADES } from '@product/hearts-shared/hearts-cards';
 import { HEARTS_PLAYABLE } from './hearts-playable';
 
 const CARDS_IN_DEAL = 52;

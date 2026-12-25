@@ -1,22 +1,22 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import {
-  createSpaceOpenRoomsPending,
-  SPACE_RECENT_ACTIONS_KEY,
-} from '@libs/spaces-shared-ts/space-open-rooms-pending';
-import { SpaceOpenSessionStore } from '@libs/spaces-shared-ts/space-open-session-store';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { RoomClient } from '@platform/room-client/room-client';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import {
   type RecentTasks,
   recentTasks,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import type { SessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+} from '@platform/ui-semantic-client/semantic-session';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import {
+  createSpaceOpenRoomsPending,
+  SPACE_RECENT_ACTIONS_KEY,
+} from '@product/spaces-shared/space-open-rooms-pending';
+import { SpaceOpenSessionStore } from '@product/spaces-shared/space-open-session-store';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

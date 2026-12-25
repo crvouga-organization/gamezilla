@@ -1,17 +1,17 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+import { Button } from '@platform/ui-client/button';
+import { ConfirmationModal } from '@platform/ui-client/confirmation-modal';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
 import {
   ModalBody,
   ModalButton,
   ModalFooter,
   ModalHeader,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { ModalSize } from '@pkgs/ui-root-shared-ts/modal-size';
+} from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import type { ModalSize } from '@platform/ui-shared/modal-size';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

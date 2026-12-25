@@ -1,24 +1,24 @@
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { useDecision } from '@product/permissions-client/use-can';
+import { usePermissions } from '@product/permissions-client/use-permissions';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
 import {
   capabilityOf,
   identityFor,
   personOf,
-} from '@libs/permissions-shared-ts/people';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/people';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   insertStarted,
   startedEntries,
-} from '@libs/permissions-shared-ts/puzzle-ledger';
+} from '@product/permissions-shared/puzzle-ledger';
 import {
   ACCESS_REASONS,
   DAILY_PUZZLE_LIMIT_REASONS,
   tableAnswer,
-} from '@libs/permissions-shared-ts/reasons';
-import type { AppPolicy } from '@libs/permissions-shared-ts/world';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
+} from '@product/permissions-shared/reasons';
+import type { AppPolicy } from '@product/permissions-shared/world';
 import { clientGatingLayer } from './client';
 
 type ClientOptions = {

@@ -1,14 +1,14 @@
 #!/usr/bin/env bun
 // @io-wall-ok clock timers environment
 import { join } from 'node:path';
-import { copyIntegrityProblems } from '@libs/infra-server-ts/restore-copy-integrity';
+import { copyIntegrityProblems } from '@product/infra-server/restore-copy-integrity';
 import {
   CORE_TABLES,
   type DatabaseSnapshot,
   restoreProblems,
   type TableRows,
-} from '@libs/infra-server-ts/restore-drill';
-import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
+} from '@product/infra-server/restore-drill';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
 import {
   fieldOf,
   isJsonRecord,
@@ -16,20 +16,20 @@ import {
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
-import { envFile } from '@libs/infra-shared-ts/envs';
+} from '@product/infra-server/wire-shape';
+import { envFile } from '@product/infra-shared/envs';
 import {
   branchReady,
   databaseOf,
   freshBackup,
   type ServiceToken,
-} from '@libs/infra-shared-ts/planetscale-backups';
+} from '@product/infra-shared/planetscale-backups';
 import {
   initArgs,
   outputArgs,
   type Target,
   tofuEnvironment,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import { SQL } from 'bun';
 import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofuInit } from './tofu-process';

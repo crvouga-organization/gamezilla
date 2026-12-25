@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { retryingConflicts } from '@platform/sql-client-shared/conflict-retry';
+import sql from '@platform/sql-shared/sql';
 import { conflictHost } from './mutation-conflict-fixture';
 
 const serialization = Object.assign(

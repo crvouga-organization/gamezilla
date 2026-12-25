@@ -1,5 +1,5 @@
 {
-  "name": "@libs/exploratory-findings-server-ts",
+  "name": "@product/exploratory-findings-server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,16 +7,16 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/conformance-server-ts": "workspace:*",
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/conformance-server": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

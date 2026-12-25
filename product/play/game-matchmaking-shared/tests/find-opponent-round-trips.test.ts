@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import sql from '@platform/sql-shared/sql';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { MULTIPLAYER_GAME_COLUMNS } from '@product/game-matchmaking-shared/game-state';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 const billing = defineTable({

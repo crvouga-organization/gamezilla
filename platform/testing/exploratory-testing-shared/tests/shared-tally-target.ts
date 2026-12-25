@@ -1,10 +1,10 @@
 import type {
   ScenarioProbe,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { RELIABLE_NETWORK } from '@pkgs/harness-root-shared-ts/network-state';
+} from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
 import type { Defect, Tally } from './shared-tally';
 import { announce, tallySystem } from './shared-tally';
 
@@ -125,7 +125,7 @@ export function tallyTarget(defect: Defect | null): ScenarioTarget {
     id: `test/shared-tally@${defect ?? 'correct'}`,
     title: 'A tally several phones share',
     domain: 'realtime',
-    sources: ['pkgs/exploratory-testing-shared-ts/tests'],
+    sources: ['platform/testing/exploratory-testing-shared/tests'],
     mechanisms: ['model-based', 'fault-injection'],
     simulation: 'Nothing outside this fixture exists.',
     system: tallySystem(defect),

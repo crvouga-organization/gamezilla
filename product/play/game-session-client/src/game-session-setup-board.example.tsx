@@ -1,4 +1,4 @@
-import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
+import { WordPosition } from '@product/game-board-ui-client/letters';
 import type { JSX } from '@solidjs/web';
 
 const LINES = ['A', 'B', 'C', 'D', 'E', 'F'];

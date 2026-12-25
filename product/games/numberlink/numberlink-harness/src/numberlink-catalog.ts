@@ -1,32 +1,32 @@
 import { expect } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@platform/turn-game-shared/daily-puzzles';
 import {
   attemptOnDevice,
   packProgressOnDevice,
   playOnDevice,
   shippedEditions,
-} from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { waitForContent } from '@libs/game-puzzle-harness-ts/content-sync';
+} from '@product/game-puzzle-harness/content-game-reads';
+import { waitForContent } from '@product/game-puzzle-harness/content-sync';
 import {
   type ContentHarness,
   contentDefinition,
-} from '@libs/game-puzzle-harness-ts/content-system';
-import { createContentApp } from '@libs/game-puzzle-harness-ts/example-app';
-import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-example';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
-import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
-import { numberlinkDaily } from '@libs/numberlink-shared-ts/numberlink-daily';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
-import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import {
-  dailyDayOf,
-  UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@product/game-puzzle-harness/content-system';
+import { createContentApp } from '@product/game-puzzle-harness/example-app';
+import { mountContentExample } from '@product/game-puzzle-harness/mount-content-example';
+import { titleText } from '@product/game-puzzle-harness/title-text';
+import { initialNumberlinkDefinition } from '@product/numberlink-client/numberlink-editor-actions';
+import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
+import { numberlinkDaily } from '@product/numberlink-shared/numberlink-daily';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
+import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { isNumberlinkAction } from './numberlink-fixtures';
@@ -426,10 +426,10 @@ const numberlinkCatalog = contentDefinition(
     id: 'games/numberlink/library',
     title: 'Numberlink pack library, daily challenges and saved paths',
     sources: [
-      'libs/numberlink-client-ts',
-      'libs/numberlink-shared-ts',
-      'libs/numberlink-harness-ts',
-      'libs/game-puzzle-harness-ts',
+      'product/games/numberlink/numberlink-client',
+      'product/games/numberlink/numberlink-shared',
+      'product/games/numberlink/numberlink-harness',
+      'product/play/game-puzzle-harness',
     ],
     simulation:
       'The shipped First threads pack, mounted board and editor run against in-process storage and sync. Other packs and browser layout are left out.',

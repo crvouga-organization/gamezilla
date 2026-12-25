@@ -1,8 +1,8 @@
-import { takesPartInSpace } from '@libs/permissions-shared-ts/space-roles';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import type { RoomAdmittedCtx } from '@libs/sub-shared-ts/server';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { RoomAdmittedCtx } from '@product/app-module-shared/server';
+import { takesPartInSpace } from '@product/permissions-shared/space-roles';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { spaceIdOf } from './space-room-grants';
 import { membershipNow } from './space-seat-revision';
 

@@ -1,24 +1,27 @@
+import { readToastText } from '@product/profile-harness/profile-ui-reads';
 import {
   confirmAccountLink,
   keepSeparateAccount,
   signInWithApple,
   signInWithProviderAs,
   signOut,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { seedProviderAccount } from '@libs/harness-ts/provider-events-actions';
-import { openAccount } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { seedProviderAccount } from '@product/test-world-harness/provider-events-actions';
+import { openAccount } from '@product/test-world-harness/shell-actions';
 import {
   accountMatchPromptShown,
   connectSignInMethod,
   removeSignInMethod,
   tryRemoveSignInMethod,
-} from '@libs/harness-ts/sign-in-method-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember, signedInAccountKey } from '@libs/harness-ts/spec-world';
-import { readToastText } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/test-world-harness/sign-in-method-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import {
+  remember,
+  signedInAccountKey,
+} from '@product/test-world-harness/spec-world';
 
 const UNVERIFIED = 'uma@unverified.test';
 const UNVERIFIED_HANDLE = 'uma';

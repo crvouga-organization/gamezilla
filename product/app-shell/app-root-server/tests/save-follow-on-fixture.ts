@@ -1,32 +1,32 @@
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { setOutboxConsumerRegistry } from '@libs/app-root-server-ts/outbox-drain';
-import { createRequestDbMiddleware } from '@libs/app-root-server-ts/request-db-middleware';
-import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
-import { createSyncApp } from '@libs/app-root-server-ts/sync-app';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/sync-engine-shared/v2';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { setOutboxConsumerRegistry } from '@product/app-root-server/outbox-drain';
+import { createRequestDbMiddleware } from '@product/app-root-server/request-db-middleware';
+import { createServerHosts } from '@product/app-root-server/server-hosts';
+import { createSyncApp } from '@product/app-root-server/sync-app';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { Hono } from 'hono';
 
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111';

@@ -1,12 +1,12 @@
 // @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { readFindingsFile } from '@libs/exploratory-findings-server-ts/findings-file';
-import { readJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import { readFindingsFile } from '@product/exploratory-findings-server/findings-file';
+import { readJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 import fc from 'fast-check';
 import type { DetectionCommandSurroundings } from '../src/detection-command';
 import { detectionCommand } from '../src/detection-command';
@@ -20,7 +20,8 @@ import type { PlacedMutant } from '../src/search-mutant';
 
 const FOUND = 'connect-four-shared-ts/award-opponent-point';
 const TARGET = 'games/connect-four/rules';
-const RULES = 'libs/connect-four-shared-ts/src/connect-four.ts';
+const RULES =
+  'product/games/connect-four/connect-four-shared/src/connect-four.ts';
 
 function surroundings() {
   const printed: string[] = [];
@@ -109,7 +110,7 @@ test('an edit without effect survives, an unused module is not reached and a bro
         placed(WITHOUT_EFFECT),
         placed({
           id: 'unused-module',
-          file: 'pkgs/room-root-client-ts/src/room-sync-retry.ts',
+          file: 'platform/room/room-client/src/room-sync-retry.ts',
           find: 'retries = 0;\n      args.reconnect();',
           replace: 'retries = 0;',
         }),

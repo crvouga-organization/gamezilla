@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { compileCssModule } from '@pkgs/bun-test-solid-client-ts/css-module';
+import { compileCssModule } from '@platform/bun-test-solid-client/css-module';
 
 const stylesheet = document.createElement('style');
 const path = fileURLToPath(

@@ -1,7 +1,7 @@
-import { decodeAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import sql from '@platform/sql-shared/sql';
+import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
 import { contentClient } from './content-actions';
 import { playOnDevice } from './content-game-reads';
 import type { ContentHarness } from './content-system';
@@ -50,7 +50,7 @@ export const PRIVATE_CONTENT: SystemInvariant<ContentHarness> = {
   contract:
     'Each device keeps only its owner’s drafts and play records, saved positions can be reopened, and playtests earn no ordinary progress.',
   basis:
-    'specs/puzzles/keep-attempts.feature, specs/puzzles/author-drafts.feature and specs/puzzles/playtest-drafts.feature',
+    'product/puzzles/specs/keep-attempts.feature, product/puzzles/specs/author-drafts.feature and product/puzzles/specs/playtest-drafts.feature',
   evidence:
     'the device identity and its synced draft, attempt, position and completion rows',
   domain: 'persistence',

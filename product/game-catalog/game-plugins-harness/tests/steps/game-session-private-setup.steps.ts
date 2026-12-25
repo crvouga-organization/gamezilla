@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
+import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
 import {
   arrangeGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
-} from '@libs/game-session-harness-ts/game-session-private-setup';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/game-session-private-setup';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { gameSessionSetupReadySides } from '@product/game-session-shared/game-session-state';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import { Given, Then } from '@product/test-world-harness/define';
 import { chosen, settingUp, toldOf } from './game-session-set-up-world';
 import { setupGameSession, sideOf, view } from './game-world';
 import { INCOMPLETE } from './private-setup-world';

@@ -1,5 +1,5 @@
 import { test } from 'bun:test';
-import { gameRecordLaws } from '@libs/game-session-harness-ts/game-capability-laws';
+import { gameRecordLaws } from '@product/game-session-harness/game-capability-laws';
 import { forEveryGame } from '../game-suite';
 
 forEveryGame(

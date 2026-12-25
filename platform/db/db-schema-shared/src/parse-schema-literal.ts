@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { assertColumnType, parseTableColumnMap } from './column-spec';
 import { indexKey, indexNameFits, partialIndexKey } from './index-fingerprint';
 import { assertSnakeCaseIdent } from './snake-case';

@@ -1,7 +1,7 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
-import { spaceStoryViewpointOf } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
-import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { useTimers } from '@platform/clock-client/solid';
+import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
+import { SPACE_STORY_VIEWPOINT_MATRIX } from '@product/space-ui-client/testing/examples/space-story-globals';
+import { spaceStoryViewpointOf } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import { createEffect, createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

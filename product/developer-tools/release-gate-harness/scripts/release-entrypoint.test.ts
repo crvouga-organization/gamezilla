@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import {
   requireRecord,
   requireStringRecord,
-} from '@libs/tools-harness-ts/checked-json';
+} from '@platform/workspace-cli-harness/checked-json';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test('the local release runner refuses before launching credential or deployment tasks', () => {
   const manifest = requireRecord(
@@ -19,14 +19,10 @@ test('the local release runner refuses before launching credential or deployment
   );
   expect(scripts['deploy:local']).toBe('turbo run //#task:deploy:local --');
   expect(scripts['task:deploy:local']).toBe(
-    'bun run apps/product-ts/scripts/release.ts'
+    'bun run apps/stack/scripts/release.ts'
   );
   const result = Bun.spawnSync(
-    [
-      process.execPath,
-      join(ROOT, 'apps/product-ts/scripts/release.ts'),
-      'build',
-    ],
+    [process.execPath, join(ROOT, 'apps/stack/scripts/release.ts'), 'build'],
     {
       cwd: ROOT,
       env: { ...process.env, GITHUB_ACTIONS: 'false', SECRETS_ENV: 'prd' },

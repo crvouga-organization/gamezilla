@@ -1,10 +1,10 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { feedbackCredentials } from '@pkgs/feedback-shared-ts/context';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { feedbackCredentials } from '@product/feedback-shared/context';
 import type {
   BugReportFiles,
   BugReportSubmission,
-} from '@pkgs/feedback-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/feedback-shared/types';
 
 export type SendOutcome = 'sent' | 'limit' | 'later' | 'failed';
 

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleMoveHistory } from '@libs/game-puzzle-client-ts/puzzle-move-history';
-import { PuzzleStatusHeader } from '@libs/game-puzzle-client-ts/puzzle-status-header';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PuzzleMoveHistory } from '@product/game-puzzle-client/puzzle-move-history';
+import { PuzzleStatusHeader } from '@product/game-puzzle-client/puzzle-status-header';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { matchedClockObservation } from '@libs/game-matchmaking-harness-ts/matched-clock-observation';
+import { matchedClockObservation } from '@product/game-matchmaking-harness/matched-clock-observation';
 
 const game = {
   turn: 'bob',

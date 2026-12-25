@@ -1,13 +1,13 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { useAccountIdRead } from '@libs/auth-client-ts/use-current-account-id';
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useBrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { useClock } from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
+import { useDeviceId } from '@product/auth-client/use-device-id';
+import { useBrowserOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';
 
@@ -16,7 +16,7 @@ export const DEVICE_BOOTSTRAP_TTL_MS = 24 * 60 * 60 * 1000;
 const DEVICE_BOOTSTRAP_STORAGE_PREFIX = 'device_ensured.';
 
 const ENSURE_DEVICE_ENTITY = deferredModule(
-  () => import('@libs/auth-client-ts/ensure-device-entity')
+  () => import('@product/auth-client/ensure-device-entity')
 );
 
 function cacheKey(accountId: string, deviceId: string): string {

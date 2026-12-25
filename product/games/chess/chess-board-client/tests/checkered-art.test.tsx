@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { defaultBoardTheme } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { defaultBoardTheme } from '@product/chess-board-shared/board-theme';
+import { GameTile } from '@product/game-ui-client/game-tile';
 import { mountBoard } from './board-fixture';
 
 test('the picker prints the live board inks, silhouettes and cuts on the same squares', () => {

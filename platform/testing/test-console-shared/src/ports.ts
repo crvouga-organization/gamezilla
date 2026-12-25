@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Component as SolidComponent } from 'solid-js';
 
 import type { HarnessCheckpoint } from './checkpoint';

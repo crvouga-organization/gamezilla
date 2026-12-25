@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
-import { printSqlCliResult } from '@pkgs/sql-cli-shared-ts/print-result';
+import { printSqlCliResult } from '@platform/sql-cli-shared/print-result';
 
 describe('printSqlCliResult', () => {
   afterEach(() => {

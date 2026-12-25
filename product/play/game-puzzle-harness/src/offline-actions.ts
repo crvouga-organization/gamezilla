@@ -1,5 +1,5 @@
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { closeBuilder } from './builder-session';
 import { contentClient } from './content-actions';
 import { selectContentDocument } from './content-selection';

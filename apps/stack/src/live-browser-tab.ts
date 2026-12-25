@@ -1,12 +1,12 @@
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { watchChromeFrames } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
-import { watchChromeLayout } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-layout-watch';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { watchChromeFrames } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
+import { watchChromeLayout } from '@platform/ui-testing-bun-webview-server/chrome-layout-watch';
 import {
   chromeScreencast,
   createCdpQueue,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-screencast';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+} from '@platform/ui-testing-bun-webview-server/chrome-screencast';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 import {
   browserNetworkEvidence,
   type CdpSession,

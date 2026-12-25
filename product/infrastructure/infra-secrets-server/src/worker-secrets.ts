@@ -1,11 +1,11 @@
 // @io-wall-ok environment
 
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { apiWorkerVars, isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { envFile, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { FEEDBACK_GITHUB_TOKEN } from '@libs/secrets-shared-ts/infra-secrets';
-import { activeSecretsEnv } from '@libs/secrets-shared-ts/secret';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { FEEDBACK_GITHUB_TOKEN } from '@product/infra-secrets-shared/infra-secrets';
+import { activeSecretsEnv } from '@product/infra-secrets-shared/secret';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { apiWorkerVars, isProductionEnv } from '@product/infra-shared/env-file';
+import { envFile, secretsEnv } from '@product/infra-shared/envs';
 import { getApiWorkerSecrets } from './registry';
 import { refreshSecretsIntoEnv } from './secrets';
 
@@ -67,7 +67,7 @@ export function hyperdriveId(): string {
   const id = (process.env['HYPERDRIVE_ID'] ?? '').trim();
   assert.nonEmptyString(
     id,
-    `Worker deploy: missing HYPERDRIVE_ID in secrets env \`${activeSecretsEnv().env}\` (run @libs/infra-server-ts#apply:foundation)`
+    `Worker deploy: missing HYPERDRIVE_ID in secrets env \`${activeSecretsEnv().env}\` (run @product/infra-server#apply:foundation)`
   );
   return id;
 }

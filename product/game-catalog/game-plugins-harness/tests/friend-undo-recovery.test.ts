@@ -2,15 +2,18 @@ import { expect, test } from 'bun:test';
 import {
   establishGameSession,
   returnToGameSessions,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

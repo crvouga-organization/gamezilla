@@ -1,14 +1,14 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { BUG_REPORT_ID } from '@pkgs/feedback-shared-ts/bug-report';
+import type { Clock } from '@platform/clock-shared/types';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { BUG_REPORT_ID } from '@product/feedback-shared/bug-report';
 import type {
   BugReport,
   BugReportRecords,
   CreatedIssue,
   DailyBugReports,
   ReceivedBugReport,
-} from '@pkgs/feedback-shared-ts/types';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/feedback-shared/types';
 import type { DayBugReportEntry } from './github-bug-report-records';
 import { isRecord } from './json-records';
 

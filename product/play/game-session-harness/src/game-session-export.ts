@@ -1,7 +1,7 @@
-import { downloadedExport } from '@libs/account-privacy-harness-ts/privacy-reads';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GAME_SESSION_PRIVACY } from '@libs/game-session-sub-shared-ts/account-privacy';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { downloadedExport } from '@product/account-privacy-harness/privacy-reads';
+import { GAME_SESSION_PRIVACY } from '@product/game-session-app-module-shared/account-privacy';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { isGameSessionList } from './game-session-json';
 import { isRecord } from './json-shape';
 

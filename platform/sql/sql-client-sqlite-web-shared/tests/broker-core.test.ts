@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { BrokerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
+import type { BrokerPort } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 import type {
   BrokerToTabMessage,
   RpcRequest,
   RpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 function mockTimers() {
   let now = 0;

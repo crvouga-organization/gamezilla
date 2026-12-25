@@ -1,4 +1,4 @@
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 import type { SimulationCheckpoint } from './simulation-session-state';
 
 export function staleSimulationCheckpoint(

@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { ClientRoomStorage } from './core-storage';
 import type { LogEntry } from './types';
 

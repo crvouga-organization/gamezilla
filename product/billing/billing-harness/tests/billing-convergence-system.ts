@@ -1,35 +1,35 @@
 import { Database, type SQLQueryBindings } from 'bun:sqlite';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { BillingApp } from '@libs/billing-server-ts/billing-app';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { syncEngineExternalEvents } from '@platform/sync-engine-shared/tables';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
+import { createNotificationGate } from '@platform/test-runtime-shared/notification-policy';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { BillingApp } from '@product/billing-server/billing-app';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import type {
   BillingProviderStorage,
   HarnessBillingProvider,
   HarnessBillingProviders,
-} from '@libs/harness-ts/billing';
+} from '@product/test-world-harness/billing';
 import {
   harnessMembershipBilling,
   openHarnessBillingProviders,
-} from '@libs/harness-ts/billing';
-import { createHarnessNet } from '@libs/harness-ts/net';
-import { HARNESS_NOTIFICATION_CHANNELS } from '@libs/harness-ts/notification-channels';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import { createNotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { syncEngineExternalEvents } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@product/test-world-harness/billing';
+import { createHarnessNet } from '@product/test-world-harness/net';
+import { HARNESS_NOTIFICATION_CHANNELS } from '@product/test-world-harness/notification-channels';
 import { Hono } from 'hono';
 import {
   appReconciles,

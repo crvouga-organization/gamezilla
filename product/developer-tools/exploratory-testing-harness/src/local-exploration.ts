@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import { explorationInput } from './exploration-input';
 import type { ProfileName } from './exploration-profiles';
 import { runShard } from './exploration-shard';

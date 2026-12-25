@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  billingReturnOrigin,
-  manageMembership,
-} from '@libs/billing-client-ts/manage-membership';
-import { openBillingPortal } from '@libs/billing-shared-ts/billing-operations';
 import type {
   StoreBillingPort,
   StoreBillingProvider,
-} from '@pkgs/billing-root-shared-ts/store-billing-port';
+} from '@platform/payments-shared/store-billing-port';
+import {
+  billingReturnOrigin,
+  manageMembership,
+} from '@product/billing-client/manage-membership';
+import { openBillingPortal } from '@product/billing-shared/billing-operations';
 
 async function opened(args: {
   readonly store: StoreBillingProvider | null;

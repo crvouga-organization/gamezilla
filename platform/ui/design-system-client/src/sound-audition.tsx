@@ -1,7 +1,7 @@
-import { useOptionalAudioPlaybackPort } from '@pkgs/sounds-client-ts/solid';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { useOptionalAudioPlaybackPort } from '@platform/sounds-client/solid';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ToastProvider } from '@platform/ui-client/toaster';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { DesignSystemProvider } from './design-system-provider';

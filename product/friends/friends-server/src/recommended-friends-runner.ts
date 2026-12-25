@@ -1,24 +1,24 @@
-import { contactRestricted } from '@libs/friends-shared-ts/contact-restriction';
+import sql from '@platform/sql-shared/sql';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { contactRestricted } from '@product/friends-shared/contact-restriction';
 import {
   type FriendRecommendationReason,
   type RecommendedFriend,
   recommendedFriends,
-} from '@libs/friends-shared-ts/recommended-friends-query';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
+} from '@product/friends-shared/recommended-friends-query';
+import { writtenText } from '@product/moderation-shared/user-written';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
 import {
   mightAllowDefaultGrant,
   type ScopedDecider,
   scopedDeciderForActor,
-} from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   hasCachedAccess,
   readAccess,
-} from '@libs/permissions-shared-ts/read-access';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/permissions-shared/read-access';
 import { isMissingRelation } from './missing-relation';
 
 type ScoreAccum = {

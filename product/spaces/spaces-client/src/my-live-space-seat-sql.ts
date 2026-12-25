@@ -1,6 +1,6 @@
-import { friendIdsForMemberSql } from '@libs/spaces-shared-ts/actor-visible-spaces-sql';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { friendIdsForMemberSql } from '@product/spaces-shared/actor-visible-spaces-sql';
 
 export type LiveSpaceIdRow = {
   readonly id: string;

@@ -1,9 +1,9 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
+} from '@platform/ui-semantic-client/semantic-collection';
+import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

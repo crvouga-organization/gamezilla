@@ -1,5 +1,5 @@
 {
-  "name": "@libs/how-to-play-client-ts",
+  "name": "@product/how-to-play-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -8,19 +8,19 @@
     "./tour": "./src/tour.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-puzzle-client-ts": "workspace:*",
-    "@libs/spaces-shared-ts": "workspace:*",
-    "@pkgs/game-companion-client-ts": "workspace:*",
-    "@pkgs/game-companion-shared-ts": "workspace:*",
-    "@pkgs/game-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/game-companion-client": "workspace:*",
+    "@product/game-companion-shared": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

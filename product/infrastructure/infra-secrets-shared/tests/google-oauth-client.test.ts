@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  LOCAL_API_ORIGIN,
-  LOCAL_SECRETS_ENV,
-  secretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import {
   classifyGoogleCodeExchange,
   exchangeUnissuedGoogleCode,
   GOOGLE_TOKEN_URL,
   googleRedirectUri,
-} from '@libs/secrets-shared-ts/google-oauth-client';
+} from '@product/infra-secrets-shared/google-oauth-client';
+import {
+  LOCAL_API_ORIGIN,
+  LOCAL_SECRETS_ENV,
+  secretsEnv,
+} from '@product/infra-shared/envs';
 
 const answer = (body: Record<string, string>): string => JSON.stringify(body);
 

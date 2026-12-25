@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/pubsub-contract-harness-ts",
+  "name": "@platform/pubsub-contract-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,16 +10,16 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/pubsub-root-shared-ts": "workspace:*"
+    "@platform/clock-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/logger-shared-ts": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

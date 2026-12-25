@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { ReplayPlan } from '@pkgs/quint-server-ts/trace-runs';
+import type { ReplayPlan } from '@platform/quint-server/trace-runs';
 import { isJsonRecord } from '../src/json-shapes';
 import { readFeatureVariants, variantFeatureUnits } from './feature-variants';
 import { isPlannedModel } from './plan-json-guards';

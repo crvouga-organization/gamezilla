@@ -1,5 +1,5 @@
 import { setupI18n } from '@lingui/core';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { DENSE_NUMBERLINK } from './numberlink-extremes.example';
 import { NumberlinkPlayer } from './numberlink-player';
 

@@ -1,9 +1,10 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const file = 'pkgs/exploratory-testing-shared-ts/src/bounded-exploration.ts';
+const file =
+  'platform/testing/exploratory-testing-shared/src/bounded-exploration.ts';
 const test = 'tests/determinism.property.test.ts';
 const mutants: readonly Mutant[] = [
   ...['budget.batches', 'budget.scenariosPerBatch', 'target.maxSteps'].map(
@@ -25,7 +26,7 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a blocked action cannot earn credit/,
   },
   {
-    file: 'pkgs/exploratory-testing-shared-ts/src/minimize.ts',
+    file: 'platform/testing/exploratory-testing-shared/src/minimize.ts',
     test,
     id: 'accept-unrelated-failure',
     find: 'if (outcome.failure?.fingerprint !== search.fingerprint)',

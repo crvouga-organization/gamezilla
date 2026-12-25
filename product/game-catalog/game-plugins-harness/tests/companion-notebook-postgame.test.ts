@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { reviewGameSessionMove } from '@libs/game-session-harness-ts/game-history-actions';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { actorUi } from '@libs/harness-ts/actor-ui';
+import { reviewGameSessionMove } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

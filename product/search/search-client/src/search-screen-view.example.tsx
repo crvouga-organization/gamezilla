@@ -1,24 +1,24 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import {
-  usernameLabel,
-  usernameText,
-} from '@libs/moderation-shared-ts/display';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import {
-  parseAvatarConfig,
-  serializeDefaultAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { MatchedParticipant } from '@platform/ui-semantic-client/semantic-profile';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import {
+  usernameLabel,
+  usernameText,
+} from '@product/moderation-shared/display';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import {
+  parseAvatarConfig,
+  serializeDefaultAvatarConfig,
+} from '@product/profile-shared/avatar-config';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 

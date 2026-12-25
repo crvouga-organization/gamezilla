@@ -1,17 +1,5 @@
 import { expect } from 'bun:test';
-import {
-  gameCommand,
-  ownerOf,
-  sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import {
-  reviewMultiplayerMoves,
-  shownEarlierPosition,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import {
   expectMultiplayerLoss,
   expectMultiplayerWin,
@@ -21,13 +9,25 @@ import {
   PLAY_E5,
   resignMultiplayerJourney,
   startMultiplayerSearch,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
+} from '@product/app-shell-harness/multiplayer-journey';
+import {
+  gameCommand,
+  ownerOf,
+  sameBoards,
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import {
+  reviewMultiplayerMoves,
+  shownEarlierPosition,
+} from '@product/game-matchmaking-harness/multiplayer-review';
 import {
   closeSpaceScreen,
   returnToOwnSpace,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { existing } from './journey-account';
 import type { Device } from './journey-app';
 import { chess, device, newSpace } from './journey-app';

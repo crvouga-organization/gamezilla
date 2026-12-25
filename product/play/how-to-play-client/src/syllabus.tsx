@@ -1,27 +1,27 @@
-import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
   type ProgressionListItem,
   ProgressionSteps,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-selection';
 import {
   Activity,
   Progress,
   type ProgressSegmentState,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-session';
 import {
   Empty,
   Loading,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Audience } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { Classroom } from './classroom';

@@ -1,9 +1,9 @@
-import type { HarnessEmulator } from '@libs/harness-ts/emulators';
 import type {
   ProductHarnessEmulator,
   ProductHarnessEmulatorElement,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { openNotificationSession } from '@pkgs/ui-shell-client-ts/notification-session';
+} from '@platform/test-console-shared/ports';
+import type { HarnessEmulator } from '@product/test-world-harness/emulators';
+import { openNotificationSession } from '@product/ui-shell-client/notification-session';
 
 export const NOTIFICATIONS_EMULATOR_ID = 'notifications';
 const NOTIFICATIONS_EMULATOR_TITLE = 'Notifications';

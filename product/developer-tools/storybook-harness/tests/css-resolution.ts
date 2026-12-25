@@ -4,8 +4,8 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/fs-server/workspaces';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 
 export type Declaration = {
   readonly file: string;
@@ -18,25 +18,25 @@ const ROOT = findWorkspaceRoot(import.meta.dir);
 const WORKSPACES = readWorkspaces(ROOT);
 
 export const DESIGN_SYSTEM_PACKAGES = [
-  '@pkgs/ui-root-client-ts',
-  '@pkgs/ui-records-client-ts',
-  '@pkgs/ui-semantic-client-ts',
-  '@pkgs/ui-shell-client-ts',
-  '@pkgs/ui-recovery-client-ts',
-  '@pkgs/ui-devtools-client-ts',
-  '@pkgs/ui-catalog-client-ts',
-  '@pkgs/collab-ui-client-ts',
-  '@pkgs/design-system-client-ts',
-  '@pkgs/game-sensory-client-ts',
-  '@pkgs/game-companion-client-ts',
-  '@pkgs/game-ui-client-ts',
-  '@pkgs/game-board-ui-client-ts',
-  '@pkgs/space-ui-client-ts',
-  '@pkgs/chess-board-root-client-ts',
-  '@pkgs/hearts-board-client-ts',
-  '@pkgs/quoridor-board-client-ts',
-  '@pkgs/sokoban-board-client-ts',
-  '@pkgs/battleship-board-client-ts',
+  '@platform/ui-client',
+  '@product/ui-records-client',
+  '@platform/ui-semantic-client',
+  '@product/ui-shell-client',
+  '@platform/ui-recovery-client',
+  '@platform/ui-devtools-client',
+  '@platform/ui-catalog-client',
+  '@product/collab-ui-client',
+  '@platform/design-system-client',
+  '@product/game-sensory-client',
+  '@product/game-companion-client',
+  '@product/game-ui-client',
+  '@product/game-board-ui-client',
+  '@product/space-ui-client',
+  '@product/chess-board-client',
+  '@product/hearts-board-client',
+  '@product/quoridor-board-client',
+  '@product/sokoban-board-client',
+  '@product/battleship-board-client',
 ] as const;
 
 export function designSystemPackage(name: string) {

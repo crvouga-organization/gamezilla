@@ -1,10 +1,10 @@
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
+import { Grid } from '@platform/ui-client/grid';
 import {
   ListEntry,
   OrderedList,
   UnorderedList,
-} from '@pkgs/ui-root-client-ts/semantic-list';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@platform/ui-client/semantic-list';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

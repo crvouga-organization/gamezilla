@@ -1,5 +1,5 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 
 export type MultiplayerOutcome =
   | 'ongoing'

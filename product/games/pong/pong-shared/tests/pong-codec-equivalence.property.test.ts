@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type Arcade,
   arcadeSchema,
   freshArcade,
   statsSchema,
-} from '@libs/pong-shared-ts/pong-arcade';
-import { pongCodec } from '@libs/pong-shared-ts/pong-codec';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+} from '@product/pong-shared/pong-arcade';
+import { pongCodec } from '@product/pong-shared/pong-codec';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   type PongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/pong-shared/pong-state';
 import fc from 'fast-check';
 import { referencePongCodec, referencePongInput } from './pong-codec-reference';
 import { pongSimulation } from './pong-fixture';

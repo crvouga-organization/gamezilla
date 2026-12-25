@@ -5,7 +5,7 @@ import {
   productionQueryRequested,
   queryKeysUnset,
   takeEnvFlag,
-} from '@libs/secrets-shared-ts/obs-query-env';
+} from '@product/infra-secrets-shared/obs-query-env';
 
 describe('production query credentials', () => {
   test('a production trace source or platform query asks for query credentials', () => {

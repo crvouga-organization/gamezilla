@@ -5,20 +5,20 @@ import {
   type WindowLayoutCommand,
   windowById,
   windowOfPanel,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import { serializeWindowLayout } from '@pkgs/ui-devtools-shared-ts/window-layout-codec';
+} from '@platform/ui-devtools-shared/window-layout';
+import { serializeWindowLayout } from '@platform/ui-devtools-shared/window-layout-codec';
 import {
   type WindowFrames,
   windowDropCommand,
   windowFrames,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-devtools-shared/window-layout-geometry';
+import type { Option } from '@platform/ui-semantic-client/semantic-collection';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import {
   componentDataAttrs,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
-import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -283,7 +283,7 @@ function WindowManagerParts(props: {
  *   the split). Double-click a tab bar to maximize its window.
  *
  * The layout is controlled, plain, serializable data
- * (`@pkgs/ui-devtools-shared-ts/window-layout`): build one with
+ * (`@platform/ui-devtools-shared/window-layout`): build one with
  * `createWindowLayout`, store what `onLayoutChange` hands back, and change it
  * from outside with `applyWindowLayoutCommand` -- the same commands the
  * pointer, the keys and the menus make. `serializeWindowLayout` /

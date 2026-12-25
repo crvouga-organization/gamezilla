@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   moveSokobanWorker,
   playOwnSokobanBoard,
   restartSokobanPuzzle,
   shownPlay,
-} from '@libs/sokoban-harness-ts/sokoban-play';
-import { playView } from '@libs/sokoban-harness-ts/sokoban-screen';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/sokoban-harness/sokoban-play';
+import { playView } from '@product/sokoban-harness/sokoban-screen';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
 import { screen } from '@solidjs/testing-library';
 
 // regression: puzzle-restart-leaves-earlier-attempt-on-board

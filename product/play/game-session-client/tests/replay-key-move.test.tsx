@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { reviewMoments } from '@libs/game-session-client-ts/companion-review-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type {
   MoveGrade,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-companion';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { reviewMoments } from '@product/game-session-client/companion-review-view';
+import { ReviewMoves } from '@product/game-ui-client/game-subject';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

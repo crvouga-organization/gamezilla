@@ -96,7 +96,7 @@ async function runSnapshot(
     root,
     [
       'run',
-      'libs/tools-harness-ts/scripts/turbo-ci-run.ts',
+      'platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts',
       ...localVerifyArgs(args),
     ],
     env,
@@ -142,7 +142,7 @@ async function workerMain(): Promise<number> {
   if (!process.connected) cancel();
   try {
     return await runLocalVerify(
-      join(import.meta.dirname, '../../..'),
+      join(import.meta.dirname, '../../../..'),
       process.argv.slice(2),
       controller.signal
     );

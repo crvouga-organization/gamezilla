@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Button } from '@platform/ui-client/button';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { FocusTrap } from '@platform/ui-client/focus-trap';
+import { FormField } from '@platform/ui-client/form-field';
+import { Switch } from '@platform/ui-client/switch';
+import { TextInput } from '@platform/ui-client/text-input';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   TOAST_DURATION_MS,
   ToastProvider,
   useToast,
-} from '@pkgs/ui-root-client-ts/toaster';
+} from '@platform/ui-client/toaster';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

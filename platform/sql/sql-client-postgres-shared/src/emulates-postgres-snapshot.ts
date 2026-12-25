@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 
 const PGMM_MAGIC0 = 0x50;
 const PGMM_MAGIC1 = 0x47;

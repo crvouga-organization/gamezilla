@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { hintArea, hintSpan } from '@pkgs/turn-game-shared-ts/hint-area';
+import { hintArea, hintSpan } from '@platform/turn-game-shared/hint-area';
 
 const SIZE = 8;
 

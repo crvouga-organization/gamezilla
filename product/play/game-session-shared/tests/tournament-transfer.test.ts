@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import {
   ApplySpaceMembership,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-service-command';
 import { tournamentResults } from '../src/competition-results';
 import { defineGame } from '../src/game-definition';
 import type { GameSessionInput } from '../src/game-session-choice';

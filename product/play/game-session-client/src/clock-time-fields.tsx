@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Show } from 'solid-js';
 
 function validMinutes(value: string) {

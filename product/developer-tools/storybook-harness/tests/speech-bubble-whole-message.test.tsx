@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { SpeechBubble } from '@platform/ui-client/speech-bubble';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

@@ -1,19 +1,19 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   askForExport,
   confirmDeletion,
   privacyTimePasses,
   proveAccount,
   runPrivacyJobs,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
+} from '@product/account-privacy-harness/privacy-actions';
 import {
   privacyNotice,
   privacyStatus,
-} from '@libs/account-privacy-harness-ts/privacy-reads';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/account-privacy-harness/privacy-reads';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-profile-harness';
 
 // regression: outbox-postponed-event-delivered-at-once

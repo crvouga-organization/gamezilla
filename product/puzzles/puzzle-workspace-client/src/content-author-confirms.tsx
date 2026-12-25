@@ -1,5 +1,5 @@
-import type { ContentAuthorWorkspace } from '@libs/puzzle-draft-client-ts/use-content-author-workspace';
-import type { ContentAuthorPublication } from '@libs/puzzle-publication-client-ts/author-publication';
+import type { ContentAuthorWorkspace } from '@product/puzzle-draft-client/use-content-author-workspace';
+import type { ContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
 import type { JSX } from '@solidjs/web';
 import { ContentCopyConfirm } from './content-author-copies-list';
 import { ContentWithdrawConfirm } from './content-withdraw';

@@ -1,6 +1,6 @@
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export type ReadySyncEngine = {

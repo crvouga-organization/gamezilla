@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { ResolvedIdentity } from '@pkgs/observability-root-shared-ts/identity-resolver';
-import type { LocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
-import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
-import { normalizePersonName } from '@pkgs/observability-root-shared-ts/person-name';
-import type { PersonDirectory } from '@pkgs/observability-root-shared-ts/person-trouble';
-import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { ResolvedIdentity } from '@platform/observability-shared/identity-resolver';
+import type { LocalClock } from '@platform/observability-shared/local-clock';
+import { parseLocalClock } from '@platform/observability-shared/local-clock';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
+import { normalizePersonName } from '@platform/observability-shared/person-name';
+import type { PersonDirectory } from '@platform/observability-shared/person-trouble';
+import { findPersonTrouble } from '@platform/observability-shared/person-trouble';
 
 const NOW_MS = Date.parse('2026-09-29T02:00:00.000Z');
 const CHRIS = 'user-chris';

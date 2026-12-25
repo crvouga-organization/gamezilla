@@ -1,5 +1,5 @@
-import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { SpaceFeedItem } from '@product/spaces-shared/space-feed';
 import type { JSX } from '@solidjs/web';
 import { useGamesRegistry } from './games-registry-context';
 import { leaveForSpaces } from './space-routes';

@@ -1,7 +1,7 @@
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 
 export type SqlDialect = 'postgres' | 'sqlite';
 

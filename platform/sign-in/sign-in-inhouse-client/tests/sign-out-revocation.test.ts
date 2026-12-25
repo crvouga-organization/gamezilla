@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   SIGN_OUT_RETRY_DELAYS_MS,
   SIGN_OUT_UNCONFIRMED_ERROR,
-} from '@pkgs/auth-inhouse-client-ts/sign-out-revocations';
+} from '@platform/sign-in-inhouse-client/sign-out-revocations';
 import {
   type AuthClientStorage,
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import fc from 'fast-check';
 
 const BASE_URL = 'http://auth.test';

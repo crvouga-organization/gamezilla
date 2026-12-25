@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   Oo1SqlClient,
   openMemoryDb,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
+import sql, { raw } from '@platform/sql-shared/sql';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function wrapStatementTracking<T extends object>(

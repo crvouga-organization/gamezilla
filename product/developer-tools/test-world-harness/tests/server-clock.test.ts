@@ -1,11 +1,11 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 const SYSTEM = defineProductSystem(composeHarnessSlices('server-clock', []));
 const DISPLAY_FRAME_MS = 1000 / 60;

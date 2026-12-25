@@ -1,4 +1,4 @@
-import { clockLeftMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { clockLeftMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 
 type ClockGame = Parameters<typeof clockLeftMs>[0];
 type Pair = readonly [number, number];

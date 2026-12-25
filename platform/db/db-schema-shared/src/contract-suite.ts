@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { raw } from '@platform/sql-shared/sql';
 import { defineTable } from './define-table';
 import { indexFingerprintName } from './index-fingerprint';
 import { registerTables } from './register-tables';

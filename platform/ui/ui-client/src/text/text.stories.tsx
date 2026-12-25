@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { StackVertical } from '@platform/ui-client/stack';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { P, Strong, Text } from './index';
 import Example from './text.example';

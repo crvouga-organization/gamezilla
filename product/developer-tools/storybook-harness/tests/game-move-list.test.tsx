@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   GameMoveList,
   type GameMoveListEntry,
-} from '@pkgs/game-ui-client-ts/game-move-list';
+} from '@product/game-ui-client/game-move-list';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
@@ -175,7 +175,7 @@ test('the table names bare-number moves once in its heading, as the strip does',
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-move-list/game-move-list.module.css'
+      '../../../play/game-ui-client/src/game-move-list/game-move-list.module.css'
     ),
     'utf8'
   );
@@ -196,7 +196,7 @@ test('a table move written in words wraps, never clipped', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-move-list/game-move-list.module.css'
+      '../../../play/game-ui-client/src/game-move-list/game-move-list.module.css'
     ),
     'utf8'
   );
@@ -211,7 +211,7 @@ test('the table sizes its seat columns by their longest move, aligned across tur
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-move-list/game-move-list.module.css'
+      '../../../play/game-ui-client/src/game-move-list/game-move-list.module.css'
     ),
     'utf8'
   );

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { arenaCodec, arenaGame } from './reference-arena-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

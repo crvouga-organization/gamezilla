@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { runWorkerHttp } from '@apps/product-api-ts/worker-http';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { runWorkerHttp } from '@apps/api/worker-http';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 async function detachedResponse(

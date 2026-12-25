@@ -1,14 +1,14 @@
+import { t } from '@lingui/core/macro';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { RatingHistory } from '@product/game-companion-client/review';
 import {
   RATING_MAX,
   RATING_MIN,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MULTIPLAYER_SPEEDS } from '@libs/game-matchmaking-shared-ts/time-control';
-import { t } from '@lingui/core/macro';
-import { RatingHistory } from '@pkgs/game-companion-client-ts/review';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MULTIPLAYER_SPEEDS } from '@product/game-matchmaking-shared/time-control';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type {

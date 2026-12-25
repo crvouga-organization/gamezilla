@@ -1,13 +1,13 @@
+import { t } from '@lingui/core/macro';
 import {
   awaitingSetups,
   type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { useServerAheadMs } from '@libs/game-session-client-ts/server-time';
-import { t } from '@lingui/core/macro';
-import { FirstTurn } from '@pkgs/game-ui-client-ts/participants';
-import { countdownCue } from '@pkgs/turn-game-client-ts/game-cue-moments';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/game-matchmaking-shared/game-state';
+import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { useServerAheadMs } from '@product/game-session-client/server-time';
+import { FirstTurn } from '@product/game-ui-client/participants';
+import { countdownCue } from '@product/turn-game-client/game-cue-moments';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { useOfflineSince } from './use-offline-since';

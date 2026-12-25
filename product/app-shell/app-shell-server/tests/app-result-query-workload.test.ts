@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
-import { APP_QUERIES } from '@libs/runtime-shared-ts/app-queries';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { analyzeIndexability } from '@pkgs/db-indexes-root-shared-ts/indexability';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import { pkSchemaIndexes } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import { extractWorkload } from '@pkgs/sync-engine-shared-ts/extract-workload';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { analyzeIndexability } from '@platform/db-indexes-shared/indexability';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import { pkSchemaIndexes } from '@platform/db-indexes-shared/schema-coverage';
+import { extractWorkload } from '@platform/sync-engine-shared/extract-workload';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { extractAppWorkload } from '@product/app-shell-server/app-workload';
+import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 test('app workload captures every registered query and identifies the object-store-only result', async () => {
   const manifest = await extractAppWorkload();

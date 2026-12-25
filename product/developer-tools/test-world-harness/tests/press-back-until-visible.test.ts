@@ -1,10 +1,7 @@
 // regression: journey-back-waits-on-missing-nav
 import { describe, expect, test } from 'bun:test';
-import { pressBackUntilVisible } from '@libs/harness-ts/driver-gestures';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 
 function node(args: {
   readonly id: string;

@@ -1,7 +1,7 @@
 import {
   useDebouncedUserSearchEffect,
   useUserSearchDenial,
-} from '@libs/user-search-client-ts/use-user-search';
+} from '@product/user-search-client/use-user-search';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { useSearchGames } from './search-games';

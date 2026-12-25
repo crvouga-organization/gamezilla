@@ -6,11 +6,11 @@ import {
   MAX_LOCKED_REWRITE_ROWS,
   rewritesRowsUnderLock,
   tablesNeedingRowBound,
-} from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
-import { assertLockBudget } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
-import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { asSchemaIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
+} from '@platform/db-schema-postgres-shared/lock-budget';
+import { assertLockBudget } from '@platform/db-schema-postgres-shared/locked-table-phase';
+import { createRecordingSqlClient } from '@platform/db-schema-shared/fake-sql-client';
+import { asSchemaIdent } from '@platform/db-schema-shared/index-fingerprint';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
 
 const T = asSchemaIdent('entries');
 const C = asSchemaIdent('label_copy');

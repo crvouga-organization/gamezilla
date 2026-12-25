@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test';
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { isRecord } from './json-narrow';
 import { activeProfile } from './verify-profile';
 
 const WORKFLOW = join(
   import.meta.dirname,
-  '../../../.github/workflows/verify-nightly.yml'
+  '../../../../.github/workflows/verify-nightly.yml'
 );
 
 function alwaysConditions(workflow: string): readonly string[] {

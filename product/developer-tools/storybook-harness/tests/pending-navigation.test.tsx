@@ -1,29 +1,29 @@
 import { expect, mock, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import {
   AppRouterProvider,
   StaticAppRouterProvider,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+} from '@platform/ui-client/app-router';
+import { Button } from '@platform/ui-client/button';
 import {
   StaticExternalUrlProvider,
   useOpenExternalUrl,
-} from '@pkgs/ui-root-client-ts/external-url';
+} from '@platform/ui-client/external-url';
 import {
   useConfirmNavigation,
   usePendingNavigation,
   usePendingOperation,
-} from '@pkgs/ui-root-client-ts/pending-navigation';
-import { PendingNavigationConfirmation } from '@pkgs/ui-root-client-ts/pending-navigation-provider';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/pending-navigation';
+import { PendingNavigationConfirmation } from '@platform/ui-client/pending-navigation-provider';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   LOADING_FACE_DELAY_MS,
   useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-client/use-mutation-button';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import {
   browserHistory,
   createRouter,

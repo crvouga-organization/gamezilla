@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { inductionTargets } from '@pkgs/quint-server-ts/induction-targets';
+import { inductionTargets } from '@platform/quint-server/induction-targets';
 
 function targets(expression: string) {
   return inductionTargets({

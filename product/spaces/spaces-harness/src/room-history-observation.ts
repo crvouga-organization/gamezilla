@@ -1,10 +1,10 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 
 export async function roomHistoryDisclosed(
   transport: ClientTransport,

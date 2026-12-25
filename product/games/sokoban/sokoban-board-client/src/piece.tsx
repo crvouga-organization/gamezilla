@@ -1,4 +1,4 @@
-import { sokobanSymbols } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { sokobanSymbols } from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
 import styles from './warehouse.module.css';
 

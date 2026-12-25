@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { DEFAULT_CANARY_POLICY } from '@libs/infra-server-ts/canary';
-import { sha256 } from '@libs/infra-server-ts/cloudflare-wire';
-import { type PromotePorts, promote } from '@libs/infra-server-ts/promote';
+import { DEFAULT_CANARY_POLICY } from '@product/infra-server/canary';
+import { sha256 } from '@product/infra-server/cloudflare-wire';
+import { type PromotePorts, promote } from '@product/infra-server/promote';
 import {
   CANARY_VISIBILITY_DELAYS_MS,
   MANIFEST_PATH,
-} from '@libs/infra-server-ts/release-health';
-import { healthy } from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/release-health';
+import { healthy } from '@product/infra-server/rollback';
 import { OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 
 for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {

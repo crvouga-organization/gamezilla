@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   PROVIDER_RULES,
   type ResourceKind,
-} from '@pkgs/resource-naming-shared-ts/provider-rules';
+} from '@platform/resource-naming-shared/provider-rules';
 import {
   nameViolations,
   resourceName,
   stableHash,
-} from '@pkgs/resource-naming-shared-ts/resource-name';
+} from '@platform/resource-naming-shared/resource-name';
 import fc from 'fast-check';
 
 const isResourceKind = (key: string): key is ResourceKind =>

@@ -1,5 +1,5 @@
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { withScreenFrame } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
+import { START } from '@product/chess-study-client/study-lines';
+import { withScreenFrame } from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';

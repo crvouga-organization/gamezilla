@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 
 export type SpaceSessions = {
   readonly admit: (device: string) => number | null;

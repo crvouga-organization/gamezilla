@@ -1,11 +1,11 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import {
   changeAvailableSpace,
   layoutPlaceAndPreferences,
   saveLayoutPreferences,
-} from '@libs/runtime-harness-ts/device-layout';
+} from '@product/app-shell-harness/device-layout';
 import { openHarness } from './open-app-harness';
 
 // regression: wide-layout-preferences-compact-back

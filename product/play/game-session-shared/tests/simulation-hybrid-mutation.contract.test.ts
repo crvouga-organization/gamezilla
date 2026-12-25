@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
 import { hybridRaceGame, timedRaceCodec } from './reference-hybrid-race';
 import { matchedProjection } from './reference-matched-projection';
 import { requestState } from './reference-simulation-room';

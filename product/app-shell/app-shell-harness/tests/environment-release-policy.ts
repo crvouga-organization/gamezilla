@@ -2,19 +2,22 @@ import { spawnSync } from 'node:child_process';
 import { copyFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import type {
   PreparationPolicy,
   ReleasePolicy,
-} from '@libs/runtime-server-ts/environment-release';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/app-shell-server/environment-release';
 
 const ROOT = findWorkspaceRoot(import.meta.dir);
 
 export async function readPreparationPolicy(): Promise<PreparationPolicy> {
   const fixture = await mkdtemp(join(tmpdir(), 'workspace-prepare-'));
   try {
-    const workspace = join(ROOT, 'libs/tools-harness-ts/workspace');
+    const workspace = join(
+      ROOT,
+      'platform/build/workspace-cli-harness/workspace'
+    );
     for (const script of ['prepare.sh', 'setup.sh'])
       await copyFile(join(workspace, script), join(fixture, script));
     await writeFile(join(fixture, 'lib.sh'), '');
@@ -67,7 +70,10 @@ const RECOVERY_JOB = 'release-recover';
 function isReleaseJob(id: string): boolean {
   return id.startsWith('release-');
 }
-const REPOSITORY = join(ROOT, 'libs/infra-shared-ts/tofu/modules/repository');
+const REPOSITORY = join(
+  ROOT,
+  'product/infrastructure/infra-shared/tofu/modules/repository'
+);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

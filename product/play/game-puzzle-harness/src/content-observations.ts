@@ -3,9 +3,9 @@ import {
   discoverContent,
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import type { ContentDraft } from '@libs/game-puzzle-shared-ts/content-types';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-shared/content-library';
+import type { ContentDraft } from '@product/game-puzzle-shared/content-types';
+import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 import { examplePuzzleContent } from './example-app-rules';

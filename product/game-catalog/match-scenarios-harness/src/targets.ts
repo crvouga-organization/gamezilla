@@ -1,15 +1,15 @@
-import { anyOf, anyPick } from '@libs/game-scenarios-harness-ts/draws';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Gen } from '@platform/test-runtime-shared/gen';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { anyOf, anyPick } from '@product/game-scenarios-harness/draws';
 import { atTheSameTime, matchActions } from './actions';
 import type { Choice, Opening } from './choices';
 import { CHOICES, farPositions, USUAL_OPENING, WINNING_LINES } from './choices';
@@ -140,15 +140,15 @@ export function matchTarget(
     title: gathering.title,
     domain: 'multiplayer',
     sources: [
-      'libs/game-matchmaking-shared-ts',
-      'libs/game-matchmaking-search-shared-ts',
-      'libs/game-session-server-ts',
-      'libs/game-session-shared-ts',
-      'libs/notifications-server-ts',
-      'pkgs/matchmaking-sql-shared-ts',
-      'pkgs/outbox-shared-ts',
-      'pkgs/room-root-server-ts',
-      'pkgs/sync-engine-server-ts',
+      'product/play/game-matchmaking-shared',
+      'product/play/game-matchmaking-search-shared',
+      'product/play/game-session-server',
+      'product/play/game-session-shared',
+      'product/notifications/notifications-server',
+      'platform/matchmaking/matchmaking-sql-shared',
+      'platform/outbox/outbox-shared',
+      'platform/room/room-server',
+      'platform/sync-engine/sync-engine-server',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

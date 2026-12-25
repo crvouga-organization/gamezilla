@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { integrityRules } from '@libs/observability-server-ts/integrity-alerts';
-import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
-import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
-import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
+import { checkObjectiveSpec } from '@platform/openslo-shared/check';
+import { measureAlerts } from '@platform/openslo-shared/check-alerts';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
+import { integrityRules } from '@product/infra-observability-server/integrity-alerts';
+import { alertingBinding } from '@product/infra-observability-server/slo-alerts';
+import { metricMeasures } from '@product/infra-observability-server/slo-live';
 import type { Range, Traffic } from './metric-fixtures';
 import { DAY, gauge, httpTraffic, MINUTE, replays } from './metric-fixtures';
 import { readRepoFile } from './specs';
@@ -23,8 +23,12 @@ const WEEK_AND_A_DAY: Range = {
   stepMs: 5 * MINUTE,
 };
 
-const SUCCESS = readRepoFile('specs/app-shell/request-success.openslo.yaml');
-const SPEED = readRepoFile('specs/app-shell/request-speed.openslo.yaml');
+const SUCCESS = readRepoFile(
+  'product/app-shell/specs/request-success.openslo.yaml'
+);
+const SPEED = readRepoFile(
+  'product/app-shell/specs/request-speed.openslo.yaml'
+);
 
 const healthyTraffic: readonly Traffic[] = [
   ...PEOPLE.map((group) => ({
@@ -347,7 +351,7 @@ const hourly = (failing: ReadonlySet<number>, environment = ENV) =>
 
 // regression: ci-provider-native-health-history
 describe("the team's checks from outside", () => {
-  const SIGN_IN = readRepoFile('specs/auth/signing-in.openslo.yaml');
+  const SIGN_IN = readRepoFile('product/auth/specs/signing-in.openslo.yaml');
   const judge = async (samples: readonly MetricPoint[]) => {
     const checked = await checkObjectiveSpec({
       text: SIGN_IN,
@@ -437,7 +441,9 @@ const runs = (brokenFor: number) =>
 
 // regression: one-broken-game-never-pages
 describe('one broken game among the journeys', () => {
-  const JOURNEYS = readRepoFile('specs/journeys/game-journeys.openslo.yaml');
+  const JOURNEYS = readRepoFile(
+    'product/journeys/specs/game-journeys.openslo.yaml'
+  );
 
   // regression: slo-missing-game-check-judged-healthy
   test('a missing game check cannot borrow the other games successful results', async () => {

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
 import {
   OUTBOX_COMMIT_LAG_MS,
   runOutboxDrainRound,
-} from '@pkgs/outbox-shared-ts/drain-round';
-import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@pkgs/outbox-shared-ts/ensure-deliveries';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/drain-round';
+import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@platform/outbox-shared/ensure-deliveries';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
 import fc from 'fast-check';
 import { NOW, openDueWork, Ping } from './due-work-fixture';
 

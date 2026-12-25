@@ -1,10 +1,10 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type GameSide,
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 
 const TENTHS_THRESHOLD_MS = 10_000;
 

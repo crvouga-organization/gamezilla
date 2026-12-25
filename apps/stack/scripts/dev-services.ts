@@ -77,7 +77,7 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
           ]);
           if (stopping || outcome === 'stopped') return;
           const { runLocalSeed } = await import(
-            '@apps/product-api-ts/scripts/run-local-postgres-seed'
+            '@apps/api/scripts/run-local-postgres-seed'
           );
           await runLocalSeed(postgres.url);
         } catch (error) {

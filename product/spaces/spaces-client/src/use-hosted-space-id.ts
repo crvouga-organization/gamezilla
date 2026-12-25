@@ -1,5 +1,5 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import type { Accessor } from 'solid-js';
 
 type SpaceRow = { readonly id: string };

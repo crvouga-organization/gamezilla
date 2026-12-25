@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   MatchmakingCapability,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerRatingPool, TimeControl } from './time-control';
 import {
   ADJUSTABLE_CLOCKS,

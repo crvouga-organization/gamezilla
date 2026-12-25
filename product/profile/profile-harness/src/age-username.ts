@@ -1,6 +1,9 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { actorLocalSql, deviceMemberIdOf } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import {
+  actorLocalSql,
+  deviceMemberIdOf,
+} from '@product/test-world-harness/identity';
 
 export const ageUsername = scenarioAction({
   name: 'ageUsername',

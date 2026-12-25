@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseObjectiveFiles } from '@libs/observability-server-ts/objective-files';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { storedSpecKey } from '@pkgs/conformance-server-ts/stored-contexts';
+} from '@platform/conformance-server/spec-locations';
+import { storedSpecKey } from '@platform/conformance-server/stored-contexts';
+import { parseObjectiveFiles } from '@product/infra-observability-server/objective-files';
 
-export const REPO_ROOT = resolve(import.meta.dir, '../../..');
+export const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export function readRepoFile(path: string): string {
   return readFileSync(join(REPO_ROOT, path), 'utf8');

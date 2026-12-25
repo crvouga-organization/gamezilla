@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { openRollbackHost } from './postgres-rollback-host';
 

@@ -1,9 +1,9 @@
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
 import type { TurnHarnessGame } from './harness-game';
 
 const SEEDED_AT = new Date(1_700_000_000_000).toISOString();

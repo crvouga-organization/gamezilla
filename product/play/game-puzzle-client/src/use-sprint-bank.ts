@@ -1,12 +1,12 @@
-import { PUZZLE_CANDIDATE_LIMIT } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { PUZZLE_CANDIDATE_LIMIT } from '@product/game-puzzle-shared/next-puzzle-selection';
+import { puzzleNamespaceCondition } from '@product/game-puzzle-shared/puzzle-namespace';
 import {
   type PuzzleGame,
   setupPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/game-puzzle-shared/puzzle-setup';
+import { lineActions } from '@product/game-puzzle-shared/step';
 import { createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { readStringArray } from './puzzle-play-queries';

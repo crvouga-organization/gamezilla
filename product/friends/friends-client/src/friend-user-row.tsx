@@ -1,13 +1,13 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { MatchedParticipant } from '@platform/ui-semantic-client/semantic-profile';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import {
   usernameLabel,
   usernameText,
-} from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+} from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';

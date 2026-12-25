@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
-import { Guidance } from '@pkgs/game-companion-client-ts/guidance';
-import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { registerFeedbackContext } from '@product/feedback-shared/context';
+import { Guidance } from '@product/game-companion-client/guidance';
+import { StudyPosition } from '@product/game-companion-client/review';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, onCleanup, Show } from 'solid-js';
 import type { PuzzleBoardMarks } from './puzzle-client';

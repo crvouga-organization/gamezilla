@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
 import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { copyModelEvidence } from '@libs/tools-harness-ts/verify-model-evidence';
-import { evidenceKey } from '@pkgs/conformance-shared-ts/evidence';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { evidenceKey } from '@platform/conformance-shared/evidence';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { copyModelEvidence } from '@platform/workspace-cli-harness/verify-model-evidence';
 
 function removeModelEvidence(report: string, specUri: string): void {
   const out = specUri.replace(/\W+/g, '-');

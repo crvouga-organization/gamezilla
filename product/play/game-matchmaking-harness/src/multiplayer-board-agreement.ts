@@ -1,15 +1,18 @@
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import sql from '@platform/sql-shared/sql';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MULTIPLAYER_GAME_COLUMNS,
   type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, playerIdOf } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/match-room';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorLocalSql,
+  playerIdOf,
+} from '@product/test-world-harness/identity';
 import { multiplayerBoardShown } from './multiplayer-board';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 

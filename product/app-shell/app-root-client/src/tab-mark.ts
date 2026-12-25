@@ -1,4 +1,4 @@
-import { tabStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
+import { tabStorageArea } from '@platform/browser-client/web-storage-area';
 
 const MARKED = 'attempted';
 

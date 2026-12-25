@@ -5,11 +5,11 @@ import {
   governanceInvariantViolations,
   isWatchedGovernanceFile,
   reviewedFiles,
-} from '@libs/tools-harness-ts/governance-violations';
+} from '@platform/workspace-cli-harness/governance-violations';
 import {
   agentScopeViolations,
   parseLabelList,
-} from '@libs/tools-harness-ts/verify-agent-pr-scope';
+} from '@platform/workspace-cli-harness/verify-agent-pr-scope';
 
 function governanceTexts(
   paths: Iterable<string>,

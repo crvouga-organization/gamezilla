@@ -1,11 +1,11 @@
-import '@libs/account-privacy-harness-ts/privacy.steps';
+import '@product/account-privacy-harness/privacy.steps';
 
-import '@libs/harness-ts/platform';
-import '@libs/harness-ts/sounds.steps';
-import '@libs/profile-harness-ts/profile.steps';
-import '@libs/billing-harness-ts/access.steps';
+import '@product/test-world-harness/platform';
+import '@product/test-world-harness/sounds.steps';
+import '@product/profile-harness/profile.steps';
+import '@product/billing-harness/access.steps';
 
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import { FRIENDS_SYSTEM } from '../open-friends-harness';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
@@ -27,8 +27,8 @@ useHarnessWorld({
   }),
 });
 
-import { prepareOldDevice } from '@libs/friends-harness-ts/deleted-device';
-import { keepShownRequest } from '@libs/friends-harness-ts/privacy-actions';
-import { pendingRequestStored } from '@libs/friends-harness-ts/relationship-reads';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { prepareOldDevice } from '@product/friends-harness/deleted-device';
+import { keepShownRequest } from '@product/friends-harness/privacy-actions';
+import { pendingRequestStored } from '@product/friends-harness/relationship-reads';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import type { Actor } from '@product/test-world-harness/parameter-types';

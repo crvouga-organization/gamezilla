@@ -1,4 +1,4 @@
-import type { SubTab } from '@libs/sub-client-ts/client';
+import type { SubTab } from '@product/app-module-client/client';
 import { type Accessor, createMemo } from 'solid-js';
 
 import { useAppSubs } from './app-subs-context';

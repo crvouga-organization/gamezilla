@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import {
   applyConsume,
   consumeQuotaMutation,
-} from '@libs/permissions-shared-ts/consume-quota-mutation';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/consume-quota-mutation';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 
 const billingSubscriptionsFixture = defineTable({
   domain: 'billing',

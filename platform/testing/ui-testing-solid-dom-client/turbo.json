@@ -4,12 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/ui-evidence-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-testing-root-shared-ts#src",
-        "@pkgs/ui-testing-solid-dom-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-evidence-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/ui-testing-solid-dom-shared#src"
       ]
     }
   }

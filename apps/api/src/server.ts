@@ -1,14 +1,14 @@
-import '@libs/app-root-server-ts/install-native-als';
+import '@product/app-root-server/install-native-als';
 
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
+import { wallClock } from '@platform/clock-shared/wall';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { readDeploymentProtection } from '@product/app-root-shared/env';
 import type {
   ExecutionContext,
   ExportedHandler,
   ScheduledController,
-} from '@libs/app-root-shared-ts/worker-handler';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report-path';
+} from '@product/app-root-shared/worker-handler';
+import { BUG_REPORT_PATH } from '@product/feedback-shared/bug-report-path';
 import {
   isPlacedRoundRequest,
   PLACED_ROUND_STATUS,

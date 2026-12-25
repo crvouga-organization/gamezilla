@@ -8,29 +8,29 @@ import {
 } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import {
-  ghAccess,
-  workflowRunUrl,
-} from '@libs/exploratory-findings-server-ts/gh-command';
-import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
-import {
-  readTrackedFile,
-  trackedFile,
-} from '@libs/exploratory-findings-server-ts/issue-tracker';
-import { parsePublishedFinding } from '@libs/exploratory-findings-server-ts/published-finding';
-import { evidenceFile } from '@libs/exploratory-findings-server-ts/resolve-findings';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { trackedFindings } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import {
-  currentCommit,
-  originRepository,
-} from '@libs/scenario-player-harness-ts/checkout';
-import { whyNoStack } from '@libs/scenario-player-harness-ts/plain-environment';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   FIDELITIES,
   fidelityNamed,
-} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/taxonomy';
+import {
+  ghAccess,
+  workflowRunUrl,
+} from '@product/exploratory-findings-server/gh-command';
+import { githubIssueTracker } from '@product/exploratory-findings-server/github-issue-tracker';
+import {
+  readTrackedFile,
+  trackedFile,
+} from '@product/exploratory-findings-server/issue-tracker';
+import { parsePublishedFinding } from '@product/exploratory-findings-server/published-finding';
+import { evidenceFile } from '@product/exploratory-findings-server/resolve-findings';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import { trackedFindings } from '@product/exploratory-findings-server/tracked-finding';
+import {
+  currentCommit,
+  originRepository,
+} from '@product/scenario-player-harness/checkout';
+import { whyNoStack } from '@product/scenario-player-harness/plain-environment';
 import { fileRegressionCase } from '../src/case-files';
 import { gatheredEvidence } from '../src/gathered-evidence';
 import { playEach } from '../src/play-each';

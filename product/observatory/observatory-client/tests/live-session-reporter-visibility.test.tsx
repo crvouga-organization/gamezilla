@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useLiveHeartbeatLoop } from '@libs/observatory-client-ts/live-session-reporter';
-import {
-  LIVE_HEARTBEAT_MS,
-  type LiveHeartbeat,
-} from '@libs/observatory-shared-ts/live-session';
 import {
   ClockProvider,
   type VisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { useLiveHeartbeatLoop } from '@product/observatory-client/live-session-reporter';
+import {
+  LIVE_HEARTBEAT_MS,
+  type LiveHeartbeat,
+} from '@product/observatory-shared/live-session';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

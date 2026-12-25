@@ -1,6 +1,6 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 
 const EMBEDDED_HREF_ROW_KEY = asKeyword('client.shell/embedded-href');
 const EMBEDDED_HREF_VALUE_ATTR = asKeyword('client.shell/value');

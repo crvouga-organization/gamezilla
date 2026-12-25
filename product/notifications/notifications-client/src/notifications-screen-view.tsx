@@ -1,15 +1,15 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import {
+  Alerts,
+  Restriction,
+} from '@platform/ui-semantic-client/semantic-state';
 import type {
   Notification,
   NotificationFilter,
   NotificationSection,
-} from '@libs/notifications-shared-ts/notification';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Alerts,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/notifications-shared/notification';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

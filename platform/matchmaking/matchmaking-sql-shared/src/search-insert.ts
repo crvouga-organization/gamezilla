@@ -1,7 +1,7 @@
-import type { InsertJoinAttrs } from '@pkgs/matchmaking-root-shared-ts/join-helpers';
-import type { JoinInputRaw } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { InsertJoinAttrs } from '@platform/matchmaking-shared/join-helpers';
+import type { JoinInputRaw } from '@platform/matchmaking-shared/matchmaking';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { activePartitionId } from './tables';
 
 export type InsertSearch = {

@@ -2,18 +2,18 @@ import { expect, test } from 'bun:test';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+} from '@platform/message-shared/message';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import type {
   DeliveryInfo,
   DeliveryResult,
-} from '@pkgs/outbox-shared-ts/drain';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 import type { StatementInterceptor } from './intercept-client';
 import { interceptClient } from './intercept-client';
 

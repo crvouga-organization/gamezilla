@@ -1,23 +1,23 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import * as user from '@libs/auth-client-ts/use-current-user';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import * as user from '@product/auth-client/use-current-user';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

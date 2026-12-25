@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { archiveKey, retainedAssetKey } from '../src/retained-assets';
 
 const UPLOAD_CONCURRENCY = 32;

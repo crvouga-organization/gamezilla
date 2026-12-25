@@ -1,25 +1,25 @@
 // @io-wall-ok process environment random
 
 import { join } from 'node:path';
-import { readDevVarsDatabaseUrl } from '@libs/db-server-ts/dev-vars';
-import { fetchSecretFrom } from '@libs/db-server-ts/secret-io';
-import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { PRODUCTION_ENV_NAMES } from '@libs/infra-shared-ts/envs';
-import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   assertNonProductionSecretsEnv,
   normalizeDatabaseUrlForCompare,
-} from '@pkgs/database-url-policy-shared-ts/database-url-policy';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/database-url-policy-shared/database-url-policy';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { resolveSecretsScope } from '@platform/secrets-config-server/secrets-scope';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { raw } from '@platform/sql-shared/sql';
+import { reconcilePostgres } from '@product/app-shell-server/reconcile-postgres';
+import { readDevVarsDatabaseUrl } from '@product/infra-database-server/dev-vars';
+import { fetchSecretFrom } from '@product/infra-database-server/secret-io';
+import { PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
+import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const configStore = createRepoTreeObjectStore({ rootDir: REPO_ROOT });
 
 async function resolveSecretsEnvForWipe(): Promise<string> {

@@ -1,10 +1,10 @@
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import { RoomClient } from '@platform/room-client/room-client';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import {
   actorOf,
   closeFromServer,

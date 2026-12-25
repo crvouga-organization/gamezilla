@@ -1,8 +1,8 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   type MutationDb,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { FRIENDS_NOT_FOUND } from './friends-mutation-codes';
 

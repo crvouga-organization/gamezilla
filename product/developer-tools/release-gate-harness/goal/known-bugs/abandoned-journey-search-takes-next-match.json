@@ -1,4 +1,4 @@
 {
   "summary": "The guest multiplayer journey left its opponent search waiting after the run, so the next person looking at 5+0 was matched with it at once and that game was aborted when its first move never came",
-  "regressionTest": "libs/runtime-harness-ts/tests/multiplayer-journey-cleanup.test.ts"
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-journey-cleanup.test.ts"
 }

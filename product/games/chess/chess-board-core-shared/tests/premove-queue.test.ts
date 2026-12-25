@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createPremoveQueue } from '@pkgs/chess-board-core-shared-ts/premove-queue';
+import { createPremoveQueue } from '@product/chess-board-core-shared/premove-queue';
 
 describe('createPremoveQueue', () => {
   test('enqueues up to max and rejects when full', () => {

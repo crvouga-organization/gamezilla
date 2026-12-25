@@ -1,8 +1,8 @@
-import { watchInputs } from '@libs/walkthrough-harness-ts/inputs';
 import {
   type InputMark,
   inputs,
-} from '@pkgs/experience-harness-ts/input-contracts';
+} from '@product/experience-harness/input-contracts';
+import { watchInputs } from '@product/walkthrough-harness/inputs';
 import { browserPath } from '../../scripts/walkthroughs/environment';
 
 process.env['PLAYWRIGHT_BROWSERS_PATH'] = browserPath;

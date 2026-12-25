@@ -1,4 +1,4 @@
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
 
 import {
   applicationLayer,

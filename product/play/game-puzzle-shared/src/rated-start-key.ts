@@ -1,4 +1,4 @@
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 
 function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);

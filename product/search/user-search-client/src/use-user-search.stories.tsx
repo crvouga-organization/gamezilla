@@ -1,4 +1,4 @@
-import { withSignedOutVisitor } from '@libs/permissions-client-ts/permissions-story.example';
+import { withSignedOutVisitor } from '@product/permissions-client/permissions-story.example';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { UserSearchDenied } from './use-user-search';

@@ -1,24 +1,24 @@
-import {
-  type ProposedTile,
-  parseAction,
-} from '@libs/word-tiles-shared-ts/word-tiles-action';
-import {
-  bonusSquareAt,
-  cellName,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import {
-  letterPoints,
-  tileOf,
-  tileSymbol,
-} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { t } from '@lingui/core/macro';
 import {
   type Bonus,
   bonusMark,
   type HeldLetter,
   type LetterCell,
-} from '@pkgs/game-board-ui-client-ts/letters';
+} from '@product/game-board-ui-client/letters';
+import {
+  type ProposedTile,
+  parseAction,
+} from '@product/word-tiles-shared/word-tiles-action';
+import {
+  bonusSquareAt,
+  cellName,
+} from '@product/word-tiles-shared/word-tiles-board';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
+import {
+  letterPoints,
+  tileOf,
+  tileSymbol,
+} from '@product/word-tiles-shared/word-tiles-tiles';
 import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
 

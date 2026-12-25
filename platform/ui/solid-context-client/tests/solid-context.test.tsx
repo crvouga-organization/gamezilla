@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createRoot, flush } from 'solid-js';
 

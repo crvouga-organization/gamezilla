@@ -1,12 +1,12 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   nodeAttribute,
   nodeText,
   visible,
-} from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/observations';
 
 type MembershipRowRaw = {
   readonly status: string;

@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   type GamePreference,
   usePreferenceState,
-} from '@libs/game-menu-client-ts/game-preferences';
-import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
+} from '@product/game-menu-client/game-preferences';
+import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
 import {
   finishAtEndPreference,
   flashBlockedPreference,
   numberlinkSettings,
   showCutPathsPreference,
-} from '@libs/numberlink-client-ts/numberlink-preferences';
+} from '@product/numberlink-client/numberlink-preferences';
 import type { JSX } from '@solidjs/web';
 import { flush, onSettled } from 'solid-js';
 import {

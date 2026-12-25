@@ -1,27 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import { drainWorklist } from '@libs/infra-shared-ts/bounded-worklist';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { GLOBAL, globalFileSchema } from '@libs/infra-shared-ts/global';
+import { drainWorklist } from '@product/infra-shared/bounded-worklist';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { GLOBAL, globalFileSchema } from '@product/infra-shared/global';
 import {
   GLOBAL_STACKS,
   STACKS,
   type Target,
   varFileArgs,
   varFiles,
-} from '@libs/infra-shared-ts/tofu-command';
-import { resolvedVarFiles } from '@libs/infra-shared-ts/tofu-var-files';
-import { resolveGlobalVars } from '@libs/infra-shared-ts/tofu-vars';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
+} from '@product/infra-shared/tofu-command';
+import { resolvedVarFiles } from '@product/infra-shared/tofu-var-files';
+import { resolveGlobalVars } from '@product/infra-shared/tofu-vars';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
 import {
   apiHost,
   brandHost,
-} from '@libs/product-identity-shared-ts/brand-hosts';
-import { IDENTITY_PLACEHOLDERS } from '@libs/product-identity-shared-ts/identity-placeholders';
+} from '@product/product-identity-shared/brand-hosts';
+import { IDENTITY_PLACEHOLDERS } from '@product/product-identity-shared/identity-placeholders';
 import {
   NAMESPACE,
   PRODUCT,
-} from '@libs/product-identity-shared-ts/product-identity';
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
+} from '@product/product-identity-shared/product-identity';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 import * as z from 'zod';
 
 const FILES = resolvedVarFiles();

@@ -1,11 +1,11 @@
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
 import {
   gameSessionAwaitingSetup,
   gameSessionSetupReadySides,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+} from '@product/game-session-shared/game-session-state';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { readGameSessionProbe } from './game-session-probe';
 import {
   gameSessionReference,

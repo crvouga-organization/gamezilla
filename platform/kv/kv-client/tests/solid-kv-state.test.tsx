@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import {
   createKvState,
   KvProvider,
   useKvOptional,
-} from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

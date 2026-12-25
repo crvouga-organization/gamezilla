@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { alloyAtomId } from '@pkgs/alloy-shared-ts/atom-id';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { alloyAtomId } from '@platform/alloy-shared/atom-id';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const atomId = fc.oneof(

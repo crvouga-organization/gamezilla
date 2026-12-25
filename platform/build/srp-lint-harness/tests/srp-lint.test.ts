@@ -7,9 +7,9 @@ function makePackage(
   overrides: Partial<SrpPackageInput> = {}
 ): SrpPackageInput {
   return {
-    pkg: 'libs/billing-shared-ts',
+    pkg: 'product/billing/billing-shared',
     manifest: {
-      name: '@libs/billing-shared-ts',
+      name: '@product/billing-shared',
       dependencies: {},
       devDependencies: { typescript: 'catalog:', '@types/bun': 'catalog:' },
     },
@@ -54,7 +54,7 @@ test('rejects packages exceeding direct dependency fan-out', () => {
     ])
   );
   const findings = measurePackageSrpFindings(
-    makePackage({ manifest: { name: '@libs/billing-shared-ts', dependencies } })
+    makePackage({ manifest: { name: '@product/billing-shared', dependencies } })
   );
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-DEPS');
 
@@ -63,12 +63,12 @@ test('rejects packages exceeding direct dependency fan-out', () => {
       `@platform/dep-${String(idx)}`,
       'workspace:*',
     ]),
-    ['@pkgs/assert-root-shared-ts', 'workspace:*'],
+    ['@platform/assert-shared', 'workspace:*'],
   ]);
   const cleanFindings = measurePackageSrpFindings(
     makePackage({
       manifest: {
-        name: '@libs/billing-shared-ts',
+        name: '@product/billing-shared',
         dependencies: withCanonicalAssert,
       },
     })
@@ -230,7 +230,7 @@ test('enforces exact ratchet: blocks regressions and requires tightening when de
   expect(
     evaluatePackageSrp({
       target,
-      ratchet: { 'libs/billing-shared-ts': { 'SRP-MOD-IO-CAPS': 1 } },
+      ratchet: { 'product/billing/billing-shared': { 'SRP-MOD-IO-CAPS': 1 } },
     })
   ).toEqual([]);
   expect(
@@ -242,11 +242,13 @@ test('enforces exact ratchet: blocks regressions and requires tightening when de
   expect(
     evaluatePackageSrp({
       target: makePackage(),
-      ratchet: { 'libs/billing-shared-ts': { 'SRP-MOD-IO-CAPS': 1 } },
+      ratchet: { 'product/billing/billing-shared': { 'SRP-MOD-IO-CAPS': 1 } },
     })[0]
   ).toContain('improved from ratcheted 1 to 0');
 });
 
 test('srp-lint package carries zero ratchet debt', () => {
-  expect(WORKSPACE_SRP_RATCHET['libs/srp-lint-harness-ts']).toBeUndefined();
+  expect(
+    WORKSPACE_SRP_RATCHET['platform/build/srp-lint-harness']
+  ).toBeUndefined();
 });

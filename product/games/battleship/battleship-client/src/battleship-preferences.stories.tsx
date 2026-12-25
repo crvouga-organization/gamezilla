@@ -1,14 +1,14 @@
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-client/game-frame-table.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';

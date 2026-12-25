@@ -1,15 +1,15 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   type SpaceStoryViewpoint,
   spaceStoryViewpoint,
   spaceStoryViewpointId,
-} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+} from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import type {
   SpacePresencePerson,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
-} from '@pkgs/space-ui-client-ts/visit';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/space-ui-client/visit';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { fn } from 'storybook/test';

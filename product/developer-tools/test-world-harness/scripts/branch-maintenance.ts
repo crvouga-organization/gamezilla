@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok clock process environment
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 import type {
   BranchCleanupPort,
   CleanupBranch,

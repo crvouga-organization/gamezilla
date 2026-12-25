@@ -1,10 +1,10 @@
-import type { HarnessComposition } from '@libs/harness-ts/composition';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   createTurnGames,
   type GameSide,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { HarnessComposition } from '@product/test-world-harness/composition';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   type HarnessGame,
   isTurnHarnessGame,

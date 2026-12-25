@@ -1,22 +1,22 @@
 import { expect, mock, test } from 'bun:test';
-import { GameResultOverlay } from '@pkgs/game-ui-client-ts/game-stage-overlay';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
-import { CommandPaletteTrigger } from '@pkgs/ui-root-client-ts/command-palette-trigger';
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
+import { AppRouterProvider } from '@platform/ui-client/app-router';
+import { CommandPalette } from '@platform/ui-client/command-palette';
+import { CommandPaletteTrigger } from '@platform/ui-client/command-palette-trigger';
+import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';
 import {
   DismissibleBanner,
   DismissibleBannerPortalProvider,
-} from '@pkgs/ui-root-client-ts/dismissible-top-banner';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
-import { ModalHeader } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+} from '@platform/ui-client/dismissible-top-banner';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
+import { ModalHeader } from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
+import { Notice } from '@platform/ui-client/notice';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { ScreenBase } from '@platform/ui-client/screen-base';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { GameResultOverlay } from '@product/game-ui-client/game-stage-overlay';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

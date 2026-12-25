@@ -1,7 +1,7 @@
-import { encodePuzzle } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { encodePuzzle } from '@product/word-tiles-shared/word-tiles-puzzle';
+import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   CAT_AND_TOE,

@@ -1,25 +1,25 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import { BattleshipRegionOverview } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import CardTableExample from '@pkgs/game-board-ui-client-ts/card-table/card-table.example';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { UiCueProvider } from '@platform/ui-client/theme-context';
+import { BattleshipRegionOverview } from '@product/game-board-ui-client/battleship-target-layout';
+import CardTableExample from '@product/game-board-ui-client/card-table/card-table.example';
 import {
   CellGridBoard,
   type CellGridBoardProps,
   type CellGridCell,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { CellGridPalette } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';
-import { DirectionPad } from '@pkgs/game-board-ui-client-ts/direction-pad';
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
-import { PuzzleGrid } from '@pkgs/game-board-ui-client-ts/puzzle-grid';
-import { sequenceTiles } from '@pkgs/game-board-ui-client-ts/puzzle-grid/puzzle-grid.example';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
-import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
+} from '@product/game-board-ui-client/cell-grid-board';
+import { CellGridPalette } from '@product/game-board-ui-client/cell-grid-palette';
+import { DirectionPad } from '@product/game-board-ui-client/direction-pad';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
+import { PuzzleGrid } from '@product/game-board-ui-client/puzzle-grid';
+import { sequenceTiles } from '@product/game-board-ui-client/puzzle-grid/puzzle-grid.example';
+import { TileBoard } from '@product/game-board-ui-client/tile-board';
+import { TileRack } from '@product/game-board-ui-client/tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
-} from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import WordTileBoardExample from '@pkgs/game-board-ui-client-ts/word-tile-board/word-tile-board.example';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/word-tile-board';
+import WordTileBoardExample from '@product/game-board-ui-client/word-tile-board/word-tile-board.example';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';

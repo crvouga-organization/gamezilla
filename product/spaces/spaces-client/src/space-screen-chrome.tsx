@@ -1,22 +1,22 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { renderAvatarSvg } from '@libs/profile-client-ts/avatar-style';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { portraitArtwork } from '@platform/ui-semantic-client/semantic-identity';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { renderAvatarSvg } from '@product/profile-client/avatar-style';
 import {
   parseAvatarConfig,
   resolveAvatarSeed,
-} from '@libs/profile-shared-ts/avatar-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/profile-shared/avatar-config';
 import type {
   SpacePersonCapability,
   SpacePresencePerson,
   SpaceReferences,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
-} from '@pkgs/space-ui-client-ts/visit';
-import { portraitArtwork } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/space-ui-client/visit';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

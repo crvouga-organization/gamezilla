@@ -1,11 +1,11 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EditorStageScreen } from '@pkgs/ui-root-client-ts/editor-stage-screen';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { EditorStageScreen } from '@platform/ui-client/editor-stage-screen';
 import {
   Stack,
   StackHorizontal,
   StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+} from '@platform/ui-client/stack';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PublicationKind } from './library';
@@ -96,7 +96,7 @@ export function Authoring(props: Draft) {
   );
 }
 
-import { StepTrack } from '@pkgs/ui-root-client-ts/step-track';
+import { StepTrack } from '@platform/ui-client/step-track';
 
 export type MilestoneTask = {
   key: string;

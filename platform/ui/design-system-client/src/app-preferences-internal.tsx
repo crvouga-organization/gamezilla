@@ -1,7 +1,7 @@
-import type { MotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { useTestViewport } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
+import { KvProvider } from '@platform/kv-client/solid';
+import { useTestViewport } from '@platform/ui-client/test-viewport';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 

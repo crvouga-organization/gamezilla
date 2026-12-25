@@ -1,7 +1,7 @@
-import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { onlineNow } from '@product/observatory-shared/online-now-query';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import { listOnlineNow } from './online-now-list';
 import { readerOf } from './query-reader';
 

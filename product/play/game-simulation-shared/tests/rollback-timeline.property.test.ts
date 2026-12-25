@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import {
-  type RollbackOptions,
-  RollbackTimeline,
-} from '@libs/game-simulation-shared-ts/rollback-timeline';
-import { SimulationCommandOutbox } from '@libs/game-simulation-shared-ts/simulation-command-outbox';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   SimulationInput,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/turn-game-shared/simulation';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import {
+  type RollbackOptions,
+  RollbackTimeline,
+} from '@product/game-simulation-shared/rollback-timeline';
+import { SimulationCommandOutbox } from '@product/game-simulation-shared/simulation-command-outbox';
 import fc from 'fast-check';
 
 const OPTIONS: RollbackOptions = {

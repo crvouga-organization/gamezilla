@@ -2,7 +2,7 @@ import {
   type WindowDropTarget,
   type WindowFrame,
   windowDropTarget,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
+} from '@platform/ui-devtools-shared/window-layout-geometry';
 import { type Accessor, createSignal } from 'solid-js';
 import { WINDOW_TAB_BAR_HEIGHT } from './window-manager-types';
 

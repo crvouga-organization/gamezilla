@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
-import { asKeyword, asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword, asKeywordRecord } from '@platform/keyword-shared/keyword';
 import {
   clearNamespacedKvWeb,
   dumpNamespacedKvWeb,
   KvImplWebNamespaced,
-} from '@pkgs/kv-web-client-ts/impl-kv-web-namespaced';
+} from '@platform/kv-web-client/impl-kv-web-namespaced';
 import {
   clearNamespacedWebSecureStorage,
   createNamespacedWebSecureStorage,
-} from '@pkgs/secure-storage-web-client-ts/impl-web';
+} from '@platform/secure-storage-web-client/impl-web';
 
 function installMemoryStorage(): Storage {
   const map = new Map<string, string>();

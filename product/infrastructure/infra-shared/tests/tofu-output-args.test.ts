@@ -4,7 +4,7 @@ import {
   statePullArgs,
   statePushFromStdinArgs,
   varFileArgs,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 
 const PATHS = { tofuDir: '/tofu', cacheDir: '/cache' };
 

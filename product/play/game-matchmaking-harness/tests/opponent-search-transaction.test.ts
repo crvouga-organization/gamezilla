@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { givenOpponentSearch } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { givenOpponentSearch } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: matchmaking-fixture-nested-connection-read

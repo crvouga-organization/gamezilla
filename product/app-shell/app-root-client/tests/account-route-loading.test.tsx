@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
-  AccountDevicesLoading,
-  AccountLoading,
-} from '@libs/app-root-client-ts/account-route-loading';
-import { BootLoadingShell } from '@libs/app-root-client-ts/boot-loading-shell';
-import {
   DeferredFallback,
   deferredComponent,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskHistory } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/async-client/deferred-component';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskHistory } from '@platform/ui-semantic-client/testing';
+import {
+  AccountDevicesLoading,
+  AccountLoading,
+} from '@product/app-root-client/account-route-loading';
+import { BootLoadingShell } from '@product/app-root-client/boot-loading-shell';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createComponent } from 'solid-js';

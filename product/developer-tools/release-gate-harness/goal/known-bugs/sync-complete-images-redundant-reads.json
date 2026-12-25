@@ -1,4 +1,4 @@
 {
   "summary": "Complete pushed row images unnecessarily queried local existence for every id, adding database work proportional to the whole push instead of only incomplete images.",
-  "regressionTest": "pkgs/sync-engine-client-ts/tests/merge-validation-performance.test.ts"
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/merge-validation-performance.test.ts"
 }

@@ -1,5 +1,5 @@
 // @io-wall-ok locale
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import { isJsonRecord, type JsonRecord } from './json-fields';
 
 export type FailedTestTrace = {

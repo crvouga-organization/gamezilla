@@ -1,20 +1,20 @@
+import { t } from '@lingui/core/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type PlacedLetter,
   parseAction,
-} from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { evaluatePlacement } from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-action';
+import { evaluatePlacement } from '@product/word-tiles-shared/word-tiles-placement';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   type WordTilesPuzzle,
   withinInventory,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import type { ScoringPlay } from '@libs/word-tiles-shared-ts/word-tiles-review';
-import { changeSetting } from '@libs/word-tiles-shared-ts/word-tiles-settings';
-import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import type { ScoringPlay } from '@product/word-tiles-shared/word-tiles-review';
+import { changeSetting } from '@product/word-tiles-shared/word-tiles-settings';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { WordTilesDraft } from './word-tiles-draft';
 import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';

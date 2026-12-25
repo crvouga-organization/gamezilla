@@ -4,17 +4,17 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/infra-shared-ts#src",
-        "@libs/observability-shared-ts#src",
-        "@libs/product-brand-shared-ts#src",
-        "@libs/secrets-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/billing-providers-server-ts#src",
-        "@pkgs/billing-root-shared-ts#src",
-        "@pkgs/database-url-policy-shared-ts#src",
-        "@pkgs/fs-server-ts#src",
-        "@pkgs/logger-shared-ts#src",
-        "@pkgs/sql-client-postgres-server-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/database-url-policy-shared#src",
+        "@platform/fs-server#src",
+        "@platform/logger-shared#src",
+        "@platform/payments-providers-server#src",
+        "@platform/payments-shared#src",
+        "@platform/sql-client-postgres-server#src",
+        "@product/infra-observability-shared#src",
+        "@product/infra-secrets-shared#src",
+        "@product/infra-shared#src",
+        "@product/product-brand-shared#src"
       ]
     }
   }

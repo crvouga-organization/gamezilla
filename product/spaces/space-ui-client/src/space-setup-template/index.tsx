@@ -1,9 +1,9 @@
-import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
-import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { GameOptionField } from '@product/game-ui-client/game-option-field';
+import { GameTile, gameMotif } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { type SpaceScreenChrome, SpaceShell } from '../space-shell/index';

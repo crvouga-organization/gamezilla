@@ -1,21 +1,21 @@
+import { t } from '@lingui/core/macro';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import {
   type Card,
   rankOf,
   SUITS,
   suitOf,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   type HeartsPosition,
   seatAfter,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   heartsBroken,
   penaltyPointsTaken,
   tricksOf,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { t } from '@lingui/core/macro';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@product/hearts-shared/hearts-tricks';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 export function passNotes(held: readonly Card[], chosen: readonly Card[]) {

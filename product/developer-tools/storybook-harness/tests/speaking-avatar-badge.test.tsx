@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

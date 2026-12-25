@@ -1,5 +1,5 @@
-import type { openFeedback } from '@pkgs/feedback-harness-ts/feedback-target';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import type { openFeedback } from '@product/feedback-harness/feedback-target';
 
 export const { Given, When, Then } =
   stepsFor<Awaited<ReturnType<typeof openFeedback>>>();

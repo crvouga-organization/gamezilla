@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { trace } from '@opentelemetry/api';
-import { withMergeSingleFlight } from '@pkgs/sync-engine-client-ts/merge';
+import { withMergeSingleFlight } from '@platform/sync-engine-client/merge';
 import { RecordingTracer } from './recording-tracer';
 
 afterEach(() => trace.disable());

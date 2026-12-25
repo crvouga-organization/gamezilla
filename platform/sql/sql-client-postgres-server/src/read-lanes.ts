@@ -1,8 +1,8 @@
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 
 const READ_HEAD = /^\s*(select|with)\b/i;
 const LOCKS_OR_WRITES =

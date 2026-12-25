@@ -1,5 +1,5 @@
 {
-  "name": "@libs/quoridor-harness-ts",
+  "name": "@product/quoridor-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,24 +10,24 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --parallel=3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests",
-    "test:spec": "bun run ../../libs/harness-ts/scripts/test-spec.ts",
-    "test:spec:0": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 0/3",
-    "test:spec:1": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 1/3",
-    "test:spec:2": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 2/3"
+    "test": "bun test --parallel=3 --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests",
+    "test:spec": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 0/3",
+    "test:spec:1": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 1/3",
+    "test:spec:2": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 2/3"
   },
   "dependencies": {
-    "@libs/game-session-harness-ts": "workspace:*",
-    "@libs/harness-ts": "workspace:*",
-    "@libs/quoridor-client-ts": "workspace:*",
-    "@libs/quoridor-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/quoridor-client": "workspace:*",
+    "@product/quoridor-shared": "workspace:*",
+    "@product/test-world-harness": "workspace:*"
   },
   "devDependencies": {
-    "@libs/spaces-harness-ts": "workspace:*",
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

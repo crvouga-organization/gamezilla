@@ -1,7 +1,7 @@
 import type {
   ComboboxOption,
   ComboboxValue,
-} from '@pkgs/ui-root-shared-ts/combobox-types';
+} from '@platform/ui-shared/combobox-types';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { Chip } from '../chip/index';

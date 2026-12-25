@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem process
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { TofuPaths } from '@libs/infra-shared-ts/tofu-command';
-import { varsDir } from '@libs/infra-shared-ts/tofu-command';
-import { resolvedVarFiles } from '@libs/infra-shared-ts/tofu-var-files';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import type { TofuPaths } from '@product/infra-shared/tofu-command';
+import { varsDir } from '@product/infra-shared/tofu-command';
+import { resolvedVarFiles } from '@product/infra-shared/tofu-var-files';
 
 export function writeResolvedVarFiles(paths: TofuPaths): void {
   for (const [file, text] of resolvedVarFiles()) {

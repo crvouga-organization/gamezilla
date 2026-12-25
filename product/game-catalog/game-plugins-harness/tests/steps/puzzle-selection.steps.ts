@@ -2,14 +2,14 @@ import { expect } from 'bun:test';
 import {
   knownPuzzlesOf,
   theKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
-import { moveOnToNextPuzzle } from '@libs/game-session-harness-ts/puzzle-screen';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { useThisDevice } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { moveOnToNextPuzzle } from '@product/game-session-harness/puzzle-screen';
+import { useThisDevice } from '@product/spaces-harness/space-device-control-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import { isStringRecord } from './memo-guards';
 import {

@@ -7,7 +7,7 @@ import {
   investigatePeople,
   restoredApps,
   saveCheckpoint,
-} from '@apps/harness-ts/developer-checkpoints';
+} from '@apps/developer-console/developer-checkpoints';
 import {
   editNotebookQuestion,
   notebookAnswer,
@@ -15,24 +15,24 @@ import {
   SPACES_QUESTION,
   saveNotebookQuestion,
   shownNotebook,
-} from '@apps/harness-ts/developer-notebook';
+} from '@apps/developer-console/developer-notebook';
 import {
   currentReleaseEvidence,
   provideReleaseEvidence,
   releaseResult,
   runReleaseCheck,
-} from '@apps/harness-ts/developer-release';
+} from '@apps/developer-console/developer-release';
 import {
   chooseWorldDevice,
   provideWorldDevices,
   shownWorldDevices,
-} from '@apps/harness-ts/developer-world-views';
+} from '@apps/developer-console/developer-world-views';
 import type {
   AppWorld,
   Path,
   Transition,
-} from '@libs/runtime-harness-ts/journey-route';
-import { via } from '@libs/runtime-harness-ts/journey-route';
+} from '@product/app-shell-harness/journey-route';
+import { via } from '@product/app-shell-harness/journey-route';
 
 export function openTools(w: AppWorld): Transition {
   return [

@@ -1,22 +1,22 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
 const clock = {
-  file: 'libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts',
+  file: 'product/play/game-matchmaking-shared/src/multiplayer-clock.ts',
   test: 'tests/multiplayer-clock.property.test.ts',
   evidence: /\(fail\) all clocks enforce the opening and active turn deadlines/,
 };
 const rating = {
-  file: 'libs/game-matchmaking-shared-ts/src/multiplayer-rating.ts',
+  file: 'product/play/game-matchmaking-shared/src/multiplayer-rating.ts',
   test: 'tests/multiplayer-rating.property.test.ts',
   evidence:
     /\(fail\) rating rounds agree with an independent fixed point solver/,
 };
 const skew = /\(fail\) delayed and paused observations never mint time/;
 const result = {
-  file: 'libs/game-matchmaking-shared-ts/src/match-winners.ts',
+  file: 'product/play/game-matchmaking-shared/src/match-winners.ts',
   test: 'tests/shared-match-win.test.ts',
   evidence: /\(fail\) a rated game some players tie for first/,
 };
@@ -106,7 +106,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'rate-winners-as-beating-each-other',
-    file: 'libs/game-matchmaking-shared-ts/src/rate-finished-game.ts',
+    file: 'product/play/game-matchmaking-shared/src/rate-finished-game.ts',
     test: 'tests/rate-shared-victory.test.ts',
     evidence: /\(fail\) ratings after/,
     find: 'if (won === winners.includes(opponent))',
@@ -114,7 +114,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'credit-only-sole-winner',
-    file: 'libs/game-matchmaking-shared-ts/src/profile-match-standings.ts',
+    file: 'product/play/game-matchmaking-shared/src/profile-match-standings.ts',
     test: 'tests/profile-match-standings.test.ts',
     evidence: /\(fail\) the wins on a board are the times/,
     find: 'if (winners.includes(side))',

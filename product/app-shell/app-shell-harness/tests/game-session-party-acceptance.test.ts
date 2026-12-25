@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { QUORIDOR_HILL_PLAYABLE } from '@libs/quoridor-harness-ts/quoridor-playable';
-import { completeGameSessionParty } from '@libs/runtime-harness-ts/game-session-party-journey';
+import { completeGameSessionParty } from '@product/app-shell-harness/game-session-party-journey';
+import { QUORIDOR_HILL_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import { delayedPartyHost } from './game-session-party-fixture';
 
 // regression: party-journey-optimistic-ply-accepted

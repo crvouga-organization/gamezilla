@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 
-const LOG_EVENT_BRIDGE = Symbol.for('@pkgs/observability.log-event');
+const LOG_EVENT_BRIDGE = Symbol.for('@platform/observability.log-event');
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, LOG_EVENT_BRIDGE);

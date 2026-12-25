@@ -1,26 +1,26 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type {
+  PuzzleCatalogueSource,
+  PuzzlesCapability,
+} from '@platform/turn-game-shared/game-puzzles';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   CatalogueGamesScreenView,
   type CatalogueGamesScreenViewProps,
-} from '@libs/game-puzzle-client-ts/catalogue-games-screen-view';
-import type { CatalogueLoadCopy } from '@libs/game-puzzle-client-ts/catalogue-load-client';
+} from '@product/game-puzzle-client/catalogue-games-screen-view';
+import type { CatalogueLoadCopy } from '@product/game-puzzle-client/catalogue-load-client';
 import {
   type CatalogueGameClient,
   catalogueGamePath,
   createPuzzleCatalogueClient,
-} from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type {
-  PuzzleCatalogueSource,
-  PuzzlesCapability,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/puzzle-catalogue-client';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 

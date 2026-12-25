@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

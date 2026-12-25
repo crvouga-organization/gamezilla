@@ -1,12 +1,12 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import { userTopic } from '@libs/sub-shared-ts/sync';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import { userTopic } from '@product/app-module-shared/sync';
 
 const ACCOUNT_CACHE_TTL_MS = 60_000;
 const ACCOUNT_CACHE_MAX = 2_048;

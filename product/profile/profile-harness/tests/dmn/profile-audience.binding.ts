@@ -1,28 +1,28 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   personApplicationLayer,
   personTargetOf,
   profileSectionOf,
   seedPerson,
-} from '@libs/permissions-harness-ts/person-world';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
-import { capabilityOf } from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-harness/person-world';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import type { CaseInput } from '@product/permissions-shared/people';
+import { capabilityOf } from '@product/permissions-shared/people';
 import {
   type AppGrantKey,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import type { ServerOperation } from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/permission-catalog';
+import type { ServerOperation } from '@product/permissions-shared/server';
 import {
   OperationRefused,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/server';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 type Flag = keyof Pick<
   UserProfileViewResult,

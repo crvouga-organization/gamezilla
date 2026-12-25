@@ -1,9 +1,9 @@
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { openGameHistoryRecord } from '@product/game-session-harness/game-history-review';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 
 export async function dismissReviewReport(ui: Driver) {
   const report = ui.get('companion-review-report');

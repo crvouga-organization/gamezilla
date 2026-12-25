@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/sounds-shared#src",
+        "@platform/turn-game-shared#src"
       ]
     }
   }

@@ -7,16 +7,16 @@ export {
   useOptionalRouter,
   usePathname,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@platform/ui-client/app-router';
 export {
   ExternalUrlProvider,
   type OpenExternalUrl,
   useOpenExternalUrl,
-} from '@pkgs/ui-root-client-ts/external-url';
+} from '@platform/ui-client/external-url';
 export {
   type Href,
   normalizePath,
-} from '@pkgs/ui-root-shared-ts/href';
+} from '@platform/ui-shared/href';
 
 export function commitNavigation(
   scope: 'destination' | 'within-page',

@@ -1,10 +1,10 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { dismissOwnNotification } from './dismiss-notification';
 import type { NotificationsErrorCode } from './notifications-errors';

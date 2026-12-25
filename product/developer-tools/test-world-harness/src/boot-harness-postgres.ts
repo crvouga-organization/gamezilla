@@ -1,7 +1,7 @@
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { LOCAL_DATABASE_URL } from '@pkgs/postgres-local-shared-ts/ports';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { LOCAL_DATABASE_URL } from '@platform/postgres-local-shared/ports';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 export type HarnessPostgresHandle = {
   readonly pool: ReturnType<typeof createPgPool>['pool'];

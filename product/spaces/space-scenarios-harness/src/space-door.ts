@@ -1,5 +1,5 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { pauseOf } from './room-calls';
 import type { SpaceRecord } from './space-record';
 

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { collectIndexedNdjsonStream } from '@pkgs/ndjson-client-ts/consume-stream';
-import { IndexedNdjsonCollector } from '@pkgs/ndjson-client-ts/indexed-collector';
-import { IndexedNdjsonStreamError } from '@pkgs/ndjson-client-ts/stream-error';
-import { encodeNdjsonFrame } from '@pkgs/ndjson-shared-ts/encode';
+import { collectIndexedNdjsonStream } from '@platform/ndjson-client/consume-stream';
+import { IndexedNdjsonCollector } from '@platform/ndjson-client/indexed-collector';
+import { IndexedNdjsonStreamError } from '@platform/ndjson-client/stream-error';
+import { encodeNdjsonFrame } from '@platform/ndjson-shared/encode';
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
+} from '@platform/ndjson-shared/frames';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { arbJsonValue } from '@platform/property-shared/json';
 import fc from 'fast-check';
 import {
   arbNdjsonFrame,

@@ -1,9 +1,9 @@
-import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { GameInformation } from '@product/game-ui-client/game-activity';
+import { Summary } from '@product/ui-records-client/summary';
 
 import type { JSX } from '@solidjs/web';
 

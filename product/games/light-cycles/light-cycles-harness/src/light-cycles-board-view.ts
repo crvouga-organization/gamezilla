@@ -1,7 +1,7 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 
 export const LIGHT_CYCLES_RIDER_NAMES = [
   'Comet',

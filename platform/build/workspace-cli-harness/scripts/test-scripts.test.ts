@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { PR_TASKS } from './ci-stage';
 import { PR_TASK_SECONDS, tooSlowForPullRequests } from './pr-selection';
 import { MAX_CONTRACT_PARTS } from './test-parts';
 import { testScriptViolations } from './test-scripts';
 
-const spec = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';
+const spec =
+  'bun run ../../product/developer-tools/test-world-harness/scripts/test-spec.ts';
 
 function gateScriptsFor(
   dirs: readonly string[],
@@ -76,13 +77,16 @@ describe('testScriptViolations', () => {
 
 describe('testScriptViolations: bans and gate scripts', () => {
   test('a product-harness test script passes its timeout on the command line', () => {
-    const harness = 'bun test --preload @libs/harness-ts/preload tests';
+    const harness =
+      'bun test --preload @product/test-world-harness/preload tests';
     expect(
       testScriptViolations({
         scripts: { test: harness },
         files: ['tests/a.test.ts'],
       }).join('\n')
-    ).toContain('"test" preloads @libs/harness-ts/preload without --timeout');
+    ).toContain(
+      '"test" preloads @product/test-world-harness/preload without --timeout'
+    );
     expect(
       testScriptViolations({
         scripts: { test: `${harness} --timeout 240000` },
@@ -104,7 +108,7 @@ describe('testScriptViolations: bans and gate scripts', () => {
 describe('testScriptViolations: native runners and custom runners', () => {
   test('a native test runner owns every Swift file in tests/', () => {
     const swift =
-      'bun run ../../libs/tools-harness-ts/scripts/swift-task.ts test';
+      'bun run ../../platform/build/workspace-cli-harness/scripts/swift-task.ts test';
     expect(
       testScriptViolations({
         scripts: { test: swift },
@@ -357,12 +361,12 @@ test('recorded cases and explorations block a pull request however long they tak
   const slow = PR_TASK_SECONDS + 1;
   const isLeftToTheNight = (taskId: string): boolean =>
     tooSlowForPullRequests(taskId, slow);
-  expect(isLeftToTheNight('@libs/game-scenarios-harness-ts#test')).toBe(false);
+  expect(isLeftToTheNight('@product/game-scenarios-harness#test')).toBe(false);
   expect(
-    isLeftToTheNight('@libs/journey-scenarios-harness-ts#test:unit:2')
+    isLeftToTheNight('@product/journey-scenarios-harness#test:unit:2')
   ).toBe(false);
   expect(
-    isLeftToTheNight('@libs/game-scenarios-harness-ts#test:contract:0')
+    isLeftToTheNight('@product/game-scenarios-harness#test:contract:0')
   ).toBe(true);
-  expect(isLeftToTheNight('@libs/games-harness-ts#test')).toBe(true);
+  expect(isLeftToTheNight('@product/game-plugins-harness#test')).toBe(true);
 });

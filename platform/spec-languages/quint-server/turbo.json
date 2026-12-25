@@ -5,7 +5,7 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/pkgs/os-server-ts/src/test-concurrency.ts"
+        "$TURBO_ROOT$/platform/system/os-server/src/test-concurrency.ts"
       ]
     }
   }

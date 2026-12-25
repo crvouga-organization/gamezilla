@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { encodeSqlDumpCell } from '@pkgs/sql-client-root-shared-ts/cell-codec';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { encodeSqlDumpCell } from '@platform/sql-client-shared/cell-codec';
 import fc from 'fast-check';
 import { canonicalizeRows, stableJson } from './canonical-dump';
 import { forEachBackendSample } from './for-each-backend';

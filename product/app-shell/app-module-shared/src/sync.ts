@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export type OpenSqlClient = (args?: {
   readonly userId?: string;

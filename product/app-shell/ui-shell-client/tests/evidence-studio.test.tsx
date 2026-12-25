@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   arrowEndpoints,
   fitCanvasSize,
   normalizePointInBox,
   strokePixelRect,
-} from '@pkgs/feedback-shared-ts/annotation';
-import type { BugReportAnnotation } from '@pkgs/feedback-shared-ts/types';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/feedback-shared/annotation';
+import type { BugReportAnnotation } from '@product/feedback-shared/types';
 import { render } from '@solidjs/web';
 import { flush } from 'solid-js';
 import {

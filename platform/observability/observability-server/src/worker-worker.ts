@@ -13,13 +13,13 @@ import {
   W3CTraceContextPropagator,
 } from '@opentelemetry/core';
 import { BasicTracerProvider } from '@opentelemetry/sdk-trace-base';
-import type { TelemetryRuntime } from '@pkgs/observability-runtime-shared-ts/options';
-import { createProviderConfig } from '@pkgs/observability-runtime-shared-ts/provider-options';
-import { createSignals } from '@pkgs/observability-runtime-shared-ts/signals';
+import type { TelemetryRuntime } from '@platform/observability-runtime-shared/options';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
 import {
   type WorkerTelemetryOptions,
   workerExporterOptions,
-} from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+} from '@platform/observability-runtime-shared/worker-exporters';
 
 export const CONTEXT_CAPABILITY = 'async-context' as const;
 
@@ -113,4 +113,4 @@ export function createWorkerTelemetry(
   };
 }
 
-export { createWorkerMetrics } from '@pkgs/observability-runtime-shared-ts/signals';
+export { createWorkerMetrics } from '@platform/observability-runtime-shared/signals';

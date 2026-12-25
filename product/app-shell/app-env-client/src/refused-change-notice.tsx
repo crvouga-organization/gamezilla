@@ -1,8 +1,8 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
-import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
+import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';

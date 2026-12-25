@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
 import { flush } from 'solid-js';
 import { mountMenu } from './lesson-menu';
 import { memoryProgress } from './lesson-progress-fixture';

@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import type { Timers } from '@platform/clock-shared/types';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 export const RECONCILE_MAX_TICKS_PUSHED = 120;
 export const RECONCILE_MAX_TICKS_UNPUSHED = 8;

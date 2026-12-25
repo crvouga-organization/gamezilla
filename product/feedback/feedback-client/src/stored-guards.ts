@@ -1,4 +1,4 @@
-import { isFeedbackCategory } from '@pkgs/feedback-shared-ts/bug-report';
+import { isFeedbackCategory } from '@product/feedback-shared/bug-report';
 import type {
   BugReportAnnotation,
   BugReportSubject,
@@ -7,7 +7,7 @@ import type {
   DebugEventKind,
   Diagnostic,
   FeedbackCategory,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 
 export type Check = (value: unknown) => boolean;
 

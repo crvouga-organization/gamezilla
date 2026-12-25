@@ -1,8 +1,8 @@
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   BoardRefusal,
   type BoardRefusalProps,
-} from '@pkgs/game-ui-client-ts/game-board-stage';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/game-ui-client/game-board-stage';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { isOwnedName } from '@pkgs/db-indexes-root-shared-ts/naming';
-import type { IndexInfo } from '@pkgs/db-indexes-root-shared-ts/types';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { present } from '@platform/assert-shared/present';
+import { isOwnedName } from '@platform/db-indexes-shared/naming';
+import type { IndexInfo } from '@platform/db-indexes-shared/types';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import type { SafetyFixture } from './index-safety-fixtures';
 import {

@@ -1,9 +1,9 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';

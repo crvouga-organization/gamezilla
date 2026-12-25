@@ -1,8 +1,8 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { SpacePeople } from '../space-person-menu/space-people';

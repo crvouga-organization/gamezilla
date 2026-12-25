@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decodeItfTrace,
   decodeItfValue,
   quintEqual,
   renderQuint,
-} from '@pkgs/quint-shared-ts/itf';
+} from '@platform/quint-shared/itf';
 import fc from 'fast-check';
 
 const leaf = fc.oneof(

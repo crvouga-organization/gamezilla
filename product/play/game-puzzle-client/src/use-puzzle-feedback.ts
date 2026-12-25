@@ -1,4 +1,4 @@
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { PuzzleFeedback } from './puzzle-client';
 
 export function usePuzzleFeedback(): PuzzleFeedback {

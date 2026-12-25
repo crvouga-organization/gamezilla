@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type JsonRecord,
   jsonField,
@@ -12,7 +12,7 @@ import {
 import { readRootTurbo, readTurboTasks } from './turbo-config';
 import { workspaceDirectories } from './workspace-globs';
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 const SETUP_ACTION = '.github/actions/setup/action.yml';
 
 function text(value: unknown, key: string): string {
@@ -299,8 +299,8 @@ test('build hashes its toolchain, shared compiler configs and output-affecting e
   const tasks = readTurboTasks(root);
   const build = present(tasks['build'], "tasks['build']");
   const offlineShell = present(
-    tasks['@apps/product-ts#verify:worker-retirement'],
-    "tasks['@apps/product-ts#verify:worker-retirement']"
+    tasks['@apps/stack#verify:worker-retirement'],
+    "tasks['@apps/stack#verify:worker-retirement']"
   );
   expect(readRootTurbo(root).globalDependencies).toContain('mise.toml');
   for (const name of ['VITE_*', 'ANALYZE']) {
@@ -316,7 +316,7 @@ test('build hashes its toolchain, shared compiler configs and output-affecting e
   for (const input of ['**/*.po', '**/*.mts', '.env.local']) {
     expect(build.inputs).toContain(input);
   }
-  expect(offlineShell.dependsOn).toContain('@apps/product-ts#build');
+  expect(offlineShell.dependsOn).toContain('@apps/stack#build');
   expect(offlineShell.inputs).not.toContain('dist/**');
 });
 
@@ -402,8 +402,10 @@ test('PR checks read only the incremental compiler state published from main', (
   );
   const paths = [
     'apps/*/.cache/tc.tsbuildinfo',
-    'libs/*-harness-ts/.cache/tc.tsbuildinfo',
-    'libs/*-client-ts/.cache/tc.tsbuildinfo',
+    'product/*/*-harness/.cache/tc.tsbuildinfo',
+    'product/games/*/*-harness/.cache/tc.tsbuildinfo',
+    'product/*/*-client/.cache/tc.tsbuildinfo',
+    'product/games/*/*-client/.cache/tc.tsbuildinfo',
   ];
   expect(text(withOf(writer), 'path').trim().split('\n')).toEqual(paths);
   const prefix = text(withOf(writer), 'restore-keys');

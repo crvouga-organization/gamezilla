@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   TileBoard,
   type TileBoardDirection,
   type TileBoardPiece,
   tileBoardSwipe,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
-import TileBoardExample from '@pkgs/game-board-ui-client-ts/tile-board/tile-board.example';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/tile-board';
+import TileBoardExample from '@product/game-board-ui-client/tile-board/tile-board.example';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

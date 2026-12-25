@@ -2,7 +2,7 @@ import type {
   PongInput,
   PongSide,
   PongState,
-} from '@libs/pong-shared-ts/pong-state';
+} from '@product/pong-shared/pong-state';
 import type { Broken, Moment } from './arcade-match';
 
 export const COURT = {

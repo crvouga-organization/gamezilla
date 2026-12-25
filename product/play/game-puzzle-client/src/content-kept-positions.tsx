@@ -1,19 +1,17 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { byContentId } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { useCreateId } from '@platform/uuid-client/solid';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
+import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 

@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   libraryPacksWithRoom,
   useLibraryLists,
-} from '@libs/game-puzzle-client-ts/content-library-screen';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import type { ContentText } from '@libs/moderation-client-ts/use-content-text';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { Publication } from '@pkgs/ui-records-client-ts/library';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/content-library-screen';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { ContentText } from '@product/moderation-client/use-content-text';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { Publication } from '@product/ui-records-client/library';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';

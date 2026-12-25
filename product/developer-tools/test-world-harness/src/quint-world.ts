@@ -1,7 +1,7 @@
-import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { TraceContext } from '@pkgs/quint-shared-ts/registry';
-import { setQuintWorld } from '@pkgs/quint-shared-ts/registry';
+import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { TraceContext } from '@platform/quint-shared/registry';
+import { setQuintWorld } from '@platform/quint-shared/registry';
 import type { OpenHarnessOptions } from './mode';
 import type { OpenHarness } from './open-harness';
 import { traceCalls } from './trace-calls';

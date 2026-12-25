@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'bun:test';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   field,
   flag,
   items,
   maybeNatural,
   naturals,
-} from '@libs/game-session-formal-harness-ts/formal-json';
+} from '@product/game-session-formal-harness/formal-json';
 import {
   buildLean,
   leanVectors,
-} from '@libs/game-session-formal-harness-ts/lean';
+} from '@product/game-session-formal-harness/lean';
 import {
   GameSessionProgressed,
   GameSessionsChanged,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { compactGameSessionEvents } from '@libs/game-session-shared-ts/game-session-progress';
-import { gameSessionEventReducer } from '@libs/game-session-shared-ts/game-session-router';
+} from '@product/game-session-shared/game-session-commands';
+import { compactGameSessionEvents } from '@product/game-session-shared/game-session-progress';
+import { gameSessionEventReducer } from '@product/game-session-shared/game-session-router';
 import {
   type GameSession,
   type GameSessions,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
 
 function moves(ids: readonly number[]): GameSession['moves'] {
   return ids.map((id) => ({ uci: `m${String(id)}`, san: `m${String(id)}` }));

@@ -1,6 +1,6 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { RoomState } from '@platform/room-shared/types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import type { MultiplayerGame } from './game-state';
 import {

@@ -1,8 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useOnlineNow } from '@libs/observatory-client-ts/use-online-now';
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
-import type { SyncState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import type { SyncState } from '@platform/sync-engine-snapshots-client/query-state';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { useOnlineNow } from '@product/observatory-client/use-online-now';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { availableAnswer, scriptedEngine } from './observatory-engine-double';
 

@@ -2,12 +2,12 @@ import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   encodePosition,
   newPosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { WordTilesBoardView } from './word-tiles-board-view';

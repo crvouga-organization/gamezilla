@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { coverageRange } from '@libs/harness-ts/critical-measures';
+import { coverageRange } from '@product/test-world-harness/critical-measures';
 
 const base = '1'.repeat(40);
 const head = '2'.repeat(40);

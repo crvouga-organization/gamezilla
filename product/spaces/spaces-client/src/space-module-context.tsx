@@ -1,5 +1,5 @@
-import type { SpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { SpaceModule } from '@product/spaces-shared/space-module';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, untrack } from 'solid-js';
 
@@ -24,7 +24,7 @@ export type SpaceModuleProviderProps = {
  * </SpaceModuleProvider>
  * ```
  *
- * Keeps `@libs/spaces-client-ts` ignorant of any specific game and lets the
+ * Keeps `@product/spaces-client` ignorant of any specific game and lets the
  * composition root own the full game registry.
  */
 export function SpaceModuleProvider(

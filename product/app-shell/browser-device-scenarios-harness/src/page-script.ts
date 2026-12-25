@@ -1,11 +1,11 @@
-import { createSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
-import { webBrowserPorts } from '@pkgs/browser-client-ts/web-browser-ports';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceTransaction } from '@pkgs/kv-root-client-ts/device-transaction';
-import { KvImplWebNamespaced } from '@pkgs/kv-web-client-ts/impl-kv-web-namespaced';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createNamespacedWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
+import { webBrowserPorts } from '@platform/browser-client/web-browser-ports';
+import type { Timers } from '@platform/clock-shared/types';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceTransaction } from '@platform/kv-client/device-transaction';
+import { KvImplWebNamespaced } from '@platform/kv-web-client/impl-kv-web-namespaced';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
 
 const NOTES = asKeyword('device/notes');
 const LIST = asKeyword('notes/list');

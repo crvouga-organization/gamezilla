@@ -1,31 +1,31 @@
-import { shortRoster } from '@libs/game-session-shared-ts/arena-membership';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { shortRoster } from '@product/game-session-shared/arena-membership';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
   tournamentRevision,
   tournamentSize,
-} from '@libs/game-session-shared-ts/space-tournament';
+} from '@product/game-session-shared/space-tournament';
 import {
   DefineBackButton,
   DefineSpaceTitle,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/spaces-client/spaces-nav-context';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {

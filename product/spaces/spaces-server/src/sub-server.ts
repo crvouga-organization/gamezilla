@@ -1,7 +1,7 @@
-import { roomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import { SPACE_TELEMETRY } from '@libs/spaces-shared-ts/telemetry';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { roomTopic } from '@product/spaces-shared/space-room-topic';
+import { SPACE_TELEMETRY } from '@product/spaces-shared/telemetry';
 import { MySpaceIdsLoader } from './load-my-space-ids-sql';
 import { createOnlineSpaceHostsRunner } from './online-space-hosts-runner';
 import { createRecommendedSpacesRunner } from './recommended-spaces-runner';

@@ -1,5 +1,5 @@
-import { SQL_BATCH_LIMIT } from '@pkgs/sql-client-root-shared-ts/statements';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { SQL_BATCH_LIMIT } from '@platform/sql-client-shared/statements';
+import { Sql } from '@platform/sql-shared/sql';
 import type { SqlWire } from './rpc';
 
 export function isSqlWire(value: unknown): value is SqlWire {

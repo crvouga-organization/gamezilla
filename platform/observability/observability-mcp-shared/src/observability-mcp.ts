@@ -1,16 +1,16 @@
 import {
   parseLocalClock,
   utcClock,
-} from '@pkgs/observability-root-shared-ts/local-clock';
-import { narrate } from '@pkgs/observability-root-shared-ts/narrate';
-import { atText } from '@pkgs/observability-root-shared-ts/person-time';
-import { reportForAccounts } from '@pkgs/observability-root-shared-ts/person-trouble';
+} from '@platform/observability-shared/local-clock';
+import { narrate } from '@platform/observability-shared/narrate';
+import { atText } from '@platform/observability-shared/person-time';
+import { reportForAccounts } from '@platform/observability-shared/person-trouble';
 import type {
   SearchOptions,
   TimeRange,
   TraceRef,
   TraceStore,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 
 export type McpTextResult = {
   readonly content: [{ readonly type: 'text'; readonly text: string }];

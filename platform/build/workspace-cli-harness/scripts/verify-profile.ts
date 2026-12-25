@@ -49,13 +49,13 @@ export type NightlySuite = {
   readonly nightlyScope: 'whole' | 'rotating';
 };
 
-const STORYBOOK_MCP_TEST = '@pkgs/ui-root-harness-ts#storybook:mcp:test';
+const STORYBOOK_MCP_TEST = '@product/storybook-harness#storybook:mcp:test';
 
 export const NIGHTLY_SUITES = {
   random: {
     summary:
       'Randomized hunting: fresh-seed property runs and the determinism fuzz',
-    tasks: ['//#task:test:pbt:random', '@apps/product-ts#test:fuzz'],
+    tasks: ['//#task:test:pbt:random', '@apps/stack#test:fuzz'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'whole',
@@ -63,14 +63,17 @@ export const NIGHTLY_SUITES = {
   browser: {
     summary:
       'Every spec suite in real browsers against a booted localhost stack, four rotating partitions a night',
-    tasks: ['@apps/product-ts#test:stack'],
+    tasks: ['@apps/stack#test:stack'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'rotating',
   },
   visual: {
     summary: 'Every Storybook story rendered and tested in a real browser',
-    tasks: ['@pkgs/ui-root-harness-ts#storybook:partition', STORYBOOK_MCP_TEST],
+    tasks: [
+      '@product/storybook-harness#storybook:partition',
+      STORYBOOK_MCP_TEST,
+    ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 8,
     nightlyScope: 'whole',
@@ -82,13 +85,13 @@ export const NIGHTLY_SUITES = {
       '//#task:verify:coverage',
       '//#task:deps:cycles',
       '//#task:deps:unused',
-      '@pkgs/db-indexes-root-shared-ts#mutants',
-      '@pkgs/sync-engine-harness-ts#mutation-evidence',
-      '@pkgs/sync-engine-harness-ts#formal-nightly',
-      '@pkgs/room-formal-harness-ts#formal-nightly',
-      '@libs/billing-harness-ts#formal-nightly',
-      '@pkgs/db-schema-root-harness-ts#formal-nightly',
-      '@pkgs/db-indexes-formal-harness-ts#formal-nightly',
+      '@platform/db-indexes-shared#mutants',
+      '@platform/sync-engine-harness#mutation-evidence',
+      '@platform/sync-engine-harness#formal-nightly',
+      '@platform/room-formal-harness#formal-nightly',
+      '@product/billing-harness#formal-nightly',
+      '@platform/db-schema-harness#formal-nightly',
+      '@platform/db-indexes-formal-harness#formal-nightly',
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 2,
@@ -97,12 +100,12 @@ export const NIGHTLY_SUITES = {
   performance: {
     summary: 'Hot-path benchmarks and the production Lighthouse audit',
     tasks: [
-      '@pkgs/room-root-harness-ts#bench',
-      '@pkgs/room-formal-harness-ts#bench',
-      '@pkgs/sync-engine-harness-ts#bench',
-      '@libs/pong-harness-ts#bench',
-      '@pkgs/sql-root-shared-ts#perf',
-      '@apps/product-ts#lighthouse',
+      '@platform/room-harness#bench',
+      '@platform/room-formal-harness#bench',
+      '@platform/sync-engine-harness#bench',
+      '@product/pong-harness#bench',
+      '@platform/sql-shared#perf',
+      '@apps/stack#lighthouse',
     ],
     deadlineSeconds: 1800,
     shards: 1,

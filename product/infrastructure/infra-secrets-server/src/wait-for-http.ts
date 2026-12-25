@@ -1,6 +1,6 @@
-import { cliClock, cliTimers } from '@libs/secrets-shared-ts/cli-io';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import { createLogger } from '@platform/logger-shared/logger';
+import { cliClock, cliTimers } from '@product/infra-secrets-shared/cli-io';
 import { fmtElapsed } from './fmt';
 import type { HealthResult } from './http-probe';
 import { httpProbe } from './http-probe';

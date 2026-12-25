@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { FramePhase } from '@libs/game-session-client-ts/game-frame-view-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { present } from '@platform/assert-shared/present';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { FramePhase } from '@product/game-session-client/game-frame-view-types';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import {

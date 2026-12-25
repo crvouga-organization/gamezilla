@@ -1,5 +1,5 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { defineParameterType } from '@pkgs/gherkin-shared-ts/registry';
+import { defineParameterType } from '@platform/gherkin-shared/registry';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
 const ACTOR_IDS: Readonly<Record<string, string>> = {
   Alice: 'alice',

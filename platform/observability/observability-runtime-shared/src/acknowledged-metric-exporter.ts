@@ -1,6 +1,6 @@
 import { JsonMetricsSerializer } from '@opentelemetry/otlp-transformer';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import { HttpOtlpExporter } from './http-otlp-exporter';
 
 export function acknowledgedMetricExporter(

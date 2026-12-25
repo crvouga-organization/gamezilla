@@ -1,20 +1,20 @@
-import { becomeReady } from '@libs/runtime-harness-ts/game-session-journey';
-import { passThreeHeartsCards } from '@libs/runtime-harness-ts/hearts-trick-journey';
-import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
+import { errors, expect } from '@playwright/test';
+import { becomeReady } from '@product/app-shell-harness/game-session-journey';
+import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   atFirstLead,
   finalScores,
   playedCards,
   sharedLine,
-} from '@libs/runtime-harness-ts/shared-hearts';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/shared-hearts';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { errors, expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { premovesOff } from './actions/annotations';
 import { opening } from './actions/matches';
 import { accounts } from './actions/people';

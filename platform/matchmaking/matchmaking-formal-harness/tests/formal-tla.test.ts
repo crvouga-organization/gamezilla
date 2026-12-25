@@ -6,9 +6,9 @@ import {
   readFormalManifest,
   text,
   texts,
-} from '@pkgs/matchmaking-formal-harness-ts/formal-json';
-import { TLA_DIR } from '@pkgs/matchmaking-formal-harness-ts/paths';
-import { runTlc } from '@pkgs/matchmaking-formal-harness-ts/tlc';
+} from '@platform/matchmaking-formal-harness/formal-json';
+import { TLA_DIR } from '@platform/matchmaking-formal-harness/paths';
+import { runTlc } from '@platform/matchmaking-formal-harness/tlc';
 
 const manifestJson = readFormalManifest('tla');
 

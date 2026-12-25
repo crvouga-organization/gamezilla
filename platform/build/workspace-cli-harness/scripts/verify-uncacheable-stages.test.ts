@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { balanceShards, type VerifyTask } from './verify-shards';
 import { publishedTasks } from './verify-stage-cache';
@@ -18,7 +18,7 @@ function task(
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'fallback',
   };
@@ -26,15 +26,15 @@ function task(
 
 test('uncacheable Storybook coverage stays with its checks instead of publishing a nonexistent archive', () => {
   // regression: uncacheable-storybook-prerequisite-transfer
-  const build = task('@pkgs/ui-root-harness-ts#storybook:build');
+  const build = task('@product/storybook-harness#storybook:build');
   const coverage = task(
-    '@pkgs/ui-root-harness-ts#storybook:coverage',
+    '@product/storybook-harness#storybook:coverage',
     [build.taskId],
     false
   );
   const checks = [
-    task('@pkgs/ui-root-harness-ts#test', [coverage.taskId]),
-    task('@pkgs/ui-root-harness-ts#ci:storybook', [
+    task('@product/storybook-harness#test', [coverage.taskId]),
+    task('@product/storybook-harness#ci:storybook', [
       build.taskId,
       coverage.taskId,
     ]),

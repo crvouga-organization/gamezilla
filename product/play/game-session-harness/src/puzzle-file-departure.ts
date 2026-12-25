@@ -1,6 +1,6 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { prepareSavingPuzzleFile } from './puzzle-file-setup';
 import { showLoaderPlace } from './puzzle-loader-places';
 

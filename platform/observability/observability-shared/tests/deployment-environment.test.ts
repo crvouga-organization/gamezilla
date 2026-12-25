@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import { deploymentTelemetryEnvironment } from '@platform/observability-shared/deployment-environment';
 
 describe('deploymentTelemetryEnvironment', () => {
   test('reports a deployed environment under its own name, whatever it is', () => {

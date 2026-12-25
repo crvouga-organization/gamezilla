@@ -1,5 +1,5 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { FrameScheduler } from '@pkgs/game-sensory-client-ts/live-position';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { FrameScheduler } from '@product/game-sensory-client/live-position';
 
 export function virtualFrames(time: {
   readonly clock: Clock;

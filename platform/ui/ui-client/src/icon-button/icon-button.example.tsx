@@ -1,15 +1,15 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { BackIconButton } from '@pkgs/ui-root-client-ts/back-icon-button';
-import { CloseIconButton } from '@pkgs/ui-root-client-ts/close-icon-button';
+import { Avatar } from '@platform/ui-client/avatar';
+import { BackIconButton } from '@platform/ui-client/back-icon-button';
+import { CloseIconButton } from '@platform/ui-client/close-icon-button';
 import {
   IconButton,
   iconButtonAvatarContentSize,
-} from '@pkgs/ui-root-client-ts/icon-button';
+} from '@platform/ui-client/icon-button';
 import {
   BellIcon,
   EllipsisIcon,
   SettingsIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { avatarPixels } from '../avatar/index';

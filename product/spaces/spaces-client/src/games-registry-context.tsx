@@ -1,4 +1,4 @@
-import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
+import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -42,8 +42,8 @@ function liveGamesRegistry(
 
 /**
  * Provides the set of games available inside a space. Wrap the app shell
- * once at the composition root (`apps/product-client-ts/src/app.tsx`) — the
- * spaces UI then reads the registry without `@libs/spaces-client-ts` knowing
+ * once at the composition root (`apps/client/src/app.tsx`) — the
+ * spaces UI then reads the registry without `@product/spaces-client` knowing
  * anything about specific games.
  */
 export function GamesRegistryProvider(

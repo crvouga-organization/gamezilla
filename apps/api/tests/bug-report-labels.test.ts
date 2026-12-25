@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { BugReport } from '@pkgs/feedback-shared-ts/types';
+import type { BugReport } from '@product/feedback-shared/types';
 import { bugReportLabels } from '../src/bug-report-labels';
 
 function report(overrides: Partial<BugReport> = {}): BugReport {

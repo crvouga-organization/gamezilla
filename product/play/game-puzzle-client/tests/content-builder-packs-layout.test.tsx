@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentPackEditorView } from '@libs/puzzle-pack-builder-client-ts/content-pack-editor-view';
-import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
-import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { labelInName } from '@platform/a11y-shared/name-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import { ContentPackEditorView } from '@product/puzzle-pack-builder-client/content-pack-editor-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

@@ -1,31 +1,30 @@
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-
-import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action, Activate } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import {
   EditPortrait,
   Profile,
-} from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-profile';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Alert,
   Alerts,
   Failure,
   Loading,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { UserWritten } from '@product/moderation-shared/user-written';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

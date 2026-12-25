@@ -1,7 +1,7 @@
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { ContentAttemptHint } from './content-attempt-hint';

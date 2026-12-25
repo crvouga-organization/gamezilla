@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/testing';
+import { UI_SOUND_THEME } from '@platform/design-system-client/testing';
+import { SOUND_THEME_IDS } from '@platform/sounds-shared/sound-presets';
+import { type SoundId, sounds } from '@platform/sounds-shared/sounds.generated';
 import {
   GAME_AMBIENCE_SOUNDS,
   GAME_CUE_SOUNDS,
   gameAmbienceSoundFor,
   gameCueSoundFor,
-} from '@pkgs/game-sensory-client-ts/testing';
-import { SOUND_THEME_IDS } from '@pkgs/sounds-shared-ts/sound-presets';
-import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+} from '@product/game-sensory-client/testing';
 
 function addNonNull(
   into: Set<SoundId>,

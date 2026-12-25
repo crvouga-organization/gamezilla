@@ -6,15 +6,15 @@ import {
   loadLexicon,
   requireLexicon,
   SHORT_LEXICON,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   canonicalText,
   decodeFrontCoded,
   encodeFrontCoded,
   sha256Hex,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
-import { ENABLE_WORDS } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-enable-data';
-import * as tries from '@libs/word-tiles-shared-ts/word-tiles-trie';
+} from '@product/word-tiles-shared/word-tiles-lexicon-codec';
+import { ENABLE_WORDS } from '@product/word-tiles-shared/word-tiles-lexicon-enable-data';
+import * as tries from '@product/word-tiles-shared/word-tiles-trie';
 
 test('LexiconUnavailableError formats key and reason and validates inputs', async () => {
   const err = new LexiconUnavailableError('enable', 'missing artifact');

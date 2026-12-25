@@ -1,10 +1,10 @@
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
   ensureActor,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const PRESS_WAIT_MS = 2_000;
 

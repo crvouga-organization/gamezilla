@@ -1,6 +1,6 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import type { DistanceFormula } from '@pkgs/matchmaking-root-shared-ts/types';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
+import type { DistanceFormula } from '@platform/matchmaking-shared/types';
 
 const exampleNs = createAttrNamespace('example');
 

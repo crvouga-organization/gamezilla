@@ -1,19 +1,19 @@
 // @io-wall-ok clock timers dynamic
 
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import { recordWebVital } from '@platform/observability-shared/web-vital';
 import type {
   PerfListener,
   PerfSampler,
   PerfSnapshot,
-} from '@libs/app-root-shared-ts/types';
+} from '@product/app-root-shared/types';
 import {
   createNoopPerfSampler,
   EMPTY_PERF_SNAPSHOT,
-} from '@libs/app-root-shared-ts/types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { recordWebVital } from '@pkgs/observability-root-shared-ts/web-vital';
+} from '@product/app-root-shared/types';
 import { onCLS, onINP, onLCP } from 'web-vitals/attribution';
 
 const FRAME_BUDGET_MS = 1000 / 60;

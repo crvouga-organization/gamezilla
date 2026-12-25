@@ -1,4 +1,4 @@
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
 
 export const USERNAME_NORM_UNIQUE_INDEX = indexFingerprintName(
   'profile',

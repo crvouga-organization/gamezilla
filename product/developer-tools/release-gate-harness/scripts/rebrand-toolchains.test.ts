@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { deploymentTools } from '@libs/tools-harness-ts/verify-plan-transfer';
-import { repositoryWorkspace } from '@libs/tools-harness-ts/workspace-model';
+import { deploymentTools } from '@platform/workspace-cli-harness/verify-plan-transfer';
+import { repositoryWorkspace } from '@platform/workspace-cli-harness/workspace-model';
 
 // regression: nightly-rebrand-missing-conftest
 test('a shard running the rebrand installs every CLI the suites it re-runs need', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const script = readFileSync(join(import.meta.dirname, 'verify-rebrand.ts'), {
     encoding: 'utf8',
   });
   const suites = [...script.matchAll(/\[\s*'((?:[a-z0-9-]+\/)+[a-z0-9-]+)',/g)]
     .map((match) => match[1] ?? '')
     .filter((dir) => repositoryWorkspace().byDir.has(dir));
-  expect(suites).toContain('libs/infra-server-ts');
+  expect(suites).toContain('product/infrastructure/infra-server');
   const rebrand = new Set(
     deploymentTools([
-      { hit: false, taskId: '@libs/release-gate-harness-ts#verify:rebrand' },
+      { hit: false, taskId: '@product/release-gate-harness#verify:rebrand' },
     ]).split(' ')
   );
   for (const dir of suites) {
@@ -38,7 +38,7 @@ test('a shard running the rebrand installs every CLI the suites it re-runs need'
   }
   expect(
     deploymentTools([
-      { hit: true, taskId: '@libs/release-gate-harness-ts#verify:rebrand' },
+      { hit: true, taskId: '@product/release-gate-harness#verify:rebrand' },
     ])
   ).toBe('bun node');
 });

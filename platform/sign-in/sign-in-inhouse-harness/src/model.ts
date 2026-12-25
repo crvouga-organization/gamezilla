@@ -1,6 +1,6 @@
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 
 export type SeenIdentity = {
   readonly provider: SignInMethodId;

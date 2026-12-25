@@ -1,10 +1,10 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { moveUci } from '@pkgs/chess-companion-shared-ts/engine-move-code';
-import { engineLegalMoves } from '@pkgs/chess-companion-shared-ts/engine-moves';
-import { EnginePosition } from '@pkgs/chess-companion-shared-ts/engine-position';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { moveUci } from '@product/chess-companion-shared/engine-move-code';
+import { engineLegalMoves } from '@product/chess-companion-shared/engine-moves';
+import { EnginePosition } from '@product/chess-companion-shared/engine-position';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 setDefaultTimeout(30_000);

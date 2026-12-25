@@ -1,11 +1,11 @@
-import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import type { ContractSituation } from '@platform/payments-shared/contract-fixtures';
 import {
   CONTRACT_ENDED_AT_MS,
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { isSubscriptionListed } from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/contract-fixtures';
+import { isSubscriptionListed } from '@platform/payments-shared/precedence';
 import type {
   CallbackResult,
   OpenPortalInput,
@@ -17,13 +17,13 @@ import type {
   SubscriptionListPage,
   SubscriptionListRequest,
   SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
+} from '@platform/payments-shared/subscription';
+import { describeSubscriptionBillingContract } from '@platform/payments-shared/subscription-billing-contract';
 import type {
   ContractSignature,
   ContractSubscription,
   SubscriptionBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
+} from '@platform/payments-shared/subscription-contract-harness';
 
 type Phase =
   | 'trial'

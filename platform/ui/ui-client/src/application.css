@@ -1,4 +1,4 @@
-@import "../../tailwind-shared-ts/src/tailwind.css";
+@import "../../tailwind-shared/src/tailwind.css";
 @import "./tokens.css";
 @import "./hosts.css";
 

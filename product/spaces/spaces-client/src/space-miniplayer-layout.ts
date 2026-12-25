@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 export function isSpaceMiniplayerHidden(args: {
   readonly activeSpaceCount: number;
   readonly pathname?: string | undefined;

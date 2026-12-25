@@ -1,11 +1,11 @@
 // @io-wall-ok dynamic
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
+import { crash } from '@platform/assert-shared/crash';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
-const LOG_EVENT_BRIDGE = Symbol.for('@pkgs/observability.log-event');
+const LOG_EVENT_BRIDGE = Symbol.for('@platform/observability.log-event');
 const DEFAULT_LOG_LEVEL = Symbol.for(
-  '@pkgs/logger-shared-ts.default-log-level'
+  '@platform/logger-shared.default-log-level'
 );
 
 type CorrelatedLogRecorder = (event: {

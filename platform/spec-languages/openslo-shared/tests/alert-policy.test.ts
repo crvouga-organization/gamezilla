@@ -6,10 +6,10 @@ import {
   evaluatePolicy,
   STANDARD_BURN_TIERS,
   standardAlerts,
-} from '@pkgs/openslo-shared-ts/alert-policy';
-import type { Counts } from '@pkgs/openslo-shared-ts/burn-rate';
-import { budgetSpent, maxBurnRate } from '@pkgs/openslo-shared-ts/burn-rate';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/openslo-shared/alert-policy';
+import type { Counts } from '@platform/openslo-shared/burn-rate';
+import { budgetSpent, maxBurnRate } from '@platform/openslo-shared/burn-rate';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { objective, slo } from './objectives';
 

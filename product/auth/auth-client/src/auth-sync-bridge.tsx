@@ -1,5 +1,5 @@
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, type ParentProps } from 'solid-js';
 import {

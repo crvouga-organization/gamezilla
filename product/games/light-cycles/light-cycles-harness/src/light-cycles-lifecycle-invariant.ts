@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type {
   LifecycleMode,
   LifecycleWorld,
@@ -60,7 +60,8 @@ export const ROOM_RESOURCES: SystemInvariant<LifecycleWorld> = {
   severity: 'high',
   trust: 'proven',
   needs: ['virtualTime'],
-  basis: 'libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts',
+  basis:
+    'product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts',
   evidence:
     'distinct game ids, timers, tick and room subscriptions, pending commands and queued frames',
   check: ({ surface, timeline }) => {

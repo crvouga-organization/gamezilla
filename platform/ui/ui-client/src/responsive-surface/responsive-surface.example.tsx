@@ -1,7 +1,7 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import type { ModalSize } from '@pkgs/ui-root-shared-ts/modal-size';
+import { Button } from '@platform/ui-client/button';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import type { ModalSize } from '@platform/ui-shared/modal-size';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

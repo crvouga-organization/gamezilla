@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createBoardArrival } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
-import { DiscStamp } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import { assert } from '@platform/assert-shared/singleton';
+import { createBoardArrival } from '@product/game-ui-client/game-board-stage/board-presentation';
+import { DiscStamp } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import styles from './disc-drop-board.module.css';

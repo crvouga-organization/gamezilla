@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assert } from '@platform/assert-shared/singleton';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { arenaExcluded, arenaPaused, withinArena } from './arena-membership';
 import { createArenaRotation } from './arena-rotation';
 import {

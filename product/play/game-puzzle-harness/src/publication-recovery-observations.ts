@@ -2,7 +2,7 @@ import {
   discoverContent,
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
+} from '@product/game-puzzle-shared/content-library';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 

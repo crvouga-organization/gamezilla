@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { AfterFirstScreenIdle } from '@libs/app-root-client-ts/after-first-screen-idle';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AfterFirstScreenIdle } from '@product/app-root-client/after-first-screen-idle';
 import { fireEvent, render } from '@solidjs/testing-library';
 
 const UNTOUCHED_VISIT_BUDGET_MS = 10_000;

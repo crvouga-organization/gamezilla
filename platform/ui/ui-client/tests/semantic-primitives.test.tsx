@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { FieldLabel } from '@pkgs/ui-root-client-ts/field-label';
-import { H1, H2, H3, H4, H5, H6 } from '@pkgs/ui-root-client-ts/heading';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
+import { CodeBlock } from '@platform/ui-client/code-block';
+import { Divider } from '@platform/ui-client/divider';
+import { FieldLabel } from '@platform/ui-client/field-label';
+import { H1, H2, H3, H4, H5, H6 } from '@platform/ui-client/heading';
+import { Icon } from '@platform/ui-client/icon';
+import { ClockIcon } from '@platform/ui-client/icons';
 import {
   Article,
   Aside,
@@ -13,19 +13,19 @@ import {
   Main,
   Nav,
   Section,
-} from '@pkgs/ui-root-client-ts/landmarks';
+} from '@platform/ui-client/landmarks';
 import {
   ListEntry,
   OrderedList,
   UnorderedList,
-} from '@pkgs/ui-root-client-ts/semantic-list';
-import { Sparkline, sparklinePoints } from '@pkgs/ui-root-client-ts/sparkline';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Code, Em, P, Strong, Text, Time } from '@pkgs/ui-root-client-ts/text';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { COLOR_TONES } from '@pkgs/ui-root-shared-ts/token-names';
-import { textToneColor } from '@pkgs/ui-root-shared-ts/tones';
+} from '@platform/ui-client/semantic-list';
+import { Sparkline, sparklinePoints } from '@platform/ui-client/sparkline';
+import { StackVertical } from '@platform/ui-client/stack';
+import { Code, Em, P, Strong, Text, Time } from '@platform/ui-client/text';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import { COLOR_TONES } from '@platform/ui-shared/token-names';
+import { textToneColor } from '@platform/ui-shared/tones';
 import { render } from '@solidjs/testing-library';
 import { For } from 'solid-js';
 

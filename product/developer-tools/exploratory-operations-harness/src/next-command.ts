@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
-import { GENERATION } from '@libs/exploratory-testing-harness-ts/generation';
-import { readJsonIfPresent } from '@libs/exploratory-testing-harness-ts/json-files';
+import { GENERATION } from '@product/exploratory-testing-harness/generation';
+import { readJsonIfPresent } from '@product/exploratory-testing-harness/json-files';
 import type { Command } from './command';
 import { required } from './command';
 import { continuation } from './continuation';

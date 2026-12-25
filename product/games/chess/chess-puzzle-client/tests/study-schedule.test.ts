@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { type Entry, isBook } from '@libs/chess-study-client-ts/study-book';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { type Entry, isBook } from '@product/chess-study-client/study-book';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch, note } from './study-fixture';

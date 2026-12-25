@@ -1,5 +1,7 @@
-import { dismissMultiplayerResultNotice } from '@libs/game-matchmaking-shared-ts/dismiss-result-notice-mutation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { dismissMultiplayerResultNotice } from '@product/game-matchmaking-shared/dismiss-result-notice-mutation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   DISMISS_RESULT_NOTICE_ACTION,
   MULTIPLAYER_NOTICE_NAMESPACE,
@@ -9,14 +11,12 @@ import {
   multiplayerNotices,
   multiplayerResultNoticeSource,
   multiplayerTurnNoticeSource,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
-import { Notifications } from '@libs/notifications-server-ts/notifications-service';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
-import type { ProfileCard } from '@libs/profile-shared-ts/profile-card';
-import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-notices';
+import { registerNotificationActionHandler } from '@product/notifications-server/action-registry';
+import { Notifications } from '@product/notifications-server/notifications-service';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
+import type { ProfileCard } from '@product/profile-shared/profile-card';
+import { ProfileReadRepository } from '@product/profile-shared/read-profile';
 import {
   flaggedSide,
   resultNoticeTitle,

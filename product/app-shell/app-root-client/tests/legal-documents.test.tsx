@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LegalScreenView } from '@libs/app-root-client-ts/legal-screen-view';
-import { PRIVACY_POLICY } from '@libs/app-root-client-ts/privacy-policy';
-import { publicDocuments } from '@libs/app-root-client-ts/public-documents';
-import { SHELL_ROUTE_TABLE } from '@libs/app-root-client-ts/route-table';
-import { TERMS_OF_SERVICE } from '@libs/app-root-client-ts/terms-of-service';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { LegalScreenView } from '@product/app-root-client/legal-screen-view';
+import { PRIVACY_POLICY } from '@product/app-root-client/privacy-policy';
+import { publicDocuments } from '@product/app-root-client/public-documents';
+import { SHELL_ROUTE_TABLE } from '@product/app-root-client/route-table';
+import { TERMS_OF_SERVICE } from '@product/app-root-client/terms-of-service';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

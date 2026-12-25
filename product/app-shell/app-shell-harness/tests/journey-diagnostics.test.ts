@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { battleshipFleetsSeenBeyondShots } from '@libs/runtime-harness-ts/battleship-journey';
-import { acceptBlack } from '@libs/runtime-harness-ts/game-session-journey';
+import { battleshipFleetsSeenBeyondShots } from '@product/app-shell-harness/battleship-journey';
+import { acceptBlack } from '@product/app-shell-harness/game-session-journey';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 // regression: native-journey-failures-omit-public-context

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/chess-game-shared-ts",
+  "name": "@product/chess-game-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/chess-puzzle-shared-ts": "workspace:*",
-    "@libs/chess-rules-shared-ts": "workspace:*",
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/chess-board-core-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/chess-board-core-shared": "workspace:*",
+    "@product/chess-match-shared": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
@@ -26,7 +26,7 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "chess",
   "language": "typescript"
 }

@@ -1,18 +1,18 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   practiceBoard,
-} from '@libs/how-to-play-client-ts/lesson';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+} from '@product/how-to-play-client/lesson';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { freshVariant } from '@libs/pong-shared-ts/pong-variant';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
+import { freshVariant } from '@product/pong-shared/pong-variant';
 
 const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
 

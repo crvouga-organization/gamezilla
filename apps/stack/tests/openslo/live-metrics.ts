@@ -1,16 +1,16 @@
 // @io-wall-ok clock timers network
 
-import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { archiveMetricSource } from '@libs/observability-server-ts/metric-archive-source';
-import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
-import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type {
   Measure,
   ObjectivesBinding,
-} from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/registry';
+import { archiveMetricSource } from '@product/infra-observability-server/metric-archive-source';
+import { alertingBinding } from '@product/infra-observability-server/slo-alerts';
+import { metricMeasures } from '@product/infra-observability-server/slo-live';
+import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
 
 const QUERY_DEADLINE_MS = 60_000;
 

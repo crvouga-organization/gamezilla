@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
+import { present } from '@platform/assert-shared/present';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { useParticipant } from '@product/game-ui-client/participants';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, untrack } from 'solid-js';
 import {

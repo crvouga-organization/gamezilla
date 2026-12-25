@@ -1,8 +1,8 @@
-import type { ClipboardPort } from '@pkgs/device-shared-ts/clipboard';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
-import { noopHaptics } from '@pkgs/device-shared-ts/haptics';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { ClipboardPort } from '@platform/device-shared/clipboard';
+import type { HapticsPort } from '@platform/device-shared/haptics';
+import { noopHaptics } from '@platform/device-shared/haptics';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 

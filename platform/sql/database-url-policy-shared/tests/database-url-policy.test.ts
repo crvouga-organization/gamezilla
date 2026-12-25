@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 import {
   assertNonProdDatabaseUrl,
   assertNonProductionSecretsEnv,
   normalizeDatabaseUrlForCompare,
   productionDatabaseUrlTigerExceptionEnabled,
-} from '@pkgs/database-url-policy-shared-ts/database-url-policy';
+} from '@platform/database-url-policy-shared/database-url-policy';
 
 function registerThrowingCrashHandlerForTests(): () => void {
   return assert.registerCrashHandler({
@@ -102,7 +102,7 @@ describe('assertNonProdDatabaseUrl', () => {
     ).rejects.toThrow(/matches a production/);
   });
 
-  test('allows loopback (@pkgs/postgres-emulates-server-ts)', async () => {
+  test('allows loopback (@platform/postgres-emulates-server)', async () => {
     await expect(
       assertNonProdDatabaseUrl(LOOPBACK_URL, {}, { productionUrls: [PROD_URL] })
     ).resolves.toBeUndefined();

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { useTimers } from '@pkgs/clock-client-ts/solid';
+import { assert } from '@platform/assert-shared/singleton';
+import type { useTimers } from '@platform/clock-client/solid';
 
 export type CompanionQuery = {
   readonly concept: string;

@@ -1,10 +1,10 @@
 import {
   dropDisc,
   legalColumns,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { configureGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/connect-four-shared/connect-four';
+import { configureGameSession } from '@product/game-session-harness/game-session-ui';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { connectFourView, establishConnectFour } from './connect-four-actions';
 
 export const establishConnectFourBotPosition = scenarioAction({

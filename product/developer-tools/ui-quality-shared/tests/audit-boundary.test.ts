@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   buildStage1DomProbeScript,
   parseActFailures,
-} from '@pkgs/ui-quality-shared-ts/browser-probes';
+} from '@product/ui-quality-shared/browser-probes';
 
 const finding = {
   rule: '23a2a8',

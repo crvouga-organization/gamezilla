@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/tts-elevenlabs-shared-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/tts/tts-elevenlabs-shared/src/**/*.{ts,tsx}"
   ]
 }

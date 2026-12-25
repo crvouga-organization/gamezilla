@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { buildCurrentSpaceEntries } from '@libs/spaces-client-ts/build-current-space-entries';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { buildCurrentSpaceEntries } from '@product/spaces-client/build-current-space-entries';
 import {
   sharedLiveSpaceIdsSql,
   stoppedHostedSpaceIdsSql,
-} from '@libs/spaces-client-ts/my-live-space-seat-sql';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-client/my-live-space-seat-sql';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const HOST_SPACE = 'space-host-1';
 const SHARED_SPACE = 'space-shared-1';

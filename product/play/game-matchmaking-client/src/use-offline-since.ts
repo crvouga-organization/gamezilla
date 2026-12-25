@@ -1,6 +1,6 @@
-import { useServerNow } from '@libs/game-session-client-ts/server-time';
-import { useOptionalVisibilityPort } from '@pkgs/clock-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useOptionalVisibilityPort } from '@platform/clock-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useServerNow } from '@product/game-session-client/server-time';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 
 export function useClockResume(): Accessor<number> {

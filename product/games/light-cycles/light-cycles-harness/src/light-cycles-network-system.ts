@@ -1,11 +1,11 @@
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import {
   simulationRoomGame,
   simulationRoomResult,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
+} from '@product/game-session-harness/simulation-room-fixture';
 import type { ArenaViolation } from './light-cycles-arena-invariants';
 import {
   advanceArena,
@@ -302,7 +302,7 @@ const ARENA_RULE = {
   severity: 'high',
   evidence: 'published snapshots, commands, refusals and device presentations',
   basis:
-    'libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts',
+    'product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts',
   needs: ['virtualTime'],
   trust: 'proven',
 } as const;
@@ -312,9 +312,9 @@ export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
   title: 'Four Light Cycles riders over ordered room connections',
   domain: 'multiplayer',
   sources: [
-    'libs/light-cycles-harness-ts',
-    'libs/light-cycles-shared-ts',
-    'libs/game-simulation-shared-ts',
+    'product/games/light-cycles/light-cycles-harness',
+    'product/games/light-cycles/light-cycles-shared',
+    'product/play/game-simulation-shared',
   ],
   mechanisms: ['invariant', 'fault-injection', 'model-based'],
   simulation:

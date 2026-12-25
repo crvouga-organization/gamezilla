@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src"
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src"
       ]
     }
   }

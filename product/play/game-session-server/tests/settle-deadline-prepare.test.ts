@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
   MultiplayerGameChanged,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+} from '@product/game-matchmaking-shared/match-room';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   prepareSettleDueGame,
   settleDueGame,
-} from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-upkeep-shared/settle-due-game';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const stubRules: GameRules = {
   id: 'stub-turn',

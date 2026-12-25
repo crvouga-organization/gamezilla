@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
+import { createRecordingSqlClient } from '@platform/db-schema-shared/fake-sql-client';
 
-import { acknowledgeWriteRejectionMutation as acknowledge } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+import { acknowledgeWriteRejectionMutation as acknowledge } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 import {
   buildPushAppliedUpsertStatement,
   clearRemovedPushApplied,
@@ -11,11 +11,11 @@ import {
   raiseScopeCheckpoints,
   readLastPushSeq,
   recordPushApplied,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
+} from '@platform/sync-engine-shared/push-applied';
 import {
   parseStandardSchema,
   schemaIssuesToFailures,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/standard-schema';
 
 const clock = { now: () => 1000 };
 const ts = '1970-01-01T00:00:01.000Z';

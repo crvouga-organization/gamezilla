@@ -1,20 +1,20 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import {
   Empty,
   Loading,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

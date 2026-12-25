@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { fetchWithRetry } from '@pkgs/async-root-shared-ts/fetch-with-retry';
+import { present } from '@platform/assert-shared/present';
+import { fetchWithRetry } from '@platform/async-shared/fetch-with-retry';
 import {
   createHarnessClock,
   type HarnessClock,
-} from '@pkgs/clock-shared-ts/harness-clock';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/clock-shared/harness-clock';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 type Attempt = { kind: 'status'; status: number } | { kind: 'throw' };

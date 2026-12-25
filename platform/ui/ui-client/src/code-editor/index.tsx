@@ -1,4 +1,4 @@
-import type { HighlightSegment } from '@pkgs/ui-root-shared-ts/code-editor-highlight';
+import type { HighlightSegment } from '@platform/ui-shared/code-editor-highlight';
 import {
   buildHighlightSegments,
   CODE_EDITOR_DEFAULT_MIN_LINES,
@@ -6,15 +6,15 @@ import {
   CODE_EDITOR_LINE_HEIGHT,
   CODE_EDITOR_PAD,
   editorFrameHeight,
-} from '@pkgs/ui-root-shared-ts/code-editor-highlight';
+} from '@platform/ui-shared/code-editor-highlight';
 import type {
   CodeEditorProps,
   CodeSelection,
   CodeTokenKind,
-} from '@pkgs/ui-root-shared-ts/code-editor-types';
-import { colorVar } from '@pkgs/ui-root-shared-ts/colors-types';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { spacingScale } from '@pkgs/ui-root-shared-ts/css-px';
+} from '@platform/ui-shared/code-editor-types';
+import { colorVar } from '@platform/ui-shared/colors-types';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { spacingScale } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { Textarea } from '@ui-sdk/solid/textarea';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';

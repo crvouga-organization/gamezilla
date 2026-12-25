@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { assertPuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import { warehousePuzzleContent as content } from './warehouse-puzzle';
 
 test('opaque state capabilities support pushing puzzles without a line, solver, turns or grid contract', () => {

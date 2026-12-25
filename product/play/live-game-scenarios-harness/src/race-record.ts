@@ -1,10 +1,10 @@
-import type { RaceView } from '@libs/game-session-harness-ts/live-network-system';
-import type { RaceState } from '@libs/game-session-harness-ts/network-race';
-import { decode } from '@libs/game-session-harness-ts/network-race';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { SimulationInputPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
+import type { RaceView } from '@product/game-session-harness/live-network-system';
+import type { RaceState } from '@product/game-session-harness/network-race';
+import { decode } from '@product/game-session-harness/network-race';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import type { SimulationInputPayload } from '@product/game-simulation-shared/simulation-messages';
 
 export const RACE_PLAYERS = { white: 'alice', black: 'bob' } as const;
 export type RaceSide = keyof typeof RACE_PLAYERS;

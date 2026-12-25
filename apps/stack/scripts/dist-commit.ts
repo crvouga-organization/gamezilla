@@ -5,7 +5,7 @@ import {
   artifactDigest,
   artifactManifest,
   materializedFiles,
-} from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+} from '@product/app-shell-vite-server/artifact-protection';
 
 const MANIFEST = 'artifact-provenance.json';
 

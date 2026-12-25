@@ -1,24 +1,24 @@
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
 import {
   entriesFor,
   privateEntryView,
   type RoomAudience,
-} from '@pkgs/room-root-shared-ts/private-events';
+} from '@platform/room-shared/private-events';
 import {
   type RoomConnection,
   rejectedFrame,
-} from '@pkgs/room-root-shared-ts/room-server-types';
+} from '@platform/room-shared/room-server-types';
 import type {
   CommandDedupOutcome,
   RoomStorage,
-} from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-shared/server-core-storage';
 import type {
   LogEntry,
   RoomActor,
   RoomEvent,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { hasAuthority, readsHistory } from './room-server-connections';
 
 type Sender = (payload: unknown) => void;

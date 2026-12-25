@@ -4,8 +4,8 @@ import {
   CODE_EDITOR_LINE_HEIGHT,
   countLines,
   editorFrameHeight,
-} from '@pkgs/ui-root-shared-ts/code-editor-highlight';
-import type { CodeToken } from '@pkgs/ui-root-shared-ts/code-editor-types';
+} from '@platform/ui-shared/code-editor-highlight';
+import type { CodeToken } from '@platform/ui-shared/code-editor-types';
 
 describe('countLines / editorFrameHeight', () => {
   test('counts newline-separated lines (at least one)', () => {

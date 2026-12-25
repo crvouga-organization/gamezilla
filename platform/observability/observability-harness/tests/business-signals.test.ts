@@ -10,15 +10,15 @@ import {
   AlwaysOffSampler,
   InMemorySpanExporter,
 } from '@opentelemetry/sdk-trace-base';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { emitBusinessEvent } from '@pkgs/observability-root-shared-ts/business-event';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { emitBusinessEvent } from '@platform/observability-shared/business-event';
 import {
   defineEvent,
   validateEvent,
-} from '@pkgs/observability-root-shared-ts/event-contract';
-import { recordStructuredLog } from '@pkgs/observability-root-shared-ts/log';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/event-contract';
+import { recordStructuredLog } from '@platform/observability-shared/log';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import { withSpan } from '@platform/observability-shared/span';
 
 const contract = defineEvent({
   name: 'example.game.completed',

@@ -1,5 +1,5 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import type { DenialReason } from '@pkgs/permissions-shared-ts/policy';
+import type { Decision } from '@platform/policy-shared/decision';
+import type { DenialReason } from '@platform/policy-shared/policy';
 
 export type ReasonWords = Readonly<Partial<Record<DenialReason, string>>>;
 

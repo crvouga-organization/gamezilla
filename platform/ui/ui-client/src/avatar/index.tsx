@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { bestOnColor } from '@pkgs/ui-root-shared-ts/contrast';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { bestOnColor } from '@platform/ui-shared/contrast';
+import { cssPx } from '@platform/ui-shared/css-px';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Avatar as SdkAvatar } from '@ui-sdk/solid/avatar';
 import { createMemo, Show } from 'solid-js';

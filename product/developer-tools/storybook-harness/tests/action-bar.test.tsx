@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import { ActionBar } from '@pkgs/ui-root-client-ts/action-bar';
-import { ActionBarLabeledControl } from '@pkgs/ui-root-client-ts/action-bar-labeled-control';
-import { BottomActionBar } from '@pkgs/ui-root-client-ts/bottom-action-bar';
+import { ActionBar } from '@platform/ui-client/action-bar';
+import { ActionBarLabeledControl } from '@platform/ui-client/action-bar-labeled-control';
+import { BottomActionBar } from '@platform/ui-client/bottom-action-bar';
 import {
   PlusIcon,
   SettingsIcon,
   ShareIcon,
   UsersIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { OverflowMenuRenderProps } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+} from '@platform/ui-client/icons';
+import type { OverflowMenuRenderProps } from '@platform/ui-client/overflow-menu-button';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { cssOf, mustQuery, renderUi } from './render';

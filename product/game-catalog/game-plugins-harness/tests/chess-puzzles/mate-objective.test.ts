@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import { sideToMoveOf } from '@pkgs/chess-rules-shared-ts/fen';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
+import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';
 import { CHESS_PUZZLE_GAME } from './chess-puzzle-game';
 
 function judgePuzzleMove(args: {

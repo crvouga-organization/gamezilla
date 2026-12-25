@@ -1,17 +1,17 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { runWebOpfsRecoveryAndReload } from '@platform/sql-client-sqlite-web-client/recover-in-process';
+import { isLeaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   LOCAL_DATABASE,
   recordLocalDatabaseOpen,
   reportSolidBoundaryError,
-} from '@libs/app-env-client-ts/browser-boundaries';
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { OPFS_WIPE_CHANNEL } from '@libs/app-env-client-ts/open-main-sql-client';
-import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { runWebOpfsRecoveryAndReload } from '@pkgs/sql-client-sqlite-web-client-ts/recover-in-process';
-import { isLeaderLostError } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
-import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/app-env-client/browser-boundaries';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { OPFS_WIPE_CHANNEL } from '@product/app-env-client/open-main-sql-client';
+import { reloadApp } from '@product/app-root-shared/reload-app';
+import { requestBugReport } from '@product/feedback-client/request-bug-report';
+import { OpeningContent } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { onSettled, untrack } from 'solid-js';
 import {

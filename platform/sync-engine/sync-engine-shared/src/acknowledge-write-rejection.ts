@@ -1,4 +1,4 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { defineMutation } from './define-mutation';
 

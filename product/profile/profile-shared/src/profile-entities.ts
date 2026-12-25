@@ -1,4 +1,4 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
 import type { AvatarConfig } from './avatar-config';
 import { parseAvatarConfig } from './avatar-config';

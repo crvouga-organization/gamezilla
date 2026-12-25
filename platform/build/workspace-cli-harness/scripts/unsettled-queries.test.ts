@@ -45,7 +45,7 @@ test('tests, stories and the primitive itself are not product reads', () => {
   for (const path of [
     'product/play/x/tests/use-x.test.tsx',
     'product/play/x/src/x.stories.tsx',
-    'pkgs/sync-engine-client-ts/src/create-query.ts',
+    'platform/sync-engine/sync-engine-client/src/create-query.ts',
   ])
     expect(unsettledQueryViolations([{ path, text }])).toEqual([]);
 });

@@ -1,8 +1,8 @@
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { NotificationCardDefault } from '@libs/notifications-client-ts/notification-card-default';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { storedText } from '@product/moderation-shared/user-written';
+import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { AcceptDeclinePills } from './friend-action-pill-buttons';

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import { RoomClient } from '@platform/room-client/room-client';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
+} from '@platform/room-harness/game-room';
 import { FakeTransport } from './fake-transport';
 import { CountingClientStorage } from './memory-storage';
 import { testPorts } from './ports';

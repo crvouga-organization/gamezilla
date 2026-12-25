@@ -2,16 +2,16 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { isProductionEnv } from '@product/infra-shared/env-file';
 import { resolveChessPuzzlesLoadFilePath } from './load-file';
 import {
   CHESS_PUZZLES_LOAD_CSV_COLUMNS,
@@ -20,7 +20,7 @@ import {
 import { PuzzleIngestTally } from './puzzle-ingest';
 import { resolveToolingDatabaseUrl } from './tooling-database-url';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../../..');
 const configStore = createRepoTreeObjectStore({ rootDir: REPO_ROOT });
 
 type ExportRow = {

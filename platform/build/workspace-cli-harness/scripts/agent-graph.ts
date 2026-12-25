@@ -2,8 +2,8 @@
 
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 import { agentWorkspace, isSource } from './agent-files';
 import { arrayOf, isString, recordOf } from './json-narrow';

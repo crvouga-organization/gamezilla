@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { Glob } from 'bun';
 
 export type LocalFixtureStack = { web: string; api: string; billing: string };

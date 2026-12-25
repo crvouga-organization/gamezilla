@@ -1,22 +1,22 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type Entry,
   type StudyBook,
   sameLine,
   type TrainingSide,
-} from '@libs/chess-study-client-ts/study-book';
-import { START } from '@libs/chess-study-client-ts/study-lines';
+} from '@product/chess-study-client/study-book';
+import { START } from '@product/chess-study-client/study-lines';
 import {
   analysis,
   lineNotation,
   type Session,
   type StudyState,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/chess-study-client/study-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { SavedFilters, SavedRow, UndoRemoval } from './study-annotation';

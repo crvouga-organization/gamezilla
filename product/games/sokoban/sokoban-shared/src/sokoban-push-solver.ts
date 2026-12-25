@@ -1,3 +1,5 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   addCrateState,
   type CrateMove,
@@ -9,9 +11,9 @@ import {
   findCrateState,
   placeCrates,
   setFact,
-} from '@libs/sokoban-mechanics-shared-ts/crate-states';
-import { cellAt } from '@libs/sokoban-mechanics-shared-ts/packed-cells';
-import { canMatchCrates } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+} from '@product/sokoban-mechanics-shared/crate-states';
+import { cellAt } from '@product/sokoban-mechanics-shared/packed-cells';
+import { canMatchCrates } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import {
   type CrateGrid,
   type CrateWalk,
@@ -25,9 +27,7 @@ import {
   stepsTo,
   UNREACHABLE,
   walkFrom,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-grid';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/sokoban-mechanics-shared/sokoban-grid';
 import { encodeSokobanAction } from './sokoban-position';
 import { SOKOBAN_DIRECTIONS, type SokobanBoard } from './sokoban-types';
 

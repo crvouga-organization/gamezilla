@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   applyWindowLayoutCommand,
   createWindowLayout,
@@ -10,15 +10,15 @@ import {
   windowGroups,
   windowPanels,
   windowSplits,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
+} from '@platform/ui-devtools-shared/window-layout';
 import {
   parseWindowLayout,
   serializeWindowLayout,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-codec';
+} from '@platform/ui-devtools-shared/window-layout-codec';
 import {
   windowDropTarget,
   windowFrames,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
+} from '@platform/ui-devtools-shared/window-layout-geometry';
 import fc from 'fast-check';
 
 const PANELS = ['a', 'b', 'c', 'd', 'e', 'f'] as const;

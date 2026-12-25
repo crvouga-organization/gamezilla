@@ -1,4 +1,4 @@
-import { MultiSelectSwatchGrid } from '@pkgs/ui-root-client-ts/multi-select-swatch-grid';
+import { MultiSelectSwatchGrid } from '@platform/ui-client/multi-select-swatch-grid';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,7 +1,7 @@
-import { slowAccountReady } from '@libs/harness-ts/auth-actions';
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
+import { slowAccountReady } from '@product/test-world-harness/auth-actions';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
 
 const SECOND_MS = 1_000;
 

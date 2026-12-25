@@ -1,20 +1,20 @@
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
 import {
   type Checkpoint,
   capturesOf,
-} from '@libs/competitive-intelligence-shared-ts/campaign';
+} from '@product/competitive-intelligence-shared/campaign';
 import type {
   Competitor,
   Evidence,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/knowledge-model';
 import {
   type Change,
   publishCaptures,
   renewObservations,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
-import type { Run } from '@libs/competitive-intelligence-shared-ts/operations-model';
-import { byId } from '@libs/competitive-intelligence-shared-ts/ordering';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/competitive-intelligence-shared/knowledge-publication';
+import type { Run } from '@product/competitive-intelligence-shared/operations-model';
+import { byId } from '@product/competitive-intelligence-shared/ordering';
 import {
   loadChanges,
   loadCompetitor,

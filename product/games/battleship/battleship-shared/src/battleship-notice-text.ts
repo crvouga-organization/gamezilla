@@ -1,4 +1,4 @@
-import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
 import { BATTLESHIP_REASON } from './battleship-position';
 
 const side: GameNoticeText['side'] = (of) =>

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createBrowserRequestHandler } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
-import { chromeScreencast } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-screencast';
+import { createBrowserRequestHandler } from '@platform/ui-testing-bun-webview-server/browser-process-server';
+import { chromeScreencast } from '@platform/ui-testing-bun-webview-server/chrome-screencast';
 import { fakeDriver, stillLayout } from './browser-driver.fixture';
 
 function recordingView(commands: string[]) {

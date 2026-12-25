@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { metrics } from '@opentelemetry/api';
-import { experienceEnabled } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { syncPerformanceEnabled } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { createSignals } from '@pkgs/observability-runtime-shared-ts/signals';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
+import { experienceEnabled } from '@platform/observability-shared/experience-metrics';
+import { syncPerformanceEnabled } from '@platform/observability-shared/metric-contract';
 
 afterEach(() => metrics.disable());
 const options = {

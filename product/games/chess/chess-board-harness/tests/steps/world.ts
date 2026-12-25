@@ -1,4 +1,4 @@
-import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import type { BoardScript } from '@product/chess-board-harness/board-world';
 
 export const { Given, When, Then } = stepsFor<BoardScript>();

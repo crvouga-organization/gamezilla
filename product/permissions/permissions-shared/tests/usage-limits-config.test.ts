@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { accessFactsChangeAtMs } from '@libs/permissions-shared-ts/access-facts';
-import { evaluateQuota } from '@libs/permissions-shared-ts/evaluate-quota';
-import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
+import {
+  decideLimit,
+  decideQuota,
+  resolveUnlockRef,
+} from '@platform/policy-shared/decision';
+import { createSubject } from '@platform/policy-shared/subject';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { accessFactsChangeAtMs } from '@product/permissions-shared/access-facts';
+import { evaluateQuota } from '@product/permissions-shared/evaluate-quota';
+import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import {
   ACTION,
   LIMIT,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import {
   buildPermissionPolicy,
   DEFAULT_PERMISSION_POLICY,
   DEFAULT_USAGE_LIMITS,
   parseUsageLimitsConfig,
   permissionPolicyForAdmins,
-} from '@libs/permissions-shared-ts/permission-policy';
-import {
-  decideLimit,
-  decideQuota,
-  resolveUnlockRef,
-} from '@pkgs/permissions-shared-ts/decision';
-import { createSubject } from '@pkgs/permissions-shared-ts/subject';
+} from '@product/permissions-shared/permission-policy';
 
 const NOON = Date.UTC(2026, 11, 21, 12);
 const GUEST = createSubject([ROLE.baseline, ROLE.planGuest]);

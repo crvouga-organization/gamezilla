@@ -1,24 +1,24 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { GameDisclosure } from '@pkgs/game-board-ui-client-ts/game-disclosure';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
-import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { GameCountdown } from '@pkgs/game-ui-client-ts/game-countdown';
+import { useClock } from '@platform/clock-client/solid';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ScreenIntro } from '@platform/ui-client/screen-intro';
+import { StackVertical } from '@platform/ui-client/stack';
+import { GameDisclosure } from '@product/game-board-ui-client/game-disclosure';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
+import { GameClock } from '@product/game-ui-client/game-clock';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { GameCountdown } from '@product/game-ui-client/game-countdown';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameLayout } from '@pkgs/game-ui-client-ts/game-screen';
-import { GameSearchStage } from '@pkgs/game-ui-client-ts/game-search-stage';
-import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { GameStat } from '@pkgs/game-ui-client-ts/game-stat';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-ui-client/game-player-rail';
+import { GameLayout } from '@product/game-ui-client/game-screen';
+import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
+import { GameActions, GameSection } from '@product/game-ui-client/game-section';
+import { GameStat } from '@product/game-ui-client/game-stat';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { DiscDropBoardExample } from '../../storybook/fixtures/disc-drop-board-example';

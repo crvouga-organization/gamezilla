@@ -3,19 +3,19 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { parseFeature } from '@platform/gherkin-shared/parse';
 import {
   bindingIssues,
   checkObjectiveSpec,
-} from '@pkgs/openslo-shared-ts/check';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@platform/openslo-shared/check';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
 import {
   objectiveSpecStem,
   objectivesBinding,
-} from '@pkgs/openslo-shared-ts/registry';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/openslo-shared/registry';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { REPO_ROOT, readPackageJson } from '../tests/health/health-fixtures';
 import { runHostLimitTests } from '../tests/health/health-host-limits-suite';
 import { runHealthRunTests } from '../tests/health/health-runs-suite';
@@ -32,9 +32,7 @@ runHostLimitTests();
 
 // regression: release-smoke-requires-production
 test('the configured pre-deploy smoke selects features the isolated stack can run', () => {
-  const manifest = readPackageJson(
-    join(REPO_ROOT, 'apps/product-ts/package.json')
-  );
+  const manifest = readPackageJson(join(REPO_ROOT, 'apps/stack/package.json'));
   const cli = parseCli(
     present(
       manifest.scripts['test:release-journeys:critical'],
@@ -46,7 +44,7 @@ test('the configured pre-deploy smoke selects features the isolated stack can ru
   expect(
     selectSpecs({
       all: releaseSpecs(),
-      cli: parseCli(['specs/journeys/critical-journeys.feature']),
+      cli: parseCli(['product/journeys/specs/critical-journeys.feature']),
     }).ok
   ).toBe(false);
 });
@@ -57,15 +55,23 @@ test('the release bundle checks every health journey the localhost stack can run
   const paths = releaseSpecs().map((path) =>
     slashPath(relative(REPO_ROOT, path))
   );
-  expect(paths).toContain('specs/app-shell/reopen-sokoban-position.feature');
-  expect(paths).toContain('specs/journeys/chess-puzzle-history.feature');
-  expect(paths).toContain('specs/journeys/connect-four-game.feature');
-  expect(paths).toContain('specs/journeys/multiplayer-game.feature');
-  expect(paths).toContain('specs/journeys/game-session.feature');
-  expect(paths).toContain('specs/journeys/join-and-offline.feature');
-  expect(paths).toContain('specs/connect-four/connect-four-health.feature');
-  expect(paths).toContain('specs/journeys/battleship-game.feature');
-  expect(paths).toContain('specs/battleship/battleship-health.feature');
+  expect(paths).toContain(
+    'product/app-shell/specs/reopen-sokoban-position.feature'
+  );
+  expect(paths).toContain(
+    'product/journeys/specs/chess-puzzle-history.feature'
+  );
+  expect(paths).toContain('product/journeys/specs/connect-four-game.feature');
+  expect(paths).toContain('product/journeys/specs/multiplayer-game.feature');
+  expect(paths).toContain('product/journeys/specs/game-session.feature');
+  expect(paths).toContain('product/journeys/specs/join-and-offline.feature');
+  expect(paths).toContain(
+    'product/games/connect-four/specs/connect-four-health.feature'
+  );
+  expect(paths).toContain('product/journeys/specs/battleship-game.feature');
+  expect(paths).toContain(
+    'product/games/battleship/specs/battleship-health.feature'
+  );
 });
 
 test('a health spec stays out of the release bundle only for something the localhost stack lacks', () => {
@@ -95,7 +101,7 @@ test('the live entry binds the literal Connect Four journey steps', () => {
       '-e',
       `
     await import('./tests/steps/live-index.ts');
-    const { matchStep } = await import('@pkgs/gherkin-shared-ts/registry');
+    const { matchStep } = await import('@platform/gherkin-shared/registry');
     for (const text of [
       'Alice and Bob play Connect Four from fresh devices',
       'Alice and Bob see the same completed Connect Four game'
@@ -129,10 +135,10 @@ function assertJourneyBindings(entry: 'live' | 'release'): void {
   );
   try {
     const steps = [
-      'specs/journeys/battleship-game.feature',
-      'specs/journeys/quoridor-game.feature',
-      'specs/battleship/battleship-health.feature',
-      'specs/quoridor/quoridor-health.feature',
+      'product/journeys/specs/battleship-game.feature',
+      'product/journeys/specs/quoridor-game.feature',
+      'product/games/battleship/specs/battleship-health.feature',
+      'product/games/quoridor/specs/quoridor-health.feature',
     ].flatMap((path) => {
       const feature = parseFeature(
         readFileSync(join(REPO_ROOT, path), 'utf8'),
@@ -151,7 +157,7 @@ function assertJourneyBindings(entry: 'live' | 'release'): void {
         `
   await import('./tests/steps/${entry}-index.ts');
   if (typeof document !== 'undefined') throw new Error('local DOM harness loaded');
-  const { matchStep } = await import('@pkgs/gherkin-shared-ts/registry');
+  const { matchStep } = await import('@platform/gherkin-shared/registry');
   const missing = process.argv.slice(1).filter((text) => matchStep(text).kind !== 'match');
   if (missing.length > 0) throw new Error('unbound: ' + missing.join('\\n'));
 `,
@@ -195,7 +201,7 @@ test('live health avoids local UI steps while local specs preload the macro load
     'utf8'
   );
   const preloadIndex = developer.indexOf(
-    "import '@pkgs/bun-test-solid-client-ts/preload'"
+    "import '@platform/bun-test-solid-client/preload'"
   );
   expect(preloadIndex).toBeGreaterThan(-1);
   expect(preloadIndex).toBeLessThan(
@@ -203,8 +209,8 @@ test('live health avoids local UI steps while local specs preload the macro load
   );
   expect(local).toContain("import './live-index'");
   expect(live).toContain('useLiveWorld()');
-  expect(live).not.toContain('@pkgs/bun-test-solid-client-ts/preload');
-  expect(live).not.toContain('@libs/harness-ts/');
+  expect(live).not.toContain('@platform/bun-test-solid-client/preload');
+  expect(live).not.toContain('@product/test-world-harness/');
 });
 
 describe('the browser-free lane runs beside the journeys', () => {
@@ -266,7 +272,10 @@ describe('the live objectives', () => {
     for (const name of names) delete process.env[name];
     try {
       for (const stem of ['request-success', 'request-speed']) {
-        const path = join(REPO_ROOT, `specs/app-shell/${stem}.openslo.yaml`);
+        const path = join(
+          REPO_ROOT,
+          `product/app-shell/specs/${stem}.openslo.yaml`
+        );
         const checked = await checkObjectiveSpec({
           text: readFileSync(path, 'utf8'),
           binding: objectivesBinding(stem),
@@ -302,7 +311,7 @@ describe('the live objectives', () => {
 test('production policy checks reject malformed settings and same-version plan drift', async () => {
   const { checkPlanPolicy } = await import('../tests/steps/check-plan-policy');
   const { DEFAULT_PERMISSION_POLICY: policy } = await import(
-    '@libs/permissions-shared-ts/permission-policy'
+    '@product/permissions-shared/permission-policy'
   );
   const now = Date.parse('2026-12-19T23:59:59Z');
   checkPlanPolicy(JSON.stringify(policy), now);

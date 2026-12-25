@@ -1,4 +1,4 @@
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';

@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   ScenarioContext,
   WorldLifecycle,
   WorldStep,
-} from '@pkgs/gherkin-shared-ts/registry';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
+import { setWorld } from '@platform/gherkin-shared/registry';
 import { registerFeatureTarget } from './feature-targets';
 import { resolveHarnessMode } from './mode';
 import { type OpenHarness, openHarness } from './open-harness';

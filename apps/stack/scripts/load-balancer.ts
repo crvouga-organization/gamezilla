@@ -1,6 +1,6 @@
 // @io-wall-ok network
 
-import { roomAuthority } from '@libs/infra-shared-ts/room-authority';
+import { roomAuthority } from '@product/infra-shared/room-authority';
 import type { EdgeLatency, Lagged } from './edge-latency';
 import { lagged, NO_EDGE_LATENCY } from './edge-latency';
 

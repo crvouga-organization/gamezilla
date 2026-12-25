@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { compareNames } from '@pkgs/db-indexes-root-shared-ts/compare';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
+import { compareNames } from '@platform/db-indexes-shared/compare';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
 import type {
   TableInfo,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { genSchemaWithManifest } from './manifest';
 import { fixedClock, RecordingPort } from './recording-port';

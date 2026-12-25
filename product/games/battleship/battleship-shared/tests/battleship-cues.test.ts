@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { battleshipCues } from '@libs/battleship-shared-ts/battleship-cues';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { battleshipCues } from '@product/battleship-shared/battleship-cues';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

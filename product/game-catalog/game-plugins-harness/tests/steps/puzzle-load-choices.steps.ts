@@ -3,7 +3,7 @@ import {
   advanceCatalogueLoad,
   failCatalogueLoad,
   finishCatalogueLoad,
-} from '@libs/game-session-harness-ts/catalogue-load';
+} from '@product/game-session-harness/catalogue-load';
 import {
   askToStopPuzzleLoading,
   awaitStoppingPuzzleLoading,
@@ -12,14 +12,14 @@ import {
   controlStoppingPuzzleLoading,
   leavePuzzleLoading,
   readStopPuzzleChoice,
-} from '@libs/game-session-harness-ts/puzzle-file-actions';
-import { preparePuzzleImport } from '@libs/game-session-harness-ts/puzzle-import-setup';
-import { inspectPuzzleImport } from '@libs/game-session-harness-ts/puzzle-import-ui';
-import { preparePuzzleStopChoice } from '@libs/game-session-harness-ts/puzzle-stop-choice';
-import { failStoppingPuzzleLoading } from '@libs/game-session-harness-ts/puzzle-stop-failure';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-file-actions';
+import { preparePuzzleImport } from '@product/game-session-harness/puzzle-import-setup';
+import { inspectPuzzleImport } from '@product/game-session-harness/puzzle-import-ui';
+import { preparePuzzleStopChoice } from '@product/game-session-harness/puzzle-stop-choice';
+import { failStoppingPuzzleLoading } from '@product/game-session-harness/puzzle-stop-failure';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function confirming(w: HarnessWorld, actor: Actor) {
   await w.s.apply(preparePuzzleImport);

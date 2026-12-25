@@ -1,22 +1,24 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const privacy = 'libs/permissions-shared-ts/src/privacy-permission.ts';
-const gate = 'libs/permissions-shared-ts/src/authorize-app-mutation.ts';
+const privacy =
+  'product/permissions/permissions-shared/src/privacy-permission.ts';
+const gate =
+  'product/permissions/permissions-shared/src/authorize-app-mutation.ts';
 const test = 'tests/authorization-boundaries.test.ts';
 const boundary = {
   test,
   evidence: /\(fail\) private mutations enforce server proof age/,
 };
 const resource = {
-  file: 'libs/permissions-shared-ts/src/resource-roles.ts',
+  file: 'product/permissions/permissions-shared/src/resource-roles.ts',
   test: 'tests/resource-roles.property.test.ts',
   evidence: /\(fail\) resource grants stay with their own actor/,
 };
 const membership = {
-  file: 'libs/permissions-shared-ts/src/space-roles.ts',
+  file: 'product/permissions/permissions-shared/src/space-roles.ts',
   test: 'tests/space-roles.test.ts',
   evidence: /\(fail\) a member who lost their place while connecting has left/,
 };

@@ -3,13 +3,13 @@ import {
   doubtAbout,
   missingAt,
   unseenAt,
-} from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+} from '@platform/deterministic-scenario-shared/fidelity-gaps';
 import type {
   Scenario,
   ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/scenario';
+import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 import type { Trouble } from './mailbox-fixture';
 import {
   mailboxInTheStreet,

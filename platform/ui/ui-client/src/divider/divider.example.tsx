@@ -1,5 +1,5 @@
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Divider } from '@platform/ui-client/divider';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import {

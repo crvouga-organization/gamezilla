@@ -1,10 +1,10 @@
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import {
   cancellationFeedbackArgsSchema,
   shareCancellationFeedbackMutation,
-} from '@libs/billing-shared-ts/share-cancellation-feedback-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+} from '@product/billing-shared/share-cancellation-feedback-mutation';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useFeedbackDelivery(subscriptionId: Accessor<string>) {

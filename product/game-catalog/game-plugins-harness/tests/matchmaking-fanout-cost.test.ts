@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { multiplayerBoardShown } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
+import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import {
   multiplayerCommandReply,
   sendMultiplayerCommand,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
+} from '@product/game-matchmaking-harness/multiplayer-commands';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import {
   FANOUT_CONTROL,
   FANOUT_SYSTEM,

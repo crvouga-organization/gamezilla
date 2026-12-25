@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import { command } from '@pkgs/os-server-ts/setup-command';
+import { command } from '@platform/os-server/setup-command';
 import { reportPage } from '../tool-output';
 export default () => ({
   agent: { inputs: {} },

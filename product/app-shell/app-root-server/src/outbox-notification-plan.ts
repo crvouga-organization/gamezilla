@@ -1,9 +1,9 @@
-import { userTopic } from '@libs/sub-shared-ts/sync';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
-import { fanoutRowsWithinCap } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
+import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { userTopic } from '@product/app-module-shared/sync';
 import { outboxNotificationTopics } from './outbox-notification-topics';
 
 type NotificationArgs = Parameters<typeof outboxNotificationTopics>[0];

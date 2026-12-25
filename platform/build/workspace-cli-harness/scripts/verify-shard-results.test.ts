@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import type { Result } from './verify-shard-results';
 import { collectResults, completeResults } from './verify-shard-results';
@@ -14,7 +14,7 @@ function task(taskId: string, hit = false): VerifyTask {
     source: hit ? 'LOCAL' : null,
     dependencies: [],
     command: 'bun run scripts/ui-quality/check.ts',
-    directory: 'apps/product-ts',
+    directory: 'apps/stack',
     seconds: 300,
     durationSource: 'fallback',
   };
@@ -47,7 +47,7 @@ test('a task still running when the shard stops records how long it ran', () => 
 
 test('a killed visual consumer retains its failed verdict and exact planned hash', () => {
   // regression: verify-timeout-drops-task-evidence
-  const tasks = [task('@apps/product-ts#verify:ui-quality')];
+  const tasks = [task('@apps/stack#verify:ui-quality')];
   const shard = { index: 17, stage: 'consumers' as const, seconds: 300, tasks };
   const plan: VerifyPlan = { version: 2, tasks, shards: [shard] };
   const result = collectResults({

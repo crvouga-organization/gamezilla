@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { createProjection } from 'solid-js';
 import type { PathGridEndpoint, PathGridLine, PathGridTone } from './index';
 

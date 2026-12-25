@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { opponentSearches } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
 import {
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/matchmaking-sql-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { opponentSearches } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
 
 // regression: stale-opponent-search-cannot-stop
 test('Stop clears an orphaned waiting search and preserves a newer search', async () => {

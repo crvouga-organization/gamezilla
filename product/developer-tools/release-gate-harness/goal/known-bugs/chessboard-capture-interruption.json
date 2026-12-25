@@ -1,4 +1,4 @@
 {
   "summary": "A replacement position retains the prior capture ghost.",
-  "regressionTest": "specs/chess/board-motion.feature"
+  "regressionTest": "product/games/chess/specs/board-motion.feature"
 }

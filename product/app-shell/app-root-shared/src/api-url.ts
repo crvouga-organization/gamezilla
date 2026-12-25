@@ -1,10 +1,11 @@
 // @io-wall-ok build
+
+import { assert } from '@platform/assert-shared/singleton';
 import {
   DEFAULT_LOCAL_PREVIEW_API_ORIGIN,
   loopbackBrowserOrigin,
-} from '@libs/app-config-shared-ts/local-preview-api-origin';
-import { apiHost } from '@libs/product-identity-shared-ts/brand-hosts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/app-config-shared/local-preview-api-origin';
+import { apiHost } from '@product/product-identity-shared/brand-hosts';
 
 type ViteEnv = {
   readonly DEV?: boolean;
@@ -50,7 +51,7 @@ export function getServerBaseUrl(): string {
     const fallback = loopbackBrowserOrigin();
     assert.nonEmptyString(
       fallback,
-      'VITE_API_URL is required outside a loopback browser preview; run `bun run dev` or set apps/product-client-ts/.env.local'
+      'VITE_API_URL is required outside a loopback browser preview; run `bun run dev` or set apps/client/.env.local'
     );
     return fallback;
   }

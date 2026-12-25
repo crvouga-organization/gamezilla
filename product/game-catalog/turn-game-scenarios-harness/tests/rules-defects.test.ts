@@ -1,4 +1,4 @@
-import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import {
   BOARD_GAME_DEFECTS,
   HIDDEN_GAME_DEFECTS,

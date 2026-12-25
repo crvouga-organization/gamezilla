@@ -1,14 +1,13 @@
 // regression: space-hosting-limit-unenforced
 import { describe, expect, test } from 'bun:test';
-
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import {
   decideLimit,
   resolveUnlockRef,
-} from '@pkgs/permissions-shared-ts/decision';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@platform/policy-shared/decision';
+import type { Facts } from '@platform/policy-shared/facts';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const GUEST: Facts = { auth: 'anonymous', membership: 'none' };
 const FREE: Facts = { auth: 'verified', membership: 'none' };

@@ -1,12 +1,12 @@
 import { test } from 'bun:test';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import { scenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import {
   regressionsHome,
   writeCatalog,
-} from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
-import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import { scenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@product/scenario-catalog-harness/catalog-files';
+import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
+import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
 import { playerRequest } from './player-process';
 
 const TIMEOUT_MS = 120_000;

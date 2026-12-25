@@ -7,15 +7,15 @@ import {
 } from '../src/presets';
 
 const indexed = (path: string) =>
-  posix.relative('pkgs/ui-root-harness-ts', path);
+  posix.relative('product/developer-tools/storybook-harness', path);
 
 const fixtures = [
-  'libs/auth-client-ts',
+  'product/auth/auth-client',
   'product/play/chess-client',
   'product/play/game-client',
   'product/play/other-client',
-  'libs/pong-client-ts',
-  'pkgs/ui-root-client-ts',
+  'product/games/pong/pong-client',
+  'platform/ui/ui-client',
 ];
 const matchChangedStoryIds = (
   changed: Parameters<typeof matchStoryChanges>[0],
@@ -24,7 +24,7 @@ const matchChangedStoryIds = (
   matchStoryChanges(changed, stories, {
     story: (path) =>
       path.startsWith('../')
-        ? posix.join('pkgs/ui-root-harness-ts', path)
+        ? posix.join('product/developer-tools/storybook-harness', path)
         : path,
     owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
   });
@@ -78,20 +78,25 @@ test('Storybook import paths resolve from the harness when selecting local chang
   const stories = [
     {
       id: 'a',
-      importPath: indexed('libs/pong-client-ts/src/view.stories.tsx'),
+      importPath: indexed(
+        'product/games/pong/pong-client/src/view.stories.tsx'
+      ),
     },
     {
       id: 'b',
-      importPath: indexed('pkgs/ui-root-client-ts/src/form/form.stories.tsx'),
+      importPath: indexed('platform/ui/ui-client/src/form/form.stories.tsx'),
     },
     { id: 'c', importPath: './product/play/game-client/src/game.stories.tsx' },
   ];
   expect([
-    ...matchChangedStoryIds(['libs/pong-client-ts/src/view.tsx'], stories),
+    ...matchChangedStoryIds(
+      ['product/games/pong/pong-client/src/view.tsx'],
+      stories
+    ),
   ]).toEqual(['a']);
   expect([
     ...matchChangedStoryIds(
-      ['pkgs\\ui-root-client-ts\\src\\theme.ts'],
+      ['platform\\ui\\ui-client\\src\\theme.ts'],
       stories
     ),
   ]).toEqual(['b']);

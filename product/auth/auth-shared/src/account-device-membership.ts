@@ -1,10 +1,10 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
-} from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { bearerAccountCache } from './account-privacy';
 
 type MembershipRow = {

@@ -1,14 +1,14 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
-import type { FeedbackDecision } from '@pkgs/sounds-shared-ts/feedback-decision';
+import { useTimers } from '@platform/clock-client/solid';
+import { useOptionalSoundEngine } from '@platform/sounds-client/solid';
+import type { FeedbackDecision } from '@platform/sounds-shared/feedback-decision';
 import {
   type FeedbackEventId,
   type SoundId,
   sounds,
-} from '@pkgs/sounds-shared-ts/sounds.generated';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H1, H2 } from '@pkgs/ui-root-client-ts/heading';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+} from '@platform/sounds-shared/sounds.generated';
+import { Button } from '@platform/ui-client/button';
+import { H1, H2 } from '@platform/ui-client/heading';
+import { MenuSection } from '@platform/ui-client/menu-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import type { SoundAuditionHostControls } from './sound-audition';

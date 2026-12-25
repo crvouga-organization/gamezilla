@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   byNewestPublication,
   CONTENT_PAGE_SIZE,
   PUBLISHED_PAGE_START,
   type PublishedPageCursor,
-} from '@libs/game-puzzle-shared-ts/content-query-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/content-query-scope';
 import {
   type ContentFixture,
   createContentFixture,

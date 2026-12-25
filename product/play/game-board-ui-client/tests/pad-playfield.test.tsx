@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PadPlayfield } from '@pkgs/game-board-ui-client-ts/direction-pad';
+import { PadPlayfield } from '@product/game-board-ui-client/direction-pad';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

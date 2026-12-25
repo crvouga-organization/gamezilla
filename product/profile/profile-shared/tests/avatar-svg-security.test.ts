@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { loadAvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
-import { profileAvatarSvg } from '@libs/profile-shared-ts/profile-dicebear';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { loadAvatarStyle } from '@product/profile-shared/dicebear-styles';
+import { profileAvatarSvg } from '@product/profile-shared/profile-dicebear';
 import fc from 'fast-check';
 
 const PAYLOAD =

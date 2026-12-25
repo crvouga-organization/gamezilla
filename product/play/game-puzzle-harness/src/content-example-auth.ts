@@ -1,4 +1,4 @@
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 
 export function contentExampleAuth(): AuthClientPort {
   const outsideExample = () =>

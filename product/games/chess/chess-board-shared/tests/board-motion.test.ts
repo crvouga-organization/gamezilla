@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DEFAULT_MOVE_DURATION_MS,
   isLowEndDevice,
   MAX_SETTLE_DURATION_MS,
   resolveMotionPolicy,
   settleDurationMs,
-} from '@pkgs/chess-board-root-shared-ts/board-motion';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-shared/board-motion';
 import fc from 'fast-check';
 
 const inputs = fc.record({

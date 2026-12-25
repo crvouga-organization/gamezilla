@@ -1,6 +1,6 @@
-import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { StoryCountingPreview } from '@product/puzzle-workspace-client/content-story.example';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ContentPackItemRow } from './content-pack-editor-view';

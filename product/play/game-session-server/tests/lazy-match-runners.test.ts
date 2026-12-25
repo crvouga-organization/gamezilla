@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import {
-  createMatchControlCatalog,
-  type LazyMatchRulesSource,
-  type MatchControlEntry,
-} from '@libs/game-session-server-ts/match-control-catalog';
-import { lazyMatchmakingStatsRunner } from '@libs/game-session-server-ts/matchmaking-stats-runner';
-import { lazyProfileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   createTurnGames,
   type GameRules,
   type RegisteredGame,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  createMatchControlCatalog,
+  type LazyMatchRulesSource,
+  type MatchControlEntry,
+} from '@product/game-session-server/match-control-catalog';
+import { lazyMatchmakingStatsRunner } from '@product/game-session-server/matchmaking-stats-runner';
+import { lazyProfileMatchRunners } from '@product/game-session-server/profile-match-runners';
 
 const gameARules: GameRules = {
   id: 'game-a',

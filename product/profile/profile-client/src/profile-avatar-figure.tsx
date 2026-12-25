@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 
 export function ProfileAvatarFigure(props: {

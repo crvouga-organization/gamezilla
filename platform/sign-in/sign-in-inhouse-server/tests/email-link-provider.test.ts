@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmailInboxEmulator } from '@pkgs/auth-inhouse-server-ts/email-inbox-emulator';
-import { INHOUSE_AUTH_SECRET } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createEmailInboxEmulator } from '@platform/sign-in-inhouse-server/email-inbox-emulator';
+import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
 import {
   INHOUSE_AUTH_PROVIDER,
   inhouseAuthProviderWith,
-} from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
+} from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
 import type {
   AuthProviderEnv,
   AuthProviderModule,
-} from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@platform/sign-in-shared/auth-provider-module';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import { stringFieldOf } from './json-body';
 
 const API = 'https://api.example';

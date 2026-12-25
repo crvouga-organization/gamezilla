@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import type { ShownMultiplayerBoard } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
-import { shownMultiplayerBoard } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+import type { ShownMultiplayerBoard } from '@product/chess-root-harness/chess-multiplayer-board';
+import { shownMultiplayerBoard } from '@product/chess-root-harness/chess-multiplayer-board';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   bothBoards,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SHOWN_FIELDS: Record<keyof ShownMultiplayerBoard, true> = {
   gameId: true,

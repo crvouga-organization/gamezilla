@@ -1,12 +1,12 @@
+import { useClock } from '@platform/clock-client/solid';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { useRandom } from '@platform/uuid-client/solid';
+import { GameFeedback } from '@product/game-sensory-client/feedback';
 import type {
   GameClientDefinition,
   GameDefinition,
-} from '@libs/spaces-shared-ts/game';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { GameFeedback } from '@pkgs/game-sensory-client-ts/feedback';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-shared/game';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { GamesRegistryProvider } from './games-registry-context';

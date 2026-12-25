@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FramePlayersView } from '@libs/game-session-client-ts/game-frame-table-view';
-import { useSideClock } from '@libs/game-session-client-ts/game-session-status';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { FramePlayersView } from '@product/game-session-client/game-frame-table-view';
+import { useSideClock } from '@product/game-session-client/game-session-status';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { playSeat } from './frame-fixture';

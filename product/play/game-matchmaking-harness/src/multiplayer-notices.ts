@@ -1,23 +1,30 @@
+import sql from '@platform/sql-shared/sql';
 import {
   MULTIPLAYER_NOTICE_NAMESPACE,
   MULTIPLAYER_RESULT_NOTICE,
   MULTIPLAYER_TURN_NOTICE,
   multiplayerTurnNoticeSource,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, signedInAccountOf } from '@libs/harness-ts/identity';
-import { openInbox } from '@libs/notifications-harness-ts/notifications-actions';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+} from '@product/game-matchmaking-shared/multiplayer-notices';
+import { openInbox } from '@product/notifications-harness/notifications-actions';
+import type { Notification } from '@product/notifications-shared/notification';
 import {
   buildNotificationId,
   notificationCardOpenTestId,
   notificationCardTestId,
-} from '@libs/notifications-shared-ts/notification-id';
-import { inboxListSql } from '@libs/notifications-shared-ts/notifications-queries';
-import { clientRowToInteraction } from '@libs/notifications-shared-ts/row-mapper';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/notifications-shared/notification-id';
+import { inboxListSql } from '@product/notifications-shared/notifications-queries';
+import { clientRowToInteraction } from '@product/notifications-shared/row-mapper';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorLocalSql,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 import { present } from './present-value';
 

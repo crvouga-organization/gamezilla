@@ -3,7 +3,7 @@ import {
   checkpointTimeMs,
   createMonotonicCheckpoint,
   formatCheckpoint,
-} from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
+} from '@platform/sync-engine-shared/commit-checkpoint';
 
 test('a six-digit sequence keeps its timestamp prefix', () => {
   expect(formatCheckpoint(0, 1)).toBe('0000001');

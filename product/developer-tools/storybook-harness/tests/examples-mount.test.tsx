@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const sourceRoots = [
-  '../../ui-root-client-ts/src/',
-  '../../game-ui-client-ts/src/',
-  '../../game-board-ui-client-ts/src/',
-  '../../space-ui-client-ts/src/',
+  '../../../../platform/ui/ui-client/src/',
+  '../../../play/game-ui-client/src/',
+  '../../../play/game-board-ui-client/src/',
+  '../../../spaces/space-ui-client/src/',
 ].map((path) => new URL(path, import.meta.url));
 const fixtures = sourceRoots
   .flatMap((root) =>
@@ -17,7 +17,7 @@ const fixtures = sourceRoots
   )
   .sort((a, b) => a.name.localeCompare(b.name));
 
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { loadExample } from './load-example';
 import { renderUi } from './render';
 

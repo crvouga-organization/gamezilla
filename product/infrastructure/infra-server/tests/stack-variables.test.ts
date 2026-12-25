@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isJsonRecord, parseShape } from '@libs/infra-server-ts/wire-shape';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
+import { isJsonRecord, parseShape } from '@product/infra-server/wire-shape';
+import { ENV_FILES } from '@product/infra-shared/envs';
 import {
   CREDENTIAL_ENV,
   varFiles as filesOf,
@@ -10,13 +10,10 @@ import {
   STACKS,
   type Stack,
   type Target,
-} from '@libs/infra-shared-ts/tofu-command';
-import { resolvedVarFiles } from '@libs/infra-shared-ts/tofu-var-files';
+} from '@product/infra-shared/tofu-command';
+import { resolvedVarFiles } from '@product/infra-shared/tofu-var-files';
 
-const STACKS_DIR = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks'
-);
+const STACKS_DIR = join(import.meta.dirname, '../../infra-shared/tofu/stacks');
 
 type VariableBlock = {
   readonly name: string;

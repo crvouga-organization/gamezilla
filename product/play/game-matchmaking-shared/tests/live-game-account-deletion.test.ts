@@ -1,38 +1,38 @@
 import { expect, test } from 'bun:test';
-import { withdrawMultiplayer } from '@libs/game-matchmaking-shared-ts/account-privacy';
-import {
-  bothHaveMoved,
-  type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  DecideMultiplayerGame,
-  decideMatchIntent,
-  multiplayerGameFromRoom,
-} from '@libs/game-matchmaking-shared-ts/match-intent';
-import {
-  MATCH_GAME_KEY,
-  type MatchRoomGame,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { withdrawMultiplayer } from '@product/game-matchmaking-shared/account-privacy';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+} from '@product/game-matchmaking-shared/game-state';
+import {
+  DecideMultiplayerGame,
+  decideMatchIntent,
+  multiplayerGameFromRoom,
+} from '@product/game-matchmaking-shared/match-intent';
+import {
+  MATCH_GAME_KEY,
+  type MatchRoomGame,
+} from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
 import { countingRules } from './counting-rules';
 import { MULTISEAT_RULES } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';

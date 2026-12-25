@@ -1,22 +1,22 @@
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { SYNC_TARGET_ACTIONS } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
-import type { SyncParts } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { appendNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { notesAllQuery } from '@pkgs/sync-engine-harness-ts/queries';
-import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
-import type { SyncWorld } from '@pkgs/sync-engine-harness-ts/sync-writes';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { SYNC_TARGET_ACTIONS } from '@platform/sync-engine-harness/device-actions';
+import { exampleApp } from '@platform/sync-engine-harness/example-app-app';
+import type { SyncParts } from '@platform/sync-engine-harness/example-app-system';
+import { appendNote } from '@platform/sync-engine-harness/mutations';
+import { notesAllQuery } from '@platform/sync-engine-harness/queries';
+import type { SyncApp } from '@platform/sync-engine-harness/scenario-app';
+import type { SyncWorld } from '@platform/sync-engine-harness/sync-writes';
 import {
   SYNC_TARGET,
   syncDefinition,
-} from '@pkgs/sync-engine-harness-ts/system';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-harness/system';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 
 type Append =
   typeof appendNote extends Mutation<infer Args> ? Mutation<Args> : never;

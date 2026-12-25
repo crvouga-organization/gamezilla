@@ -3,8 +3,8 @@ import {
   conformanceMatrix,
   offersAll,
   specificationGames,
-} from '@libs/games-harness-ts/game-conformance';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
+} from '@product/game-plugins-harness/game-conformance';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
 
 test('a simulation-only game owes its actual shared capabilities without fabricated turns', () => {
   // regression: simulation-conformance-requires-turns
@@ -17,7 +17,9 @@ test('a simulation-only game owes its actual shared capabilities without fabrica
     ])
   ).toBe(true);
   expect(
-    specificationGames('specs/play/game-choices.feature', [PONG_HARNESS_GAME])
+    specificationGames('product/play/specs/game-choices.feature', [
+      PONG_HARNESS_GAME,
+    ])
   ).toEqual([PONG_HARNESS_GAME]);
   expect(offersAll(PONG_HARNESS_GAME, ['simulation'])).toBe(true);
   expect(offersAll(PONG_HARNESS_GAME, ['turns'])).toBe(false);

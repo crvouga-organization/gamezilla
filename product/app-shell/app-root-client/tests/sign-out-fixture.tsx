@@ -1,30 +1,30 @@
-import { createOfflineAuthClient } from '@libs/app-root-client-ts/offline-auth-client';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { AuthBridge } from '@libs/auth-client-ts/auth-bridge';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
-import { useSignOut } from '@libs/auth-client-ts/use-sign-out';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppLifecycleProvider } from '@platform/device-client/solid';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { createBearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createOfflineAuthClient } from '@product/app-root-client/offline-auth-client';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { AuthBridge } from '@product/auth-client/auth-bridge';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import { useSignOut } from '@product/auth-client/use-sign-out';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import { createBearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppLifecycleProvider } from '@pkgs/device-client-ts/solid';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { alwaysOnLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import { render } from '@solidjs/testing-library';
 import { silentOfflineLogger } from './offline-test-logger';
 

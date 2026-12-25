@@ -1,13 +1,13 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { webPrivateFiles } from '@platform/browser-client/web-private-files';
 import {
   deviceStorageArea,
   tabStorageArea,
-} from '@pkgs/browser-client-ts/web-storage-area';
-import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import { hasSharedWorkers } from '@pkgs/browser-client-ts/web-tab-workers';
-import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
+} from '@platform/browser-client/web-storage-area';
+import { webTabChannels } from '@platform/browser-client/web-tab-channels';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import { hasSharedWorkers } from '@platform/browser-client/web-tab-workers';
+import type { TabChannel } from '@platform/browser-shared/tab-channels';
 import {
   attempt,
   hear,

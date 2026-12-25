@@ -1,13 +1,13 @@
 import {
-  type DailyResultRow,
-  type DailyStanding,
-  dailyStanding,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import {
   type DailyPuzzles,
   dailyPuzzleIdOf,
   lastDailyDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import {
+  type DailyResultRow,
+  type DailyStanding,
+  dailyStanding,
+} from '@product/game-puzzle-daily-shared/daily-results';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { useDailyResults, useUtcToday } from './use-daily-results';

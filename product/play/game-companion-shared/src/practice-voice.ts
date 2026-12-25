@@ -1,4 +1,4 @@
-import type { DialogueQuery } from '@pkgs/dialogue-root-shared-ts/response-rules';
+import type { DialogueQuery } from '@platform/response-rules-shared/response-rules';
 
 export type PracticeEvent =
   | { readonly kind: 'started' }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createAsyncRunner } from '@pkgs/async-root-shared-ts/async-runner';
+import { createAsyncRunner } from '@platform/async-shared/async-runner';
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => undefined;

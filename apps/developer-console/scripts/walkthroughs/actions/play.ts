@@ -1,16 +1,16 @@
-import * as session from '@libs/runtime-harness-ts/game-session-journey';
+import { expect } from '@playwright/test';
+import * as session from '@product/app-shell-harness/game-session-journey';
 import {
   hostSpace,
   openTab,
   stopActiveSpace,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
-import * as match from '@libs/runtime-harness-ts/multiplayer-journey';
-import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
-import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
-import { expect } from '@playwright/test';
+} from '@product/app-shell-harness/journey-gestures';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import * as match from '@product/app-shell-harness/multiplayer-journey';
+import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multiplayer-time-control-gesture';
+import { joinFromLink } from '@product/app-shell-harness/space-gestures';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Player } from '@product/walkthrough-harness/director';
 import { checkmate } from './chess-line';
 export async function host(p: Player) {
   await hostSpace(p.ui);

@@ -1,5 +1,6 @@
 import { expect } from 'bun:test';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
 import {
   playKnownWrongMove,
   playNextKnownMove,
@@ -9,7 +10,7 @@ import {
   solveKnownPuzzle,
   tryKnownOpponentMove,
   tryKnownRefusedMove,
-} from '@libs/game-session-harness-ts/puzzle-moves';
+} from '@product/game-session-harness/puzzle-moves';
 import {
   isPuzzleSolved,
   readPuzzleBoardFacing,
@@ -18,8 +19,8 @@ import {
   readPuzzleOnBoard,
   readPuzzleState,
   readPuzzleWatch,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { puzzleStarts } from '@libs/game-session-harness-ts/puzzle-records';
+} from '@product/game-session-harness/puzzle-probe';
+import { puzzleStarts } from '@product/game-session-harness/puzzle-records';
 import {
   advancePuzzlesAfterASecond,
   askForNextPuzzle,
@@ -33,21 +34,26 @@ import {
   skipGamePuzzle,
   takePuzzleHint,
   takeSecondPuzzleHint,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   readDeviceHaptics,
   readPuzzleControls,
   readPuzzleHighlightedMove,
   readPuzzlePrompt,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor, PuzzleFinishName } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type {
+  Actor,
+  PuzzleFinishName,
+} from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   boardBefore,

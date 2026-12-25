@@ -1,7 +1,7 @@
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import type { JSX } from '@solidjs/web';
 import { type ParentProps, untrack } from 'solid-js';
 

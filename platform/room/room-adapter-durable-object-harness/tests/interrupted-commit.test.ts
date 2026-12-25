@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import {
   AddOne,
   gameRoomModule,
   readTally,
   TallyChanged,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { MemoryKv } from './memory-kv';
 
 async function open(kv: MemoryKv) {

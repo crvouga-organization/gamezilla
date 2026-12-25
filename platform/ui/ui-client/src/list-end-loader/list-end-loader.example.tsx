@@ -1,5 +1,5 @@
-import { ListEndLoader } from '@pkgs/ui-root-client-ts/list-end-loader';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { ListEndLoader } from '@platform/ui-client/list-end-loader';
+import { ScrollView } from '@platform/ui-client/scroll-view';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

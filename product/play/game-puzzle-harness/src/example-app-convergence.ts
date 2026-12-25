@@ -1,9 +1,9 @@
-import { identityFor } from '@libs/permissions-shared-ts/people';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { InvariantViolation } from '@pkgs/sync-engine-harness-ts/invariant-tracker';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import type { InvariantViolation } from '@platform/sync-engine-harness/invariant-tracker';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { identityFor } from '@product/permissions-shared/people';
 import { contentActorId } from './content-identity';
 import { exampleContentSnapshot } from './example-app-query';
 

@@ -6,15 +6,15 @@ import { parseArgs } from 'node:util';
 import {
   resolveVlmConfigFromEnv,
   runSelectiveVlmCritique,
-} from '@pkgs/experience-coverage-harness-ts/vlm-critique';
-import { resolvePresetConfig } from '@pkgs/ui-quality-shared-ts/presets';
-import type { PresetMode } from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/experience-coverage-harness/vlm-critique';
+import { resolvePresetConfig } from '@product/ui-quality-shared/presets';
+import type { PresetMode } from '@product/ui-quality-shared/types';
 import { readPrepared, scenarioInventory } from './ci-size';
 import { prepareManifest, storyScope } from './prepare';
 import { generateUiQualityReport } from './report-cli';
 import { runUiQualityShard } from './shard';
 
-const repoRoot = resolve(import.meta.dirname, '../../..');
+const repoRoot = resolve(import.meta.dirname, '../../../..');
 const pkgRoot = resolve(import.meta.dirname, '..');
 
 function parsePreset(value: string | undefined): PresetMode {
@@ -47,7 +47,10 @@ const { values } = parseArgs({
   options: {
     'storybook-dir': {
       type: 'string',
-      default: resolve(repoRoot, 'pkgs/ui-root-harness-ts/.cache/storybook'),
+      default: resolve(
+        repoRoot,
+        'product/developer-tools/storybook-harness/.cache/storybook'
+      ),
     },
     'model-dir': {
       type: 'string',

@@ -1,4 +1,4 @@
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 
 type TrialReader = {
   readonly query: (

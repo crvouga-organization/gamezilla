@@ -1,7 +1,7 @@
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { encodePayload } from '@pkgs/pubsub-root-shared-ts/payload';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { encodePayload } from '@platform/pubsub-shared/payload';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { assertValidTopic } from '@platform/pubsub-shared/topic';
 
 export const HUB_PUBLISH_PATH = '/publish';
 export const HUB_PUBLISH_BATCH_PATH = '/publish-batch';

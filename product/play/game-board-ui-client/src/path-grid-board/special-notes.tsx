@@ -1,4 +1,4 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { PathTerrain } from './geometry';
 export function specialNotes(index: number, shape: PathTerrain) {
   const { t } = useLingui();

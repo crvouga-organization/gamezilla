@@ -1,5 +1,5 @@
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { hostLimit } from '@platform/gherkin-shared/registry';
 import type { ActorBrowserStorage } from './actor-browser-storage';
 import type { ActorNetworkPort } from './harness';
 import type { webviewAppBuild } from './webview-app-build';

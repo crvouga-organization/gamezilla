@@ -3,10 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { jsonField, jsonStringArray } from '@libs/tools-harness-ts/json-fields';
-import { specTreeRoots } from '@pkgs/conformance-server-ts/spec-locations';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { renderProofBundleHtml } from '@pkgs/ui-evidence-server-ts/proof';
+import { specTreeRoots } from '@platform/conformance-server/spec-locations';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { renderProofBundleHtml } from '@platform/ui-evidence-server/proof';
+import {
+  jsonField,
+  jsonStringArray,
+} from '@platform/workspace-cli-harness/json-fields';
 import {
   assuranceSummary,
   axeSummary,
@@ -20,14 +23,15 @@ const EVIDENCE = '.cache/evidence';
 const ARCHITECTURE = '.cache/architecture';
 const PROOF = '.cache/proof';
 const FORMAL_PACKAGES = [
-  'pkgs/room-formal-harness-ts',
-  'pkgs/db-schema-root-harness-ts',
-  'pkgs/db-indexes-formal-harness-ts',
-  'libs/game-session-formal-harness-ts',
-  'pkgs/matchmaking-formal-harness-ts',
-  'pkgs/outbox-formal-harness-ts',
+  'platform/room/room-formal-harness',
+  'platform/db/db-schema-harness',
+  'platform/db/db-indexes-formal-harness',
+  'product/play/game-session-formal-harness',
+  'platform/matchmaking/matchmaking-formal-harness',
+  'platform/outbox/outbox-formal-harness',
 ];
-const INFRA_MAP = 'libs/infra-report-shared-ts/.cache/infra-map.html';
+const INFRA_MAP =
+  'product/infrastructure/infra-report-shared/.cache/infra-map.html';
 const PACKAGE_GRAPH = 'tmp/package-deps-graph.html';
 
 function filesIn(root: string, directory: string): string[] {
@@ -155,7 +159,7 @@ export function collectProofBundle(root: string, baseRef = 'origin/main') {
     specs: collectSpecs(root, baseRef),
     formal: FORMAL_PACKAGES.map((directory) => collectFormal(root, directory)),
     guardrails: guardrailSummary(
-      readJson(root, 'libs/tools-harness-ts/p10-coverage.json')
+      readJson(root, 'platform/build/workspace-cli-harness/p10-coverage.json')
     ),
     visual: collectVisual(root),
     architecture: collectArchitecture(root),

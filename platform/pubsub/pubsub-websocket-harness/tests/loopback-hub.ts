@@ -1,19 +1,19 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   type HubSocket,
   PubSubHub,
-} from '@pkgs/pubsub-websocket-server-ts/hub';
-import { createMemoryHubStore } from '@pkgs/pubsub-websocket-server-ts/memory-hub-store';
+} from '@platform/pubsub-websocket-server/hub';
+import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
 import type {
   OpenSocket,
   SocketHandlers,
-} from '@pkgs/pubsub-websocket-shared-ts/socket';
+} from '@platform/pubsub-websocket-shared/socket';
 import {
   encodeFrame,
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
 
 type Peer = {
   readonly url: URL;

@@ -1,9 +1,9 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { FormActionsFooter } from '@pkgs/ui-root-client-ts/form-actions-footer';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { ErrorState } from '@platform/ui-client/error-state';
+import { FormActionsFooter } from '@platform/ui-client/form-actions-footer';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { mustQuery, renderUi } from './render';
 
@@ -53,7 +53,7 @@ describe('EmptyState', () => {
     const css = readFileSync(
       resolve(
         import.meta.dirname,
-        '../../ui-root-client-ts/src/state-block/state-block.module.css'
+        '../../../../platform/ui/ui-client/src/state-block/state-block.module.css'
       ),
       'utf8'
     );

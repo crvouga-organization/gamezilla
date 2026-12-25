@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { allocateTopicPushSeq } from '@pkgs/sync-engine-server-ts/allocate-topic-push-seq';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { allocateTopicPushSeq } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
   runQuery,
-} from '@pkgs/sync-engine-server-ts/run-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-server/run-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 
 const TOPIC = 'system:test-truncated-cache' as const;
 

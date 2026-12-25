@@ -1,23 +1,23 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { registerFeedbackContext } from '@product/feedback-shared/context';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import {
   ClearPuzzleRecommendation,
   ReclaimPuzzlePlay,
   RecommendPuzzleMove,
   StartPuzzlePlay,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
+} from '@product/game-puzzle-shared/play-messages';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
 import {
   decidePuzzleSessionStart,
   shouldReclaimPuzzleDrive,
-} from '@libs/game-puzzle-shared-ts/session-start-policy';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
+} from '@product/game-puzzle-shared/session-start-policy';
+import { lineActions } from '@product/game-puzzle-shared/step';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
+} from '@product/spaces-client/use-space-room-selector';
 import {
   type Accessor,
   createEffect,

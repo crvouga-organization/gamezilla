@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { bothBoards } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then } from '@libs/harness-ts/define';
+import { bothBoards } from '@product/game-matchmaking-harness/matched-game-world';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { Given, Then } from '@product/test-world-harness/define';
 import { cannotWinMatchedGame, matchedTimeLeft } from './cannot-win-world';
 import { daily } from './finding-an-opponent-world';
 

@@ -1,7 +1,7 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
+import type { Logger } from '@platform/logger-shared/logger';
 
 const OFFLINE_ROW_KEY = asKeyword('app.prefs/work-offline');
 const OFFLINE_VALUE_ATTR = asKeyword('app.prefs/value');

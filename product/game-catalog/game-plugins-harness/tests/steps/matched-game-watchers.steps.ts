@@ -5,26 +5,26 @@ import {
   pairOf,
   refusal,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   joinMultiplayerSpace,
   multiplayerBoardShown,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { onMultiplayerPlace } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
+} from '@product/game-matchmaking-harness/multiplayer-board';
+import { onMultiplayerPlace } from '@product/game-matchmaking-harness/multiplayer-places';
 import {
   multiplayerText,
   multiplayerView,
   shownMultiplayerClock,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { turnHarnessGameOf } from '@libs/game-session-harness-ts/harness-game-of';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { turnHarnessGameOf } from '@product/game-session-harness/harness-game-of';
 import {
   deviceControlStatus,
   useThisDevice,
-} from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/spaces-harness/space-device-control-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   actOnOtherDevice,

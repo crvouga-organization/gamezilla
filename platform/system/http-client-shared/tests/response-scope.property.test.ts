@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 test('a scope succeeds exactly when every body is consumed or canceled', async () => {

@@ -2,10 +2,13 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isObjectValue, isString } from '@libs/tools-harness-ts/checked-shape';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
-import { workspace } from '@libs/tools-harness-ts/workspace-tools';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
+import {
+  isObjectValue,
+  isString,
+} from '@platform/workspace-cli-harness/checked-shape';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
+import { workspace } from '@platform/workspace-cli-harness/workspace-tools';
 import type { KnownBug } from './goal-manifest';
 export const KNOWN_BUGS_DIR = workspace.knownBugsDir;
 const REGRESSION_CASES = new Bun.Glob('regressions/*.json');

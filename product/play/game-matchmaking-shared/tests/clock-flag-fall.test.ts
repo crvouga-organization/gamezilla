@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { settleMultiplayerClock } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { settleMultiplayerClock } from '@product/game-matchmaking-shared/multiplayer-clock';
 
 const rules: GameRules = {
   id: 'stub',

@@ -4,11 +4,11 @@ import {
   findAgnosticSqlBan,
   findNondeterministicSql,
   NonAgnosticSqlError,
-} from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
-import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
-import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
-import { assertQuery } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/agnostic-sql';
+import { SqlClientImplAgnostic } from '@platform/sql-client-shared/impl-agnostic';
+import { createInMemorySqlClient } from '@platform/sql-client-shared/impl-in-memory';
+import { assertQuery } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 describe('assertAgnosticSql', () => {
   test('allows portable SQL', () => {

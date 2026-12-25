@@ -1,18 +1,15 @@
 // @io-wall-ok network
 import { describe, expect, test } from 'bun:test';
-import type { AppWorkerEnv } from '@apps/product-ts/worker';
-import worker, {
-  RoomServer,
-  RoomStorageArchive,
-} from '@apps/product-ts/worker';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import type { AppWorkerEnv } from '@apps/stack/worker';
+import worker, { RoomServer, RoomStorageArchive } from '@apps/stack/worker';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
   S3_REGION,
   S3_SECRET_ACCESS_KEY,
   startS3Server,
-} from '@pkgs/s3-server-ts/s3-server';
+} from '@platform/s3-server/s3-server';
 import { createServer as createGitHubServer } from 'emulates/github/server';
 import { retainedAssetStore } from '../src/retained-asset-store';
 

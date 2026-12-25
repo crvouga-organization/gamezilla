@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { MULTIPLAYER_LIMIT_TABLES } from './unfinished-game-limit-world';
 
 // regression: unfinished-game-limit-no-profile-table

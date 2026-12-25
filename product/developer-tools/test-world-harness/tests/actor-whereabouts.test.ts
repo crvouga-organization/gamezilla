@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   describeWhereabouts,
   innermostScreen,
-} from '@libs/harness-ts/actor-whereabouts';
-import type { BrowserNavigation } from '@libs/harness-ts/browser-navigation';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/test-world-harness/actor-whereabouts';
+import type { BrowserNavigation } from '@product/test-world-harness/browser-navigation';
 
 const at = (url: string): BrowserNavigation => ({
   currentUrl: async () => url,

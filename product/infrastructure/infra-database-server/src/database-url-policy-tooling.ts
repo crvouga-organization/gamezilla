@@ -1,7 +1,7 @@
-import { PRODUCT_CONFIG } from '@libs/db-shared-ts/product-config';
-import { assertNonProdDatabaseUrlForTooling as assertToolingNonProd } from '@pkgs/database-url-policy-server-ts/database-url-policy-tooling';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { assertNonProdDatabaseUrlForTooling as assertToolingNonProd } from '@platform/database-url-policy-server/database-url-policy-tooling';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { PRODUCT_CONFIG } from '@product/infra-storage-shared/product-config';
 
 const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 

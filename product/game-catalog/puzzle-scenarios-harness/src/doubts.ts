@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 
 export type Doubt<About extends string> = {
   readonly about: About;

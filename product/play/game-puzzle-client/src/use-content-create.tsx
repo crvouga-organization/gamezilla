@@ -1,10 +1,10 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useCreateId } from '@platform/uuid-client/solid';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { type Accessor, createSignal } from 'solid-js';
 
 export type ContentCreateState =

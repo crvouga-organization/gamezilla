@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
+import { assert } from '@platform/assert-shared/singleton';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, For, Show } from 'solid-js';
 export const FLEET_COLORS = {

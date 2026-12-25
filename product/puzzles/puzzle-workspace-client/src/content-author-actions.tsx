@@ -1,9 +1,9 @@
-import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
-import { publicationCopyLabel } from '@libs/puzzle-publication-client-ts/content-publication-copy-view';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { ContentBuilderStanding } from '@product/puzzle-publication-client/content-builder-standing';
+import { publicationCopyLabel } from '@product/puzzle-publication-client/content-publication-copy-view';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

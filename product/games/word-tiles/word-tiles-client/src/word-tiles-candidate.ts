@@ -1,16 +1,16 @@
 import {
   formatProposal,
   type ProposedTile,
-} from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import { isOccupied } from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-action';
+import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
+import { parseHand } from '@product/word-tiles-shared/word-tiles-hidden';
+import { isOccupied } from '@product/word-tiles-shared/word-tiles-placement';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   BLANK,
   isBlankTile,
   tileOf,
-} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+} from '@product/word-tiles-shared/word-tiles-tiles';
 
 type DraftSnapshot = {
   readonly placed: readonly ProposedTile[];

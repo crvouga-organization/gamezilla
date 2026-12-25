@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
 
 // regression: space-canceled-open-registers-late
 test('destroying a room during admission prevents a late connection', async () => {

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { simulationStepWithBots } from '@libs/game-simulation-shared-ts/simulation-replica-origin';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
+import { simulationStepWithBots } from '@product/game-simulation-shared/simulation-replica-origin';
 
 const SEED = 'realtime-presentation';
 const EPOCH = 'game:1:0';

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { globalActionMenuAlwaysVisible } from '@libs/harness-ts/define-product-system';
-import type { ProductHttp } from '@libs/harness-ts/ports';
-import { atConfiguredGoogleHandoff } from '@libs/harness-ts/provider-handoff';
-import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { MainThreadFreezeError } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
-import type { DocumentControls } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
+import { LayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
+import { MainThreadFreezeError } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
+import type { DocumentControls } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
+import { globalActionMenuAlwaysVisible } from '@product/test-world-harness/define-product-system';
+import type { ProductHttp } from '@product/test-world-harness/ports';
+import { atConfiguredGoogleHandoff } from '@product/test-world-harness/provider-handoff';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 const http: ProductHttp = {

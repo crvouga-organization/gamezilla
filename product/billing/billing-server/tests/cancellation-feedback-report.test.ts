@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { cancellationFeedbackReportCommand } from '@libs/billing-server-ts/cancellation-feedback-report';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { cancellationFeedbackReportCommand } from '@product/billing-server/cancellation-feedback-report';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 test('operator reporting bounds pages and excludes withdrawn answers and the upper time boundary', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');

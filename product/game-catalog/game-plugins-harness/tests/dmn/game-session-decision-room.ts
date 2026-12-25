@@ -1,31 +1,31 @@
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { scriptedRandom } from '@libs/game-session-harness-ts/played-rules';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import { spacePresenceOf } from '@libs/permissions-shared-ts/people';
-import {
-  OperationRefused,
-  type ServerCase,
-} from '@libs/permissions-shared-ts/server';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { answerOfRoomCommand } from '@libs/spaces-harness-ts/room-command-probe';
-import { roomHistoryDisclosed } from '@libs/spaces-harness-ts/room-history-observation';
-import {
-  memberIdOf,
-  SPACE_ID,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
 import {
   createHarnessClock,
   type HarnessClockBundle,
-} from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { scriptedRandom } from '@product/game-session-harness/played-rules';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { spacePresenceOf } from '@product/permissions-shared/people';
+import {
+  OperationRefused,
+  type ServerCase,
+} from '@product/permissions-shared/server';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
+import { roomHistoryDisclosed } from '@product/spaces-harness/room-history-observation';
+import {
+  memberIdOf,
+  SPACE_ID,
+} from '@product/spaces-harness/space-decision-world';
+import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 
 export type RoomWorld = HarnessClockBundle & {
   readonly game: HarnessGame;

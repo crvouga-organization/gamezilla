@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { personProbeClock } from '@libs/observability-server-ts/person-trouble-document';
+import { personProbeClock } from '@product/infra-observability-server/person-trouble-document';
 import {
   plantPersonTrouble,
   readPersonTrouble,
-} from '@libs/observability-server-ts/person-trouble-probe';
+} from '@product/infra-observability-server/person-trouble-probe';
 import { memoryStore } from './memory-archive';
 
 const NOW_MS = Date.parse('2026-09-29T02:00:00.000Z');

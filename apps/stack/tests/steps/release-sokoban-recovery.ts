@@ -1,7 +1,7 @@
 // @io-wall-ok timers
-import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { registerSokobanRecovery } from '@libs/runtime-harness-ts/sokoban-recovery.steps';
+import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
+import { registerSokobanRecovery } from '@product/app-shell-harness/sokoban-recovery.steps';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { LiveWorld } from './live-world';
 
 async function runOnOwner(dbName: string, sql: string): Promise<void> {

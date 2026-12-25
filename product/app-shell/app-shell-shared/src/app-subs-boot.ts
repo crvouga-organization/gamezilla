@@ -1,80 +1,86 @@
-import { ownAccountPrivacy } from '@libs/account-privacy-shared-ts/account-privacy-query';
-import { deletionReceipts } from '@libs/account-privacy-shared-ts/deletion-receipts-query';
-import { downloadPersonalDataExport } from '@libs/account-privacy-shared-ts/download-personal-data-export-query';
-import { ACCOUNT_PRIVACY_TABLES } from '@libs/account-privacy-shared-ts/tables';
-import { ACCOUNT_PRIVACY_TOPIC_MAP } from '@libs/account-privacy-shared-ts/topic-map';
-import { CLIENT_CONFIG_QUERIES } from '@libs/app-config-shared-ts/client-config-query';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { CLIENT_CONFIG_TOPIC_MAP } from '@libs/app-config-shared-ts/topic-map';
-import { AUTH_QUERIES } from '@libs/auth-shared-ts/queries';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { AUTH_TOPIC_MAP } from '@libs/auth-shared-ts/topic-map';
-import { BILLING_QUERIES } from '@libs/billing-shared-ts/queries';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { BILLING_TOPIC_MAP } from '@libs/billing-shared-ts/topic-map';
-import { FRIENDS_QUERIES } from '@libs/friends-shared-ts/queries';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { ownAccountPrivacy } from '@product/account-privacy-shared/account-privacy-query';
+import { deletionReceipts } from '@product/account-privacy-shared/deletion-receipts-query';
+import { downloadPersonalDataExport } from '@product/account-privacy-shared/download-personal-data-export-query';
+import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
+import { ACCOUNT_PRIVACY_TOPIC_MAP } from '@product/account-privacy-shared/topic-map';
+import { CLIENT_CONFIG_QUERIES } from '@product/app-config-shared/client-config-query';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { CLIENT_CONFIG_TOPIC_MAP } from '@product/app-config-shared/topic-map';
+import {
+  type ComposedSubs,
+  composeSubs,
+} from '@product/app-module-shared/compose';
+import {
+  defineSub,
+  type SubManifest,
+} from '@product/app-module-shared/manifest';
+import { AUTH_QUERIES } from '@product/auth-shared/queries';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { AUTH_TOPIC_MAP } from '@product/auth-shared/topic-map';
+import { BILLING_QUERIES } from '@product/billing-shared/queries';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { BILLING_TOPIC_MAP } from '@product/billing-shared/topic-map';
+import { FRIENDS_QUERIES } from '@product/friends-shared/queries';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
-} from '@libs/friends-shared-ts/topic-map';
-import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
-import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+} from '@product/friends-shared/topic-map';
+import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   matchmakingStats,
   PROFILE_MATCH_QUERIES,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
-} from '@libs/game-matchmaking-shared-ts/topic-map';
-import { catalogueLoadQuery } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-query';
-import { catalogueLoadTable } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-table';
-import { CATALOGUE_LOAD_TOPIC_MAP } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-topic-map';
-import { catalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { chessPuzzleById } from '@libs/game-puzzle-shared-ts/by-id-query';
-import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import { chessPuzzleFeedSettings } from '@libs/game-puzzle-shared-ts/feed-settings-query';
-import { chessPuzzleInteractions } from '@libs/game-puzzle-shared-ts/interactions-query';
+} from '@product/game-matchmaking-shared/topic-map';
+import { chessPuzzleById } from '@product/game-puzzle-shared/by-id-query';
+import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
+import { chessPuzzleFeedSettings } from '@product/game-puzzle-shared/feed-settings-query';
+import { chessPuzzleInteractions } from '@product/game-puzzle-shared/interactions-query';
 import {
   chessPuzzleNearest,
   chessPuzzlePool,
-} from '@libs/game-puzzle-shared-ts/pool-query';
-import { chessPuzzleProfile } from '@libs/game-puzzle-shared-ts/profile-query';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { PUZZLE_TOPIC_MAP } from '@libs/game-puzzle-shared-ts/puzzle-topic-map';
-import { chessPuzzleRatingEvents } from '@libs/game-puzzle-shared-ts/rating-events-query';
+} from '@product/game-puzzle-shared/pool-query';
+import { chessPuzzleProfile } from '@product/game-puzzle-shared/profile-query';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
+import { chessPuzzleRatingEvents } from '@product/game-puzzle-shared/rating-events-query';
 import {
   GAME_SESSION_SEATS_TABLES,
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
-} from '@libs/game-session-sub-shared-ts/game-session-seats';
+} from '@product/game-session-app-module-shared/game-session-seats';
 import {
   lessonCompletions,
   lessonCompletionTopic,
   myLessonCompletions,
-} from '@libs/game-session-sub-shared-ts/lesson-completions';
-import { NOTIFICATIONS_QUERIES } from '@libs/notifications-shared-ts/notifications-active-query';
-import { NOTIFICATIONS_TABLES } from '@libs/notifications-shared-ts/tables';
-import { NOTIFICATIONS_TOPIC_MAP } from '@libs/notifications-shared-ts/topic-map';
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
-import { OBSERVATORY_TABLES } from '@libs/observatory-shared-ts/tables';
-import { PERMISSIONS_QUERIES } from '@libs/permissions-shared-ts/queries';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { PERMISSIONS_TOPIC_MAP } from '@libs/permissions-shared-ts/topic-map';
-import { PROFILE_QUERIES } from '@libs/profile-shared-ts/queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { PROFILE_TOPIC_MAP } from '@libs/profile-shared-ts/topic-map';
-import { SPACE_QUERIES } from '@libs/spaces-shared-ts/queries';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
+} from '@product/game-session-app-module-shared/lesson-completions';
+import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notifications-active-query';
+import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
+import { NOTIFICATIONS_TOPIC_MAP } from '@product/notifications-shared/topic-map';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { onlineNow } from '@product/observatory-shared/online-now-query';
+import { OBSERVATORY_TABLES } from '@product/observatory-shared/tables';
+import { PERMISSIONS_QUERIES } from '@product/permissions-shared/queries';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import { PROFILE_QUERIES } from '@product/profile-shared/queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
+import { catalogueLoadQuery } from '@product/puzzle-import-shared/catalogue-load-query';
+import { catalogueLoadTable } from '@product/puzzle-import-shared/catalogue-load-table';
+import { CATALOGUE_LOAD_TOPIC_MAP } from '@product/puzzle-import-shared/catalogue-load-topic-map';
+import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
+import { SPACE_QUERIES } from '@product/spaces-shared/queries';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import {
   SPACES_FOREIGN_TOPICS,
   SPACES_TOPIC_MAP,
-} from '@libs/spaces-shared-ts/topic-map';
-import { type ComposedSubs, composeSubs } from '@libs/sub-shared-ts/compose';
-import { defineSub, type SubManifest } from '@libs/sub-shared-ts/manifest';
+} from '@product/spaces-shared/topic-map';
 import type { APP as FullApp } from './app-subs';
 import { BOOT_PUZZLE_CONTENTS, BOOT_TURN_GAMES } from './boot-game-plugins';
 
@@ -281,4 +287,4 @@ export const APP: typeof FullApp & ComposedSubs = {
     import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),
 };
 
-export { uploadCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
+export { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';

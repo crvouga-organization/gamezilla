@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readSpaceRoomAdmission } from '@libs/spaces-client-ts/space-room-admission';
+import { readSpaceRoomAdmission } from '@product/spaces-client/space-room-admission';
 
 describe('what the room gateway said about this device', () => {
   test('only the gateway refusing is a refusal', async () => {

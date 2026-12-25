@@ -1,5 +1,5 @@
 {
-  "name": "@libs/word-tiles-shared-ts",
+  "name": "@product/word-tiles-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,28 +10,28 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {
-    "@libs/game-puzzle-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/object-store-node-fs-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "word-tiles",
   "language": "typescript"
 }

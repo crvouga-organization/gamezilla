@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
-import { OBSERVATORY_PRIVACY } from '@libs/observatory-shared-ts/account-privacy';
-import { OBSERVATORY_TABLES } from '@libs/observatory-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { UserObservatory } from '@product/observatory-server/user-observatory';
+import { OBSERVATORY_PRIVACY } from '@product/observatory-shared/account-privacy';
+import { OBSERVATORY_TABLES } from '@product/observatory-shared/tables';
 import { observatoryFixture } from './observatory-fixture';
 
 type RoomsArg = Parameters<typeof OBSERVATORY_PRIVACY.snapshot>[1];

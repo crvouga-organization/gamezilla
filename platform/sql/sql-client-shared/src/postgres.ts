@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import sql, {
   ident,
   join,
   MAX_BOUND_VALUES,
   raw,
   type SqlFragment,
-} from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { rowToDumpValues, toBindValue } from './cell-codec';
 import type { PostgresSqlClient, SqlClient } from './interface';
 import { quotePgIdent } from './postgres-db-scope';

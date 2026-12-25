@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ExportChoice } from '@libs/account-privacy-client-ts/export-choice';
-import type { PrivacyActionAccess } from '@libs/account-privacy-client-ts/privacy-action-access';
-import { PrivacyScreenView } from '@libs/account-privacy-client-ts/privacy-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ExportChoice } from '@product/account-privacy-client/export-choice';
+import type { PrivacyActionAccess } from '@product/account-privacy-client/privacy-action-access';
+import { PrivacyScreenView } from '@product/account-privacy-client/privacy-screen-view';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

@@ -1,6 +1,6 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import { isDoAuthoritativeTurnGame } from './match-intent';
 import { matchRoomGame, matchRoomTopic } from './match-room';
 import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation';

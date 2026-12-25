@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   decodeHearts,
   encodeHearts,
   passDirection,
   passTarget,
   SEATS,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import {
   cardsOf,
   holdDealStart,

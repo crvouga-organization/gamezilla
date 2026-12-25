@@ -1,17 +1,17 @@
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
+import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import {
   MATCH_GAME_KEY,
   MultiplayerGameChanged,
   matchRoomGame,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { acceptMultiplayerRematchMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-rematch';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/game-matchmaking-shared/match-room';
+import { acceptMultiplayerRematchMutation } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { accountOf } from '../src/account';
 import { choiceNamed } from '../src/choices';
 import { timeUpAtMs } from '../src/clock-rules';

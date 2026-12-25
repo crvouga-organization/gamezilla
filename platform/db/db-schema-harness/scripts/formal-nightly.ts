@@ -3,8 +3,8 @@ import {
   NIGHTLY_TLC_TIMEOUT_MS,
   runTlc,
   type TlcOutcome,
-} from '@pkgs/db-schema-root-harness-ts/tla-models';
-import { resolveToolchain } from '@pkgs/db-schema-root-harness-ts/toolchain';
+} from '@platform/db-schema-harness/tla-models';
+import { resolveToolchain } from '@platform/db-schema-harness/toolchain';
 
 export const NIGHTLY_CONFIGS = [
   'safe-wide',

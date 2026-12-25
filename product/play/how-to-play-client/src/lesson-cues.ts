@@ -1,10 +1,10 @@
-import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
+import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
+import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
   lessonSetback,
   type PracticeVoice,
   practicePrompt,
-} from '@pkgs/game-companion-shared-ts/practice-voice';
-import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/game-companion-shared/practice-voice';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
 export type LessonCueSnapshot = {

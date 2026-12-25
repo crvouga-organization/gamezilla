@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { openBillingPortal } from '@libs/billing-shared-ts/billing-operations';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import { openBillingPortal } from '@product/billing-shared/billing-operations';
 import { engineScope } from './billing-engine';
 import { linkCustomer, stubProvider } from './stub-provider';
 

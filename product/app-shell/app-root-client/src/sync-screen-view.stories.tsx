@@ -1,4 +1,4 @@
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SyncScreenView } from './sync-screen-view';

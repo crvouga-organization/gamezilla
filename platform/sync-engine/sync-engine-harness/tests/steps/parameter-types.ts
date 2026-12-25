@@ -1,4 +1,4 @@
-import { defineParameterType } from '@pkgs/gherkin-shared-ts/registry';
+import { defineParameterType } from '@platform/gherkin-shared/registry';
 
 const ACTOR_IDS: Readonly<Record<string, string>> = {
   Alice: 'alice',

@@ -1,17 +1,17 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  ContentTrailAttr,
-  ShowContentTrail,
-} from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
-import {
-  useSpaceRoomDispatch,
-  useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
 import {
   type NavigationState,
   useNavigationState,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  ContentTrailAttr,
+  ShowContentTrail,
+} from '@product/game-puzzle-shared/content-trail-selection';
+import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
+import {
+  useSpaceRoomDispatch,
+  useSpaceRoomSelector,
+} from '@product/spaces-client/use-space-room-selector';
 import type { Accessor } from 'solid-js';
 
 export function pickContentTrail(

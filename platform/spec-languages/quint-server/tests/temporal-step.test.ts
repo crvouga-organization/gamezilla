@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { temporalStep } from '@pkgs/quint-server-ts/temporal-step';
+import { present } from '@platform/assert-shared/present';
+import { temporalStep } from '@platform/quint-server/temporal-step';
 
 const model = (
   bindings: string,

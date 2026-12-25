@@ -218,7 +218,7 @@ describe('composition: what a screen may say about appearance', () => {
       hits('const a = <SearchIcon size="sm" tone="secondary" bold />;')
     ).toEqual([]);
     expect(
-      hits("import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';")
+      hits("import { iconPixels } from '@platform/ui-client/create-icon';")
     ).toHaveLength(1);
     expect(hits('const a = <Notice color="x" />;')).toEqual([]);
   });
@@ -232,7 +232,7 @@ describe('composition: what a screen may say about appearance', () => {
       []
     );
     expect(
-      hits("import { avatarPixels } from '@pkgs/ui-root-client-ts/avatar';")
+      hits("import { avatarPixels } from '@platform/ui-client/avatar';")
     ).toHaveLength(1);
   });
 

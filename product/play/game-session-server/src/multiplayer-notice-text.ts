@@ -1,13 +1,13 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  EVERYONE_LEFT,
-  STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
-import type { MultiplayerNoticeResult } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import type {
   GameNoticeText,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  EVERYONE_LEFT,
+  STAYED_AWAY,
+} from '@product/game-matchmaking-shared/match-presence';
+import type { MultiplayerNoticeResult } from '@product/game-matchmaking-shared/multiplayer-notices';
 
 type EndedGame = Pick<MultiplayerGame, 'reason' | 'white_ms'> &
   Partial<Pick<MultiplayerGame, 'black_ms' | 'red_ms' | 'blue_ms'>>;

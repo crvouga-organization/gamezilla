@@ -1,5 +1,5 @@
-import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { createScrollTarget } from '@platform/ui-client/scroll';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { onSettled, Show } from 'solid-js';
 

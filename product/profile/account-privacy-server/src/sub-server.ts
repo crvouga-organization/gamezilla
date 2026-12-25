@@ -1,6 +1,6 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import { defineSubServer } from '@product/app-module-shared/server';
 import { registerPrivacyConsumers } from './privacy-consumers';
 
 export function createAccountPrivacyServer(

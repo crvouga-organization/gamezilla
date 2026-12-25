@@ -1,4 +1,4 @@
-import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
+import { StoryCountingPreview } from '@product/puzzle-workspace-client/content-story.example';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';

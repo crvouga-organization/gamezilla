@@ -1,13 +1,16 @@
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ListEntry, OrderedList } from '@pkgs/ui-root-client-ts/semantic-list';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { ListEntry, OrderedList } from '@platform/ui-client/semantic-list';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import {
+  Related,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import {

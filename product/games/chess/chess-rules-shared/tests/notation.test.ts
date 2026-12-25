@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readNotation, writePgn } from '@pkgs/chess-rules-shared-ts/notation';
+import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
 
 test('PGN and black-to-move FEN retain the initial position and legal main line', () => {
   const line = readNotation('1. e4 e5 2. Nf3 Nc6', 64);

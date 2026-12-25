@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { actionLayout, parseAction } from './word-tiles-action';
 import { CELL_COUNT, layoutValid, sizeFor } from './word-tiles-board';
 import { RULESET, type WordTilesSeatCount } from './word-tiles-ruleset';

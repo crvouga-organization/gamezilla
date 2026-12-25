@@ -1,7 +1,4 @@
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import { Outage } from './outage';
 import type { Travel } from './travel';
 

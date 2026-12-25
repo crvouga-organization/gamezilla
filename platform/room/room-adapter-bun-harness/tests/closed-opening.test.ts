@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createBunRoomHost } from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { parseServerToClientWire } from '@pkgs/room-root-shared-ts/wire';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createBunRoomHost } from '@platform/room-adapter-bun-server/bun-room-host';
+import { gameRoomModule } from '@platform/room-harness/game-room';
+import { parseServerToClientWire } from '@platform/room-shared/wire';
 
 test('closing sixty-four opening sockets does not exhaust the roster', async () => {
   // regression: room-open-after-close-roster

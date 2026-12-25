@@ -1,6 +1,6 @@
-import { dailyPlanQuotaApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { dailyPlanQuotaApplicationLayer } from '@product/permissions-harness/application';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 
 bindDecisions({
   spec: 'daily-puzzle-play-limit',

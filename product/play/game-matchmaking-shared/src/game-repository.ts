@@ -1,12 +1,12 @@
-import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
   changeAvailabilities,
   lockOwners,
-} from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/matchmaking-sql-shared/owner-repository';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { idents, join } from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';

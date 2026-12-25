@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpaceDetailPhases } from '@libs/spaces-client-ts/space-detail-phases';
-import type { SpacePresence } from '@libs/spaces-shared-ts/resolve-space-presence';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { SpaceDetailPhases } from '@product/spaces-client/space-detail-phases';
+import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import { cleanup, render } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';

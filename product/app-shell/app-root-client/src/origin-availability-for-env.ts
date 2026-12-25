@@ -1,5 +1,5 @@
-import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createAlwaysAvailableOrigin } from '@pkgs/http-client-shared-ts/origin-availability';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createAlwaysAvailableOrigin } from '@platform/http-client-shared/origin-availability';
 
 const availabilityByEnv = new WeakMap<object, OriginAvailability>();
 

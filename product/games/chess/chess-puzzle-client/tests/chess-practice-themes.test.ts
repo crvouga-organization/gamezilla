@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CHESS_PUZZLE_THEMES } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
+import { CHESS_PUZZLE_THEMES } from '@product/chess-puzzle-shared/chess-puzzle-themes';
 import { chessPuzzlesClient } from '../src/chess-puzzles-client';
 
 test('practice prioritizes specific motifs and keeps the full chess feed filters', () => {

@@ -1,14 +1,14 @@
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
+} from '@product/game-matchmaking-shared/game-state';
+import { matchWinners } from '@product/game-matchmaking-shared/match-winners';
 import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { sideNames } from '@libs/game-session-client-ts/side-names';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { sideNames } from '@product/game-session-client/side-names';
 import { type Accessor, createMemo } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { useShownName } from './use-shown-name';

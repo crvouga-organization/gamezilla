@@ -1,20 +1,20 @@
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import type { SubClient } from '@libs/sub-client-ts/client';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import type { SubServer } from '@libs/sub-shared-ts/server';
-import type { EnvTime } from '@libs/sub-shared-ts/sync';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { ExternalReads } from '@platform/sync-engine-server/external-reads';
 import type {
   CatalogAction,
   CatalogProperty,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
+} from '@platform/test-runtime-shared/effect';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import type { SubClient } from '@product/app-module-client/client';
+import { composeSubs } from '@product/app-module-shared/compose';
+import type { SubManifest } from '@product/app-module-shared/manifest';
+import type { SubServer } from '@product/app-module-shared/server';
+import type { EnvTime } from '@product/app-module-shared/sync';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
 import { withHome } from './bare-home-client';
 import type {
   HarnessComposition,

@@ -1,9 +1,9 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { StatusIconSlot } from '@pkgs/ui-root-client-ts/status-icon-slot';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Button } from '@platform/ui-client/button';
+import { WifiOffIcon } from '@platform/ui-client/icons';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { StatusIconSlot } from '@platform/ui-client/status-icon-slot';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { runSqlCell } from '@pkgs/harness-console-client-ts/run-sql-cell';
-import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { raw, sql } from '@pkgs/sql-root-shared-ts/sql';
+import { executeSqlStatements } from '@platform/sql-client-shared/statements';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { raw, sql } from '@platform/sql-shared/sql';
+import { runSqlCell } from '@product/test-console-client/run-sql-cell';
 
 type TestClient = ReturnType<typeof SqlClientImplEmulatesSqlite.open>;
 

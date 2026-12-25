@@ -1,16 +1,16 @@
-import { CompanionLine } from '@pkgs/game-companion-client-ts/companion-line';
-import { EvaluationGraph } from '@pkgs/game-companion-client-ts/evaluation-graph';
-import {
-  EXAMPLE_VERDICTS,
-  exampleSides,
-} from '@pkgs/game-companion-client-ts/fixtures/review-example-data';
-import { ReviewReport } from '@pkgs/game-companion-client-ts/review-report';
 import {
   COMPANION_MOODS,
   MOVE_GRADES,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
+} from '@platform/turn-game-shared/game-companion';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { CompanionLine } from '@product/game-companion-client/companion-line';
+import { EvaluationGraph } from '@product/game-companion-client/evaluation-graph';
+import {
+  EXAMPLE_VERDICTS,
+  exampleSides,
+} from '@product/game-companion-client/fixtures/review-example-data';
+import { ReviewReport } from '@product/game-companion-client/review-report';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 

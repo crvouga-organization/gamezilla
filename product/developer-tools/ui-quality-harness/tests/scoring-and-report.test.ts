@@ -2,17 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   expandVisualScenarios,
   formFactorForWidth,
   parseBaselineSnapshot,
   parseShardOutput,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import {
   buildBaselineSnapshot,
   requireAccessibleStories,
   summarizeShards,
-} from '@pkgs/experience-coverage-harness-ts/report';
+} from '@product/experience-coverage-harness/report';
 import {
   averageAndNormalizeEmbeddings,
   decodeFloat32Base64,
@@ -23,20 +24,19 @@ import {
   promptsForFormFactor,
   scoreAgainstPrompts,
   screenCaptionOf,
-} from '@pkgs/experience-coverage-harness-ts/scoring';
+} from '@product/experience-coverage-harness/scoring';
 import {
   parseVlmCritiqueResponse,
   resolveVlmConfigFromEnv,
   runSelectiveVlmCritique,
   selectVlmCandidates,
-} from '@pkgs/experience-coverage-harness-ts/vlm-critique';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@product/experience-coverage-harness/vlm-critique';
 import {
   computeSlidingWindows,
   extractClipChwCrop,
   rgbBytesToClipChw,
-} from '@pkgs/ui-quality-shared-ts/preprocess';
-import { VIOLATION_CATEGORIES } from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/preprocess';
+import { VIOLATION_CATEGORIES } from '@product/ui-quality-shared/types';
 import { scenarioInventory } from '../scripts/ci-size';
 import { generateUiQualityReport } from '../scripts/report-cli';
 import {

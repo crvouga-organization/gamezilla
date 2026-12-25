@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { FriendSettings } from '@libs/game-session-client-ts/use-game-session-choices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { FriendSettings } from '@product/game-session-client/use-game-session-choices';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';

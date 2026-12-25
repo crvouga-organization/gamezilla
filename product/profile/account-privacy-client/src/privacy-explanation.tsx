@@ -1,8 +1,8 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

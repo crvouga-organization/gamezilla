@@ -1,8 +1,8 @@
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { createSignal, onCleanup } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import {

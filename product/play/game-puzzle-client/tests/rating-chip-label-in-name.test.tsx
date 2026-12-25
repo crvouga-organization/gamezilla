@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleRating } from '@libs/game-puzzle-client-ts/puzzle-rating';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { Activate } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   Status,
   Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import { PuzzleRating } from '@product/game-puzzle-client/puzzle-rating';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

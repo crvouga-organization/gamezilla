@@ -1,8 +1,8 @@
-import type { HarnessBillingProvider } from '@libs/harness-ts/billing';
-import { renewalChargedMs } from '@libs/harness-ts/billing';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { HarnessBillingProvider } from '@product/test-world-harness/billing';
+import { renewalChargedMs } from '@product/test-world-harness/billing';
 import fc from 'fast-check';
 import type { Weight } from './membership-actions';
 import { AT_PROVIDER, byPerson, liveOf } from './membership-actions';

@@ -1,4 +1,4 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For, Show } from 'solid-js';
 import type { PaletteRow } from '../command-palette-filter';

@@ -2,13 +2,13 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { nonDocsErrors } from './verify-pr-preflight';
 
-const SCREENS = 'libs/spaces-client-ts/src';
+const SCREENS = 'product/spaces/spaces-client/src';
 const MACRO = "import { t } from '@lingui/core/macro';\n";
 const JSX_MACRO =
-  "import {\n  Trans,\n} from '@pkgs/lingui-solid-client-ts/macro';\n";
+  "import {\n  Trans,\n} from '@platform/lingui-solid-client/macro';\n";
 
 const made = { root: '' };
 beforeEach(() => {
@@ -48,7 +48,7 @@ test('compiled, type-only and untranslated files pass', async () => {
       [`${SCREENS}/augmentation.ts`]:
         "import type {} from '@lingui/core/macro';\n",
       [`${SCREENS}/plain.ts`]: 'export {};\n',
-      'apps/product-api-ts/src/elsewhere.ts': MACRO,
+      'apps/api/src/elsewhere.ts': MACRO,
     })
   ).toEqual([]);
 });

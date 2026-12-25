@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { pgTypeToToken } from '@pkgs/db-schema-root-shared-ts/type-map';
-import type { IntrospectedColumn } from '@pkgs/db-schema-root-shared-ts/types';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { pgTypeToToken } from '@platform/db-schema-shared/type-map';
+import type { IntrospectedColumn } from '@platform/db-schema-shared/types';
 import { catalog, declared, table } from './planner-fixtures';
 
 describe('planServer — lossless repairs', () => {

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import {
   countdownCue,
   endingArrival,
@@ -7,8 +8,7 @@ import {
   lifecycleCues,
   momentCues,
   positionTransition,
-} from '@pkgs/turn-game-client-ts/game-cue-moments';
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/turn-game-client/game-cue-moments';
 
 const playing: GameCueMoment = {
   ...IDLE_MOMENT,

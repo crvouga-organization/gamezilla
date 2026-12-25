@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TrailArena } from '@pkgs/game-board-ui-client-ts/trail-arena';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TrailArena } from '@product/game-board-ui-client/trail-arena';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { openConcurrentPostgres } from '@pkgs/sql-client-root-harness-ts/open-concurrent-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { dumpData, loadData } from '@pkgs/sql-client-root-shared-ts/port';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { openConcurrentPostgres } from '@platform/sql-client-harness/open-concurrent-postgres';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { dumpData, loadData } from '@platform/sql-client-shared/port';
+import sql from '@platform/sql-shared/sql';
 
 test('portable JSON array cells are bound as JSON rather than native SQL arrays', async () => {
   // regression: postgres-checkpoint-json-array

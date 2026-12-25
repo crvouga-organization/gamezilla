@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 import { REPO_ROOT } from './spec-constants';
 
 export type Manifest = {

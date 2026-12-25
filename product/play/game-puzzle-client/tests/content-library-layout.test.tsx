@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext, TaskHistory } from '@pkgs/ui-semantic-client-ts/testing';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext, TaskHistory } from '@platform/ui-semantic-client/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';

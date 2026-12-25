@@ -1,26 +1,26 @@
-import { lightCyclesBotInput } from '@libs/light-cycles-shared-ts/light-cycles-bot';
+import { present } from '@platform/assert-shared/present';
+import type {
+  SimulationContext,
+  SimulationInput,
+} from '@platform/turn-game-shared/simulation';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import { lightCyclesBotInput } from '@product/light-cycles-shared/light-cycles-bot';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesConfig,
   type LightCyclesRiderCount,
   type LightCyclesSeat,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   LIGHT_CYCLES_HEADINGS,
   type LightCyclesHeading,
-} from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import type { LightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
+} from '@product/light-cycles-shared/light-cycles-heading';
+import type { LightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type {
-  SimulationContext,
-  SimulationInput,
-} from '@pkgs/turn-game-shared-ts/simulation';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 export type ScheduledTurn = {
   readonly seat: string;

@@ -1,11 +1,11 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   ContentChips,
   ContentDifficultyChip,
   ContentStatusChip,
-} from '@libs/puzzle-publication-client-ts/content-chips';
-import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Library } from '@pkgs/ui-records-client-ts/library';
+} from '@product/puzzle-publication-client/content-chips';
+import { Library } from '@product/ui-records-client/library';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import {

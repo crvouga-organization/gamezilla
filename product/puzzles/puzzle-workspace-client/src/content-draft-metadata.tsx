@@ -1,15 +1,15 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Field,
+  ResponseField,
+} from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   CONTENT_DIFFICULTIES,
   type ContentBody,
   listedDifficulty,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Field,
-  ResponseField,
-} from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/game-puzzle-shared/content-types';
 import type { JSX } from '@solidjs/web';
 
 function difficultyOptions(labels: Readonly<Record<string, string>>) {

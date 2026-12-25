@@ -1,7 +1,7 @@
-import { useOptionalOriginAvailability } from '@pkgs/http-client-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { ConnectionDiagnostics } from '@pkgs/ui-shell-client-ts/tasks';
+import { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { ConnectionDiagnostics } from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
 import { createConnectionCause } from './connection-copy';
 import { ConnectionScreenView } from './connection-screen-view';

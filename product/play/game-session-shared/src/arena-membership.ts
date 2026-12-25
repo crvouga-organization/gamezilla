@@ -1,5 +1,5 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import {
   type GameSession,
   GameSessionsAttr,

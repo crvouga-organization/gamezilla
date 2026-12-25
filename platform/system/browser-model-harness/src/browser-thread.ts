@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 const NESTED_TIMERS_MS = 4;
 const TIMERS_NEST_FREELY = 5;

@@ -1,11 +1,11 @@
-import type { NumberlinkHarness } from '@libs/numberlink-harness-ts/numberlink-system';
-import { NUMBERLINK_TARGET } from '@libs/numberlink-harness-ts/numberlink-system';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
+import type { NumberlinkHarness } from '@product/numberlink-harness/numberlink-system';
+import { NUMBERLINK_TARGET } from '@product/numberlink-harness/numberlink-system';
 
 type NumberlinkWorld = { readonly s: SystemScript<NumberlinkHarness> };
 export const { Given, When, Then } = stepsFor<NumberlinkWorld>();

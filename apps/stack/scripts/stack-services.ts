@@ -8,8 +8,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import { requireArray, requireRecord, requireString } from './json-shape';
 import type { LocalAdminIdentity } from './local-admin-accounts';
 import type { StackPlan } from './stack-plan';

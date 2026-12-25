@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentPublicationControlsView } from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { ContentPublicationControlsView } from '@product/puzzle-publication-client/content-publication-controls-view';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import type { Place } from './content-builder-fixtures';

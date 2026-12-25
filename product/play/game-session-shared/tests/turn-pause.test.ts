@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { RoomState } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { playGameSessionMove } from '../src/game-session-play';
 import {
   type GameSession,

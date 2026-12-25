@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
+import { present } from '@platform/assert-shared/present';
+import type { Gen } from '@platform/test-runtime-shared/gen';
 
 export function oneOf<T>(choices: readonly T[]): Gen<T> {
   return (rng) =>

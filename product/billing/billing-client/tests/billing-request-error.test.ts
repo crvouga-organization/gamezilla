@@ -1,24 +1,24 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { OperationWatch } from '@platform/sync-engine-snapshots-client/operation-observer';
 import {
   BillingRequestError,
   billingFailureIn,
   billingFailureOfRejection,
-} from '@libs/billing-client-ts/billing-request-error';
-import { openCheckout } from '@libs/billing-client-ts/open-checkout';
-import type { BillingOperationDeps } from '@libs/billing-client-ts/run-billing-operation';
+} from '@product/billing-client/billing-request-error';
+import { openCheckout } from '@product/billing-client/open-checkout';
+import type { BillingOperationDeps } from '@product/billing-client/run-billing-operation';
 import {
   runConfirmation,
   runProviderHandoff,
-} from '@libs/billing-client-ts/run-billing-operation';
+} from '@product/billing-client/run-billing-operation';
 import {
   confirmCheckoutReturn,
   openBillingPortal,
   startCheckout,
-} from '@libs/billing-shared-ts/billing-operations';
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { OperationWatch } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
+} from '@product/billing-shared/billing-operations';
 
 describe('billing operation failures', () => {
   // regression: billing-checkout-failure-generic-copy

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { PONG_CONFIG } from '@libs/pong-shared-ts/pong-config';
-import { pongCues } from '@libs/pong-shared-ts/pong-cues';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { PONG_CONFIG } from '@product/pong-shared/pong-config';
+import { pongCues } from '@product/pong-shared/pong-cues';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

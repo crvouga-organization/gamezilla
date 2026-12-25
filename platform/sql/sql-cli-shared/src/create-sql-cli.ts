@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 import { registerDescribeTableCommand } from './describe-table';
 import { registerHelpCommand } from './help';

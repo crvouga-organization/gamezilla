@@ -1,14 +1,14 @@
-import { FriendRequestRepository } from '@libs/friends-shared-ts/friend-request-repository';
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { FriendRequestRepository } from '@product/friends-shared/friend-request-repository';
 import {
   FriendRequestAccepted,
   FriendRequestClosed,
   FriendRequestSent,
-} from '@libs/friends-shared-ts/friends-outbox-messages';
-import { Notifications } from '@libs/notifications-server-ts/notifications-service';
-import type { PublishNotificationInput } from '@libs/notifications-shared-ts/publish-types';
-import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/friends-shared/friends-outbox-messages';
+import { Notifications } from '@product/notifications-server/notifications-service';
+import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
+import { ProfileReadRepository } from '@product/profile-shared/read-profile';
 
 const FRIENDS_NAMESPACE = 'friends' as const;
 const FRIEND_REQUEST_TYPE = 'friend-request' as const;

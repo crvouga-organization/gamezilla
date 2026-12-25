@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { CI_RUN_DEADLINE_SECONDS, taskBudgetSeconds } from './verify-budget';
 import { task } from './verify-shard-fixtures';
 import { redactSecrets, taskStream } from './verify-shard-stream';
@@ -15,9 +15,9 @@ import { estimateTask } from './verify-task-estimates';
 // regression: github-model-verifications-share-solver-slot
 test('cold chess, board and room model verifications use separate runners', () => {
   const tasks = [
-    task('@libs/chess-root-harness-ts#verify:models', 16),
-    task('@pkgs/chess-board-root-harness-ts#verify:models', 16),
-    task('@pkgs/room-root-harness-ts#verify:models', 18),
+    task('@product/chess-root-harness#verify:models', 16),
+    task('@product/chess-board-harness#verify:models', 16),
+    task('@platform/room-harness#verify:models', 18),
     ...Array.from({ length: 20 }, (_, i) => task(`pkg-${i}#test`, 30)),
   ];
   const plan = balanceShards(tasks, 16);
@@ -63,16 +63,16 @@ test('literal Turbo failure immediately identifies the task, command, elapsed ti
 test('shared builds and literal UI fan-in do not bind parallel tests to one owner', () => {
   const tasks = [
     task('ui-quality-check#build', 8),
-    task('@apps/product-ts#tc', 2),
-    task('@apps/product-ts#test:spec:0', 100),
+    task('@apps/stack#tc', 2),
+    task('@apps/stack#test:spec:0', 100),
     task('@product/billing#test:spec:0', 100),
-    task('@apps/product-ts#prepare:ui-quality', 5, [
-      '@apps/product-ts#test:spec:0',
+    task('@apps/stack#prepare:ui-quality', 5, [
+      '@apps/stack#test:spec:0',
       '@product/billing#test:spec:0',
     ]),
-    task('@apps/product-ts#verify:ui-quality', 60, [
-      '@apps/product-ts#prepare:ui-quality',
-      '@apps/product-ts#tc',
+    task('@apps/stack#verify:ui-quality', 60, [
+      '@apps/stack#prepare:ui-quality',
+      '@apps/stack#tc',
       'ui-quality-check#build',
     ]),
   ];
@@ -110,10 +110,10 @@ test('shared builds and literal UI fan-in do not bind parallel tests to one owne
 // regression: verify-dedicated-solver-balance-warning
 test('dedicated solver runners are not a pack imbalance', () => {
   const solvers = [
-    task('@apps/product-ts#test:contract', 86),
-    task('@pkgs/matchmaking-root-harness-ts#verify:models', 9),
+    task('@apps/stack#test:contract', 86),
+    task('@platform/matchmaking-harness#verify:models', 9),
     ...Array.from({ length: 10 }, (_, index) => ({
-      ...task(`@libs/chess-root-harness-ts#verify:models:${index}`, 16),
+      ...task(`@product/chess-root-harness#verify:models:${index}`, 16),
       durationSource: 'family' as const,
     })),
   ];
@@ -136,7 +136,7 @@ test('dedicated solver runners are not a pack imbalance', () => {
 // regression: verify-cold-corpus-overfills-forty-shards
 test('a cold corpus stays bounded at both forty and sixty-four runners', () => {
   const solvers = [
-    task('@apps/product-ts#test:contract', 86),
+    task('@apps/stack#test:contract', 86),
     ...Array.from({ length: 26 }, (_, index) =>
       task(`@product/pkg-${index}#verify:models`, 12)
     ),
@@ -214,14 +214,14 @@ test('progress and live timeouts use virtual time and completed artifacts, never
 test('a task longer than the shard target starts no runner for a few seconds of work', () => {
   const plan = balanceShards(
     [
-      task('@apps/product-ts#test:contract', 86),
-      task('@libs/chess-root-harness-ts#verify:models', 35),
-      task('@apps/product-api-ts#verify:latency', 133),
-      task('@libs/chess-root-harness-ts#test:spec:33', 97),
-      task('@libs/tools-harness-ts#test', 15),
-      task('@libs/tools-harness-ts#verify:root-lint', 9),
-      task('@libs/tools-harness-ts#verify:secrets', 1),
-      task('@libs/release-gate-harness-ts#ci:spec-ownership', 1),
+      task('@apps/stack#test:contract', 86),
+      task('@product/chess-root-harness#verify:models', 35),
+      task('@apps/api#verify:latency', 133),
+      task('@product/chess-root-harness#test:spec:33', 97),
+      task('@platform/workspace-cli-harness#test', 15),
+      task('@platform/workspace-cli-harness#verify:root-lint', 9),
+      task('@platform/workspace-cli-harness#verify:secrets', 1),
+      task('@product/release-gate-harness#ci:spec-ownership', 1),
     ],
     40,
     60
@@ -232,16 +232,16 @@ test('a task longer than the shard target starts no runner for a few seconds of 
   expect(
     started.map((shard) => shard.tasks.map((item) => item.taskId))
   ).toEqual([
-    ['@apps/product-ts#test:contract'],
-    ['@libs/chess-root-harness-ts#verify:models'],
-    ['@apps/product-api-ts#verify:latency'],
-    ['@libs/chess-root-harness-ts#test:spec:33'],
+    ['@apps/stack#test:contract'],
+    ['@product/chess-root-harness#verify:models'],
+    ['@apps/api#verify:latency'],
+    ['@product/chess-root-harness#test:spec:33'],
     [
-      '@libs/tools-harness-ts#test',
-      '@libs/tools-harness-ts#verify:root-lint',
+      '@platform/workspace-cli-harness#test',
+      '@platform/workspace-cli-harness#verify:root-lint',
       ...[
-        '@libs/release-gate-harness-ts#ci:spec-ownership',
-        '@libs/tools-harness-ts#verify:secrets',
+        '@product/release-gate-harness#ci:spec-ownership',
+        '@platform/workspace-cli-harness#verify:secrets',
       ].sort(),
     ],
   ]);
@@ -253,12 +253,12 @@ test('a task longer than the shard target starts no runner for a few seconds of 
 test('a narrowed plan leaves each uncached solver group alone on its runner', () => {
   const plan = balanceShards(
     [
-      task('@libs/chess-root-harness-ts#verify:models', 5),
-      task('@libs/chess-root-harness-ts#verify:models:7', 5),
-      task('@libs/profile-harness-ts#verify:models:2:8', 5),
-      task('@apps/product-ts#test:contract', 5),
+      task('@product/chess-root-harness#verify:models', 5),
+      task('@product/chess-root-harness#verify:models:7', 5),
+      task('@product/profile-harness#verify:models:2:8', 5),
+      task('@apps/stack#test:contract', 5),
       ...Array.from({ length: 6 }, (_, i) =>
-        task(`@libs/chess-root-harness-ts#test:spec:${i}`, 50)
+        task(`@product/chess-root-harness#test:spec:${i}`, 50)
       ),
       { ...task('cached#tc', 30), hit: true },
     ],
@@ -271,7 +271,7 @@ test('a narrowed plan leaves each uncached solver group alone on its runner', ()
     shard.tasks.some(
       (item) =>
         /#verify:models(?::\d+){0,2}$/.test(item.taskId) ||
-        item.taskId === '@apps/product-ts#test:contract'
+        item.taskId === '@apps/stack#test:contract'
     )
   );
   expect(solverShards).toHaveLength(4);
@@ -298,7 +298,7 @@ test('a task whose script exited non-zero is over, not "running" until its budge
   let now = 0;
   const logs: string[] = [];
   const stream = taskStream(
-    [task('@libs/tools-harness-ts#ci:x')],
+    [task('@platform/workspace-cli-harness#ci:x')],
     (l) => logs.push(l),
     {
       now: () => now,
@@ -307,7 +307,11 @@ test('a task whose script exited non-zero is over, not "running" until its budge
   );
   const send = (text: string, level = 'info') =>
     stream(
-      JSON.stringify({ source: '@libs/tools-harness-ts#ci:x', text, level })
+      JSON.stringify({
+        source: '@platform/workspace-cli-harness#ci:x',
+        text,
+        level,
+      })
     );
   send('cache miss, executing 0123456789abcdef');
   now = 40;
@@ -318,27 +322,27 @@ test('a task whose script exited non-zero is over, not "running" until its budge
   expect(logs.join('\n')).not.toContain('TIMEOUT');
   expect(stream.snapshot().running).toEqual([]);
   expect(stream.snapshot().failed.map((failed) => failed.taskId)).toEqual([
-    '@libs/tools-harness-ts#ci:x',
+    '@platform/workspace-cli-harness#ci:x',
   ]);
 });
 
 test('cold model verification tasks default to 300s fallback and timing-sensitive tasks spread across runners', () => {
-  expect(estimateTask('@libs/chess-root-harness-ts#verify:models', {})).toEqual(
+  expect(estimateTask('@product/chess-root-harness#verify:models', {})).toEqual(
     {
       seconds: 300,
       durationSource: 'fallback',
     }
   );
-  expect(estimateTask('@libs/chess-root-harness-ts#tc', {})).toEqual({
+  expect(estimateTask('@product/chess-root-harness#tc', {})).toEqual({
     seconds: 60,
     durationSource: 'fallback',
   });
 
   const plan = balanceShards(
     [
-      task('@apps/product-ts#test:release-journeys:0', 10),
-      task('@apps/product-ts#test:release-journeys:1', 10),
-      task('@pkgs/chess-board-root-harness-ts#test:contract', 10),
+      task('@apps/stack#test:release-journeys:0', 10),
+      task('@apps/stack#test:release-journeys:1', 10),
+      task('@product/chess-board-harness#test:contract', 10),
       task('@product/other#test', 10),
     ],
     4
@@ -348,8 +352,8 @@ test('cold model verification tasks default to 300s fallback and timing-sensitiv
     .filter((shard) =>
       shard.tasks.some(
         (item) =>
-          item.taskId.startsWith('@apps/product-ts#test:release-journeys:') ||
-          item.taskId === '@pkgs/chess-board-root-harness-ts#test:contract'
+          item.taskId.startsWith('@apps/stack#test:release-journeys:') ||
+          item.taskId === '@product/chess-board-harness#test:contract'
       )
     );
   expect(timingShards).toHaveLength(3);

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { setOriginAvailability } from '@libs/app-root-client-ts/origin-availability-for-env';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Capability } from '@platform/test-runtime-shared/runtime-types';
+import { setOriginAvailability } from '@product/app-root-client/origin-availability-for-env';
 import {
   restoreActorConnection,
   restoreNetwork,
-} from '@libs/harness-ts/actions';
-import { harnessClientServerFetch } from '@libs/harness-ts/client-server-fetch';
-import { harnessPartitionedError } from '@libs/harness-ts/net';
-import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Capability } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@product/test-world-harness/actions';
+import { harnessClientServerFetch } from '@product/test-world-harness/client-server-fetch';
+import { harnessPartitionedError } from '@product/test-world-harness/net';
+import { HARNESS_PRIMARY_SERVER_ID } from '@product/test-world-harness/server-nodes';
 import { virtualScheduler } from './provider-harness-fixture';
 import { unwired, unwiredDriver } from './unwired-driver';
 

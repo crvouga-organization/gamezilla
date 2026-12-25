@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createAuthenticatedFetch } from '@libs/app-root-shared-ts/create-authenticated-fetch';
+import { createAuthenticatedFetch } from '@product/app-root-shared/create-authenticated-fetch';
 
 // regression: avatar-tts-missing-request-auth
 test('authenticated requests carry current identity while preserving cancellation and custom headers', async () => {

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { ownSokobanDraft } from '@libs/sokoban-harness-ts/sokoban-building';
-import { playtestSokobanDraft } from '@libs/sokoban-harness-ts/sokoban-proof';
-import { screensOf } from '@libs/sokoban-harness-ts/sokoban-screen';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { ownSokobanDraft } from '@product/sokoban-harness/sokoban-building';
+import { playtestSokobanDraft } from '@product/sokoban-harness/sokoban-proof';
+import { screensOf } from '@product/sokoban-harness/sokoban-screen';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
 
 // regression: sokoban-playtest-withheld-harness-waits
 test('a playtest the builder withholds is refused, not awaited', async () => {

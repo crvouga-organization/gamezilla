@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const css = readFileSync(
   join(
     import.meta.dirname,
-    '../../ui-root-client-ts/src/preview-thumbnail/preview-thumbnail.module.css'
+    '../../../../platform/ui/ui-client/src/preview-thumbnail/preview-thumbnail.module.css'
   ),
   'utf8'
 );

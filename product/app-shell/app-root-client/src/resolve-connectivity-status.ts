@@ -1,5 +1,5 @@
-import type { SyncConnectionState } from '@pkgs/sync-engine-client-ts/sync-status';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { SyncConnectionState } from '@platform/sync-engine-client/sync-status';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 
 export function resolveConnectivityStatus(args: {
   readonly browserOnline: boolean;

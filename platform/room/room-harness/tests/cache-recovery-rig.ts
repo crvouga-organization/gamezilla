@@ -1,12 +1,12 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   committedSegmentKeyword,
   keyValueRoomClientKeywords,
-} from '@pkgs/room-root-client-ts/keys';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import { AddOne, gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
+} from '@platform/room-client/keys';
+import { RoomClient } from '@platform/room-client/room-client';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import { AddOne, gameRoomModule } from '@platform/room-harness/game-room';
 import { tallyEntry } from './client-rig';
 import { FakeTransport } from './fake-transport';
 import { testPorts } from './ports';

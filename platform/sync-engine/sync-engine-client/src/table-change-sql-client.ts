@@ -3,8 +3,8 @@ import {
   type PreparedStatement,
   type SqlClient,
   type SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import { bindTxToDb } from './merge-upsert';
 import type { TableChangeBus } from './table-change-bus';
 

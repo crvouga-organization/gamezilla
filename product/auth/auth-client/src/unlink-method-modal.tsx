@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 

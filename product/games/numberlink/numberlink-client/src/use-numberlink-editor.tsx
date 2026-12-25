@@ -1,18 +1,18 @@
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { decodeNumberlinkDraft } from '@libs/numberlink-shared-ts/numberlink-definition';
+import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
 import {
   canGenerate,
   generateNumberlink,
-} from '@libs/numberlink-shared-ts/numberlink-generate';
-import { reserved } from '@libs/numberlink-shared-ts/numberlink-terrain';
+} from '@product/numberlink-shared/numberlink-generate';
+import { reserved } from '@product/numberlink-shared/numberlink-terrain';
 import type {
   Cell,
   EndpointPair,
   NumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/numberlink-shared/numberlink-types';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   movedNumberlinkEndpoint,

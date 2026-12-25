@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
+import { present } from '@platform/assert-shared/present';
+import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
 import {
   numberlinkImportedPacks,
   numberlinkShippedPacks,
   numberlinkImportedSource as tsunagiCatalog,
-} from '@libs/numberlink-shared-ts/numberlink-catalog';
-import { witnessOf } from '@libs/numberlink-shared-ts/numberlink-catalog-puzzle';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
+} from '@product/numberlink-shared/numberlink-catalog';
+import { witnessOf } from '@product/numberlink-shared/numberlink-catalog-puzzle';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
 import {
   importedLevelSolves,
   importTsunagiLevel,
   parseTsunagiLevels,
   spellsBannedWord,
   spreadEvenly,
-} from '@libs/numberlink-shared-ts/tsunagi-import';
+} from '@product/numberlink-shared/tsunagi-import';
 import {
   TSUNAGI_PACK_SIZE,
   TSUNAGI_SIZES,
   TSUNAGI_SOURCE,
-} from '@libs/numberlink-shared-ts/tsunagi-sources';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/numberlink-shared/tsunagi-sources';
 
 const SAMPLE = `export const TSUNAGI_4: readonly (readonly [string, string])[] = [
   ["AB..B.CDEF.....A..E.C..DF", "ABBBBACDEFACDEFACDEFCCDDF"],

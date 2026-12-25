@@ -1,4 +1,4 @@
-import { sha256Hex } from '@pkgs/sync-engine-shared-ts/canonical';
+import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 
 export const GAME_PLATFORM_NAMESPACE = 'chess'; // @durable-name
 

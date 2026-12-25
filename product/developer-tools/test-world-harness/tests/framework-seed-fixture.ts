@@ -1,11 +1,11 @@
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
-import { outboxDeliveries } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { kvSchema } from '@platform/kv-shared/tables';
+import { outboxDeliveries } from '@platform/outbox-shared/tables';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 export const LEGACY_OUTBOX = registerTables([
   defineTable({

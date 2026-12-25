@@ -9,12 +9,15 @@ export type OpeningSubject = 'application' | 'installed' | 'site' | 'harness';
 
 const sources = {
   application: {
-    'browser-opening.html': 'pkgs/ui-shell-client-ts/src/browser-opening.html',
-    'browser-opening.css': 'pkgs/ui-shell-client-ts/src/browser-opening.css',
+    'browser-opening.html':
+      'product/app-shell/ui-shell-client/src/browser-opening.html',
+    'browser-opening.css':
+      'product/app-shell/ui-shell-client/src/browser-opening.css',
   },
   harness: {
-    'opening.html': 'pkgs/ui-shell-client-ts/src/harness-opening.html',
-    'opening.css': 'pkgs/ui-shell-client-ts/src/harness-opening.css',
+    'opening.html':
+      'product/app-shell/ui-shell-client/src/harness-opening.html',
+    'opening.css': 'product/app-shell/ui-shell-client/src/harness-opening.css',
   },
 } as const;
 
@@ -65,13 +68,14 @@ export function compileOpening(subject: OpeningSubject) {
   return {
     warmup: [
       ...(subject === 'site'
-        ? ['../../pkgs/ui-root-client-ts/src/private-workspace.css']
+        ? ['../../platform/ui/ui-client/src/private-workspace.css']
         : []),
-      '../../pkgs/tailwind-shared-ts/src/tailwind.css',
-      '../../pkgs/ui-root-client-ts/src/hosts.css',
+      '../../platform/ui/tailwind-shared/src/tailwind.css',
+      '../../platform/ui/ui-client/src/hosts.css',
     ],
     scopedName: subject === 'site' ? '_[hash:base64:9]' : null,
-    template: 'pkgs/ui-shell-client-ts/src/' + name + '-document.html',
+    template:
+      'product/app-shell/ui-shell-client/src/' + name + '-document.html',
     fragments: subject === 'harness' ? sources.harness : sources.application,
     format: (html: string) => {
       const paired = pairAppleLaunchImages(html);
@@ -83,7 +87,7 @@ export function compileOpening(subject: OpeningSubject) {
     recovery:
       subject === 'application' || subject === 'site'
         ? {
-            path: 'pkgs/ui-shell-client-ts/src/unregister.html',
+            path: 'product/app-shell/ui-shell-client/src/unregister.html',
             file: 'unregister.html',
           }
         : null,
@@ -117,7 +121,7 @@ const modules = new Map<string, Readonly<Record<string, Table>>>([
   ['tones.ts', tones],
 ]);
 export function compileTokenTables(id: string): string | null {
-  const marker = '/pkgs/ui-root-shared-ts/src/';
+  const marker = '/platform/ui/ui-shared/src/';
   const index = id.lastIndexOf(marker);
   if (index === -1) return null;
   const name = id.slice(index + marker.length);

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createComponent, flush } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from '../src/study-book';

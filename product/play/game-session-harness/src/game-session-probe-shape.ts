@@ -1,4 +1,4 @@
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import { isGameSession } from './game-session-json';
 import type { GameSessionProbe } from './game-session-probe';
 import type { JsonCheck } from './json-shape';

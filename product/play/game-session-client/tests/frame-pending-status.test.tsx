@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   FrameErrorView,
   FrameStatusView,
-} from '@libs/game-session-client-ts/game-frame-status-view';
+} from '@product/game-session-client/game-frame-status-view';
 import {
   gameSessionCanMove,
   livePlayerSide,
-} from '@libs/game-session-client-ts/game-session-can-move';
-import { useFrameStatus } from '@libs/game-session-client-ts/game-session-status';
-import { frameSeatDeciding } from '@libs/game-session-client-ts/use-frame-seats';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-client/game-session-can-move';
+import { useFrameStatus } from '@product/game-session-client/game-session-status';
+import { frameSeatDeciding } from '@product/game-session-client/use-frame-seats';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { screen } from '@solidjs/testing-library';
 import {
   pendingFrameModel,

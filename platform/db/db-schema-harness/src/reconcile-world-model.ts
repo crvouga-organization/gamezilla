@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { createFaultController, Fault } from './fault-client';
 import type { ChainVersion, Mutation } from './schema-chain';
 

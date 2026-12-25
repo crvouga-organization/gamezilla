@@ -1,13 +1,13 @@
-import { givenMultiplayerClock } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
+import { givenMultiplayerClock } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   acceptedMoves,
   bothBoards,
   matchedGameOf,
   pairOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { turnGameOf } from './game-world';
 import { pairedAt } from './matched-game';

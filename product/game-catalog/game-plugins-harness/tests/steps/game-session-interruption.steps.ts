@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { setGameSessionAvailability } from '@libs/game-session-harness-ts/game-session-availability';
-import { gameSessionClaimWinOffered } from '@libs/game-session-harness-ts/game-session-reads';
-import { Given, Then } from '@libs/harness-ts/define';
+import { setGameSessionAvailability } from '@product/game-session-harness/game-session-availability';
+import { gameSessionClaimWinOffered } from '@product/game-session-harness/game-session-reads';
+import { Given, Then } from '@product/test-world-harness/define';
 import { toldOf } from './game-session-set-up-world';
 import { spaceLinkOf } from './game-world';
 

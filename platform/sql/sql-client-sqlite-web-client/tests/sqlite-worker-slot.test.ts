@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSqliteWorkerSlot } from '@pkgs/sql-client-sqlite-web-client-ts/sqlite-worker-slot';
-import type { SqliteWorkerHandle } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
+import { present } from '@platform/assert-shared/present';
+import { createSqliteWorkerSlot } from '@platform/sql-client-sqlite-web-client/sqlite-worker-slot';
+import type { SqliteWorkerHandle } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 
 type FakeWorker = SqliteWorkerHandle & {
   readonly name: string;

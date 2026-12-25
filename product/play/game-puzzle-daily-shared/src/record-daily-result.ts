@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { assert } from '@platform/assert-shared/singleton';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   type DailyPuzzles,
   lastDailyDayOf,
   utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 import type { DailyResultRow } from './daily-results';
 
 export type FinishedDailyTry = {

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { resolveChessPuzzlesLoadFilePath } from '@libs/chess-puzzle-server-ts/load-file';
+import { resolveChessPuzzlesLoadFilePath } from '@product/chess-puzzle-server/load-file';
 
 // regression: deploy-chess-puzzle-load-file-missing
 test('the deploy package contains its configured chess puzzle load file', async () => {

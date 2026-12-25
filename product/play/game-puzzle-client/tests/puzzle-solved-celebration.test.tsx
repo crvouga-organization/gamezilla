@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

@@ -1,7 +1,7 @@
-import { chessLesson } from '@libs/chess-root-client-ts/chess-lesson';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { chessLesson } from '@product/chess-root-client/chess-lesson';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const QUEEN_SQUARE = 'd7';
 

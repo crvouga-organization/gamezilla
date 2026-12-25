@@ -1,11 +1,11 @@
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import type {
   LightCyclesCrash,
   LightCyclesRider,
   LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/light-cycles-shared/light-cycles-state';
 import {
   cellName,
   LIGHT_CYCLES_RIDER_NAMES,

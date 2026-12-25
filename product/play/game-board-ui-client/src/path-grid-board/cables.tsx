@@ -1,7 +1,7 @@
 import {
   PATH_ART,
   pathColor,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';

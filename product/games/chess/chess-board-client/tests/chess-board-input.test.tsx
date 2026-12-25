@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   avatarTransform,
   dragGeometry,
   TOUCH_ZOOM,
-} from '@pkgs/chess-board-root-shared-ts/piece-drag';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-shared/piece-drag';
 import fc from 'fast-check';
 import type { MountedBoard } from './board-fixture';
 import {

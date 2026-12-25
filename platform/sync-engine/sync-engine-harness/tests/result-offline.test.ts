@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   serverRejectNote,
   setNote,
-} from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleQueryRegistry } from '@pkgs/sync-engine-harness-ts/registries';
+} from '@platform/sync-engine-harness/mutations';
+import { exampleQueryRegistry } from '@platform/sync-engine-harness/registries';
 import {
   authorLeaderboard,
   notesTotal,
-} from '@pkgs/sync-engine-harness-ts/result-queries';
-import type { ResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import { openResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import { prewarmSpecs } from '@pkgs/sync-engine-results-shared-ts/session-queries';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-harness/result-queries';
+import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
+import { openResultWorld } from '@platform/sync-engine-harness/result-world';
+import { prewarmSpecs } from '@platform/sync-engine-results-shared/session-queries';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 
 const openedWorlds: ResultWorld[] = [];
 

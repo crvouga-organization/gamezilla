@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
   sideToMove,
   spendMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 
 const game: MultiplayerGame = {
   id: 'match',

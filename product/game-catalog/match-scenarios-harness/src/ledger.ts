@@ -1,9 +1,9 @@
-import type { Reply } from '@libs/command-server-harness-ts/command-server';
-import type { RoomDecision } from '@libs/command-server-harness-ts/server-rooms';
-import type { Saver } from '@libs/command-server-harness-ts/server-saves';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assert } from '@platform/assert-shared/singleton';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { Reply } from '@product/command-server-harness/command-server';
+import type { RoomDecision } from '@product/command-server-harness/server-rooms';
+import type { Saver } from '@product/command-server-harness/server-saves';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import type { Account } from './account';
 import { accountOf, isPlayedBy, sameAccount } from './account';
 import { choiceNamed, isOffered } from './choices';

@@ -1,4 +1,4 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import {
   ActivityIcon,
   ArrowLeftRightIcon,
@@ -49,13 +49,13 @@ import {
   WifiIcon,
   WifiOffIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow, MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
+} from '@platform/ui-client/icons';
+import { MenuList } from '@platform/ui-client/menu-list';
+import { MenuRow, MenuRowActionMark } from '@platform/ui-client/menu-row';
 import {
   MenuSection,
   MenuSectionContent,
-} from '@pkgs/ui-root-client-ts/menu-section';
+} from '@platform/ui-client/menu-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { Tracking } from './structure-policy';
@@ -383,7 +383,7 @@ import {
   type OverflowMenuAction,
   OverflowMenuButton,
   type OverflowMenuHeader,
-} from '@pkgs/ui-root-client-ts/overflow-menu-button';
+} from '@platform/ui-client/overflow-menu-button';
 import {
   type Option,
   type OptionScope,
@@ -456,7 +456,7 @@ import {
   LiveSpacePillReservation,
   useActivityLocation,
   useAppFrameDockedPill,
-} from '@pkgs/ui-root-client-ts/app-bar';
+} from '@platform/ui-client/app-bar';
 
 /**
  * The row a `Resume` will take above the tab bar, held empty while the

@@ -1,5 +1,5 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Button } from '@platform/ui-client/button';
+import { P } from '@platform/ui-client/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { WordTileWorkbench } from './index';
 

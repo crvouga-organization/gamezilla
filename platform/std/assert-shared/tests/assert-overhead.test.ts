@@ -1,8 +1,8 @@
 // @io-wall-ok clock
 import { expect, test } from 'bun:test';
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Assert } from '@platform/assert-shared/assert';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 
 const ITERATIONS = 200_000;
 const BUDGET_MS = 500;

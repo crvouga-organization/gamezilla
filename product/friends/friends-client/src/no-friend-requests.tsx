@@ -1,8 +1,8 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 
 import type { JSX } from '@solidjs/web';
 

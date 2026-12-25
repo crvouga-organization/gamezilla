@@ -1,6 +1,6 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { ActiveSpaceBody } from './active-space-body';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';

@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
-import { alertRules } from '@libs/observability-server-ts/alert-rules';
-import { sloAlerts, tiersFor } from '@libs/observability-server-ts/slo-alerts';
-import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
+import type { OpenSloDoc } from '@platform/openslo-shared/model';
+import { alertRules } from '@product/infra-observability-server/alert-rules';
+import {
+  sloAlerts,
+  tiersFor,
+} from '@product/infra-observability-server/slo-alerts';
 import { objectiveFiles } from './specs';
 
 function integrityDocument(): OpenSloDoc {

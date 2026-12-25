@@ -1,31 +1,31 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import {
-  ContentDifficultyChip,
-  ContentKindChip,
-  ContentRowCaption,
-} from '@libs/puzzle-publication-client-ts/content-chips';
 import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Publication } from '@pkgs/ui-records-client-ts/library';
-import { Continuation } from '@pkgs/ui-records-client-ts/listing';
-import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action, Activate } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
   EntryOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   Related,
   Section,
   Task,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-section';
+import { Progress } from '@platform/ui-semantic-client/semantic-session';
 import {
   Empty,
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
+import {
+  ContentDifficultyChip,
+  ContentKindChip,
+  ContentRowCaption,
+} from '@product/puzzle-publication-client/content-chips';
+import { Publication } from '@product/ui-records-client/library';
+import { Continuation } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';

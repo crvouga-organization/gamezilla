@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import type {
   PreparedStatement,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import type {
   ActiveTx,
   OwnerHandlerDeps,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/owner-handlers';
-import { handleOwnerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/owner-handlers';
-import { parseRowList } from '@pkgs/sql-client-sqlite-web-shared-ts/row-list';
-import { RPC_ERROR_TX_ABORTED } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/owner-handlers';
+import { handleOwnerRequest } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
+import { parseRowList } from '@platform/sql-client-sqlite-web-shared/row-list';
+import { RPC_ERROR_TX_ABORTED } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 function mockTimers() {
   return {

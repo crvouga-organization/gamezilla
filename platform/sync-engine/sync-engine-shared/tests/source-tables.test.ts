@@ -1,11 +1,11 @@
 import { describe, expect, spyOn, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   classify,
   hasReturningClause,
   parseSqlAst,
   selectSourceTables,
-} from '@pkgs/sync-engine-shared-ts/classify';
+} from '@platform/sync-engine-shared/classify';
 import { Parser } from 'node-sql-parser/build/postgresql';
 
 describe('selectSourceTables', () => {

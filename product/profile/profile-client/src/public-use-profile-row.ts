@@ -1,6 +1,6 @@
-import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
-import { profileRowByIdSql } from '@libs/profile-shared-ts/profile-row-sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
+import { profileRowByIdSql } from '@product/profile-shared/profile-row-sql';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type ProfileRowState = {

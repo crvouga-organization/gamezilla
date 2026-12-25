@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   SpaceMembersRoomAttr,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { isArenaResignation } from '../src/arena-fixture';
 import { tournamentResults } from '../src/competition-results';
 import { defineGame } from '../src/game-definition';

@@ -1,15 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import {
   base64ToBytes,
   bytesToBase64,
-} from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { BlobRefusalCode } from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import type { BlobRefusalCode } from '@platform/sync-engine-shared/failures';
 
 const SQLITE_VARS = 500;
 const MAX_ID_CHUNKS = 1_000_000;

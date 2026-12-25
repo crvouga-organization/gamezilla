@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { generateCompanion } from '@pkgs/tts-elevenlabs-server-ts/generate-companion';
-import { companionScript } from '@pkgs/tts-root-shared-ts/companion-script';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { companionScript } from '@platform/tts-shared/companion-script';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
+import { generateCompanion } from '@product/companion-audio-server/generate-companion';
 
 test('a cold build writes each clip, a warm build needs no key, and repair only generates the missing clip', async () => {
   const store = new ObjectStoreImplInMemory();

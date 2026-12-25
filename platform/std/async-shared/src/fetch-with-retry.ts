@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 
 export interface FetchRetryOptions {
   readonly attempts?: number;

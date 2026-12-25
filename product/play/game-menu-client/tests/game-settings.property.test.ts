@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   assertGameSettings,
   GAME_SETTINGS_ROOT,
@@ -14,13 +15,12 @@ import {
   gameSettingsPermissions,
   gameSettingsRows,
   gameSettingsTree,
-} from '@libs/game-menu-client-ts/game-settings';
+} from '@product/game-menu-client/game-settings';
 import {
   type AppGrantKey,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { placeIn, stageShows } from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/permissions-shared/permission-catalog';
+import { placeIn, stageShows } from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
 const PERMISSIONS: readonly AppGrantKey[] = [

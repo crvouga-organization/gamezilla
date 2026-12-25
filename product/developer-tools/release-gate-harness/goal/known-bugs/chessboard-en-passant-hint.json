@@ -1,4 +1,4 @@
 {
   "summary": "An empty en passant destination is painted as a quiet move rather than a capture.",
-  "regressionTest": "specs/chess/board-annotations.feature"
+  "regressionTest": "product/games/chess/specs/board-annotations.feature"
 }

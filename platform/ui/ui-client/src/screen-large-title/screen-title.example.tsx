@@ -1,4 +1,4 @@
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { ScreenBase } from '@platform/ui-client/screen-base';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

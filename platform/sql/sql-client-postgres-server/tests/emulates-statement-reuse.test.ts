@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { adaptEmulatesPostgresAsPool } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+import { adaptEmulatesPostgresAsPool } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import {
   type BindValue,
   Database,

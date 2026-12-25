@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { AccessInputs } from '@libs/permissions-shared-ts/access-facts';
+import type { AccessInputs } from '@product/permissions-shared/access-facts';
 import {
   governingSubscription,
   readSubscriptionSnapshot,
-} from '@libs/permissions-shared-ts/access-facts';
-import { resolvePlanRole } from '@libs/permissions-shared-ts/access-model';
-import { ROLE } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/access-facts';
+import { resolvePlanRole } from '@product/permissions-shared/access-model';
+import { ROLE } from '@product/permissions-shared/permission-catalog';
 
 const GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 

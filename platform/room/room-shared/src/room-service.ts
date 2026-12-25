@@ -1,4 +1,4 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import type { RoomError, RoomState } from './types';
 import { buildValueTree, defineOwnMember, type ValueTask } from './value-tree';
 

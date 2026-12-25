@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { startSpaceHostSchedules } from '@libs/spaces-client-ts/space-host-schedules';
-import { CounterRoomAttr, Increment } from '@libs/spaces-shared-ts/counter';
 import {
   createHarnessClock,
   type HarnessClock,
-} from '@pkgs/clock-shared-ts/harness-clock';
-import { ScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/clock-shared/harness-clock';
+import { ScheduleEffect } from '@platform/room-shared/builtin';
+import { startSpaceHostSchedules } from '@product/spaces-client/space-host-schedules';
+import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 
 const ROUND_TRIP_MS = 50;
 const TURN_MS = 60_000;

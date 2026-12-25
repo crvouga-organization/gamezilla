@@ -1,21 +1,21 @@
 import { Database } from 'bun:sqlite';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type {
   Mutation,
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type {
   HarnessClient,
   HarnessClientDbBundle,

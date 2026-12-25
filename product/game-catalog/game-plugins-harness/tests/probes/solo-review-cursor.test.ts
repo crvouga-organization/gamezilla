@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
 import {
   type PuzzleReviewBoardModel,
   usePuzzleReviewBoard,
-} from '@libs/game-puzzle-client-ts/use-puzzle-review-board';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-client/use-puzzle-review-board';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { render } from '@solidjs/web';
 import { createComponent, createSignal, flush } from 'solid-js';
 import { COUNTING_RACE_GAME } from '../reference-game/counting-race-game';

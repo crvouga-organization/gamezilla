@@ -1,9 +1,9 @@
-import { providerLogo as providerLogoFor } from '@libs/infra-shared-ts/infra-kinds';
+import { providerLogo as providerLogoFor } from '@product/infra-shared/infra-kinds';
 import type {
   EnvModel,
   ModuleModel,
   StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
+} from '@product/infra-shared/infra-model-types';
 import { moduleGraph, overviewGraph } from './infra-render-cards';
 import { renderGraph } from './infra-render-graph';
 import { logoRow, logoTile } from './infra-render-logo';

@@ -1,8 +1,8 @@
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { joinMultiplayerSpace } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { joinMultiplayerSpace } from '@product/game-matchmaking-harness/multiplayer-board';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   "{actor} is a guest watching {actor}'s multiplayer game",

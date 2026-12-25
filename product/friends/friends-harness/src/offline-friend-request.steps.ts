@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
   blockRevealed,
   requestUnavailableRefusal,

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { fieldOf, listItems, parseWorkflowYaml } from './workflow-yaml';
 
 function sizingEnv(dir: string) {
@@ -21,7 +21,7 @@ function sizingEnv(dir: string) {
 function sizingCommand() {
   const source = parseWorkflowYaml(
     readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
       'utf8'
     ),
     'verify-pr.yml'
@@ -36,35 +36,68 @@ function sizingCommand() {
 const PR_SIZING_CASES = [
   [1, { filename: 'README.md' }, 1],
   [1, { filename: 'mise.toml' }, 12],
-  [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
-  [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
-  [1, { filename: 'specs/play/a.feature', status: 'removed' }, 12],
-  [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
+  [
+    1,
+    {
+      filename:
+        'product/developer-tools/test-world-harness/scripts/spec-parts.ts',
+    },
+    12,
+  ],
+  [
+    1,
+    { filename: 'product/developer-tools/test-world-harness/turbo.json' },
+    12,
+  ],
+  [1, { filename: 'product/play/specs/a.feature', status: 'removed' }, 12],
+  [
+    1,
+    { filename: 'platform/turn-game/turn-game-shared/src/game-simulation.ts' },
+    12,
+  ],
   [
     1,
     {
       filename: 'other.ts',
-      previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
+      previous_filename: 'product/play/game-simulation-shared/src/replica.ts',
     },
     12,
   ],
-  [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
-  [1, { filename: 'pkgs/matchmaking-root-harness-ts/src/system.ts' }, 1],
-  [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 2],
-  [1, { filename: 'libs/storage-scenarios-harness-ts/src/outbox-world.ts' }, 2],
-  [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
-  [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
+  [8, { filename: 'apps/stack/src/main.tsx' }, 2],
+  [
+    1,
+    { filename: 'platform/matchmaking/matchmaking-harness/src/system.ts' },
+    1,
+  ],
+  [1, { filename: 'product/games/chess/chess-board-harness/src/scene.ts' }, 2],
+  [
+    1,
+    { filename: 'platform/db/storage-scenarios-harness/src/outbox-world.ts' },
+    2,
+  ],
+  [41, { filename: 'product/profile/profile-client/tests/example.test.ts' }, 1],
+  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 12],
   [
     1,
     {
-      filename: 'libs/infra-shared-ts/tofu/modules/object-store/main.tf',
+      filename:
+        'product/infrastructure/infra-shared/tofu/modules/object-store/main.tf',
     },
     12,
   ],
-  [1, { filename: 'libs/infra-shared-ts/tofu/modules/repository/main.tf' }, 1],
   [
     1,
-    { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
+    {
+      filename:
+        'product/infrastructure/infra-shared/tofu/modules/repository/main.tf',
+    },
+    1,
+  ],
+  [
+    1,
+    {
+      filename: 'product/play/game-puzzle-client/src/puzzle-interaction-db.ts',
+    },
     12,
   ],
   [101, { filename: 'README.md' }, 12],
@@ -88,7 +121,7 @@ test('PR sizing accounts for shared sources and renames', () => {
         NUMBER: '1',
         COUNT: String(count),
         PR_HEAD: 'test-head',
-        LOCK: join(import.meta.dirname, '../../../bun.lock'),
+        LOCK: join(import.meta.dirname, '../../../../bun.lock'),
         FILES: JSON.stringify(Array.from({ length: count }, () => file)),
       };
       writeFileSync(env.GITHUB_OUTPUT, '');
@@ -130,7 +163,11 @@ test('only narrow follow-ups to substantially completed runs reduce runner deman
     const file = '.github/workflows/verify-pr.yml';
     for (const [passed, change, expected, elapsed = 50] of [
       [12, { filename: file }, 4],
-      [9, { filename: 'libs/tools-harness-ts/scripts/verify.ts' }, 6],
+      [
+        9,
+        { filename: 'platform/build/workspace-cli-harness/scripts/verify.ts' },
+        6,
+      ],
       [8, { filename: file }, 12],
       [10, { filename: file }, 12, 121],
       [12, { filename: 'turbo.json' }, 12],
@@ -181,11 +218,16 @@ test('PR sizing reuses admission metadata without repeating file or lock request
     writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
     writeFileSync(
       join(dir, 'pr-files'),
-      JSON.stringify([{ filename: 'libs/harness-ts/scripts/spec-parts.ts' }])
+      JSON.stringify([
+        {
+          filename:
+            'product/developer-tools/test-world-harness/scripts/spec-parts.ts',
+        },
+      ])
     );
     writeFileSync(
       join(dir, 'pr-lock'),
-      readFileSync(join(import.meta.dirname, '../../../bun.lock'))
+      readFileSync(join(import.meta.dirname, '../../../../bun.lock'))
     );
     const env = { ...sizingEnv(dir), COUNT: '1' };
     expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);

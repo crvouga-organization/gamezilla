@@ -4,7 +4,7 @@ import {
   type AgentSpec,
   type AgentTool,
   SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+} from '@platform/os-server/tool-form';
 
 const help = {
   commands: ['--list', '--describe ID', '--run ID [--stdin] [--apply]'],
@@ -15,7 +15,7 @@ const help = {
   output:
     'One JSON object. Check ok and the exit status. Failures can include partial results.',
   example:
-    'echo \'{"scope":"declared","pkg":"@pkgs/os-server-ts"}\' | bun run tools --run deps:graph --stdin',
+    'echo \'{"scope":"declared","pkg":"@platform/os-server"}\' | bun run tools --run deps:graph --stdin',
 };
 type Registry = {
   list: () => { id: string; title: string; group: string }[];

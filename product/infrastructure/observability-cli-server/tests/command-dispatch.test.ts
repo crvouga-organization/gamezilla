@@ -1,9 +1,9 @@
 // @io-wall-ok timers
 import { describe, expect, test } from 'bun:test';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
-import { HELP } from '@pkgs/observability-cli-shared-ts/help';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
+import { HELP } from '@platform/observability-cli-shared/help';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 import { platformCommand } from '../src/platform-command';
 import {
   createGymFixtures,

@@ -1,21 +1,21 @@
-import { dealPoints } from '@libs/hearts-shared-ts/hearts-cards';
-import {
-  decodeHearts,
-  HEARTS_SIDES,
-  positionRules,
-  seatOfSide,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { moonShot } from '@libs/hearts-shared-ts/hearts-tricks';
-import { JACK_OF_DIAMONDS_BONUS } from '@libs/hearts-shared-ts/hearts-variants';
 import { t } from '@lingui/core/macro';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { MoonChoicePrompt } from '@pkgs/hearts-board-client-ts/deal';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/clock-client/solid';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { MoonChoicePrompt } from '@product/hearts-board-client/deal';
+import { dealPoints } from '@product/hearts-shared/hearts-cards';
+import {
+  decodeHearts,
+  HEARTS_SIDES,
+  positionRules,
+  seatOfSide,
+} from '@product/hearts-shared/hearts-position';
+import { moonShot } from '@product/hearts-shared/hearts-tricks';
+import { JACK_OF_DIAMONDS_BONUS } from '@product/hearts-shared/hearts-variants';
 import { createEffect, onCleanup } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 

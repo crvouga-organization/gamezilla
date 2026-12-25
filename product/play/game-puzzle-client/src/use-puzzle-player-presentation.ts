@@ -1,5 +1,5 @@
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { puzzleStatusKindFromState } from '@libs/game-puzzle-shared-ts/status-kind';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { puzzleStatusKindFromState } from '@product/game-puzzle-shared/status-kind';
 import { type Accessor, createMemo } from 'solid-js';
 import type { PuzzleAttempt, PuzzleCompanionLine } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';

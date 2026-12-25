@@ -1,5 +1,5 @@
 {
-  "name": "@libs/chess-rules-shared-ts",
+  "name": "@product/chess-match-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,27 +10,27 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/chess-companion-shared-ts": "workspace:*",
-    "@pkgs/chess-rules-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/chess-companion-shared": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
     "chess.js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "chess",
   "language": "typescript"
 }

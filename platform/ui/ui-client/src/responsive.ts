@@ -1,5 +1,5 @@
-import type { BreakpointToken } from '@pkgs/ui-root-shared-ts/token-names';
-import { BREAKPOINT_TOKENS } from '@pkgs/ui-root-shared-ts/token-names';
+import type { BreakpointToken } from '@platform/ui-shared/token-names';
+import { BREAKPOINT_TOKENS } from '@platform/ui-shared/token-names';
 
 export type Responsive<T> =
   | T

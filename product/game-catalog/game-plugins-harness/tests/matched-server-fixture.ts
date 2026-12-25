@@ -1,35 +1,35 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
 import {
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type ComputedResult,
   isComputedResult,
-} from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/result-query';
 import {
   createTurnGames,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { present } from './present-value';
 
 export const MATCHED_GAMES = createTurnGames(

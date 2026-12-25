@@ -1,21 +1,21 @@
 import { mock } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   MatchmakingScreenView,
   type MatchmakingScreenViewProps,
-} from '@libs/game-matchmaking-client-ts/matchmaking-screen-view';
+} from '@product/game-matchmaking-client/matchmaking-screen-view';
 import type {
   MultiplayerGameCommands,
   MultiplayerGameView,
-} from '@libs/game-matchmaking-client-ts/multiplayer-game-view';
-import type { MultiplayerStage } from '@libs/game-matchmaking-client-ts/use-multiplayer-stage';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-matchmaking-client/multiplayer-game-view';
+import type { MultiplayerStage } from '@product/game-matchmaking-client/use-multiplayer-stage';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
+import { Playfield } from '@product/game-ui-client/game-activity';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

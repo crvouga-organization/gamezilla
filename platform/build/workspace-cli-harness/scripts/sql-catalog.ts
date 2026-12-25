@@ -63,15 +63,15 @@ export const SQL_CATALOG_GLOBS = [
   ...repositoryWorkspace()
     .packages.filter((pkg) => pkg.tier === 'product')
     .map((pkg) => pkg.dir + '/src/**/*table*.ts'),
-  'libs/game-session-sub-shared-ts/src/game-session-seats.ts',
-  'libs/game-session-sub-shared-ts/src/lesson-completions.ts',
-  'pkgs/auth-inhouse-shared-ts/src/tables.ts',
-  'pkgs/entity-store-shared-ts/src/tables.ts',
-  'pkgs/kv-root-shared-ts/src/tables.ts',
-  'pkgs/matchmaking-sql-shared-ts/src/tables.ts',
-  'pkgs/outbox-shared-ts/src/tables.ts',
-  'pkgs/sync-engine-client-ts/src/local-schema.ts',
-  'pkgs/sync-engine-shared-ts/src/tables.ts',
+  'product/play/game-session-app-module-shared/src/game-session-seats.ts',
+  'product/play/game-session-app-module-shared/src/lesson-completions.ts',
+  'platform/sign-in/sign-in-inhouse-shared/src/tables.ts',
+  'platform/db/entity-store-shared/src/tables.ts',
+  'platform/kv/kv-shared/src/tables.ts',
+  'platform/matchmaking/matchmaking-sql-shared/src/tables.ts',
+  'platform/outbox/outbox-shared/src/tables.ts',
+  'platform/sync-engine/sync-engine-client/src/local-schema.ts',
+  'platform/sync-engine/sync-engine-shared/src/tables.ts',
 ] as const;
 
 export function isSqlCatalogSource(path: string): boolean {

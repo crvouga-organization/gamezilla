@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   expandVisualScenarios,
   parseShardOutput,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import { storyCatalog, storyScope } from '../scripts/prepare';
 import { fixtureScore, fixtureShard } from './report-fixture';
 

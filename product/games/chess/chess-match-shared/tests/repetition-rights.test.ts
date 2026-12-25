@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { moveUci } from '@pkgs/chess-companion-shared-ts/engine-move-code';
-import { engineLegalMoves } from '@pkgs/chess-companion-shared-ts/engine-moves';
-import { EnginePosition } from '@pkgs/chess-companion-shared-ts/engine-position';
+import { present } from '@platform/assert-shared/present';
+import { moveUci } from '@product/chess-companion-shared/engine-move-code';
+import { engineLegalMoves } from '@product/chess-companion-shared/engine-moves';
+import { EnginePosition } from '@product/chess-companion-shared/engine-position';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 const cycle = ['e1d1', 'g8h8', 'd1e1', 'h8g8'];

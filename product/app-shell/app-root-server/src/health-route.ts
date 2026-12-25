@@ -1,4 +1,4 @@
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import { Hono } from 'hono';
 import {
   HEALTH_HEADERS,

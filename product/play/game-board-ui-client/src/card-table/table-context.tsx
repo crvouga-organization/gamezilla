@@ -1,8 +1,5 @@
-import {
-  useThemeLayout,
-  useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
+import { useThemeLayout, useUiCue } from '@platform/ui-client/theme-context';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { children, Show } from 'solid-js';

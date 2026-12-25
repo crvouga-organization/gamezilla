@@ -6,12 +6,12 @@ import {
   recordResponse,
   selectResponse,
   variation,
-} from '@pkgs/dialogue-root-shared-ts/response-rules';
+} from '@platform/response-rules-shared/response-rules';
 import type {
   CompanionHabits,
   CompanionRemark,
   CompanionWords,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 
 export type CompanionMemory = {
   readonly told: Readonly<Record<string, number>>;

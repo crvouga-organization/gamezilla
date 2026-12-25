@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { downloadArtifact, githubArtifactsApi } from './ci-artifacts';
 import { sealEvidence } from './storybook-evidence-crypto';
 import {

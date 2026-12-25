@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { fanoutRowsForCapture } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { fanoutRowsForCapture } from '@platform/sync-engine-shared/select-fanout-rows';
 
 const rejectRead = async (): Promise<never> => {
   throw new Error('no read expected');

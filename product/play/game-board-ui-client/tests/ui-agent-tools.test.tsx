@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { mountApplication } from '@pkgs/ui-root-client-ts/mount';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import { Button } from '@platform/ui-client/button';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { mountApplication } from '@platform/ui-client/mount';
+import { TextLink } from '@platform/ui-client/text-link';
+import { TileBoard } from '@product/game-board-ui-client/tile-board';
 import { render, waitFor } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal, flush } from 'solid-js';

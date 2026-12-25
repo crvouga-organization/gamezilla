@@ -1,11 +1,11 @@
-import { withStoredContextIds } from '@pkgs/conformance-server-ts/stored-contexts';
+import { withStoredContextIds } from '@platform/conformance-server/stored-contexts';
 import type {
   Domain,
   Fidelity,
   Mechanism,
   Severity,
-} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { FindingKind } from '@pkgs/exploratory-testing-shared-ts/classify';
+} from '@platform/deterministic-scenario-shared/taxonomy';
+import type { FindingKind } from '@platform/exploratory-testing-shared/classify';
 import type { Reproduction, Resolution } from './finding-states';
 
 export type LabelSpec = {

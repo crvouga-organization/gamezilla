@@ -1,5 +1,5 @@
-import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
-import type { Written } from '@pkgs/moderation-shared-ts/written';
+import type { Written } from '@platform/text-safety-shared/written';
+import type { PlayStyle } from '@product/profile-shared/social-types';
 
 export type UserSearchResult = {
   readonly userId: string;

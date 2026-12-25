@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { GameHistoryRow } from '@libs/game-session-client-ts/game-history-screen-view';
-import { continuations } from '@libs/game-session-client-ts/history-explorer';
+import type { GameHistoryRow } from '@product/game-session-client/game-history-screen-view';
+import { continuations } from '@product/game-session-client/history-explorer';
 
 function record(
   id: string,

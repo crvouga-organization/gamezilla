@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
 
-import { searchUntilAddOffered } from '@libs/friends-harness-ts/friends-actions';
-import { addFriendOffered } from '@libs/friends-harness-ts/friends-ui-reads';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+import { searchUntilAddOffered } from '@product/friends-harness/friends-actions';
+import { addFriendOffered } from '@product/friends-harness/friends-ui-reads';
 import {
   searchUntilNobody,
   searchUsername,
-} from '@libs/search-harness-ts/search-actions';
+} from '@product/search-harness/search-actions';
 import {
   searchNeedsConnection,
   searchResultVisible,
   searchShowsNobody,
-} from '@libs/search-harness-ts/search-ui-reads';
+} from '@product/search-harness/search-ui-reads';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 const SECOND_MS = 1_000;
 

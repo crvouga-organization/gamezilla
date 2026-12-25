@@ -1,33 +1,33 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
-import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { settleAll } from '@platform/async-shared/settle-all';
+import { bindIdentity } from '@platform/observability-shared/identity-scope';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import {
   type SqlClient,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import {
   getRequestReadScope,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
+} from '@platform/sql-client-shared/statement-cache';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
 import type {
   ContentRules,
   MutationAuthorize,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import {
   MAX_MUTATIONS_BATCH,
   MAX_MUTATIONS_BODY_BYTES,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/v2';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';

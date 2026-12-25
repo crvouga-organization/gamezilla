@@ -1,8 +1,8 @@
-import { Form } from '@pkgs/ui-root-client-ts/form';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
+import { Form } from '@platform/ui-client/form';
+import { FormField } from '@platform/ui-client/form-field';
+import { Pressable } from '@platform/ui-client/pressable';
+import { P, Text } from '@platform/ui-client/text';
+import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

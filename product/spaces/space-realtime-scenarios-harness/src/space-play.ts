@@ -1,14 +1,14 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   ChangeLocalGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { localGameSessionChoiceAllowed } from '@libs/game-session-shared-ts/game-session-local';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-commands';
+import { localGameSessionChoiceAllowed } from '@product/game-session-shared/game-session-local';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { SPACE_GAME, SPACE_GAME_STEP, spaceGame } from './space-game';
 import { HOST } from './space-people';
 

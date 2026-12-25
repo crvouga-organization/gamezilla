@@ -1,6 +1,6 @@
 import { verify } from 'node:crypto';
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { mobileSeller } from '@libs/app-root-shared-ts/reward-sellers';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import { mobileSeller } from '@product/app-root-shared/reward-sellers';
 
 function parseKeys(data: unknown) {
   const keys = new Map<string, string>();

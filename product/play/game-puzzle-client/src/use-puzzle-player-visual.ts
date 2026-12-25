@@ -1,5 +1,5 @@
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import type { Accessor } from 'solid-js';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { usePuzzleBoardMarks } from './use-puzzle-board-marks';

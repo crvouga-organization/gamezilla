@@ -7,78 +7,78 @@ const WALL_ADAPTER =
 export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
   {
     rule: 'direct-sound-playback',
-    path: 'libs/app-root-client-ts/src/wall-client-env.ts',
+    path: 'product/app-shell/app-root-client/src/wall-client-env.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-sound-playback',
-    path: 'libs/app-root-client-ts/src/in-memory-client-ports.ts',
+    path: 'product/app-shell/app-root-client/src/in-memory-client-ports.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-sound-playback',
-    path: 'libs/app-root-client-ts/src/test-device-ports.ts',
+    path: 'product/app-shell/app-root-client/src/test-device-ports.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-haptics',
-    path: 'libs/app-root-client-ts/src/wall-client-env.ts',
+    path: 'product/app-shell/app-root-client/src/wall-client-env.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-haptics',
-    path: 'libs/app-root-client-ts/src/in-memory-client-ports.ts',
+    path: 'product/app-shell/app-root-client/src/in-memory-client-ports.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-haptics',
-    path: 'libs/app-root-client-ts/src/test-device-ports.ts',
+    path: 'product/app-shell/app-root-client/src/test-device-ports.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'direct-haptics',
-    path: 'libs/app-root-client-ts/src/assemble-client-env.ts',
+    path: 'product/app-shell/app-root-client/src/assemble-client-env.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'global-listener',
-    path: 'apps/product-client-ts/src/main.tsx',
+    path: 'apps/client/src/main.tsx',
     reason: COMPOSITION_ENTRY,
   },
   {
     rule: 'history-manipulation',
-    path: 'apps/product-client-ts/src/root.ts',
+    path: 'apps/client/src/root.ts',
     reason: 'startup stall recovery reloads the document before the app exists',
   },
   {
     rule: 'global-listener',
-    path: 'libs/app-env-client-ts/src/browser-boundaries.ts',
+    path: 'product/app-shell/app-env-client/src/browser-boundaries.ts',
     reason:
       'installs the one set of interaction and error boundary listeners for observability',
   },
   {
     rule: 'module-scope-cache',
-    path: 'libs/app-env-client-ts/src/browser-identity.ts',
+    path: 'product/app-shell/app-env-client/src/browser-identity.ts',
     reason: 'keyed by the four startup stages, so it cannot grow',
   },
   {
     rule: 'history-manipulation',
-    path: 'libs/app-root-client-ts/src/wall-client-env.ts',
+    path: 'product/app-shell/app-root-client/src/wall-client-env.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'frame-loop',
-    path: 'libs/app-root-client-ts/src/wall-client-env.ts',
+    path: 'product/app-shell/app-root-client/src/wall-client-env.ts',
     reason: WALL_ADAPTER,
   },
   {
     rule: 'history-manipulation',
-    path: 'libs/app-root-client-ts/src/wall-open-auth-session.ts',
+    path: 'product/app-shell/app-root-client/src/wall-open-auth-session.ts',
     reason: 'redirecting to the identity provider leaves the app by design',
   },
   {
     rule: 'module-scope-cache',
-    path: 'libs/spaces-client-ts/src/space-quiet-registry.ts',
+    path: 'product/spaces/spaces-client/src/space-quiet-registry.ts',
     reason:
       'registrations are removed by the disposer returned from registerSpaceQuiet',
   },

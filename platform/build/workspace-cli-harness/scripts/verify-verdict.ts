@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { isJsonRecord } from './json-fields';
 import { parseJsonAs } from './parse-json-as';
 import type { VerifySchedule } from './verify-plan-schedule';
@@ -239,7 +239,7 @@ export function formatJunit(verdict: Verdict): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="verification" failures="${verdict.failures}">\n${suites.join('\n')}\n</testsuites>\n`;
 }
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const DIRECTORY = join(ROOT, '.cache/verify-ci');
 
 function isResultRecord(value: unknown): boolean {

@@ -1,15 +1,15 @@
-import { chessBoardPromotionTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { FocusTrap } from '@platform/ui-client/focus-trap';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { chessBoardPromotionTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   BoardTheme,
   Move,
   PieceColor,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/chess-board-core-shared/types';
+import type { PieceSetId } from '@product/chess-board-shared/board-theme';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, onSettled, Show } from 'solid-js';

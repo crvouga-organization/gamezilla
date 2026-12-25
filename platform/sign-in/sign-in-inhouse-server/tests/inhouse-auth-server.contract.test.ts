@@ -1,14 +1,14 @@
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';
-import { INHOUSE_AUTH_SECRET } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { INHOUSE_AUTH_PROVIDER } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
-import type { ProviderIdentity } from '@pkgs/auth-inhouse-server-ts/provider-identity';
-import type { AuthServerContractHarness } from '@pkgs/auth-root-shared-ts/auth-server-contract';
-import { describeAuthServerContract } from '@pkgs/auth-root-shared-ts/auth-server-contract';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
+import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { INHOUSE_AUTH_PROVIDER } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import type { ProviderIdentity } from '@platform/sign-in-inhouse-server/provider-identity';
+import type { AuthServerContractHarness } from '@platform/sign-in-shared/auth-server-contract';
+import { describeAuthServerContract } from '@platform/sign-in-shared/auth-server-contract';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 const SECRET = 'contract-secret-contract-secret-contract';
 const SESSION_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;

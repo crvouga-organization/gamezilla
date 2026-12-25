@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { validateUsername } from '@libs/profile-shared-ts/username';
-import { generateRandomUsername } from '@libs/profile-shared-ts/username-generator';
+} from '@product/moderation-shared/policy';
+import { validateUsername } from '@product/profile-shared/username';
+import { generateRandomUsername } from '@product/profile-shared/username-generator';
 
 const rules = createAppModeration(SHIPPED_TEAM_RULES);
 

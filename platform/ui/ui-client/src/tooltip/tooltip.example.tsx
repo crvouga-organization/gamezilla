@@ -1,11 +1,7 @@
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import {
-  BellIcon,
-  SettingsIcon,
-  UserIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { TooltipPlacement } from '@pkgs/ui-root-client-ts/tooltip';
-import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { BellIcon, SettingsIcon, UserIcon } from '@platform/ui-client/icons';
+import type { TooltipPlacement } from '@platform/ui-client/tooltip';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

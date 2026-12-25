@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import productServer from '@apps/product-api-ts/product-server';
-import { handleRootBugReport } from '@apps/product-api-ts/root-bug-report-boot';
+import productServer from '@apps/api/product-server';
+import { handleRootBugReport } from '@apps/api/root-bug-report-boot';
 import {
   fatalConfigResponse,
   handleHealthRequest,
-} from '@apps/product-api-ts/worker-route-responses';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
+} from '@apps/api/worker-route-responses';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 
 const ctx: ExecutionContext = {
   waitUntil: () => {},

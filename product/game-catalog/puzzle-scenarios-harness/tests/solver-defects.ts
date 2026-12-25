@@ -1,14 +1,14 @@
-import type { NumberlinkSolvers } from '@libs/puzzle-models-harness-ts/numberlink-solvers';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { NumberlinkSolvers } from '@product/puzzle-models-harness/numberlink-solvers';
 import {
   numberlinkSolverTarget,
   SHIPPED_THREAD_SOLVERS,
-} from '@libs/puzzle-models-harness-ts/numberlink-solvers';
-import type { SokobanSolvers } from '@libs/puzzle-models-harness-ts/sokoban-solvers';
+} from '@product/puzzle-models-harness/numberlink-solvers';
+import type { SokobanSolvers } from '@product/puzzle-models-harness/sokoban-solvers';
 import {
   SHIPPED_SOLVERS,
   sokobanSolverTarget,
-} from '@libs/puzzle-models-harness-ts/sokoban-solvers';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+} from '@product/puzzle-models-harness/sokoban-solvers';
 import type { ChessJudge } from '../src/chess-judge';
 import { chessPuzzleTarget, SHIPPED_JUDGE } from '../src/chess-judge';
 

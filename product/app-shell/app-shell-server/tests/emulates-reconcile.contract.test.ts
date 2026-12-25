@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { claimPostgresDataRelease } from '@libs/runtime-server-ts/migrate';
+import { present } from '@platform/assert-shared/present';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import sql, { ident } from '@platform/sql-shared/sql';
+import { claimPostgresDataRelease } from '@product/app-shell-server/migrate';
 import {
   reconcileDeclaredPostgresSchemas,
   withReconcileLock,
-} from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
+} from '@product/app-shell-server/reconcile-declared-schemas';
+import { reconcilePostgres } from '@product/app-shell-server/reconcile-postgres';
 import {
   claimDataRelease,
   recordedSequence,
-} from '@libs/runtime-server-ts/release-order';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-shell-server/release-order';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 // regression: emulates-postgres-index-validity
 // regression: emulates-postgres-regnamespace-equality

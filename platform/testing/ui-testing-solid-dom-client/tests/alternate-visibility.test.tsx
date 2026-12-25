@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { dismissDialogOutcome } from '@pkgs/ui-testing-root-shared-ts/dismiss-dialog-outcome';
-import { SolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { dismissDialogOutcome } from '@platform/ui-testing-shared/dismiss-dialog-outcome';
+import { SolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
 import { createSignal, Show } from 'solid-js';
 
 test('an alternate visibility wait keeps its locator scope and pumps one landing screen', async () => {

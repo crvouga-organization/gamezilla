@@ -1,12 +1,12 @@
 import { expect, spyOn, test } from 'bun:test';
-import { SokobanPlayerView } from '@libs/sokoban-client-ts/sokoban-player';
-import { MAXIMUM_BOARD } from '@libs/sokoban-client-ts/sokoban-player.example';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
+import { MAXIMUM_BOARD } from '@product/sokoban-client/sokoban-player.example';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { createSignal, flush } from 'solid-js';
 
 // regression: sokoban-move-reparses-unchanged-board

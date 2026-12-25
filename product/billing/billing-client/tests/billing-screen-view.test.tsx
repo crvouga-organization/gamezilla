@@ -1,23 +1,23 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { setupI18n } from '@lingui/core';
+import { present as requirePresent } from '@platform/assert-shared/present';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type {
   BillingActions,
   SubscribeOptions,
-} from '@libs/billing-client-ts/billing-plan-actions';
+} from '@product/billing-client/billing-plan-actions';
 import {
   BillingScreenBody,
   BillingScreenView,
-} from '@libs/billing-client-ts/billing-screen-view';
-import type { BillingView } from '@libs/billing-client-ts/billing-view-model';
-import { buildBillingView } from '@libs/billing-client-ts/billing-view-model';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { setupI18n } from '@lingui/core';
-import { present as requirePresent } from '@pkgs/assert-root-shared-ts/present';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/billing-client/billing-screen-view';
+import type { BillingView } from '@product/billing-client/billing-view-model';
+import { buildBillingView } from '@product/billing-client/billing-view-model';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import {

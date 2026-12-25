@@ -1,13 +1,13 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
-import type { RoomIdentityErasure } from '@pkgs/room-root-shared-ts/room-service';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomLiveState } from '@platform/room-shared/live-state';
+import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
 import type {
   CommandDedupOutcome,
   RoomStorage,
-} from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/server-core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export type CommitFault = 'none' | 'before' | 'after';
 

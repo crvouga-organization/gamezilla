@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createBunRoomHost } from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createBunRoomHost } from '@platform/room-adapter-bun-server/bun-room-host';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
+} from '@platform/room-harness/game-room';
 import { readAcceptedState, readRoomState } from './wire-json';
 
 type TestHost = ReturnType<typeof createBunRoomHost>;

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createAvatarDraft } from '@libs/profile-client-ts/avatar-draft';
-import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+import { createAvatarDraft } from '@product/profile-client/avatar-draft';
+import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 // regression: saved-avatar-still-asks-to-discard

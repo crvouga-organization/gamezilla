@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { PollHarness } from '@libs/harness-ts/actor-ui';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import type { PollHarness } from '@product/test-world-harness/actor-ui';
 import { patientDriver } from '../src/patient-driver';
 
 type Gesture = { readonly what: string; readonly timeoutMs?: number };

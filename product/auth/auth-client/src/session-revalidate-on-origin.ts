@@ -1,4 +1,4 @@
-import type { OriginAvailabilityPhase } from '@pkgs/http-client-shared-ts/origin-availability';
+import type { OriginAvailabilityPhase } from '@platform/http-client-shared/origin-availability';
 
 export type OriginRevalidate = {
   readonly sawUnavailable: boolean;

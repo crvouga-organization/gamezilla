@@ -1,9 +1,9 @@
-import type { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
+import type { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
+} from '@product/game-simulation-shared/simulation-messages';
+import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 
 export function forwardLocalSimulation(
   local: LocalSimulationSession,

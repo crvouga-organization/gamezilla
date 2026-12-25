@@ -1,24 +1,24 @@
-import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@libs/account-privacy-harness-ts/account-privacy-harness-slice';
-import { BILLING_HARNESS_SLICE } from '@libs/billing-harness-ts/billing-harness-slice';
-import { FRIENDS_HARNESS_SLICE } from '@libs/friends-harness-ts/friends-harness-slice';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
-import { multiplayerGames } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { puzzleContentCompletions } from '@libs/game-puzzle-shared-ts/attempt-tables';
+import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/account-privacy-harness-slice';
+import { BILLING_HARNESS_SLICE } from '@product/billing-harness/billing-harness-slice';
+import { FRIENDS_HARNESS_SLICE } from '@product/friends-harness/friends-harness-slice';
+import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
+import { multiplayerGames } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { puzzleContentCompletions } from '@product/game-puzzle-shared/attempt-tables';
 import {
   puzzleContentPublications,
   puzzleContentRevisions,
-} from '@libs/game-puzzle-shared-ts/content-tables';
-import { chessPuzzleRatingEvents } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { lessonCompletions } from '@libs/game-session-sub-shared-ts/lesson-completions';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness as openSystemHarness } from '@libs/harness-ts/open-harness';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { NOTIFICATIONS_HARNESS_SLICE } from '@libs/notifications-harness-ts/notifications-harness-slice';
-import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-slice';
-import { SEARCH_HARNESS_SLICE } from '@libs/search-harness-ts/search-harness-slice';
-import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
+} from '@product/game-puzzle-shared/content-tables';
+import { chessPuzzleRatingEvents } from '@product/game-puzzle-shared/puzzle-tables';
+import { lessonCompletions } from '@product/game-session-app-module-shared/lesson-completions';
+import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
+import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
+import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
+import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness as openSystemHarness } from '@product/test-world-harness/open-harness';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 export const FRIENDS_SYSTEM = defineProductSystem(
   composeHarnessSlices('friends', [

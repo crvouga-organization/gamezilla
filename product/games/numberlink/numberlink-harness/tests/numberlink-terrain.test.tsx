@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';

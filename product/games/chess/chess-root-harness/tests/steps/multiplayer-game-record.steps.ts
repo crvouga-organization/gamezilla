@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { copiedGameRecord } from '@libs/chess-root-harness-ts/chess-record-reading';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { copiedGameRecord } from '@product/chess-root-harness/chess-record-reading';
 import {
   bothBoards,
   pairOf,
   resignation,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { copyShownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
-import { openMatchedGame } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { copyShownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-game-record';
+import { openMatchedGame } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { watchOwnGame } from './multiplayer-world';
 
 async function recordCopied(w: HarnessWorld, actor: string) {

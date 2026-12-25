@@ -1,6 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 export type ClientConfigStoredRow = {
   readonly id: string;

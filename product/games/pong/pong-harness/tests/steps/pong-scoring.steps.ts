@@ -1,24 +1,24 @@
 import { expect } from 'bun:test';
-import { reviewLatestGameSession } from '@libs/game-session-harness-ts/game-session-history';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
 import {
   arrangePongScore,
   beginLocalPong,
   establishLocalPong,
   finishPongCountdown,
   winPongPoint,
-} from '@libs/pong-harness-ts/pong-actions';
+} from '@product/pong-harness/pong-actions';
 import {
   pongHistoryResult,
   pongMoveListOffered,
-} from '@libs/pong-harness-ts/pong-controls-view';
+} from '@product/pong-harness/pong-controls-view';
 import {
   type PongPaddle,
   pongPoints,
   pongStageShown,
   pongVictor,
   pongView,
-} from '@libs/pong-harness-ts/pong-view';
+} from '@product/pong-harness/pong-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   'Alice and Bob have a Pong game on one device with Alice at the left paddle',

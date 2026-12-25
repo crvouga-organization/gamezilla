@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
-import { roomDoKeyNs } from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import { defineRoom } from '@platform/room-shared/module';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   assertRoomModuleName,
   type RoomCommandPayload,
   type RoomEvent,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { fakeHibernatableSocket } from './fake-socket';
 import { MemoryKv } from './memory-kv';
 

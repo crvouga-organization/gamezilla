@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { serverEnforcementLayer } from '@libs/permissions-shared-ts/server';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { serverEnforcementLayer } from '@product/permissions-shared/server';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
 import {
   performGameSessionDecision,
   seedGameSessionDecision,

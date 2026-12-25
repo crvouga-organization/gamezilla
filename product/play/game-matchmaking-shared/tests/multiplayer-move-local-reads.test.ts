@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { findNewOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import { countingRules } from './counting-rules';
 
 const TEST_GAMES = createTurnGames([

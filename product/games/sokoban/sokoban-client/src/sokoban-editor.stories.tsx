@@ -1,6 +1,6 @@
-import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
+import { StoryPuzzleBuilder } from '@product/game-puzzle-client/content-builder-story.example';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

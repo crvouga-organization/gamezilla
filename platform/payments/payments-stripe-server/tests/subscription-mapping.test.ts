@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import type {
   CallbackResult,
   SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+} from '@platform/payments-shared/subscription';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 import Stripe from 'stripe';
 
 const NOW_MS = 1_800_000_000_000;

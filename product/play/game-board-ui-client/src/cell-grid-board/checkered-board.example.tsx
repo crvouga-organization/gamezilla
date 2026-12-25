@@ -1,8 +1,8 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   CellGridBoard,
   type CellGridCell,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+} from '@product/game-board-ui-client/cell-grid-board';
 import type { JSX } from '@solidjs/web';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];

@@ -1,5 +1,5 @@
-import { searchFor } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given } from '@libs/harness-ts/define';
+import { searchFor } from '@product/game-matchmaking-harness/matched-game-world';
+import { Given } from '@product/test-world-harness/define';
 import { finishedAt, readyPeople, timeControlFor } from './matched-game';
 
 const SECOND_MS = 1000;

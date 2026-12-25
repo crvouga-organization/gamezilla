@@ -1,4 +1,4 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type { HarnessCorruptionVariant } from './corruption-faults';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import { createPubsubFaultArms } from './edge-fault-pubsub';

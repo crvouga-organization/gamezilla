@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { openDevice } from '@apps/product-ts/live-browser';
+import { openDevice } from '@apps/stack/live-browser';
 import {
   actOnLiveDevice,
   type LiveDevices,
   navigateLiveDevice,
   openGuestDevice,
   runLiveCleanups,
-} from '@apps/product-ts/live-journey-devices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { BrowserCall } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@apps/stack/live-journey-devices';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { BrowserCall } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import fc from 'fast-check';
 import { okReply, scriptedWorker } from './scripted-isolated-worker';
 

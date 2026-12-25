@@ -1,7 +1,7 @@
-import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { ScenarioResult } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import { parseScenario } from '@platform/deterministic-scenario-shared/scenario';
+import { FIDELITIES } from '@platform/deterministic-scenario-shared/taxonomy';
+import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
 import * as z from 'zod';
 
 const REPLAY_VERDICTS = [

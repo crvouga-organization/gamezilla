@@ -1,22 +1,25 @@
-import { PLAY_E4, PLAY_E5 } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+import { expect } from '@playwright/test';
+import {
+  PLAY_E4,
+  PLAY_E5,
+} from '@product/app-shell-harness/multiplayer-journey';
 import {
   blockedPool,
   journey,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
+} from '@product/experience-harness/catalog';
 import {
   chessMatch,
   duels,
   lines,
   noticeJourneys,
-} from '@pkgs/experience-harness-ts/chess';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/chess';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { playLine } from './chess-line';
 import { find } from './games';
 import { accounts, friends, privacy } from './people';

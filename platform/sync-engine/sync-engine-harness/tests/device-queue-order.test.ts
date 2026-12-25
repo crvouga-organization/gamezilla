@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { storeMutationChoice } from '@pkgs/sync-engine-client-ts/apply-queued-mutation';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { storeMutationChoice } from '@platform/sync-engine-client/apply-queued-mutation';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import {
   RECEIPT_SETTLE_MS,
   reconcileMutationReceipts,
-} from '@pkgs/sync-engine-server-ts/reconcile-mutation-receipts';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+} from '@platform/sync-engine-server/reconcile-mutation-receipts';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import {
   syncEngineLocalSchema,
   syncEngineServerSchema,
-} from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import {
   readPending,
   toWireRow,
-} from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
+} from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
 
 const DEVICE = 'phone';
 const START = 1700000000000;

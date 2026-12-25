@@ -1,8 +1,8 @@
 import type {
   ProductHarnessSession,
   ProductHarnessSnapshotInfo,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { useOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/test-console-shared/ports';
+import { useOperation } from '@platform/ui-semantic-client/semantic-action';
 
 import { createEffect, createSignal } from 'solid-js';
 

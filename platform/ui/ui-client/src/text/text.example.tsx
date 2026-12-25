@@ -1,12 +1,12 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { TextRole } from '@pkgs/ui-root-client-ts/text';
-import { Code, Em, P, Strong, Text, Time } from '@pkgs/ui-root-client-ts/text';
+import { StackVertical } from '@platform/ui-client/stack';
+import type { TextRole } from '@platform/ui-client/text';
+import { Code, Em, P, Strong, Text, Time } from '@platform/ui-client/text';
 import type {
   TextAlign,
   TextLines,
   TextWrap,
-} from '@pkgs/ui-root-client-ts/text-classes';
-import { COLOR_TONES } from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-client/text-classes';
+import { COLOR_TONES } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

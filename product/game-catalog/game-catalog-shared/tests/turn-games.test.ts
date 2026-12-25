@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 
 test('every playable game is found by its own id and by its own opening position', () => {
   const ids = PLAYABLE_GAME_DEFINITIONS.map(

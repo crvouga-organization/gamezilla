@@ -1,6 +1,6 @@
-import type { ObservationFacts } from '@libs/chess-puzzle-shared-ts/observation-policy';
-import { chooseObservation } from '@libs/chess-puzzle-shared-ts/observation-policy';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import type { ObservationFacts } from '@product/chess-puzzle-shared/observation-policy';
+import { chooseObservation } from '@product/chess-puzzle-shared/observation-policy';
 
 const STATUSES: readonly ObservationFacts['status'][] = [
   'solving',

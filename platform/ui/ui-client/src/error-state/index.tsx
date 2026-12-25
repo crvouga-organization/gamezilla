@@ -1,8 +1,8 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssGap, cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { useTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssGap, cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

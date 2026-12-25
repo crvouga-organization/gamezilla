@@ -1,48 +1,48 @@
-import { resolveProposal } from '@libs/word-tiles-shared-ts/word-tiles-authority';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { resolveProposal } from '@product/word-tiles-shared/word-tiles-authority';
 import {
   cellName,
   parseCell,
   sizeFor,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/word-tiles-shared/word-tiles-board';
 import {
   decodeHidden,
   encodeHidden,
   type HiddenState,
   parseHand,
-} from '@libs/word-tiles-shared-ts/word-tiles-hidden';
+} from '@product/word-tiles-shared/word-tiles-hidden';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
   requireLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { playEncoded } from '@libs/word-tiles-shared-ts/word-tiles-play';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import { playEncoded } from '@product/word-tiles-shared/word-tiles-play';
 import {
   decodePosition,
   EMPTY_BOARD,
   encodePosition,
   newPosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   puzzleProgress,
   readPuzzle,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   RULESET,
   WORD_TILES_SEATS,
   type WordTilesSeatCount,
-} from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
+} from '@product/word-tiles-shared/word-tiles-ruleset';
 import {
   BLANK,
   TILES,
   tileSymbol,
-} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/word-tiles-shared/word-tiles-tiles';
 
 export type WordTilesTable = {
   position: string;

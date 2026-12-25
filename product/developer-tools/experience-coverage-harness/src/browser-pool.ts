@@ -1,12 +1,6 @@
-import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
-import type { ProbePoint } from '@pkgs/a11y-shared-ts/geometry-audit';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
-import {
-  type BrowserStage1DomBundle,
-  buildStage1DomProbeScript,
-} from '@pkgs/ui-quality-shared-ts/browser-probes';
-import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
-import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
+import type { ActFailure } from '@platform/a11y-shared/act-rule';
+import type { ProbePoint } from '@platform/a11y-shared/geometry-audit';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import {
   type Browser,
   type BrowserContext,
@@ -14,6 +8,12 @@ import {
   chromium,
   type Page,
 } from '@playwright/test';
+import {
+  type BrowserStage1DomBundle,
+  buildStage1DomProbeScript,
+} from '@product/ui-quality-shared/browser-probes';
+import type { RuntimeSignals } from '@product/ui-quality-shared/types';
+import type { UxStructure } from '@product/ui-quality-shared/ux-structure';
 import { resolveChromeBinary } from './chrome';
 import {
   collectGeometryInPage,

@@ -1,4 +1,4 @@
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import { screen } from '@solidjs/testing-library';
 import { frameProps, status } from './frame-fixture';
 

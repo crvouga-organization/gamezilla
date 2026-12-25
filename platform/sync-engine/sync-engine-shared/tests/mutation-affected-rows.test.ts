@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 
 function isRowObject(value: unknown): boolean {
   return typeof value === 'object' && value !== null;

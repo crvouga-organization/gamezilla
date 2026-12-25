@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { puzzleContentAttemptsOwned } from '@libs/game-puzzle-shared-ts/attempt-query';
-import { ATTEMPT_TABLES } from '@libs/game-puzzle-shared-ts/attempt-tables';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { puzzleContentAttemptsOwned } from '@product/game-puzzle-shared/attempt-query';
+import { ATTEMPT_TABLES } from '@product/game-puzzle-shared/attempt-tables';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
+import { uniqueTables } from '@product/permissions-shared/world';
 import { rowsOf } from './query-rows';
 
 const ACTOR = 'alice';

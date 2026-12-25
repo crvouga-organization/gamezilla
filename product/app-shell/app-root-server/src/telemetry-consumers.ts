@@ -1,6 +1,6 @@
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import { defineOutboxPassOn } from '@pkgs/outbox-shared-ts/define-consumer';
+import { defineOutboxPassOn } from '@platform/outbox-shared/define-consumer';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 
 export function registerTelemetryConsumers(
   servers: Pick<ComposedSubServers, 'telemetryEvents' | 'outboxConsumers'>,

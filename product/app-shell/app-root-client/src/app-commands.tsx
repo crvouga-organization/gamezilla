@@ -1,16 +1,16 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { DeviceTasks } from '@pkgs/design-system-client-ts/design-system-commands';
+import { DeviceTasks } from '@platform/design-system-client/design-system-commands';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import {
   bugReportAnnotateCommand,
   bugReportCommand,
-} from '@pkgs/feedback-client-ts/request-bug-report';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/feedback-client/request-bug-report';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   type SearchableTask,
   TaskSearch,
   useAvailableTasks,
-} from '@pkgs/ui-shell-client-ts/tasks';
+} from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
 import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
 

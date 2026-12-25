@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
+import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
   lightCyclesTrioClient,
-} from '@libs/light-cycles-client-ts/light-cycles-game-client';
-import { lightCyclesDuelShared } from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-client/light-cycles-game-client';
+import { lightCyclesDuelShared } from '@product/light-cycles-shared/light-cycles-game';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 
-import { lightCyclesRoundStart } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import { lightCyclesRoundStart } from '@product/light-cycles-shared/light-cycles-state';
 
 test('every Light Cycles course choice has a distinct history group', () => {
   const rules = lightCyclesDuelShared.registration.rules;

@@ -1,9 +1,9 @@
 // @io-wall-ok process
 // @api-wall-ok
 
-import { migratePostgresApp } from '@libs/runtime-server-ts/migrate';
-import { formatMigrateErrorDetail } from '@libs/runtime-server-ts/migrate-retry';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { migratePostgresApp } from '@product/app-shell-server/migrate';
+import { formatMigrateErrorDetail } from '@product/app-shell-server/migrate-retry';
 
 const wait = process.argv.includes('--wait');
 const databaseUrlFlag = process.argv.find((arg) =>

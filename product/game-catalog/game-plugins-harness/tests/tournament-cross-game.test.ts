@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   goBackInGame,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { playRemainingGameSessionMoves } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { attemptGoBackToGameChoice } from '@libs/game-session-harness-ts/space-game-choice';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/game-session-harness/game-navigation';
+import { playRemainingGameSessionMoves } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGoBackToGameChoice } from '@product/game-session-harness/space-game-choice';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

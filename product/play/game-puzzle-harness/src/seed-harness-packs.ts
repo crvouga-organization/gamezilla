@@ -1,9 +1,9 @@
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   type BuiltInPackSet,
   SeedBuiltInPacks,
-} from '@libs/game-puzzle-server-ts/seed-built-in-packs';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/puzzle-catalogue-server/seed-built-in-packs';
 
 const PACKS_SEEDED_AT = Date.UTC(2026, 0, 1);
 

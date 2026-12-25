@@ -1,35 +1,31 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { MiniplayerSpaceSummary } from '@libs/spaces-client-ts/miniplayer-space-summary';
-import type { SpaceJoinConnection } from '@libs/spaces-client-ts/space-join-screen-view';
-import { SpaceJoinScreenView } from '@libs/spaces-client-ts/space-join-screen-view';
-import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import type { RoomActor } from '@platform/room-shared/types';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { MiniplayerSpaceSummary } from '@product/spaces-client/miniplayer-space-summary';
+import type { SpaceJoinConnection } from '@product/spaces-client/space-join-screen-view';
+import { SpaceJoinScreenView } from '@product/spaces-client/space-join-screen-view';
+import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
-import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
-import { useSpaceCardData } from '@libs/spaces-client-ts/use-space-card-data';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
+import { SpacesList } from '@product/spaces-client/spaces-list';
+import { useSpaceCardData } from '@product/spaces-client/use-space-card-data';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';

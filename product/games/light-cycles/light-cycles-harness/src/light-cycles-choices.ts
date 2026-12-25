@@ -1,12 +1,16 @@
-import { openGameSessionPlace } from '@libs/game-session-harness-ts/game-session-places';
+import { present } from '@platform/assert-shared/present';
+import { openGameSessionPlace } from '@product/game-session-harness/game-session-places';
 import {
   readGameSessionRefusal,
   readGameSessionScreen,
-} from '@libs/game-session-harness-ts/game-session-screen';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/game-session-screen';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   LIGHT_CYCLES_RIDER_NAMES,
   type LightCyclesRiderName,

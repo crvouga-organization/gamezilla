@@ -1,16 +1,16 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   Alerts,
   Failure,
   Loading,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

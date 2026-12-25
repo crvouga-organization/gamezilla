@@ -1,4 +1,4 @@
-import type { MarkdownEditorCommand } from '@pkgs/ui-root-shared-ts/markdown-editor-types';
+import type { MarkdownEditorCommand } from '@platform/ui-shared/markdown-editor-types';
 import { defaultMarkdownParser } from 'prosemirror-markdown';
 import type { EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

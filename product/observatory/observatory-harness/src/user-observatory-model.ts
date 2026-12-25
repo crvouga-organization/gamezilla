@@ -1,17 +1,20 @@
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogleAsAccount } from '@libs/harness-ts/auth-actions';
-import { grantOperatorPermissions } from '@libs/observatory-actions-harness-ts/operator-access-actions';
+import { grantOperatorPermissions } from '@product/observatory-actions-harness/operator-access-actions';
 import {
   closePersonApp,
   openPersonApp,
   openUserObservatory,
-} from '@libs/observatory-actions-harness-ts/user-observatory-actions';
+} from '@product/observatory-actions-harness/user-observatory-actions';
 import {
   LIVE_HEARTBEAT_MS,
   LIVE_ONLINE_WINDOW_MS,
-} from '@libs/observatory-shared-ts/live-session';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/observatory-shared/live-session';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogleAsAccount } from '@product/test-world-harness/auth-actions';
 
 const ALICE_LIST = 'alice';
 const ALICE_WATCH = 'alice:tablet';

@@ -7,13 +7,13 @@ import {
   numberlinkPathsUnchanged,
   numberlinkRefusal,
   numberlinkStatus,
-} from '@libs/numberlink-harness-ts/numberlink-observations';
+} from '@product/numberlink-harness/numberlink-observations';
 import {
   clearNumberlink,
   drawNumberlinkPath,
   openNumberlink,
   removeNumberlinkPath,
-} from '@libs/numberlink-harness-ts/numberlink-system';
+} from '@product/numberlink-harness/numberlink-system';
 import { Given, Then, When } from './world';
 
 Given('Alice has the Numberlink puzzle {string}', async (w, name: string) => {

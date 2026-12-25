@@ -1,5 +1,5 @@
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';

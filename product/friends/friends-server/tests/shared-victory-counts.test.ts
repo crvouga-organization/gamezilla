@@ -1,35 +1,35 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-runners';
-import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
-import { friendships } from '@libs/friends-shared-ts/friendships-query';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { matchedResult } from '@libs/game-matchmaking-shared-ts/match-winners';
-import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { ownPrivacySettings } from '@libs/profile-shared-ts/own-privacy-settings-query';
-import { ownProfileDetails } from '@libs/profile-shared-ts/own-profile-details-query';
-import { ownProfile } from '@libs/profile-shared-ts/own-profile-query';
-import {
-  userActivityFeed,
-  userProfileView,
-} from '@libs/profile-shared-ts/social-result-queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { userActivityFeedRunner } from '@product/friends-server/social-activity-runners';
+import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
+import { friendships } from '@product/friends-shared/friendships-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { matchedResult } from '@product/game-matchmaking-shared/match-winners';
+import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { uniqueTables } from '@product/permissions-shared/world';
+import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';
+import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { ownProfile } from '@product/profile-shared/own-profile-query';
+import {
+  userActivityFeed,
+  userProfileView,
+} from '@product/profile-shared/social-result-queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const OTHER_ACTIVITY_TABLES = [
   defineTable({

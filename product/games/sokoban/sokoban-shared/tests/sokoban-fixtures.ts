@@ -1,12 +1,13 @@
+import { present } from '@platform/assert-shared/present';
 import {
   decodeSokobanBoard,
   encodeSokobanBoard,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-definition';
 import {
   applySokobanMove,
   initialSokobanPosition,
   sokobanComplete,
-} from '@libs/sokoban-shared-ts/sokoban-position';
+} from '@product/sokoban-shared/sokoban-position';
 import {
   type Cell,
   SOKOBAN_DIRECTIONS,
@@ -14,8 +15,7 @@ import {
   type SokobanDirection,
   type SokobanPosition,
   type SokobanSquare,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/sokoban-shared/sokoban-types';
 import fc from 'fast-check';
 
 export function rowsText(...rows: readonly string[]): string {

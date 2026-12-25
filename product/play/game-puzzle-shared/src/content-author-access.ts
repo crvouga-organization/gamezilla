@@ -1,18 +1,18 @@
-import {
-  type ScopedDecider,
-  scopedDeciderForActor,
-} from '@libs/permissions-shared-ts/decide-for-actor';
-import {
-  requireGrantDecision,
-  requireInMutation,
-} from '@libs/permissions-shared-ts/mutation-permission';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationCtx,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import {
+  type ScopedDecider,
+  scopedDeciderForActor,
+} from '@product/permissions-shared/decide-for-actor';
+import {
+  requireGrantDecision,
+  requireInMutation,
+} from '@product/permissions-shared/mutation-permission';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type {
   ContentDocument,
   ContentDraft,

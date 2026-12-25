@@ -1,7 +1,7 @@
 // @io-wall-ok network
 
 import { Button, Card, Input } from '@heroui/react';
-import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
+import type { Library, Manifest } from '@product/experience-harness/contracts';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Choice, clock, media, Switcher } from './controls';

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
 import * as z from 'zod';
 import {
   insertNotes,

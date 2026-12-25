@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   configureQuoridor,
   decodeQuoridor,
@@ -13,17 +14,16 @@ import {
   quoridorGoal,
   replayQuoridor,
   wallRefusal,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import {
   quoridorFourRules,
   quoridorHillRules,
   quoridorRules,
-} from '@libs/quoridor-shared-ts/quoridor-rules';
+} from '@product/quoridor-shared/quoridor-rules';
 import {
   trialAction,
   trialStart,
-} from '@libs/quoridor-shared-ts/quoridor-training';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor-training';
 
 test('Four-Player Quoridor starts with four pawns on edge midpoints and five walls each', () => {
   const game = newQuoridor('four');

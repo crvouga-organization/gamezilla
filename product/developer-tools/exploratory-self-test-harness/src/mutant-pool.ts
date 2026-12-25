@@ -2,13 +2,13 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import {
   readWorkspaces,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { SOURCE_MUTANTS } from '@pkgs/outbox-formal-harness-ts/source-mutants';
+} from '@platform/fs-server/workspaces';
+import { SOURCE_MUTANTS } from '@platform/outbox-formal-harness/source-mutants';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import * as z from 'zod';
 import type { DefectKind, Mutant } from './mutant';
 import { SOURCE_EDIT, whyNoEdit } from './mutant';
@@ -20,8 +20,8 @@ export type MutantPool = {
 };
 
 const SCRIPTED = 'tests/scripted-mutants.ts';
-const OUTBOX = 'pkgs/outbox-shared-ts/src';
-const OUTBOX_TESTS = 'pkgs/outbox-harness-ts/tests';
+const OUTBOX = 'platform/outbox/outbox-shared/src';
+const OUTBOX_TESTS = 'platform/outbox/outbox-harness/tests';
 const OUTBOX_POOL = 'outbox-formal-harness-ts';
 
 const OTHER_KINDS: Readonly<Record<string, DefectKind>> = {

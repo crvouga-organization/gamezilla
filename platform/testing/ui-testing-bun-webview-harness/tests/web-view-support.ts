@@ -1,4 +1,4 @@
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 
 export type WebViewMethods = {
   readonly navigate: (url: string) => Promise<void>;

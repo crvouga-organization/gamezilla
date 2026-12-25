@@ -1,6 +1,6 @@
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import type { SyncArgs } from './args';
 import { arbSyncArgs } from './args';

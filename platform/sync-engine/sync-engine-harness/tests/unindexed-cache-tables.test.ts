@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { unsafe } from '@platform/sql-shared/sql';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 
 const EPOCH = 13;
 

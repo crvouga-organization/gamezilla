@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useGameChoicesName } from '@libs/spaces-client-ts/spaces-nav-context';
 import { t } from '@lingui/core/macro';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useGameChoicesName } from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { GameReplayScreenViewProps } from './game-replay-screen-view';

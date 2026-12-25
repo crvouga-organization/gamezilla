@@ -1,9 +1,9 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import sql, { join } from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 type HostedSpaceRow = { readonly id: string; readonly host_member_id: string };
 

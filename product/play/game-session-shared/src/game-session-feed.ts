@@ -1,7 +1,7 @@
 import type {
   SpaceFeedEvent,
   SpaceFeedProjector,
-} from '@libs/spaces-shared-ts/space-feed';
+} from '@product/spaces-shared/space-feed';
 import {
   GameSessionProgressed,
   GameSessionsChanged,

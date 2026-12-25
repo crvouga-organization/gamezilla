@@ -1,7 +1,7 @@
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleValidation } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleValidation } from '@platform/turn-game-shared/puzzle-content';
 import { readContentDocument, readContentRevision } from './content-store';
 import {
   type ContentDocument,

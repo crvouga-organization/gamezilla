@@ -1,5 +1,5 @@
 {
-  "name": "@libs/product-identity",
+  "name": "@product/product-identity-shared-neutral",
   "version": "0.0.0",
   "private": true,
   "description": "Language-neutral identity schema, verification fixture and ignored external-configuration materialization.",
@@ -9,6 +9,6 @@
     "./fixtures/verification-identity.json": "./fixtures/verification-identity.json"
   },
   "dependencies": {},
-  "category": "isomorphic",
+  "category": "shared",
   "language": "neutral"
 }

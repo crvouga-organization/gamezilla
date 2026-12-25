@@ -1,16 +1,16 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { resolveQueryHydrates } from '@pkgs/sync-engine-shared-ts/define-query';
-import { withFrameworkTopicMap } from '@pkgs/sync-engine-shared-ts/framework-topic-map';
-import { warnPush } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { resolveQueryHydrates } from '@platform/sync-engine-shared/define-query';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { attachPush } from './attach-push';
 import type { MergeApplierDeps } from './merge';
 import type { OutboundLiveBuffer } from './optimistic-fanout';

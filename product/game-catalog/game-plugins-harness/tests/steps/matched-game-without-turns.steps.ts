@@ -2,11 +2,11 @@ import { expect } from 'bun:test';
 import {
   abortedByFirst,
   resignation,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerEndingView } from '@libs/game-matchmaking-harness-ts/multiplayer-ending-view';
-import { waitForMatchedPlay } from '@libs/game-matchmaking-harness-ts/multiplayer-simulation-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerEndingView } from '@product/game-matchmaking-harness/multiplayer-ending-view';
+import { waitForMatchedPlay } from '@product/game-matchmaking-harness/multiplayer-simulation-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import { pairedAt } from './matched-game';
 import { deviceOffline } from './matched-game-connection';

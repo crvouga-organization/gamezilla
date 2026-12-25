@@ -1,9 +1,9 @@
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   type UserWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/stored-text';
-import { profileRowByIdSql } from '@libs/profile-shared-ts/profile-row-sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/moderation-shared/stored-text';
+import { profileRowByIdSql } from '@product/profile-shared/profile-row-sql';
 import { type Accessor, createMemo } from 'solid-js';
 
 const ProfileField = {

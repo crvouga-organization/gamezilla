@@ -1,10 +1,10 @@
-import { lightCyclesBotInput } from '@libs/light-cycles-shared-ts/light-cycles-bot';
+import { lightCyclesBotInput } from '@product/light-cycles-shared/light-cycles-bot';
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { initialLightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { initialLightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { createSignal, onCleanup } from 'solid-js';
 import { storyTimeDetail } from './light-cycles-story-time';
 

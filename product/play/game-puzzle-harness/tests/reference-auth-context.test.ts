@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { chooseContentGame } from '@libs/game-puzzle-harness-ts/content-actions';
-import { currentSavedContentDraft } from '@libs/game-puzzle-harness-ts/content-observations';
-import { createContentThroughScreen } from '@libs/game-puzzle-harness-ts/content-screen-actions';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { chooseContentGame } from '@product/game-puzzle-harness/content-actions';
+import { currentSavedContentDraft } from '@product/game-puzzle-harness/content-observations';
+import { createContentThroughScreen } from '@product/game-puzzle-harness/content-screen-actions';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 
 // regression: puzzle-reference-missing-auth-context
 test('a cold authoring screen can render its permission states while the saved draft arrives', async () => {

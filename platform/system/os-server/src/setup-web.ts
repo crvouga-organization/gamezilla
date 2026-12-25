@@ -1,6 +1,6 @@
 // @io-wall-ok network timers
 
-import { renderToolDocument } from '@pkgs/ui-tools-server-ts/setup';
+import { renderToolDocument } from '@platform/ui-tools-server/setup';
 import { reportSetup, setupPort } from './setup-command';
 import { session, token } from './setup-session';
 import { type Page, SetupError, type Tool } from './tool-form';

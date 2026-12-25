@@ -2,28 +2,34 @@ import { expect } from 'bun:test';
 import {
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import {
-  returnToTabs,
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { type HarnessWorld, remember } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-actions';
 import {
   openSpacesTab,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   joinRetryOffered,
   otherDeviceInSameSpace,
   readSpaceLink,
   returnToSpaceOffered,
   spaceHostOfflineShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import {
+  returnToTabs,
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import {
+  type HarnessWorld,
+  remember,
+} from '@product/test-world-harness/spec-world';
 import { recalledText } from './recalled-values';
 
 export const OFFLINE_SPACE_LINK = 'offlineSpaceLink';

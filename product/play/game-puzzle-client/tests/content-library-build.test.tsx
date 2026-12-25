@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { Screen } from './content-library-fixtures';
 import { buttonNamed, PLACES, renderPlace } from './content-library-fixtures';

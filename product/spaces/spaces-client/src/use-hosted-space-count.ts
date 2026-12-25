@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { liveHostedSpacesCountSql } from '@libs/spaces-shared-ts/hosted-spaces-sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { liveHostedSpacesCountSql } from '@product/spaces-shared/hosted-spaces-sql';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useHostedSpaceCount(): {

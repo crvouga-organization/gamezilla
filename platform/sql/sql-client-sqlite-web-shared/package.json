@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sql-client-sqlite-web-shared-ts",
+  "name": "@platform/sql-client-sqlite-web-shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,17 +11,17 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
     "@sqlite.org/sqlite-wasm": "catalog:"
   },
   "devDependencies": {
@@ -30,6 +30,6 @@
     "typescript": "catalog:",
     "vite": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

@@ -1,4 +1,4 @@
-import { recordStructuredLog } from '@pkgs/observability-root-shared-ts/log';
+import { recordStructuredLog } from '@platform/observability-shared/log';
 
 export async function observeBackgroundWork<T>(
   promise: Promise<T>,

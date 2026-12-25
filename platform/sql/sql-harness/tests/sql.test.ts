@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { inspect } from 'node:util';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import sql, {
   bulk,
   empty,
@@ -9,7 +9,7 @@ import sql, {
   raw,
   Sql,
   unsafe,
-} from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-shared/sql';
 
 function registerThrowingCrashHandlerForTests(): () => void {
   return assert.registerCrashHandler({

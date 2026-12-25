@@ -1,16 +1,16 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   CONTEXT_MENU_WIDTH,
   ContextMenu,
   type ContextMenuGroup,
-} from '@pkgs/ui-root-client-ts/context-menu';
+} from '@platform/ui-client/context-menu';
 import {
   ClipboardPasteIcon,
   CopyIcon,
   FeedbackIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/icons';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

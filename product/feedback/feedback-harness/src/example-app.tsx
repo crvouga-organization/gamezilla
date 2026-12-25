@@ -1,14 +1,14 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { browserDetails } from '@pkgs/feedback-client-ts/browser-details';
-import { mountBugReports } from '@pkgs/feedback-client-ts/mount-bug-reports';
-import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
-import { BugReportStorage } from '@pkgs/feedback-client-ts/storage';
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
-import type { DiagnosticProvider } from '@pkgs/feedback-shared-ts/types';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createFeedbackSubject } from '@pkgs/ui-shell-client-ts/testing/feedback';
+import { present } from '@platform/assert-shared/present';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { browserDetails } from '@product/feedback-client/browser-details';
+import { mountBugReports } from '@product/feedback-client/mount-bug-reports';
+import { requestBugReport } from '@product/feedback-client/request-bug-report';
+import { BugReportStorage } from '@product/feedback-client/storage';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import { registerFeedbackContext } from '@product/feedback-shared/context';
+import type { DiagnosticProvider } from '@product/feedback-shared/types';
+import { createFeedbackSubject } from '@product/ui-shell-client/testing/feedback';
 import { createExamplePhone } from './example-phone';
 import {
   type ConfigureRecords,

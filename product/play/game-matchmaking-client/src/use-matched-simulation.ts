@@ -1,30 +1,30 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
-import {
-  multiplayerOwner,
-  multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { createSettledConnectionLoss } from '@libs/game-session-client-ts/settled-connection-loss';
-import {
-  connectSimulationPresentation,
-  type SimulationPresentation,
-  samePresentation,
-} from '@libs/game-session-client-ts/simulation-presentation-session';
-import {
-  simulationFrameMeasures,
-  simulationReplicaMeasures,
-} from '@libs/game-session-shared-ts/simulation-telemetry';
-import type { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
 import {
   useClock,
   useOptionalFramePort,
   useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { useTurnRules } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/clock-client/solid';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { matchRoomGame } from '@product/game-matchmaking-shared/match-room';
+import {
+  multiplayerOwner,
+  multiplayerSides,
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { createSettledConnectionLoss } from '@product/game-session-client/settled-connection-loss';
+import {
+  connectSimulationPresentation,
+  type SimulationPresentation,
+  samePresentation,
+} from '@product/game-session-client/simulation-presentation-session';
+import {
+  simulationFrameMeasures,
+  simulationReplicaMeasures,
+} from '@product/game-session-shared/simulation-telemetry';
+import type { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
+import { useTurnRules } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

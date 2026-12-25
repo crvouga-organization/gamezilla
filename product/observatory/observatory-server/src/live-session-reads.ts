@@ -1,7 +1,7 @@
-import { LIVE_ONLINE_WINDOW_MS } from '@libs/observatory-shared-ts/live-session';
-import { ONLINE_NOW_LIMIT } from '@libs/observatory-shared-ts/online-now-query';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { idents } from '@platform/sql-shared/sql';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-session';
+import { ONLINE_NOW_LIMIT } from '@product/observatory-shared/online-now-query';
 import { isoAt } from './ports';
 
 export type SessionReader = Pick<SqlTx, 'query'>;

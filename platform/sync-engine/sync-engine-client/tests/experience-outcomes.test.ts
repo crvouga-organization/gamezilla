@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 import {
   createPendingChangeTiming,
   createReconnectOutcome,
   RECONNECT_GIVE_UP_MS,
-} from '@pkgs/sync-engine-client-ts/sync-reachability';
+} from '@platform/sync-engine-client/sync-reachability';
 
 function withRecordedExperience(body: (counts: string[]) => void): void {
   const counts: string[] = [];

@@ -1,11 +1,11 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { createSqlitePort } from '@pkgs/db-indexes-sqlite-shared-ts/create-sqlite-port';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import { createSqlitePort } from '@platform/db-indexes-sqlite-shared/create-sqlite-port';
 
 const NOTES_BY_USER = 'SELECT id, title FROM notes WHERE user_id = ?';
 

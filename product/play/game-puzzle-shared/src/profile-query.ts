@@ -1,10 +1,10 @@
-import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   DEFAULT_QUERY_LIMIT,
   type QueryCtx,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 
 type Row = Record<string, unknown>;
 

@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { decodeItfTrace } from '@pkgs/quint-shared-ts/itf';
+import { decodeItfTrace } from '@platform/quint-shared/itf';
 import type { ProofFiles } from './goal-manifest';
 
 type Fields = ReadonlyMap<string, readonly string[]>;
@@ -112,7 +112,7 @@ function registryImported(tokens: readonly string[]): boolean {
     if (
       close < 0 ||
       tokens[close + 1] !== 'from' ||
-      quoted(tokens[close + 2]) !== '@pkgs/quint-shared-ts/registry'
+      quoted(tokens[close + 2]) !== '@platform/quint-shared/registry'
     )
       return false;
     return splitFields(tokens.slice(at + 2, close)).some(

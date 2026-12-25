@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
-import { scorebook } from '@libs/hearts-client-ts/hearts-scorebook';
-import { sweepResult } from '@libs/hearts-client-ts/hearts-sweep';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsFrame } from '@product/hearts-client/hearts-frame';
+import { scorebook } from '@product/hearts-client/hearts-scorebook';
+import { sweepResult } from '@product/hearts-client/hearts-sweep';
 import {
   type Card,
   DECK,
   JACK_OF_DIAMONDS,
-} from '@libs/hearts-shared-ts/hearts-cards';
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/hearts-shared/hearts-cards';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
+import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

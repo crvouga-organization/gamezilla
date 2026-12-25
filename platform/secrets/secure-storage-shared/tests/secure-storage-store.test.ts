@@ -1,10 +1,10 @@
 // @io-wall-ok timers
 import { describe, expect, test } from 'bun:test';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
 import {
   createSecureStorageStore,
   writeSecureStorageItem,
-} from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@platform/secure-storage-shared/secure-storage-store';
 import { wrapSecureStorage } from '../src/contract';
 
 class InMemorySecureStorage implements SecureStorage {

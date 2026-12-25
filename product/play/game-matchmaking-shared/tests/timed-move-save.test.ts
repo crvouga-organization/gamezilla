@@ -1,25 +1,25 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import sql from '@platform/sql-shared/sql';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
 import { sealedTx } from './sealed-tx';
 

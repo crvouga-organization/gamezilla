@@ -1,4 +1,4 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RoomEffectHandler } from './handler';
 import type { RoomStorage } from './server-core-storage';
 import type {

@@ -1,29 +1,35 @@
-import { exportPreparationConsumer } from '@libs/account-privacy-server-ts/privacy-consumers';
-import { prepareExport } from '@libs/account-privacy-shared-ts/messages';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { requireVirtualTime, sleepThroughTime } from '@libs/harness-ts/actions';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import sql from '@platform/sql-shared/sql';
+import { exportPreparationConsumer } from '@product/account-privacy-server/privacy-consumers';
+import { prepareExport } from '@product/account-privacy-shared/messages';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import {
+  requireVirtualTime,
+  sleepThroughTime,
+} from '@product/test-world-harness/actions';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
+} from '@product/test-world-harness/actor-ui';
 import {
   signInWithGoogle,
   signInWithGoogleAsAccount,
   signOut,
-} from '@libs/harness-ts/auth-actions';
-import { failNextHarnessObjectWrite } from '@libs/harness-ts/emulates-object-store';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/test-world-harness/auth-actions';
+import { failNextHarnessObjectWrite } from '@product/test-world-harness/emulates-object-store';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   signedInAccountOf as readAccount,
   signedInAccountOf,
-} from '@libs/harness-ts/identity';
-import { partitioned, shownText } from '@libs/harness-ts/observations';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import { openAccountScreen } from '@libs/harness-ts/sign-in-method-actions';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/identity';
+import {
+  partitioned,
+  shownText,
+} from '@product/test-world-harness/observations';
+import { openAccount } from '@product/test-world-harness/shell-actions';
+import { openAccountScreen } from '@product/test-world-harness/sign-in-method-actions';
 
 export const proveAccount = scenarioAction({
   name: 'proveAccount',

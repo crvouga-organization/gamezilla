@@ -4,11 +4,14 @@ import { getConfig } from '@lingui/conf';
 import {
   linguiMacro,
   linguiMacroPackages,
-} from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
+} from '@product/app-shell-vite-server/lingui-macro';
 import type { Plugin } from 'vite';
 
 const linguiConfig = getConfig({
-  configPath: resolve(import.meta.dirname, '../../../lingui.solid.config.ts'),
+  configPath: resolve(
+    import.meta.dirname,
+    '../../../../lingui.solid.config.ts'
+  ),
 });
 
 type Handler = (
@@ -75,7 +78,7 @@ test('leaves a module that imports no macro untouched', async () => {
 test('recognises every macro package the Lingui config names', () => {
   expect(linguiMacroPackages(linguiConfig)).toEqual([
     '@lingui/core/macro',
-    '@pkgs/lingui-solid-client-ts/macro',
+    '@platform/lingui-solid-client/macro',
   ]);
 });
 
@@ -85,7 +88,7 @@ test('compiles aliased Solid macros, Trans and useLingui, and keeps message text
       'import {',
       '  Trans as T,',
       '  useLingui as useL,',
-      '} from "@pkgs/lingui-solid-client-ts/macro";',
+      '} from "@platform/lingui-solid-client/macro";',
       'export const Card = () => {',
       '  const { t: tr } = useL();',
       '  return <T>Hello <b>{tr`world`}</b></T>;',
@@ -93,8 +96,8 @@ test('compiles aliased Solid macros, Trans and useLingui, and keeps message text
     ].join('\n'),
     '/repo/product/play/x/src/card.tsx?v=1'
   );
-  expect(result?.code).not.toContain('lingui-solid-client-ts/macro');
-  expect(result?.code).toContain('@pkgs/lingui-solid-client-ts/runtime');
+  expect(result?.code).not.toContain('lingui-solid-client/macro');
+  expect(result?.code).toContain('@platform/lingui-solid-client/runtime');
   expect(result?.code).toContain('message: "Hello <0>{0}</0>"');
   expect(result?.code).toContain('message: "world"');
 });

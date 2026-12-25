@@ -1,10 +1,10 @@
 import { setupI18n } from '@lingui/core';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

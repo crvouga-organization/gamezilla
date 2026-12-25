@@ -1,7 +1,7 @@
-import { useUnlock } from '@libs/permissions-client-ts/unlock';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useUnlock } from '@product/permissions-client/unlock';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 export function useFramePlayerPress(
   myId: () => string

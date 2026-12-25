@@ -1,25 +1,25 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { createTimedValue } from '@platform/clock-client/solid';
+import type { Decision } from '@platform/policy-shared/decision';
+import { decide, decideLimit } from '@platform/policy-shared/decision';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   decideMatchedGameAllowance,
   type MatchedGamesLeft,
   matchedGamesLeftShown,
   rewardRows,
-} from '@libs/permissions-shared-ts/matched-game-allowance';
+} from '@product/permissions-shared/matched-game-allowance';
 import type {
   AppGrantKey,
   AppLimit,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import {
   LIMIT,
   PERMISSION,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import type { UnfinishedGames } from '@libs/permissions-shared-ts/unfinished-games-permission';
-import { decideUnfinishedGames } from '@libs/permissions-shared-ts/unfinished-games-permission';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { decide, decideLimit } from '@pkgs/permissions-shared-ts/decision';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/permissions-shared/permission-catalog';
+import type { UnfinishedGames } from '@product/permissions-shared/unfinished-games-permission';
+import { decideUnfinishedGames } from '@product/permissions-shared/unfinished-games-permission';
 import { type Accessor, createMemo } from 'solid-js';
 import type { AccessScopeAccessor } from './use-permission-subject';
 import { usePermissionInputs } from './use-permission-subject';

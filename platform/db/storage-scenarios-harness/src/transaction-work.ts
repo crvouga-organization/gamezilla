@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { Contents, Entry, Work } from './transaction-ledger';
 
 export type BalanceRow = { readonly name: string; readonly balance: number };

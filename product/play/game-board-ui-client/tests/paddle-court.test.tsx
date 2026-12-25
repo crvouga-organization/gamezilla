@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { PaddleCourt } from '@pkgs/game-board-ui-client-ts/paddle-court';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { PaddleCourt } from '@product/game-board-ui-client/paddle-court';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 
 import { createAgent } from '@ui-sdk/solid/agent';

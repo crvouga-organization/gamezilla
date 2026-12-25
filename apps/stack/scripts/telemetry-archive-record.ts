@@ -1,15 +1,15 @@
 // @io-wall-ok random environment
 
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 import {
   missingTelemetryArchiveSettings,
   type TelemetryArchiveEnv,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+} from '@product/app-root-server/telemetry-archive-store';
 
 export type RecordOutcome =
   | { readonly recorded: true }

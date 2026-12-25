@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   matchedEnding,
   matchedMoment,
-} from '@libs/game-matchmaking-client-ts/use-matched-cues';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-client/use-matched-cues';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 
 const game: MultiplayerGame = {
   id: 'g1',

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   assignBlank,
   candidateProposal,
@@ -16,13 +17,12 @@ import {
   swapRackTiles,
   toggleExchange,
   undoEdit,
-} from '@libs/word-tiles-client-ts/word-tiles-candidate';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/word-tiles-client/word-tiles-candidate';
+import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-position';
 
 const START = encodePosition(newPosition(2, 'enable1.90ef7a729517'));
 const HAND = '11,0,82,98,25,77,69';

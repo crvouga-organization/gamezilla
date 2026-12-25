@@ -1,18 +1,18 @@
 // @io-wall-ok process
 import { fileURLToPath } from 'node:url';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import {
   ChessPuzzleValidationJob,
   parsePuzzleValidationCli,
-} from '@libs/chess-puzzle-server-ts/chess-puzzle-validation-job';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+} from '@product/chess-puzzle-server/chess-puzzle-validation-job';
 
 const fs = wallNodeFs();
-const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../../../..', import.meta.url));
 
 const summary = await new ChessPuzzleValidationJob(
   parsePuzzleValidationCli(process.argv.slice(2)),

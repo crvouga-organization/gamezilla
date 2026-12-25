@@ -1,26 +1,26 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import {
-  spaceTitleText,
-  usernameText,
-} from '@libs/moderation-shared-ts/display';
-import {
-  type RecommendedSpace,
-  recommendedSpaces,
-} from '@libs/spaces-shared-ts/recommended-spaces-query';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Emblem } from '@platform/ui-semantic-client/semantic-identity';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import {
+  spaceTitleText,
+  usernameText,
+} from '@product/moderation-shared/display';
+import {
+  type RecommendedSpace,
+  recommendedSpaces,
+} from '@product/spaces-shared/recommended-spaces-query';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ReportContent } from './report-content';

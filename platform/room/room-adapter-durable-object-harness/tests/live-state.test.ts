@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_LIVE_STATE_MAX_BYTES } from '@pkgs/room-root-shared-ts/live-state';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { TallyChanged } from '@platform/room-harness/game-room';
+import { ROOM_LIVE_STATE_MAX_BYTES } from '@platform/room-shared/live-state';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import fc from 'fast-check';
 import { MemoryKv } from './memory-kv';
 

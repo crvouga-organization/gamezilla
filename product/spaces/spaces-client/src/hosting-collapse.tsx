@@ -1,19 +1,19 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useLimitRead } from '@libs/permissions-client-ts/use-can';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import type { Decision } from '@platform/policy-shared/decision';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import {
   useLocalSearchParams,
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useLimitRead } from '@product/permissions-client/use-can';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect } from 'solid-js';
 
@@ -27,7 +27,7 @@ import { takeUnattempted } from './take-unattempted';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 
 const STOP_SPACE_MUTATION = deferredModule(
-  () => import('@libs/spaces-shared-ts/stop-space-mutation')
+  () => import('@product/spaces-shared/stop-space-mutation')
 );
 
 const ACTIVE_GAME_PATH = /^\/(?:play|games?|match(?:es)?|daily-game)(?:\/|$)/;

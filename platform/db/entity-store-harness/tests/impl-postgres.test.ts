@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { EntityStoreImplPostgres } from '@pkgs/entity-store-shared-ts/impl-postgres';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { EntityStoreImplPostgres } from '@platform/entity-store-shared/impl-postgres';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { topicRowId } from '@platform/sync-engine-shared/tables';
+import { APP } from '@product/app-shell-shared/app-subs';
 
 export type QueryMetrics = {
   readonly statements: string[];

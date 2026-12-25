@@ -1,8 +1,8 @@
-import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import {
   collectTabbable,
   nextTabStop,
-} from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+} from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';

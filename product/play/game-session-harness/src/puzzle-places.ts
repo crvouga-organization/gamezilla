@@ -1,6 +1,6 @@
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const WAIT_MS = 15_000;
 

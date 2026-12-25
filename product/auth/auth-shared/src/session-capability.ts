@@ -1,4 +1,4 @@
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 
 import {
   SESSION_EXPIRES_AT_KEY,

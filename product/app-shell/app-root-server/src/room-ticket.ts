@@ -1,8 +1,8 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+import { assert } from '@platform/assert-shared/singleton';
+import sql from '@platform/sql-shared/sql';
+import { isUuid } from '@platform/uuid-shared/uuid';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
 
 const ROOM_TICKET_LIFETIME_MS = 60_000;
 const ROOM_TICKET_CLEANUP_INTERVAL_MS = 2 * ROOM_TICKET_LIFETIME_MS;

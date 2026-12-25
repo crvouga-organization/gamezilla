@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { VerifyTask } from './verify-shards';
 import {
   uncachedDependents,

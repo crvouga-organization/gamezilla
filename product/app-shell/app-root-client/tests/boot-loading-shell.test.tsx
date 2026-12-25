@@ -1,32 +1,35 @@
 import { expect, test } from 'bun:test';
-import { BootLoadingShell } from '@libs/app-root-client-ts/boot-loading-shell';
-import { IdentityBootScreenView } from '@libs/app-root-client-ts/identity-boot-screen-view';
-import { OpeningRoute } from '@libs/app-root-client-ts/opening-route';
 import { setupI18n } from '@lingui/core';
 import {
   DeferredFallback,
   deferredComponent,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@platform/async-client/deferred-component';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   observeQueryRead,
   resolveScreenQueryOpening,
   ScreenQueryOpening,
-} from '@pkgs/sync-engine-client-ts/screen-query-opening';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { Loading as Waiting } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/sync-engine-client/screen-query-opening';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { Loading as Waiting } from '@platform/ui-semantic-client/semantic-state';
 import {
   LaunchContext,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import { BootLoadingShell } from '@product/app-root-client/boot-loading-shell';
+import { IdentityBootScreenView } from '@product/app-root-client/identity-boot-screen-view';
+import { OpeningRoute } from '@product/app-root-client/opening-route';
 
 import {
   BrowserOpening,
   OpeningContent,
   useBrowserOpening,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import { render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Loading, Show, useContext } from 'solid-js';

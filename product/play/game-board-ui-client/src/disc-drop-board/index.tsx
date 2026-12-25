@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
-import { rackPaint } from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { assert } from '@platform/assert-shared/singleton';
+import { SwapText } from '@platform/ui-client/text';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
+import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/board-presentation';
+import { rackPaint } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {

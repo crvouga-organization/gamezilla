@@ -1,5 +1,5 @@
-import { dailyBugReportLimitApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { dailyBugReportLimitApplicationLayer } from '@product/permissions-harness/application';
 
 bindDecisions({
   spec: 'daily-bug-report-limit',

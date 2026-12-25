@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
 import {
   goesBack,
   liveNote,
   liveNotes,
   noteBodies,
-} from '@pkgs/sync-engine-harness-ts/reads';
-import { lastMutationFailures } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
+} from '@platform/sync-engine-harness/reads';
+import { lastMutationFailures } from '@platform/sync-engine-harness/sync-observations';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
 import {
   removeNote,
   SETTLE_MS,

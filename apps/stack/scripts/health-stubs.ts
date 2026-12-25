@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem process
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
-import { sloStubFileName, sloStubSource } from '@pkgs/openslo-shared-ts/stubs';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { specKey } from '@platform/conformance-shared/spec-paths';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
+import { slashPath } from '@platform/os-shared/slash-path';
 import type { Environment } from './health-hosts';
 import { hostSkips } from './health-hosts';
 import {
@@ -31,7 +31,7 @@ export function writeFeatureStubs(
 ): readonly string[] {
   const { stubDir, reportDir } = dirs;
   const bridge = Bun.resolveSync(
-    '@pkgs/gherkin-server-ts/bun-test',
+    '@platform/gherkin-server/bun-test',
     import.meta.dir
   );
   return features.flatMap((featurePath) => {
@@ -42,7 +42,7 @@ export function writeFeatureStubs(
     writeFileSync(
       file,
       stubSource({
-        packageName: '@apps/product-ts',
+        packageName: '@apps/stack',
         featurePath,
         featureUri,
         stepsEntry,
@@ -70,7 +70,7 @@ export function writeSloStubs(
   }
   const { stubDir, reportDir } = dirs;
   const bridge = Bun.resolveSync(
-    '@pkgs/openslo-server-ts/bun-test',
+    '@platform/openslo-server/bun-test',
     import.meta.dir
   );
   return objectives.map((specPath) => {
@@ -79,7 +79,7 @@ export function writeSloStubs(
     writeFileSync(
       file,
       sloStubSource({
-        packageName: '@apps/product-ts',
+        packageName: '@apps/stack',
         specPath,
         specUri,
         entry: SLO_ENTRY,

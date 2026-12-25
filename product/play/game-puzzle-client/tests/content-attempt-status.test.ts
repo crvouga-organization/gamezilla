@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { contentAttemptStatus } from '@libs/game-puzzle-client-ts/content-attempt-status';
+import { contentAttemptStatus } from '@product/game-puzzle-client/content-attempt-status';
 
 const absent = {
   attemptOnDevice: false,

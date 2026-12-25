@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { setNote } from './mutations';
 import { pumpInSync } from './pump';
 import { requireClient } from './regression-support';

@@ -1,11 +1,11 @@
 // @io-wall-ok clock
 /// <reference lib="webworker" />
 
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { BrokerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createRpcIdFactory } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { BrokerPort } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createRpcIdFactory } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 declare const self: SharedWorkerGlobalScope;
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { AWAITING } from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
-import { imageOf } from '@libs/competitive-intelligence-shared-ts/markdown-text';
+import { AWAITING } from '@product/competitive-intelligence-shared/knowledge-publication';
+import { imageOf } from '@product/competitive-intelligence-shared/markdown-text';
 import {
   parseStoreScreenshots,
   publishStoreScreenshots,

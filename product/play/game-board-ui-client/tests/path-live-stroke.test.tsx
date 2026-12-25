@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   PathGridBoard,
   type PathGridBoardProps,
-} from '@pkgs/game-board-ui-client-ts/path-grid-board';
+} from '@product/game-board-ui-client/path-grid-board';
 import { render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

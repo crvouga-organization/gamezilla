@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   ALERT_QUERY_LAUNCHER,
   alertObsCommand,
-} from '@libs/observability-server-ts/alert-obs-command';
+} from '@product/infra-observability-server/alert-obs-command';
 
 const production = {
   SECRETS_ENV: 'prd',

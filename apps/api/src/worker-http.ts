@@ -1,8 +1,8 @@
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { runHttpInvocation } from '@pkgs/http-client-shared-ts/run-http-invocation';
-import type { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import { runHttpInvocation } from '@platform/http-client-shared/run-http-invocation';
+import type { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { readDeploymentProtection } from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 
 export function runWorkerHttp<T>(
   http: ReturnType<typeof createScopedHttpClient>,

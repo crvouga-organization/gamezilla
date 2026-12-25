@@ -1,7 +1,7 @@
-import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ArrowKeyGroup } from '@platform/ui-client/arrow-key-group';
+import { Button } from '@platform/ui-client/button';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

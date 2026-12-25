@@ -1,5 +1,5 @@
 // @io-wall-ok storage
-import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
+import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
 import { maybeMissing } from './maybe-missing';
 
 export function webStorageArea(

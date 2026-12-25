@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { offeredGameChoices } from '@libs/game-session-harness-ts/game-navigation';
-import {
-  gameSystem,
-  openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
-import {
-  leavePuzzleForGameChoices,
-  openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
 import {
   capabilitiesOf,
   sharedSpecificationNeeds,
-} from '@libs/games-harness-ts/game-conformance';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-plugins-harness/game-conformance';
+import { offeredGameChoices } from '@product/game-session-harness/game-navigation';
+import {
+  gameSystem,
+  openGameHarness,
+} from '@product/game-session-harness/game-system';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import {
+  leavePuzzleForGameChoices,
+  openGamePuzzles,
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import { refusals } from '../reference-game/faulty-game';
 import {
   areasOf,
@@ -33,7 +33,7 @@ test('a game offering only puzzles keeps every law and is bound for rules and pu
     unsupported: ['simulation', 'vs-human', 'vs-bot', 'matchmaking', 'history'],
   });
   const specifications = inheritedSpecifications(GAME);
-  expect(specifications).toContain('specs/play/puzzle-play.feature');
+  expect(specifications).toContain('product/play/specs/puzzle-play.feature');
   for (const uri of specifications)
     expect(capabilitiesOf(sharedSpecificationNeeds(uri))).toEqual(['puzzles']);
   const suites = await inheritedCodeSuites(GAME);

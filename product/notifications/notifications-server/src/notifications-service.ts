@@ -1,11 +1,11 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { Notification } from '@product/notifications-shared/notification';
 import type {
   DeactivateNotificationInput,
   PublishNotificationInput,
-} from '@libs/notifications-shared-ts/publish-types';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/notifications-shared/publish-types';
 import { deactivateNotification, publishNotification } from './publish';
 
 export type NotificationsCtx = {

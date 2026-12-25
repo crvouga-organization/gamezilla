@@ -1,9 +1,9 @@
 import {
   Entry,
   type EntrySubject,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';

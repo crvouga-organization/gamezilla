@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { buildBoxobanCatalog } from '../src/boxoban-catalog-build';
 import { BOXOBAN_SETS, boxobanFileUrl } from '../src/boxoban-sources';
 import { sokobanWarehousePacks } from '../src/sokoban-catalog';

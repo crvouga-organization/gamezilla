@@ -1,13 +1,13 @@
-import { decodeHidden } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { decodeHidden } from '@product/word-tiles-shared/word-tiles-hidden';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   puzzleProgress,
   readPuzzle,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { BLANK, tileSymbol } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 import { challengeSolved, type WordTilesTable } from './word-tiles-table';
 
 function checkTable(s: WordTilesTable): void {
@@ -61,7 +61,7 @@ export const TABLE_INVARIANTS: readonly SystemInvariant<WordTilesTable>[] = [
     id: 'word-tiles.table-accounts-for-its-tiles',
     contract:
       'A deal accounts for every tile, with matching board, rack and bag counts after each turn.',
-    basis: 'specs/word-tiles/word-tiles-racks.feature',
+    basis: 'product/games/word-tiles/specs/word-tiles-racks.feature',
     evidence: 'the public position, the tiles on the board and the hidden deal',
     domain: 'gameplay',
     scope: 'a Word Tiles table',
@@ -76,7 +76,7 @@ export const TABLE_INVARIANTS: readonly SystemInvariant<WordTilesTable>[] = [
     id: 'word-tiles.one-move-score-reaches-target',
     contract:
       'A one-move challenge is solved exactly when the accepted placement scores at least its target.',
-    basis: 'specs/word-tiles/word-tiles-challenges.feature',
+    basis: 'product/games/word-tiles/specs/word-tiles-challenges.feature',
     evidence:
       'the position after the placement, its score and the challenge target',
     domain: 'gameplay',

@@ -1,13 +1,13 @@
 import { t } from '@lingui/core/macro';
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import { Pressable } from '@platform/ui-client/pressable';
+import { SwapText } from '@platform/ui-client/text';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   CourtBall,
   CourtLines,
   CourtPaddle,
-} from '@pkgs/game-ui-client-ts/game-tile/court-art';
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/game-ui-client/game-tile/court-art';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {

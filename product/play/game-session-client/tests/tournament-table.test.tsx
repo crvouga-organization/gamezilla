@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { TournamentTable } from '@libs/game-session-client-ts/tournament-table';
-import { tournamentResults } from '@libs/game-session-client-ts/weekly-standings';
+import { present } from '@platform/assert-shared/present';
+import { TournamentTable } from '@product/game-session-client/tournament-table';
+import { tournamentResults } from '@product/game-session-client/weekly-standings';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-shared/game-session-state';
+import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderPendingFrame } from './frame-pending-status-fixture';

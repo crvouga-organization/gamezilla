@@ -1,21 +1,21 @@
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import {
-  AppStory,
-  type AppStoryProps,
-} from '@libs/app-root-client-ts/app-story.example';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
-} from '@pkgs/device-shared-ts/network-state';
+} from '@platform/device-shared/network-state';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import { composeSubs } from '@product/app-module-shared/compose';
+import {
+  AppStory,
+  type AppStoryProps,
+} from '@product/app-root-client/app-story.example';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { BILLING_SUB } from '@product/billing-shared/sub';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import type { GameClientDefinition } from '@product/spaces-shared/game';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
 import type { JSX } from '@solidjs/web';
 import { createDeferredSpacesClient } from './deferred-sub-client';
 import { seedPeople } from './example-people.example';

@@ -1,8 +1,8 @@
-import type { PuzzleMoveJudgement } from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleMoveJudgement } from '@product/game-puzzle-shared/puzzle-judge';
+import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 import type { TurnHarnessGame } from './harness-game';
 import type { PuzzleFixture, PuzzleFixtureMove } from './known-puzzles';
 

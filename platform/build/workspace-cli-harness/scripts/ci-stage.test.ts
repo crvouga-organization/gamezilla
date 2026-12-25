@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   arrayOf,
@@ -47,7 +47,7 @@ function verifyWorkflow(file = 'verify-nightly.yml'): Workflow {
     workflowShape,
     Bun.YAML.parse(
       readFileSync(
-        join(import.meta.dirname, '../../../.github/workflows', file),
+        join(import.meta.dirname, '../../../../.github/workflows', file),
         'utf8'
       )
     ),
@@ -65,7 +65,7 @@ test('the full visual matrix owns browser execution and the gate retains story c
   const tasks = ciStageTasks(MAIN_VERIFY_TASKS, 'nightly', true);
   expect(tasks).toEqual([
     ...ciStageTasks(MAIN_VERIFY_TASKS, 'release'),
-    '@pkgs/ui-root-harness-ts#storybook:coverage',
+    '@product/storybook-harness#storybook:coverage',
   ]);
   expect(
     verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.[
@@ -108,13 +108,13 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
   const pr = ciStageTasks(MAIN_VERIFY_TASKS, 'pr');
   expect([...pr].sort()).toEqual([...PR_TASKS].sort());
   expect(pr).toEqual([
-    '@libs/tools-harness-ts#verify:root-lint',
-    '@libs/tools-harness-ts#ci:syncpack',
-    '@libs/tools-harness-ts#ci:workspace-lifecycle',
-    '@libs/tools-harness-ts#ci:cache-hygiene',
-    '@libs/tools-harness-ts#ci:package-names',
-    '@libs/tools-harness-ts#ci:technology-footprint',
-    '@libs/release-gate-harness-ts#ci:conformance',
+    '@platform/workspace-cli-harness#verify:root-lint',
+    '@platform/workspace-cli-harness#ci:syncpack',
+    '@platform/workspace-cli-harness#ci:workspace-lifecycle',
+    '@platform/workspace-cli-harness#ci:cache-hygiene',
+    '@platform/workspace-cli-harness#ci:package-names',
+    '@platform/workspace-cli-harness#ci:technology-footprint',
+    '@product/release-gate-harness#ci:conformance',
     'tc',
     'lint',
     'test',
@@ -122,14 +122,14 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
     'test:unit:2',
     'test:unit:3',
     'test:unit:4',
-    '@apps/product-ts#verify:worker-retirement',
-    '@apps/product-ts#verify:bundle-budget',
-    '@apps/product-ts#verify:worker-bundle',
-    '@libs/runtime-server-ts#verify:schema-evolution',
-    '@libs/tools-harness-ts#verify:actionlint',
-    '@libs/tools-harness-ts#verify:secrets',
-    '@libs/tools-harness-ts#verify:workflow-security',
-    '@libs/tools-harness-ts#verify:holdouts',
+    '@apps/stack#verify:worker-retirement',
+    '@apps/stack#verify:bundle-budget',
+    '@apps/stack#verify:worker-bundle',
+    '@product/app-shell-server#verify:schema-evolution',
+    '@platform/workspace-cli-harness#verify:actionlint',
+    '@platform/workspace-cli-harness#verify:secrets',
+    '@platform/workspace-cli-harness#verify:workflow-security',
+    '@platform/workspace-cli-harness#verify:holdouts',
   ]);
   for (const task of PR_TASKS) expect(MAIN_VERIFY_TASKS).toContain(task);
 });
@@ -140,17 +140,17 @@ test('Release preserves irreversible-change and security safeguards before it de
     'tc',
     'lint',
     'test',
-    '@libs/tools-harness-ts#verify:secrets',
-    '@libs/tools-harness-ts#verify:workflow-security',
-    '@libs/tools-harness-ts#verify:holdouts',
-    '@libs/runtime-server-ts#verify:schema-evolution',
-    '@apps/product-ts#verify:worker-bundle',
+    '@platform/workspace-cli-harness#verify:secrets',
+    '@platform/workspace-cli-harness#verify:workflow-security',
+    '@platform/workspace-cli-harness#verify:holdouts',
+    '@product/app-shell-server#verify:schema-evolution',
+    '@apps/stack#verify:worker-bundle',
   ])
     expect(tasks).toContain(task);
   for (const task of [
-    '@libs/permissions-harness-ts#test',
-    '@pkgs/db-migrate-shared-ts#test',
-    '@pkgs/auth-root-harness-ts#test',
+    '@product/permissions-harness#test',
+    '@platform/db-seed-shared#test',
+    '@platform/sign-in-harness#test',
   ])
     expect(isBlockingCiTask(task, tasks)).toBe(true);
 });
@@ -159,8 +159,8 @@ test('Release preserves irreversible-change and security safeguards before it de
 test('Release holds main to the catalog, spec language and chart ownership gates', () => {
   const tasks = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   for (const task of [
-    '@libs/release-gate-harness-ts#ci:i18n',
-    '@libs/release-gate-harness-ts#ci:specs',
+    '@product/release-gate-harness#ci:i18n',
+    '@product/release-gate-harness#ci:specs',
   ]) {
     expect(tasks).toContain(task);
     expect(isBlockingCiTask(task, tasks)).toBe(true);
@@ -172,23 +172,23 @@ test('Release retains integration and safety checks while Nightly exercises the 
   const nightly = ciStageTasks(MAIN_VERIFY_TASKS, 'nightly');
   const release = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   const stories = nightly.filter((task) =>
-    task.startsWith('@pkgs/ui-root-harness-ts#ci:storybook:')
+    task.startsWith('@product/storybook-harness#ci:storybook:')
   );
   expect(stories.length).toBeGreaterThan(0);
   expect(release).toEqual(nightly.filter((task) => !stories.includes(task)));
   for (const task of [
-    '@libs/release-gate-harness-ts#verify:brand-policy',
-    '@libs/release-gate-harness-ts#verify:rebrand',
-    '@libs/tools-harness-ts#ci:cache-hygiene',
-    '@apps/product-api-ts#test',
-    '@libs/billing-harness-ts#test',
-    '@pkgs/ui-root-harness-ts#test',
-    '@libs/runtime-client-ts#test',
-    '@libs/infra-server-ts#test',
-    '@libs/tools-harness-ts#test',
-    '@libs/sokoban-harness-ts#test:spec:0',
-    '@libs/light-cycles-harness-ts#test:spec:0',
-    '@libs/games-harness-ts#test:contract:0',
+    '@product/release-gate-harness#verify:brand-policy',
+    '@product/release-gate-harness#verify:rebrand',
+    '@platform/workspace-cli-harness#ci:cache-hygiene',
+    '@apps/api#test',
+    '@product/billing-harness#test',
+    '@product/storybook-harness#test',
+    '@product/app-shell-client#test',
+    '@product/infra-server#test',
+    '@platform/workspace-cli-harness#test',
+    '@product/sokoban-harness#test:spec:0',
+    '@product/light-cycles-harness#test:spec:0',
+    '@product/game-plugins-harness#test:contract:0',
   ])
     expect(isBlockingCiTask(task, release)).toBe(true);
 });
@@ -204,10 +204,12 @@ test('gate shards install every toolchain the gate catalog needs', () => {
   );
   expect(
     readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
       'utf8'
     )
-  ).toContain('libs/release-gate-harness-ts/scripts/verify-pr-preflight.ts');
+  ).toContain(
+    'product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts'
+  );
   const full = verifyWorkflow().jobs;
   expect(
     present(
@@ -269,7 +271,7 @@ test('each stage keeps its selection as the catalog grows and changes order', ()
           return expect(selected).toEqual(
             catalog.filter(
               (task) =>
-                !task.startsWith('@pkgs/ui-root-harness-ts#ci:storybook:')
+                !task.startsWith('@product/storybook-harness#ci:storybook:')
             )
           );
         if (stage !== 'pr') return expect(selected).toEqual(catalog);
@@ -285,11 +287,11 @@ test('each stage keeps its selection as the catalog grows and changes order', ()
 test('the deployment verifies production bundles, billing, migrations, security and every critical journey', () => {
   const tasks = deploymentTasks(MAIN_VERIFY_TASKS);
   for (const task of [
-    '@apps/product-ts#test:release-journeys:critical',
-    '@libs/billing-harness-ts#test',
-    '@libs/runtime-server-ts#verify:schema-evolution',
-    '@libs/tools-harness-ts#ci:audit',
-    '@apps/product-ts#verify:worker-bundle',
+    '@apps/stack#test:release-journeys:critical',
+    '@product/billing-harness#test',
+    '@product/app-shell-server#verify:schema-evolution',
+    '@platform/workspace-cli-harness#ci:audit',
+    '@apps/stack#verify:worker-bundle',
   ])
     expect(tasks).toContain(task);
   expect(tasks).not.toContain('test');

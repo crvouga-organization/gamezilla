@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { FAULT_PROFILES } from '@pkgs/sync-engine-harness-ts/fault-profiles';
-import { runUnderFaultProfile } from '@pkgs/sync-engine-harness-ts/fault-sweep';
-import type { VerdictCorruption } from '@pkgs/sync-engine-harness-ts/hostile-responses';
-import { VERDICT_CORRUPTIONS } from '@pkgs/sync-engine-harness-ts/hostile-responses';
+import { FAULT_PROFILES } from '@platform/sync-engine-harness/fault-profiles';
+import { runUnderFaultProfile } from '@platform/sync-engine-harness/fault-sweep';
+import type { VerdictCorruption } from '@platform/sync-engine-harness/hostile-responses';
+import { VERDICT_CORRUPTIONS } from '@platform/sync-engine-harness/hostile-responses';
 import {
   DEVICES,
   openDevices,
   sweepOnce,
-} from '@pkgs/sync-engine-harness-ts/offline-sweep';
-import type { WorkloadStep } from '@pkgs/sync-engine-harness-ts/offline-workload';
-import { performWorkloadStep } from '@pkgs/sync-engine-harness-ts/offline-workload';
-import { online } from '@pkgs/sync-engine-harness-ts/regression-actions';
-import { httpFault } from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+} from '@platform/sync-engine-harness/offline-sweep';
+import type { WorkloadStep } from '@platform/sync-engine-harness/offline-workload';
+import { performWorkloadStep } from '@platform/sync-engine-harness/offline-workload';
+import { online } from '@platform/sync-engine-harness/regression-actions';
+import { httpFault } from '@platform/sync-engine-harness/regression-random-faults-actions';
 
 // regression: malformed-verdict-misread-as-outcome
 test('a garbled "rejected" verdict does not mark a saved write as refused', async () => {

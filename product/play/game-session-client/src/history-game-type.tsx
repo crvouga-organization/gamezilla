@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo, Show } from 'solid-js';
 import type {
   GameHistoryRow,

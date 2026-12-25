@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { LIGHT_CYCLES_TIMING } from '@libs/light-cycles-harness-ts/light-cycles-quad';
+import { present } from '@platform/assert-shared/present';
+import { LIGHT_CYCLES_TIMING } from '@product/light-cycles-harness/light-cycles-quad';
 import {
   LIGHT_CYCLES_PROFILE_WORKLOAD,
   lightCyclesRoomProfile,
   primeLightCyclesProfile,
   readLightCyclesRoomProfile,
   sampleLightCyclesRoom,
-} from '@libs/light-cycles-harness-ts/light-cycles-room-profile';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-harness/light-cycles-room-profile';
 
 const W = LIGHT_CYCLES_PROFILE_WORKLOAD;
 const TICK_MS = 1000 / LIGHT_CYCLES_TIMING.tickRate;

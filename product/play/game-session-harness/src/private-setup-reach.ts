@@ -1,5 +1,5 @@
-import { multiplayerSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { multiplayerSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { deviceRowsOf, roomHistorySentTo } from './private-setup-observation';
 
 export async function privateSetupsReaching(

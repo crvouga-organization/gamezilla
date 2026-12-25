@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { textSlots } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { textSlots } from '@platform/sync-engine-shared/define-mutation';
 import {
   type ContentRules,
   type MutationCtx,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { APP } from '@product/app-shell-shared/app-subs';
 
 const APP_MUTATIONS = Object.entries(await APP.mutations());
 

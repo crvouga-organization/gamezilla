@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import * as Icons from '@pkgs/ui-root-client-ts/icons';
-import { HouseIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { OnColorProvider } from '@pkgs/ui-root-client-ts/on-color-context';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import * as Icons from '@platform/ui-client/icons';
+import { HouseIcon, XIcon } from '@platform/ui-client/icons';
+import { OnColorProvider } from '@platform/ui-client/on-color-context';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

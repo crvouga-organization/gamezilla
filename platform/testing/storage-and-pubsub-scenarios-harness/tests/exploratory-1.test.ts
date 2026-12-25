@@ -1,4 +1,4 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { OBJECT_TARGET } from '../src/object-target';
 
 exploratorySuite([OBJECT_TARGET], {

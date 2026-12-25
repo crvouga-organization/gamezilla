@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { changeSpaceRoomMembership } from '@libs/spaces-shared-ts/space-withdrawal';
-import { playerJoinedEvent } from '@libs/spaces-shared-ts/telemetry';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { changeSpaceRoomMembership } from '@product/spaces-shared/space-withdrawal';
+import { playerJoinedEvent } from '@product/spaces-shared/telemetry';
 
 // regression: otel-membership-clock-collision
 test('membership transitions at the same instant retain distinct durable logical identities', async () => {

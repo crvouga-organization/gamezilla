@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decodeQuoridor,
   encodeQuoridor,
@@ -12,10 +14,8 @@ import {
   quoridorDistance,
   replayQuoridor,
   wallRefusal,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { chooseQuoridorAction } from '@libs/quoridor-shared-ts/quoridor-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/quoridor-shared/quoridor';
+import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
 import fc from 'fast-check';
 
 function checkCellCodec(): void {

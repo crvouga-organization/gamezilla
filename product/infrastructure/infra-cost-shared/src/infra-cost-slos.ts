@@ -163,11 +163,12 @@ export const DOCUMENTED_BUDGET_EXCEPTIONS: readonly BudgetException[] = [
   {
     id: 'exc-hidden-info-turn-games',
     capability: 'hidden-information-multiplayer-move',
-    owner: 'libs/game-matchmaking-shared-ts',
+    owner: 'product/play/game-matchmaking-shared',
     reason:
       'Battleship secret board setups and Hearts/Word Tiles private hands persist concealed player state in Postgres until DO private-view migration completes.',
     maxPlanetScaleQueriesPerMove: 4,
-    verificationTest: 'libs/games-shared-ts/tests/game-cost-contract.test.ts',
+    verificationTest:
+      'product/game-catalog/game-plugins-shared/tests/game-cost-contract.test.ts',
     reviewByIso: '2027-06-30',
   },
 ];

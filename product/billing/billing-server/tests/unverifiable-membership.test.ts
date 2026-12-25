@@ -1,25 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { applyMembershipChange } from '@libs/billing-server-ts/apply-membership-change';
-import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/payments-shared/subscription';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
+import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { readAccess } from '@product/permissions-shared/read-access';
 import fc from 'fast-check';
 import { clientConfigFixture } from './client-config-fixture';
 

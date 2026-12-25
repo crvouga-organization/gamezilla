@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@libs/billing-harness-ts/present-value';
-import { RECONCILIATION_TLA_DIR } from '@libs/billing-harness-ts/reconciliation-tlc';
+import { present } from '@product/billing-harness/present-value';
+import { RECONCILIATION_TLA_DIR } from '@product/billing-harness/reconciliation-tlc';
 import { manifest, pullRequestRun } from './reconciliation-runs';
 
 const spec = readFileSync(

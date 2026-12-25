@@ -1,10 +1,10 @@
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 export type ExampleApp = {
   n: number;
@@ -73,7 +73,7 @@ export function counterTarget(
     id: 'test/counter',
     title: 'A counter with a key-value store',
     domain: 'test-infrastructure',
-    sources: ['pkgs/exploratory-testing-shared-ts/tests'],
+    sources: ['platform/testing/exploratory-testing-shared/tests'],
     mechanisms: ['model-based'],
     simulation: 'An in-memory counter and a map.',
     system: app,

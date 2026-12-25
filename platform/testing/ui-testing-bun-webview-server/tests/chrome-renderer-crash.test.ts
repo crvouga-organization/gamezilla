@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { browserCallDiagnostics } from '@pkgs/ui-testing-bun-webview-server-ts/browser-call-diagnostics';
-import { chromeDocumentVisibility } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-document-visibility';
-import { crashAwareView } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-renderer-crash';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { browserCallDiagnostics } from '@platform/ui-testing-bun-webview-server/browser-call-diagnostics';
+import { chromeDocumentVisibility } from '@platform/ui-testing-bun-webview-server/chrome-document-visibility';
+import { crashAwareView } from '@platform/ui-testing-bun-webview-server/chrome-renderer-crash';
 
 function crashingView() {
   const events = new EventTarget();

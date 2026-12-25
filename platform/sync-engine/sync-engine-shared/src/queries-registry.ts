@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { QueryContract, QueryRegistry } from './queries-types';
 import { isResultQuery } from './queries-types';
 import { validateQueryChannels } from './validate-topics';

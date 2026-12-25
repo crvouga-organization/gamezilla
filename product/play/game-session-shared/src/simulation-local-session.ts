@@ -1,11 +1,11 @@
-import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
-import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomLiveState } from '@platform/room-shared/live-state';
+import type { RoomError, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { SimulationSnapshotPayload } from '@product/game-simulation-shared/simulation-messages';
 import type { GameSessionChoice } from './game-session-choice';
 import { GameSessionsAttr } from './game-session-state';
 import {

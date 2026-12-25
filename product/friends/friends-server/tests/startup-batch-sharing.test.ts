@@ -1,36 +1,36 @@
 import { expect, test } from 'bun:test';
-import { ownAccountDevices } from '@libs/auth-shared-ts/own-account-devices-query';
-import { ownUser } from '@libs/auth-shared-ts/own-user-query';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
-import { friendRequests } from '@libs/friends-shared-ts/friend-requests-query';
-import { friendships } from '@libs/friends-shared-ts/friendships-query';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { userBlocks } from '@libs/friends-shared-ts/user-blocks-query';
-import { ownPrivacySettings } from '@libs/profile-shared-ts/own-privacy-settings-query';
-import { ownProfileDetails } from '@libs/profile-shared-ts/own-profile-details-query';
-import { ownProfile } from '@libs/profile-shared-ts/own-profile-query';
-import { userProfileView } from '@libs/profile-shared-ts/social-result-queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   requestReadSharing,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { ownAccountDevices } from '@product/auth-shared/own-account-devices-query';
+import { ownUser } from '@product/auth-shared/own-user-query';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
+import { friendRequests } from '@product/friends-shared/friend-requests-query';
+import { friendships } from '@product/friends-shared/friendships-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { userBlocks } from '@product/friends-shared/user-blocks-query';
+import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';
+import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { ownProfile } from '@product/profile-shared/own-profile-query';
+import { userProfileView } from '@product/profile-shared/social-result-queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const STAMP = '2026-12-18T00:00:00.000Z';
 

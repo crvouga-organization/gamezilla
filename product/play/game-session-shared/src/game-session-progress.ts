@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import {
   GameSessionProgressed,
   type GameSessionProgressedPayload,

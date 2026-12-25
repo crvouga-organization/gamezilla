@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { ColumnType, ReadonlyDeclaredSchema, Snapshot } from './types';
 
 function sortKeys<T>(obj: Record<string, T>): Record<string, T> {

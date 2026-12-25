@@ -1,7 +1,7 @@
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
+} from '@platform/ndjson-shared/frames';
 
 export type NdjsonErrorMapper = (
   index: number,

@@ -1,4 +1,4 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
 function readNonEmptyStringOrNull(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 ? v : null;

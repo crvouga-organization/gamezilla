@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import { mountApplication } from '@pkgs/ui-root-client-ts/mount';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createFocusTarget } from '@platform/ui-client/focus';
+import { createMeasure } from '@platform/ui-client/measure';
+import { mountApplication } from '@platform/ui-client/mount';
+import { Pressable } from '@platform/ui-client/pressable';
+import { createScrollTarget } from '@platform/ui-client/scroll';
+import { StackVertical } from '@platform/ui-client/stack';
+import { TextInput } from '@platform/ui-client/text-input';
 import { fireEvent, render } from '@solidjs/testing-library';
 import {
   type Accessor,

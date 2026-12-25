@@ -15,21 +15,21 @@ import {
   MeterProvider,
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { installStructuredLogBridge } from '@pkgs/observability-root-shared-ts/log';
+} from '@platform/observability-shared/experience-metrics';
+import { installStructuredLogBridge } from '@platform/observability-shared/log';
 import {
   HISTOGRAM_BOUNDARIES,
   installSyncPerformance,
   METRIC_DIMENSION_KEYS,
   SERIES_BUDGET,
   setMetricEnvironment,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 import { FlushLogProcessor } from './flush-log-processor';
 import { FlushMetricReader } from './flush-metric-reader';
 import { GuardedLogExporter } from './guarded-log-exporter';

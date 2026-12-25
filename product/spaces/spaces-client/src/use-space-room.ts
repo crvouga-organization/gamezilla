@@ -1,26 +1,26 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  useFreshAuthToken,
-  useGetFreshAuthToken,
-} from '@libs/auth-client-ts/use-fresh-auth-token';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  type SpaceClientPlace,
-  spacePresenceClientId,
-} from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import type { SpaceRoomConnectionBootstrap } from '@libs/spaces-device-shared-ts/space-room-connection-bootstrap';
-import { createLiveRead } from '@pkgs/async-root-client-ts/live-read';
-import { useKv } from '@pkgs/kv-root-client-ts/solid';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { createRoomStatus } from '@pkgs/room-root-client-ts/room-signals';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import { createLiveRead } from '@platform/async-client/live-read';
+import { useKv } from '@platform/kv-client/solid';
+import type { RoomClient } from '@platform/room-client/room-client';
+import { createRoomStatus } from '@platform/room-client/room-signals';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/room-shared/types';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
+import {
+  useFreshAuthToken,
+  useGetFreshAuthToken,
+} from '@product/auth-client/use-fresh-auth-token';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  type SpaceClientPlace,
+  spacePresenceClientId,
+} from '@product/spaces-device-shared/space-presence-client-id';
+import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, createMemo } from 'solid-js';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useRoomQueryRefresh } from './use-room-query-refresh';

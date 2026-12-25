@@ -1,28 +1,31 @@
-import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
-import { deferredModule } from '@libs/app-root-client-ts/cold-spaces-shell';
-import { yieldMacrotask } from '@libs/app-root-client-ts/turn-gap';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { ACCOUNT_PRIVACY_CLIENT } from '@product/account-privacy-client/sub-client';
+import {
+  defineSubClient,
+  type SubClient,
+} from '@product/app-module-client/client';
+import { deferredModule } from '@product/app-root-client/cold-spaces-shell';
+import { yieldMacrotask } from '@product/app-root-client/turn-gap';
 import {
   evaluateStagedModulesOnWall,
   preloadStagedModulesOnWall,
-} from '@libs/app-root-client-ts/wall-startup';
-import { BILLING_CLIENT } from '@libs/billing-client-ts/sub-client';
-import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
-import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
-import { createDeferredPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/deferred-catalogue-client';
-import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
-import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
-import { OBSERVATORY_CLIENT } from '@libs/observatory-client-ts/sub-client';
+} from '@product/app-root-client/wall-startup';
+import { BILLING_CLIENT } from '@product/billing-client/sub-client';
+import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
+import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import { createDeferredPuzzleCatalogueClient } from '@product/game-puzzle-client/deferred-catalogue-client';
+import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
+import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
+import { OBSERVATORY_CLIENT } from '@product/observatory-client/sub-client';
 import {
   ADMINISTRATION_PATH,
   PUZZLE_CATALOGUE_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
-import { PERMISSIONS_CLIENT } from '@libs/permissions-client-ts/sub-client';
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { createSearchClient } from '@libs/search-client-ts/create-sub-client';
-import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
-import { createDeferredGameRegistry } from '@libs/spaces-client-ts/game-registry-source';
-import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/observatory-shared/observatory-routes';
+import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { createSearchClient } from '@product/search-client/create-sub-client';
+import { createDeferredSpacesClient } from '@product/spaces-client/deferred-sub-client';
+import { createDeferredGameRegistry } from '@product/spaces-client/game-registry-source';
 import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,

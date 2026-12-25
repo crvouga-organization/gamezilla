@@ -1,6 +1,6 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Ongoing } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Ongoing } from '@platform/ui-semantic-client/semantic-selection';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ActiveSpaceSheetRow } from './active-space-sheet-row';

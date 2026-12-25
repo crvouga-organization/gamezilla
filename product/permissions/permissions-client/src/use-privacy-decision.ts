@@ -1,11 +1,11 @@
-import { useAuth } from '@libs/auth-client-ts/auth-client-provider';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useAuth } from '@product/auth-client/auth-client-provider';
 import {
   ACCOUNT_PROOF_MAX_AGE_MS,
   decidePrivacyAccess,
-} from '@libs/permissions-shared-ts/privacy-permission';
-import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/permissions-shared/privacy-permission';
 
 export function usePrivacyDecision(): (
   action: string,

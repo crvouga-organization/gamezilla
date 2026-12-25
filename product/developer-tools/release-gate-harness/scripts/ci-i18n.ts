@@ -3,18 +3,18 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { assert } from '@platform/assert-shared/singleton';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   LINGUI_CATALOG_SOURCES,
   macrosNeverCompiled,
-} from '@libs/tools-harness-ts/lingui-scope';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/lingui-scope';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const SCRATCH_REL = '.cache/ci-i18n';
 const SCRATCH_CONFIG_REL = `${SCRATCH_REL}/lingui.config.ts`;
 function run(cmd: string, args: string[]): void {
@@ -55,8 +55,8 @@ function runLingui(subcommand: 'extract' | 'compile', args: string[]): void {
 }
 
 export const BABEL_CONFIG_RELS = [
-  'apps/product-client-ts/vite.config.mts',
-  'pkgs/bun-test-solid-client-ts/src/babel.config.cjs',
+  'apps/client/vite.config.mts',
+  'platform/testing/bun-test-solid-client/src/babel.config.cjs',
 ] as const;
 
 function assertDescriptorFieldsKept(): void {

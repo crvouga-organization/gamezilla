@@ -1,4 +1,4 @@
-import { FourInLine } from '@pkgs/game-board-ui-client-ts/four-in-line';
+import { FourInLine } from '@product/game-board-ui-client/four-in-line';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 

@@ -1,10 +1,10 @@
+import { present } from '@platform/assert-shared/present';
 import {
   CELLS,
   FLEET_CELL_COUNT,
   SHIP_IDS,
   type ShipId,
-} from '@libs/battleship-shared-ts/battleship-board';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/battleship-shared/battleship-board';
 
 type BattleshipMark = 'open' | 'ship' | 'miss' | 'hit' | 'sunk';
 

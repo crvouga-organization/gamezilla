@@ -6,7 +6,7 @@ import {
   arrowThicknessPx,
   boardArrowGeometry,
   knightCorner,
-} from '@pkgs/chess-board-core-shared-ts/arrow-geometry';
+} from '@product/chess-board-core-shared/arrow-geometry';
 
 const BOARD = 320;
 

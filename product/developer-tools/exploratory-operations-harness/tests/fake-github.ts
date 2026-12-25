@@ -1,7 +1,7 @@
 import type {
   GhResult,
   GitHubAccess,
-} from '@libs/exploratory-findings-server-ts/gh-command';
+} from '@product/exploratory-findings-server/gh-command';
 import type { WorkflowRun } from '../src/workflow-runs';
 
 type Answer = (args: readonly string[]) => GhResult | null;

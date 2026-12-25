@@ -1,8 +1,8 @@
 import { afterAll, expect } from 'bun:test';
-import { installPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install';
-import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { installPostgresSqliteCompat } from '@platform/postgres-sqlite-compat-shared/install';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
 import { dropTables } from './drop-tables';
 import { CONTRACT_FACTORIES } from './registry';
 

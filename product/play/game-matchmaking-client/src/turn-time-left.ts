@@ -1,14 +1,14 @@
+import type { MatchTurnLimit } from '@platform/turn-game-shared/game-rules';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   standInSides,
   TURN_GRACE_MS,
   turnDueMs,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { MatchTurnLimit } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
 
 export const TURN_LOW_MS = 10_000;
 

@@ -1,9 +1,9 @@
 import {
   GameSessionHandsAttr,
   ownGameSessionHand,
-} from '@libs/game-session-shared-ts/game-session-hands';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
+} from '@product/game-session-shared/game-session-hands';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useGameSessionHand(

@@ -1,31 +1,31 @@
 import { expect } from 'bun:test';
+import type { GameSetups } from '@platform/turn-game-shared/game-rules';
 import {
   inMatchedGame,
   ownerOf,
   pairOf,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   awaitGameMatchChoosingSetups,
   givenOpponentSearch,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   arrangeGameSessionPrivateSetup,
   chooseGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
-} from '@libs/game-session-harness-ts/game-session-private-setup';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+} from '@product/game-session-harness/game-session-private-setup';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   arrangeMatchedPrivateSetup,
   chooseMatchedPrivateSetup,
   matchedPrivateSetupStatus,
   ownMatchedPrivateSetup,
-} from '@libs/game-session-harness-ts/matched-game-private-setup';
-import { playedRulesOf } from '@libs/game-session-harness-ts/played-rules';
-import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/matched-game-private-setup';
+import { playedRulesOf } from '@product/game-session-harness/played-rules';
+import { gameSessionSetupReadySides } from '@product/game-session-shared/game-session-state';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { identityOf } from './game-session-set-up-world';
 import { before, sideOf, turnGameOf } from './game-world';
 import { readyPeople, timeControlFor } from './matched-game';

@@ -1,13 +1,16 @@
 import { expect, test } from 'bun:test';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { NavigationSession } from '@platform/ui-semantic-client/testing';
 import {
   DefineBackButton,
   SpacesNavProvider,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { NavigationSession } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-nav-context';
 
 import { browserHistory, createRouter } from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';

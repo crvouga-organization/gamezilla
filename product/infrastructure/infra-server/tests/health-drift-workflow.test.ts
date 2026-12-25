@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { CREDENTIAL_ENV } from '@libs/infra-shared-ts/tofu-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { CREDENTIAL_ENV } from '@product/infra-shared/tofu-command';
 import { workflowJobs } from './workflow-jobs';
 
 test('Health and Infra supply the same GitHub credentials for production foundation', () => {

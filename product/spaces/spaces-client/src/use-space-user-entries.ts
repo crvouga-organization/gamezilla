@@ -1,9 +1,8 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameText } from '@libs/moderation-shared-ts/display';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameText } from '@product/moderation-shared/display';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type SpaceUserEntry = {

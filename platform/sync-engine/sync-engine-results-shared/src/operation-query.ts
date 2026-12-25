@@ -1,6 +1,6 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { SYNC_ENGINE_OPERATIONS } from '@pkgs/sync-engine-shared-ts/tables';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { SYNC_ENGINE_OPERATIONS } from '@platform/sync-engine-shared/tables';
 import {
   operationParamsSchema,
   operationWireSchema,

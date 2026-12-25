@@ -1,6 +1,6 @@
-import { returnToTabs } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { acceptFriendRequest, openFriendsList } from './friends-actions';
 import { friendRowVisible } from './friends-ui-reads';
 import { setupFriendRequest } from './setup-friend-request';

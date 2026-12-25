@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   ConfigurationError,
   resolveCheckoutProvider,
-} from '@libs/app-root-shared-ts/env';
+} from '@product/app-root-shared/env';
 
 describe('resolveCheckoutProvider', () => {
   test('the named provider, when it is configured', () => {

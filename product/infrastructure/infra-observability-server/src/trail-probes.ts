@@ -1,4 +1,4 @@
-import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import { PROBE_ENVIRONMENT } from '@platform/observability-shared/deployment-environment';
 import {
   spanEnvironment,
   spanSource,

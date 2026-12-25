@@ -1,16 +1,16 @@
-import {
-  analyzeSokobanDeadlock,
-  type SokobanDeadlockReport,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PuzzleChange,
   PuzzleContent,
   PuzzleEvidence,
   PuzzleMoveTarget,
   PuzzleValidation,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import {
+  analyzeSokobanDeadlock,
+  type SokobanDeadlockReport,
+} from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import {
   sokobanCorrections,
   validateSokobanDefinition,

@@ -1,4 +1,4 @@
-import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
+import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
 
 type Key = Pick<
   WebKeyboardEventLike,

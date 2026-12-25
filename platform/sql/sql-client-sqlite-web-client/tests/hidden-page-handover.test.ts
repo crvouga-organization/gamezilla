@@ -1,14 +1,14 @@
 // @io-wall-ok timers
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { yieldWhileHidden } from '@pkgs/sql-client-sqlite-web-client-ts/connection-gate';
-import type { OwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { liveSqlDbHostSuccessor } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
-import { sql } from '@pkgs/sql-root-shared-ts/sql';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { yieldWhileHidden } from '@platform/sql-client-sqlite-web-client/connection-gate';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { liveSqlDbHostSuccessor } from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
+import { sql } from '@platform/sql-shared/sql';
 
 const SELECT = sql<{ kept: number }>`SELECT 1 AS kept`;
 

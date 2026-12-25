@@ -1,4 +1,4 @@
 {
   "summary": "An unparenthesized Boolean assignment compiled into an additional action guard, silently omitting accepted writes from the proof graph.",
-  "regressionTest": "pkgs/quint-shared-ts/tests/assignment-shape.test.ts"
+  "regressionTest": "platform/spec-languages/quint-shared/tests/assignment-shape.test.ts"
 }

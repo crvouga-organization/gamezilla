@@ -1,16 +1,16 @@
-import { defaultBoardTheme } from '@pkgs/chess-board-root-shared-ts/board-theme';
+import { defaultBoardTheme } from '@product/chess-board-shared/board-theme';
 
 export type {
   AnimateTransform,
   BoardMotionEnvironment,
-} from '@pkgs/chess-board-root-shared-ts/board-motion';
+} from '@product/chess-board-shared/board-motion';
 export {
   BOARD_PERF_BUDGETS,
   generatePlyFens,
   measureSync,
-} from '@pkgs/chess-board-root-shared-ts/chess-board-bench';
-export type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-export type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
+} from '@product/chess-board-shared/chess-board-bench';
+export type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
+export type { PointerSession } from '@product/chess-board-shared/pointer-session';
 export { defaultBoardTheme };
 
 export function identifyColors(dark: string, light: string): string {

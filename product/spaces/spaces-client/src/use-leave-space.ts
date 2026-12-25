@@ -1,5 +1,5 @@
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
 
 export function useLeaveSpace() {
   const mutationClient = useMutationClient();

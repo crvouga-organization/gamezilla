@@ -1,4 +1,4 @@
-import type { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
+import type { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { releaseKvKey } from './release-kv-keys';
 
 export type ClaimOutcome = 'claimed' | 'superseded';

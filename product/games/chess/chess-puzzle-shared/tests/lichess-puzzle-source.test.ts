@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   LICHESS_PUZZLE_CSV_COLUMNS,
   lichessPuzzleSource,
-} from '@libs/chess-puzzle-shared-ts/puzzle-records';
+} from '@product/chess-puzzle-shared/puzzle-records';
 
 const FEN = '6k1/5p1p/1p4p1/p1bN1p2/2Pq1P2/1P5P/1P1Q2P1/7K w - - 1 32';
 const RECORD = {

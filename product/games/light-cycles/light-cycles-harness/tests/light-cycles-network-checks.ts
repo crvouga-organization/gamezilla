@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { NETWORK_INPUTS } from '@libs/light-cycles-harness-ts/light-cycles-network-inputs';
-import { LIGHT_CYCLES_NETWORK_TARGET } from '@libs/light-cycles-harness-ts/light-cycles-network-system';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type {
   Scenario,
   ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+} from '@platform/deterministic-scenario-shared/scenario';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { NETWORK_INPUTS } from '@product/light-cycles-harness/light-cycles-network-inputs';
+import { LIGHT_CYCLES_NETWORK_TARGET } from '@product/light-cycles-harness/light-cycles-network-system';
 import fc from 'fast-check';
 
 export const lightCyclesStep: fc.Arbitrary<ScenarioStep> = fc.oneof(

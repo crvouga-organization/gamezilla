@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
-import type { JunitCase } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { JunitCase } from '@platform/test-runtime-shared/junit-cases';
+import { testFailureSpans } from '@product/test-world-harness/test-failure-spans';
 
 const OPTIONS = {
   buildSha: 'abc123',

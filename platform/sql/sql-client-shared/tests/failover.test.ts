@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
-import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import { classifyLocalStorageFailure } from '@pkgs/sql-client-root-shared-ts/local-storage-failure';
+import { createFailoverSqlClient } from '@platform/sql-client-shared/failover-sql-client';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import { classifyLocalStorageFailure } from '@platform/sql-client-shared/local-storage-failure';
 import {
   STATEMENT_ERRORS,
   STORAGE_FAULTS,
-} from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/storage-faults';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 const all = sql<{

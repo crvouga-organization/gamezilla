@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import sql from '@platform/sql-shared/sql';
 import {
   eraseMultiplayer,
   withdrawMultiplayer,
-} from '@libs/game-matchmaking-shared-ts/account-privacy';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/account-privacy';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 // regression: multiseat-consent-erasure
 test.each([

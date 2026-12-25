@@ -1,23 +1,23 @@
-import type { PuzzleContentClient } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { SeedBuiltInPacks } from '@libs/game-puzzle-server-ts/seed-built-in-packs';
-import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SyncApp } from '@platform/sync-engine-harness/scenario-app';
 import {
   createSyncHarness,
   syncVirtual,
-} from '@pkgs/sync-engine-harness-ts/scenario-boot';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-harness/scenario-boot';
+import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import type {
   BundledPuzzlePack,
   PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentClient } from '@product/game-puzzle-client/puzzle-content-client';
+import type { ContentBody } from '@product/game-puzzle-shared/content-types';
+import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 import { ATTEMPT_ACTIONS } from './attempt-actions';
 import { observeAttemptAdoption } from './attempt-adoption-actions';
 import { ATTEMPT_FIXTURES } from './attempt-fixtures';
@@ -213,10 +213,10 @@ export const CONTENT = contentDefinition(
     title:
       'Puzzle drafts, publication, packs and saved attempts on two devices per person',
     sources: [
-      'libs/game-puzzle-harness-ts',
-      'libs/game-puzzle-client-ts',
-      'libs/game-puzzle-server-ts',
-      'libs/game-puzzle-shared-ts',
+      'product/play/game-puzzle-harness',
+      'product/play/game-puzzle-client',
+      'product/puzzles/puzzle-catalogue-server',
+      'product/play/game-puzzle-shared',
     ],
     simulation:
       'Uses the counting example with the shipped puzzle screens, mutations and queries. Four clients sync with an in-process server on virtual time.',

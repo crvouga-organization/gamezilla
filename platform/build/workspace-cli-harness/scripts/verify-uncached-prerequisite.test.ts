@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { balanceShards, type VerifyTask } from './verify-shards';
 import { publishedTasks, stageCachePaths } from './verify-stage-cache';
@@ -14,28 +14,28 @@ function task(taskId: string, dependencies: string[] = []): VerifyTask {
     source: null,
     cacheable: true,
     command: 'bun test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'fallback',
   };
 }
 
 function storybookTasks(extraConsumers = 0): VerifyTask[] {
-  const build = task('@pkgs/ui-root-harness-ts#storybook:build');
+  const build = task('@product/storybook-harness#storybook:build');
   const coverage = {
-    ...task('@pkgs/ui-root-harness-ts#storybook:coverage', [build.taskId]),
+    ...task('@product/storybook-harness#storybook:coverage', [build.taskId]),
     cacheable: false,
   };
   return [
     build,
     coverage,
-    task('@pkgs/ui-root-harness-ts#test', [coverage.taskId]),
-    task('@pkgs/ui-root-harness-ts#ci:storybook', [
+    task('@product/storybook-harness#test', [coverage.taskId]),
+    task('@product/storybook-harness#ci:storybook', [
       build.taskId,
       coverage.taskId,
     ]),
     ...Array.from({ length: extraConsumers }, (_, index) =>
-      task(`@pkgs/ui-root-harness-ts#check:${index}`, [coverage.taskId])
+      task(`@product/storybook-harness#check:${index}`, [coverage.taskId])
     ),
   ];
 }

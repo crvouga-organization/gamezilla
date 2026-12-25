@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { runKiller, runMutant } from '@pkgs/outbox-formal-harness-ts/mutants';
-import { TLA_DIR } from '@pkgs/outbox-formal-harness-ts/paths';
-import { SOURCE_MUTANTS } from '@pkgs/outbox-formal-harness-ts/source-mutants';
+import { runKiller, runMutant } from '@platform/outbox-formal-harness/mutants';
+import { TLA_DIR } from '@platform/outbox-formal-harness/paths';
+import { SOURCE_MUTANTS } from '@platform/outbox-formal-harness/source-mutants';
 
 describe('removing a guard the models rely on makes an outbox test fail', () => {
   test('every source mutant names the TLA+ configuration that removes the same guard', () => {

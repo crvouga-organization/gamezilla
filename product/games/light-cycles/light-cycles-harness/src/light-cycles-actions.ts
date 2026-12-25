@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   comeBack,
   goAway,

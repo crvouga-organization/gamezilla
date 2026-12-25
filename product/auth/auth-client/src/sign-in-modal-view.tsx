@@ -1,10 +1,10 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Prompt, Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

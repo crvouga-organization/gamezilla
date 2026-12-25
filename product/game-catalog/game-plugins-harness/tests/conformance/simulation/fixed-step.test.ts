@@ -1,5 +1,5 @@
 import { test } from 'bun:test';
-import { gameSimulationLaws } from '@libs/game-session-harness-ts/game-simulation-laws';
+import { gameSimulationLaws } from '@product/game-session-harness/game-simulation-laws';
 import { CONFORMANCE_GAMES } from '../../conformance-world';
 import { forEverySimulationGame } from '../game-suite';
 

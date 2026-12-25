@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
 import {
   ChangeTournament,
   tournamentRevision,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+} from '@product/game-session-shared/space-tournament';
 import { arenaRoom } from './arena-room';
 import { present } from './present-value';
 

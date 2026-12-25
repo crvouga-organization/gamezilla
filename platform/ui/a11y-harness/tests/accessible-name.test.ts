@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
 import { byId, page } from './dom';
 
 function nameOf(html: string, id = 'test'): string {

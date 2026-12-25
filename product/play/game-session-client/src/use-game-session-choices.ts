@@ -1,22 +1,22 @@
-import type {
-  GameSessionChoice,
-  GameSessionInput,
-} from '@libs/game-session-shared-ts/game-session-choice';
-import type {
-  GameSession,
-  PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  gameSessionPersonSide,
-  gameSessionStartable,
-  gameSessionTerminal,
-} from '@libs/game-session-shared-ts/game-session-state';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/clock-client/solid';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import type {
+  GameSessionChoice,
+  GameSessionInput,
+} from '@product/game-session-shared/game-session-choice';
+import type {
+  GameSession,
+  PlayMode,
+} from '@product/game-session-shared/game-session-state';
+import {
+  gameSessionPersonSide,
+  gameSessionStartable,
+  gameSessionTerminal,
+} from '@product/game-session-shared/game-session-state';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
 

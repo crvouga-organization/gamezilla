@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import { drawNumberlinkJourneyRow } from '@libs/numberlink-harness-ts/numberlink-journey-board';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { drawNumberlinkJourneyRow } from '@product/numberlink-harness/numberlink-journey-board';
 
 const unused = (): never => {
   throw new Error('Unexpected driver operation');

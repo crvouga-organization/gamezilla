@@ -2,12 +2,12 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openSqlClientForBoot } from '@apps/product-api-ts/boot-dependencies';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { openSqlClientForBoot } from '@apps/api/boot-dependencies';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import sql from '@platform/sql-shared/sql';
+import { createApiSecretStore } from '@product/app-root-shared/secret-store';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const DEFAULT_REQUEST_CONNECTIONS = 1;
 const QUERY_BATCH_CONNECTIONS = 3;

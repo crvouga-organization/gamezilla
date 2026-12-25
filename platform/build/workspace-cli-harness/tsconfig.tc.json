@@ -1,10 +1,10 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "include": [
-    "../../pkgs/ts-reset-shared-ts/src/ts-reset.ts",
-    "../../pkgs/ui-root-client-ts/src/css-modules.d.ts",
-    "../../pkgs/ui-root-client-ts/src/lucide-icons.d.ts",
-    "../../pkgs/ui-root-client-ts/src/lingui-augmentation.ts",
+    "../../std/ts-reset-shared/src/ts-reset.ts",
+    "../../ui/ui-client/src/css-modules.d.ts",
+    "../../ui/ui-client/src/lucide-icons.d.ts",
+    "../../ui/ui-client/src/lingui-augmentation.ts",
     "./catalog/**/*.ts",
     "./holdouts/**/*.ts",
     "./naming/**/*.ts",

@@ -1,4 +1,4 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
 function readString(v: unknown): string {
   return typeof v === 'string' ? v : '';

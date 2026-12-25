@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 import {
   HOUR_MS,
   hourPrefix,
-} from '@pkgs/observability-archive-shared-ts/telemetry-archive-keys';
+} from '@platform/observability-archive-shared/telemetry-archive-keys';
 import {
   ARCHIVE_LOOKBACK_MS,
   ArchiveTraceStore,
-} from '@pkgs/observability-cli-shared-ts/archive-traces';
+} from '@platform/observability-cli-shared/archive-traces';
 import {
   allOf,
   attributeIs,
@@ -18,8 +18,8 @@ import {
   failed,
   named,
   slowerThan,
-} from '@pkgs/observability-root-shared-ts/span-filter';
-import type { TruncationNotice } from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/span-filter';
+import type { TruncationNotice } from '@platform/observability-shared/types';
 import {
   archiveOf,
   type FixtureSpan,

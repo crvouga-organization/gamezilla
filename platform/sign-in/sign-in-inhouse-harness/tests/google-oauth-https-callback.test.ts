@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createInProcessOpenAuthSession } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { googleEndpointsFor } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
 import {
   nativeSsoCallbackUrl,
   oauthClientCallbackUrl,
-} from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+} from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 
 const SCHEME = 'myapp';

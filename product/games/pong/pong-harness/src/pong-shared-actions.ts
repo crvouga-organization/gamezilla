@@ -1,7 +1,11 @@
-import { pairGamePlayers } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { pairGamePlayers } from '@product/game-matchmaking-harness/matched-game-fixtures';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import { pongBoardId } from './pong-controls-view';
 import { type PongPlace, pongSharedView } from './pong-shared-view';
 import type { PongPaddle } from './pong-view';

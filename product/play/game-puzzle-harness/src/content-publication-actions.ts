@@ -1,5 +1,5 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
 import { changeBuilderTitle } from './builder-session';
 import {
   contentClient,

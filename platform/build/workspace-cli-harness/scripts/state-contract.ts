@@ -27,24 +27,24 @@ const ADVICE: Readonly<Record<StateRule, string>> = {
 const STATE_CONTRACT_EXCEPTIONS: Readonly<
   Record<string, Readonly<Partial<Record<StateRule, string>>>>
 > = {
-  'libs/friends-client-ts/src/friend-user-screen-content.tsx': {
+  'product/friends/friends-client/src/friend-user-screen-content.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/game-matchmaking-client-ts/src/multiplayer-link-screen-view.tsx': {
+  'product/play/game-matchmaking-client/src/multiplayer-link-screen-view.tsx': {
     'failed-read':
       'an old link, not a read: it says the link may be out of date',
   },
-  'libs/game-matchmaking-client-ts/src/multiplayer-status-view.tsx': {
+  'product/play/game-matchmaking-client/src/multiplayer-status-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/game-puzzle-client-ts/src/catalogue-load.ts': {
+  'product/play/game-puzzle-client/src/catalogue-load.ts': {
     'thrown-copy':
       'a developer source view prints the reason a catalogue file failed',
   },
-  'libs/game-puzzle-client-ts/src/puzzle-link-screen-view.tsx': {
+  'product/play/game-puzzle-client/src/puzzle-link-screen-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/game-puzzle-client-ts/src/puzzle-review-screen-view.tsx': {
+  'product/play/game-puzzle-client/src/puzzle-review-screen-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
 };

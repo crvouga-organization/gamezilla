@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const PKG_ROOT = join(import.meta.dir, '..');
 
 const SCAN_DIRS = [
-  '../sync-engine-client-ts/src',
-  '../sync-engine-server-ts/src',
-  '../sync-engine-shared-ts/src',
+  '../sync-engine-client/src',
+  '../sync-engine-server/src',
+  '../sync-engine-shared/src',
 ] as const;
 
 const DENY: readonly { readonly re: RegExp; readonly label: string }[] = [

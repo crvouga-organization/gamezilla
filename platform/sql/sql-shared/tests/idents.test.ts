@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ident, idents } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import { ident, idents } from '@platform/sql-shared/sql';
 
 function useThrowingCrashHandler(): void {
   let dispose: (() => void) | undefined;

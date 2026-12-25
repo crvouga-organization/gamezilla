@@ -1,18 +1,18 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   filterFeed,
   SPACE_ACTIVITY_PAGE,
   SpaceActivitySheet,
-} from '@libs/spaces-client-ts/space-activity-sheet';
+} from '@product/spaces-client/space-activity-sheet';
 import type {
   SpaceFeedEvent,
   SpaceFeedItem,
-} from '@libs/spaces-shared-ts/space-feed';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-shared/space-feed';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { publishPushMessages } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
 
 // regression: push-publish-outlives-request
 test('push publication retains request ownership until the publisher completes', async () => {

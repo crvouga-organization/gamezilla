@@ -1,6 +1,6 @@
-import type { CancellationFeedbackRow } from '@libs/billing-shared-ts/cancellation-feedback';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { CancellationFeedbackRow } from '@product/billing-shared/cancellation-feedback';
 
 type FeedbackReportWindow = {
   readonly from: string;

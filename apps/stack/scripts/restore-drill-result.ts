@@ -1,14 +1,15 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok process environment
 
+import { wallClock } from '@platform/clock-shared/wall';
+import { otlpGaugeRequest } from '@platform/observability-shared/otlp-gauge';
 import {
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
   SYNTHETIC_SERVICE_NAME,
-} from '@libs/observability-server-ts/synthetic-checks';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
+} from '@product/infra-observability-server/synthetic-checks';
 import { recordMetrics } from './telemetry-archive-record';
 
 export function restoreDrillRequest(input: {

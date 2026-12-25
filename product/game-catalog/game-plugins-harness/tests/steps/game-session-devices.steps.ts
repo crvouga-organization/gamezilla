@@ -1,25 +1,28 @@
 import { expect } from 'bun:test';
-import { readGameSessionIdentity } from '@libs/game-session-harness-ts/game-session-identity';
+import { readGameSessionIdentity } from '@product/game-session-harness/game-session-identity';
 import {
   firstLegalMove,
   makeGameSessionMove,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   recordedLine,
   recordedMove,
-} from '@libs/game-session-harness-ts/played-rules';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
+} from '@product/game-session-harness/played-rules';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
+import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
 import {
   returnToTabs,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { current, identityOf, race } from './game-session-set-up-world';
 import { gameOf, sideOf, spaceLinkOf, turnGameOf } from './game-world';
 

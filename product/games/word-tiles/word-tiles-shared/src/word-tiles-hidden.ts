@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { RULESET } from './word-tiles-ruleset';
 import { TILE_COUNT, TILES, tileSymbol } from './word-tiles-tiles';
 

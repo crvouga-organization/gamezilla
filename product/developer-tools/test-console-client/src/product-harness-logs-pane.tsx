@@ -1,5 +1,5 @@
-import type { ProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/ports';
-import { EventHistory } from '@pkgs/ui-devtools-client-ts/inspector';
+import type { ProductHarnessLogBuffer } from '@platform/test-console-shared/ports';
+import { EventHistory } from '@platform/ui-devtools-client/inspector';
 import { createLiveReading } from './live-reading';
 
 export function ProductHarnessLogsPane(props: {

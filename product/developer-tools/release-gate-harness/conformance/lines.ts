@@ -1,5 +1,5 @@
-import type { Layer, SpecKind } from '@pkgs/conformance-shared-ts/evidence';
-import type { Proof } from '@pkgs/conformance-shared-ts/proofs';
+import type { Layer, SpecKind } from '@platform/conformance-shared/evidence';
+import type { Proof } from '@platform/conformance-shared/proofs';
 
 export type SpecSubset =
   | 'all'
@@ -50,7 +50,7 @@ export const LINES = {
   manifest: {
     section: 'specification',
     label: 'vocabulary / manifest',
-    feeds: [{ task: '@libs/release-gate-harness-ts#ci:conformance' }],
+    feeds: [{ task: '@product/release-gate-harness#ci:conformance' }],
     rule: { type: 'closure' },
   },
   'decision-analysis': {
@@ -118,7 +118,7 @@ export const LINES = {
   journeys: {
     section: 'system',
     label: 'cross-context journeys',
-    feeds: [{ spec: 'specs/journeys/critical-journeys.feature' }],
+    feeds: [{ spec: 'product/journeys/specs/critical-journeys.feature' }],
     rule: evidence({
       kind: 'behavior',
       layer: 'system',
@@ -147,8 +147,8 @@ export const LINES = {
     section: 'release',
     label: 'production-safe synthetics',
     feeds: [
-      { live: 'specs/journeys/critical-journeys.feature' },
-      { live: 'specs/app-shell/serving-people.feature' },
+      { live: 'product/journeys/specs/critical-journeys.feature' },
+      { live: 'product/app-shell/specs/serving-people.feature' },
     ],
     rule: evidence({
       kind: 'behavior',
@@ -161,9 +161,9 @@ export const LINES = {
     section: 'release',
     label: 'OpenSLO readiness from live observations',
     feeds: [
-      { live: 'specs/app-shell/availability.openslo.yaml' },
-      { live: 'specs/app-shell/request-speed.openslo.yaml' },
-      { live: 'specs/app-shell/request-success.openslo.yaml' },
+      { live: 'product/app-shell/specs/availability.openslo.yaml' },
+      { live: 'product/app-shell/specs/request-speed.openslo.yaml' },
+      { live: 'product/app-shell/specs/request-success.openslo.yaml' },
     ],
     rule: evidence({ kind: 'objectives', layer: 'release', runs: 'live' }),
   },
@@ -188,13 +188,13 @@ export const LINES = {
   adapters: {
     section: 'completeness',
     label: 'required adapters',
-    feeds: [{ task: '@libs/release-gate-harness-ts#ci:specs' }],
+    feeds: [{ task: '@product/release-gate-harness#ci:specs' }],
     rule: { type: 'adapters' },
   },
   'conformance-verifications': {
     section: 'completeness',
     label: 'required conformance verifications',
-    feeds: [{ task: '@libs/release-gate-harness-ts#ci:conformance' }],
+    feeds: [{ task: '@product/release-gate-harness#ci:conformance' }],
     rule: { type: 'conformance-verifications' },
   },
 } as const satisfies Readonly<Record<string, LineDefinition>>;

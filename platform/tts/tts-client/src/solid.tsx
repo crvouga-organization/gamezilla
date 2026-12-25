@@ -1,26 +1,26 @@
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { deferredModule } from '@platform/async-shared/deferred';
 import {
   useHttpClient,
   useOptionalOriginAvailability,
-} from '@pkgs/http-client-client-ts/solid';
-import { useObjectStore } from '@pkgs/object-store-root-client-ts/solid';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+} from '@platform/http-context-client/solid';
+import { useObjectStore } from '@platform/object-store-client/solid';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import {
   useAudioPlaybackPort,
   useOptionalSoundEngine,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/contexts';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
-import { perceptualVolumeGain } from '@pkgs/sounds-shared-ts/volume-curve';
-import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
+} from '@platform/sounds-client/contexts';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
+import { perceptualVolumeGain } from '@platform/sounds-shared/volume-curve';
+import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
 import type {
   TtsAudioFormat,
   TtsSynthesizeResponse,
-} from '@pkgs/tts-root-shared-ts/tts-types';
-import type { Voice } from '@pkgs/tts-root-shared-ts/tts-voice';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-shared/tts-types';
+import type { Voice } from '@platform/tts-shared/tts-voice';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

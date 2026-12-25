@@ -1,4 +1,4 @@
-import { isMacPlatform } from '@pkgs/ui-root-shared-ts/match';
+import { isMacPlatform } from '@platform/ui-shared/match';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { moderationAlias } from '@libs/moderation-shared-ts/alias';
+import { moderationAlias } from '@product/moderation-shared/alias';
 
 const aliasNumber = (alias: string): string => alias.split(' ').at(-1) ?? '';
 

@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SearchScreenView } from '@product/search-client/search-screen-view';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

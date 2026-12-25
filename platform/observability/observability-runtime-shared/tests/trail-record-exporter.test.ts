@@ -12,12 +12,12 @@ import {
   type ReadableSpan,
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type TrailRecord,
   trailRecords,
-} from '@pkgs/observability-runtime-shared-ts/trail-record-exporter';
-import { workerExporterOptions } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+} from '@platform/observability-runtime-shared/trail-record-exporter';
+import { workerExporterOptions } from '@platform/observability-runtime-shared/worker-exporters';
 
 const REMOTE_TRACE = '0af7651916cd43dd8448eb211c80319c';
 

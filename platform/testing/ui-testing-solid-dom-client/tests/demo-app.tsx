@@ -1,23 +1,23 @@
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+import { ClockProvider } from '@platform/clock-client/solid';
+import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { Button } from '@platform/ui-client/button';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
 import {
   ModalBody,
   ModalButton,
   ModalFooter,
   ModalHeader,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
-import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
+import { RangeControl } from '@platform/ui-client/range-control';
+import { ScreenBase } from '@platform/ui-client/screen-base';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { TextInput } from '@platform/ui-client/text-input';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 

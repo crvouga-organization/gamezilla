@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { numberlinkCues } from '@libs/numberlink-shared-ts/numberlink-cues';
-import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import type { Cell } from '@libs/numberlink-shared-ts/numberlink-types';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { numberlinkCues } from '@product/numberlink-shared/numberlink-cues';
+import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import type { Cell } from '@product/numberlink-shared/numberlink-types';
 import { rowBoard } from './numberlink-fixtures';
 
 const { rules } = numberlinkPuzzleContent;

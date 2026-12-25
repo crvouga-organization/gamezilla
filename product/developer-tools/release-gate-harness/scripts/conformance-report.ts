@@ -5,22 +5,22 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { requiredRoutes } from '@libs/harness-ts/product-journey';
 import {
   readEvidence,
   readVariantRequirements,
-} from '@pkgs/conformance-server-ts/evidence-store';
+} from '@platform/conformance-server/evidence-store';
 import {
   productSpecFile,
   specTreeFiles,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { closureProblems } from '@pkgs/conformance-shared-ts/closure';
-import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import type { VariantRequirements } from '@pkgs/conformance-shared-ts/variants';
-import { specVariants } from '@pkgs/conformance-shared-ts/variants';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import { modelTemporalProperties } from '@pkgs/quint-server-ts/temporal';
+} from '@platform/conformance-server/spec-locations';
+import { closureProblems } from '@platform/conformance-shared/closure';
+import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
+import { sha256 } from '@platform/conformance-shared/evidence';
+import type { VariantRequirements } from '@platform/conformance-shared/variants';
+import { specVariants } from '@platform/conformance-shared/variants';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import { modelTemporalProperties } from '@platform/quint-server/temporal';
+import { requiredRoutes } from '@product/test-world-harness/product-journey';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
 import { evaluateLines, evaluateVariantCells } from '../conformance/evaluate';
 import { EVIDENCE_MAP, RELEASE_GATE_TASKS } from '../conformance/evidence-map';
@@ -71,7 +71,7 @@ const policies = parseOpenSlo(
   readFileSync(
     join(
       REPO_ROOT,
-      'libs/observability-server-ts/slo-alert-policies.openslo.yaml'
+      'product/infrastructure/infra-observability-server/slo-alert-policies.openslo.yaml'
     ),
     'utf8'
   )

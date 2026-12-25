@@ -1,8 +1,8 @@
-import { beginExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { beginExperience } from '@platform/observability-shared/experience-metrics';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/turn-game-client/game-cue-port';
 import { createEffect } from 'solid-js';
 
 export type MatchedGameSeen = {

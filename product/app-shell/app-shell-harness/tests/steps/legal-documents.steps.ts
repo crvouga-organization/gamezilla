@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   legalDocumentName,
   legalDocumentText,
   openLegalDocument,
-} from '@libs/runtime-harness-ts/legal-documents';
+} from '@product/app-shell-harness/legal-documents';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 When(
   '{actor} opens the {string} from About in Settings',

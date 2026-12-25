@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   ActivityIcon,
   ClockIcon,
   FlameIcon,
   GaugeIcon,
   SunIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 
 import {
   HistoryStore,
   type HistoryStoreOptions,
-} from '@pkgs/ui-root-shared-ts/history-store';
+} from '@platform/ui-shared/history-store';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,
@@ -83,18 +83,18 @@ export function useSpaceSessionStatus(): SpaceSessionStatus | null {
   return useContext(Context);
 }
 
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
+import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
 import {
   ProgressBar,
   type ProgressSegmentState,
-} from '@pkgs/ui-root-client-ts/progress-bar';
+} from '@platform/ui-client/progress-bar';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { participantInk } from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-client/pull-to-refresh';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { StatusDot } from '@platform/ui-client/status-dot';
+import { participantInk } from '@platform/ui-shared/color-palette';
 import {
   type ProgressScope,
   type ProgressState,
@@ -329,7 +329,7 @@ export function Pace(props: PaceSpec): JSX.Element {
   );
 }
 
-import { EdgeBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { EdgeBanner } from '@platform/ui-client/dismissible-top-banner';
 import { Action, Activate } from './semantic-action';
 import { Section, Supplementary } from './semantic-section';
 
@@ -462,7 +462,7 @@ export function PerformanceMonitor(
   );
 }
 
-import { DismissibleBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { DismissibleBanner } from '@platform/ui-client/dismissible-top-banner';
 
 type SessionAlertProps = {
   readonly cause: 'sign-in-expired' | 'update-required';

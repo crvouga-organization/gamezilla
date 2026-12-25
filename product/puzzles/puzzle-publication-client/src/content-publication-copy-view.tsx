@@ -1,13 +1,13 @@
 import { t as message } from '@lingui/core/macro';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

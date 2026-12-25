@@ -1,9 +1,9 @@
-import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EyeIcon } from '@pkgs/ui-root-client-ts/icons';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { EyeIcon } from '@platform/ui-client/icons';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -92,7 +92,7 @@ export function GameWatchingFooter(
 }
 
 import { plural } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 
 function frameWatchersLabel(count: number): string {
   return plural(count, {

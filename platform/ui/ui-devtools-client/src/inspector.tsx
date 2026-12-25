@@ -1,8 +1,6 @@
 // @io-wall-ok locale
 
-import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
-import type { DataTableColumn } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { EmbeddedFrame } from '@pkgs/ui-root-client-ts/embedded-frame';
+import { EmbeddedFrame } from '@platform/ui-client/embedded-frame';
 import {
   CodeIcon,
   DatabaseIcon,
@@ -10,11 +8,13 @@ import {
   RadioIcon,
   ShuffleIcon,
   TerminalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { LogLine } from '@pkgs/ui-root-client-ts/log-line';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-client/icons';
+import { LogLine } from '@platform/ui-client/log-line';
+import { createMemoryPageLoader } from '@platform/ui-devtools-shared/create-memory-page-loader';
+import type { DataTableColumn } from '@platform/ui-devtools-shared/data-table-types';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, onCleanup, Show } from 'solid-js';
 import { DataTable } from './data-table/index';

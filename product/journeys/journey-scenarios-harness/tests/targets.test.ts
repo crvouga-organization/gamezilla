@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
 import { begun, createBelief } from '../src/belief';
 import type { SpaceFacts } from '../src/journey-model';
 import {

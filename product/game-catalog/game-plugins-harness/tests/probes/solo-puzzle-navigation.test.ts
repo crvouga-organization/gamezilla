@@ -2,20 +2,20 @@ import { expect, test } from 'bun:test';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
-import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
-import { readPuzzleProbe } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-session-harness/game-system';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
+import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
 import {
   choosePuzzleLineMove,
   leavePuzzleForGameChoices,
   openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   attemptGoBackToGameChoice,
   readSpaceView,
-} from '@libs/game-session-harness-ts/space-game-choice';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/space-game-choice';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 
 const SYSTEM = gameSystem('solo-navigation', [SOLO_COUNT_GAME], {

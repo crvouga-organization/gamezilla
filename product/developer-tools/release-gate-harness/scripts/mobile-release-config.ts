@@ -1,4 +1,4 @@
-import { androidApplicationId } from '@libs/product-identity-shared-ts/mobile-identity';
+import { androidApplicationId } from '@product/product-identity-shared/mobile-identity';
 
 export const MOBILE_RELEASE_SPEC = {
   envs: {

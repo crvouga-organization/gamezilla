@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { findChrome } from '@pkgs/ui-testing-bun-webview-server-ts/test-browser';
+import { findChrome } from '@platform/ui-testing-bun-webview-server/test-browser';
 import { liveScreenPaths } from '../src/live-screen-paths';
 import { startDistServer } from './lighthouse-dist-server';
 import {

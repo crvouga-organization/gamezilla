@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/billing-paddle-harness-ts",
+  "name": "@platform/payments-paddle-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/billing-paddle-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/payments-paddle-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/billing-root-harness-ts": "workspace:*",
-    "@pkgs/billing-root-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/payments-harness": "workspace:*",
+    "@platform/payments-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "emulates": "catalog:",

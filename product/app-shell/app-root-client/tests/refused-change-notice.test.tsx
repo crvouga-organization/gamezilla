@@ -1,20 +1,20 @@
 import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   OtherRefusedChanges,
   RefusedChangeCard,
   RefusedChangeNotice,
-} from '@libs/app-env-client-ts/refused-change-notice';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/app-env-client/refused-change-notice';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

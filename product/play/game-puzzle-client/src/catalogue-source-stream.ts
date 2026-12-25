@@ -1,16 +1,16 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
 import {
   CatalogueSourceError,
   MAX_RECORD_BYTES,
   readCsvHeader,
   verifiedCatalogueHeader,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-csv-scan';
+} from '@product/puzzle-import-shared/catalogue-csv-scan';
 import {
   isZstdFile,
   zstdDecoded,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-zstd-stream';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/puzzle-import-shared/catalogue-zstd-stream';
 import { readCatalogueFile } from './catalogue-file-reading';
 
 const MAX_HEADER_READS = MAX_RECORD_BYTES + 2;

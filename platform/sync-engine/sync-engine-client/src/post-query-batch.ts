@@ -1,12 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,
-} from '@pkgs/sync-engine-shared-ts/bounds';
+} from '@platform/sync-engine-shared/bounds';
 import type {
   QueryRequestItem,
   QueryResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 
 const QUERY_RESPONSE_STATUSES: ReadonlySet<unknown> = new Set([
   'ok',

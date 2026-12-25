@@ -1,4 +1,4 @@
-import { pairingAllowed } from '@pkgs/ui-root-shared-ts/shadows';
+import { pairingAllowed } from '@platform/ui-shared/shadows';
 
 export type MaterialProfile = 'design-system' | 'component';
 
@@ -108,7 +108,7 @@ function pairingIssues(rule: CssRule): string[] {
     .filter((finish) => !pairingAllowed(finish, elevations))
     .map(
       (finish) =>
-        `${lineFor(rule, 'box-shadow')}: finish "${finish}" with elevation "${elevations.join(' + ')}" is not a physical surface role — pair them as SURFACE_ROLES in @pkgs/ui-root-shared-ts/shadows does`
+        `${lineFor(rule, 'box-shadow')}: finish "${finish}" with elevation "${elevations.join(' + ')}" is not a physical surface role — pair them as SURFACE_ROLES in @platform/ui-shared/shadows does`
     );
 }
 
@@ -232,7 +232,7 @@ export function svgPaintViolations(path: string, source: string): string[] {
     const match = SVG_PAINT.exec(lines[i] ?? '');
     if (match === null) continue;
     out.push(
-      `${path}:${i + 1}: drawn paint "<${match[1]}>" — a drawing takes its depth from the theme: use \`SvgFinish\` (@pkgs/ui-root-client-ts/create-icon) for a gradient and a theme drop for a shadow`
+      `${path}:${i + 1}: drawn paint "<${match[1]}>" — a drawing takes its depth from the theme: use \`SvgFinish\` (@platform/ui-client/create-icon) for a gradient and a theme drop for a shadow`
     );
   }
   return out;

@@ -1,27 +1,27 @@
-import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
-import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
-import { prefetchOwnExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import {
-  readAccessConfig,
-  rememberSignedInAccountSubscriptions,
-} from '@libs/permissions-shared-ts/read-access';
 import {
   enableLinkedAccountPrivacyPrefetch,
   rememberPrefetchedAccountPrivacy,
   takeLinkedAccountPrivacyRead,
-} from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
+} from '@platform/sign-in-shared/linked-account-privacy-prefetch';
 import {
   skipLinkedSubscriptionPrefetch,
   takeLinkedSubscriptionRead,
-} from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
-import type { SyncAppAuth } from '@pkgs/sync-engine-server-ts/sync-app-auth';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@platform/sign-in-shared/linked-subscription-prefetch';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
+import type { SyncAppAuth } from '@platform/sync-engine-server/sync-app-auth';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
+import { isUuid } from '@platform/uuid-shared/uuid';
+import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
+import { prefetchSignedInAccountSubscriptions } from '@product/auth-server/prefetch-account-subscriptions';
+import { prefetchOwnExternalAccounts } from '@product/auth-shared/own-external-accounts-query';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import {
+  readAccessConfig,
+  rememberSignedInAccountSubscriptions,
+} from '@product/permissions-shared/read-access';
 
 export type ResolveSaveAuthOptions = {
   readonly prefetchAccountPrivacy?: boolean;

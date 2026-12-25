@@ -1,5 +1,5 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 export type ObservatoryPorts = {
   readonly clock: Clock;

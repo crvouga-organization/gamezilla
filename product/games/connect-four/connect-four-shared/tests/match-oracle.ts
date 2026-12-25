@@ -1,6 +1,6 @@
-import type { ConnectFourConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import type { ConnectFourConfig } from '@product/connect-four-shared/connect-four-config';
 
 const boards = [
   { board: '7x6', width: 7, height: 6, line: 4 },

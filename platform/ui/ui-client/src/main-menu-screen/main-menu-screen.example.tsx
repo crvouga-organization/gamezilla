@@ -1,8 +1,8 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Button } from '@platform/ui-client/button';
 import {
   MainMenuScreen,
   type MainMenuScreenProps,
-} from '@pkgs/ui-root-client-ts/main-menu-screen';
+} from '@platform/ui-client/main-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';

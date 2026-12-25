@@ -1,12 +1,12 @@
-import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import type { RoomServer } from '@platform/room-server/room-server';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 type Config<S extends RoomState, Env> = ResolvedAdapterConfig<
   S,

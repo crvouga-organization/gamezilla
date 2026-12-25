@@ -2,42 +2,42 @@ import { expect, test } from 'bun:test';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  addedLines,
-  coverageRange,
-  intersectsChanges,
-} from '@libs/harness-ts/critical-measures';
-import type { ArtifactsApi } from '@libs/tools-harness-ts/ci-artifacts';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { ArtifactsApi } from '@platform/workspace-cli-harness/ci-artifacts';
 import {
   deleteArtifacts,
   downloadArtifact,
   listArtifacts,
   readArtifactZip,
-} from '@libs/tools-harness-ts/ci-artifacts';
-import { fakeArtifactsApi } from '@libs/tools-harness-ts/ci-artifacts-fake';
-import { governanceInvariantViolations } from '@libs/tools-harness-ts/governance-violations';
+} from '@platform/workspace-cli-harness/ci-artifacts';
+import { fakeArtifactsApi } from '@platform/workspace-cli-harness/ci-artifacts-fake';
+import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import {
   isRecord,
   type JsonRecord,
   parseJson,
-} from '@libs/tools-harness-ts/json-narrow';
+} from '@platform/workspace-cli-harness/json-narrow';
 import {
   assertPrRun,
   remainingSeconds,
-} from '@libs/tools-harness-ts/turbo-ci-run';
+} from '@platform/workspace-cli-harness/turbo-ci-run';
 import {
   fieldOf,
   listItems,
   parseWorkflowYaml,
   recordEntries,
-} from '@libs/tools-harness-ts/workflow-yaml';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/workspace-cli-harness/workflow-yaml';
+import {
+  addedLines,
+  coverageRange,
+  intersectsChanges,
+} from '@product/test-world-harness/critical-measures';
 import fc from 'fast-check';
 import { executionFailures, verifiedMutantCount } from './coverage-thresholds';
 
-const REPO = join(import.meta.dirname, '../../..');
+const REPO = join(import.meta.dirname, '../../../..');
 const WORKFLOWS = join(REPO, '.github/workflows');
 const UPLOAD =
   'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
@@ -241,7 +241,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
 test('every artifact step is a pinned node24 action that replaces its name, keeps hidden report paths and expires within days', () => {
   const global = parseJson(
     readFileSync(
-      join(REPO, 'libs/infra-shared-ts/tofu/global.tfvars.json'),
+      join(REPO, 'product/infrastructure/infra-shared/tofu/global.tfvars.json'),
       'utf8'
     ),
     isRecord,
@@ -348,7 +348,7 @@ test('a gateway outage during the prerequisite ZIP transfer preserves the shard 
 test('instrumentation gates require measurements even when no statements changed', () => {
   expect(intersectsChanges(4, 9, new Set([7]))).toBe(true);
   expect(intersectsChanges(4, 9, new Set([3, 10]))).toBe(false);
-  const name = '@pkgs/glicko2-shared-ts';
+  const name = '@platform/glicko2-shared';
   const exact = {
     statements: [69, 72],
     branches: [20, 22],

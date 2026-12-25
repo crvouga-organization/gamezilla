@@ -1,29 +1,29 @@
 import { describe, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   type GamePreference,
   gamePreferences,
   preferencesGroup,
-} from '@libs/game-menu-client-ts/game-preferences';
+} from '@product/game-menu-client/game-preferences';
 import {
   assertGameSettings,
   type GameSettingsPlace,
   type GameSettingsRow,
   gameSettingsNodeShown,
   gameSettingsTree,
-} from '@libs/game-menu-client-ts/game-settings';
+} from '@product/game-menu-client/game-settings';
 import {
   GamePreferenceRows,
   useGamePreferencesReset,
-} from '@libs/game-menu-client-ts/game-settings-controls';
-import { GameSettingsScreenView } from '@libs/game-menu-client-ts/game-settings-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-menu-client/game-settings-controls';
+import { GameSettingsScreenView } from '@product/game-menu-client/game-settings-screen-view';
 
 import type { JSX } from '@solidjs/web';
 

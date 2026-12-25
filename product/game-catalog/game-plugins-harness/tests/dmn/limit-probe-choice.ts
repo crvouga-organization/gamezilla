@@ -1,5 +1,5 @@
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { MatchmakingCapability } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { MatchmakingCapability } from '@platform/turn-game-shared/game-rules';
+import { defaultMatchChoice } from '@product/game-matchmaking-shared/match-choice';
 
 export function limitProbeChoice(matchmaking: MatchmakingCapability): string {
   return defaultMatchChoice(matchmaking);

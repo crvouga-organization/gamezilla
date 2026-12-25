@@ -1,15 +1,15 @@
-import { CloseIconButton } from '@pkgs/ui-root-client-ts/close-icon-button';
-import { ChevronDownIcon } from '@pkgs/ui-root-client-ts/icons';
-import { VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
+import { CloseIconButton } from '@platform/ui-client/close-icon-button';
+import { ChevronDownIcon } from '@platform/ui-client/icons';
+import { VictoryArt } from '@platform/ui-client/illustration';
 import {
   type SwipeDismissHandle,
   useSwipeDismiss,
-} from '@pkgs/ui-root-client-ts/presence';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { swipeBackdropOpacity } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+} from '@platform/ui-client/presence';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, For, onSettled, Show } from 'solid-js';

@@ -1,8 +1,8 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 
 export const ROOM_LIVE_STATE_MAX_BYTES = 1_048_576;
 const MAX_UTF8_BYTES_PER_UTF16_UNIT = 3;

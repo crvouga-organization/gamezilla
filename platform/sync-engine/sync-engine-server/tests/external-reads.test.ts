@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createExternalReads } from '@platform/sync-engine-server/external-reads';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
 import * as z from 'zod';
 
 function open(

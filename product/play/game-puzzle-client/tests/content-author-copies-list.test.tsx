@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentAuthorCopiesListView } from '@libs/puzzle-workspace-client-ts/content-author-copies-list';
-import { StoryCountingEditor } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ContentAuthorCopiesListView } from '@product/puzzle-workspace-client/content-author-copies-list';
+import { StoryCountingEditor } from '@product/puzzle-workspace-client/content-story.example';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 

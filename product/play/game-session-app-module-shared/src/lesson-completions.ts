@@ -1,9 +1,9 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import * as z from 'zod';
 
 export const lessonCompletions = defineTable({

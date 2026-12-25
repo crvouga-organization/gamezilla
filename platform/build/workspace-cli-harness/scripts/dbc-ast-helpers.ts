@@ -90,7 +90,7 @@ export function fileImportsPresent(file: ts.SourceFile): boolean {
     if (
       ts.isImportDeclaration(stmt) &&
       ts.isStringLiteral(stmt.moduleSpecifier) &&
-      stmt.moduleSpecifier.text === '@pkgs/assert-root-shared-ts/present'
+      stmt.moduleSpecifier.text === '@platform/assert-shared/present'
     ) {
       return true;
     }

@@ -1,16 +1,16 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { SpaceControlSession } from '@libs/spaces-client-ts/space-device-control-bar';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SpaceVisit } from '@product/space-ui-client/visit';
+import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
 import {
   SPACE_SETTINGS_HOME,
   type SpaceManagementPage,
-} from '@libs/spaces-client-ts/space-management-context';
-import { SpaceManagementView } from '@libs/spaces-client-ts/space-management-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SpaceVisit } from '@pkgs/space-ui-client-ts/visit';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/space-management-context';
+import { SpaceManagementView } from '@product/spaces-client/space-management-view';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';

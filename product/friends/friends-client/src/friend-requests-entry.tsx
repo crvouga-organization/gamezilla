@@ -1,11 +1,11 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {

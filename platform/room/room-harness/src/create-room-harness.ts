@@ -1,16 +1,16 @@
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { NO_GRANTS } from '@pkgs/room-root-shared-ts/room-server-types';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomServer } from '@platform/room-server/room-server';
+import { NO_GRANTS } from '@platform/room-shared/room-server-types';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import { asSeededRng } from '@platform/test-runtime-shared/rng';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type {
   OpenRoomHarnessArgs,
   RoomHarnessRuntime,

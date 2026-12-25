@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-game-implementation.grit": [
-    "**/libs/game-menu-client-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-game-implementation.grit": [
+    "**/product/play/game-menu-client/src/**/*.{ts,tsx}"
   ]
 }

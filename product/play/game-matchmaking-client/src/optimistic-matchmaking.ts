@@ -1,18 +1,18 @@
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   awaitingSetups,
   setupReadySides,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@product/game-matchmaking-shared/game-state';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import {
   multiplayerSides,
   multiplayerVotes,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
 import { type Accessor, createSignal } from 'solid-js';
 
 export type OptimisticSearchRow = {

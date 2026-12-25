@@ -1,10 +1,10 @@
-import type { ReconcilePostgresSchemaOptions } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import type { ReconcilePostgresSchemaOptions } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { kvSchema } from '@platform/kv-shared/tables';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 import { applyKvStorageOptimizations } from './postgres-storage-knobs';
 

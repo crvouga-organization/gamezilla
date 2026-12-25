@@ -1,24 +1,24 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
 import {
   CONTEXT_CAPABILITY as BROWSER_CONTEXT_CAPABILITY,
   createBrowserTelemetry,
   instrumentFetch,
-} from '@pkgs/observability-root-client-ts/browser';
+} from '@platform/observability-client/browser';
 import {
   createNodeTelemetry,
   CONTEXT_CAPABILITY as NODE_CONTEXT_CAPABILITY,
-} from '@pkgs/observability-root-server-ts/node-node';
+} from '@platform/observability-server/node-node';
 import {
   createWorkerTelemetry,
   extractRequestContext,
   injectRequestHeaders,
   CONTEXT_CAPABILITY as WORKER_CONTEXT_CAPABILITY,
-} from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { withSpan } from '@platform/observability-shared/span';
 
 const BASE_OPTIONS = {
   serviceName: 'conformance',

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
-import { nativeClick } from '@pkgs/ui-testing-bun-webview-shared-ts/native-click';
+import { present } from '@platform/assert-shared/present';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { nativeClick } from '@platform/ui-testing-bun-webview-shared/native-click';
 import { Window } from 'happy-dom';
 
 test('a trusted nested-target click remains acknowledged after its handler removes its ancestors', async () => {

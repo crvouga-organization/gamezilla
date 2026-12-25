@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { withFreshConnections } from '@pkgs/http-client-shared-ts/fresh-connection';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { withFreshConnections } from '@platform/http-client-shared/fresh-connection';
+import type { HttpClient } from '@platform/http-client-shared/types';
 
 // regression: health-runner-reuses-dropped-connection
 test('a synthetic-monitor sign-in is never written into an idle pooled connection', async () => {

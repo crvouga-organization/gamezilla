@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { BuiltInPackSeeder } from '@apps/product-api-ts/scripts/built-in-pack-seeder';
+import { BuiltInPackSeeder } from '@apps/api/scripts/built-in-pack-seeder';
 import {
   localChessPuzzleLoadFileRoot,
   localSeeders,
-} from '@apps/product-api-ts/scripts/run-local-postgres-seed';
-import { resolveChessPuzzlesLoadFilePath } from '@libs/chess-puzzle-server-ts/load-file';
+} from '@apps/api/scripts/run-local-postgres-seed';
+import { resolveChessPuzzlesLoadFilePath } from '@product/chess-puzzle-server/load-file';
 
 // regression: bun-dev-chess-puzzle-load-file-root
 test('the local stack seeds from the chess puzzle server load file', async () => {
   const expectedRoot = join(
     import.meta.dir,
-    '../../../libs/chess-puzzle-server-ts'
+    '../../../product/games/chess/chess-puzzle-server'
   );
   const root = localChessPuzzleLoadFileRoot();
 

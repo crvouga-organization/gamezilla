@@ -1,5 +1,5 @@
-import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
+import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
 import * as z from 'zod';
 import { PROFILES } from './exploration-profiles';
 import {

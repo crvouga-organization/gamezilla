@@ -1,29 +1,29 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { NameAttr, RatingAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
+import { present } from '@platform/assert-shared/present';
+import { NameAttr, RatingAttr } from '@platform/matchmaking-harness/attrs';
 import {
   changeRange,
   pairUp,
   stop,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+} from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   lastBegin,
   lastLeave,
   lastUpdate,
   participantIds,
   statusOf,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/observations';
 import {
   expectLeave,
   expectStatus,
   expectUpdate,
-} from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/result-guards';
 import type {
   LeaveResult,
   StatusResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
+} from '@platform/matchmaking-shared/types';
 import type { MatchmakingSteps } from './world';
 import { Given, Then, When } from './world';
 

@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { findDefect } from '@pkgs/exploratory-testing-shared-ts/find-defect';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
-import { sanitize } from '@pkgs/exploratory-testing-shared-ts/sanitize';
+} from '@platform/deterministic-scenario-shared/replay';
+import { findDefect } from '@platform/exploratory-testing-shared/find-defect';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
+import { sanitize } from '@platform/exploratory-testing-shared/sanitize';
 import { tallyTarget } from './shared-tally-target';
 
 const PROVENANCE = {

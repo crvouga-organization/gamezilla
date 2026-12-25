@@ -1,19 +1,18 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';

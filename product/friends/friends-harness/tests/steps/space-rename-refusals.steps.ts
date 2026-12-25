@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { refusedChangeShown } from '@libs/harness-ts/shell-notices';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import { refusedChangeShown } from '@product/test-world-harness/shell-notices';
 
 const RENAME = 'renameSpace';
 const NOT_ALLOWED = 'SPACE_TITLE_NOT_ALLOWED';

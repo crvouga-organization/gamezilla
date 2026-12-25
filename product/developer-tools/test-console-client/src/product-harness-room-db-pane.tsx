@@ -1,9 +1,9 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { ProductHarnessRoomNode } from '@pkgs/harness-console-shared-ts/ports';
-import { Inspection } from '@pkgs/ui-devtools-client-ts/inspector';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useTimers } from '@platform/clock-client/solid';
+import type { ProductHarnessRoomNode } from '@platform/test-console-shared/ports';
+import { Inspection } from '@platform/ui-devtools-client/inspector';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

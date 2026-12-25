@@ -1,5 +1,5 @@
-import { squareCenter } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { squareCenter } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
 import type { ExampleConfig } from './example-config';
 
 export type ExampleInputArgs = {

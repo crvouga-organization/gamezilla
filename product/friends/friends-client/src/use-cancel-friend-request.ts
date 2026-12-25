@@ -1,5 +1,5 @@
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
 
 export function useCancelFriendRequest() {
   const mutationClient = useMutationClient();

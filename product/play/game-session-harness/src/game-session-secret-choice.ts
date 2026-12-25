@@ -1,5 +1,5 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { GAME_SESSION_BOARD } from './game-session-moves';
 import type { GameSessionProbe } from './game-session-probe';
 import { readGameSessionProbe } from './game-session-probe';

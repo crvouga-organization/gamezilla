@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readAttemptPosition } from '@libs/game-puzzle-shared-ts/attempt-store';
-import { choosePuzzleContinuationMutation as choose } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { readAttemptPosition } from '@product/game-puzzle-shared/attempt-store';
+import { choosePuzzleContinuationMutation as choose } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import {
   arrangeAttempt,
   fixtureAttempt,

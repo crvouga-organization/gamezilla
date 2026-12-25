@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 
 const unused = (): never => {
   throw new Error('Unexpected driver operation');

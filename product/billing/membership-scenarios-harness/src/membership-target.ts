@@ -1,13 +1,13 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { PEOPLE_ACTIONS } from './membership-actions';
 import { AT_PROVIDER_ACTIONS, EVENTS, TROUBLE } from './membership-events';
 import { MEMBERSHIP_INVARIANTS } from './membership-invariants';
@@ -119,13 +119,13 @@ export function membershipTarget(
     title: 'Membership: paying for Plus at two payment providers',
     domain: 'persistence',
     sources: [
-      'libs/billing-server-ts',
-      'libs/billing-shared-ts',
-      'libs/permissions-shared-ts',
-      'pkgs/billing-root-shared-ts',
-      'pkgs/billing-stripe-server-ts',
-      'pkgs/billing-stripe-shared-ts',
-      'pkgs/outbox-shared-ts',
+      'product/billing/billing-server',
+      'product/billing/billing-shared',
+      'product/permissions/permissions-shared',
+      'platform/payments/payments-shared',
+      'platform/payments/payments-stripe-server',
+      'platform/payments/payments-stripe-shared',
+      'platform/outbox/outbox-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

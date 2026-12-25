@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { restartApp } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { gameTile } from '@libs/harness-ts/game-tiles';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import { restartApp } from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { gameTile } from '@product/test-world-harness/game-tiles';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

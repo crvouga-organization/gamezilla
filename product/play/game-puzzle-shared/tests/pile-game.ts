@@ -1,7 +1,10 @@
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameRules, GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type {
+  GameRules,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 
 const other = (side: GameSide): GameSide =>
   side === 'white' ? 'black' : 'white';

@@ -1,26 +1,26 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import {
   createMemorySqliteWorkerBackend,
   MEMORY_VFS_NAME,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/memory-backend';
-import type { Sqlite3Static } from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
-import type { SqliteWorkerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
+} from '@platform/sql-client-sqlite-web-shared/memory-backend';
+import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
+import type { SqliteWorkerRequest } from '@platform/sql-client-sqlite-web-shared/protocol';
 import {
   createSqliteWorkerRpc,
   createSqliteWorkerSqlClient,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-client';
-import type { SqliteWorkerBackend } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
+import type { SqliteWorkerBackend } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import {
   attachSqliteWorkerHost,
   createSqliteWorkerHost,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
-import type { SqliteWorkerHandle } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
-import { createSqliteWorkerSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import type { SqliteWorkerHandle } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import sql from '@platform/sql-shared/sql';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 const sqlite3Ready: Promise<Sqlite3Static> = sqlite3InitModule();

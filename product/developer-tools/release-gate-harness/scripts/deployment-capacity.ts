@@ -1,7 +1,7 @@
 import {
   type CiBudgets,
   SECONDS_PER_DAY,
-} from '@libs/tools-harness-ts/ci-budgets';
+} from '@platform/workspace-cli-harness/ci-budgets';
 
 export type Promotion = {
   readonly arrivedAt: number;

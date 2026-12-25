@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { isJsonRecord, jsonField, jsonString } from './json-fields';
 import type { readLatestRunSummary } from './verify-budget';
 import { findBudgetOverruns, formatBudgetOverruns } from './verify-budget';

@@ -1,16 +1,16 @@
-import {
-  MoveGradeMark,
-  useMoveGradeLabel,
-} from '@pkgs/game-ui-client-ts/move-strip';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   MOVE_GRADES,
   type MoveGrade,
   type SideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Pressable } from '@platform/ui-client/pressable';
+import { P } from '@platform/ui-client/text';
+import {
+  MoveGradeMark,
+  useMoveGradeLabel,
+} from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import styles from './review-report.module.css';

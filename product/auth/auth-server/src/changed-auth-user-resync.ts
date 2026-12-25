@@ -1,12 +1,12 @@
-import { AccountDeviceMembership } from '@libs/auth-shared-ts/account-device-membership';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { AccountDeviceMembership } from '@product/auth-shared/account-device-membership';
 import {
   type AuthRevocationPublisher,
   publishAuthRevocation,
-} from '@libs/auth-shared-ts/account-privacy';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-shared/account-privacy';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
 import { LinkedIdentityMirror } from './linked-identity-mirror';
 
 export class ChangedAuthUserResync {

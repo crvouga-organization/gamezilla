@@ -2,7 +2,7 @@
 import { Database } from 'bun:sqlite';
 import { chmodSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { MOBILE_VALIDATORS as validate } from '../mobile-release-config';
 import type { Project } from '../mobile-release-setup-io';
 

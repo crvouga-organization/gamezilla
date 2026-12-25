@@ -1,7 +1,7 @@
 import type {
   QueryState,
   SyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-snapshots-client/query-state';
 
 export type ObservedRead<T> = {
   readonly value: T | undefined;

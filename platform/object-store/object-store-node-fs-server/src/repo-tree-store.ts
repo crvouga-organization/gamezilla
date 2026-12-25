@@ -1,4 +1,4 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { createNodeFsObjectStore } from './impl-node-fs';
 import { wallNodeFs } from './wall-node-fs';
 

@@ -9,7 +9,7 @@ import {
   removeCell,
   setCellSql,
   toggleLive,
-} from '@pkgs/harness-console-client-ts/notebook-doc';
+} from '@product/test-console-client/notebook-doc';
 
 describe('notebook-doc', () => {
   test('create encode decode roundtrip', () => {

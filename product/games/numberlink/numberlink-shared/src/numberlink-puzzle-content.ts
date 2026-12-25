@@ -4,7 +4,7 @@ import type {
   PuzzleEvidence,
   PuzzleSolution,
   PuzzleValidation,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { numberlinkDaily } from './numberlink-daily';

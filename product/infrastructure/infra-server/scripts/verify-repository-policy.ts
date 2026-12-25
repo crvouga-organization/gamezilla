@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 import { join } from 'node:path';
-import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
 
 const { policyDir, paths } = tofuLayout(join(import.meta.dirname, '..'));
 const commands = [

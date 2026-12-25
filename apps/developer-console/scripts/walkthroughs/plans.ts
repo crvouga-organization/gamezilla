@@ -1,20 +1,23 @@
-import { appBooted } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { PLAY_E4, PLAY_E5 } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
+import { expect } from '@playwright/test';
+import { appBooted } from '@product/app-shell-harness/anonymous-gestures';
+import {
+  PLAY_E4,
+  PLAY_E5,
+} from '@product/app-shell-harness/multiplayer-journey';
 import {
   abortSpec,
   flagship,
   journey,
   sharedPool,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
+} from '@product/experience-harness/catalog';
 import {
   profileMatches,
   recoverySpec,
   timeoutSpec,
-} from '@pkgs/experience-harness-ts/chess';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/chess';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { access } from './actions/access';
 import { arcade } from './actions/arcade';
 import { content } from './actions/content';

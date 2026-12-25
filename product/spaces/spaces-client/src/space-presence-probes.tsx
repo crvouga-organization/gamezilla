@@ -1,18 +1,18 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
+import type { RoomActor, RoomState } from '@platform/room-shared/types';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import {
   isPresentSpaceClient,
   spaceDeviceClientId,
-} from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/spaces-device-shared/space-presence-client-id';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import {
   memberIsIdle,
   SpaceQuietRoomAttr,
-} from '@libs/spaces-shared-ts/space-quiet';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { RoomActor, RoomState } from '@pkgs/room-root-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/spaces-shared/space-quiet';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 

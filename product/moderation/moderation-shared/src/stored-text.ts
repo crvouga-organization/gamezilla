@@ -1,4 +1,4 @@
-import type { Written } from '@pkgs/moderation-shared-ts/written';
+import type { Written } from '@platform/text-safety-shared/written';
 import type { ContentKind } from './policy';
 
 export type UserWritten<K extends ContentKind = ContentKind> = Written<K>;

@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import {
   createEmulatesPostgresSqlClient,
   SqlClientImplEmulatesPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { disconnectAll } from './harness-helpers';
 import { runSqlDataSnapshotContractTests } from './sql-data-snapshot-contract';
 

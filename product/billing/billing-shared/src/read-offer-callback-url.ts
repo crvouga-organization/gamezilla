@@ -1,5 +1,5 @@
-import type { SubscriptionProviderEnv } from '@pkgs/billing-root-shared-ts/provider-module';
-import { subscriptionCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviderEnv } from '@platform/payments-shared/provider-module';
+import { subscriptionCallbackPath } from '@platform/payments-shared/providers';
 import { PLUS_MEMBERSHIP_OFFER } from './plus-membership-offer';
 import { BILLING_API_ORIGIN_SECRET } from './secret-names';
 

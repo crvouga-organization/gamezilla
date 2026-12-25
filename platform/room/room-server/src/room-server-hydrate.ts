@@ -1,9 +1,9 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { Assert } from '@platform/assert-shared/assert';
+import { present } from '@platform/assert-shared/present';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { RoomState } from '@platform/room-shared/types';
 import type { RoomDispatch } from './room-server-dispatch';
 
 const crash: Assert = Assert.crash();

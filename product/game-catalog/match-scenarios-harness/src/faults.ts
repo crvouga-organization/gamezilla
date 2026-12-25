@@ -1,19 +1,19 @@
-import type { CallTrouble } from '@libs/command-server-harness-ts/room-calls';
-import type {
-  Saver,
-  SaveTrouble,
-} from '@libs/command-server-harness-ts/server-saves';
-import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
-import { anyOf } from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { present } from '@platform/assert-shared/present';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
+} from '@platform/test-runtime-shared/effect';
+import type { Gen } from '@platform/test-runtime-shared/gen';
+import type { CallTrouble } from '@product/command-server-harness/room-calls';
+import type {
+  Saver,
+  SaveTrouble,
+} from '@product/command-server-harness/server-saves';
+import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
+import { anyOf } from '@product/game-scenarios-harness/draws';
 import type { RequestTrouble } from './devices';
 import { truthOf } from './game-ledger';
 import type { Device } from './people';

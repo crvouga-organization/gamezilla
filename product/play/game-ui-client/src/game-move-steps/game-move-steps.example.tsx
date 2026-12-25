@@ -1,7 +1,7 @@
-import { GameMoveSteps } from '@pkgs/game-ui-client-ts/game-move-steps';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { P } from '@platform/ui-client/text';
+import { GameMoveSteps } from '@product/game-ui-client/game-move-steps';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

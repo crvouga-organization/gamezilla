@@ -7,8 +7,8 @@ import { parseArgs } from 'node:util';
 import {
   parseUiQualityManifest,
   type UiQualityManifest,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
-import type { ScreenScenarioSpec } from '@pkgs/experience-coverage-harness-ts/scoring';
+} from '@product/experience-coverage-harness/manifest';
+import type { ScreenScenarioSpec } from '@product/experience-coverage-harness/scoring';
 
 import {
   type ExperienceRun,
@@ -310,7 +310,7 @@ if (import.meta.main) {
         run,
         resolve(
           import.meta.dir,
-          '../../ui-root-harness-ts/.cache/storybook/index.json'
+          '../../storybook-harness/.cache/storybook/index.json'
         )
       );
     const experience = run &&

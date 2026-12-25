@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   mountSolidRoot,
   multiActorHost,
   resizeActor,
   type SolidMount,
-} from '@pkgs/ui-root-client-ts/testing/actors';
+} from '@platform/ui-client/testing/actors';
+import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
 import type { JSX } from '@solidjs/web';
 import type { LayoutProvider } from './dom-layout';
 import type { SolidDomRenderedApp } from './renderer-solid-dom';

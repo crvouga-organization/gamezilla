@@ -1,10 +1,10 @@
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
-import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { ChessDiagram } from '@product/game-board-ui-client/diagrams';
+import { StudyPosition } from '@product/game-companion-client/review';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';

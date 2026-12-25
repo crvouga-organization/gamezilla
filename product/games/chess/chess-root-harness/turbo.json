@@ -43,18 +43,18 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/chess-game-shared-ts#src",
-        "@libs/chess-puzzle-harness-ts#src",
-        "@libs/chess-root-client-ts#src",
-        "@libs/chess-rules-shared-ts#src",
-        "@libs/game-matchmaking-harness-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/chess-board-core-shared-ts#src",
-        "@pkgs/sounds-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/sounds-shared#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-game-shared#src",
+        "@product/chess-match-shared#src",
+        "@product/chess-puzzle-harness#src",
+        "@product/chess-root-client#src",
+        "@product/game-matchmaking-harness#src",
+        "@product/game-session-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

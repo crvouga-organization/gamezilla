@@ -1,8 +1,8 @@
-import { courseLayout } from '@libs/light-cycles-shared-ts/light-cycles-course';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { courseLayout } from '@product/light-cycles-shared/light-cycles-course';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import { decodeLightCycles } from './light-cycles-decode';
 
 function arenaTip(state: LightCyclesState): string | null {

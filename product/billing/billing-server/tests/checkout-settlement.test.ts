@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import {
-  CHECKOUT_OPEN_MS,
-  CHECKOUT_SETTLEMENT_GRACE_MS,
-  recordPendingCheckout,
-} from '@libs/billing-shared-ts/checkout-settlement';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
 import {
   PROVIDER_UNAVAILABLE_METRIC,
   RECONCILIATION_BACKLOG_METRIC,
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
+} from '@platform/observability-shared/billing-metrics';
+import {
+  CHECKOUT_OPEN_MS,
+  CHECKOUT_SETTLEMENT_GRACE_MS,
+  recordPendingCheckout,
+} from '@product/billing-shared/checkout-settlement';
 import {
   DAY_MS,
   DISCOVERY_NOW_MS,

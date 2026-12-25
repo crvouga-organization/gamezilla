@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import '@libs/friends-harness-ts/friends.steps';
-import { friendRowVisible } from '@libs/friends-harness-ts/friends-ui-reads';
-import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
+import { ageUsername } from '@product/profile-harness/age-username';
+import '@product/friends-harness/friends.steps';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import { friendRowVisible } from '@product/friends-harness/friends-ui-reads';
+import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/profile-harness/profile-actions';
 import { openHarness } from './open-friends-harness';
 
 // regression: renamed-friend-precondition

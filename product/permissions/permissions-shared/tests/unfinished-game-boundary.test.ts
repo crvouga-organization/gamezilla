@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { decideLimit } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
 import {
   CASE_NOW_MS,
   capabilityOf,
@@ -8,15 +10,13 @@ import {
   paymentsOfferedOf,
   personOf,
   spacePresenceOf,
-} from '@libs/permissions-shared-ts/people';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/people';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
 import {
   decideUnfinishedGames,
   requireUnfinishedGamesInMutation,
   unfinishedGamesOffer,
-} from '@libs/permissions-shared-ts/unfinished-games-permission';
-import { decideLimit } from '@pkgs/permissions-shared-ts/decision';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@product/permissions-shared/unfinished-games-permission';
 import {
   refusal,
   snapshotPolicy,

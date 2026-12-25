@@ -1,18 +1,18 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   countInput,
   DMN_INPUT,
   spacePresenceOf,
-} from '@libs/permissions-shared-ts/people';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/people';
+import type { ServerCase } from '@product/permissions-shared/server';
 import {
   spaceOpenSessionEntityId,
   spaceUserEntityId,
-} from '@libs/spaces-shared-ts/participation-ids';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-shared/participation-ids';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 export const SPACE_TABLES = [
   ...BILLING_TABLES,

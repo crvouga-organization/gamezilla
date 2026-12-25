@@ -2,9 +2,9 @@ import { expect, mock, test } from 'bun:test';
 import {
   type MatchNavigationInput,
   matchNavigationState,
-} from '@libs/game-matchmaking-client-ts/match-navigation-state';
-import { matchedGameToRestore } from '@libs/game-matchmaking-client-ts/return-to-game-offer';
-import type { UnfinishedGame } from '@libs/game-matchmaking-client-ts/use-unfinished-game';
+} from '@product/game-matchmaking-client/match-navigation-state';
+import { matchedGameToRestore } from '@product/game-matchmaking-client/return-to-game-offer';
+import type { UnfinishedGame } from '@product/game-matchmaking-client/use-unfinished-game';
 
 function navigationInput(
   over: Partial<MatchNavigationInput> = {}

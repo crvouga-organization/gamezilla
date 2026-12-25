@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { type PathConditions, resolveExports } from 'resolve-pkg-maps';
 import { isJsonRecord, jsonField } from './json-fields';
 import type { WorkspaceExports } from './private-package-imports';

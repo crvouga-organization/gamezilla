@@ -1,4 +1,4 @@
-import type { SocialPrivacySettings } from '@libs/profile-shared-ts/social-types';
+import type { SocialPrivacySettings } from '@product/profile-shared/social-types';
 
 export type LocationPrivacy = Pick<
   SocialPrivacySettings,

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { floatingActionClearance } from '@pkgs/ui-root-client-ts/floating-action-clearance';
-import type { ScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { floatingActionClearance } from '@platform/ui-client/floating-action-clearance';
+import type { ScreenBasePrimaryAction } from '@platform/ui-client/screen-base-types';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
+import { ScreenBodyVirtualList } from '@platform/ui-client/screen-body-virtual-list';
 import { Show } from 'solid-js';
 import { cssOf, renderUi } from './render';
 

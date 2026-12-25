@@ -1,7 +1,7 @@
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuScreen } from '@platform/ui-client/menu-screen';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { Switch } from '@platform/ui-client/switch';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';

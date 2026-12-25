@@ -1,6 +1,6 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import type { RoomHarness } from '@platform/room-harness/harness';
 import {
   clientIds,
   connected,
@@ -9,7 +9,7 @@ import {
   heldClients,
   partitioned,
   serverCrashed,
-} from '@pkgs/room-root-harness-ts/observations';
+} from '@platform/room-harness/observations';
 
 export const NEARBY = {
   latencyMeanMs: 20,

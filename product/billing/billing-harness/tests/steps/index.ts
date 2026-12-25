@@ -1,19 +1,19 @@
-import '@libs/account-privacy-harness-ts/privacy.steps';
+import '@product/account-privacy-harness/privacy.steps';
 
-import '@libs/harness-ts/platform';
+import '@product/test-world-harness/platform';
 
-import { privacyTimePasses } from '@libs/account-privacy-harness-ts/privacy-actions';
+import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
 import {
   makeMembershipPayment,
   pauseCancellation,
-} from '@libs/billing-harness-ts/account-privacy';
+} from '@product/billing-harness/account-privacy';
 import {
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import { BILLING_SYSTEM } from '../open-billing-harness';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
@@ -42,4 +42,4 @@ useHarnessWorld({
   }),
 });
 
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { signedInAccountOf } from '@product/test-world-harness/identity';

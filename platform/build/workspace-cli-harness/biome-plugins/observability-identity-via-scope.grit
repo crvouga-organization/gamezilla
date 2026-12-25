@@ -11,6 +11,6 @@ file($body) where {
       `$span?.setAttribute(ATTR.SESSION_ID, $value)`,
       `$span?.setAttribute(ATTR.APP_DEVICE_ID, $value)`
     },
-    register_diagnostic(span=$call, message="Bind identity with bindIdentity() from @pkgs/observability-root-shared-ts/identity-scope instead of stamping one span by hand.", severity="error")
+    register_diagnostic(span=$call, message="Bind identity with bindIdentity() from @platform/observability-shared/identity-scope instead of stamping one span by hand.", severity="error")
   }
 }

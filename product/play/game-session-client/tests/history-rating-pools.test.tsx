@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
 import {
   formatMultiplayerRating,
   NEW_MULTIPLAYER_RATING,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MULTIPLAYER_SIDES } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { TIME_CONTROLS } from '@libs/game-matchmaking-shared-ts/time-control';
-import type { GameHistoryRow } from '@libs/game-session-client-ts/game-history-screen-view';
-import { performanceGroups } from '@libs/game-session-client-ts/history-performance';
-import { ratingSample } from '@libs/game-session-client-ts/history-ratings';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MULTIPLAYER_SIDES } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { TIME_CONTROLS } from '@product/game-matchmaking-shared/time-control';
+import type { GameHistoryRow } from '@product/game-session-client/game-history-screen-view';
+import { performanceGroups } from '@product/game-session-client/history-performance';
+import { ratingSample } from '@product/game-session-client/history-ratings';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 
 const startedAt = '2026-01-04T01:20:00+02:00';
 const seat = {

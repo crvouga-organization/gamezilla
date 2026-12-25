@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   CellGridBoard,
   type CellGridCell,
   cellGridStep,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import CellGridBoardExample from '@pkgs/game-board-ui-client-ts/cell-grid-board/cell-grid-board.example';
-import { CellGridPalette } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/cell-grid-board';
+import CellGridBoardExample from '@product/game-board-ui-client/cell-grid-board/cell-grid-board.example';
+import { CellGridPalette } from '@product/game-board-ui-client/cell-grid-palette';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

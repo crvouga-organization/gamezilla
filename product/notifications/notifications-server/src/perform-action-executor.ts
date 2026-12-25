@@ -1,16 +1,16 @@
-import { notifyUserChannels } from '@libs/app-root-server-ts/notify-user-channels';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
-import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { ExecuteCtx } from '@platform/sync-engine-results-shared/mutation-executor';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
 import {
   OperationFault,
   rejectOperation,
-} from '@pkgs/sync-engine-server-ts/operation-errors';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-server/operation-errors';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { notifyUserChannels } from '@product/app-root-server/notify-user-channels';
+import type { Notification } from '@product/notifications-shared/notification';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
+import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 import * as z from 'zod';
 import { dispatchNotificationAction } from './action-registry';
 import { findNotificationById } from './publish';

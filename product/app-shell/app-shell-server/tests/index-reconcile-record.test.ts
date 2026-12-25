@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
 import {
   INDEX_RECONCILE_MAX_AGE_MS,
   type IndexReconcileStore,
   indexReconcileDue,
   indexReconcileFingerprint,
   reconcileIndexesWhenDue,
-} from '@libs/runtime-server-ts/index-reconcile-record';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@product/app-shell-server/index-reconcile-record';
 
 function memoryStore(): IndexReconcileStore {
   let record: Awaited<ReturnType<IndexReconcileStore['get']>> = null;

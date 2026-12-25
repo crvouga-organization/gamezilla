@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/harness-root-shared-ts",
+  "name": "@platform/test-runtime-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,25 +10,25 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
+  "scenarioBoundary": true,
   "wallModules": {
     "src/ambient-guard.ts": "Replaces the wall globals with traps so a run that reaches for ambient time, entropy or the network fails loudly.",
     "src/idle.ts": "Yields a real macrotask so the harness can wait for quiescence.",

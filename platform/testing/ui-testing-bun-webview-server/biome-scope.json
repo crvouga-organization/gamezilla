@@ -1,8 +1,8 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
-    "!**/pkgs/ui-testing-bun-webview-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/testing/ui-testing-bun-webview-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/ui-testing-bun-webview-server-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/testing/ui-testing-bun-webview-server/src/**/*.{ts,tsx}"
   ]
 }

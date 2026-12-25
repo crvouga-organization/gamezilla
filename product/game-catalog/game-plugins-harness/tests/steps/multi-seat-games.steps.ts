@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import {
   chosen,

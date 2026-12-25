@@ -4,23 +4,23 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/db-schema-sqlite-shared-ts#src",
-        "@pkgs/equal-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src",
-        "@pkgs/observability-root-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src",
-        "@pkgs/pubsub-root-shared-ts#src",
-        "@pkgs/solid-context-client-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-results-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/sync-engine-snapshots-client-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/equal-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/uuid-shared#src"
       ]
     }
   }

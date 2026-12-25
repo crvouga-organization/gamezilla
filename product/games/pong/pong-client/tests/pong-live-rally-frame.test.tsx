@@ -1,10 +1,10 @@
 // @io-wall-ok clock
 
 import { expect, spyOn, test } from 'bun:test';
-import meta, { LiveRally } from '@libs/pong-client-ts/pong-board-view.stories';
-import { loadAllAvatarStyles } from '@libs/profile-shared-ts/dicebear-styles';
 import { i18n } from '@lingui/core';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import meta, { LiveRally } from '@product/pong-client/pong-board-view.stories';
+import { loadAllAvatarStyles } from '@product/profile-shared/dicebear-styles';
 
 import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

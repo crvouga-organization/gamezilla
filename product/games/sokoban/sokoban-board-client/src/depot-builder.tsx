@@ -1,12 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { EditorWorkbench } from '@platform/ui-client/editor-workbench';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   CellGridBoard,
   type CellGridCell,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { CellGridPalette } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { Details } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-board-ui-client/cell-grid-board';
+import { CellGridPalette } from '@product/game-board-ui-client/cell-grid-palette';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { artOf, useLegend } from './depot';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { i18n } from '@libs/app-root-shared-ts/i18n';
+import { i18n } from '@product/app-root-shared/i18n';
 
 // regression: pong-copy-missing-lingui-catalog
 test.each([

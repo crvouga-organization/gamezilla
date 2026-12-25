@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   loadEarlierAttemptsThroughScreen,
   seedEqualTimeAttempts,
-} from '@libs/game-puzzle-harness-ts/attempt-page-actions';
+} from '@product/game-puzzle-harness/attempt-page-actions';
 import {
   arrangeContentDraft,
   contentClient,
-} from '@libs/game-puzzle-harness-ts/content-actions';
-import { publishContentDraft } from '@libs/game-puzzle-harness-ts/content-publication-actions';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/game-puzzle-harness/content-actions';
+import { publishContentDraft } from '@product/game-puzzle-harness/content-publication-actions';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 
 test('equal-time attempts use the same cursor order in SQLite and the server', async () => {
   // regression: puzzle-attempt-page-equal-time-gap

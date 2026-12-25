@@ -1,10 +1,10 @@
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   GameSession,
   GameSessions,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { useSpaceHostConnection } from '@libs/spaces-client-ts/use-space-host-connection';
-import { useSpaceRoomStatusField } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-session-shared/game-session-state';
+import { useSpaceHostConnection } from '@product/spaces-client/use-space-host-connection';
+import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 
 function clockTransition(

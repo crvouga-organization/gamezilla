@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { SettledConnection } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
+import { SettledConnection } from '@platform/ui-semantic-client/testing/examples';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type ConnectionCause,

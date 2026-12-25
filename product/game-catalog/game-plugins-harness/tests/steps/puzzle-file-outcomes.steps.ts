@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { readStopPuzzleChoice } from '@libs/game-session-harness-ts/puzzle-file-actions';
+import { readStopPuzzleChoice } from '@product/game-session-harness/puzzle-file-actions';
 import {
   readOtherPuzzleSource,
   refreshOtherPuzzleSource,
-} from '@libs/game-session-harness-ts/puzzle-import-environments';
+} from '@product/game-session-harness/puzzle-import-environments';
 import {
   inspectPuzzleSource,
   SAVED_PUZZLE_FILE_NAME,
-} from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-source-ui';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { SEEN_FILE } from './puzzle-file-world';
 
 Then(

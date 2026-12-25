@@ -1,5 +1,5 @@
-import { assertProductSchema } from '@pkgs/db-schema-root-shared-ts/product-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { assertProductSchema } from '@platform/db-schema-shared/product-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { APP } from './app-subs';
 import { RETIRED_POPULATION_TABLES } from './retired-population-tables';
 

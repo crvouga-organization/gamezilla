@@ -1,16 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import type { AnyRoomClient } from '@pkgs/room-root-client-ts/room-clients-context';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import type { AnyRoomClient } from '@platform/room-client/room-clients-context';
 import {
   RoomClientsProvider,
   useNamedRoomRoster,
   useRoomDispatch,
   useRoomSelector,
-} from '@pkgs/room-root-client-ts/room-clients-context';
+} from '@platform/room-client/room-clients-context';
 import {
   createRoomDispatch,
   createRoomLog,
@@ -18,13 +15,13 @@ import {
   createRoomSelector,
   createRoomSnapshot,
   EMPTY_ROOM_STATE,
-} from '@pkgs/room-root-client-ts/room-signals';
+} from '@platform/room-client/room-signals';
 import type {
   LogEntry,
   RoomActor,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/room-shared/types';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 

@@ -1,17 +1,17 @@
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import { givenGameSpace } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { attemptPickGame } from '@libs/game-session-harness-ts/space-game-choice';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { givenGameSpace } from '@product/game-matchmaking-harness/opponent-seeking';
+import { attemptPickGame } from '@product/game-session-harness/space-game-choice';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { readProfileTabUsername } from '@libs/profile-harness-ts/profile-ui-reads';
-import { usernameKey } from '@libs/profile-harness-ts/remembered-username';
+} from '@product/profile-harness/profile-actions';
+import { readProfileTabUsername } from '@product/profile-harness/profile-ui-reads';
+import { usernameKey } from '@product/profile-harness/remembered-username';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function accountNamed(w: HarnessWorld, person: string, username: string) {
   if ((await w.s.read(signedInAccountOf, person)) === null)

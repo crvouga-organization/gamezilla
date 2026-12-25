@@ -1,14 +1,14 @@
 import {
   ContentWatchAttr,
   type WatchedContentAttempt,
-} from '@libs/game-puzzle-shared-ts/content-trail-selection';
+} from '@product/game-puzzle-shared/content-trail-selection';
 import {
   type SpaceOpenRoomEntry,
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
-import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
+} from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { onSettled, untrack } from 'solid-js';
 import { STORY_ME, type StoryTables } from './content-story-engine.example';

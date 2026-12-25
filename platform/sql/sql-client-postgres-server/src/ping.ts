@@ -1,9 +1,9 @@
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { pgQueryRows } from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
-import { sanitizePostgresUrlForNodePg } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-node-pg';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { crash } from '@platform/assert-shared/crash';
+import type { Timers } from '@platform/clock-shared/types';
+import { pgQueryRows } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
+import { sanitizePostgresUrlForNodePg } from '@platform/sql-client-postgres-shared/sanitize-url-for-node-pg';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import { Client } from 'pg';
 import { openSession } from './open-session';
 import {

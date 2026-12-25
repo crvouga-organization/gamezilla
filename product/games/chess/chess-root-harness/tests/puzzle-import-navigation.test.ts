@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { joinPuzzleTeam } from '@libs/game-session-harness-ts/catalogue-load';
-import { openGameChoice } from '@libs/game-session-harness-ts/game-navigation';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { joinPuzzleTeam } from '@product/game-session-harness/catalogue-load';
+import { openGameChoice } from '@product/game-session-harness/game-navigation';
 import {
   followPuzzleImport,
   readPuzzleImport,
   startPuzzleLoading,
-} from '@libs/game-session-harness-ts/puzzle-import-ui';
+} from '@product/game-session-harness/puzzle-import-ui';
 import {
   openLoaderPlace,
   readLoaderPosition,
-} from '@libs/game-session-harness-ts/puzzle-loader-places';
+} from '@product/game-session-harness/puzzle-loader-places';
 import {
   leavePuzzleForGameChoices,
   openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { openHarness } from './open-chess-harness';
 
 async function sees(world: ProductHarness, id: string): Promise<boolean> {

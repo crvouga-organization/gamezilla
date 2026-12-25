@@ -1,5 +1,5 @@
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import { SCHEMA_EPOCH } from '@pkgs/sync-engine-client-ts/local-schema';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import {
   clientAlive,
   diedAtBoundary,

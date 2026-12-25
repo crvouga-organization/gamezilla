@@ -1,20 +1,20 @@
-import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node';
-import {
-  SpaceDeviceCommand,
-  SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import {
+  SpaceDeviceCommand,
+  SpaceDeviceControlAttr,
+} from '@product/spaces-shared/space-device-control';
 import type { SpaceDoor } from './space-door';
 import { PEOPLE, phoneOf, SPACE_TOPIC } from './space-people';
 

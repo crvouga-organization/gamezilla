@@ -1,4 +1,4 @@
-import { DEFAULT_CLIENT_RUNTIME_CONFIG } from '@libs/app-config-shared-ts/parse-client-config';
+import { DEFAULT_CLIENT_RUNTIME_CONFIG } from '@product/app-config-shared/parse-client-config';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ClientConfigScreenView } from './client-config-screen-view';
 

@@ -2,14 +2,14 @@
 
 import { type Dirent, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ProductSpecFile } from '@pkgs/conformance-shared-ts/spec-paths';
+import type { ProductSpecFile } from '@platform/conformance-shared/spec-paths';
 import {
   contextOfSpecFolder,
   contextSpecFolders,
   PRODUCT_SPEC_FILE_NAMES,
   placedProductSpecFile,
   productSpecFileAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 
 export type SpecFolder = { readonly context: string; readonly path: string };
 

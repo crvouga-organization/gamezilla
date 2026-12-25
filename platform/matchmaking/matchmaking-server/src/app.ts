@@ -1,24 +1,24 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import { assertKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { Assert } from '@platform/assert-shared/assert';
+import { ValidationError } from '@platform/assert-shared/validation-error';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
+import { createLogger } from '@platform/logger-shared/logger';
 import type {
   CategoricalTermWire,
   FormulaWire,
   NumericTermWire,
   PartitionTermWire,
   RadiusOptionsWire,
-} from '@pkgs/matchmaking-root-shared-ts/formula-wire';
+} from '@platform/matchmaking-shared/formula-wire';
 import type {
   JoinInputRaw,
   Matchmaking,
-} from '@pkgs/matchmaking-root-shared-ts/matchmaking';
+} from '@platform/matchmaking-shared/matchmaking';
 import {
   MATCHMAKING_MAX_GROUP_SIZE,
   MATCHMAKING_MIN_GROUP_SIZE,
   MATCHMAKING_PAYLOAD_LIMITS,
-} from '@pkgs/matchmaking-root-shared-ts/payload-limits';
+} from '@platform/matchmaking-shared/payload-limits';
 import { type Context, Hono, type MiddlewareHandler } from 'hono';
 
 type LeaveBody = { readonly participantId: string; readonly requestId: string };

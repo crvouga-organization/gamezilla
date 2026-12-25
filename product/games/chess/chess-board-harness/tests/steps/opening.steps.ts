@@ -2,16 +2,16 @@ import { expect } from 'bun:test';
 import {
   readBoard,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import type { Side } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
-import { readCompletedFeedback } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { readFirstKeyboardSquare } from '@pkgs/chess-board-root-harness-ts/keyboard-model';
+} from '@product/chess-board-harness/chess-board';
+import type { Side } from '@product/chess-board-harness/interaction-fixtures';
+import { readCompletedFeedback } from '@product/chess-board-harness/interaction-reads';
+import { readFirstKeyboardSquare } from '@product/chess-board-harness/keyboard-model';
 import {
   focusOtherActivityControl,
   prepareArrivingMate,
   prepareClosedOptimisticBoard,
   readOtherActivityFocus,
-} from '@pkgs/chess-board-root-harness-ts/opening-actions';
+} from '@product/chess-board-harness/opening-actions';
 
 import { Given, Then, When } from './world';
 

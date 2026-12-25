@@ -1,14 +1,14 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { blobRefusal } from '@pkgs/sync-engine-shared-ts/failures';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { blobRefusal } from '@platform/sync-engine-shared/failures';
 import {
   SYNC_ENGINE_STAGED_BLOB_CHUNKS,
   SYNC_ENGINE_STAGED_BLOBS,
   SYNC_ENGINE_STAGED_MUTATION_BLOBS,
-} from '@pkgs/sync-engine-shared-ts/tables';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/tables';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { markMutationBlobsInterrupted } from './blob-interruption';
 import type { BlobPut } from './blob-put';
 import { createBlobPut } from './blob-put';

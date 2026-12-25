@@ -1,29 +1,29 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
+import { createServiceRecorder } from '@platform/observability-shared/experience-metrics';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import {
   mobileSeller,
   webSeller,
-} from '@libs/app-root-shared-ts/reward-sellers';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { appAuth } from '@libs/auth-shared-ts/auth-context';
+} from '@product/app-root-shared/reward-sellers';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { appAuth } from '@product/auth-shared/auth-context';
 import {
   ledgerTimeMs,
   sqlWindowStartIso,
   unitsSince,
-} from '@libs/permissions-shared-ts/ledger-time';
+} from '@product/permissions-shared/ledger-time';
 import {
   begunGamesSql,
   eligibleRewardOwner,
   MATCH_REWARD,
   rewardRows,
-} from '@libs/permissions-shared-ts/matched-game-allowance';
+} from '@product/permissions-shared/matched-game-allowance';
 import {
   FREE_MATCHED_GAMES_PER_DAY,
   MATCHED_GAMES_PER_REWARD,
   PERMISSION_POLICY_VERSION,
-} from '@libs/permissions-shared-ts/permission-policy';
-import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { createKeyReader } from './admob';
 import { admobNotification } from './admob-notification';

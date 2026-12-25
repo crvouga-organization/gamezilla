@@ -1,7 +1,7 @@
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness as openSystemHarness } from '@libs/harness-ts/open-harness';
-import { APP_SYSTEM } from '@libs/runtime-harness-ts/app-composition';
+import { APP_SYSTEM } from '@product/app-shell-harness/app-composition';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness as openSystemHarness } from '@product/test-world-harness/open-harness';
 
 export function openHarness(
   options?: OpenHarnessOptions

@@ -1,24 +1,24 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import type { ReadinessBody } from '@libs/app-root-server-ts/health-route';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Timers } from '@platform/clock-shared/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { ReadinessBody } from '@product/app-root-server/health-route';
 import {
   createHealthApp,
   probePubSub,
   READINESS_CHECK_TIMEOUT_MS,
   readiness,
-} from '@libs/app-root-server-ts/health-route';
+} from '@product/app-root-server/health-route';
 import {
   READINESS_HEDGE_AFTER_MS,
   READINESS_PUBSUB_HEDGE_AFTER_MS,
   readinessWithDatabase,
-} from '@libs/app-root-server-ts/readiness';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-root-server/readiness';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import fc from 'fast-check';
 import { Hono } from 'hono';
 

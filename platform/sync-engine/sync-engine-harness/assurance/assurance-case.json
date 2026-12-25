@@ -35,24 +35,26 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-client-ts/src/mutation-upload-queue.ts",
-        "pkgs/sync-engine-client-ts/src/create-mutation-client.ts"
+        "platform/sync-engine/sync-engine-client/src/mutation-upload-queue.ts",
+        "platform/sync-engine/sync-engine-client/src/create-mutation-client.ts"
       ],
-      "conformance": ["pkgs/sync-engine-harness-ts/src/abstract-state.ts"],
+      "conformance": [
+        "platform/sync-engine/sync-engine-harness/src/abstract-state.ts"
+      ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/durable-crash-points.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/offline-convergence.model.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/durable-crash-points.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/offline-convergence.model.test.ts"
       ],
       "infrastructure": [
-        "pkgs/sync-engine-harness-ts/tests/constraint-batch-rollback.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/constraint-batch-rollback.test.ts"
       ],
       "mutants": [
         {
           "id": "model-ackbeforedurable",
           "description": "TLA+ model: Client drops the queue entry before storing a rejection",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-ackbeforedurable.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-ackbeforedurable.cfg"
         }
       ],
       "assumptions": [
@@ -82,27 +84,29 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
+        "platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts"
       ],
-      "conformance": ["pkgs/sync-engine-harness-ts/src/abstract-state.ts"],
+      "conformance": [
+        "platform/sync-engine/sync-engine-harness/src/abstract-state.ts"
+      ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/durable-crash-points.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/durable-crash-points.test.ts"
       ],
       "infrastructure": [
-        "pkgs/sync-engine-harness-ts/tests/constraint-batch-rollback.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/constraint-batch-rollback.test.ts"
       ],
       "mutants": [
         {
           "id": "model-ttl",
           "description": "TLA+ model: Age-based verdict expiry re-applies a retried mutation",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-ttl.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-ttl.cfg"
         },
         {
           "id": "model-nonatomicverdict",
           "description": "TLA+ model: Verdict and effect recorded in separate steps",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-nonatomicverdict.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-nonatomicverdict.cfg"
         }
       ],
       "assumptions": ["Mutation ids are unique"],
@@ -131,22 +135,22 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-server-ts/src/stored-replay-verdict.ts",
-        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
+        "platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts",
+        "platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts"
       ],
       "conformance": [
-        "pkgs/sync-engine-harness-ts/src/abstract-state.ts",
-        "pkgs/sync-engine-harness-ts/tests/product-mutation-determinism.test.ts"
+        "platform/sync-engine/sync-engine-harness/src/abstract-state.ts",
+        "platform/sync-engine/sync-engine-harness/tests/product-mutation-determinism.test.ts"
       ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/write-refusal-acknowledgement.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/write-refusal-acknowledgement.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],
       "assumptions": ["Mutation determinism"],
       "limitations": [
-        "A static TypeScript scan checks direct defineMutation or implementMutation calls in the libraries named by pkgs/sync-engine-harness-ts/turbo.json test inputs. The same test walks every libs and apps/product source file and fails if a registration sits outside that list. The scan covers whole files and is narrower than the repository determinism policy. No matching product files were excluded for violations.",
+        "A static TypeScript scan checks direct defineMutation or implementMutation calls in the libraries named by platform/sync-engine/sync-engine-harness/turbo.json test inputs. The same test walks every libs and apps/product source file and fails if a registration sits outside that list. The scan covers whole files and is narrower than the repository determinism policy. No matching product files were excluded for violations.",
         "Mutation determinism remains assumed for handler registrations the scan cannot see, indirect capability reads through aliases or imports, injected capabilities, native SQL and time generated inside the database. Lean and TLA+ assume mutation determinism."
       ]
     },
@@ -171,12 +175,12 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-server-ts/src/stored-replay-verdict.ts"
+        "platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts"
       ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/malformed-verdicts-regression.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/malformed-verdicts-regression.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],
@@ -210,21 +214,23 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-client-ts/src/mutation-upload-queue.ts",
-        "pkgs/sync-engine-client-ts/src/local-schema-migrate.ts"
+        "platform/sync-engine/sync-engine-client/src/mutation-upload-queue.ts",
+        "platform/sync-engine/sync-engine-client/src/local-schema-migrate.ts"
       ],
-      "conformance": ["pkgs/sync-engine-harness-ts/src/abstract-state.ts"],
+      "conformance": [
+        "platform/sync-engine/sync-engine-harness/src/abstract-state.ts"
+      ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/durable-crash-points.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/durable-crash-points.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "expired-credentials-wipe-queue",
           "description": "Treat an expired credential like a revocation",
-          "killedBy": "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+          "killedBy": "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
         }
       ],
       "assumptions": ["Local transactions are durable"],
@@ -255,18 +261,20 @@
           "property": "NoStaleRegression"
         }
       ],
-      "enforcement": ["pkgs/sync-engine-client-ts/src/merge.ts"],
-      "conformance": ["pkgs/sync-engine-harness-ts/src/invariant-tracker.ts"],
+      "enforcement": ["platform/sync-engine/sync-engine-client/src/merge.ts"],
+      "conformance": [
+        "platform/sync-engine/sync-engine-harness/src/invariant-tracker.ts"
+      ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/push-delivery-order.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/push-delivery-order.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "model-stalemerge",
           "description": "TLA+ model: Merge without the checkpoint comparison",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-stalemerge.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-stalemerge.cfg"
         }
       ],
       "assumptions": ["Checkpoints are issued by one monotone allocator"],
@@ -287,16 +295,16 @@
       ],
       "tla": [],
       "enforcement": [
-        "pkgs/sync-engine-client-ts/src/merge.ts",
-        "pkgs/sync-engine-client-ts/src/replay-savepoint.ts"
+        "platform/sync-engine/sync-engine-client/src/merge.ts",
+        "platform/sync-engine/sync-engine-client/src/replay-savepoint.ts"
       ],
       "conformance": [
-        "pkgs/sync-engine-harness-ts/tests/cache-recovery.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/cache-recovery.test.ts"
       ],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/offline-convergence.model.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/cache-recovery.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/offline-convergence.model.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/cache-recovery.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],
@@ -318,11 +326,13 @@
         "syncproofs.process1_rejected_db"
       ],
       "tla": [],
-      "enforcement": ["pkgs/sync-engine-client-ts/src/replay-savepoint.ts"],
+      "enforcement": [
+        "platform/sync-engine/sync-engine-client/src/replay-savepoint.ts"
+      ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/rebase-refusal-isolation.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/rebase-refusal-isolation.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],
@@ -349,18 +359,20 @@
           "property": "NoResurrection"
         }
       ],
-      "enforcement": ["pkgs/sync-engine-client-ts/src/merge-upsert.ts"],
+      "enforcement": [
+        "platform/sync-engine/sync-engine-client/src/merge-upsert.ts"
+      ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/returning-query-regression.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/returning-query-regression.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "model-resurrect",
           "description": "TLA+ model: Stale snapshot upserts live over a tombstone",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-resurrect.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-resurrect.cfg"
         }
       ],
       "assumptions": [],
@@ -388,19 +400,21 @@
           "property": "FailClosedVersion"
         }
       ],
-      "enforcement": ["pkgs/sync-engine-server-ts/src/sync-protocol-gate.ts"],
+      "enforcement": [
+        "platform/sync-engine/sync-engine-server/src/sync-protocol-gate.ts"
+      ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/upgrade-http-auth.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/upgrade-http-auth.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "model-noversiongate",
           "description": "TLA+ model: Server accepts an unknown protocol version",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-noversiongate.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-noversiongate.cfg"
         }
       ],
       "assumptions": [
@@ -431,24 +445,24 @@
         }
       ],
       "enforcement": [
-        "pkgs/sync-engine-client-ts/src/create-local-sync-engine.ts"
+        "platform/sync-engine/sync-engine-client/src/create-local-sync-engine.ts"
       ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "expired-credentials-wipe-queue",
           "description": "Treat an expired credential like a revocation",
-          "killedBy": "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+          "killedBy": "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
         },
         {
           "id": "model-expirywipes",
           "description": "TLA+ model: Credential expiry clears the queue",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-expirywipes.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-expirywipes.cfg"
         }
       ],
       "assumptions": [],
@@ -479,22 +493,22 @@
       "enforcement": [],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/offline-convergence.model.test.ts",
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/offline-convergence.model.test.ts",
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
       ],
       "infrastructure": [],
       "mutants": [
         {
           "id": "model-liveness-mutant-nofairness",
           "description": "TLA+ model: Without fairness the liveness result would hold vacuously; it must fail",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-liveness-mutant-nofairness.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-liveness-mutant-nofairness.cfg"
         }
       ],
       "assumptions": [
         "Eventual delivery, valid credentials, accepted protocol version"
       ],
       "limitations": [
-        "Safety of the liveness result is bounded: one client, MaxFaults=1, weak fairness on the listed actions (pkgs/sync-engine-harness-ts/formal/tla/)",
+        "Safety of the liveness result is bounded: one client, MaxFaults=1, weak fairness on the listed actions (platform/sync-engine/sync-engine-harness/formal/tla/)",
         "The Lean theorem is an existence-of-progress proof, not liveness"
       ]
     },
@@ -533,7 +547,7 @@
         {
           "id": "model-naivewatermark",
           "description": "TLA+ model: Dropping verdicts without a per-client sequence guard re-applies a delayed duplicate",
-          "killedBy": "pkgs/sync-engine-harness-ts/formal/tla/protocol-mutant-naivewatermark.cfg"
+          "killedBy": "platform/sync-engine/sync-engine-harness/formal/tla/protocol-mutant-naivewatermark.cfg"
         }
       ],
       "assumptions": [
@@ -557,15 +571,17 @@
         "syncproofs.view_no_invention"
       ],
       "tla": [],
-      "enforcement": ["pkgs/sync-engine-server-ts/src/run-query.ts"],
+      "enforcement": [
+        "platform/sync-engine/sync-engine-server/src/run-query.ts"
+      ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/denied-subscription-regression.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/denied-subscription-regression.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],
       "assumptions": [
-        "The authorisation predicate itself (@libs/permissions-shared-ts) is correct"
+        "The authorisation predicate itself (@product/permissions-shared) is correct"
       ],
       "limitations": ["Information already delivered cannot be erased"]
     },
@@ -577,11 +593,11 @@
       "lean": [],
       "tla": [],
       "enforcement": [
-        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
+        "platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts"
       ],
       "conformance": [],
       "dst": [
-        "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
+        "platform/sync-engine/sync-engine-harness/tests/long-offline.property.test.ts"
       ],
       "infrastructure": [],
       "mutants": [],

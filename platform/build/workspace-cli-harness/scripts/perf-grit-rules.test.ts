@@ -2,10 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
-const PLUGINS_DIR = join(REPO_ROOT, 'libs/tools-harness-ts/biome-plugins');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
+const PLUGINS_DIR = join(
+  REPO_ROOT,
+  'platform/build/workspace-cli-harness/biome-plugins'
+);
 const BIOME_BIN = join(REPO_ROOT, 'node_modules/.bin/biome');
 
 function lintWithPlugin(plugin: string, code: string): string {

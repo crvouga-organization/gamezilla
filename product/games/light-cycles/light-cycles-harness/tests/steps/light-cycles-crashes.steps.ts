@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { Given, Then } from '@libs/harness-ts/define';
 import {
   cellName,
   type LightCyclesRiderName,
   lightCyclesBoardShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
-import { riderShown } from '@libs/light-cycles-harness-ts/light-cycles-reads';
-import { placeLightCyclesArena } from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
+} from '@product/light-cycles-harness/light-cycles-board-view';
+import { riderShown } from '@product/light-cycles-harness/light-cycles-reads';
+import { placeLightCyclesArena } from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { Given, Then } from '@product/test-world-harness/define';
 
 const THIS_STEP_MS = 50;
 

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   connectFourBoardDescription,
   establishConnectFour,
-} from '@libs/connect-four-harness-ts/connect-four-actions';
+} from '@product/connect-four-harness/connect-four-actions';
 import { openHarness } from './open-connect-four-harness';
 
 // regression: connect-four-winning-description

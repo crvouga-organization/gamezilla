@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { missingPuzzleMoves } from '@libs/game-puzzle-client-ts/recover-puzzle-moves';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
+import { missingPuzzleMoves } from '@product/game-puzzle-client/recover-puzzle-moves';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
 
 const started: PuzzleInteractionRow = {
   kind: 'started',

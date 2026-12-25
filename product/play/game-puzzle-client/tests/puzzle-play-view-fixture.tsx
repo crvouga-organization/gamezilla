@@ -1,15 +1,15 @@
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type {
   PuzzleFeedSettingsModel,
   PuzzleSetupViewProps,
   PuzzleStageScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-play-screen-model';
-import { PuzzleSetupView } from '@libs/game-puzzle-client-ts/puzzle-setup-view';
-import { PuzzleStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-stage-screen-view';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/puzzle-play-screen-model';
+import { PuzzleSetupView } from '@product/game-puzzle-client/puzzle-setup-view';
+import { PuzzleStageScreenView } from '@product/game-puzzle-client/puzzle-stage-screen-view';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
 import { mergeProps } from '@solidjs/web';
 
 export const none = (): void => undefined;

@@ -1,10 +1,10 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { createMultiplayerRefusals } from '@libs/game-matchmaking-client-ts/multiplayer-refusals';
+import { createMultiplayerRefusals } from '@product/game-matchmaking-client/multiplayer-refusals';
 import {
   runOptimisticBegin,
   runOptimisticStop,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
-import type { MultiplayerSearchRow } from '@libs/game-matchmaking-client-ts/use-multiplayer-data';
+} from '@product/game-matchmaking-client/optimistic-commands';
+import type { MultiplayerSearchRow } from '@product/game-matchmaking-client/use-multiplayer-data';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { mountScreen } from './matchmaking-screen-fixture';

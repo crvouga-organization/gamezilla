@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { decodeHidden } from '../src/word-tiles-hidden';
 import { requireLexicon, SHORT_LEXICON } from '../src/word-tiles-lexicon';
 import { decodePosition } from '../src/word-tiles-position';

@@ -1,15 +1,18 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
+import sql from '@platform/sql-shared/sql';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import {
   formatVisibleLocation,
   type PlayStyle,
   type SocialPrivacySettings,
-} from '@libs/profile-shared-ts/social-types';
+} from '@product/profile-shared/social-types';
 import {
   type SearchPeopleHit,
   searchPeople,
-} from '@libs/user-search-shared-ts/search-people-query';
+} from '@product/user-search-shared/search-people-query';
 import {
   canCollapseQuery,
   collapseSearchSeparators,
@@ -20,15 +23,12 @@ import {
   tokenizeSearchQuery,
   typoAnchorChunks,
   usernamePrefixBounds,
-} from '@libs/user-search-shared-ts/user-search-match';
+} from '@product/user-search-shared/user-search-match';
 import {
   USER_SEARCH_MAX_RESULTS,
   USER_SEARCH_RATE_LIMIT,
   USER_SEARCH_RATE_WINDOW_MS,
-} from '@libs/user-search-shared-ts/user-search-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@product/user-search-shared/user-search-types';
 import { privacyFromRow } from './social-privacy-db';
 
 const MAX_QUERY_TOKENS = 6;

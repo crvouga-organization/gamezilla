@@ -1,5 +1,5 @@
-import type { ConflictBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+import type { ConflictBackoff } from '@platform/sql-client-shared/conflict-retry';
+import { retryingConflicts } from '@platform/sql-client-shared/conflict-retry';
 import { bootHarnessPostgres } from './boot-harness-postgres';
 import { sqlDataCheckpoint } from './sql-data-checkpoint';
 import type { HarnessSql } from './sql-types';

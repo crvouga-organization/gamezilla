@@ -1,9 +1,9 @@
-import { canCheckmate } from '@pkgs/chess-rules-shared-ts/mating-material';
 import type {
   GameBots,
   GameRecordMetadata,
   GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { canCheckmate } from '@product/chess-rules-shared/mating-material';
 import { DEFAULT_POSITION } from 'chess.js';
 import { chooseChessBotMove } from './chess-bots';
 import {
@@ -20,7 +20,7 @@ export {
   type MaterialBalance,
   materialAdvantageLabel,
   materialBalance,
-} from '@pkgs/chess-rules-shared-ts/material';
+} from '@product/chess-rules-shared/material';
 export { chessMoveInput } from './chess-line';
 
 export function chessPositionDraw(position: string): string | null {

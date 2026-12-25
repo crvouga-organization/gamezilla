@@ -1,18 +1,18 @@
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import sql from '@platform/sql-shared/sql';
+import { accountWithdrawalChanged } from '@product/app-module-shared/account-privacy';
 import {
   closeAccountCheckouts,
   closeAccountMembership,
-} from '@libs/billing-shared-ts/account-privacy';
+} from '@product/billing-shared/account-privacy';
 import {
   eraseExpiredPaymentEvidence,
   paymentRetentionEnded,
-} from '@libs/billing-shared-ts/payment-evidence';
-import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/payment-evidence';
 import { settleDeletedAccountPayments } from './settle-deleted-payments';
 
 const STORE_MANAGED_NAMES: Readonly<Record<string, string>> = {

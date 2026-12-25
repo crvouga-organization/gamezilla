@@ -1,6 +1,6 @@
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { reconcileOptimisticPeerMarkers } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { reconcileOptimisticPeerMarkers } from '@platform/sync-engine-client/optimistic-peer-rows';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type { HarnessClient } from './client';
 import { RELIABLE_FAULTS } from './faults';

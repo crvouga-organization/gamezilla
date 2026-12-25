@@ -1,14 +1,14 @@
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { assertGameClientDefinitions } from '@libs/game-menu-client-ts/game-client';
-import { assertGameModes } from '@libs/game-menu-client-ts/game-frame-contract';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
+import { assertGameModes } from '@product/game-menu-client/game-frame-contract';
 import {
   loadSharedGame,
   sealLoadedGameDefinitions,
-} from '@libs/games-shared-ts/loaded-game-plugins';
+} from '@product/game-plugins-shared/loaded-game-plugins';
 import {
   assertGameRegistry,
   assertMatchingGameIds,
-} from '@libs/spaces-shared-ts/load-game-plugins';
+} from '@product/spaces-shared/load-game-plugins';
 
 type SealedGames = ReturnType<typeof sealLoadedGameDefinitions>;
 
@@ -28,7 +28,7 @@ type GamePiece = {
 async function loadChess(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.chess(),
-    import('@libs/chess-root-client-ts/chess-game-client'),
+    import('@product/chess-root-client/chess-game-client'),
   ]);
   return { definition, clients: [client.chessGameClient] };
 }
@@ -36,7 +36,7 @@ async function loadChess(): Promise<GamePiece> {
 async function loadConnectFour(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.connectFour(),
-    import('@libs/connect-four-client-ts/connect-four-game-client'),
+    import('@product/connect-four-client/connect-four-game-client'),
   ]);
   return { definition, clients: [client.connectFourGameClient] };
 }
@@ -44,7 +44,7 @@ async function loadConnectFour(): Promise<GamePiece> {
 async function loadBattleship(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.battleship(),
-    import('@libs/battleship-client-ts/battleship-game-client'),
+    import('@product/battleship-client/battleship-game-client'),
   ]);
   return { definition, clients: [client.battleshipGameClient] };
 }
@@ -52,7 +52,7 @@ async function loadBattleship(): Promise<GamePiece> {
 async function loadNumberlink(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.numberlink(),
-    import('@libs/numberlink-client-ts/numberlink-game-client'),
+    import('@product/numberlink-client/numberlink-game-client'),
   ]);
   return { definition, clients: [client.numberlinkGameClient] };
 }
@@ -60,7 +60,7 @@ async function loadNumberlink(): Promise<GamePiece> {
 async function loadSokoban(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.sokoban(),
-    import('@libs/sokoban-client-ts/sokoban-game-client'),
+    import('@product/sokoban-client/sokoban-game-client'),
   ]);
   return { definition, clients: [client.sokobanGameClient] };
 }
@@ -68,7 +68,7 @@ async function loadSokoban(): Promise<GamePiece> {
 async function loadQuoridor(): Promise<readonly GamePiece[]> {
   const [definitions, client] = await Promise.all([
     loadSharedGame.quoridor(),
-    import('@libs/quoridor-client-ts/quoridor-game-client'),
+    import('@product/quoridor-client/quoridor-game-client'),
   ]);
   return [
     { definition: definitions[0], clients: [client.quoridorGameClient] },
@@ -80,7 +80,7 @@ async function loadQuoridor(): Promise<readonly GamePiece[]> {
 async function loadHearts(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.hearts(),
-    import('@libs/hearts-client-ts/hearts-game-client'),
+    import('@product/hearts-client/hearts-game-client'),
   ]);
   return { definition, clients: [client.heartsGameClient] };
 }
@@ -88,7 +88,7 @@ async function loadHearts(): Promise<GamePiece> {
 async function loadPong(): Promise<GamePiece> {
   const [definition, client] = await Promise.all([
     loadSharedGame.pong(),
-    import('@libs/pong-client-ts/pong-game-client'),
+    import('@product/pong-client/pong-game-client'),
   ]);
   return { definition, clients: [client.pongGameClient] };
 }
@@ -96,7 +96,7 @@ async function loadPong(): Promise<GamePiece> {
 async function loadWordTiles(): Promise<readonly GamePiece[]> {
   const [definitions, client] = await Promise.all([
     loadSharedGame.wordTiles(),
-    import('@libs/word-tiles-client-ts/word-tiles-game-client'),
+    import('@product/word-tiles-client/word-tiles-game-client'),
   ]);
   return [
     { definition: definitions[0], clients: [client.wordTilesGameClient] },
@@ -108,7 +108,7 @@ async function loadWordTiles(): Promise<readonly GamePiece[]> {
 async function loadLightCycles(): Promise<readonly GamePiece[]> {
   const [definitions, client] = await Promise.all([
     loadSharedGame.lightCycles(),
-    import('@libs/light-cycles-client-ts/light-cycles-game-client'),
+    import('@product/light-cycles-client/light-cycles-game-client'),
   ]);
   return [
     { definition: definitions[0], clients: [client.lightCyclesDuelClient] },

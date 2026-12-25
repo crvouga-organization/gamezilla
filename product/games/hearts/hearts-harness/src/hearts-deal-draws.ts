@@ -1,6 +1,6 @@
-import { DECK, parseCards } from '@libs/hearts-shared-ts/hearts-cards';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { DECK, parseCards } from '@product/hearts-shared/hearts-cards';
 
 const SEATS = ['white', 'black', 'red', 'blue'] as const;
 

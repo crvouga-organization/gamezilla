@@ -1,10 +1,10 @@
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { isSimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { LIGHT_CYCLES_LIFECYCLE_TARGET } from '@libs/light-cycles-harness-ts/light-cycles-lifecycle-system';
-import { LIGHT_CYCLES_NETWORK_TARGET } from '@libs/light-cycles-harness-ts/light-cycles-network-system';
-import { PONG_NETWORK_TARGET } from '@libs/pong-harness-ts/pong-network-system';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import { isSimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import { LIGHT_CYCLES_LIFECYCLE_TARGET } from '@product/light-cycles-harness/light-cycles-lifecycle-system';
+import { LIGHT_CYCLES_NETWORK_TARGET } from '@product/light-cycles-harness/light-cycles-network-system';
+import { PONG_NETWORK_TARGET } from '@product/pong-harness/pong-network-system';
 import type { ArcadeLaw } from './arcade-invariants';
 import { arcadeTarget } from './arcade-target';
 import { inputQueueTarget } from './input-queue-target';

@@ -1,11 +1,11 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   clampPaletteSelection,
   nextPaletteSelection,
-} from '@pkgs/ui-root-shared-ts/command-palette-keyboard';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { swipeBackdropOpacity } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
-import { MODAL_CONTENT_MARGIN_STEP } from '@pkgs/ui-root-shared-ts/modal-size';
+} from '@platform/ui-shared/command-palette-keyboard';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
+import { MODAL_CONTENT_MARGIN_STEP } from '@platform/ui-shared/modal-size';
 import type { JSX } from '@solidjs/web';
 import { command } from '@ui-sdk/core/command';
 import { createParts } from '@ui-sdk/solid/primitive';

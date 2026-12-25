@@ -1,11 +1,11 @@
-import { multiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   TIME_CONTROLS,
   timeControlKey,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+} from '@product/game-matchmaking-shared/time-control';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 
 export async function shownMultiplayerLineup(s: ProductHarness, actor: string) {
   await bringToFront(s, actor);

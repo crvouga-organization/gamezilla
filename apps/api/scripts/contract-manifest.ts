@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
+import { APP } from '@product/app-shell-shared/app-subs';
 
 export type ContractManifest = {
   readonly mutations: readonly string[];

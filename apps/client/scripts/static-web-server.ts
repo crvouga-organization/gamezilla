@@ -1,6 +1,6 @@
 // @io-wall-ok network filesystem process environment
 import { join } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { file } from 'bun';
 import { applySqliteWebIsolationHeadersToFetch } from './sqlite-web-headers.js';
 import { stackReadyResponse } from './stack-ready';
@@ -27,7 +27,7 @@ const apiProxyOrigin = (process.env['LOCAL_PREVIEW_API_ORIGIN'] ?? '').trim();
 const indexFile = file(INDEX_HTML);
 assert.ok(
   indexFile.size > 0,
-  'dist/index.html must exist — run `bun run --filter @apps/product-client-ts build` first',
+  'dist/index.html must exist — run `bun run --filter @apps/client build` first',
   { path: INDEX_HTML }
 );
 

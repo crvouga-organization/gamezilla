@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { ConnectFourBoard } from '@libs/connect-four-client-ts/connect-four-board';
-import { connectFourGameClient } from '@libs/connect-four-client-ts/connect-four-game-client';
+import { ConnectFourBoard } from '@product/connect-four-client/connect-four-board';
+import { connectFourGameClient } from '@product/connect-four-client/connect-four-game-client';
 import {
   animateDrops,
   confirmDrop,
   connectFourSettings,
   markLastDisc,
-} from '@libs/connect-four-client-ts/connect-four-preferences';
+} from '@product/connect-four-client/connect-four-preferences';
 import {
   encodeConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
+} from '@product/connect-four-shared/connect-four';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
 import { createSignal, flush } from 'solid-js';
 import type { SavedPreferences } from '../src/connect-four-device.example';
 import { renderOnDevice, settled } from './render';

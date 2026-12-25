@@ -1,16 +1,16 @@
-import { purposeOf } from '@libs/chess-study-client-ts/chess-move-words';
-import {
-  ChessGameReviewer,
-  type ChessReviewMove,
-  type ChessVerdict,
-} from '@pkgs/chess-companion-shared-ts/game-review';
 import type {
   GameCompanion,
   GameReviewer,
   MoveVerdict,
   ReviewRequest,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-companion';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import {
+  ChessGameReviewer,
+  type ChessReviewMove,
+  type ChessVerdict,
+} from '@product/chess-companion-shared/game-review';
+import { purposeOf } from '@product/chess-study-client/chess-move-words';
 import { suggestChess } from './chess-hints';
 import {
   greetChess,

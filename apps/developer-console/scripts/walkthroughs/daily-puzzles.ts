@@ -1,5 +1,5 @@
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 
 async function today(d: Director) {

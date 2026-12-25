@@ -6,7 +6,7 @@ import {
   type LongFrameDetails,
   type LongFrameObserverClass,
   type SlowInteractionDetails,
-} from '@libs/app-root-client-ts/long-frame-assertion';
+} from '@product/app-root-client/long-frame-assertion';
 import {
   assertKeepAliveDeckInvariants,
   assertRouteTransitionBudget,
@@ -16,7 +16,7 @@ import {
   PERF_BUDGET_MS,
   RENDER_STORM_LIMIT,
   scheduleTabSwitchFrameCheck,
-} from '@libs/app-root-client-ts/perf-assertions';
+} from '@product/app-root-client/perf-assertions';
 
 function fixedNow(ms: number): () => number {
   return () => ms;

@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import type { OperationWire } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import type { OperationWire } from '@platform/sync-engine-results-shared/operation-outcome';
 import {
   isOperationStatus,
   operationParamsSchema,
   operationWireSchema,
   outcomeFromWire,
   validateSync,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 const NOW = 1_000_000;

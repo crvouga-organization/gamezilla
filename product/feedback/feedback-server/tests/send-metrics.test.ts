@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { HISTOGRAM_BOUNDARIES } from '@platform/observability-shared/metric-contract';
 import {
   BUG_REPORT_SEND_DURATION_METRIC,
   BUG_REPORT_SENDS_METRIC,
   bugReportSendOutcome,
   createBugReportSendMetrics,
-} from '@pkgs/feedback-server-ts/send-metrics';
-import { HISTOGRAM_BOUNDARIES } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@product/feedback-server/send-metrics';
 
 test('only a send the server could not take counts as failed', () => {
   expect([200, 201].map(bugReportSendOutcome)).toEqual(['taken', 'taken']);

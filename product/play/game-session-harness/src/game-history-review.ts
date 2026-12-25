@@ -1,6 +1,6 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 
 const SHOWN = 'game-history-review-move';
 

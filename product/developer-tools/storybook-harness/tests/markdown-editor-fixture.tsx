@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { MarkdownEditor } from '@pkgs/ui-root-client-ts/markdown-editor';
+import { MarkdownEditor } from '@platform/ui-client/markdown-editor';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

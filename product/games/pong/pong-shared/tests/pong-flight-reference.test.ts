@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { pongCodec } from '@libs/pong-shared-ts/pong-codec';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+import { present } from '@platform/assert-shared/present';
+import { pongCodec } from '@product/pong-shared/pong-codec';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   initialPongState,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { configurePong } from '@libs/pong-shared-ts/pong-variant';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
+import { configurePong } from '@product/pong-shared/pong-variant';
 
 function frame(rate: number, tick: number, sample = 0.5) {
   return {

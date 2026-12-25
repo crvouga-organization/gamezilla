@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createDomainEvent } from '@libs/observability-shared-ts/domain-event';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createDomainEvent } from '@product/infra-observability-shared/domain-event';
 
 test('authoritative domain events are durable, pseudonymous and logically deduplicated', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');

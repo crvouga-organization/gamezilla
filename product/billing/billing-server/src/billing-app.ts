@@ -1,4 +1,4 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import { Hono } from 'hono';
 import { BillingCallbackRoutes } from './billing-callback-route';
 import { reconcileBillingCallback } from './reconcile-billing-callback';

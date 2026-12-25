@@ -1,4 +1,6 @@
-import { isBlank } from '@libs/competitive-intelligence-shared-ts/capture-signature';
+import { present } from '@platform/assert-shared/present';
+import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import { isBlank } from '@product/competitive-intelligence-shared/capture-signature';
 import {
   type Journey,
   type JourneyOutcome,
@@ -6,15 +8,13 @@ import {
   type StagedCapture,
   type Step,
   VIEWPORTS,
-} from '@libs/competitive-intelligence-shared-ts/exploration-manifest';
+} from '@product/competitive-intelligence-shared/exploration-manifest';
 import {
   crawlDelayMs,
   RESEARCH_AGENTS,
   robotsAllows,
   VISITOR_AGENTS,
-} from '@libs/competitive-intelligence-shared-ts/robots-policy';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+} from '@product/competitive-intelligence-shared/robots-policy';
 import { differenceHash, sha256Of, toEvidenceImage } from './image-fingerprint';
 import { readLandmarks } from './page-landmarks';
 

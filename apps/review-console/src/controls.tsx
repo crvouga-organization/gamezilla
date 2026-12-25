@@ -1,7 +1,7 @@
 import { Chip } from '@heroui/react';
 import { NativeSelect } from '@heroui-pro/react/native-select';
 import { Segment } from '@heroui-pro/react/segment';
-import type { Manifest } from '@pkgs/experience-harness-ts/contracts';
+import type { Manifest } from '@product/experience-harness/contracts';
 export const media = (m: Manifest, file: string) =>
   '/media/' + m.run + '/' + file;
 export const clock = (at: number) =>

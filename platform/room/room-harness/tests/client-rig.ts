@@ -1,14 +1,14 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import type { Message } from '@platform/message-shared/message';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { RoomClient } from '@platform/room-client/room-client';
 import {
   AddOne,
   gameRoomModule,
   TakeOne,
   TallyChanged,
-} from '@pkgs/room-root-harness-ts/game-room';
-import type { LogEntry, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import type { LogEntry, RoomState } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { FakeTransport } from './fake-transport';
 import { CountingClientStorage } from './memory-storage';
 import { testPorts } from './ports';

@@ -1,9 +1,9 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Avatar } from '@platform/ui-client/avatar';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { children, createMemo, createUniqueId, Show } from 'solid-js';

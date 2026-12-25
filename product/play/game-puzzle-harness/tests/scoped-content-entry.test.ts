@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   currentAttemptView,
   ordinaryCompletionTitles,
-} from '@libs/game-puzzle-harness-ts/attempt-observations';
-import { playTwoStepsThroughScreen } from '@libs/game-puzzle-harness-ts/attempt-screen-actions';
+} from '@product/game-puzzle-harness/attempt-observations';
+import { playTwoStepsThroughScreen } from '@product/game-puzzle-harness/attempt-screen-actions';
 import {
   arrangeContentDraft,
   contentClient,
-} from '@libs/game-puzzle-harness-ts/content-actions';
-import { publishContentDraft } from '@libs/game-puzzle-harness-ts/content-publication-actions';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { startPublishedThroughScreen } from '@libs/game-puzzle-harness-ts/start-screen-actions';
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/game-puzzle-harness/content-actions';
+import { publishContentDraft } from '@product/game-puzzle-harness/content-publication-actions';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { startPublishedThroughScreen } from '@product/game-puzzle-harness/start-screen-actions';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
 
 test('the shared screen hydrates its requested edition without a global content session', async () => {
   await using run = await CONTENT_TARGET.open(

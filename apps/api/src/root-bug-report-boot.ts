@@ -1,32 +1,32 @@
 // @io-wall-ok random network
 
-import { BUG_REPORTER_TRUST_PATH } from '@libs/app-root-server-ts/bug-reporter-trust-path';
-import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { workerEnvToSecretRecord } from '@libs/app-root-shared-ts/env';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { bugReportDailyLimitForTrust } from '@libs/permissions-server-ts/bug-reporter-trust';
 import {
   monotonicClock,
   wallClock,
   wallTimers,
-} from '@pkgs/clock-shared-ts/wall';
+} from '@platform/clock-shared/wall';
+import { BUG_REPORTER_TRUST_PATH } from '@product/app-root-server/bug-reporter-trust-path';
+import { createApiObjectStore } from '@product/app-root-server/object-store';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { workerEnvToSecretRecord } from '@product/app-root-shared/env';
+import { createApiSecretStore } from '@product/app-root-shared/secret-store';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import {
   BUG_REPORT_PATH,
   createBugReportHttpApp,
-} from '@pkgs/feedback-server-ts/bug-report-http-app';
-import { createCachedDailyLimit } from '@pkgs/feedback-server-ts/cached-daily-limit';
+} from '@product/feedback-server/bug-report-http-app';
+import { createCachedDailyLimit } from '@product/feedback-server/cached-daily-limit';
 import {
   GitHubBugReportRecords,
   type GitHubBugReportRecordsOptions,
-} from '@pkgs/feedback-server-ts/github-bug-report-records';
-import { createIndexedBugReportRecords } from '@pkgs/feedback-server-ts/indexed-bug-report-records';
-import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
+} from '@product/feedback-server/github-bug-report-records';
+import { createIndexedBugReportRecords } from '@product/feedback-server/indexed-bug-report-records';
+import { objectStoreBugReportAttachments } from '@product/feedback-server/object-store-bug-reports';
 import {
   type DailyBugReportLimit,
   readBugReporterTrust,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
+import { bugReportDailyLimitForTrust } from '@product/permissions-server/bug-reporter-trust';
 import { bugReportLabels } from './bug-report-labels';
 import { bugReportOrigins } from './bug-report-origins';
 import { createOnceCell } from './once-cell';
@@ -282,8 +282,8 @@ export async function countedBugReportSend(
   try {
     const [wt, sm, { createGlobalHttpClient }] = await Promise.all([
       import('./worker-telemetry'),
-      import('@pkgs/feedback-server-ts/send-metrics'),
-      import('@pkgs/http-client-shared-ts/global'),
+      import('@product/feedback-server/send-metrics'),
+      import('@platform/http-client-shared/global'),
     ]);
     telemetryModule = wt;
     telemetry = wt.ensureWorkerTelemetry(

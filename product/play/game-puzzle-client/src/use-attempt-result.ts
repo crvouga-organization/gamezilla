@@ -1,6 +1,6 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { attemptScorecard } from './content-attempt-scorecard';
 import { savedCompletion } from './content-attempt-standing';

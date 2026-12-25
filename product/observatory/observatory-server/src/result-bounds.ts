@@ -1,4 +1,4 @@
-import { MAX_RESULT_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
+import { MAX_RESULT_BYTES } from '@platform/sync-engine-shared/v2';
 
 const RESULT_ENVELOPE_BYTES = 16 * 1024;
 

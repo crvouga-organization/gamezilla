@@ -2,12 +2,12 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { verifyPlanOf } from './verify-plan-json';
 import { restorePlan } from './verify-plan-transfer';
 import { requiredTasks } from './verify-stage-cache';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 if (import.meta.main) {
   restorePlan(
     readFileSync(join(ROOT, '.cache/verify-ci/plan.payload'), 'utf8')
@@ -29,7 +29,7 @@ if (import.meta.main) {
       'bun',
       [
         'run',
-        'libs/tools-harness-ts/scripts/verify-artifact-download.ts',
+        'platform/build/workspace-cli-harness/scripts/verify-artifact-download.ts',
         `verify-evidence-${prerequisite.index}`,
         join(ROOT, '.cache/verify-ci/transfers'),
         'prerequisites',

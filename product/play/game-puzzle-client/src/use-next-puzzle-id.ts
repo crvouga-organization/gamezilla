@@ -1,6 +1,8 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { PuzzleFeedHistoryFilter } from '@libs/game-puzzle-shared-ts/feed-config';
-import type { PuzzlePickSource } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzlePickSource } from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
   buildPuzzleBandCountSql,
   buildPuzzleMatchedCountSql,
@@ -10,9 +12,7 @@ import {
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
   resolvePuzzlePickOffset,
-} from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-puzzle-shared/next-puzzle-selection';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';

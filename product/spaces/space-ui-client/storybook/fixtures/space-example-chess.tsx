@@ -1,5 +1,5 @@
-import type { GameOptionFieldProps } from '@pkgs/game-ui-client-ts/game-option-field';
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
+import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
+import type { GameSeatLook } from '@product/game-ui-client/game-seat-swatch';
 import { createSignal } from 'solid-js';
 import type {
   SpaceGame,

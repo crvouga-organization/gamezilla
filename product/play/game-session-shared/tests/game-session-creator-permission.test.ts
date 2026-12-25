@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { gameSessionCreatorCan } from '@libs/game-session-shared-ts/game-session-creator-permission';
+import { gameSessionCreatorCan } from '@product/game-session-shared/game-session-creator-permission';
 import {
   gameSessionCancelRefusal,
   gameSessionRefusal,
-} from '@libs/game-session-shared-ts/game-session-refusal';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/game-session-shared/game-session-refusal';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 const ROOM = {
   members: ['alice', 'bob', 'carol'],

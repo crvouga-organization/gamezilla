@@ -1,6 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+import type { Clock } from '@platform/clock-shared/types';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { createRuntime } from 'emulates/s3';
 import { emulatesClock } from './emulates-clock';
 import type { HarnessEmulator } from './emulators';

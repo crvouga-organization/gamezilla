@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { buildAppAuthContext } from '@libs/auth-shared-ts/auth-context';
+import { buildAppAuthContext } from '@product/auth-shared/auth-context';
 import { DEVICE, resolveWith } from './query-auth-fixture';
 
 // regression: database-conflict-expires-valid-session

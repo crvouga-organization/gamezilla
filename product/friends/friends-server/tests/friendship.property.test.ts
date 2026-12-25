@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-
-import { acceptFriendRequestMutation } from '@libs/friends-shared-ts/accept-friend-request-mutation';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import { removeFriendMutation } from '@libs/friends-shared-ts/remove-friend-mutation';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
+import { removeFriendMutation } from '@product/friends-shared/remove-friend-mutation';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
 import fc from 'fast-check';
 import type { RunnableMutation } from './friendship-harness';
 import {

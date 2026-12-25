@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createUuidV7 } from '@pkgs/uuid-shared-ts/uuid-v7';
+import { createUuidV7 } from '@platform/uuid-shared/uuid-v7';
 
 // regression: uuid-v7-mixed-case
 test('UUIDv7 is lower-case even when the entropy uuid is upper-case', () => {

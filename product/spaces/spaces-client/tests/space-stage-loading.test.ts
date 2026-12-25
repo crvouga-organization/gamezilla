@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type SpaceStageLoadingFacts,
   spaceStageLoading,
-} from '@libs/spaces-client-ts/space-stage-loading';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/spaces-client/space-stage-loading';
 import fc from 'fast-check';
 
 const settled: SpaceStageLoadingFacts = {

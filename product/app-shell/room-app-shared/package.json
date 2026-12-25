@@ -1,5 +1,5 @@
 {
-  "name": "@libs/room-app-shared-ts",
+  "name": "@product/room-app-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,23 +10,23 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/wall-room-server-env.ts": "Production room server environment: supplies entropy at the process entry."

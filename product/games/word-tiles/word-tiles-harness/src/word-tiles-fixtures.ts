@@ -1,4 +1,4 @@
-import type { GameFixtures } from '@libs/game-session-harness-ts/harness-game';
+import type { GameFixtures } from '@product/game-session-harness/harness-game';
 
 const DRAWS = [1 / 401, 0.25, 0.5, 0.75];
 

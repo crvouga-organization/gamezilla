@@ -1,5 +1,5 @@
-import { enterDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-entry';
-import { superviseDev } from '@pkgs/dev-owner-server-ts/dev-owner-supervisor';
+import { enterDevOwner } from '@platform/dev-owner-server/dev-owner-entry';
+import { superviseDev } from '@platform/dev-owner-server/dev-owner-supervisor';
 
 const root = process.argv[2] ?? '';
 await enterDevOwner(root, import.meta.filename, [root]);

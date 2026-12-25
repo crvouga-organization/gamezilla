@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 import {
   ACTION,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
+} from '@product/permissions-shared/permission-catalog';
 
 const KNOWN_KEYS = new Set<string>([
   ...Object.values(PERMISSION),

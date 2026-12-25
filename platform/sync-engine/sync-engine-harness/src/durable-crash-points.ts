@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import { HarnessProcessDied } from './harness-process-died';
 
 export type CrashMoment = 'beforeCommit' | 'afterCommit';

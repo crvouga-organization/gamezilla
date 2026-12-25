@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+import { AppFrame } from '@platform/ui-client/app-frame';
 import {
   AppFrameChromeProvider,
   useSetAppFrameHeader,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { MainMenuScreen } from '@pkgs/ui-root-client-ts/main-menu-screen';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { SCREEN_MAX_WIDTH } from '@pkgs/ui-root-client-ts/screen-base-types';
+} from '@platform/ui-client/app-frame-chrome';
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { ContentScreen } from '@platform/ui-client/content-screen';
+import { MainMenuScreen } from '@platform/ui-client/main-menu-screen';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuScreen } from '@platform/ui-client/menu-screen';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { SCREEN_MAX_WIDTH } from '@platform/ui-client/screen-base-types';
 import type { JSX } from '@solidjs/web';
 import { mustQueryHtml } from './html-query';
 import { mustQuery, renderUi } from './render';

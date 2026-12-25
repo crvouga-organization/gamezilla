@@ -1,5 +1,5 @@
-import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
-import { Navigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Navigation } from '@platform/ui-semantic-client/semantic-page';
+import { isAppTabActive } from '@product/app-root-shared/is-app-tab-active';
 import type { JSX } from '@solidjs/web';
 import type { AppTabSpec } from './app-tabs';
 

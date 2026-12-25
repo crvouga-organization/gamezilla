@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   PuzzleChange,
   PuzzleContent,
@@ -6,7 +6,7 @@ import type {
   PuzzleIssue,
   PuzzleSolution,
   PuzzleValidation,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 import {
   INITIAL_RELAY,
   playRelay,

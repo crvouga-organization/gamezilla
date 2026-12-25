@@ -1,10 +1,10 @@
-import { AUTH_LINK_TICKET_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
+import { AUTH_LINK_TICKET_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type {
   OauthProviderId,
   SignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-shared/sign-in-method';
 
 import { runClient } from './actor';
 import { expectOutcome, sessionUserOf, violate } from './checks';

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/resource-naming-shared-ts",
+  "name": "@platform/resource-naming-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,17 +10,17 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

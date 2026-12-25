@@ -1,11 +1,11 @@
-import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
+import type { GameCues, TableCue } from '@platform/turn-game-shared/game-cue';
+import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
   type PracticeEvent,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-companion-shared-ts/practice-voice';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameCues, TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/game-companion-shared/practice-voice';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
 type AttemptShown = {

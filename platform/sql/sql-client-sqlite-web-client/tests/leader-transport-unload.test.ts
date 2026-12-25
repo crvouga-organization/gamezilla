@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createLeaderTransport } from '@pkgs/sql-client-sqlite-web-client-ts/db-host-leader';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
 
 type LockGrant = (lock: Lock | null) => Promise<void> | undefined;
 

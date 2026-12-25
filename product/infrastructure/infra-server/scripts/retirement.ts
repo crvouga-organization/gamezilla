@@ -1,23 +1,23 @@
 // @io-wall-ok filesystem process environment
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parsePlanJson } from '@libs/infra-server-ts/plan-json';
-import { evaluatePlanPolicy } from '@libs/infra-shared-ts/plan-policy';
-import { redactInfraOutput } from '@libs/infra-shared-ts/redact-output';
+import { parsePlanJson } from '@product/infra-server/plan-json';
+import { evaluatePlanPolicy } from '@product/infra-shared/plan-policy';
+import { redactInfraOutput } from '@product/infra-shared/redact-output';
 import {
   hasRetirement,
   RETIREMENT_FILE,
   retiredAddresses,
   retirementDenials,
   retirementPlanArgs,
-} from '@libs/infra-shared-ts/retirement';
-import type { Target, TofuPaths } from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/retirement';
+import type { Target, TofuPaths } from '@product/infra-shared/tofu-command';
 import {
   applyArgs,
   initArgs,
   showArgs,
   stackDir,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import { backupState } from './state-backup';
 import { writeLine } from './stdout-line';
 import { conftest, fail, spawnTool, tofu, tofuInit } from './tofu-process';

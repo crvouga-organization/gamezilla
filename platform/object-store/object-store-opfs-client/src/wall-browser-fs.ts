@@ -1,10 +1,10 @@
-import { webCacheStorage } from '@pkgs/browser-client-ts/web-cache-storage';
-import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
-import type { CacheStorageLike } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
-import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
-import { createOpfsObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-opfs';
-import type { OpfsDirHandle } from '@pkgs/object-store-opfs-shared-ts/opfs';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { webCacheStorage } from '@platform/browser-client/web-cache-storage';
+import { webPrivateFiles } from '@platform/browser-client/web-private-files';
+import type { CacheStorageLike } from '@platform/object-store-opfs-shared/impl-cache-api';
+import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/impl-cache-api';
+import { createOpfsObjectStore } from '@platform/object-store-opfs-shared/impl-opfs';
+import type { OpfsDirHandle } from '@platform/object-store-opfs-shared/opfs';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 const OPFS_DIR_METHODS = [
   'getFileHandle',

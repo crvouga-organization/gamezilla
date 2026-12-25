@@ -1,9 +1,9 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import { SwapText } from '@platform/ui-client/text';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

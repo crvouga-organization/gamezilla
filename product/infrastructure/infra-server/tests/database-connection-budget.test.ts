@@ -7,7 +7,7 @@ test('the application pool leaves direct database sessions available', () => {
   const module = readFileSync(
     join(
       import.meta.dirname,
-      '../../infra-shared-ts/tofu/modules/database/main.tf'
+      '../../infra-shared/tofu/modules/database/main.tf'
     ),
     'utf8'
   );

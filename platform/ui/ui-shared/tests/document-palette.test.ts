@@ -7,7 +7,7 @@ test('Node can load the first-paint palette used by the Vite config', () => {
       'node',
       '--input-type=module',
       '--eval',
-      "import { withDocumentPalette } from '@pkgs/ui-root-shared-ts/document-palette'; console.log(withDocumentPalette('var(--ui-color-text)'));",
+      "import { withDocumentPalette } from '@platform/ui-shared/document-palette'; console.log(withDocumentPalette('var(--ui-color-text)'));",
     ],
     { cwd: import.meta.dir }
   );

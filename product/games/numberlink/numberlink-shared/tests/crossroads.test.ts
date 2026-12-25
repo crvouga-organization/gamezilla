@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
 import {
   decodeNumberlinkDefinition,
   encodeNumberlinkDefinition,
   validateNumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-definition';
+} from '@product/numberlink-shared/numberlink-definition';
 import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
-} from '@libs/numberlink-shared-ts/numberlink-drawing';
-import { numberlinkPuzzleContent as content } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
+} from '@product/numberlink-shared/numberlink-drawing';
+import { numberlinkPuzzleContent as content } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
 import {
   applyNumberlinkAction,
   numberlinkComplete,
   previewNumberlinkAction,
   validateNumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-state';
-import { neighbors } from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-state';
+import { neighbors } from '@product/numberlink-shared/numberlink-types';
 
 function boardAt(index: number) {
   const result = decodeNumberlinkDefinition(

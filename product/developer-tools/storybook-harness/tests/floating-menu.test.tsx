@@ -2,22 +2,18 @@ import { describe, expect, mock, test } from 'bun:test';
 import {
   requiredContext,
   requiredOwned,
-} from '@pkgs/a11y-shared-ts/aria-rules';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
-import { ActionBar } from '@pkgs/ui-root-client-ts/action-bar';
+} from '@platform/a11y-shared/aria-rules';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { labelInName } from '@platform/a11y-shared/name-rules';
+import { ActionBar } from '@platform/ui-client/action-bar';
 import {
   FLOATING_MENU_DEFAULT_WIDTH,
   FloatingMenu,
-} from '@pkgs/ui-root-client-ts/floating-menu';
-import type { FloatingMenuContent } from '@pkgs/ui-root-client-ts/floating-menu-content';
-import {
-  LogOutIcon,
-  SettingsIcon,
-  ShareIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/floating-menu';
+import type { FloatingMenuContent } from '@platform/ui-client/floating-menu-content';
+import { LogOutIcon, SettingsIcon, ShareIcon } from '@platform/ui-client/icons';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

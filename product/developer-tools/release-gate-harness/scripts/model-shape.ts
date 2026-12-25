@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
-import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
+} from '@platform/conformance-server/spec-locations';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
+import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
 import { REPO_ROOT } from './spec-constants';
 import { maintenanceVocabulary } from './spec-glossary';
 

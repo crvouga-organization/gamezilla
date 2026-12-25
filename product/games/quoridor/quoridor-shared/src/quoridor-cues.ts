@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   GameCueTransition,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import { decodeQuoridor, quoridorCell, quoridorWall } from './quoridor';
 
 function isPawnJump(

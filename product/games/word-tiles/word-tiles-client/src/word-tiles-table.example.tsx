@@ -1,10 +1,10 @@
+import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import {
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { seatSides } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@product/game-session-client/game-frame-table.example';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import { seatSides } from '@product/word-tiles-shared/word-tiles-ruleset';
 import {
   createWordTilesSession,
   type WordTilesBoardViewProps,

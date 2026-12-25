@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { deviceRange } from '@pkgs/matchmaking-root-harness-ts/devices';
+import { present } from '@platform/assert-shared/present';
+import { deviceRange } from '@platform/matchmaking-harness/devices';
 import {
   changeRange,
   stop,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import { lastUpdate } from '@pkgs/matchmaking-root-harness-ts/observations';
-import { expectUpdate } from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import { lastUpdate } from '@platform/matchmaking-harness/observations';
+import { expectUpdate } from '@platform/matchmaking-harness/result-guards';
 import { waitsForMatch } from './matchmaking.steps';
 import type { MatchmakingSteps } from './world';
 import { Given, repeatFirst, Then, When } from './world';

@@ -1,6 +1,6 @@
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import { type Accessor, createMemo } from 'solid-js';
 
 type IdLike = string | null | Accessor<string | null>;

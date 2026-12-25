@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleMutationRegistry } from '@pkgs/sync-engine-harness-ts/registries';
+import sql from '@platform/sql-shared/sql';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
 import {
   addClient,
   mutate,
   startMutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
+} from '@platform/sync-engine-harness/regression-actions';
+import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
 import {
   rejections,
   rows,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+} from '@platform/sync-engine-harness/sync-observations';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 
 const instantNote = { ...pendingNote, pendingUx: 'instant' as const };
 const NOTE = { id: 'Groceries', title: 'Groceries' };

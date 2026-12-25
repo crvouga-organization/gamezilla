@@ -1,6 +1,6 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { spaceOpenSessionEntityId } from './participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 export const markSpaceJoinAnnouncedMutation = defineMutation({

@@ -1,4 +1,4 @@
 {
   "summary": "Back from an active Classic Quoridor game against a bot minimized the space without asking whether to resign.",
-  "regressionTest": "specs/play/unfinished-game-return.feature"
+  "regressionTest": "product/play/specs/unfinished-game-return.feature"
 }

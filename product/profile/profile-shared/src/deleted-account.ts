@@ -1,4 +1,4 @@
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 
 export function isErasedAccount(profileId: string): boolean {
   return profileId.startsWith('deleted:');

@@ -100,7 +100,10 @@ test('a query availability compared by hand is refused outside the engine', () =
   expect(layoutStabilityViolations(screen(text))).toHaveLength(1);
   expect(
     layoutStabilityViolations([
-      { path: 'pkgs/sync-engine-snapshots-client-ts/src/x.ts', text },
+      {
+        path: 'platform/sync-engine/sync-engine-snapshots-client/src/x.ts',
+        text,
+      },
     ])
   ).toEqual([]);
 });

@@ -1,4 +1,4 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { CatalogueLoadJobStatus } from './catalogue-load-places';

@@ -1,11 +1,11 @@
 // @io-wall-ok environment
 import { join } from 'node:path';
-import type { OpeningResult } from '@libs/runtime-harness-ts/journey-types';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { run } from '@pkgs/os-server-ts/command';
-import type { ScreencastFrame } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-screencast';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { run } from '@platform/os-server/command';
+import type { ScreencastFrame } from '@platform/ui-testing-bun-webview-server/chrome-screencast';
+import type { OpeningResult } from '@product/app-shell-harness/journey-types';
 import { ensureFfmpeg } from './ensure-ffmpeg';
 import type { Device } from './live-browser';
 import { EVIDENCE_DIR } from './live-browser';

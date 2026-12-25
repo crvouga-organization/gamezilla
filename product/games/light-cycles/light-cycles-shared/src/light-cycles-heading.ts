@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 export const LIGHT_CYCLES_HEADINGS = ['up', 'right', 'down', 'left'] as const;
 export type LightCyclesHeading = (typeof LIGHT_CYCLES_HEADINGS)[number];
 

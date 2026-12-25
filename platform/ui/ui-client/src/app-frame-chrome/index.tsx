@@ -1,7 +1,7 @@
 import {
   type ComponentDataSet,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import { dynamic, type JSX } from '@solidjs/web';
 import {
   type Accessor,

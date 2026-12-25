@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { RoomState } from '@platform/room-shared/types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { DrawWord } from './draw-offer';
 import { expectedAnswerTo, NO_DRAW_TALK, talkedAboutDraw } from './draw-offer';
 import { anyOf, anyPick, chosen, drawsFrom, nextPick } from './draws';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
 import { openDevice } from '../src/live-browser';
 import {
   type LiveDevices,

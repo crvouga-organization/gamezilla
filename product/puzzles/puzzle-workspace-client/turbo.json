@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-puzzle-shared-ts#src",
-        "@libs/moderation-client-ts#src",
-        "@libs/puzzle-draft-client-ts#src",
-        "@libs/puzzle-publication-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-records-client-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/lingui-solid-client#src",
+        "@platform/ui-semantic-client#src",
+        "@product/game-puzzle-shared#src",
+        "@product/moderation-client#src",
+        "@product/puzzle-draft-client#src",
+        "@product/puzzle-publication-client#src",
+        "@product/ui-records-client#src"
       ]
     }
   }

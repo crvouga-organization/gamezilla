@@ -1,11 +1,11 @@
+import sql from '@platform/sql-shared/sql';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import {
   reportQueue,
   reportRow,
-} from '@libs/friends-shared-ts/report-queue-query';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+} from '@product/friends-shared/report-queue-query';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 
 export const reportQueueRunner = implementQuery(reportQueue, {
   authorize: queryRequires(PERMISSION.adminAccess),

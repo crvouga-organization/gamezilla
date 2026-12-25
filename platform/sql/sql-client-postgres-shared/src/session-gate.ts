@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Client } from './pg-types';
 import { PgRollbackError } from './transaction-outcome';
 

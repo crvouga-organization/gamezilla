@@ -1,4 +1,4 @@
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 import { HULLS, parseBoard } from './battleship-board';
 import { battleshipBots } from './battleship-bot';
 import { parseFleet } from './battleship-fleet';

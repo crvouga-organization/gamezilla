@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { parseKvRecordFromUnknown } from '@pkgs/kv-root-shared-ts/assert-kv-record';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { runKvContractTests } from '@pkgs/kv-root-shared-ts/kv-contract';
-import { KV_TABLE, kvSchema } from '@pkgs/kv-root-shared-ts/tables';
+import { assert } from '@platform/assert-shared/singleton';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { parseKvRecordFromUnknown } from '@platform/kv-shared/assert-kv-record';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { runKvContractTests } from '@platform/kv-shared/kv-contract';
+import { KV_TABLE, kvSchema } from '@platform/kv-shared/tables';
 
 describe('parseKvRecordFromUnknown', () => {
   test('parses JSON string with keyword keys into KvRecord', () => {

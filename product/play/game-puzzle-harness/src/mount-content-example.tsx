@@ -1,21 +1,21 @@
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
+import { IdProvider } from '@platform/uuid-client/solid';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/auth-shared/auth-storage-keys';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { contentClient, recordContentResult } from './content-actions';
 import { ContentExampleClient } from './content-example-client';
 import { ContentExampleHost } from './content-example-host';

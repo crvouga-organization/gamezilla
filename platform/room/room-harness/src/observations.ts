@@ -1,8 +1,8 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { canonicalRoomJson } from '@pkgs/room-root-shared-ts/hash-room-state';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { canonicalRoomJson } from '@platform/room-shared/hash-room-state';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type { RoomHarness } from './harness';
 
 function asJson(value: unknown): JsonValue {

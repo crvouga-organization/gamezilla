@@ -1,16 +1,19 @@
 import {
   CELLS,
   type ShipId,
-} from '@libs/battleship-shared-ts/battleship-board';
-import { GAME_SESSION_BOARD } from '@libs/game-session-harness-ts/game-session-moves';
+} from '@product/battleship-shared/battleship-board';
+import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-moves';
 import {
   type GameSessionScreen,
   readGameSessionScreen,
-} from '@libs/game-session-harness-ts/game-session-screen';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorHtml, bringToFront } from '@libs/harness-ts/observations';
+} from '@product/game-session-harness/game-session-screen';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorHtml,
+  bringToFront,
+} from '@product/test-world-harness/observations';
 import {
   type BattleshipBoardShown,
   boardShownIn,

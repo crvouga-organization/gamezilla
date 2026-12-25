@@ -1,7 +1,7 @@
-import type { HarnessCheckpointSqlFormat } from '@pkgs/harness-console-shared-ts/checkpoint';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { MultiAppSolidDomSession } from '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { HarnessCheckpointSqlFormat } from '@platform/test-console-shared/checkpoint';
+import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
 import type Stripe from 'stripe';
 import type { HarnessSql } from './sql-types';
 

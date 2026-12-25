@@ -1,20 +1,20 @@
-import { benchmarkRack } from '@libs/word-tiles-shared-ts/word-tiles-equity';
-import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import {
-  decodePosition,
-  type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
+} from '@platform/clock-client/solid';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/turn-game-client/game-cue-port';
+import { benchmarkRack } from '@product/word-tiles-shared/word-tiles-equity';
+import { parseHand } from '@product/word-tiles-shared/word-tiles-hidden';
+import {
+  decodePosition,
+  type WordTilesPosition,
+} from '@product/word-tiles-shared/word-tiles-position';
+import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import {
   type Accessor,
   createEffect,

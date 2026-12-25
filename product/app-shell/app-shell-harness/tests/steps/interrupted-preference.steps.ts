@@ -1,6 +1,6 @@
-import { When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { runIntoTrouble } from '@libs/runtime-harness-ts/preference-recovery';
+import { runIntoTrouble } from '@product/app-shell-harness/preference-recovery';
+import { When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 When('{actor} runs into trouble', async (w, actor: Actor) => {
   await w.s.apply(runIntoTrouble, actor);

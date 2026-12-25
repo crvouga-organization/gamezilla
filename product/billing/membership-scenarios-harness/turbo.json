@@ -4,22 +4,22 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/app-config-shared-ts#src",
-        "@libs/auth-shared-ts#src",
-        "@libs/billing-server-ts#src",
-        "@libs/billing-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/logger-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src",
-        "@pkgs/sql-client-root-harness-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-harness-ts#src",
-        "@pkgs/sync-engine-server-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/sql-client-harness#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-harness#src",
+        "@platform/sync-engine-server#src",
+        "@platform/test-runtime-shared#src",
+        "@product/app-config-shared#src",
+        "@product/auth-shared#src",
+        "@product/billing-server#src",
+        "@product/billing-shared#src",
+        "@product/permissions-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

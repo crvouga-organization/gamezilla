@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
 import { createServer } from 'vite';
 
 // regression: dev-fsevents-starves-client

@@ -1,4 +1,4 @@
-import type { MemoryProbe } from '@pkgs/os-server-ts/memory-budget';
+import type { MemoryProbe } from '@platform/os-server/memory-budget';
 
 export const GIB = 1024 * 1024 * 1024;
 export const SCOPE =

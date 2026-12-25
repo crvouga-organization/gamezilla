@@ -1,8 +1,8 @@
-import { resolveIdentityPlaceholders } from '@libs/product-identity-shared-ts/identity-placeholders';
+import { resolveIdentityPlaceholders } from '@product/product-identity-shared/identity-placeholders';
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/product-identity';
 
 type Json = Record<string, unknown>;
 

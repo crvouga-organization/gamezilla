@@ -4,7 +4,7 @@ import { isString, parseChecked, recordOf } from '../scripts/checked-shape';
 import type { Plan } from './plan';
 import { type Registry, workspaceMoves } from './registry';
 
-const RECORDED_BY = '@pkgs/deterministic-scenario-shared-ts';
+const RECORDED_BY = '@platform/deterministic-scenario-shared';
 
 export function recordWorkspaceMoves(
   plan: Plan,

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/observability-root-client-ts",
+  "name": "@platform/observability-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,7 +10,7 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -22,13 +22,13 @@
     "@opentelemetry/otlp-transformer": "catalog:",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@opentelemetry/sdk-trace-web": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/browser-client-ts": "workspace:*",
-    "@pkgs/browser-root-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/layout-stability-shared-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*",
-    "@pkgs/observability-runtime-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/browser-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/layout-stability-shared": "workspace:*",
+    "@platform/observability-runtime-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

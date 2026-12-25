@@ -1,23 +1,23 @@
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { SetupSeatIdentity } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
-import { Side } from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import {
   SessionStatus,
   Status,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { SetupSeatIdentity } from '@product/game-ui-client/game-menu-screen';
+import { SetupDecision } from '@product/game-ui-client/game-subject';
+import { Side } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {

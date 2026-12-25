@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createServiceRecorder } from '@platform/observability-shared/experience-metrics';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { OutboxConsumerDef } from '@platform/outbox-shared/types';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
 
 const Ping = createMessageNamespace('outbox', 'service-targets')(
   'ping',

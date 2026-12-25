@@ -6,7 +6,7 @@ import {
   bootAttended,
   ownerBootRecords,
   processSnapshot,
-} from '@pkgs/dev-owner-server-ts/dev-owner-state';
+} from '@platform/dev-owner-server/dev-owner-state';
 import { requireRecord } from './json-shape';
 import { manifestPath, readManifest } from './manifest';
 import { parseStackOptions } from './stack-options';
@@ -89,7 +89,10 @@ export async function healthyStack(
   const story = requireRecord(
     JSON.parse(
       readFileSync(
-        join(root, 'pkgs/ui-root-harness-ts/.cache/storybook-dev.json'),
+        join(
+          root,
+          'product/developer-tools/storybook-harness/.cache/storybook-dev.json'
+        ),
         'utf8'
       )
     ),

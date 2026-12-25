@@ -1,4 +1,4 @@
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
 
 type SuccessLadderStep = {
   readonly slot: number;

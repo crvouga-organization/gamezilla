@@ -1,7 +1,7 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import type { Client } from '@product/app-root-client/create-client';
 import { harnessNodeTimers } from './actor-overrides';
 import type { Harness } from './create-harness';
 import type { ProductSystem } from './define-product-system';

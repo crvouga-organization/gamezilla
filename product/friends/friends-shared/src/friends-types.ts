@@ -1,4 +1,4 @@
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 
 export type FriendshipStatus =
   | 'none'

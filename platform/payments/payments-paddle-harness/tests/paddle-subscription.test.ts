@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { paddleOriginForApiKey } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
+import { FakePaddle } from '@platform/payments-paddle-harness/fake-paddle';
+import { paddleOriginForApiKey } from '@platform/payments-paddle-shared/paddle-api';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
 import {
   signPaddlePayload,
   verifyPaddleSignature,
-} from '@pkgs/billing-paddle-shared-ts/signature';
-import { subscriptionStatusOf } from '@pkgs/billing-paddle-shared-ts/subscription-status';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/payments-paddle-shared/signature';
+import { subscriptionStatusOf } from '@platform/payments-paddle-shared/subscription-status';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const NOW = 1_800_000_000_000;

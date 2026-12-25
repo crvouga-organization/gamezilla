@@ -1,5 +1,5 @@
 import type { Span } from '@opentelemetry/api';
-import { connectionAttributes } from '@pkgs/observability-root-shared-ts/connection-place';
+import { connectionAttributes } from '@platform/observability-shared/connection-place';
 
 export function stampConnectionPlace(span: Span, request: Request): void {
   const attributes = connectionAttributes(connectionFacts(request));

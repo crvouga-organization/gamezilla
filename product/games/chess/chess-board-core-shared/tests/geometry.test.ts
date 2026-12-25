@@ -7,8 +7,8 @@ import {
   squareFromIndex,
   squareToXY,
   xyToSquare,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
 
 describe('geometry', () => {
   test('index <-> square round-trips for all 64 squares', () => {

@@ -1,5 +1,5 @@
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 
 import { readOrElseWhenClosed } from './invariants';
 import type { SyncHarness } from './scenario-system';

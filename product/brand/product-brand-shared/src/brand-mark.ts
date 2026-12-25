@@ -1,8 +1,8 @@
+import { identityArtwork } from '@platform/ui-evidence-shared/documents';
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
-import { identityArtwork } from '@pkgs/ui-evidence-shared-ts/documents';
+} from '@product/product-identity-shared/product-identity';
 
 export function renderBrandMark(identity: ProductIdentity = PRODUCT): string {
   return identityArtwork({

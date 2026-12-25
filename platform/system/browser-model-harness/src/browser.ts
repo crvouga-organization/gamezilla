@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { BrowserKind } from './browser-kinds';
 import type { BrowserThread, ThreadHost } from './browser-thread';
 import type { WorkerPrograms } from './browser-workers';

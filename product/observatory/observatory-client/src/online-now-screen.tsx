@@ -1,8 +1,8 @@
-import { liveWatchPath } from '@libs/observatory-shared-ts/observatory-routes';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { liveWatchPath } from '@product/observatory-shared/observatory-routes';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { useCan, useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { OnlineNowScreenView } from './online-now-screen-view';

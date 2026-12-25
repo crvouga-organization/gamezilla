@@ -1,4 +1,4 @@
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { P } from '@platform/ui-client/text';
 import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

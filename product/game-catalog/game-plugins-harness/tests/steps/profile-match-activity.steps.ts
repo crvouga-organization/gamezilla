@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { profileMatchActivity } from '@libs/game-matchmaking-harness-ts/profile-match-activity';
-import { Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { profileMatchActivity } from '@product/game-matchmaking-harness/profile-match-activity';
 import {
   openProfileAddress,
   pressProfileControl,
-} from '@libs/profile-harness-ts/profile-direct-open';
+} from '@product/profile-harness/profile-direct-open';
+import { Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 
 When('{actor} opens their profile after playing', async (w, actor: string) => {

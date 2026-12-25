@@ -1,11 +1,11 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
-import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
 import {
   isMacPlatform,
   parseShortcutString,
   toWebKeyboardEventLike,
-} from '@pkgs/ui-root-shared-ts/match';
+} from '@platform/ui-shared/match';
 import {
   type Accessor,
   createEffect,

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { GAME_SESSION_BOARD } from '@libs/game-session-harness-ts/game-session-moves';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-moves';
 import {
   establishQuoridor,
   moveQuoridorPawn,
   quoridorView,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
+} from '@product/quoridor-harness/quoridor-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { openHarness } from './open-quoridor-harness';
 
 async function arrivingOf(

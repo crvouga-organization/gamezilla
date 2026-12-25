@@ -1,32 +1,32 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { LightCyclesRiderName } from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+import type { LightCyclesRiderName } from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   chooseTargetScore,
   refusalTold,
   targetScoreRefusalShown,
   targetScoreShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-choices';
+} from '@product/light-cycles-harness/light-cycles-choices';
 import {
   gameStatusText,
   type LightCyclesStage,
   reachLightCyclesStage,
   stageShown,
   winLightCycles,
-} from '@libs/light-cycles-harness-ts/light-cycles-game-actions';
+} from '@product/light-cycles-harness/light-cycles-game-actions';
 import {
   establishLightCyclesGame,
   everyoneSeeing,
   type LightCyclesCount,
   shownNameOf,
   startLightCyclesGame,
-} from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   arenaShown,
   bannersShown,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
-import { arrangeRoundWins } from '@libs/light-cycles-harness-ts/light-cycles-round-actions';
+} from '@product/light-cycles-harness/light-cycles-reads';
+import { arrangeRoundWins } from '@product/light-cycles-harness/light-cycles-round-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 const AFTER_THE_START = ['already started', 'finished', 'cancelled'];
 const RESULT_MS = 2000;

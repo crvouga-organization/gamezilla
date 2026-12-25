@@ -1,17 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import type {
   OperationAction,
   OperationWire,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { isOperationStatus } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { SYNC_ENGINE_OPERATIONS } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { isOperationStatus } from '@platform/sync-engine-results-shared/operation-outcome';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { SYNC_ENGINE_OPERATIONS } from '@platform/sync-engine-shared/tables';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { implementQuery } from './implement-query';
 import { notifyChannels } from './notify-channels';
 import type { OperationRow } from './operation-store';

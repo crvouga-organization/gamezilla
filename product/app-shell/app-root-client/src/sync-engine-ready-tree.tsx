@@ -1,18 +1,18 @@
-import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
-import { exposeMutationsForTests } from '@libs/app-root-shared-ts/test-mutations';
-import { AuthModalsProviderCore } from '@libs/auth-client-ts/auth-modals-context';
-import { AuthSyncBridge } from '@libs/auth-client-ts/auth-sync-bridge';
-import { MutationClientProvider } from '@libs/auth-client-ts/mutation-client-provider';
-import { useSignedOutNotice } from '@libs/auth-client-ts/signed-out-notice';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { SqlClientProvider } from '@pkgs/sql-client-root-client-ts/solid';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { SqlClientProvider } from '@platform/sql-context-client/solid';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   SyncEnginePaintGateProvider,
   SyncEngineProvider,
   useSyncEngine,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { OpeningStep } from '@pkgs/ui-shell-client-ts/opening';
+} from '@platform/sync-engine-client/sync-engine-context';
+import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import { exposeMutationsForTests } from '@product/app-root-shared/test-mutations';
+import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
+import { AuthSyncBridge } from '@product/auth-client/auth-sync-bridge';
+import { MutationClientProvider } from '@product/auth-client/mutation-client-provider';
+import { useSignedOutNotice } from '@product/auth-client/signed-out-notice';
+import { OpeningStep } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show, untrack } from 'solid-js';
 import { AppClientConfig } from './app-client-config';
@@ -25,17 +25,17 @@ import { SyncLocalDataActions } from './local-data-actions';
 import { SyncStatusLiveBridge } from './sync-status-context';
 
 const DeferredSignInModal = deferredComponent(
-  () => import('@libs/auth-client-ts/sign-in-modal'),
+  () => import('@product/auth-client/sign-in-modal'),
   'SignInModal',
   { fallback: () => null }
 );
 const DeferredSignOutConfirmationModal = deferredComponent(
-  () => import('@libs/auth-client-ts/sign-out-confirmation-modal'),
+  () => import('@product/auth-client/sign-out-confirmation-modal'),
   'SignOutConfirmationModal',
   { fallback: () => null }
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
-  () => import('@libs/auth-client-ts/signed-out-notice-banner'),
+  () => import('@product/auth-client/signed-out-notice-banner'),
   'SignedOutNoticeBanner',
   { fallback: () => null }
 );

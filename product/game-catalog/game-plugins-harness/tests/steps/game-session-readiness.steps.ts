@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { gameSessionStartOffered } from '@libs/game-session-harness-ts/game-session-reads';
-import { attemptGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { gameSessionStartOffered } from '@product/game-session-harness/game-session-reads';
+import { attemptGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   choose,
   chosen,

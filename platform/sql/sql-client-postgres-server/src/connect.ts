@@ -1,28 +1,28 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
-import { SqlClientImplPgClient } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-client';
-import type { PgExecutor } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { pgRawQueryWithSearchPathPin } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
+import { assert } from '@platform/assert-shared/singleton';
+import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
+import { SqlClientImplPgClient } from '@platform/sql-client-postgres-shared/impl-pg-client';
+import type { PgExecutor } from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { pgRawQueryWithSearchPathPin } from '@platform/sql-client-postgres-shared/impl-pg-shared';
 import type {
   Client,
   Pool,
   PoolClient,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+} from '@platform/sql-client-postgres-shared/pg-types';
 import {
   adaptPgQuery,
   leasePgQuery,
-} from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
-import { sanitizePostgresUrlForNodePg } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-node-pg';
-import { pgSessionGate } from '@pkgs/sql-client-postgres-shared-ts/session-gate';
+} from '@platform/sql-client-postgres-shared/query-adapter';
+import { sanitizePostgresUrlForNodePg } from '@platform/sql-client-postgres-shared/sanitize-url-for-node-pg';
+import { pgSessionGate } from '@platform/sql-client-postgres-shared/session-gate';
 import {
   pinAndVerifyPgSessionSchema,
   postgresRejectsStartupSearchPathOption,
   setPgSessionSchema,
   withPostgresSearchPathOption,
-} from '@pkgs/sql-client-postgres-shared-ts/session-schema';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-shared/session-schema';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
 import { Client as PgClient, Pool as PgPool } from 'pg';
 import { type HedgedOpenTimers, openHedgedPool } from './hedged-open';
 import { type ObservePgOpen, openSession } from './open-session';

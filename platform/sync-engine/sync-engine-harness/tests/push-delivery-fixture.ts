@@ -1,14 +1,14 @@
 import { Database } from 'bun:sqlite';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { notesAllQuery } from '@pkgs/sync-engine-harness-ts/queries';
-import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
-import { recordPushApplied } from '@pkgs/sync-engine-shared-ts/push-applied';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { notesAllQuery } from '@platform/sync-engine-harness/queries';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
+import { recordPushApplied } from '@platform/sync-engine-shared/push-applied';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 function pushPubSub(listeners: Map<Topic, (data: unknown) => void>): PubSub {
   return {

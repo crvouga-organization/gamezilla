@@ -1,6 +1,6 @@
-import type { ClientConfigDbRow } from '@libs/app-config-shared-ts/parse-client-config';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { ClientConfigDbRow } from '@product/app-config-shared/parse-client-config';
 
 export type ClientConfigRow = ClientConfigDbRow;
 

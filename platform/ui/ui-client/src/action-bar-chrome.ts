@@ -1,4 +1,4 @@
-import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
+import type { BreakpointName } from '@platform/ui-shared/breakpoints';
 import type { Accessor } from 'solid-js';
 import { useThemeLayout } from './theme-context/index';
 

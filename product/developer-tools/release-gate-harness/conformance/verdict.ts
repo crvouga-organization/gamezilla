@@ -2,9 +2,9 @@
 import type {
   EvidenceRecord,
   Layer,
-} from '@pkgs/conformance-shared-ts/evidence';
-import type { ProofTable } from '@pkgs/conformance-shared-ts/proofs';
-import { checkRelease } from '@pkgs/conformance-shared-ts/release-check';
+} from '@platform/conformance-shared/evidence';
+import type { ProofTable } from '@platform/conformance-shared/proofs';
+import { checkRelease } from '@platform/conformance-shared/release-check';
 
 import type { LineResult } from './evaluate';
 import type { VariantCell } from './variant-evidence';

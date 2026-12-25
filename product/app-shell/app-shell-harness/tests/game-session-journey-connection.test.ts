@@ -1,14 +1,11 @@
 import { expect, test } from 'bun:test';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import {
   prepareGameSession,
   startGameSession,
   startGameSessionAgainstBot,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/app-shell-harness/game-session-journey';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const JOURNEYS: ReadonlyArray<
   readonly [(ui: Driver) => Promise<void>, string]

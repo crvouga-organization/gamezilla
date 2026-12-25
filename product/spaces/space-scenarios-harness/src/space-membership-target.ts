@@ -1,12 +1,12 @@
-import { CounterRoomAttr } from '@libs/spaces-shared-ts/counter';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Gen } from '@platform/test-runtime-shared/gen';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { CounterRoomAttr } from '@product/spaces-shared/counter';
 import { oneOf } from './one-of';
 import { AT_THE_SAME_TIME, SPACE_ACTIONS } from './space-actions';
 import { acceptsWait, FAULT_ACTIONS, SPACE_FAULTS } from './space-faults';
@@ -89,12 +89,12 @@ export function spaceMembershipTarget(
     title: 'Space membership: from the database through the outbox to the room',
     domain: 'spaces',
     sources: [
-      'libs/spaces-shared-ts',
-      'libs/spaces-server-ts',
-      'libs/permissions-shared-ts',
-      'libs/game-session-shared-ts',
-      'pkgs/outbox-shared-ts',
-      'pkgs/room-root-server-ts',
+      'product/spaces/spaces-shared',
+      'product/spaces/spaces-server',
+      'product/permissions/permissions-shared',
+      'product/play/game-session-shared',
+      'platform/outbox/outbox-shared',
+      'platform/room/room-server',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

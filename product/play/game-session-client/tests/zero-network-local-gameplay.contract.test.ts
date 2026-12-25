@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { confirmGameSessionChoice } from '@libs/game-session-client-ts/confirm-game-session-choice';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { PlayGameSessionBot } from '@libs/game-session-shared-ts/game-session-commands';
-import { prepareLocalGameSessionCommand } from '@libs/game-session-shared-ts/game-session-local';
-import {
-  type GameSession,
-  GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { RoomClient } from '@platform/room-client/room-client';
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/builtin';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { confirmGameSessionChoice } from '@product/game-session-client/confirm-game-session-choice';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { PlayGameSessionBot } from '@product/game-session-shared/game-session-commands';
+import { prepareLocalGameSessionCommand } from '@product/game-session-shared/game-session-local';
+import {
+  type GameSession,
+  GameSessionsAttr,
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 
 const GOAL_PLY = 3;
 const ZERO_COUNTS = {

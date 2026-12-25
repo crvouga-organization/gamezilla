@@ -1,6 +1,6 @@
 // @io-wall-ok network environment
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { WorkerState } from '@libs/infra-shared-ts/worker-state';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { WorkerState } from '@product/infra-shared/worker-state';
 
 export function workerState(env: EnvFile): WorkerState {
   const token = process.env['CLOUDFLARE_API_TOKEN']?.trim() ?? '';

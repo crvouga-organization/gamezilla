@@ -1,30 +1,30 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import {
   executionDigest,
   type ScenarioOutcome,
-} from '@pkgs/deterministic-scenario-shared-ts/outcome';
+} from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type {
   SystemDefinition,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@platform/deterministic-scenario-shared/system-definition';
 import {
   ScenarioError,
   type SystemScript,
-} from '@pkgs/deterministic-scenario-shared-ts/system-script';
+} from '@platform/deterministic-scenario-shared/system-script';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/deterministic-scenario-shared/system-target';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { createRng } from '@platform/test-runtime-shared/rng';
 
 type Example<S> = {
   readonly definition: SystemDefinition<S>;

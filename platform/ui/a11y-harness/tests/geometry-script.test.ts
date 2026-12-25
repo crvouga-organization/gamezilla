@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { ProbePoint } from '@pkgs/a11y-shared-ts/geometry-audit';
+import type { ProbePoint } from '@platform/a11y-shared/geometry-audit';
 import {
   GEOMETRY_COLLECT_SCRIPT,
   geometryProbeScript,
-} from '@pkgs/a11y-shared-ts/geometry-script';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+} from '@platform/a11y-shared/geometry-script';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import { Window } from 'happy-dom';
 
 type Laid = {

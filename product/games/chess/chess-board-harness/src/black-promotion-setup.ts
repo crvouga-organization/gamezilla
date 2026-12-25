@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { BoardWorld } from './board-world';
 import type { Side } from './interaction-fixtures';
 

@@ -1,9 +1,9 @@
-import { PuzzleSeedFastPath } from '@libs/chess-puzzle-server-ts/fast-path';
-import { PuzzleIngestTally } from '@libs/chess-puzzle-server-ts/puzzle-ingest';
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { PuzzleSeedFastPath } from '@product/chess-puzzle-server/fast-path';
+import { PuzzleIngestTally } from '@product/chess-puzzle-server/puzzle-ingest';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
 
 import { HARNESS_CHESS_PUZZLES_WEB_CSV } from './chess-puzzles-web-fixture';
 

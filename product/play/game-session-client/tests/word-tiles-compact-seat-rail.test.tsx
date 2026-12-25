@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FramePlayersView } from '@libs/game-session-client-ts/game-frame-table-view';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FramePlayersView } from '@product/game-session-client/game-frame-table-view';
 import type {
   FramePeople,
   FramePlaySeat,
   FrameTable,
-} from '@libs/game-session-client-ts/game-frame-view-types';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/game-frame-view-types';
 
 import { cleanup, screen, within } from '@solidjs/testing-library';
 

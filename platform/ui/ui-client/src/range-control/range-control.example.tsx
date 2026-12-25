@@ -1,4 +1,4 @@
-import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
+import { RangeControl } from '@platform/ui-client/range-control';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

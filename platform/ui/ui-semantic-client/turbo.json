@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-shared-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/i18n-shared-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/clock-client#src",
+        "@platform/i18n-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/ui-client#src",
+        "@platform/ui-shared#src"
       ]
     }
   }

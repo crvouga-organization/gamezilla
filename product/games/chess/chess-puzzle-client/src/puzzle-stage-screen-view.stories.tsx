@@ -5,7 +5,7 @@ import {
   renderPuzzlePlayScene,
   STORY_LINE,
   withScreenFrame,
-} from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
+} from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleAnnouncement } from './chess-puzzle-announcement';

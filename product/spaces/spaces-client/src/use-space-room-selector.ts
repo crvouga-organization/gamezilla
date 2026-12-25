@@ -1,13 +1,13 @@
-import { SPACE_ROOM_MODULE_NAME } from '@libs/spaces-shared-ts/space-room-topic';
 import {
   useRoomDispatch,
   useRoomSelector,
   useRoomStatus,
-} from '@pkgs/room-root-client-ts/room-clients-context';
+} from '@platform/room-client/room-clients-context';
 import type {
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import { type Accessor, createMemo, untrack } from 'solid-js';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useSpaceRoomSessionId } from './space-room-context';

@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
+import sql from '@platform/sql-shared/sql';
 import {
   eraseExpiredPaymentEvidence,
   paymentEraseBy,
   paymentRetentionEnded,
   recordPaymentEvidence,
-} from '@libs/billing-shared-ts/payment-evidence';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { paymentReconciledEvent } from '@libs/billing-shared-ts/telemetry';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/payment-evidence';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { paymentReconciledEvent } from '@product/billing-shared/telemetry';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const payment = {
   id: 'charge_1',

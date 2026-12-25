@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { Chess } from 'chess.js';
 
 const record = present(

@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   Candidate,
   Eval,
   OwnedIndexName,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import fc from 'fast-check';
 
 export function genEvalResponses(

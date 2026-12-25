@@ -1,4 +1,4 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 
 export const MULTIPLAYER_LINK_DEADLINE_MS = 10_000;
 

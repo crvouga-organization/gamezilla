@@ -1,11 +1,11 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   contentOnDevice,
   playOnDevice,
-} from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { openLibraryEntry } from '@libs/game-puzzle-harness-ts/content-screen-places';
-import { waitForContent } from '@libs/game-puzzle-harness-ts/content-sync';
-import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-example';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/game-puzzle-harness/content-game-reads';
+import { openLibraryEntry } from '@product/game-puzzle-harness/content-screen-places';
+import { waitForContent } from '@product/game-puzzle-harness/content-sync';
+import { mountContentExample } from '@product/game-puzzle-harness/mount-content-example';
 import { fireEvent } from '@solidjs/testing-library';
 import type { SokobanHarness } from './sokoban-system';
 

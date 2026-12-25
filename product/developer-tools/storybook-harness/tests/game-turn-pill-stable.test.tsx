@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import { cleanup, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

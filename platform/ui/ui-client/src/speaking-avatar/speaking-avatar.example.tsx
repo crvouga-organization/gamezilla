@@ -1,8 +1,8 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
 import {
   type CompanionMood,
   SpeakingAvatar,
-} from '@pkgs/ui-root-client-ts/speaking-avatar';
+} from '@platform/ui-client/speaking-avatar';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, onCleanup } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

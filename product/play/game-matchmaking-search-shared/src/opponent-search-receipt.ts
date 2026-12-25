@@ -2,12 +2,12 @@ import {
   isJoinResult,
   isLeaveResult,
   readReceipt,
-} from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { isRequestIdReused } from '@pkgs/matchmaking-sql-shared-ts/request-identity';
+} from '@platform/matchmaking-sql-shared/owner-repository';
+import { isRequestIdReused } from '@platform/matchmaking-sql-shared/request-identity';
 import {
   type MutationCtx,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 
 export async function replayOpponentSearchReceipt(
   ctx: MutationCtx,

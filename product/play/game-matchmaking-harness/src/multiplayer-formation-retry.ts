@@ -1,10 +1,10 @@
+import sql from '@platform/sql-shared/sql';
 import {
   FORMATION_RETRY_EVENT_PREFIX,
   scheduleFormationRetry,
-} from '@libs/game-matchmaking-shared-ts/formation-retry';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/formation-retry';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export const retryWaitingOpponents = scenarioAction({
   name: 'retryWaitingOpponents',

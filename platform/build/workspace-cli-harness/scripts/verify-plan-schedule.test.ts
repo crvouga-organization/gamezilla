@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { isJsonRecord } from './json-fields';
 import { parseJsonAs } from './parse-json-as';
 import { archiveEntries } from './verify-evidence-archive';
@@ -64,9 +64,9 @@ test('one Turbo graph owns the product build and admin bundle check before eithe
   for (const hit of [false, true]) {
     const plan = balanceShards(
       [
-        task('@apps/product-ts#build', hit),
-        task('@apps/product-ts#verify:rendered-worker', false, [
-          '@apps/product-ts#build',
+        task('@apps/stack#build', hit),
+        task('@apps/stack#verify:rendered-worker', false, [
+          '@apps/stack#build',
         ]),
         task('@apps/admin-api-ts#verify:worker-bundle', false),
       ],

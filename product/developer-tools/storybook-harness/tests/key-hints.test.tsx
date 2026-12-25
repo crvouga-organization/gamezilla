@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
+import { KeyHints } from '@platform/ui-client/key-hints';
 import { mustQuery, renderUi } from './render';
 
 describe('KeyHints', () => {
@@ -30,7 +30,7 @@ describe('KeyHints', () => {
     const css = readFileSync(
       join(
         import.meta.dirname,
-        '../../ui-root-client-ts/src/key-hints/key-hints.module.css'
+        '../../../../platform/ui/ui-client/src/key-hints/key-hints.module.css'
       ),
       'utf8'
     );

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   createFitObserver,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
+} from '@platform/ui-client/observe-element-resize';
 
 function manualFrames() {
   const frames = new Map<number, FrameRequestCallback>();

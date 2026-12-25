@@ -1,7 +1,7 @@
 import type {
   ClassroomProgress,
   SkillResult,
-} from '@libs/how-to-play-client-ts/classroom';
+} from '@product/how-to-play-client/classroom';
 import { createSignal } from 'solid-js';
 
 export function memoryProgress(initial: readonly string[] = []): {

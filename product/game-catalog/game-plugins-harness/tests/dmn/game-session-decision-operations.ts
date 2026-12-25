@@ -1,34 +1,34 @@
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import {
-  isSimulationHarnessGame,
-  isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { EndLocalGameSessionOnTime } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import {
-  capabilityOf,
-  spacePresenceOf,
-} from '@libs/permissions-shared-ts/people';
-import {
-  OperationRefused,
-  type ServerCase,
-  type ServerOperation,
-} from '@libs/permissions-shared-ts/server';
-import {
-  memberIdOf,
-  SPACE_ID,
-  seedPlaceInSpace,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   type BotDifficulty,
   GAME_SIDES,
   type GameSide,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import {
+  isSimulationHarnessGame,
+  isTurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { EndLocalGameSessionOnTime } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import {
+  capabilityOf,
+  spacePresenceOf,
+} from '@product/permissions-shared/people';
+import {
+  OperationRefused,
+  type ServerCase,
+  type ServerOperation,
+} from '@product/permissions-shared/server';
+import {
+  memberIdOf,
+  SPACE_ID,
+  seedPlaceInSpace,
+} from '@product/spaces-harness/space-decision-world';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { present } from '../present-value';
 import {
   choice,

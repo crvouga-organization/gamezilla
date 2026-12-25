@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { legalStimuli } from '@libs/billing-harness-ts/billing-lifecycle-stimuli';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { legalStimuli } from '@product/billing-harness/billing-lifecycle-stimuli';
 import {
   driveProvider,
   subscriptionsEverywhere,
-} from '@libs/billing-harness-ts/billing-provider-driver';
-import { present } from '@libs/billing-harness-ts/present-value';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
+} from '@product/billing-harness/billing-provider-driver';
+import { present } from '@product/billing-harness/present-value';
 import { productHarnessDouble } from './product-harness-double';
 
 const now = Date.parse('2026-11-24T23:08:26Z');

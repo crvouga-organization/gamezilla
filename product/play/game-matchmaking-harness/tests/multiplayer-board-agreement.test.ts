@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { sameBoards } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { MATCH_GAME_KEY } from '@libs/game-matchmaking-shared-ts/match-room';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { sameBoards } from '@product/game-matchmaking-harness/matched-game-world';
+import { MATCH_GAME_KEY } from '@product/game-matchmaking-shared/match-room';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { fakeOpenHarness } from './fake-open-harness';
 import { partialProductHarness } from './partial-harness-fixture';
 
@@ -58,7 +58,7 @@ function worldOver(
   return {
     memo,
     ctx: {
-      packageName: 'game-matchmaking-harness-ts',
+      packageName: 'game-matchmaking-harness',
       featureUri: 'multiplayer-board-agreement.test.ts',
       featureName: 'multiplayer board agreement',
       scenarioName: 'failed winner read',

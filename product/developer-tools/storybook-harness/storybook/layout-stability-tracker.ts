@@ -6,11 +6,11 @@ import {
   type LayoutShiftViolation,
   type LayoutStabilityReading,
   layoutStabilityProblems,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import {
   layoutStabilityScript,
   READ_LAYOUT_STABILITY_SCRIPT,
-} from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+} from '@platform/layout-stability-shared/layout-stability-monitor';
 import type { Browser, BrowserContext, Frame, Page } from '@playwright/test';
 import { connectPlayInput } from './play-input-bridge';
 import { readScriptlessFrame } from './scriptless-frame';

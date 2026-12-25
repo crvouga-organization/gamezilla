@@ -1,7 +1,7 @@
-import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
-import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { changeDestination } from '@platform/ui-semantic-client/semantic-action';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function spaceDetailHref(spaceId: string): string {

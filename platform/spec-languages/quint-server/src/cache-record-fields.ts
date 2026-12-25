@@ -1,5 +1,5 @@
 import type { Loc, QuintEx } from '@informalsystems/quint';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   collectTree,
   isRecordFieldOf,

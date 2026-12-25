@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import {
   BOARD_SIZE,
   CENTER_CELL,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-board';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { wordTilesCompanionTip } from '../src/word-tiles-companion';
 
 test('Word Tiles sees the bonus beside a word and prioritizes endgame pressure', () => {

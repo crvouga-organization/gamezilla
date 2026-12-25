@@ -3,8 +3,8 @@ import {
   AUTHOR_STORY_PACK,
   AUTHOR_STORY_PARAMETERS,
   renderAuthorStory,
-} from '@libs/puzzle-workspace-client-ts/content-author-story.example';
-import { StoryCountingPlayer } from '@libs/puzzle-workspace-client-ts/content-story.example';
+} from '@product/puzzle-workspace-client/content-author-story.example';
+import { StoryCountingPlayer } from '@product/puzzle-workspace-client/content-story.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {

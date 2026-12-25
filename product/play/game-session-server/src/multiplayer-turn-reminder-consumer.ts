@@ -1,17 +1,17 @@
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   clockLeftMs,
   clockLowOnTime,
   sideToMove,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   MultiplayerTurnReminderDue,
   multiplayerNotices,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { Notifications } from '@libs/notifications-server-ts/notifications-service';
-import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-notices';
+import { Notifications } from '@product/notifications-server/notifications-service';
+import { ProfileReadRepository } from '@product/profile-shared/read-profile';
 import { timeLeftText } from './multiplayer-notice-text';
 import { noticeOpponent, sendTurnNotice } from './multiplayer-turn-notice';
 

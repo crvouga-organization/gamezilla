@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'bun:test';
-import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { ValidationError } from '@platform/assert-shared/validation-error';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Message } from '@platform/message-shared/message';
 import {
   acceptUnknownPayload,
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   createComposedMessageRouter,
   createMessageRouter,
-} from '@pkgs/message-shared-ts/router';
+} from '@platform/message-shared/router';
 
 function captureError(fn: () => unknown): unknown {
   try {

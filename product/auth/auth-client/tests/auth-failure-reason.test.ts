@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { authFlowReason } from '@libs/auth-client-ts/auth-flow-messages';
 import { i18n } from '@lingui/core';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { authFlowReason } from '@product/auth-client/auth-flow-messages';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 

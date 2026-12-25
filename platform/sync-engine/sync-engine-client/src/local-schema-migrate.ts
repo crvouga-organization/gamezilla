@@ -1,37 +1,37 @@
 // @sql-vendor-ok
 
-import { uniqueIndexDriftTables } from '@pkgs/db-schema-root-shared-ts/compatibility';
-import { asPhysicalIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
+import { uniqueIndexDriftTables } from '@platform/db-schema-shared/compatibility';
+import { asPhysicalIdent } from '@platform/db-schema-shared/index-fingerprint';
+import { planClient } from '@platform/db-schema-shared/plan-client';
 import type {
   IntrospectedCatalog,
   Schema,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 import {
   readSqliteCatalog,
   readSqliteTableNames,
   sliceSqliteCatalog,
-} from '@pkgs/db-schema-sqlite-shared-ts/catalog';
+} from '@platform/db-schema-sqlite-shared/catalog';
 import {
   installEmptySqliteSchemas,
   restoreSqliteUniqueIndexes,
-} from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-sqlite-shared/driver';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { raw, unsafe } from '@platform/sql-shared/sql';
 import {
   FRAMEWORK_CACHE_TABLE_NAMES,
   FRAMEWORK_DURABLE_TABLE_NAMES,
-} from '@pkgs/sync-engine-shared-ts/framework-server-ddl';
-import { isSqliteClosedError } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
+} from '@platform/sync-engine-shared/framework-server-ddl';
+import { isSqliteClosedError } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import {
   SYNC_ENGINE_OPTIMISTIC_PEER_ROWS,
   syncEngineLocalSchema,
-} from '@pkgs/sync-engine-shared-ts/tables';
-import type { EngineBlobRuntime } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+} from '@platform/sync-engine-shared/tables';
+import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import {

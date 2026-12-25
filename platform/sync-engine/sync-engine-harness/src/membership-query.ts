@@ -1,6 +1,6 @@
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import sql, { join } from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import * as z from 'zod';
 
 const MembershipRowSchema = z.looseObject({

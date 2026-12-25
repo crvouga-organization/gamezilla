@@ -12,17 +12,17 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { envFile } from '@libs/infra-shared-ts/envs';
+import { wallClock } from '@platform/clock-shared/wall';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { envFile } from '@product/infra-shared/envs';
 import type {
   WorkerResources,
   WranglerConfig,
-} from '@libs/infra-shared-ts/wrangler';
-import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
-import { requireConfiguredIdentity } from '@libs/product-brand-shared-ts/identity-input';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/infra-shared/wrangler';
+import { renderWranglerConfig } from '@product/infra-shared/wrangler';
+import { requireConfiguredIdentity } from '@product/product-brand-shared/identity-input';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { isReadinessBodyForProduction } from '../src/canary';
 import {
   artifactDigest,
@@ -214,7 +214,7 @@ export function buildEvidence(root: string) {
       archiveTool: sha256(readFileSync(zip)),
       productIdentity: sha256(JSON.stringify(PRODUCT)),
       workflow: sha256(read('.github/workflows/deploy.yml')),
-      wrangler: sha256(read('apps/product-ts/wrangler.toml')),
+      wrangler: sha256(read('apps/stack/wrangler.toml')),
       sbom: sha256(sbom),
       bun: Bun.version,
       platform: `${process.platform}-${process.arch}`,

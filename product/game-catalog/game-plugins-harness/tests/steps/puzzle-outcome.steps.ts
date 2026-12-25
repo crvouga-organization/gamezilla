@@ -2,32 +2,35 @@ import { expect } from 'bun:test';
 import {
   knownPuzzlesOf,
   solveKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
+} from '@product/game-session-harness/puzzle-moves';
 import {
   readPuzzleOnBoard,
   readPuzzleState,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { readCataloguePuzzles } from '@libs/game-session-harness-ts/puzzle-records';
-import { moveOnToNextPuzzle } from '@libs/game-session-harness-ts/puzzle-screen';
-import type { ShownRatingChange } from '@libs/game-session-harness-ts/puzzle-screen-observations';
+} from '@product/game-session-harness/puzzle-probe';
+import { readCataloguePuzzles } from '@product/game-session-harness/puzzle-records';
+import { moveOnToNextPuzzle } from '@product/game-session-harness/puzzle-screen';
+import type { ShownRatingChange } from '@product/game-session-harness/puzzle-screen-observations';
 import {
   isPuzzleOwnRatingShown,
   isPuzzleThemesShown,
   isPuzzleUnratedShown,
   readShownRatingChange,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
+} from '@product/game-session-harness/puzzle-screen-observations';
 import {
   readGameLogRow,
   readGameLogTitle,
   readStatsFigures,
   readStatsPuzzleRating,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { joinHostsSpace, turnGameOf } from './game-world';
 import {
   currentPuzzle,

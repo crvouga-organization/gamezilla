@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { createMemo } from 'solid-js';
 import type {
   GameHistoryRow,

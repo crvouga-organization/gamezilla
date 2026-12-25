@@ -1,21 +1,21 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { Preferences } from '@pkgs/design-system-client-ts/preferences';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { CompanionDownload } from '@pkgs/tts-root-client-ts/companion-download';
+} from '@platform/clock-client/solid';
+import { Preferences } from '@platform/design-system-client/preferences';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { CompanionDownload } from '@platform/tts-client/companion-download';
 import {
   Collection,
   Entry,
   PreferenceToggle,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { ValueExplanation } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-collection';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
+import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';

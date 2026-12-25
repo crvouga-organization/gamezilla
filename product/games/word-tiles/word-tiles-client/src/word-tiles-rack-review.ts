@@ -1,22 +1,22 @@
-import type { PlacedLetter } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import type { ReviewRequest } from '@platform/turn-game-shared/game-companion';
+import type { PlacedLetter } from '@product/word-tiles-shared/word-tiles-action';
 import {
   evaluateMoveEquity,
   leaveEquity,
-} from '@libs/word-tiles-shared-ts/word-tiles-equity';
-import { privateRacks } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import { loadedLexicon } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-equity';
+import { privateRacks } from '@product/word-tiles-shared/word-tiles-hidden';
+import { loadedLexicon } from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   type GeneratedMove,
   generateMoves,
-} from '@libs/word-tiles-shared-ts/word-tiles-moves';
+} from '@product/word-tiles-shared/word-tiles-moves';
 import {
   decodePosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { rackTileIds } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { BLANK } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import type { ReviewRequest } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/word-tiles-shared/word-tiles-position';
+import { rackTileIds } from '@product/word-tiles-shared/word-tiles-puzzle';
+import { seatOf } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { BLANK } from '@product/word-tiles-shared/word-tiles-tiles';
 
 export function reviewRacks(
   request: ReviewRequest

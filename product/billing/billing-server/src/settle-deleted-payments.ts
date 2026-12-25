@@ -1,7 +1,7 @@
-import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
 
 export async function settleDeletedAccountPayments(args: {
   tx: SqlTx;

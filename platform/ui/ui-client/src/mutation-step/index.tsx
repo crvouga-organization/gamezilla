@@ -1,4 +1,4 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, Match, Switch, untrack } from 'solid-js';
 import type {

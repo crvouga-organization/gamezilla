@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   type RaceState,
   raceStep,

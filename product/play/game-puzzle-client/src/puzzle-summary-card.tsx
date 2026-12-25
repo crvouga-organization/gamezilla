@@ -1,7 +1,7 @@
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleRatingDelta } from './puzzle-rating-delta';

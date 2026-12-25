@@ -3,13 +3,13 @@ import {
   createHttpMetrics,
   HTTP_METHODS,
   httpMetricContracts,
-} from '@pkgs/observability-root-shared-ts/http-metrics';
+} from '@platform/observability-shared/http-metrics';
 import {
   HISTOGRAM_BOUNDARIES,
   METRIC_DIMENSION_KEYS,
   SERIES_BUDGET,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
-import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
+} from '@platform/observability-shared/metric-contract';
+import { MUTATION_REPLAYS_METRIC } from '@platform/observability-shared/mutation-metrics';
 
 const GROUPS = [
   'sync',

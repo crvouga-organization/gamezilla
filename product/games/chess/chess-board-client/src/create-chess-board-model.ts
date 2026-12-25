@@ -1,31 +1,31 @@
-import { chessGameRules } from '@pkgs/chess-board-core-shared-ts/board-rules';
-import type { CaptureGhost } from '@pkgs/chess-board-core-shared-ts/capture-ghost';
-import { captureGhostForTransition } from '@pkgs/chess-board-core-shared-ts/capture-ghost';
+import type { Timers } from '@platform/clock-shared/types';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { chessGameRules } from '@product/chess-board-core-shared/board-rules';
+import type { CaptureGhost } from '@product/chess-board-core-shared/capture-ghost';
+import { captureGhostForTransition } from '@product/chess-board-core-shared/capture-ghost';
 import {
   ChessGame,
   type ChessGameSnapshot,
-} from '@pkgs/chess-board-core-shared-ts/game';
-import { indexFromSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { BoardInteractionSnapshot } from '@pkgs/chess-board-core-shared-ts/interaction';
-import { BoardInteraction } from '@pkgs/chess-board-core-shared-ts/interaction';
+} from '@product/chess-board-core-shared/game';
+import { indexFromSquare } from '@product/chess-board-core-shared/geometry';
+import type { BoardInteractionSnapshot } from '@product/chess-board-core-shared/interaction';
+import { BoardInteraction } from '@product/chess-board-core-shared/interaction';
 import type {
   ChessMoveSoundPlayer,
   PostMoveAudio,
-} from '@pkgs/chess-board-core-shared-ts/move-sound';
-import { createMoveSoundScheduler } from '@pkgs/chess-board-core-shared-ts/move-sound';
-import { pieceCode } from '@pkgs/chess-board-core-shared-ts/piece-code';
-import type { ChessPieceRow } from '@pkgs/chess-board-core-shared-ts/piece-rows';
-import { createPieceRowsTracker } from '@pkgs/chess-board-core-shared-ts/piece-rows';
+} from '@product/chess-board-core-shared/move-sound';
+import { createMoveSoundScheduler } from '@product/chess-board-core-shared/move-sound';
+import { pieceCode } from '@product/chess-board-core-shared/piece-code';
+import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
+import { createPieceRowsTracker } from '@product/chess-board-core-shared/piece-rows';
 import type {
   BoardOrientation,
   Move,
   PieceColor,
   Position,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { ChessBoardArrival } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+} from '@product/chess-board-core-shared/types';
+import type { ChessBoardArrival } from '@product/chess-board-shared/chess-board-types';
 import {
   type Accessor,
   createEffect,

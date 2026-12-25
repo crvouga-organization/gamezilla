@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import { DEFAULT_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { consolidateCandidates } from '@pkgs/db-indexes-root-shared-ts/consolidate';
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
+import { DEFAULT_CONFIG } from '@platform/db-indexes-shared/config';
+import { consolidateCandidates } from '@platform/db-indexes-shared/consolidate';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
 import { createStubClient } from './pg-fixture';
 
 const definition = {

@@ -1,9 +1,9 @@
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-import { LIVE_REPORTING_CLIENT } from '@libs/observatory-client-ts/reporting-client';
-import { OBSERVATORY_CLIENT } from '@libs/observatory-client-ts/sub-client';
-import { createObservatoryServer } from '@libs/observatory-server-ts/observatory-server';
-import { createLiveReportingServer } from '@libs/observatory-server-ts/sub-server';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
+import { LIVE_REPORTING_CLIENT } from '@product/observatory-client/reporting-client';
+import { OBSERVATORY_CLIENT } from '@product/observatory-client/sub-client';
+import { createObservatoryServer } from '@product/observatory-server/observatory-server';
+import { createLiveReportingServer } from '@product/observatory-server/sub-server';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 
 export const OBSERVATORY_HARNESS_SLICE: HarnessSlice = {
   name: 'observatory',

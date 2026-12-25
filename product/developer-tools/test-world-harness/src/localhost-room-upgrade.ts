@@ -1,4 +1,4 @@
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import {
   type localhostRoomBridge,
   ROOM_UPGRADE_HEADER,

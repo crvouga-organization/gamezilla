@@ -3,6 +3,7 @@
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import type { Browser } from '@playwright/test';
 import {
   captureStoryFrame,
   closeWorkerPage,
@@ -10,19 +11,18 @@ import {
   launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
-} from '@pkgs/experience-coverage-harness-ts/browser-pool';
+} from '@product/experience-coverage-harness/browser-pool';
 import {
   type DecodedPromptBank,
   type ManifestScenario,
   storyIframeUrl,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
-import { buildAuditTreeInitScript } from '@pkgs/experience-coverage-harness-ts/page-audit';
+} from '@product/experience-coverage-harness/manifest';
+import { buildAuditTreeInitScript } from '@product/experience-coverage-harness/page-audit';
 import type {
   ScreenScoreRecord,
   ShardOutput,
-} from '@pkgs/experience-coverage-harness-ts/report';
-import { partitionBalanced } from '@pkgs/experience-coverage-harness-ts/scoring';
-import type { Browser } from '@playwright/test';
+} from '@product/experience-coverage-harness/report';
+import { partitionBalanced } from '@product/experience-coverage-harness/scoring';
 import * as ort from 'onnxruntime-node';
 import type { DefectEmbeddingBank } from '../src/feedback';
 import { decodeDefectBank, decodePromptBank } from '../src/feedback';
@@ -408,17 +408,20 @@ export async function runUiQualityShard(
 }
 
 if (import.meta.main) {
-  const repoRoot = resolve(import.meta.dirname, '../../..');
+  const repoRoot = resolve(import.meta.dirname, '../../../..');
   const cacheDir = resolve(
     repoRoot,
-    'pkgs/ui-quality-harness-ts/.cache/uiclip'
+    'product/developer-tools/ui-quality-harness/.cache/uiclip'
   );
   const { values } = parseArgs({
     options: {
       manifest: { type: 'string', default: join(cacheDir, 'manifest.json') },
       'storybook-dir': {
         type: 'string',
-        default: resolve(repoRoot, 'pkgs/ui-root-harness-ts/.cache/storybook'),
+        default: resolve(
+          repoRoot,
+          'product/developer-tools/storybook-harness/.cache/storybook'
+        ),
       },
       'model-dir': { type: 'string', default: join(cacheDir, 'models') },
       out: { type: 'string', default: join(cacheDir, 'shards') },

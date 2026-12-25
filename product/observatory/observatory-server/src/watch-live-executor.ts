@@ -1,5 +1,5 @@
-import { watchLiveSession } from '@libs/observatory-shared-ts/observatory-operations';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import { watchLiveSession } from '@product/observatory-shared/observatory-operations';
 import { readLiveSession } from './live-session-reads';
 
 export function watchLiveSessionExecutor() {

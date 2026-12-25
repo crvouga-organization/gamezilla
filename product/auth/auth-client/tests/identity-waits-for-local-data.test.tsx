@@ -1,25 +1,25 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useSignInState } from '@libs/auth-client-ts/access-facts';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import {
-  useCurrentUser,
-  useSessionAccountEmail,
-} from '@libs/auth-client-ts/use-current-user';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   AUTH_SESSION_INITIAL,
   type AuthSessionStore,
-} from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@platform/sign-in-shared/auth-session-state';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { useSignInState } from '@product/auth-client/access-facts';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import {
+  useCurrentUser,
+  useSessionAccountEmail,
+} from '@product/auth-client/use-current-user';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { authClientPortDouble } from './auth-client-port-double';

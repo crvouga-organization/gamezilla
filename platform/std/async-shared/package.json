@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/async-root-shared-ts",
+  "name": "@platform/async-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,24 +10,24 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
-  "language": "typescript"
+  "category": "shared",
+  "language": "typescript",
+  "scenarioBoundary": true
 }

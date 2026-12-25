@@ -1,6 +1,6 @@
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameSessionOperation } from './game-session-choice';
 import {
   ChangeGameSession,

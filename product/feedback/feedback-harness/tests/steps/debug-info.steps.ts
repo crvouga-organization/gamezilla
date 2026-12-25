@@ -8,7 +8,7 @@ import {
   runIntoTrouble,
   typeInApp,
   waitMinutes,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import { Given, Then } from './world';
 
 Given('Alice has opened Settings', (w) => w.apply(openSettings));

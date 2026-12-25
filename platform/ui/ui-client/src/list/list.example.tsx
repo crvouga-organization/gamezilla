@@ -1,13 +1,13 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge, HostBadge, LiveBadge } from '@pkgs/ui-root-client-ts/badge';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Badge, HostBadge, LiveBadge } from '@platform/ui-client/badge';
 import {
   BellIcon,
   ChevronRightIcon,
   SettingsIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { List, ListItem } from '@pkgs/ui-root-client-ts/list';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/icons';
+import { List, ListItem } from '@platform/ui-client/list';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

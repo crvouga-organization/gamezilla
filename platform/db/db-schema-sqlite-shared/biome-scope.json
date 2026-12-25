@@ -1,8 +1,8 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit": [
-    "!**/pkgs/db-schema-sqlite-shared-ts/src/emit.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/platform/db/db-schema-sqlite-shared/src/emit.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/db-schema-sqlite-shared-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db/db-schema-sqlite-shared/src/**/*.{ts,tsx}"
   ]
 }

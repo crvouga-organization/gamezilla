@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { ContentAttempt } from './attempt-types';
 import type { PuzzlePlayStatus } from './play-attr';
 import { PUZZLE_PLAY_STATUS } from './play-attr';

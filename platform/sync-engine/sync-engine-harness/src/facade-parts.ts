@@ -1,4 +1,4 @@
-import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
+import { formatCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import type { SyncHarnessRuntime } from './api';
 import { crashBrokerImpl, restartBrokerImpl } from './broker-restart';
 import type { HarnessClient } from './client';

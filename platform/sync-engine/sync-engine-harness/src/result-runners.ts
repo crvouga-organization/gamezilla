@@ -1,12 +1,12 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   pageOf,
   snapshotTokenOf,
-} from '@pkgs/sync-engine-results-shared-ts/result-pages';
-import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { wireCount } from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+} from '@platform/sync-engine-results-shared/result-pages';
+import { rankEntries } from '@platform/sync-engine-results-shared/result-ranking';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { wireCount } from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import { NOTES_AUTH_GATE_FOLDER_ID } from './queries';
 import {
   authorLeaderboard,

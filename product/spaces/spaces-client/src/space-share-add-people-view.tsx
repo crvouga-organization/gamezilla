@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { MemberSearch } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { MemberSearch } from '@platform/ui-semantic-client/semantic-profile';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { SpacePerson } from './space-person-view';

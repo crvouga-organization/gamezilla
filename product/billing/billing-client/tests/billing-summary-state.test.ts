@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import type {
+  QueryState,
+  SyncState,
+} from '@platform/sync-engine-snapshots-client/query-state';
 import {
   membershipRowOf,
   summaryIsLoading,
   summaryTrialEligible,
-} from '@libs/billing-client-ts/billing-summary-state';
-import type { BillingSummaryValue } from '@libs/billing-shared-ts/billing-summary-query';
-import type {
-  QueryState,
-  SyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@product/billing-client/billing-summary-state';
+import type { BillingSummaryValue } from '@product/billing-shared/billing-summary-query';
 
 const FRESH = {
   validatedAtMs: 0,

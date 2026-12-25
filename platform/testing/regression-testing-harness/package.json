@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/regression-testing-harness-ts",
+  "name": "@platform/regression-testing-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,16 +10,16 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*"
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

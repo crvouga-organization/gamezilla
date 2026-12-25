@@ -1,4 +1,4 @@
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 
 import { APP } from './app-subs';
 

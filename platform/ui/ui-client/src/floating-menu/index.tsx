@@ -1,7 +1,7 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
-import { nextMenuItemIndex } from '@pkgs/ui-root-shared-ts/floating-menu-keyboard';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
+import { nextMenuItemIndex } from '@platform/ui-shared/floating-menu-keyboard';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { decideQuota } from '@pkgs/permissions-shared-ts/decision';
-import { checkLimit } from '@pkgs/permissions-shared-ts/evaluate';
-import { definePolicy } from '@pkgs/permissions-shared-ts/policy';
+import { decideQuota } from '@platform/policy-shared/decision';
+import { checkLimit } from '@platform/policy-shared/evaluate';
+import { definePolicy } from '@platform/policy-shared/policy';
 import type {
   QuotaGrant,
   QuotaWindow,
-} from '@pkgs/permissions-shared-ts/quota-window';
-import { quotaWindowBounds } from '@pkgs/permissions-shared-ts/quota-window';
-import { createSubject } from '@pkgs/permissions-shared-ts/subject';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/policy-shared/quota-window';
+import { quotaWindowBounds } from '@platform/policy-shared/quota-window';
+import { createSubject } from '@platform/policy-shared/subject';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const HOUR_MS = 3_600_000;

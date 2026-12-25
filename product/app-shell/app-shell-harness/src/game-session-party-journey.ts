@@ -1,6 +1,9 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import { type GameSide, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import {
+  type GameSide,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import {
   acceptPartyProgress,
   readPartyDevices,

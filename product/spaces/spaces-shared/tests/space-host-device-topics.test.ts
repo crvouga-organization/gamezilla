@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SPACES_TOPIC_MAP } from '@libs/spaces-shared-ts/topic-map';
+import { SPACES_TOPIC_MAP } from '@product/spaces-shared/topic-map';
 
 const ctx = {
   actorId: 'bob',

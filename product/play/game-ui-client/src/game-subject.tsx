@@ -20,10 +20,10 @@ export function GameSubject(props: {
   return <CurrentGame value={id}>{props.children}</CurrentGame>;
 }
 
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
-import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
-import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { FadeSwitch } from '@platform/ui-client/fade-switch';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import {
   type Accessor,
   createEffect,
@@ -241,8 +241,8 @@ export function GameHubDeck(props: {
   );
 }
 
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 
 import { GameCommand } from './game-command/index';
 import { GameModeCard, GameOpponentCard } from './game-lobby/index';

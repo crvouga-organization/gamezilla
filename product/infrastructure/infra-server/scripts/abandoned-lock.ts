@@ -1,16 +1,16 @@
 import { GetObjectCommand, NoSuchKey, S3Client } from '@aws-sdk/client-s3';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
+import { GLOBAL } from '@product/infra-shared/global';
 import {
   initArgs,
   stackDir,
   type Target,
   type TofuPaths,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import {
   abandonedLockId,
   stateLockKey,
   stateUnlockArgs,
-} from '@libs/infra-shared-ts/tofu-process-policy';
+} from '@product/infra-shared/tofu-process-policy';
 import { writeLine } from './stdout-line';
 import { fail, tofu, tofuInit } from './tofu-process';
 

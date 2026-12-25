@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   partitionAwareRoomTransport,
   ROOM_HEARTBEAT_MS,
-} from '@libs/harness-ts/partition-aware-room-transport';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/test-world-harness/partition-aware-room-transport';
 
 // regression: harness-room-first-open-never-recovers
 test('a first admission refusal retries on the next heartbeat', async () => {

@@ -1,5 +1,5 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { useTimers } from '@platform/clock-client/solid';
+import { ProgressBar } from '@platform/ui-client/progress-bar';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

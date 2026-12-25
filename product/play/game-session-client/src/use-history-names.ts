@@ -1,4 +1,4 @@
-import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
+import { useSpacePeople } from '@product/spaces-client/use-space-people';
 import { createMemo } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 export function useHistoryNames(

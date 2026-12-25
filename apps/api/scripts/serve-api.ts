@@ -2,7 +2,7 @@
 
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 
 const API_DIR = join(import.meta.dirname, '..');
 const API_PORT = 8788;
@@ -113,7 +113,7 @@ function assertEphemeralPortsAvailable(): void {
       `[serve-api] ephemeral ports exhausted (TIME_WAIT=${String(timeWait)}).`,
       'Stop other local stacks that open many TCP sockets (e.g. another monorepo',
       '`turbo dev` / Redis / Electron apps), wait ~30s for TIME_WAIT to drain,',
-      'then retry `bun run --filter @apps/product-api-ts verify:api`.',
+      'then retry `bun run --filter @apps/api verify:api`.',
     ].join(' ')
   );
 }

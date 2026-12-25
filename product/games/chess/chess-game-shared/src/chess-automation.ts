@@ -1,10 +1,10 @@
-import { chooseChessMove } from '@libs/chess-rules-shared-ts/automated-move';
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
 import {
   chessBoardPromotionTestId,
   chessBoardSquareTestId,
-} from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/probe';
+import { chooseChessMove } from '@product/chess-match-shared/automated-move';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 
 export const chessAutomation: TurnGame['turnAutomation'] = {
   choose: (position, random, _hand, strength = 'medium') =>

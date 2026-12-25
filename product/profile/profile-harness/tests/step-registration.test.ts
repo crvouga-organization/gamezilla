@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+import { matchStep } from '@platform/gherkin-shared/registry';
 import './steps/index';
 
 // regression: flat-harness-step-registration

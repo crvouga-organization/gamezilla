@@ -1,19 +1,19 @@
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { roleOf } from '@pkgs/a11y-shared-ts/roles';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { roleOf } from '@platform/a11y-shared/roles';
 import {
   type AnnotationInk,
   type AnnotationStroke,
   type AnnotationTool,
   normalizePointInBox,
-} from '@pkgs/feedback-shared-ts/annotation';
+} from '@product/feedback-shared/annotation';
 import {
   MAX_SUBJECT_SELECTION,
   MAX_SUBJECT_TEST_IDS,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import type {
   BugReportAnnotation,
   BugReportSubject,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 
 import { PRIVATE_REGIONS as PRIVATE } from './private-content-host';
 

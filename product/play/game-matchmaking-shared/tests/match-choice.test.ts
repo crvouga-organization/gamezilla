@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { opponentPool } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { present } from '@platform/assert-shared/present';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { opponentPool } from '@product/game-matchmaking-search-shared/search-config';
 import {
   defaultMatchChoice,
   matchChoiceOf,
   matchPresetPosition,
   offeredMatchChoices,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-choice';
 import { countingRules } from './counting-rules';
 
 const notice = {

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
-import { AppTabBar } from '@libs/app-root-client-ts/app-tab-bar';
-import type { ComposedSubClients } from '@libs/sub-client-ts/compose-client';
 import {
   requiredContext,
   requiredOwned,
-} from '@pkgs/a11y-shared-ts/aria-rules';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+} from '@platform/a11y-shared/aria-rules';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import type { ComposedSubClients } from '@product/app-module-client/compose-client';
+import { AppCompositionProvider } from '@product/app-root-client/app-subs-context';
+import { AppTabBar } from '@product/app-root-client/app-tab-bar';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { renderChrome } from './render-chrome';

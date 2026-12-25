@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import type { ActorHandle, ActorHarness } from '@libs/harness-ts/actor-ui';
-import { returnToTabs } from '@libs/harness-ts/auth-actions';
-import { shownText } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { Handles } from '@product/test-ids-shared/handles';
 import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+  ActorHandle,
+  ActorHarness,
+} from '@product/test-world-harness/actor-ui';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import { shownText } from '@product/test-world-harness/observations';
 import { unwired } from './unwired-driver';
 
 const unused = (): never => {

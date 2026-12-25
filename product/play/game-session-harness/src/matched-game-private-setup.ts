@@ -1,15 +1,18 @@
+import sql from '@platform/sql-shared/sql';
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
 import {
   forgetMultiplayerReply,
   sendMultiplayerCommand,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponentIfAny } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, signedInAccountOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+} from '@product/game-matchmaking-harness/multiplayer-commands';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponentIfAny } from '@product/game-matchmaking-harness/opponent-seeking';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorLocalSql,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { turnHarnessGameAt } from './harness-game-of';
 
 const MATCHED_GAME_SETUP_BOARD = 'multiplayer-setup';

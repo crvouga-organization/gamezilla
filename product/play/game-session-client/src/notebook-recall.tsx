@@ -1,11 +1,11 @@
-import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { createSignal, Show } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';
 import { type AnalysisSource, rehearsalLine } from './companion-analysis';

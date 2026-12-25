@@ -1,5 +1,8 @@
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import type { Measure, MeasureContext } from '@pkgs/openslo-shared-ts/registry';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import type {
+  Measure,
+  MeasureContext,
+} from '@platform/openslo-shared/registry';
 
 export const NOW_MS = Date.UTC(2026, 8, 28, 12);
 const STEP_MS = 10 * 60_000;

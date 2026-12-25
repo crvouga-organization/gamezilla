@@ -1,14 +1,14 @@
-import { clientConfigTopic } from '@libs/app-config-shared-ts/sync-topics';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+import sql from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
 import {
   type AppPermission,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 
 const granted = new WeakMap<
   ProductHarness,

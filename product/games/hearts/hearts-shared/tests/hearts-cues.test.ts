@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { DECK } from '@libs/hearts-shared-ts/hearts-cards';
-import { heartsCues } from '@libs/hearts-shared-ts/hearts-cues';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { DECK } from '@product/hearts-shared/hearts-cards';
+import { heartsCues } from '@product/hearts-shared/hearts-cues';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

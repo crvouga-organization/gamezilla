@@ -1,14 +1,14 @@
 // @io-wall-ok network
 
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
 import {
   createHubHost,
   type HubSocketData,
-} from '@pkgs/pubsub-websocket-server-ts/hub-host';
+} from '@platform/pubsub-websocket-server/hub-host';
 import {
   HUB_PUBLISH_BATCH_PATH,
   HUB_PUBLISH_PATH,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
+} from '@platform/pubsub-websocket-server/hub-http';
 
 const LOCAL_PUBSUB_HUB_PATH = '/__pubsub-hub';
 export const LOCAL_PUBSUB_PUBLISH_PATH = `${LOCAL_PUBSUB_HUB_PATH}${HUB_PUBLISH_PATH}`;

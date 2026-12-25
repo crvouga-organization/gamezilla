@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import {
   createRequestDbMiddleware,
   type RequestDbMiddlewareOptions,
-} from '@libs/app-root-server-ts/request-db-middleware';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/app-root-server/request-db-middleware';
 import { Hono } from 'hono';
 
 function requestApp(

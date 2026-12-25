@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { PROFILE_MATCH_QUERIES } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
+import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const NEWEST_FIRST = ['whole table', 'three', 'two', 'one'];
 

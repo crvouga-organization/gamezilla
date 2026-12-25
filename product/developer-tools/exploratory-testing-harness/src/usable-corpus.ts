@@ -1,6 +1,6 @@
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
 
 function runs(target: ScenarioTarget, step: ScenarioStep): boolean {
   try {

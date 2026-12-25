@@ -1,4 +1,4 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 
 const RESULTS: Readonly<Record<string, ReadGameRecord['result']>> = {
   white: 'white',

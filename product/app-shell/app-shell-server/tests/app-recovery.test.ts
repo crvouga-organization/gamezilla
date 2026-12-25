@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { AppRecovery } from '@libs/runtime-server-ts/app-recovery';
-import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AppRecovery } from '@product/app-shell-server/app-recovery';
+import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const stamp = '2026-12-01T12:00:00.000Z';
 function unused(): never {

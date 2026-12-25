@@ -1,6 +1,6 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Button } from '@platform/ui-client/button';
+import { Select } from '@platform/ui-client/select';
+import { P } from '@platform/ui-client/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipRegionOverview } from '../battleship-target-layout';
 import { CellGridBoard } from '../cell-grid-board';

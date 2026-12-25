@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { tournamentResults } from '@libs/game-session-shared-ts/competition-results';
-import { gameSessionCommandPermission } from '@libs/game-session-shared-ts/game-session-permissions';
-import { finishGameSession } from '@libs/game-session-shared-ts/game-session-play';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { tournamentResults } from '@product/game-session-shared/competition-results';
+import { gameSessionCommandPermission } from '@product/game-session-shared/game-session-permissions';
+import { finishGameSession } from '@product/game-session-shared/game-session-play';
 import {
   ChangeTournament,
   type Tournament,
   tournamentRevision,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/space-tournament';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { arenaRoom } from './arena-room';
 import { present } from './present-value';
 import { identify, tournamentRules as rules } from './tournament-room';

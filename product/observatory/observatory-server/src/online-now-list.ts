@@ -1,4 +1,4 @@
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
 import { readOnlineSessions, type SessionReader } from './live-session-reads';
 import { onlineNowEntries } from './online-now-entries';
 import { fitIntoResult } from './result-bounds';

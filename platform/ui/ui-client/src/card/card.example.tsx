@@ -1,5 +1,5 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Card } from '@pkgs/ui-root-client-ts/card';
+import { Button } from '@platform/ui-client/button';
+import { Card } from '@platform/ui-client/card';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

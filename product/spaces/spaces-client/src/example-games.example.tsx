@@ -1,6 +1,6 @@
-import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { JSX } from '@solidjs/web';
 import { GameScreenProvider, useVisitedGameScreen } from './use-game-screen';
 

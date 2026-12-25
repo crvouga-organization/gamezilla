@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { GREEN_CREAM } from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import { setupOfferedWhiteMove } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
+import { GREEN_CREAM } from '@product/chess-board-client/testing/evidence';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { setupOfferedWhiteMove } from '@product/chess-board-harness/authority-actions';
+import type { BoardScript } from '@product/chess-board-harness/board-world';
 import {
   beginDrag,
   configureBoard,
@@ -10,19 +10,19 @@ import {
   readProbe,
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   readInteraction,
   readPiece,
   readPromotionChoices,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 import {
   clearBoardEvidence,
   setAvailableWidth,
   setFixedWidth,
-} from '@pkgs/chess-board-root-harness-ts/options-actions';
-import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
-import { prepareFixedWidthPromotion } from '@pkgs/chess-board-root-harness-ts/width-promotion-setup';
+} from '@product/chess-board-harness/options-actions';
+import { readOptions } from '@product/chess-board-harness/options-reads';
+import { prepareFixedWidthPromotion } from '@product/chess-board-harness/width-promotion-setup';
 
 import { Given, Then, When } from './world';
 

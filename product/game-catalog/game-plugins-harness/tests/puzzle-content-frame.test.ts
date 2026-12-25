@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { PuzzleContentFrame } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import type {
   BundledPuzzle,
   PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
 import { present } from './present-value';
 
 function solutionStates(
@@ -85,7 +85,7 @@ test(
   'the solo frame names every figure and status of every seeded puzzle',
   async () => {
     const { GAME_CLIENT_DEFINITIONS } = await import(
-      '@libs/games-client-ts/game-plugins.client'
+      '@product/game-plugins-client/game-plugins.client'
     );
     const checked: string[] = [];
     for (const definition of GAME_DEFINITIONS) {

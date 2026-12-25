@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { SubscriptionProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
+import { assert } from '@platform/assert-shared/singleton';
+import { changedAt } from '@platform/payments-shared/changed-at';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import type { SubscriptionProviderFetch } from '@platform/payments-shared/provider-module';
 import type {
   CallbackResult,
   OpenPortalInput,
@@ -15,7 +15,7 @@ import type {
   SubscriptionListRequest,
   SubscriptionPayment,
   SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
 import { signRs256Jwt, timingSafeEqualStrings } from './store-jwt';
 import {
   isRecord,

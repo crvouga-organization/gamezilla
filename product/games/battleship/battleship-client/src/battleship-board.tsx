@@ -1,27 +1,27 @@
-import { boardFor } from '@libs/battleship-shared-ts/battleship-board';
-import { parseFleet } from '@libs/battleship-shared-ts/battleship-fleet';
+import { t } from '@lingui/core/macro';
+import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
+import {
+  FleetEncounter,
+  FleetPosition,
+  type FleetRosterShip,
+} from '@product/battleship-board-client/encounter';
+import {
+  useShotHistory,
+  Waters,
+} from '@product/battleship-board-client/waters';
+import { boardFor } from '@product/battleship-shared/battleship-board';
+import { parseFleet } from '@product/battleship-shared/battleship-fleet';
 import {
   BATTLESHIP_PREFIX,
   decodeBattleshipPosition,
   otherSide,
   readBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { hasPowers } from '@libs/battleship-shared-ts/battleship-rounds';
-import { clearedHaloForShots } from '@libs/battleship-shared-ts/position-helpers';
-import { t } from '@lingui/core/macro';
-import {
-  FleetEncounter,
-  FleetPosition,
-  type FleetRosterShip,
-} from '@pkgs/battleship-board-client-ts/encounter';
-import {
-  useShotHistory,
-  Waters,
-} from '@pkgs/battleship-board-client-ts/waters';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/battleship-shared/battleship-position';
+import { hasPowers } from '@product/battleship-shared/battleship-rounds';
+import { clearedHaloForShots } from '@product/battleship-shared/position-helpers';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { useDensityGuide } from './battleship-companion';

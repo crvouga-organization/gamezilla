@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
+import sql from '@platform/sql-shared/sql';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { searchUsername } from '@product/search-harness/search-actions';
 import {
   searchResultVisible,
   searchShowsNobody,
-} from '@libs/search-harness-ts/search-ui-reads';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/search-harness/search-ui-reads';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-friends-harness';
 
 const STAMP = '2026-10-01T00:00:00.000Z';

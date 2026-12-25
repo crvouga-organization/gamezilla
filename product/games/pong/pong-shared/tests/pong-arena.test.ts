@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { pongArenaGeometry } from '@libs/pong-shared-ts/pong-arena';
-import { pongBot } from '@libs/pong-shared-ts/pong-bot';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongCues } from '@libs/pong-shared-ts/pong-cues';
+import { present } from '@platform/assert-shared/present';
+import { pongArenaGeometry } from '@product/pong-shared/pong-arena';
+import { pongBot } from '@product/pong-shared/pong-bot';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongCues } from '@product/pong-shared/pong-cues';
 import {
   pongPositionCodec as codec,
   pongGameShared,
-} from '@libs/pong-shared-ts/pong-game';
-import { createPongInterpolation } from '@libs/pong-shared-ts/pong-interpolation';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { effectivePongConfig } from '@libs/pong-shared-ts/pong-variant';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-game';
+import { createPongInterpolation } from '@product/pong-shared/pong-interpolation';
+import { createPongStep } from '@product/pong-shared/pong-step';
+import { effectivePongConfig } from '@product/pong-shared/pong-variant';
 
 const config = pongConfig();
 const step = createPongStep(config);

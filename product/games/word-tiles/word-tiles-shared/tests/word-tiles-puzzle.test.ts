@@ -1,16 +1,16 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { starterContentProblems } from '@libs/game-puzzle-shared-ts/starter-content';
-import { wordTilesGameShared } from '@libs/word-tiles-shared-ts/word-tiles-game';
-import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { present } from '@platform/assert-shared/present';
+import { starterContentProblems } from '@product/game-puzzle-shared/starter-content';
+import { wordTilesGameShared } from '@product/word-tiles-shared/word-tiles-game';
+import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {
   decodePuzzle,
   encodePuzzle,
   scorePlacement,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
+import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
 import { boardWith, lexicon } from './word-tiles-fixtures';
 
 beforeAll(async () => {

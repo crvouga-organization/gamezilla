@@ -5,17 +5,17 @@ import {
   puzzleLinkTo,
   readSharedPuzzleLink,
   sharePuzzleLink,
-} from '@libs/game-session-harness-ts/puzzle-link';
-import { theKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
+} from '@product/game-session-harness/puzzle-link';
+import { theKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
 import {
   isPuzzleAttemptRated,
   readPuzzleOnBoard,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { hasPlayedPuzzle } from '@libs/game-session-harness-ts/puzzle-records';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-probe';
+import { hasPlayedPuzzle } from '@product/game-session-harness/puzzle-records';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import { memoString } from './memo-values';
 import {

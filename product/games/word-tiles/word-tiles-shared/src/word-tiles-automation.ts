@@ -1,4 +1,4 @@
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 import { parseProposal } from './word-tiles-action';
 import { cellName } from './word-tiles-board';
 import { wordTilesBots } from './word-tiles-rules';

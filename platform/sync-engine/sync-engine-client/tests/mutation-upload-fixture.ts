@@ -1,13 +1,13 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   MutationUploadQueue,
   type MutationUploadResult,
   type MutationUploadRow,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 
 const CLIENT = 'client-1';
 

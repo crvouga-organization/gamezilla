@@ -1,4 +1,4 @@
 {
   "summary": "\"The app opens quickly\" failed in production because the readiness check waits for one publish to the live-update hub. The hub's Durable Object was eligible to hibernate ten seconds after its last request, and waking it loads the whole API Worker script again, so a publish took about 260 ms instead of about 10 ms. A timer that kept the hub in memory between requests fixed that, but billed it around the clock, so the timer was removed and the wake after a quiet spell is accepted. See hub-billed-around-the-clock: do not bring the timer back.",
-  "regressionTest": "pkgs/pubsub-websocket-harness-ts/tests/hub-residency.test.ts"
+  "regressionTest": "platform/pubsub/pubsub-websocket-harness/tests/hub-residency.test.ts"
 }

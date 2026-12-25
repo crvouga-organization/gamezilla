@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
-import { variantFeatureUnits } from '@libs/harness-ts/feature-variants';
-import { PART_LOAD, partLoad, partsOf } from '@libs/harness-ts/spec-parts';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { variantFeatureUnits } from '@product/test-world-harness/feature-variants';
+import {
+  PART_LOAD,
+  partLoad,
+  partsOf,
+} from '@product/test-world-harness/spec-parts';
 import fc from 'fast-check';
 
 const suites = fc.array(

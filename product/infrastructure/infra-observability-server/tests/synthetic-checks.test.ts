@@ -2,16 +2,16 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  contextSpecPaths,
+  specFolders,
+} from '@platform/conformance-server/spec-locations';
+import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
+import {
   checkOfFeature,
   checkResults,
   checkResultsRequest,
   SYNTHETIC_CHECKS,
-} from '@libs/observability-server-ts/synthetic-checks';
-import {
-  contextSpecPaths,
-  specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
+} from '@product/infra-observability-server/synthetic-checks';
 import { REPO_ROOT } from './specs';
 
 function stringOf(value: unknown): string {
@@ -84,7 +84,7 @@ function liveDomainsOf(manifest: unknown): ReadonlySet<string> {
 
 function liveFeatures(): readonly string[] {
   const manifest: unknown = JSON.parse(
-    readFileSync(join(REPO_ROOT, 'apps/product-ts/package.json'), 'utf8')
+    readFileSync(join(REPO_ROOT, 'apps/stack/package.json'), 'utf8')
   );
   const liveDomains = liveDomainsOf(manifest);
   return specFolders(REPO_ROOT)
@@ -114,11 +114,11 @@ describe('the check names', () => {
     expect(
       checkResults([
         {
-          featureUri: 'specs/journeys/return-to-quoridor.feature',
+          featureUri: 'product/journeys/specs/return-to-quoridor.feature',
           statuses: ['pass'],
         },
         {
-          featureUri: 'specs/journeys/recover-game-session.feature',
+          featureUri: 'product/journeys/specs/recover-game-session.feature',
           statuses: ['fail'],
         },
       ])
@@ -129,9 +129,13 @@ describe('the check names', () => {
   });
 
   test('read a feature path, and nothing else', () => {
-    expect(checkOfFeature('specs/auth/sign-in.feature')).toBe('auth.sign-in');
-    expect(checkOfFeature('specs/auth/sign-in.openslo.yaml')).toBeNull();
-    expect(checkOfFeature('specs/auth/not-a-check.feature')).toBeNull();
+    expect(checkOfFeature('product/auth/specs/sign-in.feature')).toBe(
+      'auth.sign-in'
+    );
+    expect(
+      checkOfFeature('product/auth/specs/sign-in.openslo.yaml')
+    ).toBeNull();
+    expect(checkOfFeature('product/auth/specs/not-a-check.feature')).toBeNull();
   });
 });
 
@@ -141,7 +145,7 @@ describe("a run's results", () => {
     expect(
       checkResults([
         {
-          featureUri: 'specs/journeys/back-from-quoridor.feature',
+          featureUri: 'product/journeys/specs/back-from-quoridor.feature',
           statuses: ['pass'],
         },
       ])
@@ -152,14 +156,17 @@ describe("a run's results", () => {
     expect(
       checkResults([
         {
-          featureUri: 'specs/auth/sign-in.feature',
+          featureUri: 'product/auth/specs/sign-in.feature',
           statuses: ['pass', 'pass'],
         },
         {
-          featureUri: 'specs/spaces/spaces.feature',
+          featureUri: 'product/spaces/specs/spaces.feature',
           statuses: ['pass', 'fail'],
         },
-        { featureUri: 'specs/spaces/live-updates.feature', statuses: [] },
+        {
+          featureUri: 'product/spaces/specs/live-updates.feature',
+          statuses: [],
+        },
       ])
     ).toEqual([
       { check: 'auth.sign-in', passed: true },
@@ -171,7 +178,7 @@ describe("a run's results", () => {
   test('refuse a live feature with no check name, so it cannot go unmeasured', () => {
     expect(() =>
       checkResults([
-        { featureUri: 'specs/auth/new.feature', statuses: ['pass'] },
+        { featureUri: 'product/auth/specs/new.feature', statuses: ['pass'] },
       ])
     ).toThrow('add it to SYNTHETIC_CHECKS');
   });

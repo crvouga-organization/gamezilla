@@ -1,13 +1,13 @@
 import { join } from 'node:path';
-import type { SigInfo } from '@pkgs/alloy-shared-ts/sigs';
-import { stripAlloyComments } from '@pkgs/alloy-shared-ts/sigs';
+import type { SigInfo } from '@platform/alloy-shared/sigs';
+import { stripAlloyComments } from '@platform/alloy-shared/sigs';
 import {
   modelProblems,
   renderSnapshot,
   snapshotPredicate,
   snapshotProblems,
-} from '@pkgs/alloy-shared-ts/snapshot';
-import type { Snapshot } from '@pkgs/alloy-shared-ts/world';
+} from '@platform/alloy-shared/snapshot';
+import type { Snapshot } from '@platform/alloy-shared/world';
 import { execAlloy, probeSigs } from './alloy-cli';
 
 export type SnapshotVerdict = {

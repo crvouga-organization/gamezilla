@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 import {
   readGitHub,
   repeatedly,
-} from '@libs/exploratory-findings-server-ts/gh-command';
-import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import { readExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import { readJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
+} from '@product/exploratory-findings-server/gh-command';
+import type { ExplorationState } from '@product/exploratory-testing-harness/exploration-state';
+import { readExplorationState } from '@product/exploratory-testing-harness/exploration-state';
+import { readJsonFile } from '@product/exploratory-testing-harness/json-files';
 import * as z from 'zod';
 
 const STATE_ARTIFACT = 'exploration-state';

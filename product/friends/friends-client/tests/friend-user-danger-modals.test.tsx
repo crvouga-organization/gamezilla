@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FriendUserDangerModals } from '@libs/friends-client-ts/friend-user-danger-modals';
-import { useFriendOptions } from '@libs/friends-client-ts/use-friend-options';
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   FeedbackRecorder,
   reachPendingState,
   TaskContext,
   TaskSession,
   type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import { FriendUserDangerModals } from '@product/friends-client/friend-user-danger-modals';
+import { useFriendOptions } from '@product/friends-client/use-friend-options';
+import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { switchSpaceGame } from '@libs/game-session-harness-ts/game-navigation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { switchSpaceGame } from '@product/game-session-harness/game-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 const TILE = Handles.gameMenu('some-game');

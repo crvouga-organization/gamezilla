@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { compositionMigratePostgres } from '@libs/harness-ts/migrate-composition';
-import { harnessPostgresSeedFingerprintSource } from '@libs/harness-ts/postgres-seed-fingerprint';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { outboxSchema } from '@platform/outbox-shared/tables';
 import {
   computeHarnessEmulatesPostgresSeedFingerprint,
   ensureHarnessEmulatesPostgresSeedBuffer,
   type HarnessEmulatesPostgresMigrateHandle,
-} from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-harness/boot-harness-emulates-postgres';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
+import { compositionMigratePostgres } from '@product/test-world-harness/migrate-composition';
+import { harnessPostgresSeedFingerprintSource } from '@product/test-world-harness/postgres-seed-fingerprint';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 import { LEGACY_OUTBOX, priorFrameworkSeed } from './framework-seed-fixture';
 
 type SeedBuffer = Awaited<
@@ -83,7 +83,7 @@ test('a warm seed with the prior outbox schema rebuilds before a causal write', 
   // regression: harness-seed-omits-framework-schema
   const composition = composeHarnessSlices('framework-seed-regression', []);
   const source = await harnessPostgresSeedFingerprintSource(
-    join(import.meta.dir, '../../..'),
+    join(import.meta.dir, '../../../..'),
     composition
   );
   const priorSource = source

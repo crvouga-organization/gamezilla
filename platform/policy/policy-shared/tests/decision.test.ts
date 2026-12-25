@@ -8,20 +8,17 @@ import {
   quotaWindowOf,
   resolveUnlockRef,
   treatmentOf,
-} from '@pkgs/permissions-shared-ts/decision';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
-import { factsHash, matchesPredicate } from '@pkgs/permissions-shared-ts/facts';
-import {
-  ANY_POLICY_KEYS,
-  parsePolicy,
-} from '@pkgs/permissions-shared-ts/parse';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
+} from '@platform/policy-shared/decision';
+import type { Facts } from '@platform/policy-shared/facts';
+import { factsHash, matchesPredicate } from '@platform/policy-shared/facts';
+import { ANY_POLICY_KEYS, parsePolicy } from '@platform/policy-shared/parse';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
 import {
   paramsOf,
   quotasOf,
   resolveSubject,
-} from '@pkgs/permissions-shared-ts/resolve';
+} from '@platform/policy-shared/resolve';
 
 const POLICY: PermissionPolicy = {
   version: 'v2',

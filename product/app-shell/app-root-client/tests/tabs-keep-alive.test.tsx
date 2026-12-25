@@ -1,23 +1,26 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
-import { buildAppRoutes } from '@libs/app-root-client-ts/routes';
-import { PersistentTabDeck } from '@libs/app-root-client-ts/tabs-layout';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
 import { i18n } from '@lingui/core';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { Journey } from '@platform/ui-semantic-client/semantic-page';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { defineSubClient } from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { AppCompositionProvider } from '@product/app-root-client/app-subs-context';
+import { buildAppRoutes } from '@product/app-root-client/routes';
+import { PersistentTabDeck } from '@product/app-root-client/tabs-layout';
 import {
   BrowserOpening,
   OpeningContent,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

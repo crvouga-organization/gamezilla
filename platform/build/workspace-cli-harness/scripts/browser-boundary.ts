@@ -7,12 +7,12 @@ const BROWSER_CAPABILITIES: readonly Capability[] = [
   'lifecycle',
 ];
 
-const BROWSER_ADAPTERS = 'pkgs/browser-client-ts/src/';
+const BROWSER_ADAPTERS = 'platform/system/browser-client/src/';
 
 export const MAX_BROWSER_EXCEPTIONS = 1;
 
 export const BROWSER_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'pkgs/layout-stability-shared-ts/src/layout-stability-monitor.ts':
+  'platform/observability/layout-stability-shared/src/layout-stability-monitor.ts':
     'runs inside a page it is given and only writes the visibility down as evidence next to a layout shift',
 };
 
@@ -45,7 +45,7 @@ export function browserBoundaryViolations(input: {
     exceptions[path] !== undefined
       ? []
       : [
-          `${path}: reaches the browser's ${names.join(', ')} directly — take the port from @pkgs/browser-root-shared-ts and let an adapter in ${BROWSER_ADAPTERS} touch the browser. The exceptions in libs/tools-harness-ts/scripts/browser-boundary.ts may only shrink.`,
+          `${path}: reaches the browser's ${names.join(', ')} directly — take the port from @platform/browser-shared and let an adapter in ${BROWSER_ADAPTERS} touch the browser. The exceptions in platform/build/workspace-cli-harness/scripts/browser-boundary.ts may only shrink.`,
         ]
   );
   const unused = Object.keys(exceptions)
@@ -53,7 +53,7 @@ export function browserBoundaryViolations(input: {
     .filter((path) => (reaching.get(path) ?? []).length === 0)
     .map(
       (path) =>
-        `${path}: no longer reaches the browser directly — delete its exception in libs/tools-harness-ts/scripts/browser-boundary.ts and lower MAX_BROWSER_EXCEPTIONS.`
+        `${path}: no longer reaches the browser directly — delete its exception in platform/build/workspace-cli-harness/scripts/browser-boundary.ts and lower MAX_BROWSER_EXCEPTIONS.`
     );
   return [...direct, ...unused];
 }

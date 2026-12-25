@@ -2,8 +2,8 @@ import { expect } from 'bun:test';
 import {
   connectFourBotTactics,
   establishConnectFourBotPosition,
-} from '@libs/connect-four-harness-ts/connect-four-bots';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/connect-four-harness/connect-four-bots';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { four } from './connect-four-world';
 
 Given('a Hard Connect Four bot can win on its turn', async (w) => {

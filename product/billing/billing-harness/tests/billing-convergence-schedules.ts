@@ -1,9 +1,9 @@
-import type { HarnessBillingFault } from '@libs/harness-ts/billing';
+import { propertyNumRuns } from '@platform/property-shared/assert-property';
 import type {
   NotificationFault,
   NotificationPolicy,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
-import { propertyNumRuns } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/test-runtime-shared/notification-policy';
+import type { HarnessBillingFault } from '@product/test-world-harness/billing';
 import fc from 'fast-check';
 import type { BillingStep } from './billing-convergence-steps';
 

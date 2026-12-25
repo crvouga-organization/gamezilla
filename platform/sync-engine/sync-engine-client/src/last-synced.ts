@@ -1,10 +1,7 @@
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { confirmSnapshots } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { confirmSnapshots } from '@platform/sync-engine-snapshots-client/query-snapshots';
 
 export async function stampScopesConfirmed(
   db: SqlTx,

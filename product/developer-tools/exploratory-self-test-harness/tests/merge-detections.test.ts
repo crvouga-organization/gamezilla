@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 import type {
   DetectionOutcome,
   DetectionReport,

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { pkceS256Challenge } from '@pkgs/auth-inhouse-shared-ts/pkce';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { pkceS256Challenge } from '@platform/sign-in-inhouse-shared/pkce';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
 import {
   buildAuthTrustedOrigins,
   isTrustedCallbackUrl,
-} from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/sign-in-inhouse-shared/trusted-origins';
 import fc from 'fast-check';
 
 describe('auth shared PBT', () => {

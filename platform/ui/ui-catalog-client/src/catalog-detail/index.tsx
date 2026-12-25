@@ -1,16 +1,16 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   CONTENT_EDGE_PADDING_STEP,
   useContentEdgePadding,
-} from '@pkgs/ui-root-client-ts/content-edge-padding';
-import { ScreenLargeTitle } from '@pkgs/ui-root-client-ts/screen-large-title';
-import { useScreenTitleContext } from '@pkgs/ui-root-client-ts/screen-title-context';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { useScreenTitleScroll } from '@pkgs/ui-root-client-ts/use-screen-title-scroll';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-client/content-edge-padding';
+import { ScreenLargeTitle } from '@platform/ui-client/screen-large-title';
+import { useScreenTitleContext } from '@platform/ui-client/screen-title-context';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { useScreenTitleScroll } from '@platform/ui-client/use-screen-title-scroll';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { CatalogItem } from '@platform/ui-shared/catalog-item';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { CatalogDetailNav } from '../catalog-detail-nav/index';

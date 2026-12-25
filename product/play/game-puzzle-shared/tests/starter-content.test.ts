@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { puzzleContentPublished } from '@libs/game-puzzle-shared-ts/content-queries';
-import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { puzzleContentPublished } from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
 import {
   STARTER_CONTENT_OWNER,
   seedStarterContent,
   starterContentProblems,
-} from '@libs/game-puzzle-shared-ts/starter-content';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/starter-content';
 import { type ContentFixture, withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';
 import { rowQuery } from './query-rows';

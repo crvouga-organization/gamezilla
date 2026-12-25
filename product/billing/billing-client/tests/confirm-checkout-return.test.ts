@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   checkoutSessionId,
   confirmCheckoutReturn,
-} from '@libs/billing-client-ts/confirm-checkout-return';
+} from '@product/billing-client/confirm-checkout-return';
 
 describe('confirmCheckoutReturn', () => {
   test('a paid return with a checkout id confirms it and refreshes', async () => {

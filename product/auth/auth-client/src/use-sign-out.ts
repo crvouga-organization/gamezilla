@@ -1,9 +1,9 @@
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
+import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import { useAuthClientPort } from './auth-client-provider';
 import { useSignOutIntent } from './sign-out-intent';
 

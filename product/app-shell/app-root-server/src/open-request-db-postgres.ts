@@ -1,23 +1,23 @@
 // @api-wall-ok
 
-import type { RequestDb } from '@libs/app-root-shared-ts/open-request-db';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { observeSync } from '@pkgs/observability-root-shared-ts/span';
+import type { Timers } from '@platform/clock-shared/types';
+import { beginSyncMeasurement } from '@platform/observability-shared/metric-contract';
+import { observeSync } from '@platform/observability-shared/span';
 import {
   adaptPgClientAsPool,
   type OpenPgClientResult,
   openPgClientWithReadLanes,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
+} from '@platform/sql-client-postgres-server/connect';
 import type {
   PostgresSqlClient,
   SqlClient,
   SqlTransactionMode,
   SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql, { type Sql, type Value } from '@platform/sql-shared/sql';
+import type { RequestDb } from '@product/app-root-shared/open-request-db';
 import { WORKER_PG_CLIENT_OPTIONS } from './open-readiness-db-postgres';
 
 type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;

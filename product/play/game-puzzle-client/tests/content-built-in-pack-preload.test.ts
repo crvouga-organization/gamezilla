@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   contentPreloadPlan,
   contentSubscriptionPlan,
-} from '@libs/game-puzzle-client-ts/content-subscription-plan';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import type { ContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-puzzle-client/content-subscription-plan';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import { markWritten } from '@product/moderation-shared/user-written';
+import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import { createSignal } from 'solid-js';
 
 const GAME_ID = 'garden';

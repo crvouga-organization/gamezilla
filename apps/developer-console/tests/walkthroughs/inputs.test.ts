@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   type InputMark,
   inputs,
-} from '@pkgs/experience-harness-ts/input-contracts';
-import { annotations, project } from '@pkgs/experience-harness-ts/inputs';
+} from '@product/experience-harness/input-contracts';
+import { annotations, project } from '@product/experience-harness/inputs';
 
 const canvas = { width: 1280, height: 720, offset: 1.25 };
 const press: InputMark = {

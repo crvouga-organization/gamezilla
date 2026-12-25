@@ -4,12 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/postgres-sqlite-compat-shared-ts#src",
-        "@pkgs/sql-client-postgres-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/postgres-sqlite-compat-shared#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src"
       ]
     }
   }

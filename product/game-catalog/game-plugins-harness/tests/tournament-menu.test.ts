@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { gameChoices } from '@libs/game-menu-client-ts/game-menu-choices';
+import { gameChoices } from '@product/game-menu-client/game-menu-choices';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   goBackInGame,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

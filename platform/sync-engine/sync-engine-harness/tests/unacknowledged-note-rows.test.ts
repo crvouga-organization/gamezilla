@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
 import {
   createSpace,
   joinSpace,
   setSpaceNote,
-} from '@pkgs/sync-engine-harness-ts/membership-mutations';
-import { SPACE_MEMBERSHIP_SESSION } from '@pkgs/sync-engine-harness-ts/membership-query';
-import { hasTopic, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
+} from '@platform/sync-engine-harness/membership-mutations';
+import { SPACE_MEMBERSHIP_SESSION } from '@platform/sync-engine-harness/membership-query';
+import { hasTopic, liveNotes } from '@platform/sync-engine-harness/reads';
 import {
   addClient,
   mutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/regression-actions';
 import {
   crash,
   httpFault,
   restart,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import { subscribedTopics } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { roomTopic } from '@pkgs/sync-engine-harness-ts/topics';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
+import { subscribedTopics } from '@platform/sync-engine-harness/sync-observations';
+import { roomTopic } from '@platform/sync-engine-harness/topics';
 
 for (const interrupted of [false, true]) {
   test(`a lost mutation response keeps one note row per replica${interrupted ? ' across immediate restart' : ''}`, async () => {

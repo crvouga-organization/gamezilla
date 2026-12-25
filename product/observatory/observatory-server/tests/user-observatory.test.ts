@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
-import { LIVE_ONLINE_WINDOW_MS } from '@libs/observatory-shared-ts/live-session';
+import { UserObservatory } from '@product/observatory-server/user-observatory';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-session';
 import { observatoryFixture } from './observatory-fixture';
 
 const BROWSING = { place: 'spaces', activity: 'browsing', game: null } as const;

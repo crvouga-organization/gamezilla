@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

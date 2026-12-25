@@ -1,13 +1,13 @@
-import { confirmAccountDeletionMutation } from '@libs/account-privacy-shared-ts/confirm-account-deletion-mutation';
-import { useSignOut } from '@libs/auth-client-ts/use-sign-out';
-import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { Decision } from '@platform/policy-shared/decision';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { confirmAccountDeletionMutation } from '@product/account-privacy-shared/confirm-account-deletion-mutation';
+import { useSignOut } from '@product/auth-client/use-sign-out';
+import { usePermissions } from '@product/permissions-client/use-permissions';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createMemo, createSignal } from 'solid-js';
 import { privacyDenial } from './privacy-denial';
 

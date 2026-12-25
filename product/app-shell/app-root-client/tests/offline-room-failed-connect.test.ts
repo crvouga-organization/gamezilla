@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { createOfflineRoomTransport } from '@libs/app-root-client-ts/offline-network-realtime';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { ClientTransportHandlers } from '@pkgs/room-root-shared-ts/transport';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { ClientTransportHandlers } from '@platform/room-shared/transport';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { createOfflineRoomTransport } from '@product/app-root-client/offline-network-realtime';
 import { silentOfflineLogger } from './offline-test-logger';
 
 // regression: offline-room-failed-connect-strands-host

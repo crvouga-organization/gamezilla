@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
-import { recordingDriver } from '@pkgs/ui-testing-root-shared-ts/recording-driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { recordingDriver } from '@platform/ui-testing-shared/recording-driver';
 import type {
   StepMeta,
   StepRecorder,
-} from '@pkgs/ui-testing-root-shared-ts/step-recorder';
-import { performUiOp } from '@pkgs/ui-testing-root-shared-ts/ui-op';
+} from '@platform/ui-testing-shared/step-recorder';
+import { performUiOp } from '@platform/ui-testing-shared/ui-op';
 
 type FakeTree = { readonly spawn: (path: string[]) => DriverNode };
 

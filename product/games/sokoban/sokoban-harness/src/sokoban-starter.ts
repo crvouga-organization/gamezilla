@@ -1,14 +1,14 @@
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   packCompletionsOnDevice,
   packProgressOnDevice,
   shippedEditions,
-} from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { openLibraryEntry } from '@libs/game-puzzle-harness-ts/content-screen-places';
-import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-example';
-import { disconnectContentDevice } from '@libs/game-puzzle-harness-ts/offline-actions';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-puzzle-harness/content-game-reads';
+import { openLibraryEntry } from '@product/game-puzzle-harness/content-screen-places';
+import { mountContentExample } from '@product/game-puzzle-harness/mount-content-example';
+import { disconnectContentDevice } from '@product/game-puzzle-harness/offline-actions';
+import { titleText } from '@product/game-puzzle-harness/title-text';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 import { fireEvent } from '@solidjs/testing-library';
 import { completeOnScreen } from './sokoban-play';
 import {

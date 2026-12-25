@@ -31,7 +31,7 @@ test('the local pool is as large as the deployed one', () => {
   const module = readFileSync(
     join(
       import.meta.dir,
-      '../../../libs/infra-shared-ts/tofu/modules/database/main.tf'
+      '../../../product/infrastructure/infra-shared/tofu/modules/database/main.tf'
     ),
     'utf8'
   );

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import '@libs/harness-ts/define';
-import { validateJourneySteps } from '@libs/runtime-harness-ts/journeys.steps';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+import '@product/test-world-harness/define';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import { validateJourneySteps } from '@product/app-shell-harness/journeys.steps';
 
 test('shared journey discovery preserves existing families and registers every bot start', () => {
   const examples = [

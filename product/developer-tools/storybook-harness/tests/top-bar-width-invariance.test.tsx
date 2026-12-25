@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { AppBar } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import { HouseIcon } from '@pkgs/ui-root-client-ts/icons';
-import { OpeningDirectory } from '@pkgs/ui-root-client-ts/opening-directory';
+import { AppBar } from '@platform/ui-client/app-bar';
+import { AppFrame } from '@platform/ui-client/app-frame';
+import { HouseIcon } from '@platform/ui-client/icons';
+import { OpeningDirectory } from '@platform/ui-client/opening-directory';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { renderUi } from './render';
 
 afterEach(cleanup);
 
-const REPO_ROOT = join(import.meta.dir, '../../..');
+const REPO_ROOT = join(import.meta.dir, '../../../..');
 
 function readStylesheet(relativePath: string): string {
   return readFileSync(join(REPO_ROOT, relativePath), 'utf8');
@@ -86,14 +86,14 @@ function appBarFixture(): JSX.Element {
 describe('shell max-width invariance', () => {
   test('AppBar and SpaceBar share one Bar frame locked to --ui-max-width-wide while skin.css and side-rail never override shell regions', () => {
     const barCss = readStylesheet(
-      'pkgs/ui-root-client-ts/src/app-bar/bar-surface.module.css'
+      'platform/ui/ui-client/src/app-bar/bar-surface.module.css'
     );
     const spaceBarCss = readStylesheet(
-      'pkgs/space-ui-client-ts/src/space-shell/space-shell.module.css'
+      'product/spaces/space-ui-client/src/space-shell/space-shell.module.css'
     );
-    const skinCss = readStylesheet('pkgs/ui-root-client-ts/skin.css');
+    const skinCss = readStylesheet('platform/ui/ui-client/skin.css');
     const sideRailCss = readStylesheet(
-      'pkgs/game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+      'product/play/game-ui-client/src/game-session-layout/side-rail.module.css'
     );
 
     expect(barCss).toMatch(
@@ -188,7 +188,7 @@ describe('unified top-bar frame', () => {
   });
 
   test('ghost top-bar controls suppress duplicate clickableTint overlays and keep danger-ghost WCAG AA contrast over --ui-color-surface', () => {
-    const keysCss = readStylesheet('pkgs/ui-root-client-ts/skin-keys.css');
+    const keysCss = readStylesheet('platform/ui/ui-client/skin-keys.css');
     expect(keysCss).toMatch(
       /\.btn\[data-face\$="-ghost"\]::after\s*\{[^}]*display:\s*none;/
     );

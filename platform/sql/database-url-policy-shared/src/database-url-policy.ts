@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export type DatabaseUrlPolicyOptions = {
   readonly productionHostnames?: readonly string[];

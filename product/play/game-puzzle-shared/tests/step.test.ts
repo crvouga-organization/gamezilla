@@ -3,7 +3,7 @@ import {
   nextForwardSolveIdx,
   prevSolveIdx,
   resolveSeekSolveIdx,
-} from '@libs/game-puzzle-shared-ts/step';
+} from '@product/game-puzzle-shared/step';
 
 describe('stepping through a line', () => {
   test('prevSolveIdx rewinds one ply at a time', () => {

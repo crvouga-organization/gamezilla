@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
-import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
-import { chessDaily } from '@libs/chess-puzzle-shared-ts/chess-daily-puzzles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { chessPackageRootFromLoadFileModule } from '@product/chess-puzzle-server/load-file';
+import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@product/chess-puzzle-server/load-file-constants';
+import { chessDaily } from '@product/chess-puzzle-shared/chess-daily-puzzles';
 
 test('chess days are of moderate difficulty and are all in the shipped load file', async () => {
   const text = await Bun.file(

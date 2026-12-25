@@ -1,17 +1,17 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import sql, { empty } from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   PUZZLE_INTERACTION_KIND,
   type PuzzleInteractionKind,
   type PuzzleInteractionRow,
-} from '@libs/game-puzzle-shared-ts/interaction-entities';
+} from '@product/game-puzzle-shared/interaction-entities';
 import {
   CHESS_PUZZLE_INTERACTION_LIMIT,
   newestPuzzleInteractions,
-} from '@libs/game-puzzle-shared-ts/interactions-query';
-import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import sql, { empty } from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-puzzle-shared/interactions-query';
+import { puzzleNamespaceCondition } from '@product/game-puzzle-shared/puzzle-namespace';
 import {
   type Accessor,
   createEffect,

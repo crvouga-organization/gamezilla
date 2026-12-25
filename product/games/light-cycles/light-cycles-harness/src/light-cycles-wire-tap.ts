@@ -1,21 +1,21 @@
-import { simulationDevicePayload } from '@libs/game-session-harness-ts/simulation-device-room';
-import {
-  type SimulationInputPayload,
-  type SimulationSnapshotPayload,
-  SimulationStateChanged,
-  SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   ROOM_SERVER_ENDPOINT,
   type RoomServerIngress,
-} from '@pkgs/room-root-harness-ts/network';
+} from '@platform/room-harness/network';
 import {
   type ClientToServerWire,
   parseClientToServerWire,
   parseServerToClientWire,
   type ServerToClientWire,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import { simulationDevicePayload } from '@product/game-session-harness/simulation-device-room';
+import {
+  type SimulationInputPayload,
+  type SimulationSnapshotPayload,
+  SimulationStateChanged,
+  SubmitSimulationInput,
+} from '@product/game-simulation-shared/simulation-messages';
 
 export type WireTally = {
   frames: number;

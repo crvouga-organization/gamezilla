@@ -1,8 +1,8 @@
-import type { SpaceDeviceControls } from '@libs/spaces-shared-ts/space-device-control';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assert } from '@platform/assert-shared/singleton';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import type { RoomActor } from '@platform/room-shared/types';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SpaceDeviceControls } from '@product/spaces-shared/space-device-control';
 import * as z from 'zod';
 
 const ns = createMessageNamespace('game-simulation');

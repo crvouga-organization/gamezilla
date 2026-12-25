@@ -1,6 +1,6 @@
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import type { GetFreshTokenOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import type { GetFreshTokenOptions } from '@platform/sign-in-shared/auth-client-port';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { Accessor } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 

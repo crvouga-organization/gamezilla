@@ -6,14 +6,14 @@ import {
   ownerOf,
   pairOf,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { matchPresence } from '@libs/game-matchmaking-shared-ts/match-presence';
-import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
+import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { nextVictoryMove, told } from './matched-game';
 import { deviceOffline } from './matched-game-connection';

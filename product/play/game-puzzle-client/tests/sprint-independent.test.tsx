@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   type SprintPuzzle,
   sprintMove,
-} from '@libs/game-puzzle-client-ts/puzzle-sprint';
+} from '@product/game-puzzle-client/puzzle-sprint';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { game, mountSprint } from './sprint-fixture';

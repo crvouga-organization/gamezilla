@@ -1,10 +1,10 @@
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
   establishQuoridor,
   type QuoridorSetup,
   quoridorView,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
-import { isObjectRecord } from '@libs/quoridor-harness-ts/quoridor-json-shape';
+} from '@product/quoridor-harness/quoridor-actions';
+import { isObjectRecord } from '@product/quoridor-harness/quoridor-json-shape';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type QuoridorWorld = Pick<HarnessWorld, 's' | 'memo'>;
 type QuoridorBoard = Awaited<ReturnType<typeof viewQuoridor>>;

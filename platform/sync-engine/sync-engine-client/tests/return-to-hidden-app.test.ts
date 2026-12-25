@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
 type WhileHidden = (runtime: SubscriptionRuntime, scope: string) => void;

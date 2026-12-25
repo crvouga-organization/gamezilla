@@ -1,14 +1,14 @@
-import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
-import { tapFindOpponent } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
+import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey';
+import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multiplayer-time-control-gesture';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { deal, hand, mover } from './actions/arcade';
 import { command, opening } from './actions/matches';
 import { formMatch, queue } from './actions/play';

@@ -1,17 +1,17 @@
-import { sha256BytesHex } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
+import { sha256BytesHex } from '@platform/sync-engine-results-shared/blob-bytes';
 import {
   mutationExecutorRegistry,
   requireAction,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import {
   continueOperation,
   rejectOperation,
   retryOperation,
-} from '@pkgs/sync-engine-server-ts/operation-errors';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-server/operation-errors';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import type { FakeProvider } from './fake-provider';
 import { ProviderError } from './fake-provider';

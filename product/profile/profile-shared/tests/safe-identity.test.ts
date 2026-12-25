@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { avatarConfigJson } from '@libs/profile-shared-ts/avatar-mutation-argument';
-import { generateRandomUsername } from '@libs/profile-shared-ts/username-generator';
+} from '@product/moderation-shared/policy';
+import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import { avatarConfigJson } from '@product/profile-shared/avatar-mutation-argument';
+import { generateRandomUsername } from '@product/profile-shared/username-generator';
 
 test('never assign an unchecked fallback when every name was refused', () => {
   expect(() =>

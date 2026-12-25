@@ -9,11 +9,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
-import { liveScreenPaths } from '@apps/product-ts/live-screen-paths';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { liveScreenPaths } from '@apps/stack/live-screen-paths';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   healthTestArguments,
   healthTestEnvironment,
@@ -64,11 +64,11 @@ function defineStubTests(): void {
     try {
       const featureStubs = writeFeatureStubs(
         STANDARD,
-        [join(REPO_ROOT, 'specs/app-shell/serving-people.feature')],
+        [join(REPO_ROOT, 'product/app-shell/specs/serving-people.feature')],
         dirs
       );
       const objectiveStubs = writeSloStubs(
-        [join(REPO_ROOT, 'specs/app-shell/availability.openslo.yaml')],
+        [join(REPO_ROOT, 'product/app-shell/specs/availability.openslo.yaml')],
         dirs,
         'prd'
       );
@@ -82,8 +82,8 @@ function defineStubTests(): void {
         join(import.meta.dir, '../../package.json')
       );
       for (const [stubs, packageName] of [
-        [featureStubs, '@pkgs/gherkin-server-ts'],
-        [objectiveStubs, '@pkgs/openslo-server-ts'],
+        [featureStubs, '@platform/gherkin-server'],
+        [objectiveStubs, '@platform/openslo-server'],
       ] as const) {
         expect(stubs).toHaveLength(1);
         const source = readFileSync(
@@ -112,7 +112,7 @@ function defineLiveEntryTests(): void {
     mkdirSync(resolve(import.meta.dir, '../../.cache'), { recursive: true });
     writeFileSync(
       fixture,
-      "import '../tests/steps/index';\nimport { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';\nimport { expect, test } from 'bun:test';\ntest('live entry and S3 transport load', () => {\n  expect(process.env['SECRETS_ENV']).toBe('dev');\n  expect(createS3ObjectStore({ endpoint: 'http://127.0.0.1:1', bucket: 'health-loader', region: 'us-east-1', accessKeyId: 'local', secretAccessKey: 'local', rootPrefix: 'health-loader/', http: { fetch: async () => { throw new Error('constructing a transport cannot request HTTP'); } } })).toBeDefined();\n});\n"
+      "import '../tests/steps/index';\nimport { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';\nimport { expect, test } from 'bun:test';\ntest('live entry and S3 transport load', () => {\n  expect(process.env['SECRETS_ENV']).toBe('dev');\n  expect(createS3ObjectStore({ endpoint: 'http://127.0.0.1:1', bucket: 'health-loader', region: 'us-east-1', accessKeyId: 'local', secretAccessKey: 'local', rootPrefix: 'health-loader/', http: { fetch: async () => { throw new Error('constructing a transport cannot request HTTP'); } } })).toBeDefined();\n});\n"
     );
     try {
       const result = spawnSync(
@@ -249,14 +249,20 @@ function defineBrowserFreeLaneTests(): void {
         allSpecs().filter((path) => path.endsWith('.feature'))
       );
       const browserFree = lanes.browserFree.map(uri);
-      expect(browserFree).toContain('specs/profile/finding-a-person.feature');
       expect(browserFree).toContain(
-        'specs/app-shell/declared-environment.feature'
+        'product/profile/specs/finding-a-person.feature'
+      );
+      expect(browserFree).toContain(
+        'product/app-shell/specs/declared-environment.feature'
       );
       const browser = lanes.browser.map(uri);
       expectBrowserChecks(browser);
-      expect(browser).toContain('specs/journeys/numberlink-packs.feature');
-      expect(browser).toContain('specs/battleship/battleship-health.feature');
+      expect(browser).toContain(
+        'product/journeys/specs/numberlink-packs.feature'
+      );
+      expect(browser).toContain(
+        'product/games/battleship/specs/battleship-health.feature'
+      );
       expect(browser.filter((path) => browserFree.includes(path))).toEqual([]);
     });
 

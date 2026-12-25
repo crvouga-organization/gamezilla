@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  findNewOpponentMutation,
-  findOpponentMutation,
-} from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { opponentSearchGuard } from '@libs/game-session-server-ts/opponent-search-guard';
-import {
-  GameSessionsAttr,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationAuthorizeCtx,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { opponentSearchGuard } from '@product/game-session-server/opponent-search-guard';
+import {
+  GameSessionsAttr,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const ACTOR = 'player-1';
 const SPACE_ID = 'space-1';

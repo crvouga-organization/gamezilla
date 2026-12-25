@@ -1,7 +1,7 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { assertNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import { assertKvRecord } from './assert-kv-record';
 import type { Kv, KvRecord } from './interface';
 

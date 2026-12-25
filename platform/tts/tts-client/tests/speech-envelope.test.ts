@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   computeRmsEnvelope,
   extractSpeechEnvelope,
-} from '@pkgs/tts-root-client-ts/speech-envelope';
+} from '@platform/tts-client/speech-envelope';
 
 const originalOffline = Object.getOwnPropertyDescriptor(
   globalThis,

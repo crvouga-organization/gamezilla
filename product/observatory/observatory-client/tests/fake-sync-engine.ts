@@ -1,4 +1,4 @@
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 
 function unusedMember(): never {
   throw new Error('sync engine member is not used by this test');

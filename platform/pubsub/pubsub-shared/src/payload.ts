@@ -1,4 +1,4 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
 
 export const PAYLOAD_MAX_BYTES = 32 * 1024;
 

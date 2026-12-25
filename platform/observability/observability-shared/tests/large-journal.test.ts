@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 // regression: local-diagnostic-journal-overflows-argument-limit
 // regression: local-diagnostic-journal-reparses-identical-records

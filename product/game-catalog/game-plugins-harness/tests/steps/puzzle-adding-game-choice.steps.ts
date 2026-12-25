@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { addPuzzlesOfGame } from '@libs/game-session-harness-ts/puzzle-file-game';
+import { addPuzzlesOfGame } from '@product/game-session-harness/puzzle-file-game';
 import {
   choosePuzzleFileGame,
   gamesWithoutPuzzleFile,
   lookForPuzzleFileGames,
   moveToEnvironmentWithoutPuzzleFiles,
   readPuzzleFileGames,
-} from '@libs/game-session-harness-ts/puzzle-file-games';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { recall, remember } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-file-games';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 import { memoStrings } from './memo-values';
 import { puzzleGameId, required } from './puzzle-world';
 

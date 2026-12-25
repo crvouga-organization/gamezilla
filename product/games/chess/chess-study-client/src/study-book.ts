@@ -1,14 +1,14 @@
-import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
-import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
-import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
+import { useClock } from '@platform/clock-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
 import {
   jsonKvCodec,
   type KvStateCodec,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/kv-shared/kv-state-codec';
+import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
+import type { Run } from '@product/chess-puzzle-shared/study-run';
+import { parseFen } from '@product/chess-rules-shared/fen';
+import { parseUci } from '@product/chess-rules-shared/uci';
 import { play, type StudyMove } from './study-lines';
 import {
   branchNotes,

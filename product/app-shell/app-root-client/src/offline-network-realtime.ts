@@ -1,13 +1,10 @@
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 

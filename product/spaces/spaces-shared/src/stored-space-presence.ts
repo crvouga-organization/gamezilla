@@ -1,11 +1,11 @@
-import type { SpacePresenceRole } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   getRequestReadScope,
   type RequestReadScope,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
 
 import { spaceUserEntityId } from './participation-ids';
 import { isSpaceHostActor } from './space-participation-policy';

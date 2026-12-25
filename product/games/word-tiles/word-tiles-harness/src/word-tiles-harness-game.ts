@@ -1,13 +1,13 @@
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import {
   assertHarnessGame,
   type TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import {
   wordTiles3GameClient,
   wordTiles4GameClient,
   wordTilesGameClient,
-} from '@libs/word-tiles-client-ts/word-tiles-game-client';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/word-tiles-client/word-tiles-game-client';
 import {
   WORD_TILES_3_PLAYABLE,
   WORD_TILES_4_PLAYABLE,

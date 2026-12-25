@@ -1,5 +1,5 @@
-import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export async function retryMutationTransaction<T>(
   db: SqlClient,

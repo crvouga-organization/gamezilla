@@ -1,8 +1,8 @@
-import { useClipboard } from '@pkgs/device-client-ts/solid';
+import { useClipboard } from '@platform/device-client/solid';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { AccountDeviceDetailScreenView } from './account-device-detail-screen-view';

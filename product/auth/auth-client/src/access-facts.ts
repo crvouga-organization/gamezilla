@@ -1,12 +1,12 @@
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
 import {
   resolveIsSignedIn,
   resolveMyId,
-} from '@libs/auth-shared-ts/resolve-client-identity';
-import { resolveHasAuthSession } from '@libs/auth-shared-ts/session-capability';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/auth-shared/resolve-client-identity';
+import { resolveHasAuthSession } from '@product/auth-shared/session-capability';
 import { type Accessor, createMemo } from 'solid-js';
 import { useAccountIdRead } from './use-current-account-id';
 

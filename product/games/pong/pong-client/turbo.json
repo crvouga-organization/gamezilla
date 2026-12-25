@@ -4,16 +4,16 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-menu-client-ts#src",
-        "@libs/how-to-play-client-ts#src",
-        "@libs/pong-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-client-ts#src",
-        "@pkgs/game-board-ui-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/turn-game-client-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@product/game-board-ui-client#src",
+        "@product/game-menu-client#src",
+        "@product/how-to-play-client#src",
+        "@product/pong-shared#src",
+        "@product/turn-game-client#src"
       ]
     }
   }

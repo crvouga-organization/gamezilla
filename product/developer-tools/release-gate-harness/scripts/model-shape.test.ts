@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { campaignBindings } from '../conformance/campaigns';
 import { modelShapeProblems } from './model-shape';
 import { specCampaigns } from './spec-campaigns';
@@ -9,14 +9,14 @@ import { REPO_ROOT } from './spec-constants';
 import { writeWorkspaceRoot } from './workspace-root-fixture';
 
 function writeCampaignFixture(root: string): { system: string } {
-  const product = join(root, 'apps/product-ts');
+  const product = join(root, 'apps/stack');
   const system = join(root, 'specs/system');
   mkdirSync(product, { recursive: true });
   mkdirSync(system, { recursive: true });
   writeFileSync(
     join(product, 'package.json'),
     JSON.stringify({
-      name: '@apps/product-ts',
+      name: '@apps/stack',
       quintCampaignDomains: ['system'],
       scripts: {
         test: 'bun test tests/quint/simulation.test.ts tests/quint/effectiveness.test.ts',
@@ -25,7 +25,10 @@ function writeCampaignFixture(root: string): { system: string } {
     })
   );
   const task = {
-    inputs: ['$TURBO_ROOT$/specs/system/**', '$TURBO_ROOT$/specs/billing/**'],
+    inputs: [
+      '$TURBO_ROOT$/specs/system/**',
+      '$TURBO_ROOT$/product/billing/specs/**',
+    ],
   };
   writeFileSync(
     join(product, 'turbo.json'),
@@ -35,14 +38,14 @@ function writeCampaignFixture(root: string): { system: string } {
   );
   writeFileSync(
     join(system, 'access-sync.qnt'),
-    '// @spec-interpretation\n// Sources: specs/billing\nmodule access_sync {}\n'
+    '// @spec-interpretation\n// Sources: product/billing/specs\nmodule access_sync {}\n'
   );
   return { system };
 }
 
 function expectGatedCampaigns(root: string): void {
   const gated = campaignBindings(
-    new Set(['@apps/product-ts#test', '@apps/product-ts#test:contract']),
+    new Set(['@apps/stack#test', '@apps/stack#test:contract']),
     root
   );
   expect(gated.problems).toEqual([]);
@@ -61,7 +64,7 @@ function expectGatedCampaigns(root: string): void {
 function expectUngatedCampaigns(root: string): void {
   const ungated = campaignBindings(new Set(), root);
   expect(ungated.problems).toContain(
-    'system: the release gate does not run @apps/product-ts#test:contract'
+    'system: the release gate does not run @apps/stack#test:contract'
   );
   expect(ungated.specs[0]?.bound).toBe(false);
 }

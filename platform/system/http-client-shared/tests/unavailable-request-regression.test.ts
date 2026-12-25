@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
 
 // regression: unavailable-origin-parks-interactive-request
 test('an unavailable origin answers the caller instead of parking its mutation', async () => {

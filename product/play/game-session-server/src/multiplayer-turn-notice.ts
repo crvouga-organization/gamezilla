@@ -1,14 +1,14 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerLinkRoute } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import type { MultiplayerNoticePerson } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { multiplayerTurnNoticeSource } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import type { Notifications } from '@libs/notifications-server-ts/notifications-service';
-import { findNotificationBySource } from '@libs/notifications-server-ts/publish';
-import { TIME_CRITICAL_PRIORITY } from '@libs/notifications-shared-ts/notifications-sections';
-import type { PublishNotificationInput } from '@libs/notifications-shared-ts/publish-types';
-import type { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerLinkRoute } from '@product/game-matchmaking-shared/multiplayer-link';
+import type { MultiplayerNoticePerson } from '@product/game-matchmaking-shared/multiplayer-notices';
+import { multiplayerTurnNoticeSource } from '@product/game-matchmaking-shared/multiplayer-notices';
+import type { Notifications } from '@product/notifications-server/notifications-service';
+import { findNotificationBySource } from '@product/notifications-server/publish';
+import { TIME_CRITICAL_PRIORITY } from '@product/notifications-shared/notifications-sections';
+import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
+import type { ProfileReadRepository } from '@product/profile-shared/read-profile';
 import {
   turnNoticeTitle,
   turnReminderBody,

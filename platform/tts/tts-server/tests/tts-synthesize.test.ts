@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { InMemoryTtsProvider } from '@pkgs/tts-root-server-ts/in-memory-tts-provider';
+import { present } from '@platform/assert-shared/present';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { InMemoryTtsProvider } from '@platform/tts-server/in-memory-tts-provider';
 import {
   synthesizeWithCache,
   ttsObjectKey,
-} from '@pkgs/tts-root-server-ts/tts-synthesize';
-import type { TtsProvider } from '@pkgs/tts-root-shared-ts/tts-provider';
-import { TtsProviderError } from '@pkgs/tts-root-shared-ts/tts-provider';
-import { Voices } from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-server/tts-synthesize';
+import type { TtsProvider } from '@platform/tts-shared/tts-provider';
+import { TtsProviderError } from '@platform/tts-shared/tts-provider';
+import { Voices } from '@platform/tts-shared/tts-voice';
 
 const SAMPLE_INPUT = {
   text: 'Hello world',

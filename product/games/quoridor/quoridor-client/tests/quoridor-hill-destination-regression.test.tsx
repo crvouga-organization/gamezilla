@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { quoridorBoardCells } from '@libs/quoridor-client-ts/quoridor-board-cells';
-import { quoridorFrame } from '@libs/quoridor-client-ts/quoridor-frame';
+import { renderSquare } from '@product/quoridor-board-client/testing';
+import { quoridorBoardCells } from '@product/quoridor-client/quoridor-board-cells';
+import { quoridorFrame } from '@product/quoridor-client/quoridor-frame';
 import {
   encodeQuoridor,
   newQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { renderSquare } from '@pkgs/quoridor-board-client-ts/testing';
+} from '@product/quoridor-shared/quoridor';
 
 // regression: quoridor-hill-turn-coordinate-only
 test('opening Hill turn wording names the hill to the active player and the mover to everyone else', () => {

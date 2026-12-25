@@ -2,15 +2,15 @@ import { expect } from 'bun:test';
 import {
   bothBoards,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import { shownBoardPosition } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import { shownBoardPosition } from '@product/game-matchmaking-harness/multiplayer-review';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
 import {
   chooseMatchedPrivateSetup,
   matchedSetupBoardTakes,
-} from '@libs/game-session-harness-ts/matched-game-private-setup';
-import { Given, Then } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/matched-game-private-setup';
+import { Given, Then } from '@product/test-world-harness/define';
 import { daily } from './finding-an-opponent-world';
 import { firstMoves, told } from './matched-game';
 import { deviceOffline } from './matched-game-connection';

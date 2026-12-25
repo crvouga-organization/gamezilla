@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { present } from '@platform/assert-shared/present';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   WORD_TILES_3_HARNESS_GAME,
   WORD_TILES_4_HARNESS_GAME,
   WORD_TILES_HARNESS_GAME,
-} from '@libs/word-tiles-harness-ts/word-tiles-harness-game';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { wordTilesHands } from '@libs/word-tiles-shared-ts/word-tiles-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-harness/word-tiles-harness-game';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import { wordTilesHands } from '@product/word-tiles-shared/word-tiles-rules';
 
 const FINAL_SCORES = new Map([
   [WORD_TILES_HARNESS_GAME, [27, -6]],

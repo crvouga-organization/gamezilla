@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 import { reconcileAction } from './reconcile-sim';
 import { isProjectSimName, SIM_PROJECT_SLUG } from './sim-project';

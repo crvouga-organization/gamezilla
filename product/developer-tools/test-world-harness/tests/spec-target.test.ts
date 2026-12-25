@@ -1,31 +1,31 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import { registeredFeatureTarget } from '@libs/harness-ts/feature-targets';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { harnessExample } from '@libs/harness-ts/spec-target';
-import {
-  type HarnessWorld,
-  settingUp,
-  useHarnessWorld,
-} from '@libs/harness-ts/spec-world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { present } from '@platform/assert-shared/present';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { featureExamples, runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+} from '@platform/deterministic-scenario-shared/replay';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { featureExamples, runFeature } from '@platform/gherkin-server/bun-test';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import { registeredFeatureTarget } from '@product/test-world-harness/feature-targets';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
+import { harnessExample } from '@product/test-world-harness/spec-target';
+import {
+  type HarnessWorld,
+  settingUp,
+  useHarnessWorld,
+} from '@product/test-world-harness/spec-world';
 
 const options = {
-  packageName: '@libs/harness-ts',
+  packageName: '@product/test-world-harness',
   featureUri: 'specs/test/feature-target.feature',
   tags: '',
 };

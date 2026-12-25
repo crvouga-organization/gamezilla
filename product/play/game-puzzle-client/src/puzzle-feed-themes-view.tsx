@@ -1,13 +1,12 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { PuzzleThemes } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Subset } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Subset } from '@platform/ui-semantic-client/semantic-selection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { PuzzleThemes } from '@product/game-ui-client/game-menu-screen';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';

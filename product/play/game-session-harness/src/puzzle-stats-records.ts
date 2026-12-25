@@ -1,15 +1,19 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
 import {
   liveSpacePillShown,
   ownSpaceCard,
   showSpacesTab,
   waitActiveSpace,
-} from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { SHARED_SCREEN_MARK } from './game-navigation';
 import { PUZZLE_RATING_SCALE } from './puzzle-fixtures';
 import { POLL_MS, stripProbe, WAIT_MS } from './puzzle-screen-shared';

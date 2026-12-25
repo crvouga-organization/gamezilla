@@ -1,4 +1,4 @@
-import { chessBoardPromotionTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import { chessBoardPromotionTestId } from '@product/chess-board-core-shared/probe';
 import type { BoardWorld } from './board-world';
 export const readPromotionAccess = (w: BoardWorld) => ({
   names: (['q', 'r', 'b', 'n'] as const).map(

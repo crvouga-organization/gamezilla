@@ -1,13 +1,13 @@
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
 import {
   findNewOpponentMutation,
   findOpponentMutation,
-} from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+} from '@product/game-matchmaking-shared/find-opponent-mutation';
 import {
   type PlayStakes,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
+} from '@product/game-matchmaking-shared/match-choice';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import type {
   ActiveSearchSession,
   OptimisticMatchmaking,

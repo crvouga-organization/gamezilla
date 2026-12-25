@@ -467,7 +467,7 @@ function summarize(
 async function main(): Promise<void> {
   requireReleaseWorkflow(process.env);
   const envFile = new URL(
-    '../../infra-shared-ts/tofu/envs/prd.tfvars.json',
+    '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url
   );
   const { workerName, healthUrls } = productTargets(
@@ -486,7 +486,7 @@ async function main(): Promise<void> {
     commit: required('GITHUB_SHA'),
     crons: parseCrons(
       readFileSync(
-        new URL('../../../apps/product-ts/wrangler.toml', import.meta.url),
+        new URL('../../../../apps/stack/wrangler.toml', import.meta.url),
         'utf8'
       )
     ),

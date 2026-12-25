@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { playFirstAllowedHeartsCard } from '@libs/hearts-harness-ts/hearts-actions';
-import { secondDealFirstTrick } from '@libs/hearts-harness-ts/hearts-later-deals';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { playFirstAllowedHeartsCard } from '@product/hearts-harness/hearts-actions';
+import { secondDealFirstTrick } from '@product/hearts-harness/hearts-later-deals';
 import {
   heartsHandAfter,
   splitCommittedProposal,
-} from '@libs/hearts-harness-ts/hearts-lines';
-import type { HeartsView } from '@libs/hearts-harness-ts/hearts-view';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-lines';
+import type { HeartsView } from '@product/hearts-harness/hearts-view';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   cardsHeldBy,
   chosen,

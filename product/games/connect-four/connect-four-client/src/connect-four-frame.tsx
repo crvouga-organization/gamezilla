@@ -1,18 +1,5 @@
-import {
-  type ConnectFour,
-  decodeConnectFour,
-  legalColumns,
-  newConnectFour,
-  playStep,
-} from '@libs/connect-four-shared-ts/connect-four';
-import {
-  formatRulesAction,
-  parseRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
-import { poppableColumns } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   fixedPlayers,
   type GameFrame,
@@ -20,9 +7,22 @@ import {
   type GameOptionGroup,
   standingsByScore,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import {
+  type ConnectFour,
+  decodeConnectFour,
+  legalColumns,
+  newConnectFour,
+  playStep,
+} from '@product/connect-four-shared/connect-four';
+import {
+  formatRulesAction,
+  parseRulesAction,
+} from '@product/connect-four-shared/connect-four-steps';
+import { poppableColumns } from '@product/connect-four-shared/connect-four-variants';
+import { TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 

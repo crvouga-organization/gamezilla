@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { scanFile } from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import type { OperationWorld } from '@pkgs/sync-engine-harness-ts/operation-world';
-import type { WorldClient } from '@pkgs/sync-engine-harness-ts/result-world';
+import sql from '@platform/sql-shared/sql';
+import { scanFile } from '@platform/sync-engine-harness/operation-contracts';
+import type { OperationWorld } from '@platform/sync-engine-harness/operation-world';
+import type { WorldClient } from '@platform/sync-engine-harness/result-world';
 import { createWorldTracker } from './operation-world-fixture';
 
 const worlds = createWorldTracker();

@@ -11,7 +11,7 @@ const CHILD_ARGUMENTS = [
   '--conditions=browser',
   '--conditions=development',
   '--preload',
-  '@pkgs/bun-test-solid-client-ts/register',
+  '@platform/bun-test-solid-client/register',
   PRINT_ENTRY,
 ];
 

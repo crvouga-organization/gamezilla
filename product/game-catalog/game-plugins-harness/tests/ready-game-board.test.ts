@@ -1,17 +1,20 @@
 import { expect, test } from 'bun:test';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
+import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
 import {
   establishGameSession,
   joinGameSessions,
   returnToGameSessions,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { restartApp } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront, visible } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { QUORIDOR_HARNESS_GAME } from '@libs/quoridor-harness-ts/quoridor-harness-game';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/game-session-lineup';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { QUORIDOR_HARNESS_GAME } from '@product/quoridor-harness/quoridor-harness-game';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { restartApp } from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import {
+  bringToFront,
+  visible,
+} from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 
 const game = QUORIDOR_HARNESS_GAME.shared.id;

@@ -14,7 +14,7 @@ import { parseArgs } from 'node:util';
 import {
   parseBaselineSnapshot,
   parseShardOutput,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import {
   buildBaselineSnapshot,
   buildShardProfile,
@@ -23,8 +23,8 @@ import {
   type ShardOutput,
   summarizeShards,
   type UiQualitySummary,
-} from '@pkgs/experience-coverage-harness-ts/report';
-import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/experience-coverage-harness/report';
+import type { VlmCritique } from '@product/ui-quality-shared/types';
 import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import { scenarioInventory } from './ci-size';
 import { stageComparisons } from './comparisons';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { withScenarioCleanup } from '@pkgs/gherkin-server-ts/scenario-cleanup';
+import { withScenarioCleanup } from '@platform/gherkin-server/scenario-cleanup';
 
 function aggregateOf(value: unknown): AggregateError {
   if (value instanceof AggregateError) return value;

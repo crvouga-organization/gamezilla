@@ -7,14 +7,14 @@
       "domain": "spaces",
       "system": "space.rooms",
       "sources": [
-        "libs/spaces-shared-ts",
-        "libs/spaces-client-ts",
-        "libs/spaces-device-shared-ts",
-        "libs/permissions-shared-ts",
-        "libs/game-session-shared-ts",
-        "pkgs/room-root-client-ts",
-        "pkgs/room-root-server-ts",
-        "pkgs/room-root-harness-ts"
+        "product/spaces/spaces-shared",
+        "product/spaces/spaces-client",
+        "product/spaces/spaces-device-shared",
+        "product/permissions/permissions-shared",
+        "product/play/game-session-shared",
+        "platform/room/room-client",
+        "platform/room/room-server",
+        "platform/room/room-harness"
       ],
       "mechanisms": [
         "model-based",
@@ -103,7 +103,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the devices and how many timers they still run",
-      "basis": "pkgs/room-root-client-ts/tests/room-sync-retry.test.ts",
+      "basis": "platform/room/room-client/tests/room-sync-retry.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -115,7 +115,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the author, the event and its place in the log",
-      "basis": "pkgs/room-root-harness-ts/tests/session-readmission.contract.test.ts",
+      "basis": "platform/room/room-harness/tests/session-readmission.contract.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -127,7 +127,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the host and its place in the log",
-      "basis": "specs/spaces/space-host-leaves.feature",
+      "basis": "product/spaces/specs/space-host-leaves.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -139,7 +139,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the devices that differ and what they still have to send",
-      "basis": "specs/spaces/space-interruption-recovery.feature",
+      "basis": "product/spaces/specs/space-interruption-recovery.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
     },
@@ -151,7 +151,7 @@
       "timing": "closed",
       "severity": "medium",
       "evidence": "the devices and how many timers they still run",
-      "basis": "pkgs/room-root-client-ts/src/room-client.ts",
+      "basis": "platform/room/room-client/src/room-client.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -163,7 +163,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the author, the event and its place in the log",
-      "basis": "specs/spaces/space-device-control.feature",
+      "basis": "product/spaces/specs/space-device-control.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -175,7 +175,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people seated and the people who are members",
-      "basis": "specs/spaces/space-lifecycle.feature",
+      "basis": "product/spaces/specs/space-lifecycle.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -187,7 +187,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the author, the event and its place in the log",
-      "basis": "specs/spaces/space-device-control.feature",
+      "basis": "product/spaces/specs/space-device-control.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -199,7 +199,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the author, the event and its place in the log",
-      "basis": "specs/spaces/space-roles.dmn",
+      "basis": "product/spaces/specs/space-roles.dmn",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -211,7 +211,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the author, the event and its place in the log",
-      "basis": "specs/spaces/space-roles.dmn",
+      "basis": "product/spaces/specs/space-roles.dmn",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -223,7 +223,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the author, the event and its place in the log",
-      "basis": "specs/spaces/space-roles.dmn",
+      "basis": "product/spaces/specs/space-roles.dmn",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -235,7 +235,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the commands nobody asked for, by kind",
-      "basis": "specs/app-shell/cost-efficiency.openslo.yaml",
+      "basis": "product/app-shell/specs/cost-efficiency.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -247,7 +247,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
-      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -259,7 +259,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the devices and how long they have waited",
-      "basis": "pkgs/room-root-client-ts/tests/room-sync-retry.test.ts",
+      "basis": "platform/room/room-client/tests/room-sync-retry.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -271,7 +271,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the people seated and the stopped mark",
-      "basis": "specs/spaces/space-stop.feature",
+      "basis": "product/spaces/specs/space-stop.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

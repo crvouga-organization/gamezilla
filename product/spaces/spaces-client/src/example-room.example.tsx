@@ -1,30 +1,30 @@
-import { GameSelected } from '@libs/spaces-shared-ts/games';
-import { composeSpaceRoomModule } from '@libs/spaces-shared-ts/load-game-plugins';
-import {
-  SpaceHostObserved,
-  SpaceSeatJoined,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   isMessageEnvelope,
   type Message,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   type LoopbackRoomHost,
   LoopbackRoomTransport,
-} from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type { RoomAttachment } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { LogEntry, RoomActor } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-adapter-memory-shared/loopback-transport';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import type { RoomAttachment } from '@platform/room-shared/room-server-types';
+import type { LogEntry, RoomActor } from '@platform/room-shared/types';
 import {
   type ClientToServerWire,
   parseClientToServerWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/wire';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
+import { GameSelected } from '@product/spaces-shared/games';
+import { composeSpaceRoomModule } from '@product/spaces-shared/load-game-plugins';
+import {
+  SpaceHostObserved,
+  SpaceSeatJoined,
+} from '@product/spaces-shared/space-members-messages';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import { AVERY } from './example-people.example';
 import type { ExampleSpace } from './example-spaces.example';
 import type { CreateRoomTransport } from './room-transport-factory';

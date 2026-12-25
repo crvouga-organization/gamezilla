@@ -1,4 +1,4 @@
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
+import { isSquare } from '@product/chess-rules-shared/squares';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 

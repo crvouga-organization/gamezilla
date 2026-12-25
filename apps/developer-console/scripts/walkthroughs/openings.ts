@@ -1,17 +1,17 @@
 // @io-wall-ok process clock
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { appBooted } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import { movedScreens } from '@libs/runtime-harness-ts/moved-screens';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { appBooted } from '@product/app-shell-harness/anonymous-gestures';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
+import { movedScreens } from '@product/app-shell-harness/moved-screens';
+import { journey } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import * as z from 'zod';
 import { open } from './actions/people';
 import { root } from './environment';
@@ -37,7 +37,7 @@ function screenInventory() {
  console.log(JSON.stringify({paths:await liveScreenPaths(),observer:screenOpeningObserverScript()}));
  `,
     ],
-    { cwd: join(root, 'apps/product-ts'), encoding: 'utf8' }
+    { cwd: join(root, 'apps/stack'), encoding: 'utf8' }
   );
   return inventory.parse(JSON.parse(result));
 }

@@ -1,4 +1,4 @@
 export {
   productRouteFeatures,
   routeProblems,
-} from '@libs/harness-ts/product-journey';
+} from '@product/test-world-harness/product-journey';

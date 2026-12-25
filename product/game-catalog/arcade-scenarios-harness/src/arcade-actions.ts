@@ -1,12 +1,12 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
 import {
   anyPick,
   chosen,
   nextPick,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@product/game-scenarios-harness/draws';
 import type { ArcadeMatch } from './arcade-match';
 import {
   hear,

@@ -1,10 +1,10 @@
+import { plural, t } from '@lingui/core/macro';
 import type {
   DailyScore,
   DailyStanding,
   DailyStreak,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { plural, t } from '@lingui/core/macro';
+} from '@product/game-puzzle-daily-shared/daily-results';
+import { formatPuzzleClock } from '@product/game-puzzle-shared/puzzle-clock';
 
 const STARS = 3;
 

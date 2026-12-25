@@ -1,14 +1,22 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
+import type { variantLine } from '@product/chess-rules-shared/variant';
 import {
   type Entry,
   LIMIT,
   LINE_NAME_LIMIT,
   type StudyBook,
-} from '@libs/chess-study-client-ts/study-book';
+} from '@product/chess-study-client/study-book';
 import {
   COMMENT_LIMIT,
   MARK_LIMIT,
   NAG_LIMIT,
-} from '@libs/chess-study-client-ts/study-notes';
+} from '@product/chess-study-client/study-notes';
 import {
   canonicalPosition,
   exportLine,
@@ -21,21 +29,13 @@ import {
   type PgnGame,
   parseGames,
   pgnHeader,
-} from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-pgn';
 import {
   analysis,
   type Session,
   type StudyState,
   savedBranches,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { readNotation, writePgn } from '@pkgs/chess-rules-shared-ts/notation';
-import type { variantLine } from '@pkgs/chess-rules-shared-ts/variant';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/chess-study-client/study-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { StudyCopy } from './study-annotation';

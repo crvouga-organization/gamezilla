@@ -2,7 +2,7 @@ import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { RoomHarnessRuntime } from './api';
 import { buildRoomHarnessNode } from './clients';
 import type { RoomCrashEvent } from './edge-faults';

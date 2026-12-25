@@ -1,20 +1,20 @@
-import { createBrowserNavigation } from '@libs/harness-ts/browser-navigation';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { createBrowserNavigation } from '@product/test-world-harness/browser-navigation';
 // @io-wall-ok environment
 
 import { join } from 'node:path';
-import type { JourneyBrowser } from '@libs/runtime-harness-ts/journey-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { createIsolatedProcess } from '@pkgs/os-server-ts/wall-isolated-process';
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import type { Screencast } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-screencast';
-import { connectIsolatedBrowser } from '@pkgs/ui-testing-bun-webview-server-ts/wall-io';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { createIsolatedProcess } from '@platform/os-server/wall-isolated-process';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
+import type { Screencast } from '@platform/ui-testing-bun-webview-server/chrome-screencast';
+import { connectIsolatedBrowser } from '@platform/ui-testing-bun-webview-server/wall-io';
+import type { JourneyBrowser } from '@product/app-shell-harness/journey-types';
 import {
   type CdpSession,
   nativeHealthEvidence,

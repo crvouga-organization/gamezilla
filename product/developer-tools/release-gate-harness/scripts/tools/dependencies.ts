@@ -1,8 +1,8 @@
+import { field, SetupError } from '@platform/os-server/tool-form';
 import {
   packageField,
   packageName,
-} from '@libs/tools-harness-ts/package-field';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+} from '@platform/workspace-cli-harness/package-field';
 import { report } from '../tool-reports';
 
 function dependencies(form: FormData) {
@@ -12,7 +12,7 @@ function dependencies(form: FormData) {
     throw new SetupError('Choose an import scope.');
   return [
     'bun',
-    'libs/tools-harness-ts/scripts/render-package-deps-graph.ts',
+    'platform/build/workspace-cli-harness/scripts/render-package-deps-graph.ts',
     ...(pkg ? ['--package', pkg] : ['--summary']),
     ...(scope === 'src' ? [] : ['--' + scope]),
   ];

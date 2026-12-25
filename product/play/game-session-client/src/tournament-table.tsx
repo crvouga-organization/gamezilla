@@ -1,14 +1,14 @@
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { t } from '@lingui/core/macro';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { UserUsername } from '@product/profile-client/user-username';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { tournamentResults } from './weekly-standings';
 export function Names(props: { players: readonly string[] }) {

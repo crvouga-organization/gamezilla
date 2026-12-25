@@ -1,4 +1,4 @@
-import { Application } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Application } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { STORY_SIGNED_IN_IDENTITY } from './account-face-story.example';
 import { AppBarView, type AppBarViewProps } from './app-bar-view';

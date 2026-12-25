@@ -1,26 +1,26 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import {
   moveFrom,
   moveTo,
   moveUci,
   squareAt,
-} from '@pkgs/chess-companion-shared-ts/engine-move-code';
+} from '@product/chess-companion-shared/engine-move-code';
 import {
   isCapture,
   isLegal,
   pieceMoves,
-} from '@pkgs/chess-companion-shared-ts/engine-moves';
+} from '@product/chess-companion-shared/engine-moves';
 import {
   KING,
   PAWN,
   QUEEN,
   ROOK,
-} from '@pkgs/chess-companion-shared-ts/engine-piece';
+} from '@product/chess-companion-shared/engine-piece';
 import {
   EnginePosition,
   MAX_LINE,
-} from '@pkgs/chess-companion-shared-ts/engine-position';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-companion-shared/engine-position';
 import { DEFAULT_POSITION, SEVEN_TAG_ROSTER } from 'chess.js';
 import { checkMark, moveNotation, positionText } from './board-notation';
 import { Repetitions } from './repetitions';

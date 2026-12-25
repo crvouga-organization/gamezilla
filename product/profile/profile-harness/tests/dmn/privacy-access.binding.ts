@@ -1,17 +1,17 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { capabilityKey } from '@libs/permissions-shared-ts/capabilities';
-import { CASE_NOW_MS, factsOf } from '@libs/permissions-shared-ts/people';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { decidePrivacyAccess } from '@libs/permissions-shared-ts/privacy-permission';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { decide } from '@platform/policy-shared/decision';
+import type { DenialReason } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { capabilityKey } from '@product/permissions-shared/capabilities';
+import { CASE_NOW_MS, factsOf } from '@product/permissions-shared/people';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { decidePrivacyAccess } from '@product/permissions-shared/privacy-permission';
 import {
   authorizeOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import type { DenialReason } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@product/permissions-shared/server';
 
 const REASONS = {
   requires_account: 'needs an account',

@@ -1,7 +1,7 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import type { NotificationProvider } from '@libs/notifications-shared-ts/notification-provider';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import type { NotificationProvider } from '@product/notifications-shared/notification-provider';
 import type { JSX } from '@solidjs/web';
 import { createComponent } from 'solid-js';
 

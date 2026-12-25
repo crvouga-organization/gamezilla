@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AccountScreenView } from './account-screen-view';

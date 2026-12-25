@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { MutationModal } from '@platform/ui-client/mutation-modal';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, Show } from 'solid-js';
 import { renderUi } from './render';

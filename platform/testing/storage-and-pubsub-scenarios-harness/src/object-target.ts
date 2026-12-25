@@ -1,20 +1,20 @@
-import {
-  breakRule,
-  keptContracts,
-} from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import {
+  breakRule,
+  keptContracts,
+} from '@platform/storage-scenarios-harness/kept-contracts';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { withoutCryptoThreads } from './crypto-without-threads';
 import type { ObjectArgs, ObjectParts, ObjectWorld } from './object-world';
@@ -166,7 +166,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
 };
 
 const CONTRACT =
-  'pkgs/object-store-root-shared-ts/src/object-store-contract.ts';
+  'platform/object-store/object-store-shared/src/object-store-contract.ts';
 
 const OBJECT_INVARIANTS = keptContracts(
   {
@@ -185,7 +185,7 @@ const OBJECT_INVARIANTS = keptContracts(
       severity: 'critical',
       evidence: 'the version from the other folder',
       basis:
-        'pkgs/object-store-s3-server-ts/tests/object-store.s3.contract.test.ts',
+        'platform/object-store/object-store-s3-server/tests/object-store.s3.contract.test.ts',
       trust: 'proven',
     },
     {
@@ -237,7 +237,8 @@ const OBJECT_INVARIANTS = keptContracts(
       scope: 'every answer of the store with a cache',
       severity: 'high',
       evidence: 'the name and the older answer',
-      basis: 'pkgs/object-store-root-shared-ts/tests/impl-layered.test.ts',
+      basis:
+        'platform/object-store/object-store-shared/tests/impl-layered.test.ts',
       trust: 'proven',
     },
     {
@@ -355,9 +356,9 @@ export function objectTarget(id: string, parts: ObjectParts): ScenarioTarget {
     title: 'Object store: several servers on one bucket',
     domain: 'persistence',
     sources: [
-      'pkgs/object-store-root-shared-ts',
-      'pkgs/object-store-s3-server-ts',
-      'pkgs/object-store-s3-shared-ts',
+      'platform/object-store/object-store-shared',
+      'platform/object-store/object-store-s3-server',
+      'platform/object-store/object-store-s3-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

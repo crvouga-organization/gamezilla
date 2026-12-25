@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
-import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { labelInName } from '@platform/a11y-shared/name-rules';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import {

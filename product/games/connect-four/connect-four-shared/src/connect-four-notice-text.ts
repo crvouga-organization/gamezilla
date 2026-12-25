@@ -1,4 +1,4 @@
-import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
 
 const ENDINGS: Readonly<Record<string, string>> = {
   'four in a row': 'Four in a row.',

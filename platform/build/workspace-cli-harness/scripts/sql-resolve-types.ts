@@ -66,8 +66,8 @@ export type EvalScope = {
   readonly engine: boolean;
 };
 
-export const SQL_SPEC = '@pkgs/sql-root-shared-ts/sql';
-export const SQL_FILE = 'pkgs/sql-root-shared-ts/src/sql.ts';
+export const SQL_SPEC = '@platform/sql-shared/sql';
+export const SQL_FILE = 'platform/sql/sql-shared/src/sql.ts';
 
 export const DRIVERS = new Set([
   'bun:sqlite',

@@ -1,10 +1,10 @@
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+import { isPlainRecord } from '@platform/message-shared/message';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 function isKeyOrderCopy<S extends RoomState>(
   candidate: unknown,

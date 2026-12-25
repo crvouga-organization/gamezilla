@@ -1,6 +1,6 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createSyncHttpClient } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { SYNC_PROTOCOL_HEADER } from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
+import { SYNC_PROTOCOL_HEADER } from '@platform/sync-engine-shared/v2';
 
 const NOW = 1_000_000_000;
 

@@ -1,28 +1,28 @@
-import { paddleSize } from '@libs/pong-shared-ts/pong-arcade';
-import { pongArenaGeometry } from '@libs/pong-shared-ts/pong-arena';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
-import { effectivePongConfig } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ArcadeEffects, PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
-import {
-  countdownCue,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
 import type {
   GameBoardProps,
   GameSimulationControls,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-presentation';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useOptionalRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Failure } from '@platform/ui-semantic-client/semantic-state';
+import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
+import { paddleSize } from '@product/pong-shared/pong-arcade';
+import { pongArenaGeometry } from '@product/pong-shared/pong-arena';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import type { PongSide, PongState } from '@product/pong-shared/pong-state';
+import { effectivePongConfig } from '@product/pong-shared/pong-variant';
+import {
+  countdownCue,
+  useGameCuePort,
+} from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

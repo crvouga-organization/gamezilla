@@ -1,12 +1,12 @@
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import type { MeasureContext } from '@pkgs/openslo-shared-ts/registry';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import type { MeasureContext } from '@platform/openslo-shared/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { gamesHeldTo, openConformanceHarness } from '../conformance-world';
 import { measuredChoice } from './game-session-choice-measure';
 
@@ -76,7 +76,9 @@ async function gameArrivals(
 }
 
 async function arrivals(context: MeasureContext): Promise<Measurement> {
-  const games = gamesHeldTo('specs/play/game-session-delivery.openslo.yaml');
+  const games = gamesHeldTo(
+    'product/play/specs/game-session-delivery.openslo.yaml'
+  );
   const choices = Math.ceil(CHOICES / games.length);
   const samples: Sample[] = [];
   for (const game of games)

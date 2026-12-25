@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
+import { present } from '@platform/assert-shared/present';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { quintImportPaths } from '@platform/quint-shared/imports';
 
 export function quintModuleName(specPath: string): string {
   return basename(specPath, '.qnt').replaceAll('-', '_');

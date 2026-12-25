@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PointerHandlers } from '../board-fit/index';

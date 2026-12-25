@@ -3,9 +3,9 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { explorationInput } from '../src/exploration-input';
 import { runShard } from '../src/exploration-shard';
 import { writeJsonFile } from '../src/json-files';
@@ -14,7 +14,7 @@ import { laneStarter } from '../src/lane-process';
 const SHA = 'b'.repeat(40);
 const GARAGE: ScenarioGroup = {
   name: 'garage',
-  home: 'libs/exploratory-testing-harness-ts/tests/garage-group',
+  home: 'product/developer-tools/exploratory-testing-harness/tests/garage-group',
   targets: 'GARAGE_TARGETS',
   preloads: [],
 };

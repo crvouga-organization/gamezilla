@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
@@ -7,14 +13,8 @@ import {
   MultiplayerGameChanged,
   matchRoomModule,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { simulationMatchRoom } from '@libs/game-session-shared-ts/simulation-match-definition';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-room';
+import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
 import { MINI_CHESS, PGN_HEADER } from './authoritative-turn-match-fixture';
 
 const RULES = createTurnGames([MINI_CHESS.registration]);

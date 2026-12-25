@@ -8,10 +8,10 @@ or {
       `sample`,
       `statistics`
     },
-    register_diagnostic(span=$call, message="Run properties through assertProperty from @pkgs/property-shared-ts — raw fc.assert / fc.check / fc.sample / fc.statistics are unseeded, so a cached verdict would depend on the run, not the code. Compose generators with .chain / .map instead of sampling inside a property.", severity="error")
+    register_diagnostic(span=$call, message="Run properties through assertProperty from @platform/property-shared — raw fc.assert / fc.check / fc.sample / fc.statistics are unseeded, so a cached verdict would depend on the run, not the code. Compose generators with .chain / .map instead of sampling inside a property.", severity="error")
   },
   JsImport() as $import where {
     $import <: r"(?s)import\s*(?:type\s*)?\{[^}]*\b(?:assert|check|sample|statistics)\b[^}]*\}\s*from\s*['\"]fast-check['\"].*",
-    register_diagnostic(span=$import, message="Run properties through assertProperty from @pkgs/property-shared-ts — importing fast-check's runners by name bypasses the pinned seed.", severity="error")
+    register_diagnostic(span=$import, message="Run properties through assertProperty from @platform/property-shared — importing fast-check's runners by name bypasses the pinned seed.", severity="error")
   }
 }

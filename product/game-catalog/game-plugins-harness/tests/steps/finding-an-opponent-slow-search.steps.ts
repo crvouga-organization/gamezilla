@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { multiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const WAITING = 'multiplayer-while-waiting';
 const CLOSE = 'multiplayer-while-waiting-close';

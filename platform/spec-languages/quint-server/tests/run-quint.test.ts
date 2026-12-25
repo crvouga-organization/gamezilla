@@ -3,18 +3,18 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   apalacheServerArgs,
   privateQuintHome,
   resolveApalache,
   verifyEnv,
-} from '@pkgs/quint-server-ts/apalache';
+} from '@platform/quint-server/apalache';
 import {
   killGroup,
   runQuint,
   showsServerLog,
-} from '@pkgs/quint-server-ts/run-quint';
+} from '@platform/quint-server/run-quint';
 
 // regression: quint-invalid-limit-mode-starts-checker
 test('invalid limit configuration is rejected before creating checker files or processes', async () => {

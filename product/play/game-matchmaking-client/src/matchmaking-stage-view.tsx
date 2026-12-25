@@ -1,20 +1,20 @@
 import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import {
+  Action,
+  useOperation,
+} from '@platform/ui-semantic-client/semantic-action';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import {
   GameInformation,
   PlaySession,
-} from '@pkgs/game-ui-client-ts/game-activity';
+} from '@product/game-ui-client/game-activity';
 import {
   GameCommand,
   MatchDecisions,
   TurnActions,
-} from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Action,
-  useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

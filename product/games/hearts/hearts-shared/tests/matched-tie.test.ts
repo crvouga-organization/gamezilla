@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsPosition,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import {
   type HeartsRulesConfig,
   MATCHED_HEARTS_RULES,
-} from '@libs/hearts-shared-ts/hearts-variants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/hearts-shared/hearts-variants';
 import { newTable, play, playBots } from './hearts-table';
 
 const hands = present(heartsRules.hands, 'hands');

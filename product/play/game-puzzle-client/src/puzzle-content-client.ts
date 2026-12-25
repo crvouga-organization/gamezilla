@@ -6,4 +6,4 @@ export {
   type PuzzlePreviewProps,
   type RoomPuzzlePack,
   usePuzzleLibraryNavigation,
-} from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+} from '@product/puzzle-draft-client/puzzle-content-client';

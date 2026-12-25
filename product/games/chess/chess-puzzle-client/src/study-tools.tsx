@@ -1,17 +1,17 @@
-import { MAX_PLIES } from '@libs/chess-study-client-ts/study-book';
-import { trace } from '@libs/chess-study-client-ts/study-lines';
-import type { StudyState } from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
-import { ChessEvaluation } from '@pkgs/chess-board-root-client-ts/position';
-import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
-import { ecoAt } from '@pkgs/chess-companion-shared-ts/openings';
-import { start960 } from '@pkgs/chess-rules-shared-ts/chess960';
-import type { ChessLine } from '@pkgs/chess-rules-shared-ts/notation';
-import type { Variant } from '@pkgs/chess-rules-shared-ts/variant';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { ChessEvaluation } from '@product/chess-board-client/position';
+import { studyVariations } from '@product/chess-companion-shared/chess-reader';
+import { ecoAt } from '@product/chess-companion-shared/openings';
+import { start960 } from '@product/chess-rules-shared/chess960';
+import type { ChessLine } from '@product/chess-rules-shared/notation';
+import type { Variant } from '@product/chess-rules-shared/variant';
+import { MAX_PLIES } from '@product/chess-study-client/study-book';
+import { trace } from '@product/chess-study-client/study-lines';
+import type { StudyState } from '@product/chess-study-client/study-session';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
 type Tools = {

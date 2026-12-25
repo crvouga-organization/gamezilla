@@ -1,4 +1,4 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 function isProductHarness(value: object): value is ProductHarness {
   return 'session' in value && 'harness' in value;

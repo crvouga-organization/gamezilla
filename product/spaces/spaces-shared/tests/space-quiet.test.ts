@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { memberIsIdle } from '@libs/spaces-shared-ts/space-quiet';
+import { memberIsIdle } from '@product/spaces-shared/space-quiet';
 
 test('a person is idle only when every device they are looking from is quiet', () => {
   expect(memberIsIdle({}, [])).toBe(false);

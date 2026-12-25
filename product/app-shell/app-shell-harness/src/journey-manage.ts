@@ -1,24 +1,24 @@
 import { expect } from 'bun:test';
 import {
-  claimActorUsername,
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import {
-  currentDeviceMarked,
-  devicesShown,
-  openDevices,
-} from '@libs/profile-harness-ts/account-devices';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import {
   APP_VERSION_INSTALLED,
   openAbout,
   soundShownInSettings,
   versionShownInAbout,
-} from '@libs/runtime-harness-ts/app-settings';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/app-settings';
+import {
+  currentDeviceMarked,
+  devicesShown,
+  openDevices,
+} from '@product/profile-harness/account-devices';
+import { ageUsername } from '@product/profile-harness/age-username';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import {
+  claimActorUsername,
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { openSettings } from '@product/test-world-harness/shell-actions';
 import { existing } from './journey-account';
 import { type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path } from './journey-route';

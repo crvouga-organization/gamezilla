@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const CATCH_UP_TICKS = 20;
 const MAX_RATE_SHIFT = 0.08;

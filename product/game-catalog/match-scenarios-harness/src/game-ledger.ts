@@ -1,13 +1,13 @@
-import type { RoomDecision } from '@libs/command-server-harness-ts/server-rooms';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import { present } from '@platform/assert-shared/present';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { RoomDecision } from '@product/command-server-harness/server-rooms';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   MultiplayerGameChanged,
   matchRoomGame,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-room';
 import type { Account } from './account';
 import { accountOf, isPlayedBy, sameAccount } from './account';
 import type { Choice } from './choices';

@@ -1,4 +1,4 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import { compareCodeUnit } from './code-unit-order';
 
 function readString(v: unknown): string {

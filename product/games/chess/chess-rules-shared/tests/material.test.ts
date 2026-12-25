@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { START_FEN } from '@pkgs/chess-rules-shared-ts/fen';
+import { START_FEN } from '@product/chess-rules-shared/fen';
 import {
   capturedPiecesText,
   materialAdvantageLabel,
   materialBalance,
-} from '@pkgs/chess-rules-shared-ts/material';
+} from '@product/chess-rules-shared/material';
 
 describe('materialBalance', () => {
   test('reports equal 39 points and no captures from the starting position', () => {

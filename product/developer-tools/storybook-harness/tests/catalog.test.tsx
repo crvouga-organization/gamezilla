@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Catalog, type CatalogItem } from '@pkgs/ui-catalog-client-ts/catalog';
-import { ContentEdgePaddingProvider } from '@pkgs/ui-root-client-ts/content-edge-padding';
+import { Catalog, type CatalogItem } from '@platform/ui-catalog-client/catalog';
+import { ContentEdgePaddingProvider } from '@platform/ui-client/content-edge-padding';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { cssOf, renderUi } from './render';

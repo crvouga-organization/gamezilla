@@ -1,31 +1,31 @@
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { passThreeHeartsCards } from '@libs/runtime-harness-ts/hearts-trick-journey';
-import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
+import { expect } from '@playwright/test';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   PLAY_E4,
   tapFindOpponent,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
+} from '@product/app-shell-harness/multiplayer-journey';
 import {
   chooseMultiplayerTimeControl,
   openMultiplayerFind,
-} from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
-import { pongJourneyStart } from '@libs/runtime-harness-ts/pong-journey-court';
+} from '@product/app-shell-harness/multiplayer-time-control-gesture';
+import { pongJourneyStart } from '@product/app-shell-harness/pong-journey-court';
 import {
   expectNextPuzzleReady,
   solveChessPuzzleByHint,
-} from '@libs/runtime-harness-ts/puzzle-gestures';
+} from '@product/app-shell-harness/puzzle-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
-} from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/space-gestures';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { queue } from './play';
 import { hosting } from './variants';
 

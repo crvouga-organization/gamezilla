@@ -1,6 +1,6 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { SimulationPresentation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import type { SimulationPresentation } from '@platform/turn-game-shared/game-simulation';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { isRecord } from './json-shape';
 
 export type RaceState = {

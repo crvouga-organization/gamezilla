@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 

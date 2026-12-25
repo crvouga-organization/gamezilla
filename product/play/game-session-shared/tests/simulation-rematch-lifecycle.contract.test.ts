@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
 import { arenaGame } from './reference-arena-game';
 import { liveSessionRoom } from './reference-live-session-room';
 

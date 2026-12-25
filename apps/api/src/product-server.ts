@@ -1,4 +1,4 @@
-import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
+import { drainOutboxOnCron } from '@product/app-root-server/outbox-cron';
 import {
   createBootStore,
   createLazyObjectStore,
@@ -30,12 +30,39 @@ import {
 // @io-wall-ok random
 // @api-wall-ok
 
-import { createServer } from '@libs/app-root-server-ts/create-server';
-import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
-import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
-import type { ServerHosts } from '@libs/app-root-server-ts/server-hosts';
-import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
+import { ThrowingCrashHandler } from '@platform/assert-shared/crash-handler-throwing';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import { observedWaitUntil } from '@platform/observability-server/observe-background-work';
+import {
+  extractRequestContext,
+  injectRequestHeaders,
+} from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { withSpan } from '@platform/observability-shared/span';
+import {
+  createConfiguredSubscriptionProviders,
+  SubscriptionProviderConfigError,
+  subscriptionSecretReader,
+} from '@platform/payments-providers-server/billing-providers';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
+import { isSecretStoreError } from '@platform/secret-store-shared/is-secret-store-error';
+import { AuthProviderConfigError } from '@platform/sign-in-shared/auth-provider-module';
+import {
+  type ConflictBackoff,
+  timerBackoff,
+} from '@platform/sql-client-shared/conflict-retry';
+import { createServer } from '@product/app-root-server/create-server';
+import { createApiObjectStore } from '@product/app-root-server/object-store';
+import { observeScheduledOutboxDrain } from '@product/app-root-server/outbox-health';
+import type { ServerHosts } from '@product/app-root-server/server-hosts';
+import { createServerHosts } from '@product/app-root-server/server-hosts';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
   assertSecretsEnvBinding,
   ConfigurationError,
@@ -47,46 +74,19 @@ import {
   readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
-} from '@libs/app-root-shared-ts/env';
-import { readFeatureFlagOverrides } from '@libs/app-root-shared-ts/feature-flags';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
+} from '@product/app-root-shared/env';
+import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
+import { createApiSecretStore } from '@product/app-root-shared/secret-store';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import type {
   ExecutionContext,
   ExportedHandler,
   ScheduledController,
-} from '@libs/app-root-shared-ts/worker-handler';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
-import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { AuthProviderConfigError } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import {
-  createConfiguredSubscriptionProviders,
-  SubscriptionProviderConfigError,
-  subscriptionSecretReader,
-} from '@pkgs/billing-providers-server-ts/billing-providers';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { observedWaitUntil } from '@pkgs/observability-root-server-ts/observe-background-work';
-import {
-  extractRequestContext,
-  injectRequestHeaders,
-} from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import { isSecretStoreError } from '@pkgs/secret-store-shared-ts/is-secret-store-error';
-import {
-  type ConflictBackoff,
-  timerBackoff,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+} from '@product/app-root-shared/worker-handler';
+import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 assert.registerCrashHandler(new ThrowingCrashHandler());
 
@@ -381,7 +381,7 @@ function traceFetch({
       },
       {
         [ATTR.HTTP_REQUEST_METHOD]: request.method,
-        [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/product-server.ts',
+        [ATTR.CODE_FILE_PATH]: 'apps/api/src/product-server.ts',
         [ATTR.CODE_FUNCTION_NAME]: 'fetch',
       },
       { kind: SpanKind.SERVER }
@@ -502,7 +502,7 @@ const workerImplementation = {
           if (processed > 0) log.info('outbox cron drained', { processed });
         },
         {
-          [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/product-server.ts',
+          [ATTR.CODE_FILE_PATH]: 'apps/api/src/product-server.ts',
           [ATTR.CODE_FUNCTION_NAME]: 'scheduled',
         }
       );

@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 
 function git(...args: readonly string[]): string {
   const { exitCode, stdout, stderr } = Bun.spawnSync(['git', ...args], {

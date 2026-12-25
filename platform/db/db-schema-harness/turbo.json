@@ -10,7 +10,7 @@
         "!$TURBO_ROOT$/**/*.test.{ts,tsx}",
         "!$TURBO_ROOT$/**/.cache/**",
         "!$TURBO_ROOT$/**/node_modules/**",
-        "$TURBO_ROOT$/{apps,libs,pkgs}/**/*.{ts,tsx}"
+        "$TURBO_ROOT$/{apps,product,platform}/**/*.{ts,tsx}"
       ]
     },
     "formal-nightly": {
@@ -18,19 +18,19 @@
     },
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/db-schema-postgres-server-ts#src",
-        "@pkgs/db-schema-postgres-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/db-schema-sqlite-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/fs-server-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/os-server-ts#src",
-        "@pkgs/property-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-client-sqlite-root-server-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/db-schema-postgres-server#src",
+        "@platform/db-schema-postgres-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/fs-server#src",
+        "@platform/os-server#src",
+        "@platform/property-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src",
+        "@platform/test-runtime-shared#src"
       ]
     }
   }

@@ -1,4 +1,4 @@
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import { type Accessor, createEffect, untrack } from 'solid-js';
 import type { BoardController } from './chess-board-controller';
 import type { BoardPointer } from './chess-board-pointer';

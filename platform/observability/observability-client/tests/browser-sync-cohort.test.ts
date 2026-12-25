@@ -5,13 +5,13 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import { browserSyncCohort } from '@pkgs/observability-root-client-ts/experience-device';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import { browserSyncCohort } from '@platform/observability-client/experience-device';
 import {
   beginSyncMeasurement,
   installSyncPerformance,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 
 afterEach(() => metrics.disable());
 

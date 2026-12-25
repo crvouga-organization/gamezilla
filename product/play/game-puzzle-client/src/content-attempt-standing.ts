@@ -1,23 +1,23 @@
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
 import type {
   ContentAttempt,
   ContentCompletion,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
+} from '@product/game-puzzle-shared/attempt-types';
 import type {
   ContentBody,
   ContentDraft,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-types';
 import {
   indexedPackProgress,
   indexPacks,
-} from '@libs/game-puzzle-shared-ts/pack-progress';
+} from '@product/game-puzzle-shared/pack-progress';
 import {
   type ContentText,
   useContentText,
-} from '@libs/moderation-client-ts/use-content-text';
-import type { ContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/moderation-client/use-content-text';
+import type { ContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { createMemo } from 'solid-js';
 import type {
   ContentAttemptPack,

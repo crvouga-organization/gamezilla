@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { GameFrame } from '@pkgs/turn-game-shared-ts/game-frame';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { GameFrame } from '@platform/turn-game-shared/game-frame';
 import type {
   GameRecordMetadata,
   GameRules,
   GameSide,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides, winningSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';

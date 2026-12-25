@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import {
   type ContentFixture,
   createContentFixture,

@@ -1,8 +1,8 @@
-import type { Findings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import type { Findings } from '@platform/storage-scenarios-harness/kept-contracts';
 import {
   breakRule,
   noFindings,
-} from '@libs/storage-scenarios-harness-ts/kept-contracts';
+} from '@platform/storage-scenarios-harness/kept-contracts';
 import type { Breach, Reading, Registers, Write } from './register-history';
 import {
   acknowledge,

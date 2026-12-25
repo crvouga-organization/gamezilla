@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { AUTH_OAUTH_STATE_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { SYNTHETIC_MONITOR_CODE_PATH } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
+import { AUTH_OAUTH_STATE_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { SYNTHETIC_MONITOR_CODE_PATH } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
 import { sessionUserIdOf } from './json-body';
 import {
   API,

@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { MoveVerdict } from '@pkgs/turn-game-shared-ts/game-companion';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { MoveVerdict } from '@platform/turn-game-shared/game-companion';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { MoveAnalysis } from '../src/analysis';

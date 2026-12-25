@@ -1,12 +1,9 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
-import type {
-  ColorTone,
-  IconSizeToken,
-} from '@pkgs/ui-root-shared-ts/token-names';
-import { textToneColor } from '@pkgs/ui-root-shared-ts/tones';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
+import { iconSize } from '@platform/ui-shared/sizes';
+import type { ColorTone, IconSizeToken } from '@platform/ui-shared/token-names';
+import { textToneColor } from '@platform/ui-shared/tones';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 import { For, Match, Switch } from 'solid-js';

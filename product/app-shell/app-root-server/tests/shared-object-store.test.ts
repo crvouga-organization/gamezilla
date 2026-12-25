@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SharedObjectStore } from '@libs/app-root-server-ts/shared-object-store';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { SharedObjectStore } from '@product/app-root-server/shared-object-store';
 
 test('shared data survives environment storage changes and prefix operations address the shared store', async () => {
   const shared = new ObjectStoreImplInMemory();

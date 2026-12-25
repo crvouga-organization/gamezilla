@@ -1,10 +1,10 @@
-import { inTurn } from '@libs/scenario-player-harness-ts/in-turn';
-import type { RunsAtFidelities } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import { missingAt } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import type { RunsAtFidelities } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import { missingAt } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import { scenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
+import { inTurn } from '@product/scenario-player-harness/in-turn';
 import type { PlannedComparison } from './fidelity-comparisons';
 import { COMPARED_AT } from './fidelity-comparisons';
 

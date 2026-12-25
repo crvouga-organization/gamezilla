@@ -1,12 +1,12 @@
-import { MARK_LIMIT, validMark } from '@libs/chess-study-client-ts/study-notes';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
   Selection,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-selection';
+import { MARK_LIMIT, validMark } from '@product/chess-study-client/study-notes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 

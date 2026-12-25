@@ -1,11 +1,11 @@
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
+import { Button } from '@platform/ui-client/button';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameSetupPanel } from '@pkgs/game-ui-client-ts/game-setup-panel';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+} from '@product/game-ui-client/game-player-rail';
+import { GameSetupPanel } from '@product/game-ui-client/game-setup-panel';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 

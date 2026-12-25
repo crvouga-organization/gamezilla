@@ -1,8 +1,8 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { AccountDeviceDetailBody } from './account-device-detail-body';

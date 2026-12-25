@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { PubSubHub } from '@apps/product-api-ts/pubsub-hub';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { PubSubHub } from '@apps/api/pubsub-hub';
+import { PUBSUB_HUB_NAME } from '@platform/pubsub-websocket-server/hub-http';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   createLazyRoomServerDurableObject,
   type DurableObjectInstanceState,
-} from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+} from '@product/room-app-server/lazy-room-server-durable-object';
 import {
   queryOnlineRoomAuthorities,
   ROOM_AUTHORITY_HUB_NAME,
   reportRoomAuthority,
-} from '@libs/room-app-server-ts/room-authority-hub';
-import { spaceConnectionView } from '@libs/spaces-shared-ts/space-module';
-import { PUBSUB_HUB_NAME } from '@pkgs/pubsub-websocket-server-ts/hub-http';
+} from '@product/room-app-server/room-authority-hub';
+import { spaceConnectionView } from '@product/spaces-shared/space-module';
 
 function createMemoryHubStorage() {
   const data = new Map<string, unknown>();

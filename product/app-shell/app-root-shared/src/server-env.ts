@@ -1,15 +1,15 @@
-import type { FeatureFlagOverrides } from '@libs/app-config-shared-ts/feature-flags';
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { PendingTelemetryEvent } from '@pkgs/observability-root-shared-ts/event-outbox';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { EventContract } from '@platform/observability-shared/event-contract';
+import type { PendingTelemetryEvent } from '@platform/observability-shared/event-outbox';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-module';
+import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { DeploymentProtection } from './env';
 
 type TelemetryExport = {

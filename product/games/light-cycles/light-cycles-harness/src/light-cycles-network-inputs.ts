@@ -1,4 +1,4 @@
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import fc from 'fast-check';
 import type { ForgeryKind } from './light-cycles-network-forgery';
 import type { LightCyclesPeerId } from './light-cycles-network-world';

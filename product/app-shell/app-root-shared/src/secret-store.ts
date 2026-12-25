@@ -1,6 +1,6 @@
-import { createCachingSecretStore } from '@pkgs/secret-store-shared-ts/caching-secret-store';
-import { createEnvSecretStore } from '@pkgs/secret-store-shared-ts/impl-env';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import { createCachingSecretStore } from '@platform/secret-store-shared/caching-secret-store';
+import { createEnvSecretStore } from '@platform/secret-store-shared/impl-env';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
 
 export function createApiSecretStore(
   env: Readonly<Record<string, string | undefined>>,

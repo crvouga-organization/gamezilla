@@ -1,6 +1,6 @@
-import type { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 
 export function simulationControls(surface: {
   readonly sides: readonly GameSide[];

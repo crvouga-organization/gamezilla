@@ -2,7 +2,7 @@ import type {
   ToolContent,
   ToolDocument,
   ToolView,
-} from '@pkgs/ui-tools-server-ts/setup';
+} from '@platform/ui-tools-server/setup';
 export class SetupError extends Error {}
 export const field = (form: FormData, key: string) => {
   const value = form.get(key);

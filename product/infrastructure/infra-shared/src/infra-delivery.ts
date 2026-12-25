@@ -60,7 +60,7 @@ type Rule = {
   ) => { verb: Verb; target: string; env?: string } | null;
 };
 
-const INFRA_TASK_PACKAGE = '@libs/infra-server-ts';
+const INFRA_TASK_PACKAGE = '@product/infra-server';
 
 const RULES: readonly Rule[] = [
   {

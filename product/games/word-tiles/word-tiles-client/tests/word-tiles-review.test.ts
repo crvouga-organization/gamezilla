@@ -1,23 +1,23 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { sideReview } from '@platform/turn-game-shared/game-companion';
 import {
   newCandidate,
   pressCell,
   pressTile,
-} from '@libs/word-tiles-client-ts/word-tiles-candidate';
-import { previewCandidate } from '@libs/word-tiles-client-ts/word-tiles-preview';
-import { wordTilesCompanion } from '@libs/word-tiles-client-ts/word-tiles-review';
-import { playedWords } from '@libs/word-tiles-client-ts/word-tiles-word-history';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { benchmarkRack } from '@libs/word-tiles-shared-ts/word-tiles-equity';
+} from '@product/word-tiles-client/word-tiles-candidate';
+import { previewCandidate } from '@product/word-tiles-client/word-tiles-preview';
+import { wordTilesCompanion } from '@product/word-tiles-client/word-tiles-review';
+import { playedWords } from '@product/word-tiles-client/word-tiles-word-history';
+import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
+import { benchmarkRack } from '@product/word-tiles-shared/word-tiles-equity';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
-import { TILES } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { sideReview } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import { WORD_TILES_RULES } from '@product/word-tiles-shared/word-tiles-rules';
+import { TILES } from '@product/word-tiles-shared/word-tiles-tiles';
 
 beforeAll(async () => {
   await loadLexicon(DEFAULT_LEXICON_KEY);

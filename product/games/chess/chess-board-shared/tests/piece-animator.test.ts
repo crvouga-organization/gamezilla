@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { AnimateTransform } from '@pkgs/chess-board-root-shared-ts/board-motion';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { AnimateTransform } from '@product/chess-board-shared/board-motion';
 import {
   createPieceAnimator,
   translateOfMatrix,
-} from '@pkgs/chess-board-root-shared-ts/piece-animator';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-shared/piece-animator';
 import fc from 'fast-check';
 
 type Slide = {

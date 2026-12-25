@@ -1,14 +1,14 @@
-import type { AuthRevocationPublisher } from '@libs/auth-shared-ts/account-privacy';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/message-shared/message';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { AuthRevocationPublisher } from '@product/auth-shared/account-privacy';
 import { ChangedAuthUserResync } from './changed-auth-user-resync';
 
 export type ChangedAuthUser = { readonly externalId: string };

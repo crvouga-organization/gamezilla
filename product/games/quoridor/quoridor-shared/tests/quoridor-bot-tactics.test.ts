@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   decodeQuoridor,
   pawnMoves,
@@ -6,12 +7,11 @@ import {
   quoridorDistance,
   quoridorGoal,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import {
   chooseQuoridorAction,
   evaluateQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor-bot';
 
 test('stronger bots avoid stepping stones that give away a winning jump', () => {
   const game = decodeQuoridor(

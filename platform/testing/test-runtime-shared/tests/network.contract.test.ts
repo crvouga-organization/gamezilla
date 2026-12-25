@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { createNetwork } from '@pkgs/harness-root-shared-ts/network';
-import { RELIABLE_NETWORK } from '@pkgs/harness-root-shared-ts/network-state';
-import { createScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { createTraceRecorder } from '@pkgs/harness-root-shared-ts/trace';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { createNetwork } from '@platform/test-runtime-shared/network';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
+import { createScheduler } from '@platform/test-runtime-shared/scheduler';
+import { createTraceRecorder } from '@platform/test-runtime-shared/trace';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 
 async function localSendDeliversWithoutRng(): Promise<void> {
   const clock = createVirtualClock(0);

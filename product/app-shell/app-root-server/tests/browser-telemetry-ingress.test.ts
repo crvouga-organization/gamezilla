@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import {
-  type BrowserTelemetryEnv,
-  mountBrowserTelemetryIngress,
-} from '@libs/app-root-server-ts/browser-telemetry-ingress';
-import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import { brandOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
+} from '@platform/observability-archive-shared/otlp-archive-sink';
+import {
+  type BrowserTelemetryEnv,
+  mountBrowserTelemetryIngress,
+} from '@product/app-root-server/browser-telemetry-ingress';
+import { resolveWebClientOrigin } from '@product/app-root-shared/web-client-origin';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { AuthContext } from '@product/auth-shared/types';
+import { brandOrigin } from '@product/product-identity-shared/brand-hosts';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 import { Hono } from 'hono';
 
 type TelemetryCall = {

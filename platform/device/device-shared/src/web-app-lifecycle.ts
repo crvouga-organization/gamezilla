@@ -1,8 +1,8 @@
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
-} from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/sync-engine-shared/app-lifecycle';
 
 export type WebWindowLike = {
   readonly navigator?: { readonly onLine?: boolean } | undefined;

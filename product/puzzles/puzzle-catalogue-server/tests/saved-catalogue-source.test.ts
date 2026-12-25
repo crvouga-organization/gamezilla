@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { SavedCatalogueSourceStore } from '@product/puzzle-catalogue-server/saved-catalogue-source';
 import {
   catalogueSourcePartKey,
   savedCatalogueSourceKey,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { SavedCatalogueSourceStore } from '@libs/game-puzzle-server-ts/saved-catalogue-source';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@product/puzzle-import-shared/catalogue-load';
 import { pileSource } from './pile-catalogue-game';
 
 test('an incomplete file is not published and a completed file can be reused by another environment', async () => {

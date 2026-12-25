@@ -1,8 +1,8 @@
 import {
   markWritten,
   type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+} from '@product/moderation-shared/user-written';
+import type { Notification } from '@product/notifications-shared/notification';
 
 export type FriendRequestNotificationProfile = {
   userId: string;

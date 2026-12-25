@@ -1,21 +1,21 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import type { SubRoute } from '@libs/sub-client-ts/client';
 import {
   afterPaint,
   useOptionalFramePort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
+} from '@platform/clock-client/solid';
 import {
   normalizePath,
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
 import {
   Destinations,
   PrimaryJourney,
   useDestinations,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { OpeningStep } from '@pkgs/ui-shell-client-ts/opening';
+} from '@platform/ui-semantic-client/semantic-section';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import type { SubRoute } from '@product/app-module-client/client';
+import { OpeningStep } from '@product/ui-shell-client/opening';
 import type { RouteSectionProps } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import {

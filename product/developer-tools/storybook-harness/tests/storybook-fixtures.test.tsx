@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import SpinnerExample from '@pkgs/ui-root-client-ts/spinner/spinner.example';
+import SpinnerExample from '@platform/ui-client/spinner/spinner.example';
 import { renderUi } from './render';
 
 // regression: scheme-preview-all-caps-labels

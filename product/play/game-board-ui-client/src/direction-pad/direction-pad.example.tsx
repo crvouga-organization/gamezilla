@@ -1,10 +1,10 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
 import {
   DirectionPad,
   type DirectionPadProps,
   PadPlayfield,
-} from '@pkgs/game-board-ui-client-ts/direction-pad';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
+} from '@product/game-board-ui-client/direction-pad';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { TileBoard, type TileBoardTile } from '../tile-board/index';

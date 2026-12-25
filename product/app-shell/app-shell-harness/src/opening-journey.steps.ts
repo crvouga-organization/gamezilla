@@ -1,4 +1,4 @@
-import { hostLimit, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { hostLimit, stepsFor } from '@platform/gherkin-shared/registry';
 import type {
   JourneyWorld,
   OpeningResult,

@@ -11,13 +11,13 @@ import {
   specKeyPath,
   specTreeFiles,
   specTreeRoots,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/conformance-server/spec-locations';
 import {
   isSpecPath,
   PRODUCT_SPEC_FILE_NAMES,
   specKey,
-} from '@pkgs/conformance-shared-ts/spec-paths';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/conformance-shared/spec-paths';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const roots: string[] = [];
 

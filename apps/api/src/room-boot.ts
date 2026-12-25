@@ -1,11 +1,11 @@
 // @io-wall-ok random
 
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { createRoomServerDurableObject } from '@libs/room-app-server-ts/create-room-server-durable-object';
-import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { present } from '@platform/assert-shared/present';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { RoomNamespace } from '@product/app-root-shared/env';
+import { createRoomServerDurableObject } from '@product/room-app-server/create-room-server-durable-object';
+import type { RoomServerEnv } from '@product/room-app-shared/room-server-env';
 import { ensureRoomTelemetry } from './worker-telemetry';
 
 export type RoomWorkerEnv = {

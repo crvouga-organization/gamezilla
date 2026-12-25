@@ -7,12 +7,12 @@
       "domain": "spaces",
       "system": "space.membership",
       "sources": [
-        "libs/spaces-shared-ts",
-        "libs/spaces-server-ts",
-        "libs/permissions-shared-ts",
-        "libs/game-session-shared-ts",
-        "pkgs/outbox-shared-ts",
-        "pkgs/room-root-server-ts"
+        "product/spaces/spaces-shared",
+        "product/spaces/spaces-server",
+        "product/permissions/permissions-shared",
+        "product/play/game-session-shared",
+        "platform/outbox/outbox-shared",
+        "platform/room/room-server"
       ],
       "mechanisms": [
         "model-based",
@@ -77,7 +77,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people whose stored place differs from what they chose",
-      "basis": "specs/spaces/space-add-person.feature",
+      "basis": "product/spaces/specs/space-add-person.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -89,7 +89,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people whose commands the room accepted",
-      "basis": "specs/spaces/space-roles.dmn",
+      "basis": "product/spaces/specs/space-roles.dmn",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -101,7 +101,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the people who are out and still connected as members",
-      "basis": "specs/spaces/space-disconnect-reconnect.feature",
+      "basis": "product/spaces/specs/space-disconnect-reconnect.feature",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -113,7 +113,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the people, how often they left and how often it was told",
-      "basis": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts",
+      "basis": "product/spaces/spaces-harness/tests/space-membership-delivery.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -125,7 +125,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the changes that still wait",
-      "basis": "specs/app-shell/background-work.openslo.yaml",
+      "basis": "product/app-shell/specs/background-work.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -137,7 +137,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people seated and the host the room names",
-      "basis": "specs/spaces/space-host-leaves.feature",
+      "basis": "product/spaces/specs/space-host-leaves.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -149,7 +149,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the members and what became of a command they sent",
-      "basis": "specs/spaces/space-remove-person.feature",
+      "basis": "product/spaces/specs/space-remove-person.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -161,7 +161,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "how the game ended and who played it",
-      "basis": "specs/play/game-session-completion.feature",
+      "basis": "product/play/specs/game-session-completion.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -173,7 +173,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people seated and the members",
-      "basis": "specs/spaces/space-live-presence.feature",
+      "basis": "product/spaces/specs/space-live-presence.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -185,7 +185,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the people seated and whether the room is stopped",
-      "basis": "specs/spaces/space-disconnect-reconnect.feature",
+      "basis": "product/spaces/specs/space-disconnect-reconnect.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

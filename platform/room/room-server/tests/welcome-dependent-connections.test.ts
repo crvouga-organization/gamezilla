@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import type { RoomConnection } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import type { RoomConnection } from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 import { welcomeDependentConnections } from '../src/room-server-welcome';
 
 const joinedEvent = createMessageNamespace('test')(

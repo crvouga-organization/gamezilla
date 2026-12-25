@@ -1,12 +1,12 @@
 import {
   providerLogoOfTitle,
   providerTitle,
-} from '@libs/infra-shared-ts/infra-kinds';
+} from '@product/infra-shared/infra-kinds';
 import type {
   EnvModel,
   InfraModel,
   StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
+} from '@product/infra-shared/infra-model-types';
 import { logoSprite, logoTile } from './infra-render-logo';
 import { renderProviders } from './infra-render-providers';
 import {
@@ -21,7 +21,7 @@ import { renderSystem } from './infra-render-system';
 import { esc, plural, slug } from './infra-render-text';
 import type { SystemOverview } from './infra-system';
 
-const INFRA_PACKAGE = 'libs/infra-shared-ts';
+const INFRA_PACKAGE = 'product/infrastructure/infra-shared';
 
 export type RenderOptions = {
   readonly digest: string;

@@ -1,20 +1,20 @@
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import type { MutationRow } from '@pkgs/sync-engine-server-ts/replay-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import type { MutationRow } from '@platform/sync-engine-server/replay-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { observeFinalSavepointSql } from './final-savepoint-sql';
 

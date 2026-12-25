@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { assertGameSessionPosition } from '@libs/game-session-shared-ts/game-session-position';
-import { CheckpointSimulation } from '@libs/game-session-shared-ts/simulation-session-state';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { assertGameSessionPosition } from '@product/game-session-shared/game-session-position';
+import { CheckpointSimulation } from '@product/game-session-shared/simulation-session-state';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { hybridRaceGame, timedRaceCodec } from './reference-hybrid-race';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

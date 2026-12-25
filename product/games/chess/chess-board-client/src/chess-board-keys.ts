@@ -1,13 +1,13 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import {
   isArrowKey,
   moveCursor,
-} from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
-import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
+} from '@product/chess-board-shared/keyboard-nav';
+import type { PointerSession } from '@product/chess-board-shared/pointer-session';
 import type { Accessor } from 'solid-js';
 
 export type BoardKeysArgs = {

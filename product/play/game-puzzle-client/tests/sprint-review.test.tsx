@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
+import type { SprintMode } from '@product/game-puzzle-client/puzzle-sprint';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { mountSprint } from './sprint-fixture';

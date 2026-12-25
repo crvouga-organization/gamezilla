@@ -1,6 +1,6 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import * as z from 'zod';
 import { simulationOptions } from './reference-simulation';
 

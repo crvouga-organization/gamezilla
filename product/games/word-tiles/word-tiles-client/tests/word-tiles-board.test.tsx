@@ -1,21 +1,20 @@
 import { expect, test } from 'bun:test';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { VisitSession } from '@product/space-ui-client/testing';
 import {
   createWordTilesBoard,
   WordTilesBoard,
-} from '@libs/word-tiles-client-ts/word-tiles-board';
-import { wordTilesFrame } from '@libs/word-tiles-client-ts/word-tiles-frame';
+} from '@product/word-tiles-client/word-tiles-board';
+import { wordTilesFrame } from '@product/word-tiles-client/word-tiles-frame';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

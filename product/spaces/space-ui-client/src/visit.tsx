@@ -1,13 +1,13 @@
-import { useShownChoice } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
+import { useShownChoice } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { ActivityRegion } from '@platform/ui-client/activity-region';
 import {
   KeepAlivePane,
   useScreenActive,
-} from '@pkgs/ui-root-client-ts/screen-focus';
-import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-client/screen-focus';
+import { useActivityNavigation } from '@platform/ui-semantic-client/semantic-page';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

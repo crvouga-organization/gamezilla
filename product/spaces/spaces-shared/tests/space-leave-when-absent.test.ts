@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const SPACE_ID = 'space-1';
 const HOST = 'host-device';

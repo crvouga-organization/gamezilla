@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { battleshipAutomation } from '@libs/battleship-shared-ts/battleship-automation';
-import { CELLS, cellLabel } from '@libs/battleship-shared-ts/battleship-board';
-import { chooseBattleshipShot } from '@libs/battleship-shared-ts/battleship-bot';
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
-import { battleshipNoticeText } from '@libs/battleship-shared-ts/battleship-notice-text';
-import { battleshipRecord } from '@libs/battleship-shared-ts/battleship-record';
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
+import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
+import { CELLS, cellLabel } from '@product/battleship-shared/battleship-board';
+import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
+import { battleshipNoticeText } from '@product/battleship-shared/battleship-notice-text';
+import { battleshipRecord } from '@product/battleship-shared/battleship-record';
 import { rules } from './battleship-oracle';
 
 type Ui = Parameters<typeof battleshipAutomation.perform>[0];

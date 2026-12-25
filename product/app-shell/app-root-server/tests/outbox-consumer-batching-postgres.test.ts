@@ -1,33 +1,33 @@
 import { expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import {
-  notifyCommittedPass,
-  orderedPublishes,
-  wrapConsumerTxWith,
-} from '@libs/app-root-server-ts/outbox-drain-notify';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   defineOutboxConsumer,
   defineOutboxPassOn,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { reconcileSyncEnginePostgres } from '@pkgs/sync-engine-shared-ts/reconcile-sync-engine-postgres';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import {
+  notifyCommittedPass,
+  orderedPublishes,
+  wrapConsumerTxWith,
+} from '@product/app-root-server/outbox-drain-notify';
 
 const Tick = createMessageNamespace('outbox-batch', 'test')(
   'tick',

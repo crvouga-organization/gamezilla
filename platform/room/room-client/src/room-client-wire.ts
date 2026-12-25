@@ -1,22 +1,22 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { cacheWasInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import type { QueuedCommand } from '@pkgs/room-root-shared-ts/core-storage';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { cacheWasInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { QueuedCommand } from '@platform/room-shared/core-storage';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   LogEntry,
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { isSessionExpired } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { isSessionExpired } from '@platform/room-shared/types';
 import {
   type ClientToServerWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 import type { ClientCore } from './room-client-core';
 import {
   appendCommitted,

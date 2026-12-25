@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import type { SpaceUpdate } from '@pkgs/space-ui-client-ts/space-types';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
+import type { SpaceUpdate } from '@product/space-ui-client/space-types';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

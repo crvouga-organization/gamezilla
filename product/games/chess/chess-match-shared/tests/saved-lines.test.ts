@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { chooseChessMove } from '@libs/chess-rules-shared-ts/automated-move';
+import { present } from '@platform/assert-shared/present';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
+import { chooseChessMove } from '@product/chess-match-shared/automated-move';
 import {
   chessBots,
   chessGameRecord,
   chessPositionDraw,
   chessRules,
-} from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 const start = chessRules.initial();

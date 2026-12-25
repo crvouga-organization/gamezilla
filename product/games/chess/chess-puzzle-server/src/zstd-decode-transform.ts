@@ -1,5 +1,5 @@
 import { Transform } from 'node:stream';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { Decompress as ZstdDecompress } from 'fzstd';
 
 export class ZstdDecodeTransform extends Transform {

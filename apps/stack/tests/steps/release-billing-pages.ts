@@ -1,13 +1,14 @@
 // @io-wall-ok network
-import { enterTestPaymentMethod } from '@libs/billing-harness-ts/billing-gestures';
-import { registerBillingPages } from '@libs/billing-harness-ts/provider-pages.steps';
-import { viewBillingPlans } from '@libs/runtime-harness-ts/billing-gestures';
+
+import { viewBillingPlans } from '@product/app-shell-harness/billing-gestures';
 import {
   expectVisible,
   JOURNEY_WAIT_MS,
   tap,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/journey-gestures';
+import { enterTestPaymentMethod } from '@product/billing-harness/billing-gestures';
+import { registerBillingPages } from '@product/billing-harness/provider-pages.steps';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { LiveWorld } from './live-world';
 
 const checkoutCard = 'stripe-mock-card';

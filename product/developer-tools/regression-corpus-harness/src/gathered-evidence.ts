@@ -1,6 +1,6 @@
-import type { ReplayEvidence } from '@libs/exploratory-findings-server-ts/resolution-plan';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { ReplayEvidence } from '@product/exploratory-findings-server/resolution-plan';
 import { playEach } from './play-each';
 import type { CorpusVerdict } from './regression-corpus';
 import { replayCorpus } from './regression-corpus';

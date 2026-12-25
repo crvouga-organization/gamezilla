@@ -3,12 +3,12 @@ import type {
   GameSetups,
   PlayedPosition,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   GAME_SIDES,
   gameSides,
   plainWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { Account, Ending } from './account';
 import { sameAccount, setupPending, stayedIn } from './account';
 import type { Choice } from './choices';

@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   CONNECTION_LOSS_SETTLE_MS,
   createLossAfterFirstConnection,
   createSettledConnectionLoss,
-} from '@libs/game-session-client-ts/settled-connection-loss';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/game-session-client/settled-connection-loss';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

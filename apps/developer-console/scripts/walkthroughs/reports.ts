@@ -1,11 +1,11 @@
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { journey } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { settings } from './actions/preferences';
 
 const description = 'Settings needs a clearer label for sound effects.';

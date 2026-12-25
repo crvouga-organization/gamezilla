@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sql-client-sqlite-root-client-ts",
+  "name": "@platform/sql-client-sqlite-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,14 +10,14 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
     "@sqlite.org/sqlite-wasm": "catalog:"
   },
   "devDependencies": {

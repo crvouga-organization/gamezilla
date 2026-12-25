@@ -1,11 +1,11 @@
 import { t } from '@lingui/core/macro';
-import { Guidance } from '@pkgs/game-companion-client-ts/guidance';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Guidance } from '@product/game-companion-client/guidance';
 import {
   type Competitor,
   Outcome,
   type SessionVerdict,
-} from '@pkgs/game-ui-client-ts/game-result/completion';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { CompanionReviewStatus, reviewRead } from './companion-review-view';

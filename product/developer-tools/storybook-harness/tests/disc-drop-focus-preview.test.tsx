@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
 import { fireEvent } from '@solidjs/testing-library';
 import fc from 'fast-check';
 

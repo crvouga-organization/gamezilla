@@ -1,5 +1,5 @@
-import { obscenityCheck } from '@pkgs/moderation-shared-ts/obscenity-check';
-import { containsBlockedTerm } from '@pkgs/word-filter-shared-ts/match';
+import { obscenityCheck } from '@platform/text-safety-shared/obscenity-check';
+import { containsBlockedTerm } from '@platform/word-filter-shared/match';
 import {
   adjectives,
   animals,

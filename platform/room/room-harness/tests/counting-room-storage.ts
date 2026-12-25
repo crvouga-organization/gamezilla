@@ -1,4 +1,4 @@
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import type { LogEntry } from '@platform/room-shared/types';
 import { MemoryRoomStorage } from './memory-room-storage';
 
 export class CountingRoomStorage extends MemoryRoomStorage {

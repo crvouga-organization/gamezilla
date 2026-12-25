@@ -2,8 +2,8 @@ import {
   changeWait,
   setupRatings,
   waitingRatings,
-} from '@libs/game-matchmaking-harness-ts/local-range';
-import type { LocalFixtureStack } from '@libs/harness-ts/stack-fixtures';
+} from '@product/game-matchmaking-harness/local-range';
+import type { LocalFixtureStack } from '@product/test-world-harness/stack-fixtures';
 
 export function rangeFixture(stack: LocalFixtureStack) {
   const wide = { points: 200, requestId: 'wide-first' };

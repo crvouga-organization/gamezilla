@@ -1,27 +1,27 @@
 import { expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createLogger } from '@platform/logger-shared/logger';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   InitializePuzzleCatalog,
   type PuzzleCatalogSession,
   runInitializePuzzleCatalog,
-} from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
-import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
-import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
-import { chessDaily } from '@libs/chess-puzzle-shared-ts/chess-daily-puzzles';
-import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@product/chess-puzzle-server/initialize-puzzle-catalog';
+import { chessPackageRootFromLoadFileModule } from '@product/chess-puzzle-server/load-file';
+import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@product/chess-puzzle-server/load-file-constants';
+import { chessDaily } from '@product/chess-puzzle-shared/chess-daily-puzzles';
+import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 import { csv } from './initialize-puzzle-catalog-fixture';
 
 async function openCatalog(csv: string) {

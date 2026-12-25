@@ -1,5 +1,5 @@
 type MultiAppSolidDomSessionFactory =
-  typeof import('@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session')['createMultiAppSolidDomSession'];
+  typeof import('@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session')['createMultiAppSolidDomSession'];
 
 export function loadSolidDomSessionFactory(): Promise<MultiAppSolidDomSessionFactory> {
   return Promise.reject(

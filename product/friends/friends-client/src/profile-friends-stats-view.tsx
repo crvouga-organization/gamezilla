@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

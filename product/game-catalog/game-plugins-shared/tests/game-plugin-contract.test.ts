@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { assertGameNamespaceOwner } from '@libs/games-shared-ts/game-namespace-owner';
+import { assertGameNamespaceOwner } from '@product/game-plugins-shared/game-namespace-owner';
 
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import {
   assertGameRegistry,
   assertMatchingGameIds,
   composeSpaceRoomModule,
-} from '@libs/spaces-shared-ts/load-game-plugins';
+} from '@product/spaces-shared/load-game-plugins';
 
 function dummyGame(id: string): GameDefinition {
   return { id, commandRouters: [], eventRouters: [], recoverEffects: () => [] };

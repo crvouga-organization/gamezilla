@@ -1,34 +1,34 @@
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import {
-  catalogueLoadId,
-  catalogueSourcePartKey,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import {
-  startCatalogueLoad,
-  stopCatalogueLoad,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-mutations';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { openConcurrentPostgres } from '@pkgs/sql-client-root-harness-ts/open-concurrent-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { openConcurrentPostgres } from '@platform/sql-client-harness/open-concurrent-postgres';
+import sql from '@platform/sql-shared/sql';
 import type {
   Mutation,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
+import { uniqueTables } from '@product/permissions-shared/world';
+import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
+import {
+  catalogueLoadId,
+  catalogueSourcePartKey,
+} from '@product/puzzle-import-shared/catalogue-load';
+import {
+  startCatalogueLoad,
+  stopCatalogueLoad,
+} from '@product/puzzle-import-shared/catalogue-load-mutations';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
 import { PILE_GAMES, PILE_HEADER, PILE_OFFER } from './pile-catalogue-game';
 
 const AT = '2026-10-14T12:00:00.000Z';

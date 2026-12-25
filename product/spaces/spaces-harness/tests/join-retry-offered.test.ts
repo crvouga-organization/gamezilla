@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { joinRetryOffered } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { joinRetryOffered } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { fakeProductHarness } from './fake-product-harness';
 
 function joinControl(visible: boolean, disabled: boolean): ProductHarness {

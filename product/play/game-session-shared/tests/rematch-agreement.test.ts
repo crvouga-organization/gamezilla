@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   ApplySpaceMembership,
   ApplySpaceRestrictions,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/spaces-shared/space-service-command';
 import {
   gameSessionRematch,
   gameSessionRematchStanding,

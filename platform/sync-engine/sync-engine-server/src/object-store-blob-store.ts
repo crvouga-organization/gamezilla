@@ -1,10 +1,10 @@
-import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { readBytes } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   BlobRange,
   BlobStore,
-} from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { BLOB_CHUNK_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-ref';
+import { BLOB_CHUNK_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
 
 const PREFIX = 'sync-blobs/';
 const CONTENT_TYPE = 'application/octet-stream';

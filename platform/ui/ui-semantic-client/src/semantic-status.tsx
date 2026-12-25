@@ -1,5 +1,5 @@
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { Text } from '@platform/ui-client/text';
 import './private-changing-value.css';
 import {
   Badge,
@@ -9,7 +9,7 @@ import {
   type FixedBadgeProps,
   HostBadge,
   LiveBadge,
-} from '@pkgs/ui-root-client-ts/badge';
+} from '@platform/ui-client/badge';
 import {
   CheckIcon,
   ChevronsRightIcon,
@@ -24,13 +24,13 @@ import {
   ServerIcon,
   WifiOffIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 
 import {
   StatusDot,
   type StatusDotStatus,
-} from '@pkgs/ui-root-client-ts/status-dot';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+} from '@platform/ui-client/status-dot';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
@@ -295,7 +295,7 @@ export function Signal(props: SignalMeaning): JSX.Element {
   );
 }
 
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import { Switch } from '@platform/ui-client/switch';
 import type { Named, Value } from './interaction-policy';
 
 export function Setting(props: Named & Value<boolean>): JSX.Element {
@@ -311,7 +311,7 @@ export function Setting(props: Named & Value<boolean>): JSX.Element {
   );
 }
 
-import { type UiCue, useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { type UiCue, useUiCue } from '@platform/ui-client/theme-context';
 
 const feedback = {
   'placement-accepted': 'drop-accepted',
@@ -330,4 +330,4 @@ export function useFeedback() {
   return (event: keyof typeof feedback) => emit(feedback[event]);
 }
 
-export { useRelativeTimeLabel as useEventTime } from '@pkgs/ui-root-client-ts/relative-time';
+export { useRelativeTimeLabel as useEventTime } from '@platform/ui-client/relative-time';

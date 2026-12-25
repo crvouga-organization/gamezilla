@@ -3,21 +3,21 @@ import {
   ownerOf,
   pairOf,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   confirmWithKeyboard,
   pressControlWithKeyboard,
   seekOpponentWithKeyboard,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-keyboard';
+} from '@product/game-matchmaking-harness/multiplayer-keyboard';
 import {
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { actorHtml } from '@libs/harness-ts/observations';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { actorHtml } from '@product/test-world-harness/observations';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { clockShown, seeking } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import {

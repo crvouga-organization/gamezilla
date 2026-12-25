@@ -1,4 +1,4 @@
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type { AttemptLibrary } from './attempt-library';
 import { projectAttemptPosition } from './attempt-library';
 import { replayContentEvidence } from './content-evidence';

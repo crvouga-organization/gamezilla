@@ -1,5 +1,5 @@
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BOOT_STUCK_MESSAGE } from './boot-error-message';

@@ -1,4 +1,4 @@
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 
 export function settleAfterResponse(
   followOn: () => Promise<void>

@@ -1,7 +1,7 @@
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/object-store-shared/interface';
 
 export const RETAINED_ASSET_CACHE_CONTROL =
   'public, max-age=31536000, immutable';

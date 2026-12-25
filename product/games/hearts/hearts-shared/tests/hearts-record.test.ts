@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { heartsRecord } from '@libs/hearts-shared-ts/hearts-game';
-import {
-  encodeHearts,
-  initialHearts,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import type {
   GameRecordMetadata,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { heartsRecord } from '@product/hearts-shared/hearts-game';
+import {
+  encodeHearts,
+  initialHearts,
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { SUITS_DEAL } from './hearts-deals';
 import { finished, newTable, playBots } from './hearts-table';
 

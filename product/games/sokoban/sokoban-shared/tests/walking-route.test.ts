@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { walkingRoute } from '@libs/sokoban-shared-ts/sokoban-position';
+import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
 
 test('walkingRoute finds shortest open routes, returns empty when blocked or already there, and validates width', () => {
   const rows = ['#####', '#   #', '# # #', '#   #', '#####'];

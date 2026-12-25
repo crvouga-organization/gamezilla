@@ -1,7 +1,7 @@
 import { test } from 'bun:test';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import { expectLeader, playArenaGame } from './tournament-chess';

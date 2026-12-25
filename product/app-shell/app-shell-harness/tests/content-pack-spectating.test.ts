@@ -1,22 +1,22 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { startJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { starterEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { startJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
+import { starterEditions } from '@product/game-puzzle-shared/bundled-content';
 import {
   observeSokobanJourneyCounts,
   pushSokobanJourneyRight,
   SOKOBAN_JOURNEY_BOARD,
-} from '@libs/sokoban-harness-ts/sokoban-journey-board';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/sokoban-harness/sokoban-journey-board';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-app-harness';
 
 const packId = 'bundled:sokoban:sokoban-starter';

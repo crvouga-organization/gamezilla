@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
   lastMutationFailures,
   lastMutationId,
   lastMutationOk,
   lastMutationSettled,
   outcome,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
+} from '@platform/sync-engine-harness/sync-observations';
 import { SETTLE_MS } from './note-writes';
 import type { SyncWorld } from './world';
 import { app, ensureDevice, Given, Then, When } from './world';

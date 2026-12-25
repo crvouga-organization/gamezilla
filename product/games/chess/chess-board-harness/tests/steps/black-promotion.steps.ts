@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
-import { prepareBlackPromotion } from '@pkgs/chess-board-root-harness-ts/black-promotion-setup';
+import { prepareBlackPromotion } from '@product/chess-board-harness/black-promotion-setup';
 import type {
   PromotionName,
   Side,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-fixtures';
 import {
   readActivityMoves,
   readAnnouncement,
   readCompletedFeedback,
   readInteraction,
   readPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 
 import { Given, Then } from './world';
 

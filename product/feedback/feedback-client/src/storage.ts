@@ -1,4 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import {
+  readBytes,
+  readObjectBytes,
+  readUtf8,
+  writeUtf8,
+} from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   AttachmentFile,
   BugReportAnnotation,
@@ -8,14 +15,7 @@ import type {
   DebugEvent,
   FeedbackCategory,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
-import {
-  readBytes,
-  readObjectBytes,
-  readUtf8,
-  writeUtf8,
-} from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/feedback-shared/types';
 import {
   type Check,
   hasFields,

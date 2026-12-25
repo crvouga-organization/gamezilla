@@ -1,10 +1,10 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import type { GameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { gameChoices } from '@libs/game-menu-client-ts/game-menu-choices';
-import { SHARED_GAME_SCREEN } from '@libs/game-menu-client-ts/shared-game-screens';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { GameClient } from '@product/game-menu-client/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { gameChoices } from '@product/game-menu-client/game-menu-choices';
+import { SHARED_GAME_SCREEN } from '@product/game-menu-client/shared-game-screens';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import {
   client,
   content,

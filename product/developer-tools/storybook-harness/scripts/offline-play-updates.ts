@@ -1,5 +1,5 @@
 // @io-wall-ok storage coordination
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Page } from '@playwright/test';
 
 type Fixture = { release: 'current' | 'broken' | 'next' };

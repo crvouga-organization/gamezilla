@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { hostingOverLimit } from '@libs/spaces-client-ts/hosting-over-limit';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { hostingOverLimit } from '@product/spaces-client/hosting-over-limit';
 import fc from 'fast-check';
 
 const refusedCreate = '7d1f0c2e-5b7a-4f4e-9a51-1c0b8e2f9a10';

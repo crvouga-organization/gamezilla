@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   ScreenshotAnnotationMark,
   ScreenshotOptions,
   ScreenshotPort,
-} from '@pkgs/feedback-shared-ts/evidence';
-import type { ScreenBox, ScreenshotFile } from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/evidence';
+import type { ScreenBox, ScreenshotFile } from '@product/feedback-shared/types';
 import { EXCLUDED_SELECTOR, PRIVATE_REGIONS } from './private-content-host';
 
 type BrowserWindow = Window & typeof globalThis;

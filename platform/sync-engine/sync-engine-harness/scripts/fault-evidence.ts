@@ -2,11 +2,14 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FaultProfileName } from '@pkgs/sync-engine-harness-ts/fault-profiles';
-import { FAULT_PROFILE_NAMES } from '@pkgs/sync-engine-harness-ts/fault-profiles';
-import { DEVICES, sweepOnce } from '@pkgs/sync-engine-harness-ts/offline-sweep';
-import { seededWorkload } from '@pkgs/sync-engine-harness-ts/offline-workload';
-import { renderFaultEvidence } from '@pkgs/ui-evidence-server-ts/faults';
+import type { FaultProfileName } from '@platform/sync-engine-harness/fault-profiles';
+import { FAULT_PROFILE_NAMES } from '@platform/sync-engine-harness/fault-profiles';
+import {
+  DEVICES,
+  sweepOnce,
+} from '@platform/sync-engine-harness/offline-sweep';
+import { seededWorkload } from '@platform/sync-engine-harness/offline-workload';
+import { renderFaultEvidence } from '@platform/ui-evidence-server/faults';
 
 type ProfileSummary = {
   readonly profile: FaultProfileName;

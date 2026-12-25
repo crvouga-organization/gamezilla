@@ -1,34 +1,34 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type PuzzlePlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@libs/game-puzzle-client-ts/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-content-client';
+import {
+  WarehousePreview,
+  WarehouseRun,
+} from '@product/sokoban-board-client/warehouse';
 import {
   reviewSokobanDeadlock,
   type SokobanDeadlockReview,
-} from '@libs/sokoban-shared-ts/sokoban-cues';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-cues';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   decodeSokobanPosition,
   sokobanComplete,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { sokobanReplay } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+} from '@product/sokoban-shared/sokoban-position';
+import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-content';
 import {
   type SokobanBoard,
   type SokobanPosition,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  WarehousePreview,
-  WarehouseRun,
-} from '@pkgs/sokoban-board-client-ts/warehouse';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';

@@ -1,23 +1,23 @@
+import sql from '@platform/sql-shared/sql';
 import {
   confirmDeletion,
   privacyTimePasses,
   proveAccount,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import {
-  openProfileEdit,
-  setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { profileVisibleToPeople } from '@libs/profile-harness-ts/profile-visibility';
-import { AppRecovery } from '@libs/runtime-server-ts/app-recovery';
+} from '@product/account-privacy-harness/privacy-actions';
+import { AppRecovery } from '@product/app-shell-server/app-recovery';
 import {
   InvestigationTrails,
   type TrailReading,
-} from '@libs/runtime-server-ts/investigation-trails';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-shell-server/investigation-trails';
+import { ageUsername } from '@product/profile-harness/age-username';
+import {
+  openProfileEdit,
+  setUsername,
+} from '@product/profile-harness/profile-actions';
+import { profileVisibleToPeople } from '@product/profile-harness/profile-visibility';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 
 const recovery = (s: ProductHarness) =>
   new AppRecovery(s.harness.serverSql.sqlClient, {

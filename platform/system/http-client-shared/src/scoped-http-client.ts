@@ -1,4 +1,4 @@
-import { AsyncLocalStorage } from '@pkgs/async-local-shared-ts/async-local-storage';
+import { AsyncLocalStorage } from '@platform/async-local-shared/async-local-storage';
 import { HttpResponseScope } from './response-scope';
 import type { HttpClient } from './types';
 

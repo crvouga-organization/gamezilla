@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { createSignal, Loading } from 'solid-js';
 import { connectFourLesson } from '../src/connect-four-lesson';
 import { renderOnDevice, settled } from './render';

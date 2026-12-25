@@ -12,7 +12,7 @@ import {
 
 export type Draft<T> = { -readonly [K in keyof T]: Draft<T[K]> };
 
-export const REPOSITORY_ROOT = join(import.meta.dirname, '../../..');
+export const REPOSITORY_ROOT = join(import.meta.dirname, '../../../..');
 
 function readBudgetsText(): string {
   return readFileSync(join(REPOSITORY_ROOT, BUDGETS_PATH), 'utf8');

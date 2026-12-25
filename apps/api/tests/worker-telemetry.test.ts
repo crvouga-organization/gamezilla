@@ -5,14 +5,14 @@ import {
   ROOM_SERVICE_NAME,
   telemetryIsDisabled,
   traceSampleRatioForEnv,
-} from '@apps/product-api-ts/telemetry-config';
+} from '@apps/api/telemetry-config';
 import {
   telemetryEndpointOptions,
   telemetrySink,
   traceBugReportRequest,
-} from '@apps/product-api-ts/worker-telemetry';
-import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
+} from '@apps/api/worker-telemetry';
+import { OTLP_ARCHIVE_URLS } from '@platform/observability-archive-shared/otlp-archive-sink';
+import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 
 const ARCHIVE_SETTINGS = {
   S3_ACCESS_KEY_ID: 'key',

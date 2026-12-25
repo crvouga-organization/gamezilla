@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import {
-  partition,
-  restartApp,
-  restoreActorConnection,
-} from '@libs/harness-ts/actions';
-import {
   establishPongLocalStage,
   finishLocalPong,
   prepareLocalPongViewer,
   startLocalPong,
-} from '@libs/pong-harness-ts/pong-local-actions';
-import { joinSharedPong } from '@libs/pong-harness-ts/pong-shared-actions';
-import { pongView } from '@libs/pong-harness-ts/pong-view';
+} from '@product/pong-harness/pong-local-actions';
+import { joinSharedPong } from '@product/pong-harness/pong-shared-actions';
+import { pongView } from '@product/pong-harness/pong-view';
+import {
+  partition,
+  restartApp,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
 import { openHarness } from './open-pong-harness';
 
 // regression: pong-local-finish-after-reconnect

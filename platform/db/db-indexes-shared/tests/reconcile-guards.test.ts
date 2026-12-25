@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   ActionResult,
   IndexInfo,
@@ -8,8 +8,8 @@ import type {
   PlanAction,
   UsageInfo,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import {
   fixedClock,
   RECORDED_EPOCH,

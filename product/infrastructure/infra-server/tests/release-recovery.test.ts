@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { recover } from '@libs/infra-server-ts/recover';
+import { recover } from '@product/infra-server/recover';
 import { NEW_VERSION, OLD_VERSION, REQUEST } from './promotion-world.ts';
 
 test('healthy probes cannot clear an empty history or an unattributed traffic split', async () => {

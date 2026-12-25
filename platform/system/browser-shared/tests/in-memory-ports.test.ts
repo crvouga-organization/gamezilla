@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
 import {
   clearPrefix,
   entriesWithPrefix,
   type StorageArea,
-} from '@pkgs/browser-root-shared-ts/storage-area';
+} from '@platform/browser-shared/storage-area';
 
 function areaOf(entries: Record<string, string>): StorageArea {
   const kept = new Map(Object.entries(entries));

@@ -1,21 +1,21 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
-import { CommandPaletteTrigger } from '@pkgs/ui-root-client-ts/command-palette-trigger';
+import { CommandPalette } from '@platform/ui-client/command-palette';
+import { CommandPaletteTrigger } from '@platform/ui-client/command-palette-trigger';
 import {
   CommandRegistryProvider,
   useCommandRegistry,
-} from '@pkgs/ui-root-client-ts/command-registry-context';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
+} from '@platform/ui-client/command-registry-context';
+import { KeyboardShortcutScope } from '@platform/ui-client/keyboard-shortcut-scope';
 import {
   RegisterCommand,
   useRegisterCommands,
-} from '@pkgs/ui-root-client-ts/register-command';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { Command } from '@pkgs/ui-root-client-ts/types';
-import { useCommand } from '@pkgs/ui-root-client-ts/use-command';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
-import { useCommandPaletteShortcut } from '@pkgs/ui-root-client-ts/use-command-palette-shortcut';
-import { isMacPlatform } from '@pkgs/ui-root-shared-ts/match';
+} from '@platform/ui-client/register-command';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import type { Command } from '@platform/ui-client/types';
+import { useCommand } from '@platform/ui-client/use-command';
+import { useCommandPalette } from '@platform/ui-client/use-command-palette';
+import { useCommandPaletteShortcut } from '@platform/ui-client/use-command-palette-shortcut';
+import { isMacPlatform } from '@platform/ui-shared/match';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import {
   inTournament,
   tournamentAward,
-} from '@libs/game-session-client-ts/tournament-award';
-import { gameSessionInitialAttrs } from '@libs/game-session-shared-ts/game-session-router';
+} from '@product/game-session-client/tournament-award';
+import { gameSessionInitialAttrs } from '@product/game-session-shared/game-session-router';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
-} from '@libs/game-session-shared-ts/space-tournament';
+} from '@product/game-session-shared/space-tournament';
 
 const cup: Tournament = {
   id: 'cup',

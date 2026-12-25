@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   AGGREGATE_INSTANCE_ID,
   type AggregatedGaugeSeries,

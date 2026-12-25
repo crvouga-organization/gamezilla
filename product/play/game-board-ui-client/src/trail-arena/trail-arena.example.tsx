@@ -1,8 +1,8 @@
-import { TrailArena } from '@pkgs/game-board-ui-client-ts/trail-arena';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import { TrailArena } from '@product/game-board-ui-client/trail-arena';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import {

@@ -1,14 +1,14 @@
-import type { Findings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { assert } from '@platform/assert-shared/singleton';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createLayeredObjectStore } from '@platform/object-store-shared/impl-layered';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { Findings } from '@platform/storage-scenarios-harness/kept-contracts';
 import {
   breakRule,
   noFindings,
-} from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createLayeredObjectStore } from '@pkgs/object-store-root-shared-ts/impl-layered';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+} from '@platform/storage-scenarios-harness/kept-contracts';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { Registers } from './register-history';
 import { openRegisters } from './register-history';
 import type { Call, ObjectNetwork, ObjectTrouble } from './s3-network';

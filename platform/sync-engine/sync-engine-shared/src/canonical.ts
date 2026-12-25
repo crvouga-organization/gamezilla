@@ -1,10 +1,10 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   activeSpan,
   observeSyncNow,
-} from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/span';
 import { sqliteWireValue } from './sqlite-wire-value';
 
 export function canonicalJson(value: unknown): string {

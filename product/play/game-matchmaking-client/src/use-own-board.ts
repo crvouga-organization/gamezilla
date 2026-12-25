@@ -1,5 +1,5 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import type { MultiplayerMove } from './multiplayer-format';
 import { multiplayerMoves, positionAfter } from './multiplayer-format';

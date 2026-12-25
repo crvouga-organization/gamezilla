@@ -110,19 +110,19 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             mise.toml
-            libs/tools-harness-ts/ci-budgets.json
-            libs/tools-harness-ts/scripts/checked-shape.ts
-            libs/tools-harness-ts/scripts/ci-budgets.ts
-            libs/tools-harness-ts/scripts/ci-failure-issue.ts
-            libs/tools-harness-ts/scripts/ci-run-sweep.ts
-            libs/tools-harness-ts/scripts/ci-run-sweep-report.ts
-            libs/tools-harness-ts/scripts/ci-watchdog.ts
-            libs/tools-harness-ts/scripts/ci-watchdog-cli.ts
-            libs/tools-harness-ts/scripts/ci-watchdog-stall.ts
-            libs/tools-harness-ts/scripts/health-catch-up.ts
-            libs/tools-harness-ts/scripts/json-fields.ts
-            libs/tools-harness-ts/scripts/json-narrow.ts
-            libs/tools-harness-ts/scripts/promotion-retry.ts
+            platform/build/workspace-cli-harness/ci-budgets.json
+            platform/build/workspace-cli-harness/scripts/checked-shape.ts
+            platform/build/workspace-cli-harness/scripts/ci-budgets.ts
+            platform/build/workspace-cli-harness/scripts/ci-failure-issue.ts
+            platform/build/workspace-cli-harness/scripts/ci-run-sweep.ts
+            platform/build/workspace-cli-harness/scripts/ci-run-sweep-report.ts
+            platform/build/workspace-cli-harness/scripts/ci-watchdog.ts
+            platform/build/workspace-cli-harness/scripts/ci-watchdog-cli.ts
+            platform/build/workspace-cli-harness/scripts/ci-watchdog-stall.ts
+            platform/build/workspace-cli-harness/scripts/health-catch-up.ts
+            platform/build/workspace-cli-harness/scripts/json-fields.ts
+            platform/build/workspace-cli-harness/scripts/json-narrow.ts
+            platform/build/workspace-cli-harness/scripts/promotion-retry.ts
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -134,13 +134,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECOVER_PROMOTION: ${{ inputs.recover_promotion }}
-        run: bun libs/tools-harness-ts/scripts/ci-watchdog-cli.ts
+        run: bun platform/build/workspace-cli-harness/scripts/ci-watchdog-cli.ts
       - name: Reconcile missed failure reports and dispatch overdue Verify Nightly
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
-        run: bun libs/tools-harness-ts/scripts/ci-run-sweep.ts
+        run: bun platform/build/workspace-cli-harness/scripts/ci-run-sweep.ts
 
   monitors-security-alerts:
     name: monitors:security-alerts
@@ -159,8 +159,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             mise.toml
-            libs/tools-harness-ts/scripts/security-alert-issues.ts
-            libs/tools-harness-ts/scripts/security-alert-plan.ts
+            platform/build/workspace-cli-harness/scripts/security-alert-issues.ts
+            platform/build/workspace-cli-harness/scripts/security-alert-plan.ts
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -172,7 +172,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
-        run: bun libs/tools-harness-ts/scripts/security-alert-issues.ts
+        run: bun platform/build/workspace-cli-harness/scripts/security-alert-issues.ts
 
   monitors-slo-watch:
     name: monitors:slo-watch
@@ -207,13 +207,13 @@ jobs:
           S3_REGION: ${{ vars.S3_REGION }}
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --env prd --out .cache/health-alerts/work-items.json
+        run: bun run product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts --env prd --out .cache/health-alerts/work-items.json
       - name: Queue failing SLOs and alerts as factory issues
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
-        run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
+        run: bun run product/infrastructure/infra-observability-server/scripts/slo-failure-issues.ts
       - name: Upload SLO watch work items
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -253,7 +253,7 @@ jobs:
           S3_REGION: ${{ vars.S3_REGION }}
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-        run: bun run libs/observability-server-ts/scripts/outside-probes.ts --env prd
+        run: bun run product/infrastructure/infra-observability-server/scripts/outside-probes.ts --env prd
 
   monitors-exploratory-health:
     name: monitors:exploratory-health
@@ -324,7 +324,7 @@ jobs:
           PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
           PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
           OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
-        run: bun --no-env-file libs/observability-server-ts/scripts/planetscale-issues.ts
+        run: bun --no-env-file product/infrastructure/infra-observability-server/scripts/planetscale-issues.ts
 
   monitors-typecheck-cache:
     name: monitors:typecheck-cache
@@ -345,8 +345,10 @@ jobs:
         with:
           path: |
             apps/*/.cache/tc.tsbuildinfo
-            libs/*-harness-ts/.cache/tc.tsbuildinfo
-            libs/*-client-ts/.cache/tc.tsbuildinfo
+            product/*/*-harness/.cache/tc.tsbuildinfo
+            product/games/*/*-harness/.cache/tc.tsbuildinfo
+            product/*/*-client/.cache/tc.tsbuildinfo
+            product/games/*/*-client/.cache/tc.tsbuildinfo
           key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
           restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Type check applications, harnesses and clients
@@ -354,7 +356,7 @@ jobs:
           GOMAXPROCS: 1
         run: >-
           bunx turbo run tc --concurrency=3 --framework-inference=false
-          --filter='@apps/*' --filter='@libs/*-harness-ts' --filter='@libs/*-client-ts'
+          --filter='@apps/*' --filter='@product/*-harness' --filter='@product/*-client'
 
   monitors-maintenance:
     name: monitors:maintenance
@@ -386,7 +388,7 @@ jobs:
           product-identity-mode: configured
           tools: bun gh
       - name: Remove unused branches
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun run libs/harness-ts/scripts/branch-maintenance.ts --apply
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bun run product/developer-tools/test-world-harness/scripts/branch-maintenance.ts --apply
       - name: Release main when production is behind it
         if: ${{ !cancelled() }}
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun libs/infra-server-ts/scripts/production-catch-up.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bun product/infrastructure/infra-server/scripts/production-catch-up.ts

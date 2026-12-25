@@ -2,8 +2,8 @@ import type {
   BlobChunkUpload,
   BlobTransport,
   BlobUploadStatus,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BLOB_HEADERS } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import { BLOB_HEADERS } from '@platform/sync-engine-results-shared/blob-wire';
 
 type BlobRequest = {
   readonly method: 'GET' | 'POST' | 'PUT';

@@ -2,28 +2,28 @@
 
 Product code reaches the browser through ports. An adapter is the only place that touches the real thing, and a model plays the same part in scenarios. Contract cases run against both, in Chromium, Firefox and WebKit.
 
-This file is written by `bun run --cwd pkgs/browser-contract-harness-ts map`, and a test fails when it no longer fits the code. `map --users` also lists who uses each adapter.
+This file is written by `bun run --cwd platform/system/browser-contract-harness map`, and a test fails when it no longer fits the code. `map --users` also lists who uses each adapter.
 
 | Capability | Port | Adapter | Model | Contract cases | What is not covered |
 |---|---|---|---|---|---|
-| Kept values: device area and tab area | [storage-area.ts](../pkgs/browser-root-shared-ts/src/storage-area.ts) | [web-storage-area.ts](../pkgs/browser-client-ts/src/web-storage-area.ts) | [storage-areas.ts](../pkgs/browser-model-harness-ts/src/storage-areas.ts) | 9 (`storage/`) | Private windows, clearing site data while a tab is open, and the seven days after which Safari removes data are not compared with a real browser. |
-| Private files | none | [web-private-files.ts](../pkgs/browser-client-ts/src/web-private-files.ts) | [origin-files.ts](../pkgs/browser-model-harness-ts/src/origin-files.ts) | 10 (`files/`) | The WebKit that Playwright builds for Linux has no private files, so nothing is proven for Safari. Power loss, a full disk and eviction are simulated from the standard only. |
-| Locks between tabs | [tab-locks.ts](../pkgs/browser-root-shared-ts/src/tab-locks.ts) | [web-tab-locks.ts](../pkgs/browser-client-ts/src/web-tab-locks.ts) | [web-locks.ts](../pkgs/browser-model-harness-ts/src/web-locks.ts) | 13 (`locks/`) | Shared and stolen locks are not simulated. The product uses neither. |
-| Messages between tabs | [tab-channels.ts](../pkgs/browser-root-shared-ts/src/tab-channels.ts) | [web-tab-channels.ts](../pkgs/browser-client-ts/src/web-tab-channels.ts) | [messages.ts](../pkgs/browser-model-harness-ts/src/messages.ts) | 3 (`channels/`) | None known. |
-| Workers and shared workers | none | [web-tab-workers.ts](../pkgs/browser-client-ts/src/web-tab-workers.ts) | [browser-workers.ts](../pkgs/browser-model-harness-ts/src/browser-workers.ts) | 5 (`workers/`) | A shared worker that the browser ends on its own is simulated and not compared. |
-| Page lifecycle | [page-lifecycle.ts](../pkgs/browser-root-shared-ts/src/page-lifecycle.ts) | [web-page-lifecycle.ts](../pkgs/browser-client-ts/src/web-page-lifecycle.ts) | [browser-page.ts](../pkgs/browser-model-harness-ts/src/browser-page.ts) | 9 (`lifecycle/`) | Only Chromium can be hidden and frozen by a test. How Safari on a phone suspends a page is not proven. |
-| Timers and the order of tasks | [types.ts](../pkgs/clock-shared-ts/src/types.ts) | [wall.ts](../pkgs/clock-shared-ts/src/wall.ts) | [browser-thread.ts](../pkgs/browser-model-harness-ts/src/browser-thread.ts) | 9 (`lifecycle/`) | Sleep of the device and jumps of its clock are not compared with a real browser. |
-| Service worker | none | [web-service-workers.ts](../pkgs/browser-client-ts/src/web-service-workers.ts) | none | none | Behind an adapter, not simulated. |
-| Cache storage and IndexedDB | none | [web-cache-storage.ts](../pkgs/browser-client-ts/src/web-cache-storage.ts), [clear-web-client-state.ts](../pkgs/browser-client-ts/src/clear-web-client-state.ts) | none | none | Behind an adapter, not simulated. The product only clears them. |
-| Network | [network-state.ts](../pkgs/device-shared-ts/src/network-state.ts) | none | none | none | Simulated by the scenario network, which was never compared with a real browser: silent sockets, requests at page end, CORS preflights and cookies. |
+| Kept values: device area and tab area | [storage-area.ts](../platform/system/browser-shared/src/storage-area.ts) | [web-storage-area.ts](../platform/system/browser-client/src/web-storage-area.ts) | [storage-areas.ts](../platform/system/browser-model-harness/src/storage-areas.ts) | 9 (`storage/`) | Private windows, clearing site data while a tab is open, and the seven days after which Safari removes data are not compared with a real browser. |
+| Private files | none | [web-private-files.ts](../platform/system/browser-client/src/web-private-files.ts) | [origin-files.ts](../platform/system/browser-model-harness/src/origin-files.ts) | 10 (`files/`) | The WebKit that Playwright builds for Linux has no private files, so nothing is proven for Safari. Power loss, a full disk and eviction are simulated from the standard only. |
+| Locks between tabs | [tab-locks.ts](../platform/system/browser-shared/src/tab-locks.ts) | [web-tab-locks.ts](../platform/system/browser-client/src/web-tab-locks.ts) | [web-locks.ts](../platform/system/browser-model-harness/src/web-locks.ts) | 13 (`locks/`) | Shared and stolen locks are not simulated. The product uses neither. |
+| Messages between tabs | [tab-channels.ts](../platform/system/browser-shared/src/tab-channels.ts) | [web-tab-channels.ts](../platform/system/browser-client/src/web-tab-channels.ts) | [messages.ts](../platform/system/browser-model-harness/src/messages.ts) | 3 (`channels/`) | None known. |
+| Workers and shared workers | none | [web-tab-workers.ts](../platform/system/browser-client/src/web-tab-workers.ts) | [browser-workers.ts](../platform/system/browser-model-harness/src/browser-workers.ts) | 5 (`workers/`) | A shared worker that the browser ends on its own is simulated and not compared. |
+| Page lifecycle | [page-lifecycle.ts](../platform/system/browser-shared/src/page-lifecycle.ts) | [web-page-lifecycle.ts](../platform/system/browser-client/src/web-page-lifecycle.ts) | [browser-page.ts](../platform/system/browser-model-harness/src/browser-page.ts) | 9 (`lifecycle/`) | Only Chromium can be hidden and frozen by a test. How Safari on a phone suspends a page is not proven. |
+| Timers and the order of tasks | [types.ts](../platform/std/clock-shared/src/types.ts) | [wall.ts](../platform/std/clock-shared/src/wall.ts) | [browser-thread.ts](../platform/system/browser-model-harness/src/browser-thread.ts) | 9 (`lifecycle/`) | Sleep of the device and jumps of its clock are not compared with a real browser. |
+| Service worker | none | [web-service-workers.ts](../platform/system/browser-client/src/web-service-workers.ts) | none | none | Behind an adapter, not simulated. |
+| Cache storage and IndexedDB | none | [web-cache-storage.ts](../platform/system/browser-client/src/web-cache-storage.ts), [clear-web-client-state.ts](../platform/system/browser-client/src/clear-web-client-state.ts) | none | none | Behind an adapter, not simulated. The product only clears them. |
+| Network | [network-state.ts](../platform/device/device-shared/src/network-state.ts) | none | none | none | Simulated by the scenario network, which was never compared with a real browser: silent sockets, requests at page end, CORS preflights and cookies. |
 | Focus, input, observers and layout | none | none | none | none | Components reach the document directly and are tested in happy-dom and Storybook. Nothing compares happy-dom with a real browser. |
 
 ## Commands
 
 ```sh
-bun run --cwd pkgs/browser-contract-harness-ts test                   # the model against the contract
-bun run --cwd pkgs/browser-contract-harness-ts real                   # real browsers against the contract
-bun run --cwd pkgs/browser-contract-harness-ts real --engine firefox --only=locks/
+bun run --cwd platform/system/browser-contract-harness test                   # the model against the contract
+bun run --cwd platform/system/browser-contract-harness real                   # real browsers against the contract
+bun run --cwd platform/system/browser-contract-harness real --engine firefox --only=locks/
 ```
 
 `browser-contracts.yml` runs the real browsers on every pull request that touches these packages, on every such push to `main` and twice a day.

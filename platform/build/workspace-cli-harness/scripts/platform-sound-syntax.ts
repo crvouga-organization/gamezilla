@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { collect } from './platform-syntax';
 
-const SOUND_SHARED = '@pkgs/sounds-shared-ts/';
+const SOUND_SHARED = '@platform/sounds-shared/';
 const SOUND_PLAYBACK_MODULE =
   /^(sound-id|sound-urls|sound-volumes|sound-layers|sound-engine|sound-presets|sounds\.generated|feedback-decision|sound-evidence|manifest|chess-sound-urls|web-audio-[a-z-]+|[a-z-]*audio-playback-port|play-from-start|safe-audio-play)$/;
 const RAW_SOUND_ASSET_IMPORT =
@@ -30,7 +30,7 @@ function importsSoundPlayback(declaration: ts.ImportDeclaration): boolean {
   const clause = declaration.importClause;
   if (
     (!from.startsWith(SOUND_SHARED) &&
-      !from.startsWith('@pkgs/sounds-client-ts/')) ||
+      !from.startsWith('@platform/sounds-client/')) ||
     clause === undefined ||
     clause.isTypeOnly
   )

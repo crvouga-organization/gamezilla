@@ -1,7 +1,7 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Button } from '@platform/ui-client/button';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

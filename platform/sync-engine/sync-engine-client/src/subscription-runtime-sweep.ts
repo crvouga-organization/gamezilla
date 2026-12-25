@@ -1,18 +1,18 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
-import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type {
   QueryContract,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import type {
   QueryRequestItem,
   QueryResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+} from '@platform/sync-engine-shared/v2';
+import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import {
   askedFor,
   isHttpNetworkError,

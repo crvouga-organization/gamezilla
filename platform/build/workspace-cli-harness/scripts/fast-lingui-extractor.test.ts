@@ -2,19 +2,19 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   createFastLinguiExtractor,
   type LinguiExtractor,
 } from '../catalog/fast-lingui-extractor';
 import { readTurboTasks } from './turbo-config';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const SAMPLE_CTX = {
   linguiConfig: {
     rootDir: '/repo',
     sourceLocale: 'en',
-    macro: { jsxPackage: ['@pkgs/lingui-solid-client-ts/macro'] },
+    macro: { jsxPackage: ['@platform/lingui-solid-client/macro'] },
   },
 };
 
@@ -49,7 +49,7 @@ test('fast Lingui extraction sees Solid JSX macro imports without a generic mark
   const extractor = createFastLinguiExtractor(stub.inner, undefined);
   await extractor.extract(
     '/repo/product/play/a/src/summary.tsx',
-    "import { Plural } from '@pkgs/lingui-solid-client-ts/macro';\nexport const Summary = () => <Plural value={1} one='# win' other='# wins' />;",
+    "import { Plural } from '@platform/lingui-solid-client/macro';\nexport const Summary = () => <Plural value={1} one='# win' other='# wins' />;",
     () => {},
     SAMPLE_CTX
   );
@@ -101,7 +101,7 @@ test('setup action persists Lingui extraction cache inside setup-generation and 
   );
   const task = readTurboTasks(ROOT)['//#task:i18n:compile'];
   expect(task?.inputs).toContain(
-    'libs/tools-harness-ts/catalog/fast-lingui-extractor.ts'
+    'platform/build/workspace-cli-harness/catalog/fast-lingui-extractor.ts'
   );
   expect(task?.passThroughEnv).toContain('LINGUI_EXTRACT_CACHE_DIR');
 });

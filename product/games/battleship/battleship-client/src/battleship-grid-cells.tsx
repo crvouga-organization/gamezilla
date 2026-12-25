@@ -1,17 +1,17 @@
+import { t } from '@lingui/core/macro';
+import type { Water } from '@product/battleship-board-client/waters';
 import {
   boardFor,
   cellLabel,
   type ShipId,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   type Fleet,
   type PlacedShip,
   shipAt,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
-import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
-import { t } from '@lingui/core/macro';
-import type { Water } from '@pkgs/battleship-board-client-ts/waters';
+} from '@product/battleship-shared/battleship-fleet';
+import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
+import type { Shot } from '@product/battleship-shared/battleship-position';
 import { shipName } from './battleship-copy';
 
 import { hullEdges } from './battleship-fleet-art';

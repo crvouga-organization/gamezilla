@@ -247,7 +247,7 @@ const KIND_CLASSIFICATION: Readonly<Record<Evidence['kind'], Classification>> =
   };
 
 const ASSURANCE_CASE_PATH = join(FORMAL_DIR, 'assurance-case.json');
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 export function loadAssuranceCase(
   path: string = ASSURANCE_CASE_PATH

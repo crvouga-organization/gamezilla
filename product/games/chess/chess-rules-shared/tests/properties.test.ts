@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   parseFen,
   START_FEN,
   serializeFen,
-} from '@pkgs/chess-rules-shared-ts/fen';
+} from '@product/chess-rules-shared/fen';
 import {
   applyUci,
   legalMoves,
   perft,
   uciFromSan,
-} from '@pkgs/chess-rules-shared-ts/moves';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-rules-shared/moves';
 import { Chess, type Square } from 'chess.js';
 import fc from 'fast-check';
 

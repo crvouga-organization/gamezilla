@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 import type {
   BrokerToTabMessage,
   RpcRequest,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 // regression: sqlite-broker-repeated-request-id-loses-response
 test.each([false, true])(

@@ -1,11 +1,8 @@
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
-import { PubSubPublishError } from '@pkgs/pubsub-root-shared-ts/pubsub-publish-error';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import { PubSubNotSupportedError } from '@platform/pubsub-shared/pubsub-not-supported-error';
+import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   hubPublishBatchRequest,
   hubPublishRequest,

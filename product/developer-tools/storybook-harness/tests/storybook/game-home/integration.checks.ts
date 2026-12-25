@@ -8,7 +8,7 @@ async function expectArtwork(row: Locator, name: string) {
   const image = row.locator('img');
   const expected = readFileSync(
     new URL(
-      `../../../../ui-root-client-ts/assets/fluent-emoji/${name}.webp`,
+      `../../../../../../platform/ui/ui-client/assets/fluent-emoji/${name}.webp`,
       import.meta.url
     )
   );

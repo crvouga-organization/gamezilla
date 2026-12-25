@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import type { RunResult } from '@platform/sql-client-shared/interface';
 
 type WireSafetyViolation = {
   readonly path: string;

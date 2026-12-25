@@ -1,17 +1,17 @@
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
 import {
   createSpace,
   joinSpace,
   setSpaceNote,
-} from '@pkgs/sync-engine-harness-ts/membership-mutations';
-import { hasTopic, liveNote } from '@pkgs/sync-engine-harness-ts/reads';
+} from '@platform/sync-engine-harness/membership-mutations';
+import { hasTopic, liveNote } from '@platform/sync-engine-harness/reads';
 import {
   clock,
   subscribedTopics,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
-import type { SyncWorld } from '@pkgs/sync-engine-harness-ts/sync-writes';
-import { roomTopic } from '@pkgs/sync-engine-harness-ts/topics';
+} from '@platform/sync-engine-harness/sync-observations';
+import type { SyncWorld } from '@platform/sync-engine-harness/sync-writes';
+import { roomTopic } from '@platform/sync-engine-harness/topics';
 
 const PEOPLE = ['alice', 'bob', 'carol'] as const;
 const SPACE = 'trip';

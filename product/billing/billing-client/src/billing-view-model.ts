@@ -1,23 +1,23 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { numberFormat } from '@platform/intl-format-client/intl-format';
+import type {
+  OfferPriceSpec,
+  SubscriptionOffer,
+  TaxBehavior,
+} from '@platform/payments-shared/offer';
+import { paidAccessEndsAtMs } from '@platform/payments-shared/precedence';
+import {
+  computeSavingsPercent,
+  currencyMinorUnitExponent,
+  resolveOfferPrice,
+} from '@platform/payments-shared/regional-pricing';
 import {
   rowConfirmationChangesAtMs,
   rowGrantsMembership,
   rowMembershipConfirmation,
   rowMembershipLapsesAtMs,
-} from '@libs/billing-shared-ts/governing-row';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type {
-  OfferPriceSpec,
-  SubscriptionOffer,
-  TaxBehavior,
-} from '@pkgs/billing-root-shared-ts/offer';
-import { paidAccessEndsAtMs } from '@pkgs/billing-root-shared-ts/precedence';
-import {
-  computeSavingsPercent,
-  currencyMinorUnitExponent,
-  resolveOfferPrice,
-} from '@pkgs/billing-root-shared-ts/regional-pricing';
-import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
+} from '@product/billing-shared/governing-row';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 
 export type BillingTier = 'free' | 'paid';
 

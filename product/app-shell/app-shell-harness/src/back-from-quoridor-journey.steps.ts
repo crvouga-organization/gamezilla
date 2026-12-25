@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { Handles } from '@product/test-ids-shared/handles';
 import { observeBotGameJourney } from './bot-game-journey';
 import { readPublicGameSession } from './game-session-party-turn';
 import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';

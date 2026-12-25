@@ -1,12 +1,12 @@
-import { bugReportTitle } from '@pkgs/feedback-shared-ts/bug-report';
+import { issueEvidence } from '@platform/ui-tools-server/documents';
+import { bugReportTitle } from '@product/feedback-shared/bug-report';
 import type {
   BugReport,
   BugReportAnnotation,
   BugReportSubject,
   Diagnostic,
   FeedbackCategory,
-} from '@pkgs/feedback-shared-ts/types';
-import { issueEvidence } from '@pkgs/ui-tools-server-ts/documents';
+} from '@product/feedback-shared/types';
 import { isRecord } from './json-records';
 
 const MAX_ISSUE_BODY = 65_536;

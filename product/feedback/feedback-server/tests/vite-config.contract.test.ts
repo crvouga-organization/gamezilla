@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 
 // regression: feedback-vite-node-import
 test('Node can load the reporting plugin while evaluating a build config', () => {
@@ -9,7 +9,7 @@ test('Node can load the reporting plugin while evaluating a build config', () =>
       '--experimental-strip-types',
       '--input-type=module',
       '-e',
-      `import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
+      `import { feedbackDevPlugin } from '@product/feedback-server/vite';
      const plugin = feedbackDevPlugin({ repoRoot: '.' });
      if (plugin.apply !== 'serve') throw new Error('Expected a dev-only plugin');`,
     ],
@@ -27,7 +27,7 @@ test('Vite can load the reporting backend when configuring a dev server', () => 
       '--input-type=module',
       '-e',
       `import { createServer } from 'vite';
-       import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
+       import { feedbackDevPlugin } from '@product/feedback-server/vite';
        const server = await createServer({
          configFile: false,
          plugins: [feedbackDevPlugin({ repoRoot: process.cwd() })],

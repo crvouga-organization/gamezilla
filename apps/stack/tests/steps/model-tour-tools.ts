@@ -6,55 +6,55 @@ import {
   SPACES_QUESTION,
   saveNotebookQuestion,
   shownNotebook,
-} from '@apps/harness-ts/developer-notebook';
+} from '@apps/developer-console/developer-notebook';
 import {
   currentReleaseEvidence,
   provideReleaseEvidence,
   runReleaseCheck,
-} from '@apps/harness-ts/developer-release';
+} from '@apps/developer-console/developer-release';
+import { SAFETY_INDEX } from '@platform/db-indexes-harness/index-safety-fixtures';
+import {
+  INDEX_SAFETY_TARGET,
+  runSafetyPlan,
+  runSafetyReconcile,
+  selectSafetyFixture,
+} from '@platform/db-indexes-harness/index-safety-system';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import {
+  pairUp,
+  wait,
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import {
+  participantIds,
+  statusOf,
+} from '@platform/matchmaking-harness/observations';
+import { expectStatus } from '@platform/matchmaking-harness/result-guards';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@platform/matchmaking-harness/system';
 import type {
   AppWorld,
   Transition,
-} from '@libs/runtime-harness-ts/journey-route';
-import { via } from '@libs/runtime-harness-ts/journey-route';
-import { transition } from '@libs/runtime-harness-ts/journey-tour-play';
+} from '@product/app-shell-harness/journey-route';
+import { via } from '@product/app-shell-harness/journey-route';
+import { transition } from '@product/app-shell-harness/journey-tour-play';
 import {
   followTrail,
   recordTrail,
   trailRead,
-} from '@libs/runtime-harness-ts/privacy-retention';
+} from '@product/app-shell-harness/privacy-retention';
 import {
   finishAnimation,
   openBoard,
   readBoard,
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   readInteraction,
   readPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
-import {
-  INDEX_SAFETY_TARGET,
-  runSafetyPlan,
-  runSafetyReconcile,
-  selectSafetyFixture,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import {
-  pairUp,
-  wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import {
-  participantIds,
-  statusOf,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
-import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import {
-  MATCHMAKING_TARGET,
-  matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@product/chess-board-harness/interaction-reads';
 import { independent, notes, room } from './model-examples';
 import { checkpoints, openTools, permitted } from './model-tools';
 

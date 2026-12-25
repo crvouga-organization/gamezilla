@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { AppBarView } from '@libs/app-root-client-ts/app-bar-view';
-import { brandMarkSource } from '@libs/product-brand-shared-ts/brand-mark';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { AppBarView } from '@product/app-root-client/app-bar-view';
+import { brandMarkSource } from '@product/product-brand-shared/brand-mark';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

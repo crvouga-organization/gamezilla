@@ -1,32 +1,32 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  FIRST_DAILY_DAY,
+  UTC_DAY_MS,
+} from '@platform/turn-game-shared/daily-puzzles';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ContentPackChallenges,
   type LibraryDaily,
   LibraryPlayerProvider,
-} from '@libs/game-puzzle-client-ts/content-daily-challenge';
-import { ContentPlayPacksView } from '@libs/game-puzzle-client-ts/content-library-hub-view';
-import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
+} from '@product/game-puzzle-client/content-daily-challenge';
+import { ContentPlayPacksView } from '@product/game-puzzle-client/content-library-hub-view';
+import type { ContentPlay } from '@product/game-puzzle-client/use-content-play';
 import {
   type DailyResultRow,
   dailyStanding,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
-import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  FIRST_DAILY_DAY,
-  UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-daily-shared/daily-results';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
+import { indexPacks } from '@product/game-puzzle-shared/pack-progress';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { ContentGameProvider } from '@product/puzzle-draft-client/game-context';
+import { ContentLibraryProvider } from '@product/puzzle-draft-client/library-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { VIEW } from './content-library-fixtures';

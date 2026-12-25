@@ -3,15 +3,15 @@ import {
   aliasPath,
   isTokenTree,
   type TokenTree,
-} from '@pkgs/ui-root-shared-ts/design-tokens';
-import { materialVariables } from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-shared/design-tokens';
+import { materialVariables } from '@platform/ui-shared/document-palette';
 import {
   BOARD_MATERIAL_FINISHES,
   FREE_ELEVATIONS,
   pairingAllowed,
   SURFACE_ROLES,
-} from '@pkgs/ui-root-shared-ts/shadows';
-import { ringSize } from '@pkgs/ui-root-shared-ts/sizes';
+} from '@platform/ui-shared/shadows';
+import { ringSize } from '@platform/ui-shared/sizes';
 import tokens from '../src/design-tokens.json' with { type: 'json' };
 
 type Layer = {

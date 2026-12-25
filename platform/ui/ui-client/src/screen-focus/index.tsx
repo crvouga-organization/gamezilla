@@ -1,11 +1,11 @@
-import { isDisabled, tabIndexOf } from '@pkgs/a11y-shared-ts/focus';
+import { isDisabled, tabIndexOf } from '@platform/a11y-shared/focus';
 import {
   afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

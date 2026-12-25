@@ -1,5 +1,5 @@
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 import * as z from 'zod';
 
 const integer = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);

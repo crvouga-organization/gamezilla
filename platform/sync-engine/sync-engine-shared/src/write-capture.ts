@@ -1,12 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { findNondeterministicSql } from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
-import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import { findNondeterministicSql } from '@platform/sql-client-shared/agnostic-sql';
+import type { RunResult } from '@platform/sql-client-shared/interface';
 import {
   bumpRequestReadVersion,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { ClassifiedStatement, SqlTextSource } from './classify';
 import {
   FRAMEWORK_READ_ONLY_TABLE_NAMES,

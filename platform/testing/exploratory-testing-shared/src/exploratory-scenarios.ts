@@ -1,19 +1,19 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import {
   ELAPSE,
   TOGETHER,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type {
   ElapseRange,
   ExecutionLimits,
   ScenarioSession,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { FAULT_LEVELS } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/deterministic-scenario-shared/target';
+import { FAULT_LEVELS } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Arbitrary, AsyncCommand } from 'fast-check';
 import fc from 'fast-check';
 import type { ExplorationPlan } from './strategies';

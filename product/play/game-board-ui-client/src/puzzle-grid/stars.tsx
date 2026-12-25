@@ -1,4 +1,4 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { For } from 'solid-js';
 import styles from './stars.module.css';
 

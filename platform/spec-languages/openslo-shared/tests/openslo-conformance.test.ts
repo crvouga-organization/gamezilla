@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { standardAlerts } from '@pkgs/openslo-shared-ts/alert-policy';
-import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import { AND_CONDITIONS_ANNOTATION } from '@pkgs/openslo-shared-ts/parse-alert';
+import { standardAlerts } from '@platform/openslo-shared/alert-policy';
+import { renderAlertDocuments } from '@platform/openslo-shared/alert-yaml';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import { AND_CONDITIONS_ANNOTATION } from '@platform/openslo-shared/parse-alert';
 import { objective, slo } from './objectives';
 
 const SLI = `apiVersion: openslo/v1

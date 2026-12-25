@@ -1,14 +1,14 @@
-import type { Relay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
-import { WordProspect } from '@pkgs/game-board-ui-client-ts/letters';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { WordProspect } from '@product/game-board-ui-client/letters';
+import type { Relay } from '@product/word-tiles-shared/word-tiles-relay';
 
 import { Show } from 'solid-js';
 import { WordTilesPreviewPanel } from './word-tiles-panels';

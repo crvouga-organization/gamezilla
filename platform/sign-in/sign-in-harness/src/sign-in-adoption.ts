@@ -1,17 +1,17 @@
-import type { SeenIdentity } from '@pkgs/auth-inhouse-harness-ts/model';
+import type { SeenIdentity } from '@platform/sign-in-inhouse-harness/model';
 import type {
   ActorState,
   AuthSurface,
-} from '@pkgs/auth-inhouse-harness-ts/types';
+} from '@platform/sign-in-inhouse-harness/types';
 import {
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
 import {
   isOauthProviderId,
   isSignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-shared/sign-in-method';
+import sql from '@platform/sql-shared/sql';
 import type { Facts } from './sign-in-judge';
 import type { Method, Snapshot } from './sign-in-record';
 import { hashOf, methodsOf } from './sign-in-record';

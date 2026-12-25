@@ -1,5 +1,5 @@
 // @io-wall-ok network timers
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@platform/os-server/tool-form';
 import type { Project } from './mobile-release-setup-io';
 
 export const ids = [

@@ -1,12 +1,12 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
-import { activeSpan, withSpan } from '@pkgs/observability-root-shared-ts/span';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { serializeTraceContext } from '@platform/observability-shared/correlation';
+import { activeSpan, withSpan } from '@platform/observability-shared/span';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import { Sql } from '@platform/sql-shared/sql';
 
 const MAX_QUERY_TEXT_LENGTH = 2_000;
 
@@ -40,7 +40,8 @@ async function runObservedSql<Q, R>(
     [ATTR.DB_SYSTEM_NAME]: 'postgresql',
     [ATTR.DB_OPERATION_NAME]: sqlOperation(query.sql),
     [ATTR.DB_QUERY_TEXT]: truncateStatement(query.sql),
-    [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/wrap-sql-client.ts',
+    [ATTR.CODE_FILE_PATH]:
+      'product/app-shell/app-root-shared/src/wrap-sql-client.ts',
     [ATTR.CODE_FUNCTION_NAME]: 'runObservedSql',
   });
 }
@@ -75,7 +76,7 @@ function observeSqlClient(
         {
           [ATTR.DB_SYSTEM_NAME]: 'postgresql',
           [ATTR.CODE_FILE_PATH]:
-            'libs/app-root-shared-ts/src/wrap-sql-client.ts',
+            'product/app-shell/app-root-shared/src/wrap-sql-client.ts',
           [ATTR.CODE_FUNCTION_NAME]: 'transaction',
         }
       );

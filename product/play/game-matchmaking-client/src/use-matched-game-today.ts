@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useMatchedGameAllowance } from '@libs/permissions-client-ts/use-can';
-import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 
 export function useMatchedGameToday() {
   const myId = useMyId();

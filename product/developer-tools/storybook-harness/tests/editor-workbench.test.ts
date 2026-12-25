@@ -7,7 +7,7 @@ test("wide, the canvas's measure is capped by the window's height", () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../ui-root-client-ts/src/editor-workbench/editor-workbench.module.css'
+      '../../../../platform/ui/ui-client/src/editor-workbench/editor-workbench.module.css'
     ),
     'utf8'
   );

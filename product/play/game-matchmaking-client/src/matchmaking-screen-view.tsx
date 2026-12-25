@@ -1,16 +1,16 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   explained,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import {
   type DenialView,
   Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Change, Refusal } from '@platform/ui-semantic-client/semantic-surface';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import { useResultReveal } from '@product/game-ui-client/game-activity';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';

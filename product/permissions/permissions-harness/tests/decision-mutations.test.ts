@@ -1,41 +1,38 @@
 import { describe, expect, test } from 'bun:test';
+import { generateCases } from '@platform/dmn-shared/cases';
+import { compareLayer } from '@platform/dmn-shared/compare';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { definePolicy, type RoleSpec } from '@platform/policy-shared/policy';
+import sql from '@platform/sql-shared/sql';
 import {
   accessApplicationLayer,
   dailyPuzzleLimitApplicationLayer,
   hostingLimitApplicationLayer,
   spaceRolesApplicationLayer,
-} from '@libs/permissions-harness-ts/application';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
+} from '@product/permissions-harness/application';
+import { clientGatingLayer } from '@product/permissions-harness/client';
 import {
   accessClientLayer,
   dailyPuzzleLimitClientLayer,
-} from '@libs/permissions-harness-ts/client-layers';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
+} from '@product/permissions-harness/client-layers';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import {
   type AppLimit,
   type AppPolicyKey,
   PERMISSION,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import {
   queryGuardOperation,
   routeGuardOperation,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   accessServerLayer,
   dailyPuzzleLimitServerLayer,
-} from '@libs/permissions-shared-ts/server-layers';
-import type { AppPolicy } from '@libs/permissions-shared-ts/world';
-import { generateCases } from '@pkgs/dmn-shared-ts/cases';
-import { compareLayer } from '@pkgs/dmn-shared-ts/compare';
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import {
-  definePolicy,
-  type RoleSpec,
-} from '@pkgs/permissions-shared-ts/policy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/server-layers';
+import type { AppPolicy } from '@product/permissions-shared/world';
 
 import { billingSubscriptionsFixture } from './billing-fixture';
 import { decisionAt } from './specs';

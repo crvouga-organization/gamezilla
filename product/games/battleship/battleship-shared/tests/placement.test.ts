@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { CELLS, SHIPS } from '@libs/battleship-shared-ts/battleship-board';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import { CELLS, SHIPS } from '@product/battleship-shared/battleship-board';
 import {
   fleetCells,
   parseFleet,
   shipAt,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/battleship-shared/battleship-fleet';
 import fc from 'fast-check';
 import {
   CANONICAL,

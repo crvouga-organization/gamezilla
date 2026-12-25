@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path';
-import type { ModelParameters } from '@pkgs/quint-shared-ts/registry';
+import type { ModelParameters } from '@platform/quint-shared/registry';
 import { copyModelInput } from './copy-model-input';
 import { instantiateModel } from './model-parameters';
 import { quintModuleName } from './model-source';

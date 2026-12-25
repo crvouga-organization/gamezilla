@@ -1,24 +1,24 @@
 // @io-wall-ok timers
 
 import { expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { AGGREGATE_SERIES_PER_STORED_VALUE } from '@pkgs/observability-root-server-ts/metrics-aggregate-export';
-import { MAX_AGGREGATE_SERIES } from '@pkgs/observability-root-server-ts/metrics-aggregate-fold';
+import type { Timers } from '@platform/clock-shared/types';
+import { AGGREGATE_SERIES_PER_STORED_VALUE } from '@platform/observability-server/metrics-aggregate-export';
+import { MAX_AGGREGATE_SERIES } from '@platform/observability-server/metrics-aggregate-fold';
 import {
   createMetricsAggregator,
   flushMetricsAggregateTarget,
   METRICS_INGEST_PATH,
   type MetricsAggregateStorage,
   sendMetricsAggregateRequest,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+} from '@platform/observability-server/metrics-aggregate-handler';
 import {
   EXPERIENCE_TARGET_METRIC,
   SERVICE_TARGET_METRIC,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 import {
   type MetricContract,
   SYNC_TARGET_METRIC,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 
 const LARGEST_STORED_VALUE_BYTES = 2_000_000;
 

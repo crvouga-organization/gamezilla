@@ -1,6 +1,6 @@
-import { CircleAlertIcon } from '@pkgs/ui-root-client-ts/icons';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { CircleAlertIcon } from '@platform/ui-client/icons';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from '../game-ui.module.css';

@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const hooks = join(import.meta.dirname, '../workspace');
 export const DEV = 'bun run --silent dev -- --web-port 5800 --keep-data';
@@ -18,7 +18,8 @@ export const INSTALL = 'bun install --frozen-lockfile';
 export const RUNTIME_INSTALL = `${INSTALL} --ignore-scripts`;
 export const RUNTIME_PREPARE = [RUNTIME_INSTALL, 'bun run generate:runtime'];
 export const DEFERRED_SETUP = ['bun run ffmpeg:install', 'bun run generate'];
-export const STOP = 'bun libs/tools-harness-ts/scripts/kill-dev-stack.ts';
+export const STOP =
+  'bun platform/build/workspace-cli-harness/scripts/kill-dev-stack.ts';
 
 const checkouts: string[] = [];
 export function removeCheckouts(): void {
@@ -41,7 +42,7 @@ function writeFakeTools(dir: string): void {
       'else\n' +
       '  printf "bun %s\\n" "$*" >> "$WORKSPACE_RUN_TEST_CALLS"\n' +
       'fi\n' +
-      'if [ "$1" = "apps/product-ts/scripts/dev-reuse.ts" ]; then exit "${WORKSPACE_RUN_TEST_REUSE:-1}"; fi\n' +
+      'if [ "$1" = "apps/stack/scripts/dev-reuse.ts" ]; then exit "${WORKSPACE_RUN_TEST_REUSE:-1}"; fi\n' +
       'if [ "$*" = "run generate" ] && [ "${WORKSPACE_RUN_TEST_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
       'if [ "$*" = "run generate:runtime" ] && [ "${WORKSPACE_RUN_TEST_RUNTIME_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
       'if [ "$1" = "install" ]; then\n' +
@@ -90,13 +91,15 @@ function writeFakeTools(dir: string): void {
 }
 
 function copyHooks(dir: string) {
-  cpSync(hooks, join(dir, 'libs/tools-harness-ts/workspace'), {
+  cpSync(hooks, join(dir, 'platform/build/workspace-cli-harness/workspace'), {
     recursive: true,
   });
-  mkdirSync(join(dir, 'libs/tools-harness-ts/scripts'), { recursive: true });
+  mkdirSync(join(dir, 'platform/build/workspace-cli-harness/scripts'), {
+    recursive: true,
+  });
   cpSync(
     join(import.meta.dirname, 'workspace-globs.ts'),
-    join(dir, 'libs/tools-harness-ts/scripts/workspace-globs.ts')
+    join(dir, 'platform/build/workspace-cli-harness/scripts/workspace-globs.ts')
   );
 }
 
@@ -107,7 +110,7 @@ export function checkout(prefix = 'workspace-run-') {
   const calls = join(dir, '.calls');
   copyHooks(dir);
   writeFakeTools(dir);
-  mkdirSync(join(dir, 'apps/product-ts'), { recursive: true });
+  mkdirSync(join(dir, 'apps/stack'), { recursive: true });
   mkdirSync(join(dir, '.cache'), { recursive: true });
   writeFileSync(join(dir, 'bun.lock'), '{}\n');
   writeFileSync(join(dir, 'mise.toml'), '[tools]\nbun = "1.4.3"\n');
@@ -115,13 +118,16 @@ export function checkout(prefix = 'workspace-run-') {
     join(dir, 'package.json'),
     '{"name":"root","workspaces":["apps/*"]}\n'
   );
-  writeFileSync(join(dir, 'apps/product-ts/package.json'), '{"name":"app"}\n');
+  writeFileSync(join(dir, 'apps/stack/package.json'), '{"name":"app"}\n');
   const script = (name: string, args: readonly string[] = []) => {
     return (env: Record<string, string> = {}, input?: string) => {
       rmSync(calls, { force: true });
       const result = spawnSync(
         'bash',
-        [join(dir, 'libs/tools-harness-ts/workspace', name), ...args],
+        [
+          join(dir, 'platform/build/workspace-cli-harness/workspace', name),
+          ...args,
+        ],
         {
           encoding: 'utf8',
           input,

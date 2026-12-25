@@ -7,7 +7,7 @@ test('a phone never hides a heading title, a puzzle name included', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-screen/game-screen.module.css'
+      '../../../play/game-ui-client/src/game-screen/game-screen.module.css'
     ),
     'utf8'
   );

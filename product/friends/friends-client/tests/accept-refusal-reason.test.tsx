@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
 import {
   useAcceptFriendRequest,
   useAnswerFromInbox,
-} from '@libs/friends-client-ts/use-accept-friend-request';
-import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/friends-client/use-accept-friend-request';
+import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
 
 import { cleanup } from '@solidjs/testing-library';
 

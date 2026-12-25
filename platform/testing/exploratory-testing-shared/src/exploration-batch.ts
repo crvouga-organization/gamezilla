@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { checkSeededProperty } from '@pkgs/property-shared-ts/check-property';
+} from '@platform/deterministic-scenario-shared/target';
+import { checkSeededProperty } from '@platform/property-shared/check-property';
 import fc from 'fast-check';
 import type { ExploratoryScenario } from './exploratory-scenarios';
 import { exploratoryScenarios } from './exploratory-scenarios';

@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { formatProposal } from './word-tiles-action';
 import { bestExchangePlan, movesNearBestEquity } from './word-tiles-equity';
 import { parseHand } from './word-tiles-hidden';

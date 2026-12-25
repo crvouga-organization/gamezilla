@@ -1,8 +1,8 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { caps, visible } from '@libs/harness-ts/observations';
-import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { caps, visible } from '@product/test-world-harness/observations';
+import { HARNESS_PRIMARY_SERVER_ID } from '@product/test-world-harness/server-nodes';
 
 const WAIT_MS = 15_000;
 

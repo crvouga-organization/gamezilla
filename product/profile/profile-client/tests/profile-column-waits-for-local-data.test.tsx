@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { storedText } from '@product/moderation-shared/user-written';
 import {
   useProfileColumn,
   useProfileUsername,
-} from '@libs/profile-client-ts/use-profile-column';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/profile-client/use-profile-column';
+import { UserUsername } from '@product/profile-client/user-username';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { profileRowSyncEngine } from './profile-row-sync-engine';

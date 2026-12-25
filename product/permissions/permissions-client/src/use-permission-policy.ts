@@ -1,11 +1,11 @@
-import type { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
+import type { useClientConfig } from '@product/app-config-client/use-client-config';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import type {
   AppLimit,
   AppPolicyKey,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
+} from '@product/permissions-shared/permission-catalog';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function usePermissionPolicy({

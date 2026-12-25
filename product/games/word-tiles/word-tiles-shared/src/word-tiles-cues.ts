@@ -1,7 +1,7 @@
 import type {
   GameCueTransition,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import { boardTileCount, decodePosition } from './word-tiles-position';
 import { puzzleProgress } from './word-tiles-puzzle';
 import { relayPlays } from './word-tiles-relay';

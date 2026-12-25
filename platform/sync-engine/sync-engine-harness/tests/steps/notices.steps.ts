@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { rejections } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { rejections } from '@platform/sync-engine-harness/sync-observations';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 import { removeNote, SETTLE_MS, writeAndSettleNote } from './note-writes';
 import { app, ensureDevice, Given, Then, When } from './world';
 

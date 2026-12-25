@@ -1,4 +1,4 @@
-import { findNondeterministicSql } from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
+import { findNondeterministicSql } from '@platform/sql-client-shared/agnostic-sql';
 import ts from 'typescript';
 
 const MAX_SYNTAX_NODES = 5_000_000;

@@ -1,27 +1,27 @@
 import { t } from '@lingui/core/macro';
+import { PairedPanels } from '@platform/ui-client/paired-panels';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Progress } from '@platform/ui-semantic-client/semantic-session';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import {
   BattleshipFleetRoster,
   type FleetRosterShip,
-} from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
+} from '@product/game-board-ui-client/battleship-fleet-roster';
 import {
   BattleshipConfirmationSlot,
   BattleshipWholeBoard,
-} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
-import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-board-ui-client/battleship-target-layout';
+import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
+import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/board-presentation';
+import { GameActions } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import type { Vessel } from './waters';
 import { type Water, Waters, WatersKey } from './waters';
 
-export type { FleetRosterShip } from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
+export type { FleetRosterShip } from '@product/game-board-ui-client/battleship-fleet-roster';
 
 import { TargetWaters } from './target';
 import { type Aids, roundInstruction } from './waters';

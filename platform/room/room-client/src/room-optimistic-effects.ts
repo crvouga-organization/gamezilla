@@ -1,13 +1,13 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
 
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { RoomEffectHandler } from '@pkgs/room-root-shared-ts/handler';
-import { applyRoomEffects } from '@pkgs/room-root-shared-ts/handler';
-import type { RoomEffect } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/builtin';
+import type { RoomEffectHandler } from '@platform/room-shared/handler';
+import { applyRoomEffects } from '@platform/room-shared/handler';
+import type { RoomEffect } from '@platform/room-shared/types';
 
 export class OptimisticEffectSession {
   private readonly armedIds = new Set<string>();

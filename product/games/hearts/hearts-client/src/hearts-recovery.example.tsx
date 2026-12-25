@@ -1,8 +1,8 @@
 import {
   boardArgs,
   type renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/game-session-client/game-frame-table.example';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { createSignal } from 'solid-js';
 import { renderHeartsTable } from './hearts-table.example';
 

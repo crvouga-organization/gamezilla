@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   measurePackageSrpFindings,
   tallyFindingsByRule,
@@ -15,7 +15,7 @@ import type { SrpManifest, SrpRatchet, SrpSourceFile } from '../src/rules';
 const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 const RATCHET_PATH = join(
   REPO_ROOT,
-  'libs/srp-lint-harness-ts/srp-ratchet.json'
+  'platform/build/srp-lint-harness/srp-ratchet.json'
 );
 const IGNORED_DIRS = new Set(['node_modules', '.cache', '.turbo', '.build']);
 const MAX_SCAN_ENTRIES = 100_000;

@@ -1,5 +1,5 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
 const spacesNs = createAttrNamespace('spaces');
 

@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useUnfinishedGame } from '@libs/game-matchmaking-client-ts/use-unfinished-game';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import type { RegisteredTurnGame } from '@platform/turn-game-shared/game-rules';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { useUnfinishedGame } from '@product/game-matchmaking-client/use-unfinished-game';
 import {
   AppGamesProvider,
   createDeferredGameRegistry,
   type GameRegistry,
-} from '@libs/spaces-client-ts/games-provider';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import type { RegisteredTurnGame } from '@pkgs/turn-game-shared-ts/game-rules';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/games-provider';
 import { cleanup } from '@solidjs/testing-library';
 import { createEffect, Errored } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';

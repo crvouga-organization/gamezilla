@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import { connectFourPresentation } from '../src/connect-four-presentation';
 import { connectFourCompanion } from '../src/connect-four-review';
 

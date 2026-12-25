@@ -7,7 +7,7 @@ import {
   HAPTIC_PATTERNS,
   noopHaptics,
   recordHaptics,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 
 describe('haptics', () => {
   test('recording port captures all seven kinds in order', () => {

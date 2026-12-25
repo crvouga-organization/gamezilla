@@ -1,34 +1,34 @@
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
 import type {
   FindingsEffectiveness,
   Hours,
   ProductBugYield,
-} from '@libs/exploratory-findings-server-ts/effectiveness';
+} from '@product/exploratory-findings-server/effectiveness';
 import {
   measureFindings,
   productBugYield,
-} from '@libs/exploratory-findings-server-ts/effectiveness';
+} from '@product/exploratory-findings-server/effectiveness';
 import {
   LABELS,
   labelFor,
-} from '@libs/exploratory-findings-server-ts/finding-labels';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import type { KnownTarget } from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import type { ExplorationEfficiency } from '@libs/exploratory-testing-harness-ts/exploration-history';
+} from '@product/exploratory-findings-server/finding-labels';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import type { KnownTarget } from '@product/exploratory-testing-harness/catalog-targets';
+import type { ExplorationEfficiency } from '@product/exploratory-testing-harness/exploration-history';
 import {
   explorationEfficiency,
   exploredVolume,
-} from '@libs/exploratory-testing-harness-ts/exploration-history';
-import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import { comparisonLine } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
-import type { Period } from '@libs/exploratory-testing-harness-ts/generation';
-import { coverageCounts } from '@libs/exploratory-testing-harness-ts/generation';
+} from '@product/exploratory-testing-harness/exploration-history';
+import type { ExplorationState } from '@product/exploratory-testing-harness/exploration-state';
+import { comparisonLine } from '@product/exploratory-testing-harness/fidelity-comparisons';
+import type { Period } from '@product/exploratory-testing-harness/generation';
+import { coverageCounts } from '@product/exploratory-testing-harness/generation';
 import {
   count,
   perSecond,
   reachedLine,
   table,
-} from '@libs/exploratory-testing-harness-ts/generation-summary';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+} from '@product/exploratory-testing-harness/generation-summary';
 
 const DAYS_SHOWN = 7;
 const HOUR_MS = 3_600_000;

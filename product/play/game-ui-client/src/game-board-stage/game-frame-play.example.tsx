@@ -1,22 +1,22 @@
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import type { GamePlayerState } from '@pkgs/game-ui-client-ts/game-player-parts';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { GameActionBar } from '@product/game-ui-client/game-action-bar';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import type { GamePlayerState } from '@product/game-ui-client/game-player-parts';
 import {
   GAME_PLAYER_CHIP_AVATAR_SIZE,
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+} from '@product/game-ui-client/game-player-rail';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import {
   GameWatcherCount,
   GameWatchingFooter,
-} from '@pkgs/game-ui-client-ts/game-watching';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import {

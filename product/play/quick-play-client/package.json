@@ -1,5 +1,5 @@
 {
-  "name": "@libs/quick-play-client-ts",
+  "name": "@product/quick-play-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,18 +10,18 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/collab-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/collab-ui-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/game-ui-client-ts": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
     "@typescript/native": "catalog:",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:",

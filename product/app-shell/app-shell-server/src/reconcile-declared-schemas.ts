@@ -1,27 +1,28 @@
 // @sql-vendor-ok
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+
+import type { Clock } from '@platform/clock-shared/types';
 import {
   readPostgresCatalogForTables,
   reconcileIsolationSql,
   reconcileLockSql,
   sliceCatalogForSchema,
-} from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { lockTimeoutSql } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { reconcileEntityStorePostgres } from '@pkgs/entity-store-shared-ts/reconcile-postgres';
-import { entityStoreSchema } from '@pkgs/entity-store-shared-ts/tables';
-import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
-import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { reconcileSyncEnginePostgres } from '@pkgs/sync-engine-shared-ts/reconcile-sync-engine-postgres';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/db-schema-postgres-shared/catalog';
+import { lockTimeoutSql } from '@platform/db-schema-postgres-shared/locked-table-phase';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { reconcileEntityStorePostgres } from '@platform/entity-store-shared/reconcile-postgres';
+import { entityStoreSchema } from '@platform/entity-store-shared/tables';
+import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
+import { kvSchema } from '@platform/kv-shared/tables';
+import type { Logger } from '@platform/logger-shared/logger';
+import { matchmakingSchema } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 import { APP_AUTH_SCHEMA } from './app-auth-provider';
 import {
   declaredIndexClient,

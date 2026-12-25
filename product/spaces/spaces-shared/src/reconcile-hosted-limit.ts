@@ -1,18 +1,18 @@
-import {
-  decideLimitForActor,
-  decideLimitFromAccess,
-} from '@libs/permissions-shared-ts/decide-for-actor';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  type AccessSnapshot,
-  readAccess,
-} from '@libs/permissions-shared-ts/read-access';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import {
+  decideLimitForActor,
+  decideLimitFromAccess,
+} from '@product/permissions-shared/decide-for-actor';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import {
+  type AccessSnapshot,
+  readAccess,
+} from '@product/permissions-shared/read-access';
 import { stopSpace } from './space-mutation-helpers';
 
 export type LiveHosted = { readonly id: string; readonly created_at: string };

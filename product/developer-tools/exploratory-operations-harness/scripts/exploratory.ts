@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
 import { appendFileSync } from 'node:fs';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import {
   GitHubRateLimited,
   ghAccess,
   workflowRunUrl,
-} from '@libs/exploratory-findings-server-ts/gh-command';
-import { originRepository } from '@libs/scenario-player-harness-ts/checkout';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+} from '@product/exploratory-findings-server/gh-command';
+import { originRepository } from '@product/scenario-player-harness/checkout';
 import type { Command, CommandSurroundings } from '../src/command';
 
 const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
@@ -49,7 +49,7 @@ const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
     (await import('../src/classify-command')).classifyCommand,
   report: async () => (await import('../src/health-command')).reportCommand,
   detection: async () =>
-    (await import('@libs/exploratory-self-test-harness-ts/detection-command'))
+    (await import('@product/exploratory-self-test-harness/detection-command'))
       .detectionCommand,
   health: async () => (await import('../src/health-command')).healthCommand,
   plan: async () => (await import('../src/plan-command')).planCommand,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { renderUi } from './render';

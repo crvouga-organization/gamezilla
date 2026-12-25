@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 import {
   compareCheckpoint,
   isLegacyWallClockCheckpoint,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
-import type { TigerInvariant } from '@pkgs/sync-engine-shared-ts/tiger-invariants';
+} from '@platform/sync-engine-shared/push-applied';
+import type { TigerInvariant } from '@platform/sync-engine-shared/tiger-invariants';
 
 export type InvariantViolation = {
   readonly invariant: TigerInvariant | 'convergence';

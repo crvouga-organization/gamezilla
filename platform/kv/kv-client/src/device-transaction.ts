@@ -1,7 +1,7 @@
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
 
 function createWriteQueue() {
   const pending = new Map<Keyword, Promise<void>>();

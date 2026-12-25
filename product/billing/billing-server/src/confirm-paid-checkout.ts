@@ -1,10 +1,10 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { BILLING_LIFECYCLE_METRICS } from '@platform/observability-shared/billing-metrics';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import { isSubscriptionLive } from '@platform/payments-shared/precedence';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
 import {
   applyCurrentMembership,
   transactWith,

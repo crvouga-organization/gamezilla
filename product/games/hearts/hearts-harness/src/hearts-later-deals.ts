@@ -1,4 +1,4 @@
-import { parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import { parseCards } from '@product/hearts-shared/hearts-cards';
 import { KNOWN_DRAWS, KNOWN_HIDDEN, SOUTH_VICTORY } from './hearts-known-match';
 import { type HeartsLine, heartsLineUntil } from './hearts-lines';
 import { PASSING_DEAL } from './hearts-tables';

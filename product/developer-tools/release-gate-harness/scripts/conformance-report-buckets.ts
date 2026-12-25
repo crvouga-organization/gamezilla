@@ -2,8 +2,8 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
-import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
+import { lastSegment } from '@platform/os-shared/slash-path';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 
 function subdirs(dir: string): readonly string[] {
   if (!existsSync(dir)) return [];

@@ -1,26 +1,26 @@
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import {
+  createSubscriptionProviders,
+  subscriptionCallbackPath,
+} from '@platform/payments-shared/providers';
+import type { StripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
+import {
+  createStripeClient,
+  createStripeSubscriptionBilling,
+} from '@platform/payments-stripe-server/stripe-subscription';
+import { reconcileStripeOffer } from '@platform/payments-stripe-shared/offer-reconcile';
+import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
 import {
   HARNESS_BILLING_SECRET_KEY,
   HARNESS_FIRST_BILLING_PROVIDER,
   HARNESS_SERVER_URL,
   harnessBillingOrigin,
-} from '@libs/sub-shared-ts/harness-constants';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import {
-  createSubscriptionProviders,
-  subscriptionCallbackPath,
-} from '@pkgs/billing-root-shared-ts/providers';
-import type { StripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
-import {
-  createStripeClient,
-  createStripeSubscriptionBilling,
-} from '@pkgs/billing-stripe-server-ts/stripe-subscription';
-import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@product/app-module-shared/harness-constants';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import {
   createRuntime,
   type StripeRuntime,

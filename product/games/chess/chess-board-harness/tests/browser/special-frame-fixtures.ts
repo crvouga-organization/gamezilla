@@ -1,4 +1,4 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 
 const CASTLE =
   'r3k2r/pppqbppp/2n1bn2/3pp3/3PP3/2N1BN2/PPPQBPPP/R3K2R w KQkq - 0 1';

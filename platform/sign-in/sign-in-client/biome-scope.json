@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
-    "**/pkgs/auth-root-client-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-auth-vendor.grit": [
+    "**/platform/sign-in/sign-in-client/src/**/*.{ts,tsx}"
   ]
 }

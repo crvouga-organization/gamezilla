@@ -1,20 +1,17 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   type AppRouter,
   AppRouterProvider,
   useNavigationState,
   usePathname,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
-import { usePendingOperation } from '@pkgs/ui-root-client-ts/pending-navigation';
-import {
-  type ScrollMemory,
-  useScrollMemory,
-} from '@pkgs/ui-root-client-ts/scroll';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/app-router';
+import { ModalContent } from '@platform/ui-client/modal-content';
+import { usePendingOperation } from '@platform/ui-client/pending-navigation';
+import { type ScrollMemory, useScrollMemory } from '@platform/ui-client/scroll';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

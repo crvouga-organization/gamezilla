@@ -3,11 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 
 const ROOT = mkdtempSync(join(tmpdir(), 'harness-timeout-'));
-const REPO = join(import.meta.dir, '../../..');
+const REPO = join(import.meta.dir, '../../../..');
 
 afterAll(() => {
   removeTree(ROOT, { whenLocked: 'leave' });
@@ -38,9 +38,9 @@ test(
         '--conditions=browser',
         '--conditions=development',
         '--preload',
-        join(REPO, 'pkgs/bun-test-solid-client-ts/src/preload.ts'),
+        join(REPO, 'platform/testing/bun-test-solid-client/src/preload.ts'),
         '--preload',
-        join(REPO, 'libs/harness-ts/src/preload.ts'),
+        join(REPO, 'product/developer-tools/test-world-harness/src/preload.ts'),
         fixture,
       ],
       { cwd: ROOT, encoding: 'utf8' }

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/tailwind-shared-ts",
+  "name": "@platform/tailwind-shared",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -14,7 +14,7 @@
     "./testing/document": "./tests/build-document/index.html"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
@@ -27,6 +27,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

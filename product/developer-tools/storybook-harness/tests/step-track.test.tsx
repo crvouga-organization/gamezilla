@@ -5,7 +5,7 @@ import {
   ProgressionList,
   StepTrack,
   type StepTrackStep,
-} from '@pkgs/ui-root-client-ts/step-track';
+} from '@platform/ui-client/step-track';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mustQuery, renderUi } from './render';
@@ -71,7 +71,7 @@ describe('StepTrack', () => {
     const css = readFileSync(
       join(
         import.meta.dirname,
-        '../../ui-root-client-ts/src/step-track/step-track.module.css'
+        '../../../../platform/ui/ui-client/src/step-track/step-track.module.css'
       ),
       'utf8'
     );

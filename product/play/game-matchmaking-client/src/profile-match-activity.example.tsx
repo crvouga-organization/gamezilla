@@ -1,4 +1,4 @@
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import {
   type MatchActivityState,

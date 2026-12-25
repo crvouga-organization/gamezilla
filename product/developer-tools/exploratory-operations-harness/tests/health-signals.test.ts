@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { NO_VOLUME } from '@libs/exploratory-testing-harness-ts/generation';
+import { NO_VOLUME } from '@product/exploratory-testing-harness/generation';
 import type { HealthFacts } from '../src/health-signals';
 import { healthSignals, shouldRestart } from '../src/health-signals';
 import { workflowRun } from './fake-github';

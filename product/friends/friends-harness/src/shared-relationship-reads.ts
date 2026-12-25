@@ -1,7 +1,7 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { QuintValue } from '@pkgs/quint-shared-ts/itf';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { QuintValue } from '@platform/quint-shared/itf';
+import sql from '@platform/sql-shared/sql';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { presentValue } from './present-value';
 
 type Relation = 'friendship' | 'pending' | 'block' | 'declined';

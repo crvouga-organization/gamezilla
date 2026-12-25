@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import {
   blockPerson,
   openPersonFromSearch,
-} from '@libs/friends-harness-ts/person-actions';
+} from '@product/friends-harness/person-actions';
 import {
   harassmentReportStored,
   localRows,
   noLocalReports,
   sharedBlockStored,
-} from '@libs/friends-harness-ts/relationship-reads';
-import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { accountIdOf } from '@libs/harness-ts/identity';
+} from '@product/friends-harness/relationship-reads';
+import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-friends-harness';
 
 const resizeProfile = scenarioAction({

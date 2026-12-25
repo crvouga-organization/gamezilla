@@ -6,9 +6,9 @@ import {
   shareCancellationFeedback,
   showSavedCancellationFeedback,
   teamFeedback,
-} from '@libs/billing-harness-ts/cancellation-feedback';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/billing-harness/cancellation-feedback';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   '{actor} has shared cancellation feedback with reason {string} and comment {string}',

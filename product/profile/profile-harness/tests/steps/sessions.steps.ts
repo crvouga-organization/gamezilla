@@ -2,27 +2,30 @@ import { expect } from 'bun:test';
 import {
   signInWithApple,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
 import {
   appleDeletesAccount,
   appleRevokesApp,
-} from '@libs/harness-ts/provider-events-actions';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/provider-events-actions';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import {
   signedOutNoticeShown,
   signInAgainOffered,
-} from '@libs/harness-ts/shell-notices';
+} from '@product/test-world-harness/shell-notices';
 import {
   connectSignInMethod,
   signedOutShown,
   signOutEverywhere,
-} from '@libs/harness-ts/sign-in-method-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember, signedInAccountKey } from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/sign-in-method-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import {
+  remember,
+  signedInAccountKey,
+} from '@product/test-world-harness/spec-world';
 
 const APPLE_ACCOUNT = 'icloud';
 const SIGNED_OUT_WAIT_MS = 150_000;

@@ -1,18 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import {
-  decodePayload,
-  encodePayload,
-} from '@pkgs/pubsub-root-shared-ts/payload';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import { PubSubPublishError } from '@pkgs/pubsub-root-shared-ts/pubsub-publish-error';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { decodePayload, encodePayload } from '@platform/pubsub-shared/payload';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { assertValidTopic } from '@platform/pubsub-shared/topic';
 import { fullJitterDelayMs } from './reconnect-backoff';
 import type { OpenSocket, SocketConnection } from './socket';
 import { TopicGrants } from './topic-grants';

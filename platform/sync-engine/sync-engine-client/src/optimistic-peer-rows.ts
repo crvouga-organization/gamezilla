@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
-import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { SYNC_ENGINE_OPTIMISTIC_PEER_ROWS } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { ident, join } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
+import { SYNC_ENGINE_OPTIMISTIC_PEER_ROWS } from '@platform/sync-engine-shared/tables';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { resolveDbCacheKey } from './merge-upsert';
 
 const MAX_SQLITE_VARS = 999;

@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readTally } from '@pkgs/room-root-harness-ts/game-room';
-import { rejectedFrame } from '@pkgs/room-root-shared-ts/room-server-types';
-import {
-  ROOM_ERROR_TYPE,
-  sessionExpired,
-} from '@pkgs/room-root-shared-ts/types';
+import { readTally } from '@platform/room-harness/game-room';
+import { rejectedFrame } from '@platform/room-shared/room-server-types';
+import { ROOM_ERROR_TYPE, sessionExpired } from '@platform/room-shared/types';
 import {
   change,
   commandId,

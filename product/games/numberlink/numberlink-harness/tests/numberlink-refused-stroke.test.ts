@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createNumberlinkDrawing } from '@libs/numberlink-client-ts/create-numberlink-drawing';
-import { FIVE_BY_FIVE } from '@libs/numberlink-client-ts/numberlink-player.example';
-import { applyNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-state';
+import { createNumberlinkDrawing } from '@product/numberlink-client/create-numberlink-drawing';
+import { FIVE_BY_FIVE } from '@product/numberlink-client/numberlink-player.example';
+import { applyNumberlinkAction } from '@product/numberlink-shared/numberlink-state';
 import type {
   NumberlinkAction,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { numberedCells, numberlinkFixture } from '../src/numberlink-fixtures';
 import { playerFixture } from './numberlink-client-fixture';

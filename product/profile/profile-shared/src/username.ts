@@ -1,4 +1,4 @@
-import type { ContentRules } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { ContentRules } from '@platform/sync-engine-shared/mutations-types';
 
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 32;

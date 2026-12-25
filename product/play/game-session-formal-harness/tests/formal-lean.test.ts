@@ -6,20 +6,20 @@ import {
   items,
   text,
   texts,
-} from '@libs/game-session-formal-harness-ts/formal-json';
+} from '@product/game-session-formal-harness/formal-json';
 import {
   ALLOWED_LEAN_AXIOMS,
   buildLean,
   leanAxioms,
-} from '@libs/game-session-formal-harness-ts/lean';
+} from '@product/game-session-formal-harness/lean';
 import {
   forbiddenLeanConstructs,
   leanSourceFiles,
-} from '@libs/game-session-formal-harness-ts/lean-sources';
+} from '@product/game-session-formal-harness/lean-sources';
 import {
   LEAN_DIR,
   LEAN_SOURCE_DIR,
-} from '@libs/game-session-formal-harness-ts/paths';
+} from '@product/game-session-formal-harness/paths';
 
 const NOT_IMPORTED_BY_ROOT = new Set(['axioms.lean', 'vectors.lean']);
 

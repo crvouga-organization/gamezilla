@@ -1,24 +1,24 @@
-import { CounterRoomAttr } from '@libs/spaces-shared-ts/counter';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
+} from '@platform/deterministic-scenario-shared/target';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
 import {
   CONNECTION_FAULTS,
   FAR_AWAY,
   observeConnections,
-} from '@pkgs/room-root-harness-ts/connection-faults';
-import { EFFECTIVE_ACTIONS } from '@pkgs/room-root-harness-ts/effective-actions';
-import { invariants } from '@pkgs/room-root-harness-ts/observations';
-import { recoverAll } from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/connection-faults';
+import { EFFECTIVE_ACTIONS } from '@platform/room-harness/effective-actions';
+import { invariants } from '@platform/room-harness/observations';
+import { recoverAll } from '@platform/room-harness/room-actions';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { CounterRoomAttr } from '@product/spaces-shared/counter';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import fc from 'fast-check';
 import { devicesInTheSpace, SPACE_ACTIONS } from './space-actions';
 import { SPACE_INVARIANTS } from './space-invariants';
@@ -142,14 +142,14 @@ export function spaceTarget(
     title: 'Spaces: people, devices and the host in one shared room',
     domain: 'spaces',
     sources: [
-      'libs/spaces-shared-ts',
-      'libs/spaces-client-ts',
-      'libs/spaces-device-shared-ts',
-      'libs/permissions-shared-ts',
-      'libs/game-session-shared-ts',
-      'pkgs/room-root-client-ts',
-      'pkgs/room-root-server-ts',
-      'pkgs/room-root-harness-ts',
+      'product/spaces/spaces-shared',
+      'product/spaces/spaces-client',
+      'product/spaces/spaces-device-shared',
+      'product/permissions/permissions-shared',
+      'product/play/game-session-shared',
+      'platform/room/room-client',
+      'platform/room/room-server',
+      'platform/room/room-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

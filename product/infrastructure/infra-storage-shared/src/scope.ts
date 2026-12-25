@@ -1,4 +1,4 @@
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 import { PRODUCT_CONFIG } from './product-config';
 

@@ -6,7 +6,7 @@ const counts = {
   telemetryLoaded: 0,
 };
 
-await mock.module('@apps/product-api-ts/product-server', () => {
+await mock.module('@apps/api/product-server', () => {
   counts.productServerLoaded += 1;
   return {
     warmProductApp: async () => {
@@ -19,7 +19,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
   };
 });
 
-await mock.module('@apps/product-api-ts/worker-telemetry', () => {
+await mock.module('@apps/api/worker-telemetry', () => {
   counts.telemetryLoaded += 1;
   return {
     ensureWorkerTelemetry: () => {
@@ -28,7 +28,7 @@ await mock.module('@apps/product-api-ts/worker-telemetry', () => {
   };
 });
 
-const { default: worker } = await import('@apps/product-api-ts/worker');
+const { default: worker } = await import('@apps/api/worker');
 
 const background: Promise<unknown>[] = [];
 const ctx = {

@@ -1,5 +1,5 @@
-import { auditTree } from '@pkgs/a11y-shared-ts/audit';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import { auditTree } from '@platform/a11y-shared/audit';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import { Chess } from 'chess.js';
 import type { BoardWorld } from './board-world';
 import type { PairApp } from './pair-world';

@@ -1,12 +1,12 @@
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import {
   STORAGE_FAULTS,
   type StorageFaultName,
-} from '@pkgs/sql-client-root-shared-ts/storage-faults';
+} from '@platform/sql-client-shared/storage-faults';
 
 export const harnessLogger = createLogger({
   name: 'sql-client-contract-harness',

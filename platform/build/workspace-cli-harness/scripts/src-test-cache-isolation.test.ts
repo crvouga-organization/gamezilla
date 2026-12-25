@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   jsonArrayField,
   jsonField,
@@ -20,7 +20,7 @@ import {
 } from './json-fields';
 import { readPackageTurbos } from './turbo-config';
 
-const repo = join(import.meta.dirname, '../../..');
+const repo = join(import.meta.dirname, '../../../..');
 const turboConfig: unknown = JSON.parse(
   readFileSync(join(repo, 'turbo.json'), 'utf8')
 );
@@ -156,9 +156,9 @@ test('removing verify:start invalidates its owner and keeps product checks reusa
   try {
     const config = present(
       readPackageTurbos(repo).find(
-        (pkg) => pkg.name === '@libs/infra-shared-ts'
+        (pkg) => pkg.name === '@product/infra-shared'
       ),
-      "readPackageTurbos(repo).find( (pkg) => pkg.name === '@libs/infra-shared-ts' )"
+      "readPackageTurbos(repo).find( (pkg) => pkg.name === '@product/infra-shared' )"
     );
     writeFileSync(
       join(root, 'platform/db/a/turbo.json'),
@@ -203,9 +203,9 @@ test('editing tofu/modules/repository/main.tf invalidates only its owner and kee
   try {
     const config = present(
       readPackageTurbos(repo).find(
-        (pkg) => pkg.name === '@libs/infra-shared-ts'
+        (pkg) => pkg.name === '@product/infra-shared'
       ),
-      'missing @libs/infra-shared-ts turbo config'
+      'missing @product/infra-shared turbo config'
     );
     writeFileSync(
       join(root, 'platform/db/a/turbo.json'),

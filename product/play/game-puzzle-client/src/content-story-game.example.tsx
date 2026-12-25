@@ -1,34 +1,34 @@
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { AuthModalsProvider } from '@libs/auth-client-ts/auth-modals-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { ClockProvider, useClockContext } from '@platform/clock-client/solid';
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { AuthModalsProvider } from '@product/auth-client/auth-modals-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type {
   ContentPlace,
   ContentSection,
   ContentSubject,
-} from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/puzzle-draft-client/content-places';
 import {
   ContentGameProvider,
   ContentPlaceProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
-import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { ClockProvider, useClockContext } from '@pkgs/clock-client-ts/solid';
-import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/puzzle-draft-client/game-context';
+import { ContentLibraryProvider } from '@product/puzzle-draft-client/library-context';
+import type { PuzzleContentClient } from '@product/puzzle-draft-client/puzzle-content-client';
+import { useContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import {

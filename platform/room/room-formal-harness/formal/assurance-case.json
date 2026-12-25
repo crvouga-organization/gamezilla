@@ -66,60 +66,60 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server.ts",
+          "file": "platform/room/room-server/src/room-server.ts",
           "symbol": "peer",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-connections.ts",
+          "file": "platform/room/room-server/src/room-server-connections.ts",
           "symbol": "addRoomConnection",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/wire.ts",
+          "file": "platform/room/room-shared/src/wire.ts",
           "symbol": "isClientCommandId",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/service-identity.ts",
+          "file": "platform/room/room-shared/src/service-identity.ts",
           "symbol": "withoutServiceGrant",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-root-harness-ts/tests/room-authority-hardening.test.ts",
+          "file": "platform/room/room-harness/tests/room-authority-hardening.test.ts",
           "name": "a frame cannot be attributed to an identity other than its connection",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-root-harness-ts/tests/room-authority-hardening.test.ts",
+          "file": "platform/room/room-harness/tests/room-authority-hardening.test.ts",
           "name": "a connection never carries the service grant",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-adapter-durable-object-harness-ts/tests/hostile-input.test.ts",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/hostile-input.test.ts",
           "name": "room Durable Object: hostile input",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-adapter-bun-harness-ts/tests/hostile-input.test.ts",
+          "file": "platform/room/room-adapter-bun-harness/tests/hostile-input.test.ts",
           "name": "a frame over the platform message limit closes the socket",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/room-formal-harness-ts/tests/mutation.test.ts",
+          "file": "platform/room/room-formal-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         },
@@ -180,28 +180,28 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-command.ts",
+          "file": "platform/room/room-server/src/room-server-command.ts",
           "symbol": "processRoomCommand",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-server.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-server.contract.test.ts",
           "name": "a denied command is refused as unauthorized and never logged",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-client.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-client.contract.test.ts",
           "name": "a commit that differs from the prediction replays the pending commands",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         },
@@ -267,34 +267,34 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-connections.ts",
+          "file": "platform/room/room-server/src/room-server-connections.ts",
           "symbol": "refuseConnectionCommand",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "libs/spaces-shared-ts/src/space-module.ts",
+          "file": "product/spaces/spaces-shared/src/space-module.ts",
           "symbol": "spaceConnectionView",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/authority-connection.test.ts",
+          "file": "platform/room/room-harness/tests/authority-connection.test.ts",
           "name": "dependent connections wait for authority without writing or receiving history",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-root-harness-ts/tests/room-authority-hardening.test.ts",
+          "file": "platform/room/room-harness/tests/room-authority-hardening.test.ts",
           "name": "a dependent resending a committed command is answered committed, not refused",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/presence-only-connection.test.ts",
+          "file": "platform/room/room-harness/tests/presence-only-connection.test.ts",
           "name": "a presence connection sees availability without history or write access",
           "classification": "empirical"
         }
@@ -329,14 +329,14 @@
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-root-harness-ts/tests/purity-and-seed.test.ts",
+          "file": "platform/room/room-harness/tests/purity-and-seed.test.ts",
           "name": "the example game room passes the conformance suite",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-server.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-server.contract.test.ts",
           "name": "a non-message payload and an unknown command type are refused, remembered, and never logged",
           "classification": "empirical"
         },
@@ -403,14 +403,14 @@
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/room-formal-harness-ts/tests/persisted-state-compatibility.test.ts",
+          "file": "platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts",
           "name": "a log committed by an earlier release still hydrates to the same state",
           "classification": "empirical"
         }
@@ -454,34 +454,34 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-adapter-durable-object-shared-ts/src/storage.ts",
+          "file": "platform/room/room-adapter-durable-object-shared/src/storage.ts",
           "symbol": "commitCommand",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-availability.ts",
+          "file": "platform/room/room-server/src/room-server-availability.ts",
           "symbol": "planAvailabilityCommit",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "an-interrupted-commit-is-all-or-nothing",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "a-gap-is-refused-and-writes-nothing",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "a-refused-id-cannot-later-commit",
           "classification": "empirical"
         },
@@ -520,21 +520,21 @@
         {
           "kind": "test",
           "role": "unit",
-          "file": "pkgs/room-root-harness-ts/tests/room-server-clock.test.ts",
+          "file": "platform/room/room-harness/tests/room-server-clock.test.ts",
           "name": "the module and authorization receive server time despite an earlier client timestamp",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-root-harness-ts/tests/purity-and-seed.test.ts",
+          "file": "platform/room/room-harness/tests/purity-and-seed.test.ts",
           "name": "the example game room passes the conformance suite",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         }
@@ -594,21 +594,21 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-server.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-server.contract.test.ts",
           "name": "a resent command id replays the first committed frame",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "a-decided-id-commits-once",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "the-first-refusal-stands",
           "classification": "empirical"
         },
@@ -659,14 +659,14 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-client.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-client.contract.test.ts",
           "name": "a gap in the committed stream re-syncs from the local tip",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/stale-welcome.test.ts",
+          "file": "platform/room/room-harness/tests/stale-welcome.test.ts",
           "name": "a stale duplicate of a partial welcome leaves the caught-up part and the catch-up goes on",
           "classification": "empirical"
         }
@@ -699,14 +699,14 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server.ts",
+          "file": "platform/room/room-server/src/room-server.ts",
           "symbol": "topic",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         }
@@ -748,34 +748,34 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-fanout.ts",
+          "file": "platform/room/room-server/src/room-server-fanout.ts",
           "symbol": "sendDedupReplay",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-fanout.ts",
+          "file": "platform/room/room-server/src/room-server-fanout.ts",
           "symbol": "sendWelcomeFrame",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/private-events.contract.test.ts",
+          "file": "platform/room/room-harness/tests/private-events.contract.test.ts",
           "name": "a sealed note reaches only its reader; everyone else receives the entry withheld",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/private-events.contract.test.ts",
+          "file": "platform/room/room-harness/tests/private-events.contract.test.ts",
           "name": "a retried command replays with the note still withheld from its sender",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         },
@@ -841,14 +841,14 @@
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/src/storage-conformance.ts",
+          "file": "platform/room/room-formal-harness/src/storage-conformance.ts",
           "name": "acknowledged-work-survives-a-restart",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/room-formal-harness-ts/tests/persisted-state-compatibility.test.ts",
+          "file": "platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts",
           "name": "the committed golden log is exactly what the current release writes",
           "classification": "empirical"
         },
@@ -905,21 +905,21 @@
         {
           "kind": "test",
           "role": "budget",
-          "file": "pkgs/room-formal-harness-ts/tests/resource-budgets.test.ts",
+          "file": "platform/room/room-formal-harness/tests/resource-budgets.test.ts",
           "name": "a sync request reads at most one page however long the log is",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-root-harness-ts/tests/room-authority-hardening.test.ts",
+          "file": "platform/room/room-harness/tests/room-authority-hardening.test.ts",
           "name": "a welcome never loads more than one page of history",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-client.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-client.contract.test.ts",
           "name": "a welcome behind the local log wipes it and re-syncs from 0",
           "classification": "empirical"
         },
@@ -977,28 +977,28 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-server.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-server.contract.test.ts",
           "name": "a restarted server continues the log sequence where it stopped",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-restart.test.ts",
+          "file": "platform/room/room-harness/tests/room-restart.test.ts",
           "name": "a crashed room is down until it restarts, then has its tally",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/session-readmission.contract.test.ts",
+          "file": "platform/room/room-harness/tests/session-readmission.contract.test.ts",
           "name": "a device refused for a lapsed session opens its connection afresh and sends the command once more",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/room-formal-harness-ts/tests/adversarial-dst.test.ts",
+          "file": "platform/room/room-formal-harness/tests/adversarial-dst.test.ts",
           "name": "production room code holds every invariant under adversarial schedules",
           "classification": "empirical"
         },
@@ -1040,28 +1040,28 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-client.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-client.contract.test.ts",
           "name": "a room reopens from the stored log and queue",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/local-room-open.test.ts",
+          "file": "platform/room/room-harness/tests/local-room-open.test.ts",
           "name": "local room commands are available while admission is pending",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/room-root-harness-ts/tests/room-cache-recovery.property.test.ts",
+          "file": "platform/room/room-harness/tests/room-cache-recovery.property.test.ts",
           "name": "cache recovery preserves protocol queue identity across reopening and frame interleavings",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-signals.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-signals.contract.test.ts",
           "name": "offline controls are refused, never queued, and never replayed after reconnect",
           "classification": "empirical"
         },
@@ -1090,34 +1090,34 @@
       "evidence": [
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server-connections.ts",
+          "file": "platform/room/room-server/src/room-server-connections.ts",
           "symbol": "addRoomConnection",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-server-ts/src/room-server.ts",
+          "file": "platform/room/room-server/src/room-server.ts",
           "symbol": "detach",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-server.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-server.contract.test.ts",
           "name": "a closed connection leaves the roster and is sent no roster after it",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-restart.test.ts",
+          "file": "platform/room/room-harness/tests/room-restart.test.ts",
           "name": "a stopped room cannot run its match timer while every app is closed",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/presence-roster-churn.test.ts",
+          "file": "platform/room/room-harness/tests/presence-roster-churn.test.ts",
           "name": "presence",
           "classification": "empirical"
         },
@@ -1167,7 +1167,7 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-command-results.test.ts",
+          "file": "platform/room/room-harness/tests/room-command-results.test.ts",
           "name": "a refused choice and an overlapping accepted choice receive separate server results",
           "classification": "empirical"
         },
@@ -1190,47 +1190,47 @@
       "evidence": [
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/bounds.ts",
+          "file": "platform/room/room-shared/src/bounds.ts",
           "symbol": "exceedsClientFrameLimit",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/bounds.ts",
+          "file": "platform/room/room-shared/src/bounds.ts",
           "symbol": "MAX_WELCOME_ENTRIES_PER_FRAME",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/bounds.ts",
+          "file": "platform/room/room-shared/src/bounds.ts",
           "symbol": "MAX_PENDING_OUTBOUND_COMMANDS",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "budget",
-          "file": "pkgs/room-formal-harness-ts/tests/resource-budgets.test.ts",
+          "file": "platform/room/room-formal-harness/tests/resource-budgets.test.ts",
           "name": "an accepted command costs one verdict read and one commit, and no log read",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "budget",
-          "file": "pkgs/room-formal-harness-ts/tests/resource-budgets.test.ts",
+          "file": "platform/room/room-formal-harness/tests/resource-budgets.test.ts",
           "name": "the audience is computed once per event across all readers",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-adapter-durable-object-harness-ts/tests/hostile-input.test.ts",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/hostile-input.test.ts",
           "name": "a frame over the platform message limit closes the socket and is never parsed",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/room-root-harness-ts/tests/room-client.contract.test.ts",
+          "file": "platform/room/room-harness/tests/room-client.contract.test.ts",
           "name": "the outbound queue is bounded and reports rate-limited past it",
           "classification": "empirical"
         },
@@ -1270,21 +1270,21 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/room-root-shared-ts/src/wire.ts",
+          "file": "platform/room/room-shared/src/wire.ts",
           "symbol": "WIRE_VERSION",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/room-formal-harness-ts/tests/persisted-state-compatibility.test.ts",
+          "file": "platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts",
           "name": "a log committed by an earlier release still hydrates to the same state",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/room-formal-harness-ts/tests/persisted-state-compatibility.test.ts",
+          "file": "platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts",
           "name": "the committed golden log is exactly what the current release writes",
           "classification": "empirical"
         },
@@ -1308,28 +1308,28 @@
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/tests/storage-conformance.test.ts",
+          "file": "platform/room/room-formal-harness/tests/storage-conformance.test.ts",
           "name": "every contract case is exercised by at least one adapter",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "conformance",
-          "file": "pkgs/room-formal-harness-ts/tests/storage-conformance.test.ts",
+          "file": "platform/room/room-formal-harness/tests/storage-conformance.test.ts",
           "name": "storage contract:",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/room-formal-harness-ts/tests/mutation.test.ts",
+          "file": "platform/room/room-formal-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/room-adapter-bun-harness-ts/tests/hostile-input.test.ts",
+          "file": "platform/room/room-adapter-bun-harness/tests/hostile-input.test.ts",
           "name": "a frame over the platform message limit closes the socket",
           "classification": "empirical"
         },

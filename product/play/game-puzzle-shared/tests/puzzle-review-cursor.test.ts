@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   PuzzleReviewAttr,
   PuzzleReviewSought,
   puzzleReviewEventReducer,
   ReviewPuzzleSelected,
-} from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/puzzle-review-selection';
 
 test('the existing select-at-end payload and an explicit seek to zero remain distinct', () => {
   const selected = ReviewPuzzleSelected({

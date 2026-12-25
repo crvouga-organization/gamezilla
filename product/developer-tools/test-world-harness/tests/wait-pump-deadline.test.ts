@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessNet } from '@libs/harness-ts/net';
-import { createSerializedRunFor } from '@libs/harness-ts/wait-pump';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { createScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { createTimers } from '@pkgs/harness-root-shared-ts/timers';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { createScheduler } from '@platform/test-runtime-shared/scheduler';
+import { createTimers } from '@platform/test-runtime-shared/timers';
+import { createHarnessNet } from '@product/test-world-harness/net';
+import { createSerializedRunFor } from '@product/test-world-harness/wait-pump';
 
 // regression: harness-advance-expires-healthy-http
 test('two quiet minutes let healthy HTTP finish before its request deadline', async () => {

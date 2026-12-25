@@ -1,12 +1,12 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 import { DEFAULT_CACHE_DIR } from './cli';
 import type { PuzzleValidationSummary } from './puzzle-validation-report';
@@ -18,7 +18,7 @@ import {
 import { PuzzleArchiveCache } from './streaming';
 import { resolveToolingDatabaseUrl } from './tooling-database-url';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../../..');
 
 export type PuzzleValidationCli = {
   readonly sources: readonly string[];

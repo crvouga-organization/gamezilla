@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
-import type { ToastPlacement } from '@pkgs/ui-root-client-ts/toast-stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { ToastProvider, useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { LiveSpacePill } from '@platform/ui-client/app-bar';
+import { AppFrameChromeProvider } from '@platform/ui-client/app-frame-chrome';
+import { Notice } from '@platform/ui-client/notice';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import type { ToastPlacement } from '@platform/ui-client/toast-stack';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { ToastProvider, useToast } from '@platform/ui-client/toaster';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
@@ -98,7 +98,7 @@ test('alerts rise clear of a live space pill docked above the tab bar', () => {
 test('a one-line alert is as tall as the close control that sits in its corner', () => {
   const css = readFileSync(
     new URL(
-      '../../ui-root-client-ts/src/toast-stack/toast-stack.module.css',
+      '../../../../platform/ui/ui-client/src/toast-stack/toast-stack.module.css',
       import.meta.url
     ),
     'utf8'
@@ -179,7 +179,7 @@ test('an alert nearer the edge that leaves keeps its room, so the other stays pu
 test('alerts pile up from the edge they sit on', () => {
   const sheet = readFileSync(
     new URL(
-      '../../ui-root-client-ts/src/toast-stack/toast-stack.module.css',
+      '../../../../platform/ui/ui-client/src/toast-stack/toast-stack.module.css',
       import.meta.url
     ),
     'utf8'
@@ -231,7 +231,7 @@ test('changing hosted placement mounts a fresh stack node while keeping ToastRes
 function readToastStackCss(): string {
   return readFileSync(
     new URL(
-      '../../ui-root-client-ts/src/toast-stack/toast-stack.module.css',
+      '../../../../platform/ui/ui-client/src/toast-stack/toast-stack.module.css',
       import.meta.url
     ),
     'utf8'

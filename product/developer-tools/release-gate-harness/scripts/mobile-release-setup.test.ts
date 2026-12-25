@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   renderToolDocument,
   type ToolDocument,
-} from '@pkgs/ui-tools-server-ts/setup';
+} from '@platform/ui-tools-server/setup';
 import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';

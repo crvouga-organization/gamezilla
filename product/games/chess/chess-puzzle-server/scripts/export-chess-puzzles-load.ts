@@ -1,6 +1,7 @@
 // @io-wall-ok process
-import { exportChessPuzzlesLoadFile } from '@libs/chess-puzzle-server-ts/export-chess-puzzles-load';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
+import { assert } from '@platform/assert-shared/singleton';
+import { exportChessPuzzlesLoadFile } from '@product/chess-puzzle-server/export-chess-puzzles-load';
 
 await exportChessPuzzlesLoadFile(process.argv.slice(2)).catch(
   (error: unknown) => {

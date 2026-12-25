@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  partitionAwareRoomTransport,
-  ROOM_HEARTBEAT_MS,
-} from '@libs/harness-ts/partition-aware-room-transport';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
+import {
+  partitionAwareRoomTransport,
+  ROOM_HEARTBEAT_MS,
+} from '@product/test-world-harness/partition-aware-room-transport';
 
 type FakeServer = {
   readonly live: Set<number>;

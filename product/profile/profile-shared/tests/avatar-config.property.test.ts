@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { arbJsonObject, arbJsonValue } from '@platform/property-shared/json';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
 import {
   AvatarSeedGenerator,
   configsEqual,
@@ -11,10 +13,7 @@ import {
   resolveAvatarSeed,
   serializeAvatarConfig,
   serializeDefaultAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { arbJsonObject, arbJsonValue } from '@pkgs/property-shared-ts/json';
+} from '@product/profile-shared/avatar-config';
 import fc from 'fast-check';
 
 const arbConfig: fc.Arbitrary<AvatarConfig> = fc.record({

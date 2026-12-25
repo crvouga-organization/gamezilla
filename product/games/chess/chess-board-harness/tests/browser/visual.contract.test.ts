@@ -3,7 +3,7 @@ import {
   CAPTURE,
   CAPTURED,
   REPLACEMENT,
-} from '@pkgs/chess-board-root-harness-ts/positions';
+} from '@product/chess-board-harness/positions';
 import { useBrowserExample } from './browser-fixture';
 import type { Frame } from './frame-read';
 import { frameRead } from './frame-read';

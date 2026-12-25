@@ -1,31 +1,31 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type {
   AnyServerMutation,
   Mutation,
   MutationEnv,
   MutationRegistry,
   MutationResult,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   ObservableQuery,
   QueryParams,
   QueryRegistry,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
-import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+} from '@platform/sync-engine-shared/queries-types';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { EngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import type {
   OperationSelection,
   OperationWatch,
-} from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import type { QueryWatch } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-snapshots-client/operation-observer';
+import type { QueryWatch } from '@platform/sync-engine-snapshots-client/query-state';
+import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncEnginePushOptions } from './attach-configured-push';
 import type { MutationCancellation } from './cancel-unaccepted-mutation';
 import type {
@@ -120,7 +120,7 @@ export type SyncEngine = {
   readonly notifyLocalMutation: (
     mutation: Mutation<unknown>,
     args: unknown,
-    capture: import('@pkgs/sync-engine-shared-ts/write-capture').WriteCaptureSnapshot
+    capture: import('@platform/sync-engine-shared/write-capture').WriteCaptureSnapshot
   ) => void;
   readonly ensurePush: () => void;
   readonly registerMutationDrain: (drain: () => Promise<void>) => () => void;

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import { hostTournament, joinTournamentSpace } from './tournament-ui';

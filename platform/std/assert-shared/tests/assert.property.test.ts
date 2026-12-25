@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import type { Assert } from '@platform/assert-shared/assert';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 function failsWithCrash(run: () => void): boolean {

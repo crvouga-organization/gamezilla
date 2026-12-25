@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   letStandInPass,
   letStandInPlay,
   stayOffline,
   takeBackHeartsSide,
-} from '@libs/hearts-harness-ts/hearts-actions';
+} from '@product/hearts-harness/hearts-actions';
 import {
   STAND_IN_FIRST_TWO_TRICKS,
   TRICK_TABLE,
-} from '@libs/hearts-harness-ts/hearts-tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-tables';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   held,
   plan,

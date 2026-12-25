@@ -1,10 +1,10 @@
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
+import { t } from '@lingui/core/macro';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
   type GameLesson,
   practiceBoard,
   turnLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
+} from '@product/how-to-play-client/lesson';
 import { tacticalChallenges } from './connect-four-challenges';
 import { variantDefenses } from './connect-four-defenses';
 import { ConnectFourGameBoard } from './connect-four-presentation';

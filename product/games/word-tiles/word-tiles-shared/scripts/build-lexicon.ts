@@ -1,7 +1,7 @@
 // @io-wall-ok process
 import { fileURLToPath } from 'node:url';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
 import {
   canonicalText,
   canonicalWords,
@@ -11,7 +11,7 @@ import {
 import { ENABLE_SOURCE } from '../src/word-tiles-lexicon-source';
 
 const DATA_KEY =
-  'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts';
+  'product/games/word-tiles/word-tiles-shared/src/word-tiles-lexicon-enable-data.ts';
 
 function dataModule(artifact: string): string {
   return `export const ENABLE_WORDS =\n  '${artifact}';\n`;
@@ -38,7 +38,7 @@ const identities = {
   artifactSha256: await sha256Hex(artifact),
 };
 const repo = createRepoTreeObjectStore({
-  rootDir: fileURLToPath(new URL('../../..', import.meta.url)),
+  rootDir: fileURLToPath(new URL('../../../../..', import.meta.url)),
 });
 if (!process.argv.includes('--check'))
   await repo.put(

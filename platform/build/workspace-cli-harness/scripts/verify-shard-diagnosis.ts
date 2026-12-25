@@ -179,7 +179,7 @@ function advice(kind: DiagnosisKind, facts: ShardFacts): string[] {
         '(push a commit, or close and reopen the pull request) gives this work',
         'fewer tasks, so it usually passes on the second run.',
         'If it keeps timing out, the planner has stale cost estimates for these tasks:',
-        '  bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun run libs/tools-harness-ts/scripts/verify-task-costs.ts --harvest <run id>',
+        '  bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bun run platform/build/workspace-cli-harness/scripts/verify-task-costs.ts --harvest <run id>',
         slowest
           ? `Slowest finished here: ${slowest.taskId} (${fmt(slowest.seconds)}).`
           : 'Nothing finished in this shard before the deadline.',
@@ -188,7 +188,7 @@ function advice(kind: DiagnosisKind, facts: ShardFacts): string[] {
     case 'task-budget':
       return [
         'Reproduce locally with the command shown for the task below, or raise the',
-        'budget in libs/tools-harness-ts/scripts/verify-budget.ts only once the task is made',
+        'budget in platform/build/workspace-cli-harness/scripts/verify-budget.ts only once the task is made',
         'faster as far as it can be.',
       ];
     case 'task-failed':

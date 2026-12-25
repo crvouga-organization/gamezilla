@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import {
   BattleshipConfirmationSlot,
   BattleshipWholeBoard,
-} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-board-ui-client/battleship-target-layout';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { Aids, Vessel, Water } from './waters';

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { configureGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { configureGameSession } from '@product/game-session-shared/game-session-configuration';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
 import fc from 'fast-check';
 import { createMemo, createRoot } from 'solid-js';
 

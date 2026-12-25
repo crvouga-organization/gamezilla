@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { derivePuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import type { PuzzleRatingEvent } from '@libs/game-puzzle-shared-ts/rating-event';
+import { derivePuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
+import type { PuzzleRatingEvent } from '@product/game-puzzle-shared/rating-event';
 
 function row(
   partial: Partial<PuzzleInteractionRow> &

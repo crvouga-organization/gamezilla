@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
+import { renderApplication } from '@platform/ui-client/render-application';
 
 test('rendering without browser tool support does not load the agent', () => {
   const defer = mock(

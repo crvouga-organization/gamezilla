@@ -1,6 +1,6 @@
-import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
-import type { ProbePoint } from '@pkgs/a11y-shared-ts/geometry-audit';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+import type { ActFailure } from '@platform/a11y-shared/act-rule';
+import type { ProbePoint } from '@platform/a11y-shared/geometry-audit';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import type { UxStructure } from './ux-structure';
 
 export type PixelBox = {

@@ -1,5 +1,5 @@
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Random } from '@platform/uuid-shared/create-id';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { BotDifficulty, GameSide } from './game-rules';
 import type {
   SimulationCodec,

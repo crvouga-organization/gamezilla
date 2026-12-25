@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { movePongBall } from '@libs/pong-shared-ts/pong-collisions';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { movePongBall } from '@product/pong-shared/pong-collisions';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { initialPongState } from '@product/pong-shared/pong-state';
 import fc from 'fast-check';
 
 const config = pongConfig();

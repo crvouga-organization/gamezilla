@@ -1,7 +1,7 @@
 import {
   GamePreferencesDevice,
   type SavedPreference,
-} from '@libs/game-menu-client-ts/game-preferences-device';
+} from '@product/game-menu-client/game-preferences-device';
 import type { JSX } from '@solidjs/web';
 import {
   animateDrops,

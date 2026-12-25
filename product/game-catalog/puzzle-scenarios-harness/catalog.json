@@ -6,7 +6,10 @@
       "title": "chess: puzzles judged against an independent chess model",
       "domain": "gameplay",
       "system": "puzzle-chess",
-      "sources": ["libs/game-puzzle-shared-ts", "libs/chess-puzzle-shared-ts"],
+      "sources": [
+        "product/play/game-puzzle-shared",
+        "product/games/chess/chess-puzzle-shared"
+      ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -31,7 +34,10 @@
       "title": "Numberlink path editing and full-board coverage",
       "domain": "gameplay",
       "system": "numberlink",
-      "sources": ["libs/numberlink-harness-ts", "libs/numberlink-shared-ts"],
+      "sources": [
+        "product/games/numberlink/numberlink-harness",
+        "product/games/numberlink/numberlink-shared"
+      ],
       "mechanisms": ["invariant", "model-based"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -51,10 +57,10 @@
       "domain": "persistence",
       "system": "numberlink-catalog",
       "sources": [
-        "libs/numberlink-client-ts",
-        "libs/numberlink-shared-ts",
-        "libs/numberlink-harness-ts",
-        "libs/game-puzzle-harness-ts"
+        "product/games/numberlink/numberlink-client",
+        "product/games/numberlink/numberlink-shared",
+        "product/games/numberlink/numberlink-harness",
+        "product/play/game-puzzle-harness"
       ],
       "mechanisms": ["invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -78,9 +84,9 @@
       "domain": "gameplay",
       "system": "puzzle-numberlink",
       "sources": [
-        "libs/numberlink-shared-ts",
-        "libs/game-puzzle-shared-ts",
-        "libs/puzzle-models-harness-ts"
+        "product/games/numberlink/numberlink-shared",
+        "product/play/game-puzzle-shared",
+        "product/game-catalog/puzzle-models-harness"
       ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
@@ -115,7 +121,10 @@
       "title": "numberlink: solvers, hints and the path check against exhaustive search",
       "domain": "gameplay",
       "system": null,
-      "sources": ["libs/puzzle-models-harness-ts", "libs/numberlink-shared-ts"],
+      "sources": [
+        "product/game-catalog/puzzle-models-harness",
+        "product/games/numberlink/numberlink-shared"
+      ],
       "mechanisms": ["property-based", "model-based", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -137,9 +146,9 @@
       "domain": "gameplay",
       "system": "puzzle-sokoban",
       "sources": [
-        "libs/sokoban-shared-ts",
-        "libs/game-puzzle-shared-ts",
-        "libs/puzzle-models-harness-ts"
+        "product/games/sokoban/sokoban-shared",
+        "product/play/game-puzzle-shared",
+        "product/game-catalog/puzzle-models-harness"
       ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
@@ -175,9 +184,9 @@
       "domain": "gameplay",
       "system": null,
       "sources": [
-        "libs/puzzle-models-harness-ts",
-        "libs/sokoban-shared-ts",
-        "libs/sokoban-mechanics-shared-ts"
+        "product/game-catalog/puzzle-models-harness",
+        "product/games/sokoban/sokoban-shared",
+        "product/games/sokoban/sokoban-mechanics-shared"
       ],
       "mechanisms": ["property-based", "model-based", "metamorphic"],
       "fidelities": ["in-process"],
@@ -201,11 +210,11 @@
       "domain": "persistence",
       "system": "sokoban",
       "sources": [
-        "libs/sokoban-harness-ts",
-        "libs/sokoban-client-ts",
-        "libs/sokoban-shared-ts",
-        "libs/game-puzzle-harness-ts",
-        "libs/game-puzzle-shared-ts"
+        "product/games/sokoban/sokoban-harness",
+        "product/games/sokoban/sokoban-client",
+        "product/games/sokoban/sokoban-shared",
+        "product/play/game-puzzle-harness",
+        "product/play/game-puzzle-shared"
       ],
       "mechanisms": ["invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -235,7 +244,10 @@
       "title": "Word Tiles deals, turns and one-move challenges",
       "domain": "gameplay",
       "system": "word-tiles-table",
-      "sources": ["libs/word-tiles-harness-ts", "libs/word-tiles-shared-ts"],
+      "sources": [
+        "product/games/word-tiles/word-tiles-harness",
+        "product/games/word-tiles/word-tiles-shared"
+      ],
       "mechanisms": ["invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -262,9 +274,9 @@
       "domain": "gameplay",
       "system": "puzzle-word-tiles",
       "sources": [
-        "libs/word-tiles-shared-ts",
-        "libs/game-puzzle-shared-ts",
-        "libs/puzzle-models-harness-ts"
+        "product/games/word-tiles/word-tiles-shared",
+        "product/play/game-puzzle-shared",
+        "product/game-catalog/puzzle-models-harness"
       ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
@@ -300,10 +312,10 @@
       "domain": "persistence",
       "system": "puzzle-content",
       "sources": [
-        "libs/game-puzzle-harness-ts",
-        "libs/game-puzzle-client-ts",
-        "libs/game-puzzle-server-ts",
-        "libs/game-puzzle-shared-ts"
+        "product/play/game-puzzle-harness",
+        "product/play/game-puzzle-client",
+        "product/puzzles/puzzle-catalogue-server",
+        "product/play/game-puzzle-shared"
       ],
       "mechanisms": ["invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -337,7 +349,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the move and both judgements",
-      "basis": "specs/chess/solve-chess-rules.feature: every legal solution counts",
+      "basis": "product/games/chess/specs/solve-chess-rules.feature: every legal solution counts",
       "needs": [],
       "trust": "proven"
     },
@@ -349,7 +361,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the answers and both positions",
-      "basis": "specs/chess/solve-chess-rules.feature: every legal solution counts; specs/chess/solve-flow.feature",
+      "basis": "product/games/chess/specs/solve-chess-rules.feature: every legal solution counts; product/games/chess/specs/solve-flow.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -361,7 +373,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the answers and both results",
-      "basis": "libs/game-puzzle-shared-ts/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers",
+      "basis": "product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers",
       "needs": [],
       "trust": "provisional"
     },
@@ -373,7 +385,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules",
       "needs": [],
       "trust": "proven"
     },
@@ -385,7 +397,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -397,7 +409,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the stroke, its refusal and the paths before and after it",
-      "basis": "specs/numberlink/draw-paths.feature and specs/numberlink/complete-and-edit.feature",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and product/games/numberlink/specs/complete-and-edit.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -409,7 +421,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -421,7 +433,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the position",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules",
       "needs": [],
       "trust": "proven"
     },
@@ -433,7 +445,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -445,7 +457,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -457,7 +469,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -469,7 +481,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "basis": "product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -481,7 +493,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the number of positions",
-      "basis": "specs/puzzles/keep-attempts.feature",
+      "basis": "product/puzzles/specs/keep-attempts.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -493,7 +505,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both numbers",
-      "basis": "specs/sokoban/move-and-push.feature: every move counts one move; the move target of a puzzle",
+      "basis": "product/games/sokoban/specs/move-and-push.feature: every move counts one move; the move target of a puzzle",
       "needs": [],
       "trust": "provisional"
     },
@@ -505,7 +517,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the position",
-      "basis": "libs/game-puzzle-shared-ts/src/attempt-library.ts: a kept position is checked again whenever it is opened",
+      "basis": "product/play/game-puzzle-shared/src/attempt-library.ts: a kept position is checked again whenever it is opened",
       "needs": [],
       "trust": "provisional"
     },
@@ -517,7 +529,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position and the hint",
-      "basis": "specs/play/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
+      "basis": "product/play/specs/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
       "needs": [],
       "trust": "provisional"
     },
@@ -529,7 +541,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the device identity and its synced draft, attempt, position and completion rows",
-      "basis": "specs/puzzles/keep-attempts.feature, specs/puzzles/author-drafts.feature and specs/puzzles/playtest-drafts.feature",
+      "basis": "product/puzzles/specs/keep-attempts.feature, product/puzzles/specs/author-drafts.feature and product/puzzles/specs/playtest-drafts.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -541,7 +553,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the command and the answer",
-      "basis": "specs/puzzles/keep-attempts.feature",
+      "basis": "product/puzzles/specs/keep-attempts.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -553,7 +565,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the first position that differs",
-      "basis": "specs/puzzles/keep-attempts.feature",
+      "basis": "product/puzzles/specs/keep-attempts.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -565,7 +577,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "pkgs/turn-game-shared-ts/src/puzzle-content.ts: a record of actions is replayed to prove a solution",
+      "basis": "platform/turn-game/turn-game-shared/src/puzzle-content.ts: a record of actions is replayed to prove a solution",
       "needs": [],
       "trust": "provisional"
     },
@@ -577,7 +589,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the refused action or the last position",
-      "basis": "pkgs/turn-game-shared-ts/src/puzzle-content.ts: a bundled puzzle has a witness that completes it",
+      "basis": "platform/turn-game/turn-game-shared/src/puzzle-content.ts: a bundled puzzle has a witness that completes it",
       "needs": [],
       "trust": "proven"
     },
@@ -589,7 +601,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions, the shown and the kept position",
-      "basis": "specs/puzzles/keep-attempts.feature",
+      "basis": "product/puzzles/specs/keep-attempts.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -601,7 +613,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "specs/sokoban/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature",
+      "basis": "product/games/sokoban/specs/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -613,7 +625,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -625,7 +637,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -637,7 +649,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -649,7 +661,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the position",
-      "basis": "specs/sokoban/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature",
+      "basis": "product/games/sokoban/specs/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -661,7 +673,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -673,7 +685,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the attempt id, its saved position and the move and push counters on the board",
-      "basis": "specs/sokoban/move-and-push.feature and specs/sokoban/undo-and-redo-moves.feature",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and product/games/sokoban/specs/undo-and-redo-moves.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -685,7 +697,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -697,7 +709,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -709,7 +721,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the board and both answers",
-      "basis": "specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
+      "basis": "product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively",
       "needs": [],
       "trust": "proven"
     },
@@ -721,7 +733,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "specs/word-tiles/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -733,7 +745,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the position",
-      "basis": "specs/word-tiles/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -745,7 +757,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position after the placement, its score and the challenge target",
-      "basis": "specs/word-tiles/word-tiles-challenges.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-challenges.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -757,7 +769,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the public position, the tiles on the board and the hidden deal",
-      "basis": "specs/word-tiles/word-tiles-racks.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-racks.feature",
       "needs": [],
       "trust": "proven"
     }

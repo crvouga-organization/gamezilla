@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem environment
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { packShardEvidence } from './verify-evidence-pack';
 import type { Result } from './verify-shard-results';
 import type { VerifyPlan, VerifyShard } from './verify-shards';
@@ -94,7 +94,7 @@ export function cachedShardResult(shard: VerifyShard) {
   };
 }
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const DIRECTORY = '.cache/verify-ci';
 const CACHED = `${DIRECTORY}/cached`;
 

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { httpStatus } from '@pkgs/matchmaking-root-harness-ts/http';
+import { present } from '@platform/assert-shared/present';
+import { httpStatus } from '@platform/matchmaking-harness/http';
 import {
   pairUp,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import { lastHttp } from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import { lastHttp } from '@platform/matchmaking-harness/observations';
 import {
   expectHttp,
   isJoinResult,
   isStatusResult,
-} from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/result-guards';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 
 // regression: matchmaking-incomplete-wait-blocks-pairing
 test('a wait missing its rating cannot block two compatible people', async () => {

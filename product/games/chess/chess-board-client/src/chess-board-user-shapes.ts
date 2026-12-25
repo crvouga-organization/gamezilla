@@ -1,12 +1,12 @@
 import type {
   BoardShape,
   ShapeBrush,
-} from '@pkgs/chess-board-core-shared-ts/board-shapes';
-import { toggleShape } from '@pkgs/chess-board-core-shared-ts/board-shapes';
+} from '@product/chess-board-core-shared/board-shapes';
+import { toggleShape } from '@product/chess-board-core-shared/board-shapes';
 import type {
   BoardArrow,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 export type ShapePreview = {

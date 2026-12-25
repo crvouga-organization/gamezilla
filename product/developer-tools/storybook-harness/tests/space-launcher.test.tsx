@@ -1,11 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   SpaceLauncher,
   type SpaceLauncherAction,
-} from '@pkgs/space-ui-client-ts/space-launcher';
-import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
+} from '@product/space-ui-client/space-launcher';
+import { SpaceSessionStatusProvider } from '@product/space-ui-client/space-shell';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

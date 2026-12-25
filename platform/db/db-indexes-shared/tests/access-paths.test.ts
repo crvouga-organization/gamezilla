@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
 
 function pathsOf(sql: string, table: string) {
   const parsed = parseWithNodeSqlParser(sql, 'PostgreSQL');

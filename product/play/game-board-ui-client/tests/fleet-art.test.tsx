@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { BattleshipShipsLayer } from '@pkgs/game-board-ui-client-ts/battleship-ships';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { BattleshipShipsLayer } from '@product/game-board-ui-client/battleship-ships';
+import { GameTile } from '@product/game-ui-client/game-tile';
 import {
   AFLOAT_PAINT,
   FLAGSHIP,
   FLEET_COLORS,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 import { render } from '@solidjs/testing-library';
 
 const FLEET_SHIPS = [

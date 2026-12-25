@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   configuredIdentity,
   identityInput,
   requireConfiguredIdentity,
-} from '@libs/product-brand-shared-ts/identity-input';
-import fixtureInput from '@libs/product-identity/fixtures/verification-identity.json' with {
+} from '@product/product-brand-shared/identity-input';
+import fixtureInput from '@product/product-identity-shared-neutral/fixtures/verification-identity.json' with {
   type: 'json',
 };
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
 const verificationIdentity = () => identityInput(JSON.stringify(fixtureInput));

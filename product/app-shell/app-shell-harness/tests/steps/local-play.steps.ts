@@ -1,31 +1,31 @@
 import { expect } from 'bun:test';
-import { recalledText } from '@libs/friends-harness-ts/recalled-values';
-import { startJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { connectionDiagnostics } from '@libs/harness-ts/network-notices';
-import { cutConnection } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import sql from '@platform/sql-shared/sql';
 import {
   expectGameSessionBotReply,
   expectGameSessionReady,
   playGameSessionE4,
-} from '@libs/runtime-harness-ts/game-session-journey';
+} from '@product/app-shell-harness/game-session-journey';
 import {
   expectVisible,
   hostSpace,
   JOURNEY_WAIT_MS,
   tap,
-} from '@libs/runtime-harness-ts/journey-gestures';
+} from '@product/app-shell-harness/journey-gestures';
 import type {
   JourneyDriver,
   JourneyWorld,
-} from '@libs/runtime-harness-ts/journey-types';
+} from '@product/app-shell-harness/journey-types';
+import { recalledText } from '@product/friends-harness/recalled-values';
+import { startJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
 import {
   observeSokobanJourneyCounts,
   pushSokobanJourneyRight,
-} from '@libs/sokoban-harness-ts/sokoban-journey-board';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/sokoban-harness/sokoban-journey-board';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import { connectionDiagnostics } from '@product/test-world-harness/network-notices';
+import { cutConnection } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 type World = HarnessWorld & JourneyWorld;
 const { Given, When, Then } = stepsFor<World>();

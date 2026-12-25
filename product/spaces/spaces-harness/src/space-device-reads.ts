@@ -1,10 +1,10 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   actorHtml,
   bringToFront,
   visible,
-} from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/observations';
 
 export function probeLines(text: string): readonly string[] {
   return text

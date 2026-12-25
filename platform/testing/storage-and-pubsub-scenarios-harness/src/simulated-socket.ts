@@ -1,5 +1,5 @@
-import type { Schedule } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import type { SocketHandlers } from '@pkgs/pubsub-websocket-shared-ts/socket';
+import type { SocketHandlers } from '@platform/pubsub-websocket-shared/socket';
+import type { Schedule } from '@platform/storage-scenarios-harness/postgres-cluster';
 
 type Pipe = {
   readonly send: (arrive: () => void) => void;

@@ -3,10 +3,10 @@ import {
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Accessor,
   createEffect,

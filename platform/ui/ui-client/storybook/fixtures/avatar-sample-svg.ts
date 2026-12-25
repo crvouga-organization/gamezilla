@@ -1,4 +1,4 @@
-import type { ColorTokens } from '@pkgs/ui-root-shared-ts/colors-types';
+import type { ColorTokens } from '@platform/ui-shared/colors-types';
 
 export function sampleAvatarSvg(
   palette: ColorTokens,

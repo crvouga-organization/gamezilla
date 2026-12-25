@@ -1,5 +1,5 @@
-import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 
 const puzzles = chessTurnGame.capabilities.puzzles;
 if (puzzles === undefined) throw new Error('chess offers puzzles');

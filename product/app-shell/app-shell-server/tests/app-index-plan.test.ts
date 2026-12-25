@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
 import {
   MIGRATE_RECONCILE_CONFIG,
   resolveConfig,
-} from '@pkgs/db-indexes-root-shared-ts/config';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
+} from '@platform/db-indexes-shared/config';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
 import type {
   Candidate,
   DbPort,
   IndexInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { entityStoreSchema } from '@pkgs/entity-store-shared-ts/tables';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/db-indexes-shared/types';
+import { entityStoreSchema } from '@platform/entity-store-shared/tables';
+import { matchmakingSchema } from '@platform/matchmaking-sql-shared/tables';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { extractAppWorkload } from '@product/app-shell-server/app-workload';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 const SCHEMAS = [
   appSchema,

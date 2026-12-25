@@ -1,13 +1,13 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+import { Button } from '@platform/ui-client/button';
+import { ConfirmationModal } from '@platform/ui-client/confirmation-modal';
+import { ModalContent } from '@platform/ui-client/modal-content';
 import {
   ModalBody,
   ModalButton,
   ModalFooter,
   ModalHeader,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+} from '@platform/ui-client/modal-parts';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,26 +1,26 @@
-import { quickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
-import { useTellStillPlaying } from '@libs/quick-play-client-ts/quick-start-context';
-import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
-import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
-import { GamesRoomAttr, ShowGameScreen } from '@libs/spaces-shared-ts/games';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { isDeferredDownloadError } from '@pkgs/async-root-client-ts/deferred-component';
-import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { SpaceHomeDeck } from '@pkgs/space-ui-client-ts/visit';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
+import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   Alert,
   Alerts,
   Failure,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
+import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
+import { SpaceHomeDeck } from '@product/space-ui-client/visit';
+import type { GameClientDefinition } from '@product/spaces-shared/game';
+import type { SelectedGameId } from '@product/spaces-shared/games';
+import { GamesRoomAttr, ShowGameScreen } from '@product/spaces-shared/games';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

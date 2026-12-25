@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { chessBoardSquareTestId } from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { Handles } from '@product/test-ids-shared/handles';
 import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
 import {

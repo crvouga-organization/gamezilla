@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
+import type { VlmCritique } from '@product/ui-quality-shared/types';
 import type { RankedScreen } from './report';
 import {
   type ExperienceFinding,

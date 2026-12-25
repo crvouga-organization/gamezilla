@@ -1,9 +1,9 @@
-import type { LessonStep } from '@libs/how-to-play-client-ts/lesson';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import type { LessonStep } from '@product/how-to-play-client/lesson';
 import { createSignal, Show } from 'solid-js';
 
 function SeriesAttempt(props: {

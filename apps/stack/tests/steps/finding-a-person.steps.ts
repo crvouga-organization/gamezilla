@@ -1,19 +1,19 @@
 // @io-wall-ok clock timers random
 
 import { expect } from 'bun:test';
-import type { PersonPlant } from '@libs/observability-server-ts/person-trouble-document';
-import { personProbeClock } from '@libs/observability-server-ts/person-trouble-document';
+import { wallClock } from '@platform/clock-shared/wall';
+import { PROBE_ENVIRONMENT } from '@platform/observability-shared/deployment-environment';
+import type { PersonPlant } from '@product/infra-observability-server/person-trouble-document';
+import { personProbeClock } from '@product/infra-observability-server/person-trouble-document';
 import type {
   PersonProbeArchive,
   PersonRead,
   PersonReadResult,
-} from '@libs/observability-server-ts/person-trouble-probe';
+} from '@product/infra-observability-server/person-trouble-probe';
 import {
   plantPersonTrouble,
   readPersonTrouble,
-} from '@libs/observability-server-ts/person-trouble-probe';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
+} from '@product/infra-observability-server/person-trouble-probe';
 import { eventually, Given, Then, When } from './define';
 import type { LiveWorld } from './live-world';
 import { traceArchive } from './trace-archive';

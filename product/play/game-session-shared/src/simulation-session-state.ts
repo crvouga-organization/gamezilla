@@ -1,5 +1,5 @@
-import { simulationExecutionSchema } from '@libs/game-matchmaking-shared-ts/simulation-execution';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { simulationExecutionSchema } from '@product/game-matchmaking-shared/simulation-execution';
 import * as z from 'zod';
 
 const integer = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);

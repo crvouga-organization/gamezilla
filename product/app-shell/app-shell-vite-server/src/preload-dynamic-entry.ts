@@ -1,4 +1,4 @@
-import { walkDepthFirst } from '@pkgs/vite-exports-server-ts/depth-first';
+import { walkDepthFirst } from '@platform/vite-exports-server/depth-first';
 import type { HtmlTagDescriptor } from 'vite';
 
 export type PreloadChunk = {

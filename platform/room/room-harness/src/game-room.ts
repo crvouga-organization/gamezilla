@@ -1,21 +1,21 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { Message } from '@platform/message-shared/message';
 import {
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
+} from '@platform/room-shared/builtin';
+import { defineRoom } from '@platform/room-shared/module';
 import type {
   HandleResult,
   RoomCommand,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 import {
   blackMsAttr,

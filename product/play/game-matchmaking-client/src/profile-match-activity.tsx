@@ -1,14 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { queryRegionPair } from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { GameReference } from '@product/collab-ui-client/space-directory';
 import {
   matchActivity,
   matchRecord,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { queryRegionPair } from '@pkgs/sync-engine-client-ts/query-region';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { useDecisionRead } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
 import {

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { attachToGlobal } from '@pkgs/sql-cli-shared-ts/attach-to-global';
-import { createSqlCli } from '@pkgs/sql-cli-shared-ts/create-sql-cli';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { attachToGlobal } from '@platform/sql-cli-shared/attach-to-global';
+import { createSqlCli } from '@platform/sql-cli-shared/create-sql-cli';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { raw } from '@platform/sql-shared/sql';
 
 const usersSchema = registerTables([
   defineTable({

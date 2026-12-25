@@ -1,4 +1,4 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
+import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { OfflineNetworkController } from './offline-network-controller';
 
 export type BrowserObservabilityArgs = {

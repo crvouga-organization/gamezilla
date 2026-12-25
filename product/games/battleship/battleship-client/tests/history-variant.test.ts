@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { battleshipPresentation } from '../src/battleship-presentation';
 
 test('fleet setup is unnecessary to distinguish the original four modes', () => {

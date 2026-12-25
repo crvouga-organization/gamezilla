@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { puzzleOwnerKey } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   chessPuzzlePlayerMoves,
   ratePuzzleAttemptMutation,
-} from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
-import { replayOperation } from '@libs/permissions-shared-ts/server';
+} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import type { ServerCase } from '@product/permissions-shared/server';
+import { replayOperation } from '@product/permissions-shared/server';
 import {
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/permissions-shared/world';
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';
 

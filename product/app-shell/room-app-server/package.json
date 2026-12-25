@@ -1,5 +1,5 @@
 {
-  "name": "@libs/room-app-server-ts",
+  "name": "@product/room-app-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,17 +10,17 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/games-shared-ts": "workspace:*",
-    "@libs/room-app-shared-ts": "workspace:*",
-    "@libs/spaces-shared-ts": "workspace:*",
-    "@pkgs/room-adapter-durable-object-server-ts": "workspace:*",
-    "@pkgs/room-adapter-durable-object-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/room-adapter-durable-object-server": "workspace:*",
+    "@platform/room-adapter-durable-object-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-plugins-shared": "workspace:*",
+    "@product/room-app-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

@@ -1,11 +1,11 @@
 import type {
   IdentityResolver,
   ResolvedIdentity,
-} from '@pkgs/observability-root-shared-ts/identity-resolver';
-import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
-import { DEFAULT_SLOW_MS } from '@pkgs/observability-root-shared-ts/person-timeline';
-import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
-import type { TraceStore } from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/identity-resolver';
+import { parseLocalClock } from '@platform/observability-shared/local-clock';
+import { DEFAULT_SLOW_MS } from '@platform/observability-shared/person-timeline';
+import { findPersonTrouble } from '@platform/observability-shared/person-trouble';
+import type { TraceStore } from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { stringFlag } from './args';
 import { FORMAT_HEADER } from './format';

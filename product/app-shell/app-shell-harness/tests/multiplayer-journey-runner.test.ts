@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
-import { packageSpecUnits } from '@libs/harness-ts/replay-plans';
-import { partsOf, type SpecUnit } from '@libs/harness-ts/spec-parts';
-import { packageSpecs } from '@libs/harness-ts/spec-sources';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+import { parseFeature } from '@platform/gherkin-shared/parse';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import { packageSpecUnits } from '@product/test-world-harness/replay-plans';
+import { partsOf, type SpecUnit } from '@product/test-world-harness/spec-parts';
+import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { scripts, specParts } from '../package.json';
 import './steps/index';
 
 const packageDir = resolve(import.meta.dirname, '..');
-const root = resolve(import.meta.dirname, '../../..');
-const uri = 'specs/journeys/multiplayer-game.feature';
+const root = resolve(import.meta.dirname, '../../../..');
+const uri = 'product/journeys/specs/multiplayer-game.feature';
 const path = resolve(root, uri);
 
 function scenariosInSlice<T>(

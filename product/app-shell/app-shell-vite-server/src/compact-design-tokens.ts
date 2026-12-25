@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
-import { compileTokenTables } from '@pkgs/ui-root-shared-ts/document-build';
+import { compileTokenTables } from '@platform/ui-shared/document-build';
 import type { Plugin } from 'vite';
 
-const DESIGN_TOKENS_SUFFIX = '/pkgs/ui-root-shared-ts/src/design-tokens.json';
+const DESIGN_TOKENS_SUFFIX = '/platform/ui/ui-shared/src/design-tokens.json';
 const MAX_TOKEN_NODES = 100_000;
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

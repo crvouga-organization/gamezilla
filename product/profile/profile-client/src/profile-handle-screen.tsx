@@ -1,5 +1,5 @@
-import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ProfileHandleScreenView } from './profile-handle-screen-view';

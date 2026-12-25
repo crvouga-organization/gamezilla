@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { attemptGameSessionBoundary } from '@libs/game-session-harness-ts/game-session-boundary';
-import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import { gameSessionNearestSide } from '@libs/game-session-harness-ts/game-session-reads';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { attemptGameSessionBoundary } from '@product/game-session-harness/game-session-boundary';
+import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import { gameSessionNearestSide } from '@product/game-session-harness/game-session-reads';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   choose,
   current,

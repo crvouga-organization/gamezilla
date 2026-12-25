@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   jsonObjectFromText,
   requiredString,
@@ -133,7 +133,7 @@ function dependencyMap(
 
 // regression: root-workspace-dependency-invalidates-every-task
 test('the root manifest depends on no workspace package', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const manifest = jsonObjectFromText(
     readFileSync(join(root, 'package.json'), 'utf8'),
     'package.json'
@@ -172,18 +172,18 @@ test('the root manifest depends on no workspace package', () => {
 
 // regression: tools-test-unhashed-model-bindings
 test.each([
-  'libs/games-harness-ts/tests/quint/matched-game.binding.ts',
-  'specs/play/matched-game.qnt',
-  'libs/chess-root-harness-ts/package.json',
-  'libs/chess-root-harness-ts/turbo.json',
-  'libs/profile-harness-ts/src/username.steps.ts',
+  'product/game-catalog/game-plugins-harness/tests/quint/matched-game.binding.ts',
+  'product/play/specs/matched-game.qnt',
+  'product/games/chess/chess-root-harness/package.json',
+  'product/games/chess/chess-root-harness/turbo.json',
+  'product/profile/profile-harness/src/username.steps.ts',
   '.github/actions/setup/action.yml',
-  'apps/product-ts/scripts/ui-quality/sources.json',
+  'apps/stack/scripts/ui-quality/sources.json',
 ])('repository tooling verdict invalidates on %s', (path) => {
   const root = fixture();
   const inputs = present(
-    readTurboTasks()['@libs/tools-harness-ts#test'],
-    '@libs/tools-harness-ts#test'
+    readTurboTasks()['@platform/workspace-cli-harness#test'],
+    '@platform/workspace-cli-harness#test'
   ).inputs;
   try {
     writeFileSync(
@@ -191,14 +191,16 @@ test.each([
       JSON.stringify({
         name: 'fixture',
         packageManager: `bun@${Bun.version}`,
-        workspaces: ['libs/tools-harness-ts'],
+        workspaces: ['platform/build/workspace-cli-harness'],
       })
     );
-    mkdirSync(join(root, 'libs/tools-harness-ts'), { recursive: true });
+    mkdirSync(join(root, 'platform/build/workspace-cli-harness'), {
+      recursive: true,
+    });
     writeFileSync(
-      join(root, 'libs/tools-harness-ts/package.json'),
+      join(root, 'platform/build/workspace-cli-harness/package.json'),
       JSON.stringify({
-        name: '@libs/tools-harness-ts',
+        name: '@platform/workspace-cli-harness',
         scripts: { build: 'echo verified' },
       })
     );
@@ -211,12 +213,14 @@ test.each([
         },
       })
     );
-    const before = firstTask(dry(root, ['@libs/tools-harness-ts#build'])).hash;
+    const before = firstTask(
+      dry(root, ['@platform/workspace-cli-harness#build'])
+    ).hash;
     const absolute = join(root, path);
     mkdirSync(join(absolute, '..'), { recursive: true });
     writeFileSync(absolute, path.endsWith('.json') ? '{}' : 'changed binding');
     expect(
-      firstTask(dry(root, ['@libs/tools-harness-ts#build'])).hash,
+      firstTask(dry(root, ['@platform/workspace-cli-harness#build'])).hash,
       path
     ).not.toBe(before);
   } finally {

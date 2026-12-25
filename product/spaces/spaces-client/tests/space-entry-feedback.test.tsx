@@ -1,23 +1,23 @@
 import { afterEach, expect, test } from 'bun:test';
-import type {
-  SpaceJoinConnection,
-  SpaceJoinStatus,
-} from '@libs/spaces-client-ts/space-join-screen-view';
-import { SpaceJoinScreenView } from '@libs/spaces-client-ts/space-join-screen-view';
-import { SpaceStoppedScreenView } from '@libs/spaces-client-ts/space-stopped-screen-view';
-import { JOINED_SPACE } from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   Application,
   Navigation,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-page';
 import {
   LaunchContext,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import type {
+  SpaceJoinConnection,
+  SpaceJoinStatus,
+} from '@product/spaces-client/space-join-screen-view';
+import { SpaceJoinScreenView } from '@product/spaces-client/space-join-screen-view';
+import { SpaceStoppedScreenView } from '@product/spaces-client/space-stopped-screen-view';
+import { JOINED_SPACE } from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessObjectStore } from '@libs/harness-ts/emulates-object-store';
-import { harnessEmulators } from '@libs/harness-ts/emulators';
+import { createHarnessObjectStore } from '@product/test-world-harness/emulates-object-store';
+import { harnessEmulators } from '@product/test-world-harness/emulators';
 import {
   createHarnessIdps,
   harnessAppleClientKeys,
-} from '@libs/harness-ts/idp';
+} from '@product/test-world-harness/idp';
 
 const clock = { now: () => 1_700_000_000_000 };
 

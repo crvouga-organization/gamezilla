@@ -1,13 +1,13 @@
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
 import {
   Action,
   Command,
   useOutcome,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { createSignal, For, Show } from 'solid-js';
 import { InspectorRow } from './inspector-row';
 import { createLiveReading } from './live-reading';

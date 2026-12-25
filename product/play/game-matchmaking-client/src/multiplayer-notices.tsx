@@ -1,8 +1,8 @@
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

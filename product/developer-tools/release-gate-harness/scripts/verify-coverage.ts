@@ -3,25 +3,25 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, relative, sep } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { testConcurrency } from '@platform/os-server/test-concurrency';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
+import {
+  batchArguments,
+  missingTestResults,
+  testBatches,
+} from '@platform/workspace-cli-harness/bun-test-batches';
 import {
   type criticalInputs,
   criticalSession,
   measures,
   scheduleCoverage,
-} from '@libs/harness-ts/critical-measures';
+} from '@product/test-world-harness/critical-measures';
 import {
   mutationReports,
   requireSameCases,
-} from '@libs/harness-ts/critical-test-history';
-import {
-  batchArguments,
-  missingTestResults,
-  testBatches,
-} from '@libs/tools-harness-ts/bun-test-batches';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { testConcurrency } from '@pkgs/os-server-ts/test-concurrency';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@product/test-world-harness/critical-test-history';
 import type { CoverageThreshold } from './coverage-thresholds';
 import {
   branchSummary,
@@ -41,7 +41,7 @@ import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
 import type { CoverageSummary, ReportMeta } from './report';
 import { formatDuration, renderReport, summarize } from './report';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const ARTIFACT_DIR = join(REPO_ROOT, '.cache', 'coverage');
 const ARTIFACT_LABEL = '.cache/coverage';
 const DEFAULT_JOBS = 1;
@@ -295,18 +295,18 @@ async function drainQueue(context: DrainContext): Promise<void> {
 }
 
 const COVERAGE_SECONDS: Readonly<Record<string, number>> = {
-  '@pkgs/outbox-formal-harness-ts': 547,
-  '@libs/games-harness-ts': 485,
-  '@libs/game-session-formal-harness-ts': 303,
-  '@libs/billing-harness-ts': 291,
-  '@libs/light-cycles-harness-ts': 239,
-  '@pkgs/sync-engine-harness-ts': 236,
-  '@pkgs/matchmaking-formal-harness-ts': 203,
-  '@pkgs/db-schema-root-harness-ts': 163,
-  '@libs/runtime-harness-ts': 111,
-  '@pkgs/room-formal-harness-ts': 88,
-  '@pkgs/db-indexes-formal-harness-ts': 69,
-  '@pkgs/ui-root-harness-ts': 61,
+  '@platform/outbox-formal-harness': 547,
+  '@product/game-plugins-harness': 485,
+  '@product/game-session-formal-harness': 303,
+  '@product/billing-harness': 291,
+  '@product/light-cycles-harness': 239,
+  '@platform/sync-engine-harness': 236,
+  '@platform/matchmaking-formal-harness': 203,
+  '@platform/db-schema-harness': 163,
+  '@product/app-shell-harness': 111,
+  '@platform/room-formal-harness': 88,
+  '@platform/db-indexes-formal-harness': 69,
+  '@product/storybook-harness': 61,
 };
 
 export function coverageQueue<T extends { plan: { name: string } }>(

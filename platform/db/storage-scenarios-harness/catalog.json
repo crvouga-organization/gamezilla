@@ -7,8 +7,8 @@
       "domain": "persistence",
       "system": "storage/index-safety",
       "sources": [
-        "pkgs/db-indexes-root-shared-ts",
-        "pkgs/db-indexes-root-harness-ts"
+        "platform/db/db-indexes-shared",
+        "platform/db/db-indexes-harness"
       ],
       "mechanisms": ["model-based", "invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -42,8 +42,8 @@
       "domain": "persistence",
       "system": "storage/indexes",
       "sources": [
-        "pkgs/db-indexes-root-shared-ts",
-        "pkgs/db-indexes-postgres-shared-ts"
+        "platform/db/db-indexes-shared",
+        "platform/db/db-indexes-postgres-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -84,7 +84,10 @@
       "title": "Outbox: workers deliver the events that transactions leave behind",
       "domain": "persistence",
       "system": "storage/outbox",
-      "sources": ["pkgs/outbox-shared-ts", "pkgs/sql-client-root-shared-ts"],
+      "sources": [
+        "platform/outbox/outbox-shared",
+        "platform/sql/sql-client-shared"
+      ],
       "mechanisms": [
         "model-based",
         "invariant",
@@ -131,9 +134,9 @@
       "domain": "persistence",
       "system": "db-schema-reconcile",
       "sources": [
-        "pkgs/db-schema-root-harness-ts",
-        "pkgs/db-schema-postgres-shared-ts",
-        "pkgs/db-schema-sqlite-shared-ts"
+        "platform/db/db-schema-harness",
+        "platform/db/db-schema-postgres-shared",
+        "platform/db/db-schema-sqlite-shared"
       ],
       "mechanisms": ["model-based", "invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -158,10 +161,10 @@
       "domain": "persistence",
       "system": "storage/schema",
       "sources": [
-        "pkgs/db-schema-root-shared-ts",
-        "pkgs/db-schema-postgres-shared-ts",
-        "pkgs/db-schema-sqlite-shared-ts",
-        "pkgs/db-schema-root-harness-ts"
+        "platform/db/db-schema-shared",
+        "platform/db/db-schema-postgres-shared",
+        "platform/db/db-schema-sqlite-shared",
+        "platform/db/db-schema-harness"
       ],
       "mechanisms": [
         "model-based",
@@ -204,10 +207,10 @@
       "domain": "persistence",
       "system": "storage/transactions",
       "sources": [
-        "pkgs/sql-client-root-shared-ts",
-        "pkgs/sql-client-postgres-shared-ts",
-        "pkgs/sql-client-postgres-server-ts",
-        "pkgs/sql-client-sqlite-root-shared-ts"
+        "platform/sql/sql-client-shared",
+        "platform/sql/sql-client-postgres-shared",
+        "platform/sql/sql-client-postgres-server",
+        "platform/sql/sql-client-sqlite-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -262,7 +265,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the build count or incorrectly reported action",
-      "basis": "specs/db/budgets.feature",
+      "basis": "platform/db/specs/budgets.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -274,7 +277,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the protected index or out-of-scope action",
-      "basis": "specs/db/ownership.feature",
+      "basis": "platform/db/specs/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -286,7 +289,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the catalog or write attempts after planning",
-      "basis": "specs/db/ownership.feature",
+      "basis": "platform/db/specs/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -298,7 +301,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "unfinished work or a missing or invalid desired index",
-      "basis": "specs/db/persisted-interruption.feature",
+      "basis": "platform/db/specs/persisted-interruption.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -310,7 +313,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "an index, usage count or retirement time that differs from the model",
-      "basis": "specs/db/retirement.feature",
+      "basis": "platform/db/specs/retirement.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -322,7 +325,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the lookup without a working index",
-      "basis": "specs/db/execution.feature",
+      "basis": "platform/db/specs/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -334,7 +337,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the action that did not happen",
-      "basis": "specs/db/execution.feature",
+      "basis": "platform/db/specs/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -346,7 +349,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the error of the run",
-      "basis": "specs/db/execution.feature",
+      "basis": "platform/db/specs/execution.feature",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -358,7 +361,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the number of builds and the limit",
-      "basis": "specs/db/budgets.feature",
+      "basis": "platform/db/specs/budgets.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -370,7 +373,7 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "that the indexes changed again",
-      "basis": "specs/db/execution.feature",
+      "basis": "platform/db/specs/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -382,7 +385,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "that work is left",
-      "basis": "specs/db/persisted-interruption.feature",
+      "basis": "platform/db/specs/persisted-interruption.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -394,7 +397,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the lookup that lost its index",
-      "basis": "specs/db/retirement.feature",
+      "basis": "platform/db/specs/retirement.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -406,7 +409,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the index that is gone or changed",
-      "basis": "specs/db/ownership.feature",
+      "basis": "platform/db/specs/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -418,7 +421,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the event that was never delivered",
-      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/consumer-failure.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -430,7 +433,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the event whose failed attempt was counted",
-      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/consumer-failure.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -442,7 +445,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error of the pass",
-      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/consumer-failure.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -454,7 +457,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the event and how often it was counted",
-      "basis": "pkgs/outbox-harness-ts/tests/delivery-fencing.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/delivery-fencing.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -466,7 +469,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the event and what is stored of it",
-      "basis": "pkgs/outbox-harness-ts/tests/outbox.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/outbox.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -478,7 +481,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the event that was never delivered",
-      "basis": "pkgs/outbox-harness-ts/tests/delivery-lease.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/delivery-lease.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -490,7 +493,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the event and how early it ran",
-      "basis": "pkgs/outbox-harness-ts/tests/delivery-fencing.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/delivery-fencing.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -502,7 +505,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the two events in the wrong order",
-      "basis": "pkgs/outbox-harness-ts/tests/claim-order.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/claim-order.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -514,7 +517,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -526,7 +529,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -538,7 +541,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -550,7 +553,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -562,7 +565,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -574,7 +577,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -586,7 +589,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -598,7 +601,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": [],
       "trust": "proven"
     },
@@ -610,7 +613,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing column or index",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -622,7 +625,7 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "the version that changed the schema again",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -634,7 +637,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the version that cannot be completed",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -646,7 +649,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the row without a value",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -658,7 +661,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the error that the version got",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -670,7 +673,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "what is gone",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -682,7 +685,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the row and the value it lost",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -694,7 +697,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error of the start",
-      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -706,7 +709,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the requests without an answer",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -718,7 +721,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error that the caller got",
-      "basis": "pkgs/sql-client-root-shared-ts/src/interface.ts",
+      "basis": "platform/sql/sql-client-shared/src/interface.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -730,7 +733,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the total of the joint accounts",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/postgres-transaction-isolation.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -742,7 +745,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the entry that is gone",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -754,7 +757,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "an account whose balance is not the sum of its entries",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -766,7 +769,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "what the reader saw",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/postgres-transaction-isolation.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -778,7 +781,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the entry of the refused work",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -790,7 +793,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the work with several entries",
-      "basis": "pkgs/sql-client-root-shared-ts/tests/conflict-retry.test.ts",
+      "basis": "platform/sql/sql-client-shared/tests/conflict-retry.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type { PlacedLetter, ProposedTile } from './word-tiles-action';
 import { RULESET } from './word-tiles-ruleset';
 import {

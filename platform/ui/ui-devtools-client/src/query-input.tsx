@@ -1,13 +1,13 @@
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { CodeEditor } from '@pkgs/ui-root-client-ts/code-editor';
-import { SuggestionList } from '@pkgs/ui-root-client-ts/suggestion-list';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { CodeEditor } from '@platform/ui-client/code-editor';
+import { SuggestionList } from '@platform/ui-client/suggestion-list';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
   CodeSelection,
   CodeToken,
-} from '@pkgs/ui-root-shared-ts/code-editor-types';
-import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
-import { isMacPlatform } from '@pkgs/ui-root-shared-ts/match';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-shared/code-editor-types';
+import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
+import { isMacPlatform } from '@platform/ui-shared/match';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

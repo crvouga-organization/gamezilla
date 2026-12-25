@@ -1,4 +1,4 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { ACCOUNT_TARGETS } from '../src/targets';
 
 exploratorySuite(ACCOUNT_TARGETS, {

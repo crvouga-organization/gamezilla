@@ -4,23 +4,23 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/app-root-server-ts#src",
-        "@libs/infrastructure-scenarios-harness-ts#src",
-        "@libs/moderation-shared-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@libs/runtime-server-ts#src",
-        "@libs/runtime-shared-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@libs/storage-scenarios-harness-ts#src",
-        "@libs/sub-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/secret-store-shared-ts#src",
-        "@pkgs/sql-client-postgres-server-ts#src",
-        "@pkgs/sql-client-postgres-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/secret-store-shared#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/storage-and-pubsub-scenarios-harness#src",
+        "@platform/storage-scenarios-harness#src",
+        "@platform/test-runtime-shared#src",
+        "@product/app-module-shared#src",
+        "@product/app-root-server#src",
+        "@product/app-shell-server#src",
+        "@product/app-shell-shared#src",
+        "@product/moderation-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-harness#src"
       ]
     }
   }

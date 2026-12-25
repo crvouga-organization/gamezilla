@@ -2,11 +2,11 @@ import type {
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   requireTwoPlayerSide,
   type TwoPlayerSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 export type CountGame = {
   readonly id: string;

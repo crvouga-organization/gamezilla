@@ -1,10 +1,10 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import {
   Identity,
   type IdentityPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 

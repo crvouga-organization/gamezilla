@@ -1,5 +1,5 @@
-import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
-import { catalogConflicts } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
+import { catalogConflicts } from '@platform/regression-testing-harness/scenario-catalog';
 import { committedParticipation } from './catalog-decisions';
 import { committedCatalog, committedCatalogs } from './catalog-files';
 import { participationProblems } from './participation';

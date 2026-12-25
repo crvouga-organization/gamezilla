@@ -5,23 +5,23 @@ import { parseArgs } from 'node:util';
 import {
   FINDINGS_SCHEMA,
   FINDINGS_VERSION,
-} from '@libs/exploratory-findings-server-ts/findings-file';
-import { readExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import type { ShardReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
-import { readShardReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
-import type { Sightings } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import { mergeGeneration } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import type { ComparisonReport } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
+} from '@product/exploratory-findings-server/findings-file';
+import { readExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
+import type { ShardReport } from '@product/exploratory-testing-harness/exploration-report';
+import { readShardReport } from '@product/exploratory-testing-harness/exploration-report';
+import type { Sightings } from '@product/exploratory-testing-harness/exploration-state';
+import { mergeGeneration } from '@product/exploratory-testing-harness/exploration-state';
+import type { ComparisonReport } from '@product/exploratory-testing-harness/fidelity-comparisons';
 import {
   readComparisonReport,
   verdictCounts,
-} from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
-import { generationSummary } from '@libs/exploratory-testing-harness-ts/generation-summary';
+} from '@product/exploratory-testing-harness/fidelity-comparisons';
+import { generationSummary } from '@product/exploratory-testing-harness/generation-summary';
 import {
   readJsonFile,
   readJsonIfPresent,
   writeJsonFile,
-} from '@libs/exploratory-testing-harness-ts/json-files';
+} from '@product/exploratory-testing-harness/json-files';
 import type { Command } from './command';
 import { required } from './command';
 import { STATE_FILE, stateFrom } from './saved-state';

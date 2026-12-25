@@ -1,18 +1,18 @@
-import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
-import { puzzleFeedHasNarrowingFilters } from '@libs/game-puzzle-shared-ts/feed-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  Preparation,
-  PreparationStep,
-} from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import { puzzleFeedHasNarrowingFilters } from '@product/game-puzzle-shared/feed-config';
+import {
+  Preparation,
+  PreparationStep,
+} from '@product/game-ui-client/game-menu-screen';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';

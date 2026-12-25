@@ -1,5 +1,5 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useDeviceId } from '@product/auth-client/use-device-id';
 import { type Accessor, createMemo } from 'solid-js';
 import { useCurrentSpaceIds } from './use-current-space-ids';
 

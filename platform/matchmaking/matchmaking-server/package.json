@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/matchmaking-root-server-ts",
+  "name": "@platform/matchmaking-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/attribute-shared-ts": "workspace:*",
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/matchmaking-shared": "workspace:*",
     "hono": "catalog:"
   },
   "devDependencies": {

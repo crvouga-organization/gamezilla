@@ -1,17 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { isNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { MatchmakingSchemaDriftError } from '@pkgs/matchmaking-root-shared-ts/errors';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+import { assert } from '@platform/assert-shared/singleton';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
+import { MatchmakingSchemaDriftError } from '@platform/matchmaking-shared/errors';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import {
   installPostgresSqliteCompat,
   isPostgresSqlClient,
-} from '@pkgs/postgres-sqlite-compat-shared-ts/install';
-import { getUnderlyingSqlClient } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/postgres-sqlite-compat-shared/install';
+import { getUnderlyingSqlClient } from '@platform/sql-client-shared/impl-agnostic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 import { MATCHMAKING_SCHEMA_STATE_ID, matchmakingSchema } from './tables';
 import { isRecord } from './wire-values';
 

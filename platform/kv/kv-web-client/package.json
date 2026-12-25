@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/kv-web-client-ts",
+  "name": "@platform/kv-web-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,16 +10,16 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/browser-client-ts": "workspace:*",
-    "@pkgs/browser-root-shared-ts": "workspace:*",
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/kv-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/browser-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import type {
   CacheLike,
   CacheStorageLike,
-} from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
-import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
-import { runObjectStoreContractTests } from '@pkgs/object-store-root-shared-ts/object-store-contract';
+} from '@platform/object-store-opfs-shared/impl-cache-api';
+import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/impl-cache-api';
+import { runObjectStoreContractTests } from '@platform/object-store-shared/object-store-contract';
 
 function createMemoryCacheStorage(): CacheStorageLike & {
   readonly opened: string[];

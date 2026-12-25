@@ -1,7 +1,7 @@
 // @io-wall-ok process
 
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { bootLocalhostStack } from './boot-stack';
 import { removeManifest } from './manifest';
 import { parseStackOptions } from './stack-options';

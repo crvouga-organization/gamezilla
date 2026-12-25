@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { ScreenBaseHeader } from '@pkgs/ui-root-client-ts/screen-base-header';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { ScreenBaseHeader } from '@platform/ui-client/screen-base-header';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

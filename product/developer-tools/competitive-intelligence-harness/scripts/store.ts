@@ -1,6 +1,6 @@
 // @io-wall-ok network timers
 import { join } from 'node:path';
-import { imagePath } from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
+import { imagePath } from '@product/competitive-intelligence-shared/knowledge-publication';
 import sharp from 'sharp';
 import { differenceHash, sha256Of } from '../src/image-fingerprint';
 import { loadCompetitor } from '../src/knowledge-store';

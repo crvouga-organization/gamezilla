@@ -2,13 +2,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { verifyPlanOf } from './verify-plan-json';
 import { restorePlan } from './verify-plan-transfer';
 import { runShard } from './verify-shard-run';
 import { executes } from './verify-shards';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const DIRECTORY = join(ROOT, '.cache/verify-ci');
 
 async function runConsumers(): Promise<number> {
@@ -28,7 +28,7 @@ async function runConsumers(): Promise<number> {
     'bun',
     [
       'run',
-      'libs/tools-harness-ts/scripts/verify-artifact-download.ts',
+      'platform/build/workspace-cli-harness/scripts/verify-artifact-download.ts',
       'verify-evidence-',
       join(DIRECTORY, 'transfers'),
       'consumers',

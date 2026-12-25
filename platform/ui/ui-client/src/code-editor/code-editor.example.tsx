@@ -1,9 +1,9 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CodeEditor } from '@pkgs/ui-root-client-ts/code-editor';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { CodeEditor } from '@platform/ui-client/code-editor';
 import type {
   CodeToken,
   CodeTokenKind,
-} from '@pkgs/ui-root-shared-ts/code-editor-types';
+} from '@platform/ui-shared/code-editor-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

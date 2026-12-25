@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import {
   bucketPercentage,
   evaluateAllFeatureFlags,
@@ -8,8 +8,8 @@ import {
   type FeatureFlagDefinition,
   isFeatureFlagEnabled,
   parseFeatureFlagOverrides,
-} from '@libs/app-config-shared-ts/feature-flags';
-import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
+} from '@product/app-config-shared/feature-flags';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
 
 function testRegistry(): Readonly<Record<string, FeatureFlagDefinition>> {
   return {

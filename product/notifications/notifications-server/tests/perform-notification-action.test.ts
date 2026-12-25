@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
 import type {
   NotificationActionContext,
   NotificationActionEffects,
-} from '@libs/notifications-server-ts/action-registry';
-import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
-import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
-import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/notifications-server/action-registry';
+import { registerNotificationActionHandler } from '@product/notifications-server/action-registry';
+import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
+import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
 import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
 import { notificationIdOf, seedNotification } from './seed-notifications';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
-import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { matchedProjection } from './reference-matched-projection';
 
 test('a device asking to settle a live match that already ended changes nothing', async () => {

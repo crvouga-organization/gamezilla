@@ -1,6 +1,6 @@
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
+import { defineGameClient } from '@product/game-menu-client/game-client';
 import { battleshipLesson } from './battleship-lesson';
 import { battleshipPresentation } from './battleship-presentation';
 import { battleshipSettings } from './battleship-settings';

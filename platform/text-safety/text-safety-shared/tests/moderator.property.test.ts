@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { predicateCheck } from '@pkgs/moderation-shared-ts/check';
-import { createModerator } from '@pkgs/moderation-shared-ts/moderator';
-import { defineModerationPolicy } from '@pkgs/moderation-shared-ts/policy';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { predicateCheck } from '@platform/text-safety-shared/check';
+import { createModerator } from '@platform/text-safety-shared/moderator';
+import { defineModerationPolicy } from '@platform/text-safety-shared/policy';
 import fc from 'fast-check';
 
 const arbPolicy = fc

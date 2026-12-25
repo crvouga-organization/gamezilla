@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { EXPLORATORY_LABELS } from '@libs/exploratory-findings-server-ts/finding-labels';
-import { NO_VOLUME } from '@libs/exploratory-testing-harness-ts/generation';
+import { EXPLORATORY_LABELS } from '@product/exploratory-findings-server/finding-labels';
+import { NO_VOLUME } from '@product/exploratory-testing-harness/generation';
 import type { EffectivenessFacts } from '../src/effectiveness-report';
 import {
   effectivenessReport,

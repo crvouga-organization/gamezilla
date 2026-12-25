@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 type SubNode<T extends { readonly name: string }> = T & {
   readonly subs?: readonly SubNode<T>[] | undefined;

@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 
 export type Travel = {
   readonly turn: () => Promise<void>;

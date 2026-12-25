@@ -1,5 +1,5 @@
-import type { UiTreatment } from '@pkgs/permissions-shared-ts/policy';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { UiTreatment } from '@platform/policy-shared/policy';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 

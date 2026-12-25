@@ -1,8 +1,8 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 
 export const ROOM_HEARTBEAT_MS = 1_000;
 

@@ -2,8 +2,8 @@
 
 import { test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
-import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
+import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
 import type { RecordObligation } from './model-evidence';
 import { decide } from './model-evidence';
 import { typecheck } from './typecheck';

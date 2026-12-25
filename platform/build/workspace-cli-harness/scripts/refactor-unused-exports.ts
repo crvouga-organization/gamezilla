@@ -492,7 +492,7 @@ if (import.meta.main) {
   const pathFilter = pathIdx >= 0 ? argv[pathIdx + 1] : undefined;
   const reportVal = reportIdx >= 0 ? argv[reportIdx + 1] : undefined;
   const mode = argv.includes('--write') ? 'write' : 'check';
-  const root = join(import.meta.dir, '../../..');
+  const root = join(import.meta.dir, '../../../..');
   const summary = runUnusedExportsRefactor({
     root,
     reportPath: join(root, reportVal ?? '.cache/architecture/unused.json'),

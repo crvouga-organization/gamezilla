@@ -1,4 +1,4 @@
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
 
 function isJsonRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

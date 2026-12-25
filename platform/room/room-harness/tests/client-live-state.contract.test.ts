@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { WebClientStorage } from '@pkgs/room-adapter-web-shared-ts/client-storage';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import { AddOne, TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import type { ClientRoomStorage } from '@pkgs/room-root-shared-ts/core-storage';
-import { ROOM_LIVE_STATE_MAX_BYTES } from '@pkgs/room-root-shared-ts/live-state';
+import { present } from '@platform/assert-shared/present';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { WebClientStorage } from '@platform/room-adapter-web-shared/client-storage';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import { AddOne, TallyChanged } from '@platform/room-harness/game-room';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
+import { ROOM_LIVE_STATE_MAX_BYTES } from '@platform/room-shared/live-state';
 import fc from 'fast-check';
 
 type StoreKind = 'memory' | 'web' | 'kv';

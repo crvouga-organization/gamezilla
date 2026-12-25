@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleFeedContext } from '@libs/game-puzzle-client-ts/puzzle-feed-context';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
-import { PuzzleReviewBoard } from '@libs/game-puzzle-client-ts/puzzle-review-board';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { PuzzleReviewBoard } from '@product/game-puzzle-client/puzzle-review-board';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { StageProviders } from './puzzle-stage-providers';

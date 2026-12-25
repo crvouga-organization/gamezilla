@@ -1,4 +1,5 @@
-import type { ShapeBrush } from '@pkgs/chess-board-core-shared-ts/board-shapes';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import type { ShapeBrush } from '@product/chess-board-core-shared/board-shapes';
 import type {
   BoardArrow,
   BoardOrientation,
@@ -7,8 +8,7 @@ import type {
   CellHighlight,
   Move,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/chess-board-core-shared/types';
 import type { PieceSetId } from './board-theme';
 
 export type ChessBoardArrival = {

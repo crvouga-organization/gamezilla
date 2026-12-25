@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { requireRecord } from './checked-json';
 import { stepsIn } from './workflow-shape';
 import { sourceOwner } from './workspace-model';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 function expectPrToolCacheContract(
   restore: ReturnType<typeof stepsIn>[number] | undefined,
@@ -29,7 +29,7 @@ function expectPrToolCacheContract(
       `~/.local/share/mise/installs/${tool}`
     );
   const prWorkflow = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+    join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
     'utf8'
   );
   expect(prWorkflow).toContain(`'${prToolString}'`);
@@ -40,7 +40,10 @@ test('fresh runners install pinned tools without the stalled tool archive', () =
   const setupRoot = requireRecord(
     Bun.YAML.parse(
       readFileSync(
-        join(import.meta.dirname, '../../../.github/actions/setup/action.yml'),
+        join(
+          import.meta.dirname,
+          '../../../../.github/actions/setup/action.yml'
+        ),
         'utf8'
       )
     ),
@@ -95,7 +98,7 @@ test('fresh runners install pinned tools without the stalled tool archive', () =
 });
 
 test('one Nightly browser runner primes the shared PR tool archive on main', () => {
-  const root = join(import.meta.dirname, '../../../.github');
+  const root = join(import.meta.dirname, '../../../../.github');
   const nightly = requireRecord(
     Bun.YAML.parse(
       readFileSync(join(root, 'workflows/verify-nightly.yml'), 'utf8')
@@ -130,17 +133,17 @@ function invokedReleaseWorkspaces(run: string): readonly string[] {
   if (/\bdeploy:local\s+(?:data|indexes)\b/.test(run)) {
     for (const name of [
       './',
-      '@apps/product-ts',
-      '@libs/secrets-server-ts',
-      '@libs/runtime-server-ts',
+      '@apps/stack',
+      '@product/infra-secrets-server',
+      '@product/app-shell-server',
     ])
       names.add(name);
   }
   if (/\bdeploy:local\s+data\b/.test(run)) {
     for (const name of [
-      '@libs/billing-server-ts',
-      '@libs/chess-puzzle-server-ts',
-      '@apps/product-api-ts',
+      '@product/billing-server',
+      '@product/chess-puzzle-server',
+      '@apps/api',
     ])
       names.add(name);
   }
@@ -198,22 +201,22 @@ test('release jobs install every workspace and devDependency their scripts execu
   expect(
     deployInstallGaps([
       {
-        run: 'bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts',
+        run: 'bun install --frozen-lockfile --ignore-scripts --production --filter @product/infra-secrets-server',
       },
       {
-        run: 'bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts',
+        run: 'bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts',
       },
       { run: 'bun run deploy:local data' },
     ])
   ).toEqual({
     missing: [
       './',
-      '@apps/product-api-ts',
-      '@apps/product-ts',
-      '@libs/billing-server-ts',
-      '@libs/chess-puzzle-server-ts',
-      '@libs/release-gate-harness-ts',
-      '@libs/runtime-server-ts',
+      '@apps/api',
+      '@apps/stack',
+      '@product/billing-server',
+      '@product/chess-puzzle-server',
+      '@product/release-gate-harness',
+      '@product/app-shell-server',
     ].sort(),
     production: true,
   });

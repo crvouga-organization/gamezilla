@@ -5,59 +5,59 @@ export const POLICY_PROBES: readonly Probe[] = [
     path: 'product/probe/zz-client/src/screen.tsx',
     source: "import Stripe from 'stripe';",
     message:
-      'Product code knows billing only through the @pkgs/billing-root-shared-ts',
+      'Product code knows billing only through the @platform/payments-shared',
   },
   {
-    path: 'pkgs/billing-root-shared-ts/src/port.ts',
+    path: 'platform/payments/payments-shared/src/port.ts',
     source:
-      "export { STRIPE_PROVIDER } from '@pkgs/billing-stripe-server-ts/stripe-provider';",
+      "export { STRIPE_PROVIDER } from '@platform/payments-stripe-server/stripe-provider';",
     message:
-      'Product code knows billing only through the @pkgs/billing-root-shared-ts',
+      'Product code knows billing only through the @platform/payments-shared',
   },
   {
     path: 'product/probe/zz-server/src/port-route.ts',
     source:
-      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
+      "import type { SubscriptionProviders } from '@platform/payments-shared/subscription';",
     message: null,
   },
   {
     path: 'product/probe/zz-harness/src/provider-driver.ts',
     source:
-      "import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-client';",
+      "import { createStripeClient } from '@platform/payments-stripe-server/stripe-client';",
     message: null,
   },
   {
-    path: 'apps/product-api-ts/src/product-server.ts',
+    path: 'apps/api/src/product-server.ts',
     source:
-      "import { createPaddleSubscriptionBillingFromSecretStore } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
+      "import { createPaddleSubscriptionBillingFromSecretStore } from '@platform/payments-paddle-shared/paddle-subscription';",
     message: null,
   },
   {
     path: 'product/probe/zz-client/src/gate.tsx',
     source:
-      "import { useIsSignedIn } from '@libs/auth-client-ts/access-facts';",
+      "import { useIsSignedIn } from '@product/auth-client/access-facts';",
     message: 'reads sign-in state. Gate with useCan',
   },
   {
-    path: 'libs/permissions-client-ts/src/facts.ts',
+    path: 'product/permissions/permissions-client/src/facts.ts',
     source:
-      "import { useIsSignedIn } from '@libs/auth-client-ts/access-facts';",
+      "import { useIsSignedIn } from '@product/auth-client/access-facts';",
     message: null,
   },
   {
     path: 'product/probe/zz-client/src/plan.ts',
-    source: "import { ROLE } from '@libs/permissions-shared-ts/access-model';",
+    source: "import { ROLE } from '@product/permissions-shared/access-model';",
     message: 'Roles, plans and access facts are private to',
   },
   {
     path: 'product/probe/zz-client/tests/plan.test.ts',
-    source: "import { ROLE } from '@libs/permissions-shared-ts/access-model';",
+    source: "import { ROLE } from '@product/permissions-shared/access-model';",
     message: null,
   },
   {
-    path: 'libs/app-root-server-ts/src/create-server.ts',
+    path: 'product/app-shell/app-root-server/src/create-server.ts',
     source:
-      "import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/access-model';",
+      "import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/access-model';",
     message: null,
   },
   {
@@ -77,7 +77,7 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: 'Sign-in state and membership are read only by auth, billing',
   },
   {
-    path: 'libs/auth-client-ts/src/session.ts',
+    path: 'product/auth/auth-client/src/session.ts',
     source: 'export const guest = (env: { isAnon: boolean }) => env.isAnon;',
     message: null,
   },
@@ -89,7 +89,7 @@ export const POLICY_PROBES: readonly Probe[] = [
   {
     path: 'product/probe/zz-client/src/sign-in.tsx',
     source:
-      "import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';",
+      "import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';",
     message: 'Product code knows auth only through the',
   },
   {
@@ -103,27 +103,27 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: 'Product code knows auth only through the',
   },
   {
-    path: 'pkgs/auth-root-shared-ts/src/port.ts',
+    path: 'platform/sign-in/sign-in-shared/src/port.ts',
     source:
-      "export { INHOUSE_AUTH_PROVIDER } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';",
+      "export { INHOUSE_AUTH_PROVIDER } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';",
     message: 'Product code knows auth only through the',
   },
   {
     path: 'product/probe/zz-server/src/me-port-route.ts',
     source:
-      "import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';",
+      "import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';",
     message: null,
   },
   {
-    path: 'libs/runtime-server-ts/src/app-auth-provider.ts',
+    path: 'product/app-shell/app-shell-server/src/app-auth-provider.ts',
     source:
-      "import { INHOUSE_AUTH_PROVIDER } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';",
+      "import { INHOUSE_AUTH_PROVIDER } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';",
     message: null,
   },
   {
     path: 'product/probe/zz-harness/src/idp-driver.ts',
     source:
-      "import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';",
+      "import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';",
     message: null,
   },
   {
@@ -142,7 +142,7 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'pkgs/property-shared-ts/src/zz.ts',
+    path: 'platform/testing/property-shared/src/zz.ts',
     source: 'fc.assert(property, params);',
     message: null,
   },

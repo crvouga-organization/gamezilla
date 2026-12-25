@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import { deviceControlFixture, OLD_CONTROL } from './device-control-fixture';
 
 async function searches(controlled = false) {

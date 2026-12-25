@@ -1,8 +1,8 @@
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Severity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { Severity } from '@platform/deterministic-scenario-shared/taxonomy';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
 import fc from 'fast-check';
 import type { PublishedFinding } from '../src/published-finding';
 import { parsePublishedFinding } from '../src/published-finding';

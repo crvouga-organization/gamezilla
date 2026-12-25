@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   attachmentName,
   attachmentType,
@@ -11,7 +11,7 @@ import {
   MAX_SCREENSHOTS,
   pictureType,
   readBugReportSubmission,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import type {
   Attachment,
   AttachmentFile,
@@ -22,7 +22,7 @@ import type {
   BugReportSubmission,
   DailyBugReports,
   Screenshot,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 import { isRecord } from './json-records';
 
 const DAILY_BUG_REPORT_CEILING = 500;

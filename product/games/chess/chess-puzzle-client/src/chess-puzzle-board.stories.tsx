@@ -1,4 +1,5 @@
-import { START } from '@libs/chess-study-client-ts/study-lines';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { START } from '@product/chess-study-client/study-lines';
 import {
   PUZZLE_PLAY_STORY_ARGS,
   PUZZLE_PLAY_STORY_CONTROLS_EXCLUDE,
@@ -9,8 +10,7 @@ import {
   StoryFeedThemes,
   StoryReview,
   withScreenFrame,
-} from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';

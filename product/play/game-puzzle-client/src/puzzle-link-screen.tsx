@@ -1,11 +1,11 @@
-import { puzzleIdOfRouteParam } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { puzzleNamespaceOf } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { puzzleIdOfRouteParam } from '@product/game-puzzle-shared/puzzle-link';
+import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import {

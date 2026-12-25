@@ -1,3 +1,3 @@
-import type { EnvTime } from '@libs/sub-shared-ts/sync';
+import type { EnvTime } from '@product/app-module-shared/sync';
 
 export type RoomServerEnv = EnvTime;

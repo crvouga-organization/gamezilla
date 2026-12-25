@@ -1,6 +1,6 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import { controlSize } from '@pkgs/ui-root-shared-ts/sizes';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
+import { controlSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createContext, Show, useContext } from 'solid-js';
 

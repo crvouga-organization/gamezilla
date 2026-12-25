@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import { runObjectiveSpec } from '@pkgs/openslo-server-ts/bun-test';
+import { readEvidence } from '@platform/conformance-server/evidence-store';
+import { runObjectiveSpec } from '@platform/openslo-server/bun-test';
 import './openslo/index';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const SPEC_URI =
-  'pkgs/openslo-server-ts/tests/fixtures/note-delivery.openslo.yaml';
+  'platform/spec-languages/openslo-server/tests/fixtures/note-delivery.openslo.yaml';
 const REPORT_DIR = join(import.meta.dir, '../.cache/test-bridge');
 
 removeTree(REPORT_DIR, { whenLocked: 'leave' });

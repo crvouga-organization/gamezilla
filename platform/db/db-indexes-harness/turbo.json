@@ -8,17 +8,17 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/specs/db/*.qnt",
-        "$TURBO_ROOT$/specs/db/*.feature"
+        "$TURBO_ROOT$/platform/db/specs/*.qnt",
+        "$TURBO_ROOT$/platform/db/specs/*.feature"
       ]
     },
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/db-indexes-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-indexes-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src"
       ]
     }
   }

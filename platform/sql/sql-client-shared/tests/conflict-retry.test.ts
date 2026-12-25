@@ -6,14 +6,14 @@ import {
   retryingConflicts,
   timerBackoff,
   withConflictRetry,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   getRequestReadScope,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 function serialization(): Error {

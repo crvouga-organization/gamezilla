@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/conformance-server-ts#src",
-        "@pkgs/conformance-shared-ts#src",
-        "@pkgs/dmn-shared-ts#src"
+        "@platform/conformance-server#src",
+        "@platform/conformance-shared#src",
+        "@platform/dmn-shared#src"
       ]
     }
   }

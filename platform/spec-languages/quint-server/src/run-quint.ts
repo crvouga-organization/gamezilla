@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import {
   verificationTimeLimitsEnabled,
   wallDeadline,
-} from '@pkgs/quint-shared-ts/wall';
+} from '@platform/quint-shared/wall';
 import { apalacheServerArgs, freePort } from './apalache';
 
 export type QuintRun = {

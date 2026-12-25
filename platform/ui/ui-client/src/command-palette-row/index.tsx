@@ -1,7 +1,7 @@
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import type { MatchRange } from '@pkgs/ui-root-shared-ts/fuzzy-match';
-import { fuzzyMatch } from '@pkgs/ui-root-shared-ts/fuzzy-match';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import { cssPx } from '@platform/ui-shared/css-px';
+import type { MatchRange } from '@platform/ui-shared/fuzzy-match';
+import { fuzzyMatch } from '@platform/ui-shared/fuzzy-match';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent, Show } from 'solid-js';

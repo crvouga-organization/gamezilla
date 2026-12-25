@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import type { BugReportSubject } from '@pkgs/feedback-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import type { BugReportSubject } from '@product/feedback-shared/types';
 import {
   type ContextMenuControl,
   installContextMenu,

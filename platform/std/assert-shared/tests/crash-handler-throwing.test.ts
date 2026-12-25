@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
+import { Assert } from '@platform/assert-shared/assert';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { ThrowingCrashHandler } from '@platform/assert-shared/crash-handler-throwing';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { assert } from '@platform/assert-shared/singleton';
+import { ValidationError } from '@platform/assert-shared/validation-error';
 
 function thrownFrom(run: () => void): unknown {
   try {

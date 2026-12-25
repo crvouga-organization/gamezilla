@@ -1,10 +1,10 @@
 import {
   defineTable,
   type TableDef,
-} from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { ident } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 
 const permissionQuotaLedger = defineTable({
   domain: 'permissions',

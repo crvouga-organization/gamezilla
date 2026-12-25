@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { markWritten } from '@product/moderation-shared/user-written';
 
 const edition = (
   id: string,

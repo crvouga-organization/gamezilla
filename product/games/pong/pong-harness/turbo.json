@@ -3,23 +3,23 @@
   "extends": ["//"],
   "tasks": {
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/pong/**"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/games/pong/specs/**"]
     },
     "src": {
       "dependsOn": [
-        "@libs/game-matchmaking-harness-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/game-simulation-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/pong-client-ts#src",
-        "@libs/pong-shared-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/room-root-harness-ts#src",
-        "@pkgs/room-root-shared-ts#src",
-        "@pkgs/ui-testing-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/room-harness#src",
+        "@platform/room-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@product/game-matchmaking-harness#src",
+        "@product/game-session-harness#src",
+        "@product/game-simulation-shared#src",
+        "@product/pong-client#src",
+        "@product/pong-shared#src",
+        "@product/spaces-harness#src",
+        "@product/test-world-harness#src"
       ]
     },
     "bench": {

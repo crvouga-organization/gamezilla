@@ -1,24 +1,24 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useProfileScreenSlots } from '@libs/profile-client-ts/profile-screen-slots';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useProfileScreenSlots } from '@product/profile-client/profile-screen-slots';
 import {
   type ProfileTabKey,
   SocialProfileTabs,
-} from '@libs/profile-client-ts/social-profile-tabs-view';
-import { useUserProfileView } from '@libs/profile-client-ts/use-social-profile';
+} from '@product/profile-client/social-profile-tabs-view';
+import { useUserProfileView } from '@product/profile-client/use-social-profile';
 import {
   FriendLiveSpaceJoin,
   FriendLiveSpaceStatus,
-} from '@libs/spaces-client-ts/friend-live-space';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/spaces-client/friend-live-space';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { FriendUserPresence } from './friend-user-screen-content';

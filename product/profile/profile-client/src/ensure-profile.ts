@@ -1,9 +1,9 @@
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import {
   peekPendingSignupUsername,
   takePendingSignupUsername,
-} from '@libs/auth-shared-ts/pending-signup-username';
-import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
+} from '@product/auth-shared/pending-signup-username';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
 
 export class ProfileEnsurer {
   constructor(

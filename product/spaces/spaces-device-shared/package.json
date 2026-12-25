@@ -1,5 +1,5 @@
 {
-  "name": "@libs/spaces-device-shared-ts",
+  "name": "@product/spaces-device-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -8,18 +8,18 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/attribute-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*"
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*"
   },
   "devDependencies": {
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

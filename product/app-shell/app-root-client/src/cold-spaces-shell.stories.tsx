@@ -1,4 +1,4 @@
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+import { useClock, useTimers } from '@platform/clock-client/solid';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -2,11 +2,11 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { specFolder } from '@pkgs/conformance-server-ts/spec-locations';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+import { present } from '@platform/assert-shared/present';
+import { specFolder } from '@platform/conformance-server/spec-locations';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import { build } from 'vite';
 import { bootLocalhostStack } from './boot-stack';
 import type { DatabaseLink } from './database-link';

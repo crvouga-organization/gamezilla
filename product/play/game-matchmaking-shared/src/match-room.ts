@@ -1,11 +1,11 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Message } from '@platform/message-shared/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { defineRoom } from '@platform/room-shared/module';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
 import {

@@ -1,17 +1,17 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { RootErrorBoundary } from '@libs/app-root-client-ts/root-error-boundary';
 import { i18n } from '@lingui/core';
 import { type Tracer, trace } from '@opentelemetry/api';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { createRecordingClipboard } from '@pkgs/device-shared-ts/clipboard';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import { createRecordingClipboard } from '@platform/device-shared/clipboard';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { RootErrorBoundary } from '@product/app-root-client/root-error-boundary';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

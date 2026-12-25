@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 const board = join(
   dirname(
-    Bun.resolveSync('@pkgs/quoridor-board-client-ts/position', import.meta.dir)
+    Bun.resolveSync('@product/quoridor-board-client/position', import.meta.dir)
   ),
   'board.css'
 );

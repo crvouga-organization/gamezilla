@@ -1,26 +1,26 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpaceActivitySheet } from '@libs/spaces-client-ts/deferred-space-overlays';
-import { lastChosenGame } from '@libs/spaces-client-ts/space-stopped-screen';
-import { SpaceStoppedScreenView } from '@libs/spaces-client-ts/space-stopped-screen-view';
-import { loadStoredSpaceLog } from '@libs/spaces-client-ts/use-stored-space-log';
-import { GameSelected } from '@libs/spaces-shared-ts/games';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import type { LogEntry } from '@platform/room-shared/types';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SpaceActivitySheet } from '@product/spaces-client/deferred-space-overlays';
+import { lastChosenGame } from '@product/spaces-client/space-stopped-screen';
+import { SpaceStoppedScreenView } from '@product/spaces-client/space-stopped-screen-view';
+import { loadStoredSpaceLog } from '@product/spaces-client/use-stored-space-log';
+import { GameSelected } from '@product/spaces-shared/games';
 import {
   createSpaceFeed,
   type SpaceFeedItem,
-} from '@libs/spaces-shared-ts/space-feed';
+} from '@product/spaces-shared/space-feed';
 import {
   MemberJoined,
   SpaceEnded,
-} from '@libs/spaces-shared-ts/space-log-messages';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-shared/space-log-messages';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

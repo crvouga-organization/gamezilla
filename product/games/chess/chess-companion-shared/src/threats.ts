@@ -1,4 +1,4 @@
-import { hangingPieces } from '@pkgs/chess-rules-shared-ts/tactics';
+import { hangingPieces } from '@product/chess-rules-shared/tactics';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { PIECE_WORTH, passed } from './board-view';
 

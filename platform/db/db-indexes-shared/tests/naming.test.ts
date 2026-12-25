@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveConfig } from '@pkgs/db-indexes-root-shared-ts/config';
+import { resolveConfig } from '@platform/db-indexes-shared/config';
 import {
   consolidateCandidates,
   isPrefixCovered,
-} from '@pkgs/db-indexes-root-shared-ts/consolidate';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
+} from '@platform/db-indexes-shared/consolidate';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
 import {
   definitionsEqual,
   ownedIndexName,
-} from '@pkgs/db-indexes-root-shared-ts/naming';
+} from '@platform/db-indexes-shared/naming';
 import type {
   Candidate,
   IndexDefinition,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const arbCol = fc

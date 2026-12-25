@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { openMemServerSql } from '@libs/harness-ts/sql-backend-mem';
-import { sqlDataCheckpoint } from '@libs/harness-ts/sql-data-checkpoint';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
+import { openMemServerSql } from '@product/test-world-harness/sql-backend-mem';
+import { sqlDataCheckpoint } from '@product/test-world-harness/sql-data-checkpoint';
 
 test('a Postgres checkpoint retains its dialect inside a transaction', async () => {
   // regression: postgres-checkpoint-loses-transaction-scope

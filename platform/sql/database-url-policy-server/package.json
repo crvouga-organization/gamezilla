@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/database-url-policy-server-ts",
+  "name": "@platform/database-url-policy-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,11 +10,11 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/database-url-policy-shared-ts": "workspace:*"
+    "@platform/database-url-policy-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

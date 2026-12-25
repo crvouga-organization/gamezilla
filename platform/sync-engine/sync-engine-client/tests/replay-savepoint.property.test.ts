@@ -1,10 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { replayWithSavepoints } from '@pkgs/sync-engine-client-ts/replay-savepoint';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { replayWithSavepoints } from '@platform/sync-engine-client/replay-savepoint';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import fc from 'fast-check';
 
 test('replaying a batch keeps exactly the accepted effects and invokes each body once', async () => {

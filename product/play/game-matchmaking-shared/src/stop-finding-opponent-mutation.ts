@@ -1,22 +1,22 @@
-import { replayOpponentSearchReceipt } from '@libs/game-matchmaking-search-shared-ts/opponent-search-receipt';
-import {
-  OPPONENT_SEARCH_SCHEMA,
-  opponentSearchId,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import {
-  readMutationPermissionSnapshot,
-  requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { writeReceipt } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { SearchCommands } from '@pkgs/matchmaking-sql-shared-ts/search-commands';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { present } from '@platform/assert-shared/present';
+import { writeReceipt } from '@platform/matchmaking-sql-shared/owner-repository';
+import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import {
   type MutationCtx,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { replayOpponentSearchReceipt } from '@product/game-matchmaking-search-shared/opponent-search-receipt';
+import {
+  OPPONENT_SEARCH_SCHEMA,
+  opponentSearchId,
+} from '@product/game-matchmaking-search-shared/search-config';
+import {
+  readMutationPermissionSnapshot,
+  requireInMutationSnapshot,
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import {
   multiplayerSpaceControl,

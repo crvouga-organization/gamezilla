@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import type { ReleasedProviderToken } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import type { ReleasedProviderToken } from '@platform/sign-in-shared/auth-provider-module';
+import sql from '@platform/sql-shared/sql';
 import type { SessionJson } from './email-link-fixture';
 import { emailLinkFixture, googleIdentity } from './email-link-fixture';
 

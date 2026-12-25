@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Observation } from '@pkgs/experience-coverage-harness-ts/experience-capture';
-import { compareImages } from '@pkgs/experience-coverage-harness-ts/experience-evidence';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import type { Observation } from '@product/experience-coverage-harness/experience-capture';
+import { compareImages } from '@product/experience-coverage-harness/experience-evidence';
 import sharp from 'sharp';
 
 async function frame(root: string, color: string): Promise<Observation> {

@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/message-shared/message';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 const Saved = createMessageNamespace('outbox', 'send-reads')(
   'saved',

@@ -1,11 +1,11 @@
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import {
   isCompanionMemory,
   NEW_MEMORY,
-} from '@pkgs/game-companion-shared-ts/companion-conversation';
-import type { CompanionMemoryStore } from '@pkgs/game-companion-shared-ts/companion-session';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@product/game-companion-shared/companion-conversation';
+import type { CompanionMemoryStore } from '@product/game-companion-shared/companion-session';
 import { type Accessor, createSignal, untrack } from 'solid-js';
 
 const COMPANION_MEMORY = {

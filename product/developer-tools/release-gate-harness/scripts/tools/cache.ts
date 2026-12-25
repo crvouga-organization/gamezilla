@@ -1,8 +1,8 @@
+import { SetupError } from '@platform/os-server/tool-form';
 import {
   packageField,
   packageName,
-} from '@libs/tools-harness-ts/package-field';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+} from '@platform/workspace-cli-harness/package-field';
 import { report } from '../tool-reports';
 
 function cache(form: FormData) {
@@ -10,7 +10,7 @@ function cache(form: FormData) {
   if (!pkg) throw new SetupError('Choose a workspace package.');
   return [
     'bun',
-    'libs/tools-harness-ts/scripts/verify-cache-hygiene.ts',
+    'platform/build/workspace-cli-harness/scripts/verify-cache-hygiene.ts',
     '--explain',
     pkg,
   ];

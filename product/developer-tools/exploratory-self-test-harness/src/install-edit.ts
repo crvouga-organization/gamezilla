@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
-import { requestedPath } from '@libs/scenario-player-harness-ts/plain-environment';
-import { installSourceEdit } from '@pkgs/property-shared-ts/mutation-runner';
+
+import { installSourceEdit } from '@platform/property-shared/mutation-runner';
+import { requestedPath } from '@product/scenario-player-harness/plain-environment';
 import { readDetectionRequest } from './detection-request';
 import { LOADED_EDIT } from './loaded-edit';
 

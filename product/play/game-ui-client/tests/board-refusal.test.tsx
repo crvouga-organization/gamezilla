@@ -6,11 +6,11 @@ import {
   readWorkspaces,
   workspaceCategory,
   workspaceFiles,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   BoardRefusal,
   GameBoardStage,
-} from '@pkgs/game-ui-client-ts/game-board-stage';
+} from '@product/game-ui-client/game-board-stage';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 
@@ -123,7 +123,7 @@ test('the line leaves the half of the board the person pressed', () => {
 });
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
-const SHARED_LINE = 'pkgs/game-ui-client-ts/src/game-board-stage/';
+const SHARED_LINE = 'product/play/game-ui-client/src/game-board-stage/';
 
 const OWN_REFUSALS: readonly (readonly [string, RegExp])[] = [
   ['marks its own element as the refusal line', /data-board-refusal=/],
@@ -141,13 +141,13 @@ const OWN_REFUSALS: readonly (readonly [string, RegExp])[] = [
 
 function boardSources(): readonly string[] {
   const boardPackages = new Set([
-    '@pkgs/game-ui-client-ts',
-    '@pkgs/game-board-ui-client-ts',
-    '@pkgs/chess-board-root-client-ts',
-    '@pkgs/battleship-board-client-ts',
-    '@pkgs/hearts-board-client-ts',
-    '@pkgs/quoridor-board-client-ts',
-    '@pkgs/sokoban-board-client-ts',
+    '@product/game-ui-client',
+    '@product/game-board-ui-client',
+    '@product/chess-board-client',
+    '@product/battleship-board-client',
+    '@product/hearts-board-client',
+    '@product/quoridor-board-client',
+    '@product/sokoban-board-client',
   ]);
   const workspaces = readWorkspaces(ROOT).filter(
     (workspace) =>

@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ObjectStorePrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 
-import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
-import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
+import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
+import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
 import type {
   TtsSynthesizeRequest,
   TtsSynthesizeResponse,
-} from '@pkgs/tts-root-shared-ts/tts-types';
-import { ttsContentTypeFor } from '@pkgs/tts-root-shared-ts/tts-types';
-import { ttsProviderIdForVoice } from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-shared/tts-types';
+import { ttsContentTypeFor } from '@platform/tts-shared/tts-types';
+import { ttsProviderIdForVoice } from '@platform/tts-shared/tts-voice';
 import { extractSpeechEnvelope } from './speech-envelope';
 import { TtsAudioCache, type TtsAudioCacheLimits } from './tts-audio-cache';
 import { TtsClientError } from './tts-client-error';

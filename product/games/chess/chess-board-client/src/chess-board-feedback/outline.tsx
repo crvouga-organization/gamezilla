@@ -1,5 +1,5 @@
-import type { BoardTheme } from '@pkgs/chess-board-core-shared-ts/types';
-import type { FeedbackBadge } from '@pkgs/chess-board-root-shared-ts/feedback-badge';
+import type { BoardTheme } from '@product/chess-board-core-shared/types';
+import type { FeedbackBadge } from '@product/chess-board-shared/feedback-badge';
 import type { JSX } from '@solidjs/web';
 import { PaintToken } from '../paint-token/index';
 

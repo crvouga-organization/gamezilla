@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
 export type SyncBootDeps = {
   readonly clock: Clock;

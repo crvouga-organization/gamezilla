@@ -1,23 +1,23 @@
-import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
-import { simulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
+import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import {
   pongGameShared,
   pongPositionCodec,
-} from '@libs/pong-shared-ts/pong-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
+} from '@product/pong-shared/pong-game';
 import { PongRoomTraffic } from './pong-room-traffic';
 
 type Peer = {

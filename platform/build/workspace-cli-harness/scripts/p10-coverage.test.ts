@@ -9,7 +9,7 @@ import {
 import { P10_EXCEPTIONS } from './p10-policy';
 import { P10_RULE_IDS, P10_RULES } from './p10-rules';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 const source = readCoverageSource();
 
 test('the inventory covers each of the ten rules with a mechanism', () => {

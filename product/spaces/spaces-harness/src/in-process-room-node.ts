@@ -1,29 +1,29 @@
-import type {
-  HarnessRoomGateway,
-  HarnessRoomNode,
-} from '@libs/harness-ts/composition';
+import type { Message } from '@platform/message-shared/message';
+import {
+  type LoopbackRoomHost,
+  LoopbackRoomTransport,
+} from '@platform/room-adapter-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomServer } from '@platform/room-server/room-server';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { RoomModule, RoomState } from '@platform/room-shared/types';
+import type { EnvTime } from '@product/app-module-shared/sync';
 import {
   leftWhileConnecting,
   matchRoomAdmits,
   spaceRoomAdmits,
-} from '@libs/permissions-shared-ts/space-roles';
-import type { CreateRoomTransport } from '@libs/spaces-client-ts/room-transport-factory';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import type { EnvTime } from '@libs/sub-shared-ts/sync';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import {
-  type LoopbackRoomHost,
-  LoopbackRoomTransport,
-} from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/permissions-shared/space-roles';
+import type { CreateRoomTransport } from '@product/spaces-client/room-transport-factory';
+import type { GameDefinition } from '@product/spaces-shared/game';
+import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import type {
+  HarnessRoomGateway,
+  HarnessRoomNode,
+} from '@product/test-world-harness/composition';
 
 type SpaceModule = RoomModule<RoomState, Message, Message, string>;
 type RoomModules = ReturnType<typeof composeRoomModules>;

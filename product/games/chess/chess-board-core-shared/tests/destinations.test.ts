@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   destinationsFromInternals,
   destinationsFromPublicApi,
   hasFastDestinations,
-} from '@pkgs/chess-board-core-shared-ts/destinations';
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-core-shared/destinations';
+import { ChessGame } from '@product/chess-board-core-shared/game';
+import type { Square } from '@product/chess-board-core-shared/types';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 import { withMoveGenerationCounter } from './move-generation-counter';

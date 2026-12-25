@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/billing-paddle-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/payments-paddle-shared#src"
       ]
     }
   }

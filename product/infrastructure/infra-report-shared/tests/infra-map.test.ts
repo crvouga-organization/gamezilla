@@ -1,29 +1,29 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { drainWorklist } from '@libs/infra-shared-ts/bounded-worklist';
-import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
-import type {
-  InfraModel,
-  NodeModel,
-  StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { drainWorklist } from '@product/infra-shared/bounded-worklist';
+import { buildInfraModel } from '@product/infra-shared/infra-model';
+import type {
+  InfraModel,
+  NodeModel,
+  StackModel,
+} from '@product/infra-shared/infra-model-types';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 import { LOGOS } from '../src/infra-logos';
 import { renderInfraMap } from '../src/infra-render';
 import { systemOf } from './infra-system-sources';
 
 const PKG = workspaceByName(
   readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
-  '@libs/infra-shared-ts'
+  '@product/infra-shared'
 ).directory;
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 const SKIP = new Set(['.terraform', 'node_modules', '.cache']);

@@ -1,10 +1,11 @@
 // @io-wall-ok build
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
+import { assert } from '@platform/assert-shared/singleton';
 import {
   assertCommitDateIso,
   COMMIT_HASH_HEX_REGEX,
-} from '@pkgs/git-shared-ts/git';
+} from '@platform/git-shared/git';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 
 export const SECURITY_CONTACT = PRODUCT.brand.securityContact.replace(
   /^mailto:/,
@@ -35,12 +36,12 @@ export function getCommitHash(): string {
   const raw = commitEnv().VITE_COMMIT_HASH;
   assert.string(
     raw,
-    'VITE_COMMIT_HASH is required; run `bun run dev` (with secret store) or set apps/product-client-ts/.env.local'
+    'VITE_COMMIT_HASH is required; run `bun run dev` (with secret store) or set apps/client/.env.local'
   );
   const normalized = raw.trim().toLowerCase();
   assert.nonEmptyString(
     normalized,
-    'VITE_COMMIT_HASH is required; run `bun run dev` (with secret store) or set apps/product-client-ts/.env.local'
+    'VITE_COMMIT_HASH is required; run `bun run dev` (with secret store) or set apps/client/.env.local'
   );
   assert.ok(
     COMMIT_HASH_HEX_REGEX.test(normalized),
@@ -58,7 +59,7 @@ export function getCommitDate(): string {
   const raw = commitEnv().VITE_COMMIT_DATE;
   assert.string(
     raw,
-    'VITE_COMMIT_DATE is required; run `bun run dev` (with secret store) or set apps/product-client-ts/.env.local'
+    'VITE_COMMIT_DATE is required; run `bun run dev` (with secret store) or set apps/client/.env.local'
   );
   const normalized = raw.trim();
   assertCommitDateIso(normalized);

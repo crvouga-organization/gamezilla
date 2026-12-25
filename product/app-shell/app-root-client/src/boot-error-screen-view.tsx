@@ -1,17 +1,17 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import {
   Region,
   Section,
   Supplementary,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-section';
+import { Failure } from '@platform/ui-semantic-client/semantic-state';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';

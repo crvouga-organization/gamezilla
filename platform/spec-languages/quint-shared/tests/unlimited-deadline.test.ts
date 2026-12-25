@@ -1,11 +1,11 @@
 // @io-wall-ok clock timers random
 import { expect, spyOn, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   verificationTimeLimitsEnabled,
   verifyDeadlineMs,
   wallDeadline,
-} from '@pkgs/quint-shared-ts/wall';
+} from '@platform/quint-shared/wall';
 import fc from 'fast-check';
 
 test('an unlimited deadline never overflows into an immediate cancellation', () => {

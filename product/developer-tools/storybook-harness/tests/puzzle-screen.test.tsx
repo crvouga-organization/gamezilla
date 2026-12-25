@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
+import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen';
 import { createSignal, Errored, flush } from 'solid-js';
 import { renderUi } from './render';
 
@@ -94,7 +94,7 @@ test('wide, the board takes everything the side panel leaves', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+      '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
     ),
     'utf8'
   );

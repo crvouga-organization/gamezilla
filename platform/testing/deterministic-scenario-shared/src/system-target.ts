@@ -1,6 +1,6 @@
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 import { requireSupport } from './replay';

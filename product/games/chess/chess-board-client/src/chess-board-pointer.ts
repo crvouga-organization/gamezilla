@@ -1,25 +1,25 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { brushFromModifiers } from '@pkgs/chess-board-core-shared-ts/board-shapes';
-import type { BoardInteraction } from '@pkgs/chess-board-core-shared-ts/interaction';
+import { assert } from '@platform/assert-shared/singleton';
+import { brushFromModifiers } from '@product/chess-board-core-shared/board-shapes';
+import type { BoardInteraction } from '@product/chess-board-core-shared/interaction';
 import type {
   BoardOrientation,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardBox } from '@pkgs/chess-board-root-shared-ts/board-box';
+} from '@product/chess-board-core-shared/types';
+import type { BoardBox } from '@product/chess-board-shared/board-box';
 import {
   createBoardBoxCache,
   squareAt,
   toBoardPoint,
-} from '@pkgs/chess-board-root-shared-ts/board-box';
-import type { MotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import { settleDurationMs } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import type { PieceAnimator } from '@pkgs/chess-board-root-shared-ts/piece-animator';
+} from '@product/chess-board-shared/board-box';
+import type { MotionPolicy } from '@product/chess-board-shared/board-motion';
+import { settleDurationMs } from '@product/chess-board-shared/board-motion';
+import type { PieceAnimator } from '@product/chess-board-shared/piece-animator';
 import type {
   HoverSquare,
   PieceDrag,
-} from '@pkgs/chess-board-root-shared-ts/piece-drag';
-import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
-import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/chess-board-shared/piece-drag';
+import type { PointerSession } from '@product/chess-board-shared/pointer-session';
+import type { GameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, flush } from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 import type { UserShapes } from './chess-board-user-shapes';

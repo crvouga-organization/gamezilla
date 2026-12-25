@@ -1,6 +1,6 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { parseUci } from '@product/chess-rules-shared/uci';
 
 export function chessPuzzleLastMove(
   action: string | null | undefined

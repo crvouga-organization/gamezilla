@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sounds-server-ts",
+  "name": "@product/sounds-catalog-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -11,7 +11,7 @@
     "./yaml": "./scripts/yaml-strict.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "sounds:check": "bun run scripts/sounds-cli.ts check",
     "sounds:plan": "bun run scripts/sounds-cli.ts plan",
     "sounds:warm": "bun run scripts/sounds-cli.ts warm",
@@ -19,9 +19,9 @@
     "test": "bun test tests"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/sounds-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "ffmpeg-static": "catalog:",

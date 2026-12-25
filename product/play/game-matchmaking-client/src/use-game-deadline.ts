@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { matchTurnLimit } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { matchTurnLimit } from '@product/game-matchmaking-shared/match-turn-limit';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { settleLeadDelayMs, useDeadlineSettle } from './use-deadline-settle';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';

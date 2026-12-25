@@ -5,11 +5,11 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 
 afterEach(() => metrics.disable());
 

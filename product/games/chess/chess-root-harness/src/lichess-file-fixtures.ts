@@ -1,4 +1,4 @@
-import type { PuzzleFileFixtures } from '@libs/game-session-harness-ts/puzzle-file-fixtures';
+import type { PuzzleFileFixtures } from '@product/game-session-harness/puzzle-file-fixtures';
 
 const HEADER =
   'PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags';

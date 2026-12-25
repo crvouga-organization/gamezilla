@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
-import { canCheckmate } from '@pkgs/chess-rules-shared-ts/mating-material';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { parseFen } from '@product/chess-rules-shared/fen';
+import { canCheckmate } from '@product/chess-rules-shared/mating-material';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 

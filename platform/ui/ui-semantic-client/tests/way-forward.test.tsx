@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { AppRouter } from '@platform/ui-client/app-router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import {

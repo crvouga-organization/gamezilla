@@ -1,4 +1,4 @@
-import { createMutationReplayMetric } from '@pkgs/observability-root-shared-ts/mutation-metrics';
+import { createMutationReplayMetric } from '@platform/observability-shared/mutation-metrics';
 import type { ProcessMutationsBatchResult } from './process-mutations-batch';
 
 export async function countMutationReplays<

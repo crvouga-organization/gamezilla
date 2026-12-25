@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 
 export const WRITE_PERMISSION_REFRESH_MS = 8 * 60 * 1000;
 

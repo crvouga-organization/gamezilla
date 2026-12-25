@@ -1,5 +1,5 @@
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanHistory } from './sokoban-history.example';

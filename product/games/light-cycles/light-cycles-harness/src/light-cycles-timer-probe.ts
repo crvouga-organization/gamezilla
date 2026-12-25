@@ -1,4 +1,4 @@
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 type Timers = Session['ports']['timers'];
 type Clock = Session['ports']['clock'];

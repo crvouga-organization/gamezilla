@@ -1,20 +1,20 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { chessPuzzlePlayerMoves } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { ConcurrentDriver } from '@pkgs/sql-client-root-harness-ts/open-concurrent-postgres';
-import { openConcurrentPostgres } from '@pkgs/sql-client-root-harness-ts/open-concurrent-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { ConcurrentDriver } from '@platform/sql-client-harness/open-concurrent-postgres';
+import { openConcurrentPostgres } from '@platform/sql-client-harness/open-concurrent-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { chessPuzzlePlayerMoves } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { uniqueTables } from '@product/permissions-shared/world';
 
 const AT = '2026-10-01T12:00:00.000Z';
 const SOLVED_LINE = 'e2e4 e7e5';

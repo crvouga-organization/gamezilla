@@ -1,6 +1,6 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { ChessBoardPromotionChoice } from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { ChessBoardPromotionChoice } from '@product/chess-board-core-shared/probe';
+import type { Square } from '@product/chess-board-core-shared/types';
 
 const PROMOTION_CHOICES: readonly ChessBoardPromotionChoice[] = [
   'q',

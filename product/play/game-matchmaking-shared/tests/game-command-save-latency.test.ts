@@ -1,39 +1,39 @@
 import { expect, test } from 'bun:test';
-import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
-import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
+import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
   MultiplayerGameChanged,
-} from '@libs/game-matchmaking-shared-ts/match-room';
+} from '@product/game-matchmaking-shared/match-room';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
   offerMultiplayerDrawMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-draw-mutations';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
-import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+} from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const billingSubscriptions = defineTable({

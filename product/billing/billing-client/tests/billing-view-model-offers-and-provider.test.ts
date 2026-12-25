@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { BillingViewInput } from '@libs/billing-client-ts/billing-view-model';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { BillingViewInput } from '@product/billing-client/billing-view-model';
 import {
   buildBillingView,
   formatMinorUnits,
   summarizeOffer,
-} from '@libs/billing-client-ts/billing-view-model';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/billing-client/billing-view-model';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import fc from 'fast-check';
 import type { RowKind } from './billing-matrix';
 import {

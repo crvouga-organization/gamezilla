@@ -1,7 +1,7 @@
 // @io-wall-ok network
 
 import { Button, Input } from '@heroui/react';
-import type { ScreenReport } from '@pkgs/experience-harness-ts/contracts';
+import type { ScreenReport } from '@product/experience-harness/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Choice } from './controls';
 import type { DashboardState } from './main';

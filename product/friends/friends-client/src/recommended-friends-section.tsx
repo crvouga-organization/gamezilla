@@ -1,30 +1,29 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import {
+  Action,
+  useOutcome,
+} from '@platform/ui-semantic-client/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useCreateId } from '@platform/uuid-client/solid';
 import {
   type FriendRecommendationReason,
   type RecommendedFriend,
   recommendedFriends,
-} from '@libs/friends-shared-ts/recommended-friends-query';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import {
-  Action,
-  useOutcome,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/friends-shared/recommended-friends-query';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { FriendRequestSentTag } from './friend-action-status-renderers';

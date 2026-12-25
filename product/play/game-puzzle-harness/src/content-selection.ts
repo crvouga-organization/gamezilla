@@ -1,8 +1,8 @@
 import {
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { contentBody } from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-library';
+import { contentBody } from '@product/game-puzzle-shared/content-types';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 

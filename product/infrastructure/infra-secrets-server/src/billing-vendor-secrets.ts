@@ -1,8 +1,8 @@
-import { cliHttp } from '@libs/secrets-shared-ts/cli-io';
-import type { SecretInput } from '@libs/secrets-shared-ts/secret';
-import { requireNonEmpty, Secret } from '@libs/secrets-shared-ts/secret';
-import { SUBSCRIPTION_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
-import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import { SUBSCRIPTION_PROVIDER_MODULES } from '@platform/payments-providers-server/billing-providers';
+import type { SubscriptionProviderSecretDef } from '@platform/payments-shared/provider-module';
+import { cliHttp } from '@product/infra-secrets-shared/cli-io';
+import type { SecretInput } from '@product/infra-secrets-shared/secret';
+import { requireNonEmpty, Secret } from '@product/infra-secrets-shared/secret';
 
 function wrap(def: SubscriptionProviderSecretDef): Secret {
   return new Secret({

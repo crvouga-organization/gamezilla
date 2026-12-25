@@ -27,7 +27,7 @@ function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const CACHE_DIR = join(ROOT, '.cache/ci-stats');
 const DEFAULT_OUT = join(CACHE_DIR, 'CI_STATS.md');
 const FETCH_CONCURRENCY = 6;

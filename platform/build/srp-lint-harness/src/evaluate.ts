@@ -48,7 +48,7 @@ function ruleViolations(
   }
   if (actualList.length < allowed) {
     return [
-      `${pkg}: ${rule} improved from ratcheted ${String(allowed)} to ${String(actualList.length)} — lower its count in libs/srp-lint-harness-ts/srp-ratchet.json to lock in the win`,
+      `${pkg}: ${rule} improved from ratcheted ${String(allowed)} to ${String(actualList.length)} — lower its count in platform/build/srp-lint-harness/srp-ratchet.json to lock in the win`,
     ];
   }
   return [];

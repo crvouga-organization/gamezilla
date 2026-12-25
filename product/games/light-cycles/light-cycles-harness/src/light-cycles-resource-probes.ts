@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 
 export type SubscriptionLedger = { active: number };
 

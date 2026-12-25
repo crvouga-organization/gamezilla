@@ -1,8 +1,8 @@
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import {
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';

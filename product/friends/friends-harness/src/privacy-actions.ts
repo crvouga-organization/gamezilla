@@ -1,8 +1,8 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { shownText } from '@libs/harness-ts/observations';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { shownText } from '@product/test-world-harness/observations';
+import { actorUsername } from '@product/test-world-harness/run-scope';
 
 export const keepShownRequest = scenarioAction({
   name: 'keepShownRequest',

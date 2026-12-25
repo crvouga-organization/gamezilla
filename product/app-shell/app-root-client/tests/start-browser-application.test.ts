@@ -3,8 +3,8 @@ import {
   showBrowserStartupFailure,
   startBrowserApplication,
   startupFailureReference,
-} from '@libs/app-root-client-ts/start-browser-application';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/app-root-client/start-browser-application';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 
 function starter(overrides: {
   readonly load: () => Promise<unknown>;

@@ -1,8 +1,8 @@
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { useFindTask } from '@pkgs/ui-shell-client-ts/tasks';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
+import { Command } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { useFindTask } from '@product/ui-shell-client/tasks';
 import { SnapshotChromeModals } from './product-harness-snapshot-modals';
 import { SnapshotSelect } from './product-harness-snapshot-select';
 import {

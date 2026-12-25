@@ -5,14 +5,11 @@ import {
   SpanKind,
   SpanStatusCode,
 } from '@opentelemetry/api';
-import { extractRequestContext } from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { linkFromTraceparent } from '@pkgs/observability-root-shared-ts/correlation';
-import { recordStructuredError } from '@pkgs/observability-root-shared-ts/log';
-import {
-  recordException,
-  withSpan,
-} from '@pkgs/observability-root-shared-ts/span';
+import { extractRequestContext } from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { linkFromTraceparent } from '@platform/observability-shared/correlation';
+import { recordStructuredError } from '@platform/observability-shared/log';
+import { recordException, withSpan } from '@platform/observability-shared/span';
 
 import type { WsMeta } from './hibernation-restore';
 

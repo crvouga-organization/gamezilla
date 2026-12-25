@@ -1,9 +1,9 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { spaceSeatMemberIds } from '@libs/spaces-shared-ts/space-members-messages';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { spaceSeatMemberIds } from '@product/spaces-shared/space-members-messages';
 import { gameSessionCreatorCan } from './game-session-creator-permission';
 import { soloGameSession } from './game-session-local';
 import { refuseGameSession } from './game-session-result';

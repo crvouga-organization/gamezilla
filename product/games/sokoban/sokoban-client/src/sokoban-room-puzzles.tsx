@@ -1,18 +1,18 @@
-import type { RoomPuzzlePack } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { plural } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { RoomPuzzlePack } from '@product/game-puzzle-client/puzzle-content-client';
 import {
   ChangeRelay,
   relayRows,
   roomRelay,
-} from '@libs/sokoban-shared-ts/relay-room';
-import { delivered, readDepot } from '@libs/sokoban-shared-ts/relay-rules';
+} from '@product/sokoban-shared/relay-room';
+import { delivered, readDepot } from '@product/sokoban-shared/relay-rules';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { plural } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-client/use-space-room-selector';
 import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import type { RelayProps } from './sokoban-relay-board';

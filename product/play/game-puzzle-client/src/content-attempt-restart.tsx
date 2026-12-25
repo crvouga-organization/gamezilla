@@ -1,14 +1,13 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { useCreateId } from '@platform/uuid-client/solid';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
 

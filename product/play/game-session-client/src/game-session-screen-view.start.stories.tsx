@@ -1,5 +1,5 @@
-import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';

@@ -8,7 +8,7 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 def config = new groovy.json.JsonSlurper().parse(file('src/main/assets/capacitor.config.json'))
-def identity = new groovy.json.JsonSlurper().parse(rootProject.file('../../../libs/product-identity/product-identity.json'))
+def identity = new groovy.json.JsonSlurper().parse(rootProject.file('../../../product/brand/product-identity-shared-neutral/product-identity.json'))
 def product = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
 def measureDrag = providers.gradleProperty("measureDrag").isPresent()
 def admobTestAppId = 'ca-app-pub-3940256099942544~3347511713'

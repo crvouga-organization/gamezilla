@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { crashRecovery } from '@libs/app-root-client-ts/crash-recovery';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { crashRecovery } from '@product/app-root-client/crash-recovery';
 import fc from 'fast-check';
 
 const DOWNLOAD_FAILURES = [

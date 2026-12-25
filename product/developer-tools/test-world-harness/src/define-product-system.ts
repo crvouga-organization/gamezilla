@@ -1,12 +1,12 @@
-import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { isLayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { isMainThreadFreezeError } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { errors } from '@pkgs/ui-testing-root-shared-ts/observations';
+import { isLayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { errors } from '@platform/ui-testing-shared/observations';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   closeApp,
   partition,

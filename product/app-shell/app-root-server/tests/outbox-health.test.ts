@@ -1,6 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
@@ -10,13 +8,15 @@ import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { observeScheduledOutboxDrain } from '@product/app-root-server/outbox-health';
 
 afterEach(() => {
   metrics.disable();

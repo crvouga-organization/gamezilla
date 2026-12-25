@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
 import { i18n } from '@lingui/core';
-import {
-  type ChessVerdict,
-  reviewPhase,
-} from '@pkgs/chess-companion-shared-ts/game-review';
 import {
   type MoveVerdict,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  type ChessVerdict,
+  reviewPhase,
+} from '@product/chess-companion-shared/game-review';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { chessCompanion } from '../src/chess-companion';
 import { chessStoryMoves } from '../src/chess-companion-demo.example';
 import { praiseRemarks } from '../src/chess-live-praise';

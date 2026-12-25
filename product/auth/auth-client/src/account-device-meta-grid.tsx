@@ -1,9 +1,9 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountDeviceMetaPair } from './account-device-meta-pair';

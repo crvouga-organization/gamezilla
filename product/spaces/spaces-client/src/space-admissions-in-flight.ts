@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import { createContext, useContext } from 'solid-js';
 
 const LAND_POLL_MS = 100;

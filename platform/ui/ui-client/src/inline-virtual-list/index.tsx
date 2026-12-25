@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
+import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
 import {
   observeElementOffset,

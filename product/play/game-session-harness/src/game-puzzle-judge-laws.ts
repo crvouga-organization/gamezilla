@@ -1,8 +1,8 @@
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import {
   type PuzzleGame,
   setupPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/game-puzzle-shared/puzzle-setup';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';
 import { judged, kindOf, puzzlesOf, rulesTrail } from './game-puzzle-trails';

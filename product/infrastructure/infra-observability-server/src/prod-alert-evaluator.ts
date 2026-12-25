@@ -1,12 +1,12 @@
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
-import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
-import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
-import type { OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { alertedObjective } from '@platform/openslo-shared/alert-policy';
+import { checkObjectiveSpec } from '@platform/openslo-shared/check';
+import { measureAlerts } from '@platform/openslo-shared/check-alerts';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import type { OpenSloDoc, Slo } from '@platform/openslo-shared/model';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import type { AlertRule, Firing } from './alert-rule';
 import { onlyReportsOwnVerdict, sampleSummary } from './alert-samples';
 import type {
@@ -107,10 +107,12 @@ function evaluationErrorItem(
     environment,
     slo: EVALUATION_FAILED_SLO,
     title: `Alert rule evaluation failed in ${environment}`,
-    specUri: 'libs/observability-server-ts/src/prod-alert-evaluator.ts',
+    specUri:
+      'product/infrastructure/infra-observability-server/src/prod-alert-evaluator.ts',
     whatIsBroken: `In ${environment}, ${String(errors.length)} alert rules could not be judged from the telemetry archive: ${preview}`,
     owner: 'observability',
-    runbook: 'libs/observability-server-ts/src/prod-alert-evaluator.ts',
+    runbook:
+      'product/infrastructure/infra-observability-server/src/prod-alert-evaluator.ts',
     investigate: `bun obs last --since 1h --source prod --env ${environment}`,
     checks: [
       {

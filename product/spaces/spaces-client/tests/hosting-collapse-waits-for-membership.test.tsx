@@ -1,25 +1,25 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { Journey } from '@platform/ui-semantic-client/semantic-page';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { HostingAccount } from '@libs/spaces-client-ts/hosting-invite';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { AUTH_SESSION_INITIAL } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/auth-shared/auth-storage-keys';
+import { HostingAccount } from '@product/spaces-client/hosting-invite';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

@@ -1,9 +1,9 @@
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import querySql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+import type { Clock } from '@platform/clock-shared/types';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import querySql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { isUuid } from '@platform/uuid-shared/uuid';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuth, AppAuthContext, AppClientContext } from './auth-context';
 import { appAuth, buildAppAuthContext } from './auth-context';

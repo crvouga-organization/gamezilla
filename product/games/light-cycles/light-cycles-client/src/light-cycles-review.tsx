@@ -1,11 +1,11 @@
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { plural, t } from '@lingui/core/macro';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import { For } from 'solid-js';
 import { crashText, riderList, riderName } from './light-cycles-rider-copy';
 

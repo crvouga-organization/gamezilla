@@ -1,22 +1,22 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type {
   SokobanDeadlockKind,
   SokobanDeadlockReport,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
-import type { SokobanDeadlockReview } from '@libs/sokoban-shared-ts/sokoban-cues';
+} from '@product/sokoban-mechanics-shared/sokoban-deadlock';
+import type { SokobanDeadlockReview } from '@product/sokoban-shared/sokoban-cues';
 import {
   type SokobanDirection,
   type SokobanPosition,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';

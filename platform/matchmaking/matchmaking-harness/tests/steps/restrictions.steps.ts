@@ -3,8 +3,8 @@ import {
   pairUp,
   setRestriction,
   stop,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import { pairAllowed } from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import { pairAllowed } from '@platform/matchmaking-harness/observations';
 import {
   expectMatchedWith,
   standing,

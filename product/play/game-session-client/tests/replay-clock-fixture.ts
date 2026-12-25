@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import type { GameReplayPlayer } from '@libs/game-session-client-ts/game-replay-screen-view';
+import type { GameReplayPlayer } from '@product/game-session-client/game-replay-screen-view';
 import { screen, within } from '@solidjs/testing-library';
 
 function player(name: string): GameReplayPlayer {

@@ -6,8 +6,8 @@ import {
   NotFound,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import type { Target } from '@libs/infra-shared-ts/tofu-command';
+import { GLOBAL } from '@product/infra-shared/global';
+import type { Target } from '@product/infra-shared/tofu-command';
 import { writeLine } from './stdout-line';
 
 export async function backupState(input: {

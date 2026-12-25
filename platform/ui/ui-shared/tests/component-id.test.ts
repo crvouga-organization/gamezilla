@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { componentIdsEnabled } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentIdsEnabled } from '@platform/ui-shared/component-id';
 
 test('component probes default to development builds', () => {
   expect(componentIdsEnabled({ DEV: true })).toBe(true);

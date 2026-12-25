@@ -1,4 +1,4 @@
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 import { Input } from 'postcss';
 import tokenize from 'postcss/lib/tokenize';
 import { CST, isMap, isScalar, Lexer, LineCounter, parseDocument } from 'yaml';

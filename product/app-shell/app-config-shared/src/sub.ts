@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { CLIENT_CONFIG_QUERIES } from './client-config-query';
 import { CLIENT_CONFIG_TABLES } from './tables';
 import { CLIENT_CONFIG_TOPIC_MAP } from './topic-map';

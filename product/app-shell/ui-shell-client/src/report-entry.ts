@@ -1,1 +1,1 @@
-import '@pkgs/ui-root-client-ts/application.css';
+import '@platform/ui-client/application.css';

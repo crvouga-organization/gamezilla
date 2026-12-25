@@ -1,4 +1,4 @@
-import { SoundIndicator } from '@pkgs/ui-root-client-ts/sound-indicator';
+import { SoundIndicator } from '@platform/ui-client/sound-indicator';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal } from 'solid-js';

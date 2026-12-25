@@ -1,28 +1,28 @@
+import { present } from '@platform/assert-shared/present';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
+import { NEARBY } from '@platform/room-harness/connection-faults';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import type {
+  LiveRoomPorts,
+  LiveRoomRuntime,
+} from '@platform/room-shared/runtime';
+import type { RoomState } from '@platform/room-shared/types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type {
   DisplayFrames,
   NetworkSurface,
   RaceRoomModule,
-} from '@libs/game-session-harness-ts/live-network-system';
-import { createNetworkSurface } from '@libs/game-session-harness-ts/live-network-system';
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-harness/live-network-system';
+import { createNetworkSurface } from '@product/game-session-harness/live-network-system';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { NEARBY } from '@pkgs/room-root-harness-ts/connection-faults';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import type {
-  LiveRoomPorts,
-  LiveRoomRuntime,
-} from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-simulation-shared/simulation-messages';
 import type { RaceLoops } from './race-loops';
 import { createRaceLoops } from './race-loops';
 import type { RaceRecord } from './race-record';

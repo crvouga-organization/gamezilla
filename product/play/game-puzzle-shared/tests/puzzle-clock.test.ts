@@ -8,7 +8,7 @@ import {
   puzzleRestingElapsedMs,
   puzzleSpentMs,
   wholeSecondsMs,
-} from '@libs/game-puzzle-shared-ts/puzzle-clock';
+} from '@product/game-puzzle-shared/puzzle-clock';
 
 describe('puzzle clock', () => {
   test('projects a running and frozen elapsed duration', () => {

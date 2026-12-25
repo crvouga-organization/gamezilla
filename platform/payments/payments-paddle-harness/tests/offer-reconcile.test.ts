@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { PADDLE_CALLBACK_EVENTS } from '@pkgs/billing-paddle-shared-ts/callback-events';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { FakePaddle } from '@platform/payments-paddle-harness/fake-paddle';
+import { PADDLE_CALLBACK_EVENTS } from '@platform/payments-paddle-shared/callback-events';
 import {
   paddlePriceBody,
   reconcilePaddleOffer,
-} from '@pkgs/billing-paddle-shared-ts/offer-reconcile';
-import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+} from '@platform/payments-paddle-shared/offer-reconcile';
+import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-shared/offer';
 
 const log = createNoopLogger();
 

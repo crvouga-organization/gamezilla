@@ -7,8 +7,8 @@ import {
   StartMatch,
   TakeOne,
   TurnAway,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { runModuleConformance } from '@pkgs/room-root-harness-ts/module-conformance';
+} from '@platform/room-harness/game-room';
+import { runModuleConformance } from '@platform/room-harness/module-conformance';
 
 describe('kit: purity and seed (M-F01)', () => {
   test('the example game room passes the conformance suite', async () => {

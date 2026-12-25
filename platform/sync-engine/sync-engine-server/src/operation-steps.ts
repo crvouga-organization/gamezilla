@@ -1,12 +1,12 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   OperationHandle,
   StepEffect,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { MAX_OPERATION_RESULT_BYTES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { MAX_OPERATION_RESULT_BYTES } from '@platform/sync-engine-results-shared/operation-outcome';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isNotPerformed, leaveOperationUnresolved } from './operation-errors';
 import {
   clearStartedStep,

@@ -2,7 +2,7 @@ import {
   type ContentJourneyBoard,
   type ContentJourneyDevice,
   contentTap,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 
 async function edit(device: ContentJourneyDevice): Promise<void> {
   await contentTap(device, 'sokoban-tool-wall');

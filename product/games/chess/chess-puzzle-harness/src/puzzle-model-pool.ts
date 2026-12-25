@@ -1,7 +1,7 @@
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { writeServerFixture } from '@libs/harness-ts/write-server-fixture';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { writeServerFixture } from '@product/test-world-harness/write-server-fixture';
 import { ingestChessPuzzleCsv } from './chess-puzzle-data';
 
 const POOL = [

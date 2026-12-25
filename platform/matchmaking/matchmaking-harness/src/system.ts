@@ -1,14 +1,14 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import {
   isMatchmakingStep,
@@ -113,10 +113,10 @@ export function matchmakingDefinition(
     title: 'Matchmaking: waits, matches and several servers on one database',
     domain: 'matchmaking',
     sources: [
-      'pkgs/matchmaking-root-shared-ts',
-      'pkgs/matchmaking-sql-shared-ts',
-      'pkgs/matchmaking-sql-server-ts',
-      'pkgs/matchmaking-root-harness-ts',
+      'platform/matchmaking/matchmaking-shared',
+      'platform/matchmaking/matchmaking-sql-shared',
+      'platform/matchmaking/matchmaking-sql-server',
+      'platform/matchmaking/matchmaking-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

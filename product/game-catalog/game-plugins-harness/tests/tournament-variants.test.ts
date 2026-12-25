@@ -1,38 +1,38 @@
 import { expect, test } from 'bun:test';
 import {
+  createTurnGames,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
   competitiveGame,
   tournamentResults,
   weeklyResults,
   weekStart,
-} from '@libs/game-session-client-ts/weekly-standings';
+} from '@product/game-session-client/weekly-standings';
 import {
   type HarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { rematchGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
-import { gameSessionOutcome } from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-harness/harness-game';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { rematchGameSession } from '@product/game-session-shared/game-session-configuration';
+import { gameSessionOutcome } from '@product/game-session-shared/game-session-outcome';
 import {
   finishGameSession,
   playGameSessionChoice,
   playGameSessionMove,
-} from '@libs/game-session-shared-ts/game-session-play';
+} from '@product/game-session-shared/game-session-play';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
   tournamentStart,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/space-tournament';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import { present } from './present-value';
 
 const games = createTurnGames(HARNESS_GAMES.map((g) => g.shared.registration));

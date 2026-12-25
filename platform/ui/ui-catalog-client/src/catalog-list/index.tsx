@@ -1,14 +1,14 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useContentEdgePadding } from '@pkgs/ui-root-client-ts/content-edge-padding';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useContentEdgePadding } from '@platform/ui-client/content-edge-padding';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { filterCatalogItems } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/pull-to-refresh';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import type { CatalogItem } from '@platform/ui-shared/catalog-item';
+import { filterCatalogItems } from '@platform/ui-shared/catalog-item';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { CatalogListRows } from '../catalog-list-rows/index';

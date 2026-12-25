@@ -1,5 +1,5 @@
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { GamesArt } from '@platform/ui-client/illustration';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { createJSXDecorator } from 'storybook-solidjs-vite';

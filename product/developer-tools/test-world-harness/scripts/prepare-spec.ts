@@ -1,13 +1,13 @@
 // @io-wall-ok filesystem process environment dynamic
 import { readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   DEFAULT_MAX_STEPS,
   DEFAULT_TRACES,
   findQuintBinding,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 import {
   type ModelDraw,
   modelDrawBatches,
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
   const dir = process.cwd();
   const models = packageSpecs(
     dir,
-    resolve(import.meta.dirname, '../../..')
+    resolve(import.meta.dirname, '../../../..')
   ).filter((path) => path.endsWith('.qnt'));
   if (models.length === 0) return;
   await loadBindings(dir);
@@ -108,9 +108,9 @@ async function drawBatch(draws: readonly ModelDraw[]): Promise<void> {
     { quintModuleName },
     { simulate },
   ] = await Promise.all([
-    import('@pkgs/quint-server-ts/model-parameters'),
-    import('@pkgs/quint-server-ts/model-source'),
-    import('@pkgs/quint-server-ts/simulate'),
+    import('@platform/quint-server/model-parameters'),
+    import('@platform/quint-server/model-source'),
+    import('@platform/quint-server/simulate'),
   ]);
   const output = join(process.cwd(), '.cache/prepared-spec-traces');
   for (const draw of draws) {

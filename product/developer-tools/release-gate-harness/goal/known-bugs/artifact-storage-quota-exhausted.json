@@ -1,4 +1,4 @@
 {
   "summary": "Verify PR stopped at its plan upload ('Artifact storage quota has been hit') while the repository was private: nightly runs uploaded one trace artifact per shard kept 14 days, filling 11 GB. The repository is now public, where artifact storage is free and outside the quota; every upload expires within three days (transfers within one).",
-  "regressionTest": "libs/release-gate-harness-ts/scripts/ci-artifacts.test.ts"
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts"
 }

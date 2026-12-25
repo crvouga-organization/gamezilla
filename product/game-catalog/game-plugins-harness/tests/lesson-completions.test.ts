@@ -1,4 +1,16 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { bootMigratedHarnessSqlite } from '@platform/sql-client-harness/boot-harness-sqlite';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
 import {
   completeGameLesson,
   type GameLessonCompletionRow,
@@ -6,19 +18,7 @@ import {
   lessonCompletionTopic,
   myLessonCompletions,
   resetGameLessonProgress,
-} from '@libs/game-session-sub-shared-ts/lesson-completions';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { bootMigratedHarnessSqlite } from '@pkgs/sql-client-root-harness-ts/boot-harness-sqlite';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  createPredictedWriteSlot,
-  predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@product/game-session-app-module-shared/lesson-completions';
 
 async function openCompletionStore() {
   const { handle } = await bootMigratedHarnessSqlite({

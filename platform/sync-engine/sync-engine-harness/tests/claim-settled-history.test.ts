@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
 import {
   claimDueOperations,
   insertOperation,
-} from '@pkgs/sync-engine-server-ts/operation-store';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-server/operation-store';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 
 const NOW_MS = Date.parse('2026-01-01T00:00:00.000Z');
 const SETTLED = 1_000;

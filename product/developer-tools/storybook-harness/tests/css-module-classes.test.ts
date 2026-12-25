@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { DESIGN_SYSTEM_PACKAGES, designSystemPackage } from './css-resolution';
 
 const ROOT = findWorkspaceRoot(import.meta.dir);
@@ -54,7 +54,10 @@ function missingStylesheetClasses(file: string): MissingClass[] {
 
 // regression: space-shell-lost-its-layout-classes
 test('the space shell reads the layout classes its stylesheet declares', () => {
-  const shell = join(ROOT, 'pkgs/space-ui-client-ts/src/space-shell/index.tsx');
+  const shell = join(
+    ROOT,
+    'product/spaces/space-ui-client/src/space-shell/index.tsx'
+  );
   const read = readFileSync(shell, 'utf8');
   expect(readClassNames(read, 'styles')).toContain('shell');
   expect(readClassNames(read, 'styles')).toContain('stage');

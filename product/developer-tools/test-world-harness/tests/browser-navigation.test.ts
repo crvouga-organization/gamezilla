@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createBrowserNavigation } from '@libs/harness-ts/browser-navigation';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createBrowserNavigation } from '@product/test-world-harness/browser-navigation';
 
 test('native URL observation includes the actual provider origin and query', async () => {
   const time = createHarnessClock();

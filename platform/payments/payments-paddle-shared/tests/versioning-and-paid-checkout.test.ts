@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { PADDLE_CALLBACK_EVENTS } from '@pkgs/billing-paddle-shared-ts/callback-events';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { PADDLE_CALLBACK_EVENTS } from '@platform/payments-paddle-shared/callback-events';
 import {
   paddlePriceBody,
   reconcilePaddleOffer,
-} from '@pkgs/billing-paddle-shared-ts/offer-reconcile';
-import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { isRecord } from '@pkgs/billing-paddle-shared-ts/paddle-guards';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
-import { paddlePriceFields } from '@pkgs/billing-paddle-shared-ts/paddle-subscription-fields';
+} from '@platform/payments-paddle-shared/offer-reconcile';
+import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
+import { isRecord } from '@platform/payments-paddle-shared/paddle-guards';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
+import { paddlePriceFields } from '@platform/payments-paddle-shared/paddle-subscription-fields';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { OfferPriceSpec } from '@pkgs/billing-root-shared-ts/offer';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-shared/contract-fixtures';
+import type { OfferPriceSpec } from '@platform/payments-shared/offer';
 
 const origin = 'https://paddle.test';
 const context = { callbackUrl: 'https://app.test/callback' };

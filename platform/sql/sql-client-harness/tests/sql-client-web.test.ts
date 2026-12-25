@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
 import {
   bumpEpoch,
   connect,
@@ -14,7 +14,7 @@ import {
   SQL_CLIENT_WEB_TARGET,
   tabIdList,
   wipeCount,
-} from '@pkgs/sql-client-root-harness-ts/system';
+} from '@platform/sql-client-harness/system';
 
 const setup = {
   fidelity: 'in-process',

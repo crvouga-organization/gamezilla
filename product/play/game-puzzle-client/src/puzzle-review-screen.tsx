@@ -1,24 +1,24 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { t } from '@lingui/core/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   PuzzleReviewAttr,
   SeekPuzzleReview,
   SelectReviewPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
-import { setupPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
+} from '@product/game-puzzle-shared/puzzle-review-selection';
+import { setupPuzzle } from '@product/game-puzzle-shared/puzzle-setup';
+import { lineActions } from '@product/game-puzzle-shared/step';
 import {
   DefineBackButton,
   DefineSpaceTitle,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { useGameScreen } from '@libs/spaces-client-ts/use-game-screen';
+} from '@product/spaces-client/spaces-nav-context';
+import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-client/use-space-room-selector';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';

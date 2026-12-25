@@ -1,12 +1,12 @@
-import { CONTENT_TRAILS } from '@libs/game-puzzle-shared-ts/content-trail-selection';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomState } from '@platform/room-shared/types';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { CONTENT_TRAILS } from '@product/game-puzzle-shared/content-trail-selection';
 import type {
   GameDefinition,
   GameOwnRoom,
   SharedGameModule,
-} from '@libs/spaces-shared-ts/game';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/spaces-shared/game';
 
 export type PuzzleOnlyGame = {
   readonly id: string;

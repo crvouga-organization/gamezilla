@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { migrationDeadline } from '@libs/runtime-server-ts/index-deadline';
+import { IndexTimeoutResetError } from '@platform/db-indexes-postgres-shared/index-timeout';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import type { DbPort } from '@platform/db-indexes-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
+import { migrationDeadline } from '@product/app-shell-server/index-deadline';
 import {
   RETIRED_DECLARED_INDEX_NAMES,
   reconcilePostgres,
-} from '@libs/runtime-server-ts/reconcile-postgres';
-import { runMigrateIndexReconcile } from '@libs/runtime-server-ts/run-migrate-index-reconcile';
-import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import type { DbPort } from '@pkgs/db-indexes-root-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-shell-server/reconcile-postgres';
+import { runMigrateIndexReconcile } from '@product/app-shell-server/run-migrate-index-reconcile';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const logger = createNoopLogger();
 

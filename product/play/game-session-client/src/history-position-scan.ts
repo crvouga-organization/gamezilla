@@ -1,4 +1,4 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 

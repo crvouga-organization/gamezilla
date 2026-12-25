@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type PathTone,
   pathPoints,
   pathX,
   pathY,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 import { type PathWrap, wrapStep, wrapsGridX, wrapsGridY } from './wrap';
 
 type Link = readonly [number, number];

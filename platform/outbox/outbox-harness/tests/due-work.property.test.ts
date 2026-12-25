@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { openDueWork } from './due-work-fixture';
 

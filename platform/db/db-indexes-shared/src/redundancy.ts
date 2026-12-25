@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { sortByName } from './compare';
 import { orderColumnExtendsIndex, predicateServes } from './schema-coverage';
 import type { IndexInfo } from './types';

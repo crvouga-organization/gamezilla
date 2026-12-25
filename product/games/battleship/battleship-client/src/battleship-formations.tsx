@@ -1,20 +1,20 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
+import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   type BoardSpec,
   CLASSIC,
   cellCoordinates,
   setupBoard,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   acceptFleet,
   type PlacedShip,
   randomFleet,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec, kvKeyword } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@product/battleship-shared/battleship-fleet';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { encodeDraft, parseDraft, placeInDraft } from './battleship-draft';
 

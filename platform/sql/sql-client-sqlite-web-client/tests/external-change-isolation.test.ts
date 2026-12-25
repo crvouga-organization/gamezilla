@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createLeaderTransport } from '@pkgs/sql-client-sqlite-web-client-ts/db-host-leader';
-import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import {
   createSharedWorkerTransport,
   type WebSqlTransport,
-} from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import type { DbChangedNotify } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import type { DbChangedNotify } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 const logger = createNoopLogger();
 const originalSharedWorker = globalThis.SharedWorker;

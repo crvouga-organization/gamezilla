@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { InMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
+import { InMemoryPubSub } from '@platform/pubsub-shared/in-memory';
 import {
   awaitSubscriptionLive,
   collect,

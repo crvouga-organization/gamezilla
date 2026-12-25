@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { createPongSettle } from '@libs/pong-shared-ts/pong-settle';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { createPongSettle } from '@product/pong-shared/pong-settle';
+import { initialPongState } from '@product/pong-shared/pong-state';
 
 const config = pongConfig();
 const settle = createPongSettle(config);

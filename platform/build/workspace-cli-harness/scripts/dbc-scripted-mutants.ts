@@ -1,12 +1,16 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const callsFile = 'libs/tools-harness-ts/scripts/dbc-check-calls.ts';
-const flowFile = 'libs/tools-harness-ts/scripts/dbc-check-flow.ts';
-const stateFile = 'libs/tools-harness-ts/scripts/dbc-check-state.ts';
-const regFile = 'libs/tools-harness-ts/scripts/dbc-regression.ts';
+const callsFile =
+  'platform/build/workspace-cli-harness/scripts/dbc-check-calls.ts';
+const flowFile =
+  'platform/build/workspace-cli-harness/scripts/dbc-check-flow.ts';
+const stateFile =
+  'platform/build/workspace-cli-harness/scripts/dbc-check-state.ts';
+const regFile =
+  'platform/build/workspace-cli-harness/scripts/dbc-regression.ts';
 const testFile = 'scripts/dbc-analyze.test.ts';
 
 const mutants: readonly Mutant[] = [

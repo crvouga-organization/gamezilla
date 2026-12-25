@@ -2,17 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import {
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import type { RegressionVerdict } from '@pkgs/regression-testing-harness-ts/regression-replay';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import type { RegressionVerdict } from '@platform/regression-testing-harness/regression-replay';
 import {
   activeRegressions,
   judgeRegression,
   regressionCorpusProblems,
   replayRegressionCase,
-} from '@pkgs/regression-testing-harness-ts/regression-replay';
-import { selectRegressionShard } from '@pkgs/regression-testing-harness-ts/regression-suite';
+} from '@platform/regression-testing-harness/regression-replay';
+import { selectRegressionShard } from '@platform/regression-testing-harness/regression-suite';
 import type { TillBehaviour } from './till-fixture';
 import { OVERDRAWN, tillTarget } from './till-fixture';
 

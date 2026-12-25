@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   beginPersonalArrow,
   cancelPersonalArrow,
@@ -9,12 +9,12 @@ import {
   supplyActivityArrows,
   supplyActivitySquares,
   togglePersonalCircle,
-} from '@pkgs/chess-board-root-harness-ts/annotation-actions';
-import { readAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-reads';
-import { prepareAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-setup';
-import { configureBoard } from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { selectSquareWithKeyboard } from '@pkgs/chess-board-root-harness-ts/keyboard-actions';
-import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
+} from '@product/chess-board-harness/annotation-actions';
+import { readAnnotations } from '@product/chess-board-harness/annotation-reads';
+import { prepareAnnotations } from '@product/chess-board-harness/annotation-setup';
+import { configureBoard } from '@product/chess-board-harness/chess-board';
+import { selectSquareWithKeyboard } from '@product/chess-board-harness/keyboard-actions';
+import { readOptions } from '@product/chess-board-harness/options-reads';
 
 import { Given, Then, When } from './world';
 

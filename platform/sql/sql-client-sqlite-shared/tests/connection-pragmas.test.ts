@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { applySqliteSessionPragmas } from '@pkgs/sql-client-sqlite-root-shared-ts/connection-pragmas';
+import { applySqliteSessionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
 
 test('session setup sends one ordered batch when supported', async () => {
   const batches: string[][] = [];

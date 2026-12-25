@@ -1,8 +1,8 @@
 import type {
   DecisionInput,
   DecisionOutput,
-} from '@pkgs/dmn-shared-ts/evaluate';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
+} from '@platform/dmn-shared/evaluate';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
 
 export type Facts = {
   readonly tier: string;

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import { indexBuildInProgress } from '@pkgs/db-indexes-postgres-shared-ts/index-usage';
-import { renderDropRetiredDeclaredIndexSql } from '@pkgs/db-indexes-postgres-shared-ts/render-ddl';
-import { DEFAULT_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { diffOwnedIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
+import { indexBuildInProgress } from '@platform/db-indexes-postgres-shared/index-usage';
+import { renderDropRetiredDeclaredIndexSql } from '@platform/db-indexes-postgres-shared/render-ddl';
+import { DEFAULT_CONFIG } from '@platform/db-indexes-shared/config';
+import { diffOwnedIndexes } from '@platform/db-indexes-shared/plan';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import { createStubClient } from './pg-fixture';
 
 const name = asOwnedIndexName('autoidx_notes_12345678');

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { lazyObjectStore } from '@libs/app-root-server-ts/lazy-object-store';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { lazyObjectStore } from '@product/app-root-server/lazy-object-store';
 
 function countingLoader(store: ObjectStore) {
   const calls = { count: 0 };

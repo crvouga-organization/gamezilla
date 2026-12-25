@@ -1,8 +1,8 @@
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 
 export function assertSyncProtocol(request: Request): AuthErrorBody | null {
   const header = request.headers.get(SYNC_PROTOCOL_HEADER);

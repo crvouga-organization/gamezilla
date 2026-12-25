@@ -1,12 +1,12 @@
-import { openFriendsList } from '@libs/friends-harness-ts/friends-actions';
-import { pendingRequestStored } from '@libs/friends-harness-ts/relationship-reads';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { Then, When } from '@libs/harness-ts/define';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { visible } from '@libs/harness-ts/observations';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openFriendsList } from '@product/friends-harness/friends-actions';
+import { pendingRequestStored } from '@product/friends-harness/relationship-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { Then, When } from '@product/test-world-harness/define';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { visible } from '@product/test-world-harness/observations';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 const signIn = scenarioAction({
   name: 'lobbySignIn',

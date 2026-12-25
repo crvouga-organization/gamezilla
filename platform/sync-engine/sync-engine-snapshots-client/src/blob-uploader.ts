@@ -1,10 +1,10 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { BlobRefusalCode } from '@pkgs/sync-engine-shared-ts/failures';
-import { BlobRefusedError } from '@pkgs/sync-engine-shared-ts/failures';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { BlobRefusalCode } from '@platform/sync-engine-shared/failures';
+import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import { markBlobInterrupted } from './blob-interruption';
 import { collectOrphanBlobs } from './blob-release';
 import { sendBlob } from './blob-send';

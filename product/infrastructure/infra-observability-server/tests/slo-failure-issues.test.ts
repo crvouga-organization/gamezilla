@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { buildWorkItemsDocument } from '@libs/observability-server-ts/alert-evidence';
-import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import { buildWorkItemsDocument } from '@product/infra-observability-server/alert-evidence';
+import type { WorkItemsDocument } from '@product/infra-observability-server/alert-work-items';
 import {
   ACTIVE_ALERT_COOLDOWN_MS,
   formatSloIssue,
@@ -10,8 +11,7 @@ import {
   type SloIssue,
   sloIssueId,
   sloIssueTitle,
-} from '@libs/observability-server-ts/slo-failure-issues';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+} from '@product/infra-observability-server/slo-failure-issues';
 import { requiredValue } from './required-value';
 
 const NOW = Date.parse('2026-12-08T07:00:00Z');
@@ -23,7 +23,7 @@ const RUN = {
 function failure(slo: string, environment = 'prd'): ObjectiveFailure {
   return {
     environment,
-    specUri: `specs/app-shell/${slo}.openslo.yaml`,
+    specUri: `product/app-shell/specs/${slo}.openslo.yaml`,
     slo,
     sloDisplayName: `Display ${slo}`,
     sloDescription: null,
@@ -175,7 +175,7 @@ const repairs = [
     updatedAt: '2026-12-08T07:00:00Z',
     repairSha: 'f'.repeat(40),
     failedSha: 'd'.repeat(40),
-    regression: 'apps/product-ts/tests/checkout.test.ts',
+    regression: 'apps/stack/tests/checkout.test.ts',
     digest: 'e'.repeat(64),
     verificationRun: '75',
   },
@@ -339,7 +339,7 @@ function sampleAlertWorkItem(
     environment: 'prd',
     slo: id.replace(/^prd:/, ''),
     title: id,
-    specUri: 'specs/app-shell/healthy-devices.openslo.yaml',
+    specUri: 'product/app-shell/specs/healthy-devices.openslo.yaml',
     whatIsBroken: 'broken',
     owner: 'runtime',
     runbook: null,

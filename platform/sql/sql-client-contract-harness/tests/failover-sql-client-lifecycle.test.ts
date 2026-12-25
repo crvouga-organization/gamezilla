@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createFailoverSqlClient } from '@platform/sql-client-shared/failover-sql-client';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   createSchema,
   faultyEmulates,

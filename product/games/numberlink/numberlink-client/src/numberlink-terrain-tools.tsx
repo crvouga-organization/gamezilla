@@ -1,9 +1,13 @@
-import { GATE_DIRECTIONS } from '@libs/numberlink-shared-ts/numberlink-special-tiles';
+import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { GATE_DIRECTIONS } from '@product/numberlink-shared/numberlink-special-tiles';
 import {
   reserved,
   terrainIssues,
   touching,
-} from '@libs/numberlink-shared-ts/numberlink-terrain';
+} from '@product/numberlink-shared/numberlink-terrain';
 import {
   type Cell,
   type EndpointPair,
@@ -11,11 +15,7 @@ import {
   type NumberlinkDefinition,
   sameCell,
   type WrapMode,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 

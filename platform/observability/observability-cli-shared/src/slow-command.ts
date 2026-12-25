@@ -1,9 +1,6 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import type {
-  TimeRange,
-  TraceRef,
-} from '@pkgs/observability-root-shared-ts/types';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
+import type { TimeRange, TraceRef } from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { stringFlag } from './args';
 import type { CommandResult, Context } from './command-kit';

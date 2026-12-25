@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
 import {
   AddOne,
   gameRoomModule,
   readTally,
   TallyChanged,
-} from '@pkgs/room-root-harness-ts/game-room';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import { CountingRoomStorage } from './counting-room-storage';
 import { addOneCommand, connectPerson, startServer } from './server-rig';
 

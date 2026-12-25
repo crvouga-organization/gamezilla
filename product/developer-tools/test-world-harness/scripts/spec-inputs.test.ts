@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   specInputProblems,
   writeSpecInputs,
-} from '@libs/harness-ts/spec-inputs';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@product/test-world-harness/spec-inputs';
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'spec-inputs-'));
@@ -125,7 +125,7 @@ test('an imported model edit invalidates every part that consumes the model', ()
 test('model changes invalidate the partitions that exercise the product route', () => {
   const root = fixture();
   try {
-    mkdirSync(join(root, 'specs/app-shell'), { recursive: true });
+    mkdirSync(join(root, 'product/app-shell/specs'), { recursive: true });
     writeFileSync(
       join(root, 'product/play/example/package.json'),
       JSON.stringify({
@@ -135,7 +135,7 @@ test('model changes invalidate the partitions that exercise the product route', 
       })
     );
     writeFileSync(
-      join(root, 'specs/app-shell/app-shell.feature'),
+      join(root, 'product/app-shell/specs/app-shell.feature'),
       '@domain:app-shell\nFeature: Visiting\n  Scenario: first\n    Given a person\n'
     );
     const routes = join(root, 'specs', 'journeys.yaml');
@@ -151,7 +151,9 @@ test('model changes invalidate the partitions that exercise the product route', 
       expect(after.some((entry, i) => entry !== before[i])).toBe(true);
       for (const [i, entry] of after.entries()) {
         expect(entry !== before[i]).toBe(
-          unitPathsOf(entry).includes('specs/app-shell/app-shell.feature')
+          unitPathsOf(entry).includes(
+            'product/app-shell/specs/app-shell.feature'
+          )
         );
       }
     }

@@ -1,6 +1,6 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { reloadApp } from '@product/app-root-shared/reload-app';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useSyncStatus } from './sync-status-context';

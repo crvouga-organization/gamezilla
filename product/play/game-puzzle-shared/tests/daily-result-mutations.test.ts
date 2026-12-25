@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { FIRST_DAILY_DAY } from '@platform/turn-game-shared/daily-puzzles';
 import {
   countsForDay,
   type DailyResultRow,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@product/game-puzzle-daily-shared/daily-results';
+import { puzzleDailyResultsOwned } from '@product/game-puzzle-daily-shared/daily-results-query';
 import { DETOUR, dailyWorld, envAt, PERFECT, time } from './daily-world';
 import { rowsOf } from './query-rows';
 

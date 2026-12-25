@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { pressControlWithKeyboard } from '@libs/game-matchmaking-harness-ts/multiplayer-keyboard';
-import { shownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { pressControlWithKeyboard } from '@product/game-matchmaking-harness/multiplayer-keyboard';
+import { shownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   givenGameSpace,
   openFindingAnOpponent,
   opponentSearchView,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { actorHtml } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { actorHtml } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { agreed, command, matched } from './conformance/match-authority-world';
 import { CONFORMANCE_GAMES, openConformanceHarness } from './conformance-world';
 import { present } from './present-value';

@@ -6,25 +6,25 @@ import {
   ownerOf,
   pairOf,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerBoardShown } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { gameRecordOffered } from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
+import { gameRecordOffered } from '@product/game-matchmaking-harness/multiplayer-game-record';
 import {
   returnToMultiplayerHome,
   showMultiplayerMoveList,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-places';
+} from '@product/game-matchmaking-harness/multiplayer-places';
 import {
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { reviewMultiplayerMoves } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { openFindingAnOpponentIfAny } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { reviewMultiplayerMoves } from '@product/game-matchmaking-harness/multiplayer-review';
+import { openFindingAnOpponentIfAny } from '@product/game-matchmaking-harness/opponent-seeking';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf, turnGameOf } from './game-world';
 import { firstMoveOf, readyPeople, victoryMoveAt } from './matched-game';
 import { deviceOffline, keepsLastKnownBoard } from './matched-game-connection';

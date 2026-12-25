@@ -11,23 +11,23 @@ import {
   leavePuzzleLoading,
   reopenPuzzleFileWithCheck,
   saveChosenPuzzleFile,
-} from '@libs/game-session-harness-ts/puzzle-file-actions';
+} from '@product/game-session-harness/puzzle-file-actions';
 import {
   beginCheckingPuzzleFile,
   prepareChosenPuzzleFile,
   prepareSavingPuzzleFile,
-} from '@libs/game-session-harness-ts/puzzle-file-setup';
+} from '@product/game-session-harness/puzzle-file-setup';
 import {
   followOtherPuzzleEnvironment,
   saveFirstPuzzleFileElsewhere,
-} from '@libs/game-session-harness-ts/puzzle-import-environments';
+} from '@product/game-session-harness/puzzle-import-environments';
 import {
   inspectPuzzleSource,
   seedSavedPuzzleFile,
-} from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { partition, restartApp } from '@libs/harness-ts/actions';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-source-ui';
+import { partition, restartApp } from '@product/test-world-harness/actions';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { SEEN_FILE } from './puzzle-file-world';
 
 Given('Alice is checking for the saved puzzle file', (w) =>

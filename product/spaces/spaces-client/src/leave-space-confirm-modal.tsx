@@ -1,10 +1,10 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Change,
   type ChangeProps,
-} from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-surface';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';

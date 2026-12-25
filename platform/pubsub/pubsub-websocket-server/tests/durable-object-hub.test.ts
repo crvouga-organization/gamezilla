@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   createHubDurableObjectClass,
   type HubDurableObjectState,
-} from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
+} from '@platform/pubsub-websocket-server/durable-object-hub';
 import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
   hubPublishBatchRequest,
   hubPublishRequest,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
+} from '@platform/pubsub-websocket-server/hub-http';
 import {
   encodeFrame,
   parseHubFrame,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
 
 type FakeHibernatableSocket = WebSocket & {
   readonly sent: string[];

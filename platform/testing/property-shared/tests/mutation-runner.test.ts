@@ -4,7 +4,7 @@ import {
   detected,
   failedTestRun,
   verifyMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
 test('only a completed assertion failure with the injected defect counts as a kill', () => {
   const target = { id: 'lost-write', evidence: /missing record/ };

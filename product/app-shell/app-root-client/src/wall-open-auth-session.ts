@@ -1,6 +1,6 @@
-import type { OpenAuthSession } from '@pkgs/auth-root-shared-ts/open-auth-session';
+import type { OpenAuthSession } from '@platform/sign-in-shared/open-auth-session';
 
-export type { OpenAuthSession } from '@pkgs/auth-root-shared-ts/open-auth-session';
+export type { OpenAuthSession } from '@platform/sign-in-shared/open-auth-session';
 
 export function createWallOpenAuthSession(): OpenAuthSession {
   return (authorizationUrl) => {

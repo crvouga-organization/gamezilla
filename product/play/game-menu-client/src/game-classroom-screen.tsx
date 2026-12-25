@@ -1,43 +1,43 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   completeGameLesson,
   type GameLessonCompletionRow,
   resetGameLessonProgress,
-} from '@libs/game-session-sub-shared-ts/lesson-completions';
+} from '@product/game-session-app-module-shared/lesson-completions';
 import type {
   Classroom,
   ClassroomProgress,
-} from '@libs/how-to-play-client-ts/classroom';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
+} from '@product/how-to-play-client/classroom';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
 import {
   ClassroomView,
   GameHowToPlayView,
-} from '@libs/how-to-play-client-ts/tour';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/how-to-play-client/tour';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   type LessonOffer,
   LessonOfferContext,
-} from '@libs/quick-play-client-ts/lesson-offer-context';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
+} from '@product/quick-play-client/lesson-offer-context';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
+} from '@product/spaces-client/use-space-room-selector';
 import {
   ChangeLesson,
   ChooseLesson,
   ClassroomBoard,
   type LessonChange,
-} from '@libs/spaces-shared-ts/games';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-shared/games';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

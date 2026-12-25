@@ -3,8 +3,8 @@ import {
   type OptimisticCommandPort,
   runOptimisticBegin,
   runOptimisticStop,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
+} from '@product/game-matchmaking-client/optimistic-commands';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
 import { flush } from 'solid-js';
 import { createRaceHarness, searchRow } from './optimistic-search-fixture';
 

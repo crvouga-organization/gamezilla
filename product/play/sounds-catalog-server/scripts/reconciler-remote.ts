@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { SOUND_PRESETS } from '@pkgs/sounds-shared-ts/sound-presets';
+import { SOUND_PRESETS } from '@platform/sounds-shared/sound-presets';
 import type { SoundCatalogEntry } from './catalog-schema';
 import { CC0_LICENSE_URL, type LockedSoundSlot } from './lockfile';
 import {
@@ -32,7 +32,7 @@ function recordUnresolved(
   ctx.counters.unresolvedSlots += 1;
   ctx.issues.push({
     code: args.code,
-    path: 'pkgs/sounds-shared-ts/sounds.yaml',
+    path: 'platform/sounds/sounds-shared/sounds.yaml',
     cue: args.cue,
     slot: args.slot,
     outcome: 'error',

@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { appendPuzzleInteractionMutation } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { editPuzzlePackMutation } from '@libs/game-puzzle-shared-ts/edit-pack-mutation';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { validatePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { editPuzzlePackMutation } from '@product/game-puzzle-shared/edit-pack-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { validatePuzzleContentDraftMutation } from '@product/game-puzzle-shared/validate-content-mutation';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@product/moderation-shared/policy';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const billingSubscriptions = defineTable({
   domain: 'billing',

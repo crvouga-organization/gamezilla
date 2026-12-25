@@ -10,8 +10,8 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const ROOT = join(import.meta.dirname, '../../..');
-const SOURCE_DIR = 'libs/tools-harness-ts/workspace';
+const ROOT = join(import.meta.dirname, '../../../..');
+const SOURCE_DIR = 'platform/build/workspace-cli-harness/workspace';
 const SYNC_COMMAND = 'bun run workspace:sync';
 
 export const HOOKS = ['setup', 'teardown', 'run'] as const;

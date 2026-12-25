@@ -1,16 +1,16 @@
-import { DEFAULT_BOT_DIFFICULTY } from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type AssertPropertyParams,
   assertProperty,
-} from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/property-shared/assert-property';
 import type {
   BotDifficulty,
   GameBots,
   GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { DEFAULT_BOT_DIFFICULTY } from '@product/game-session-shared/game-session-state';
 import fc from 'fast-check';
 import { type GameLaw, law, must, mustBe } from './game-law-framework';
 import { committingAt, offered, seatsProposal } from './game-rules-hands';

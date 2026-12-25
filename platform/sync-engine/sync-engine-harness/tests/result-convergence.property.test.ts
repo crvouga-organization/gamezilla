@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
 import {
   authorLeaderboard,
   notesTotal,
-} from '@pkgs/sync-engine-harness-ts/result-queries';
-import { openResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-harness/result-queries';
+import { openResultWorld } from '@platform/sync-engine-harness/result-world';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import fc from 'fast-check';
 
 type Operation =

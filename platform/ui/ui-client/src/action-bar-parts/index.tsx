@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import { ActionBarIconButton } from '../action-bar-icon-button/index';

@@ -5,13 +5,13 @@ import {
   isBook,
   MAX_PLIES,
   remember,
-} from '@libs/chess-study-client-ts/study-book';
+} from '@product/chess-study-client/study-book';
 import {
   play,
   START,
   tactics,
   trace,
-} from '@libs/chess-study-client-ts/study-lines';
+} from '@product/chess-study-client/study-lines';
 import { branch, notation } from './study-fixture';
 
 describe('study paths', () => {

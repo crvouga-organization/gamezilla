@@ -3,10 +3,10 @@ import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import { defineRoom } from '@platform/room-shared/module';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import { connectPerson, framesOfKind, startServer } from './server-rig';
 
 const tally = {

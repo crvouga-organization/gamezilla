@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { visibilityScript } from '@pkgs/ui-testing-bun-webview-shared-ts/visibility-script';
+import { present } from '@platform/assert-shared/present';
+import { visibilityScript } from '@platform/ui-testing-bun-webview-shared/visibility-script';
 import { Window } from 'happy-dom';
 
 // regression: browser-hidden-library-tab-visible

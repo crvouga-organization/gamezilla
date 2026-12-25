@@ -1,13 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { present } from '@platform/assert-shared/present';
+import type { Clock } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { OutboxConsumerRegistry } from './define-consumer';
 import {
   type ClaimRow,

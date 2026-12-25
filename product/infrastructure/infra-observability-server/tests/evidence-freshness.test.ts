@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
 import {
   EVIDENCE_SOURCES,
   evidenceFreshnessRules,
   freshnessIssues,
   quietSlices,
-} from '@libs/observability-server-ts/evidence-freshness';
-import { metricBackedSlos } from '@libs/observability-server-ts/slo-alerts';
-import { ruleIssues } from '@libs/observability-server-ts/slo-checks';
-import { metricIndicators } from '@libs/observability-server-ts/slo-indicators';
-import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+} from '@product/infra-observability-server/evidence-freshness';
+import { metricBackedSlos } from '@product/infra-observability-server/slo-alerts';
+import { ruleIssues } from '@product/infra-observability-server/slo-checks';
+import { metricIndicators } from '@product/infra-observability-server/slo-indicators';
 import { DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
 import { objectiveFiles } from './specs';
 

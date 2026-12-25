@@ -1,4 +1,4 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 
 export const SPACE_SCREEN = deferredModule(() => import('./space'));

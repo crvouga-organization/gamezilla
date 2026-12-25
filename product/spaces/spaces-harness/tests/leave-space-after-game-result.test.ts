@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { leaveSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { leaveSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 // regression: game-result-covers-departing-participant

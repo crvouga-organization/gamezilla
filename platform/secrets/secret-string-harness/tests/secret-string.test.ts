@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { inspect } from 'node:util';
-import { SecretString } from '@pkgs/secret-string-shared-ts/secret-string';
+import { SecretString } from '@platform/secret-string-shared/secret-string';
 
 const NAME = 'MY_SECRET';
 const RAW = 'super-sensitive-value-do-not-log';

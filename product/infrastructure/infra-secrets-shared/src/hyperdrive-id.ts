@@ -11,7 +11,7 @@ async function validateHyperdriveId(input: SecretInput): Promise<void> {
 
 export const HYPERDRIVE_ID = new Secret({
   name: 'HYPERDRIVE_ID',
-  hint: "Hyperdrive config in front of the env's Postgres — derived by OpenTofu (libs/infra-shared-ts/tofu/modules/database).",
+  hint: "Hyperdrive config in front of the env's Postgres — derived by OpenTofu (product/infrastructure/infra-shared/tofu/modules/database).",
   managedBy: 'tofu',
   validate: validateHyperdriveId,
 });

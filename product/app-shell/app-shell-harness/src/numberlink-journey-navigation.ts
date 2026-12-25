@@ -1,5 +1,5 @@
-import type { ContentJourneySection } from '@libs/game-puzzle-harness-ts/content-journey-device';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { ContentJourneySection } from '@product/game-puzzle-harness/content-journey-device';
 import {
   openContentLibrary,
   openContentSpace,

@@ -1,20 +1,20 @@
-import type { FakePaddleSubscription } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
-import { describeSubscriptionSourceContract } from '@pkgs/billing-root-harness-ts/subscription-source-contract';
-import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { describeSubscriptionSourceContract } from '@platform/payments-harness/subscription-source-contract';
+import type { FakePaddleSubscription } from '@platform/payments-paddle-harness/fake-paddle';
+import { FakePaddle } from '@platform/payments-paddle-harness/fake-paddle';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
+import type { ContractSituation } from '@platform/payments-shared/contract-fixtures';
 import {
   CONTRACT_ENDED_AT_MS,
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
+} from '@platform/payments-shared/contract-fixtures';
+import { describeSubscriptionBillingContract } from '@platform/payments-shared/subscription-billing-contract';
 import type {
   ContractCallbackKind,
   ContractSubscription,
   SubscriptionBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
+} from '@platform/payments-shared/subscription-contract-harness';
 
 type Shape = Omit<
   FakePaddleSubscription,

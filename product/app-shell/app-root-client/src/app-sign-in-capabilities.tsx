@@ -1,7 +1,7 @@
-import { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { resolveSignInCapabilitiesReady } from '@libs/app-root-shared-ts/resolve-sign-in-capabilities-ready';
-import { SignInCapabilitiesProvider } from '@libs/auth-client-ts/sign-in-capabilities-context';
+import { useClientConfig } from '@product/app-config-client/use-client-config';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { resolveSignInCapabilitiesReady } from '@product/app-root-shared/resolve-sign-in-capabilities-ready';
+import { SignInCapabilitiesProvider } from '@product/auth-client/sign-in-capabilities-context';
 import type { JSX } from '@solidjs/web';
 
 /**

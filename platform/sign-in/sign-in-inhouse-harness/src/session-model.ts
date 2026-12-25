@@ -1,4 +1,4 @@
-import { AUTH_SESSION_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import { AUTH_SESSION_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { AuthModel } from './model';
 
 export function startSession(

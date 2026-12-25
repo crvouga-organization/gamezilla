@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 
 const PASSED_ON = ['PATH', 'HOME', 'TMPDIR', 'LANG'] as const;
 const STACK_MANIFEST = 'LOCALHOST_STACK_MANIFEST';

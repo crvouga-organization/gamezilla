@@ -1,13 +1,15 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   userActivityFeed,
   userFriendsList,
   userProfileView,
-} from '@libs/profile-shared-ts/social-result-queries';
+} from '@product/profile-shared/social-result-queries';
 import {
   privacySettingsByOwnerSql,
   profileDetailsByOwnerSql,
-} from '@libs/profile-shared-ts/social-row-sql';
+} from '@product/profile-shared/social-row-sql';
 import {
   DEFAULT_SOCIAL_PRIVACY,
   EMPTY_PROFILE_DETAILS,
@@ -18,17 +20,15 @@ import {
   type SocialPrivacySettings,
   type SpaceInvitePolicy,
   type VisibilityLevel,
-} from '@libs/profile-shared-ts/social-types';
+} from '@product/profile-shared/social-types';
 import {
   type UpdatePrivacySettingsInput,
   updatePrivacySettingsMutation,
-} from '@libs/profile-shared-ts/update-privacy-settings-mutation';
+} from '@product/profile-shared/update-privacy-settings-mutation';
 import {
   type UpdateProfileDetailsInput,
   updateProfileDetailsMutation,
-} from '@libs/profile-shared-ts/update-profile-details-mutation';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+} from '@product/profile-shared/update-profile-details-mutation';
 import { createMemo, createSignal } from 'solid-js';
 
 function asPlayStyle(raw: unknown): PlayStyle | null {

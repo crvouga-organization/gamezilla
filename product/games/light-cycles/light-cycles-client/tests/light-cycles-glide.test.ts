@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesBotInput } from '@libs/light-cycles-shared-ts/light-cycles-bot';
+import { trailRiders } from '@product/game-board-ui-client/race';
+import { lightCyclesBotInput } from '@product/light-cycles-shared/light-cycles-bot';
 import {
   LIGHT_CYCLES_RIDERS,
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
+} from '@product/light-cycles-shared/light-cycles-state';
 import {
   createLightCyclesInterpolation,
   createLightCyclesStep,
   lightCyclesGlide,
-} from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { trailRiders } from '@pkgs/game-board-ui-client-ts/race';
+} from '@product/light-cycles-shared/light-cycles-step';
 
 const config = lightCyclesConfig();
 const step = createLightCyclesStep(config);

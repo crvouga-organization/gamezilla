@@ -2,8 +2,8 @@ import {
   StoryPackAttempt,
   type StoryPackPuzzle,
   storyFigures,
-} from '@libs/game-puzzle-client-ts/content-attempt-story.example';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+} from '@product/game-puzzle-client/content-attempt-story.example';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import {
   honeycomb,
   overpasses,
@@ -11,8 +11,8 @@ import {
   seams,
   signals,
   silhouettes,
-} from '@libs/numberlink-shared-ts/numberlink-routes';
-import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
+} from '@product/numberlink-shared/numberlink-routes';
+import { ContentGameProvider } from '@product/puzzle-draft-client/game-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

@@ -1,11 +1,11 @@
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   discoverContent,
   readContentLibrary,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-puzzle-shared/content-library';
+import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { storedText } from '@product/moderation-shared/user-written';
 import { startAttemptFor } from './attempt-actions';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';

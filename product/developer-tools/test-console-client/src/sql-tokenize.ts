@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { QueryToken } from '@pkgs/ui-devtools-client-ts/notebook';
+import { present } from '@platform/assert-shared/present';
+import type { QueryToken } from '@platform/ui-devtools-client/notebook';
 import type { SqlDialect } from './sql-dialect';
 import { sqlKeywordSet } from './sql-dialect';
 

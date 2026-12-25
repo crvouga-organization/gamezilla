@@ -1,6 +1,6 @@
-import type { ChipGroupOption } from '@pkgs/ui-root-client-ts/chip-group';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
+import type { ChipGroupOption } from '@platform/ui-client/chip-group';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { ClockIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

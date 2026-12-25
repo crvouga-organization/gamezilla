@@ -1,13 +1,13 @@
-import type { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulation-session';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OFFLINE_STATUS } from '@platform/room-client/room-client';
+import type { RoomState } from '@platform/room-shared/types';
+import type { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { OFFLINE_STATUS } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { raceGame } from './reference-race-game';
 import { SimulationDevice } from './reference-simulation-device';
 

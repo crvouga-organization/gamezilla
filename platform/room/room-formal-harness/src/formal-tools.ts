@@ -4,8 +4,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { assert } from '@platform/assert-shared/singleton';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { required } from './required';
 
 export const PACKAGE_ROOT = join(import.meta.dirname, '..');

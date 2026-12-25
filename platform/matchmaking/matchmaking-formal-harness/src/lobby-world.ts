@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MatchmakingHarnessBackend } from '@platform/matchmaking-harness/api';
 import fc from 'fast-check';
 import {
   BLOCKED,

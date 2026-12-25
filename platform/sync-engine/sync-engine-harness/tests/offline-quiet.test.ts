@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { QUERY_RECONCILE_INTERVAL_MS } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { QUERY_RECONCILE_INTERVAL_MS } from '@platform/sync-engine-client/subscription-runtime';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 
 const DAY_MS = 86_400_000;
 

@@ -1,20 +1,20 @@
-import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
-import {
-  type DailyResultRow,
-  dailyScore,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { t } from '@lingui/core/macro';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   dailyDayOf,
   dailyNumberOf,
   UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
+import {
+  type DailyResultRow,
+  dailyScore,
+} from '@product/game-puzzle-daily-shared/daily-results';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import {

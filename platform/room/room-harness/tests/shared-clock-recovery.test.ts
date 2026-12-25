@@ -3,14 +3,11 @@ import {
   readClocksPaused,
   readTimeLeftSeconds,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { clock } from '@pkgs/room-root-harness-ts/observations';
-import { readServer } from '@pkgs/room-root-harness-ts/read-state';
-import {
-  addClient,
-  serverRestart,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
+} from '@platform/room-harness/game-room';
+import { clock } from '@platform/room-harness/observations';
+import { readServer } from '@platform/room-harness/read-state';
+import { addClient, serverRestart } from '@platform/room-harness/room-actions';
+import { ROOM_TARGET, roomSetup } from '@platform/room-harness/system';
 import { interruptedRoomChange } from './interrupted-room-change';
 
 // regression: room-clock-charges-shared-outage

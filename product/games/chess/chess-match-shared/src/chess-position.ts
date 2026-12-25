@@ -2,7 +2,7 @@ import {
   type FenFields,
   fenConsistencyError,
   parseFen,
-} from '@pkgs/chess-rules-shared-ts/fen';
+} from '@product/chess-rules-shared/fen';
 import { Chess } from 'chess.js';
 
 function validClocks(fields: FenFields): boolean {

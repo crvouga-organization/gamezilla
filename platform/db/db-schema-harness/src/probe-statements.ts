@@ -1,5 +1,5 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { ident, join } from '@platform/sql-shared/sql';
 
 export type StoredIndex = {
   readonly name: string;

@@ -1,7 +1,7 @@
-import { Notifications } from '@libs/notifications-server-ts/notifications-service';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import { buildNotificationId } from '@libs/notifications-shared-ts/notification-id';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { Notifications } from '@product/notifications-server/notifications-service';
+import type { Notification } from '@product/notifications-shared/notification';
+import { buildNotificationId } from '@product/notifications-shared/notification-id';
 
 export type SeededNotification = {
   readonly userId: string;

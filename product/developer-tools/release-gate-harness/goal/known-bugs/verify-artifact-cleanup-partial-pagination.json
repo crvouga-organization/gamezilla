@@ -1,4 +1,4 @@
 {
   "summary": "Verify artifact cleanup deleted from its paginated collection before enumeration finished; a truncated JSON listing could leave partially deleted transfer artifacts and fail an otherwise passing gate.",
-  "regressionTest": "libs/release-gate-harness-ts/scripts/ci-artifacts.test.ts"
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts"
 }

@@ -1,12 +1,12 @@
+import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   frameActionItems,
   useDeviceBoardProps,
-} from '@libs/game-session-client-ts/game-frame-play';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-session-client/game-frame-play';
+import { TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { registerDevSimulator } from '@pkgs/dev-owner-server-ts/dev-owner-resources';
+import { registerDevSimulator } from '@platform/dev-owner-server/dev-owner-resources';
 // @io-wall-ok process platform filesystem
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { command } from '@platform/os-server/setup-command';
+import { SetupError } from '@platform/os-server/tool-form';
 import { SIM_SPEC } from './sim-spec';
 import { readDeviceList } from './simctl';
 

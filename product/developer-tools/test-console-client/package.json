@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/harness-console-client-ts",
+  "name": "@product/test-console-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,28 +10,28 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test --conditions=browser --conditions=development tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/harness-console-shared-ts": "workspace:*",
-    "@pkgs/i18n-shared-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/ui-devtools-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
-    "@pkgs/ui-shell-client-ts": "workspace:*",
-    "@pkgs/uuid-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/test-console-shared": "workspace:*",
+    "@platform/ui-devtools-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@product/ui-shell-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

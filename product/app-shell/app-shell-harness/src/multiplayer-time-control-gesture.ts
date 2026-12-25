@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 export async function openMultiplayerFind(ui: Driver): Promise<void> {

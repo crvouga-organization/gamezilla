@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/tasks';
+import { Handles } from '@product/test-ids-shared/handles';
+import { ConnectionHealth } from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
 import {
   createConnectionCause,

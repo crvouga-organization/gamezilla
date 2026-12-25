@@ -3,9 +3,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
-const root = join(import.meta.dir, '../../..');
+const root = join(import.meta.dir, '../../../..');
 const script = join(import.meta.dir, 'reuse-shared-release.sh');
 
 function commit(dir: string, paths: readonly string[]) {
@@ -80,30 +80,30 @@ const NIGHTLY_AND_BOARD_EDITS = [
   // regression: release-reapplies-shared-for-nightly-and-board
   'README.md',
   '.github/workflows/verify-nightly.yml',
-  'apps/product-ts/scripts/discover.ts',
-  'apps/product-ts/scripts/test-fuzz.ts',
-  'apps/product-ts/scripts/test-file-command.test.ts',
-  'apps/product-ts/turbo.json',
-  'pkgs/hearts-board-client-ts/src/board.css',
-  'pkgs/game-ui-client-ts/src/game-session-layout/fixed-stage.module.css',
-  'pkgs/ui-root-harness-ts/tests/storybook/desktop-table-room/integration.checks.ts',
+  'apps/stack/scripts/discover.ts',
+  'apps/stack/scripts/test-fuzz.ts',
+  'apps/stack/scripts/test-file-command.test.ts',
+  'apps/stack/turbo.json',
+  'product/games/hearts/hearts-board-client/src/board.css',
+  'product/play/game-ui-client/src/game-session-layout/fixed-stage.module.css',
+  'product/developer-tools/storybook-harness/tests/storybook/desktop-table-room/integration.checks.ts',
   '.github/workflows/verify-pr.yml',
-  'libs/tools-harness-ts/scripts/ci-stage.ts',
-  'libs/tools-harness-ts/scripts/reuse-shared-release.sh',
+  'platform/build/workspace-cli-harness/scripts/ci-stage.ts',
+  'platform/build/workspace-cli-harness/scripts/reuse-shared-release.sh',
   'docs/CI_REQUIREMENTS.md',
-  'libs/tools-harness-ts/scripts/verify-plan-schedule.ts',
-  'libs/tools-harness-ts/scripts/verify-plan.ts',
-  'libs/tools-harness-ts/scripts/workflow-plan-artifact.test.ts',
+  'platform/build/workspace-cli-harness/scripts/verify-plan-schedule.ts',
+  'platform/build/workspace-cli-harness/scripts/verify-plan.ts',
+  'platform/build/workspace-cli-harness/scripts/workflow-plan-artifact.test.ts',
 ];
 
 const UI_AND_JOURNEY_EDITS = [
-  'pkgs/ui-root-client-ts/src/file-picker/index.tsx',
-  'pkgs/ui-root-client-ts/src/file-picker/file-picker.stories.tsx',
-  'pkgs/ui-root-client-ts/tests/file-choice.test.tsx',
-  'libs/game-puzzle-client-ts/tests/content-published-page.test.ts',
-  'libs/tools-harness-ts/scripts/verify-nightly-verdict.ts',
-  'libs/runtime-harness-ts/src/pong-journey-court.ts',
-  'libs/runtime-harness-ts/src/pong-journey.ts',
+  'platform/ui/ui-client/src/file-picker/index.tsx',
+  'platform/ui/ui-client/src/file-picker/file-picker.stories.tsx',
+  'platform/ui/ui-client/tests/file-choice.test.tsx',
+  'product/play/game-puzzle-client/tests/content-published-page.test.ts',
+  'platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.ts',
+  'product/app-shell/app-shell-harness/src/pong-journey-court.ts',
+  'product/app-shell/app-shell-harness/src/pong-journey.ts',
 ];
 
 // regression: release-shared-apply-runner-delay
@@ -140,7 +140,9 @@ test('Release reuses a completed apply across verification edits and requires fr
     runs({ ...run, created_at: '2000-01-01T00:00:00Z' });
     expect(result()).not.toBe(0);
     runs(run);
-    commit(dir, ['libs/infra-shared-ts/tofu/stacks/fleet/main.tf']);
+    commit(dir, [
+      'product/infrastructure/infra-shared/tofu/stacks/fleet/main.tf',
+    ]);
     expect(result()).not.toBe(0);
   } finally {
     removeTree(dir);

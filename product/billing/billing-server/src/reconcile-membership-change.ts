@@ -1,13 +1,13 @@
-import { isGuestUser } from '@libs/auth-shared-ts/anon-user-service';
-import type { BillingNotify } from '@libs/billing-shared-ts/billing-route-deps';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
+import type { Clock } from '@platform/clock-shared/types';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { isGuestUser } from '@product/auth-shared/anon-user-service';
+import type { BillingNotify } from '@product/billing-shared/billing-route-deps';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
 import type { Transact } from './apply-membership-change';
 import { applyCurrentMembership } from './apply-membership-change';
 import { settleClosedCustomer } from './settle-deleted-payments';

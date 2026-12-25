@@ -3,11 +3,11 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { SONIC_MASTER } from '@pkgs/sounds-shared-ts/sonic-identity';
+import { SONIC_MASTER } from '@platform/sounds-shared/sonic-identity';
 import {
   SOUND_PRESETS,
   type SoundPresetName,
-} from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-presets';
 import ffmpegStatic from 'ffmpeg-static';
 import {
   capDuration,

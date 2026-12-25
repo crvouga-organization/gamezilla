@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   ClientRoomStorage,
   QueuedCommand,
-} from '@pkgs/room-root-shared-ts/core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export type RoomClientPersist = {
   readonly appendCommitted: (entries: readonly LogEntry[]) => void;

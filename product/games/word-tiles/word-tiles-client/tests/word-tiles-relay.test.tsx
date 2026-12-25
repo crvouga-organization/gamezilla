@@ -1,23 +1,22 @@
 import { expect, test } from 'bun:test';
-import type { LexiconState } from '@libs/word-tiles-client-ts/use-word-tiles-lexicon';
-import { WordTilesPuzzlePlayerView } from '@libs/word-tiles-client-ts/word-tiles-puzzle-player-view';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import type { LexiconState } from '@product/word-tiles-client/use-word-tiles-lexicon';
+import { WordTilesPuzzlePlayerView } from '@product/word-tiles-client/word-tiles-puzzle-player-view';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   decodePuzzle,
   encodePuzzle,
   rackTileIds,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

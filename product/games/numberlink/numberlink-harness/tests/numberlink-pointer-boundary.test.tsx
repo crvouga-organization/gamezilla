@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import {
   FIVE_BY_FIVE,
   PATH_1,
-} from '@libs/numberlink-client-ts/numberlink-player.example';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+} from '@product/numberlink-client/numberlink-player.example';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { fireEvent } from '@solidjs/testing-library';
 import { isNumberlinkAction } from '../src/numberlink-fixtures';
 import {

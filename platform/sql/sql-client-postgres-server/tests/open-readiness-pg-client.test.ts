@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { PgClientConnection } from '@pkgs/sql-client-postgres-server-ts/pg-client-session';
-import { openReadinessPgClient } from '@pkgs/sql-client-postgres-server-ts/ping';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { PgClientConnection } from '@platform/sql-client-postgres-server/pg-client-session';
+import { openReadinessPgClient } from '@platform/sql-client-postgres-server/ping';
+import sql from '@platform/sql-shared/sql';
 
 function fakeDriver(options?: { readonly failConnect?: Error }) {
   const listeners: ((error: Error) => void)[] = [];

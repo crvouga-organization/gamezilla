@@ -7,11 +7,11 @@ import {
   trace,
 } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { recordStructuredLog } from '@pkgs/observability-root-shared-ts/log';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+import { observeBackgroundWork } from '@platform/observability-server/observe-background-work';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { recordStructuredLog } from '@platform/observability-shared/log';
+import { withSpan } from '@platform/observability-shared/span';
 
 afterEach(() => {
   trace.disable();

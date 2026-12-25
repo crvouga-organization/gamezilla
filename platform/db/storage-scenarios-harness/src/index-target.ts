@@ -1,16 +1,16 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import { present } from '@platform/assert-shared/present';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import type { IndexArgs, IndexParts, IndexWorld, Lookup } from './index-world';
 import {
@@ -142,7 +142,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-const SPECS = 'specs/db';
+const SPECS = 'platform/db/specs';
 
 const INDEX_INVARIANTS = keptContracts(
   { findingsOf: ({ findings }: IndexWorld) => findings, judge: judgeIndexes },
@@ -303,8 +303,8 @@ export function indexTarget(id: string, parts: IndexParts): ScenarioTarget {
     title: 'Index changes: servers build and retire indexes for lookups',
     domain: 'persistence',
     sources: [
-      'pkgs/db-indexes-root-shared-ts',
-      'pkgs/db-indexes-postgres-shared-ts',
+      'platform/db/db-indexes-shared',
+      'platform/db/db-indexes-postgres-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

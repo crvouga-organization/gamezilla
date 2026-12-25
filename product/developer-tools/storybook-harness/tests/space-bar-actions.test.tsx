@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, within } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';

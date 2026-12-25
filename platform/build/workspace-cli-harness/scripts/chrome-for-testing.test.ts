@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
+} from '@platform/ui-testing-bun-webview-server/chrome-for-testing';
 import { checked, isAny, isString, objectOf, recordOf } from './checked-shape';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test('the pinned Chrome is found inside its archive on every runner OS', () => {
   expect(chromeForTestingBinary('/m/cft', 'linux')).toBe(
@@ -56,7 +56,11 @@ test('mise pins one Chrome for Testing build for every runner platform', () => {
 test('both Storybook checks launch the pinned renderer on clean runners', () => {
   for (const config of ['playwright', 'mcp']) {
     const source = readFileSync(
-      join(ROOT, 'pkgs/ui-root-harness-ts/storybook', config + '.config.ts'),
+      join(
+        ROOT,
+        'product/developer-tools/storybook-harness/storybook',
+        config + '.config.ts'
+      ),
       'utf8'
     );
     expect(source).toContain("import { executablePath } from './renderer'");

@@ -1,8 +1,8 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import type { Keyword } from '@platform/keyword-shared/keyword';
 import {
   asKeyword,
   joinKeywordSegments,
-} from '@pkgs/keyword-shared-ts/keyword';
+} from '@platform/keyword-shared/keyword';
 
 function queueNamespace(namespace: string, clientId: string): string {
   const encoded = clientId

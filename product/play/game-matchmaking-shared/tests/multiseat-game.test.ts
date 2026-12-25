@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import {
   acceptDraw,
   offerDraw,
   resignGame,
-} from '@libs/game-matchmaking-shared-ts/game-decisions';
-import { bothHaveMoved } from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-decisions';
+import { bothHaveMoved } from '@product/game-matchmaking-shared/game-state';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
   settleMultiplayerClock,
   sideToMove,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerNotices } from '@product/game-matchmaking-shared/multiplayer-notices';
 import {
   MULTISEAT_GAMES,
   multiseatGame,

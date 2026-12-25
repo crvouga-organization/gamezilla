@@ -1,10 +1,14 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { deviceMemberIdOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { deviceMemberIdOf } from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openSpaceLink } from './space-actions';
 
 export const askToJoinWithoutAnswer = scenarioAction({

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const css = readFileSync(
   join(
     import.meta.dirname,
-    '../../ui-root-client-ts/src/app-bar/bar-surface.module.css'
+    '../../../../platform/ui/ui-client/src/app-bar/bar-surface.module.css'
   ),
   'utf8'
 );

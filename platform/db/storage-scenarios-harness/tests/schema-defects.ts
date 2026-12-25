@@ -1,9 +1,9 @@
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { DeclaredSchema, Reconcile } from '../src/catalog-store';
 import { SCHEMA_TARGET, schemaTarget } from '../src/schema-target';
 

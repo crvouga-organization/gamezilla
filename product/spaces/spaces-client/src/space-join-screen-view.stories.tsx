@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/browser-contract-harness-ts",
+  "name": "@platform/browser-contract-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,19 +7,19 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
-    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --timeout 120000 tests",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "map": "bun run scripts/capability-map.ts",
     "real": "bun run scripts/real-browsers.ts",
-    "map": "bun run scripts/capability-map.ts"
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --timeout 120000 tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/browser-client-ts": "workspace:*",
-    "@pkgs/browser-model-harness-ts": "workspace:*",
-    "@pkgs/browser-root-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/browser-model-harness": "workspace:*",
+    "@platform/browser-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
     "@playwright/test": "catalog:"
   },
   "devDependencies": {

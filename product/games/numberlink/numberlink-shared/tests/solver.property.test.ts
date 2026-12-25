@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
-import { numberlinkComplete } from '@libs/numberlink-shared-ts/numberlink-state';
-import type { NumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
+import { numberlinkComplete } from '@product/numberlink-shared/numberlink-state';
+import type { NumberlinkDefinition } from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
 import { oracleSolutions, rowBoard, TWO_ROWS } from './numberlink-fixtures';
 

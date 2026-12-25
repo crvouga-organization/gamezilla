@@ -1,12 +1,12 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   SystemDefinition,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { observeTroubles } from './device-actions';
 import { devicesBehind, RECOVERY, settleSync } from './device-recovery';
 import type { SyncParts } from './example-app-system';
@@ -18,9 +18,10 @@ import type { SyncWorld, WriteRule } from './sync-writes';
 import { judgeWrites } from './sync-writes';
 import { serverAppliedMarkers } from './write-ledger';
 
-const SPECS = 'specs/sync-engine';
-const TIGER = 'pkgs/sync-engine-shared-ts/src/tiger-invariants.ts';
-const PROOFS = 'pkgs/sync-engine-harness-ts/formal/lean/manifest.json';
+const SPECS = 'platform/sync-engine/specs';
+const TIGER = 'platform/sync-engine/sync-engine-shared/src/tiger-invariants.ts';
+const PROOFS =
+  'platform/sync-engine/sync-engine-harness/formal/lean/manifest.json';
 
 const STEP = {
   timing: 'step',
@@ -320,10 +321,10 @@ export function syncDefinition(
       'Offline-first sync: saved writes, unreliable networks, damaged devices',
     domain: 'persistence',
     sources: [
-      'pkgs/sync-engine-shared-ts',
-      'pkgs/sync-engine-client-ts',
-      'pkgs/sync-engine-server-ts',
-      'pkgs/sync-engine-harness-ts',
+      'platform/sync-engine/sync-engine-shared',
+      'platform/sync-engine/sync-engine-client',
+      'platform/sync-engine/sync-engine-server',
+      'platform/sync-engine/sync-engine-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

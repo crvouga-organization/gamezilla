@@ -1,57 +1,63 @@
 import { expect } from 'bun:test';
-import { rulesTrail } from '@libs/game-session-harness-ts/game-puzzle-trails';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import { startUnnamedPuzzle } from '@libs/game-session-harness-ts/puzzle-allowance';
-import { chosenFeedTheme } from '@libs/game-session-harness-ts/puzzle-feed-choices';
+import { rulesTrail } from '@product/game-session-harness/game-puzzle-trails';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import { startUnnamedPuzzle } from '@product/game-session-harness/puzzle-allowance';
+import { chosenFeedTheme } from '@product/game-session-harness/puzzle-feed-choices';
 import {
   openPuzzleLink,
   puzzleLinkTo,
-} from '@libs/game-session-harness-ts/puzzle-link';
+} from '@product/game-session-harness/puzzle-link';
 import {
   knownPuzzle,
   theKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import type { PoolPuzzle } from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-moves';
+import type { PoolPuzzle } from '@product/game-session-harness/puzzle-pool';
 import {
   puzzleNamespaceOfGame,
   readCataloguePuzzle,
   stockKnownPuzzle,
   writeKnownPuzzlePool,
-} from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-pool';
 import {
   readPuzzleBoardPosition,
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { readCataloguePuzzles } from '@libs/game-session-harness-ts/puzzle-records';
+} from '@product/game-session-harness/puzzle-probe';
+import { readCataloguePuzzles } from '@product/game-session-harness/puzzle-records';
 import {
   goBackToGamePuzzles,
   openGamePuzzles,
   openGamePuzzlesNoWait,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { isPuzzleScreenShown } from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { readPuzzleSoundsPlayed } from '@libs/game-session-harness-ts/puzzle-sounds';
+} from '@product/game-session-harness/puzzle-screen';
+import { isPuzzleScreenShown } from '@product/game-session-harness/puzzle-screen-observations';
+import { readPuzzleSoundsPlayed } from '@product/game-session-harness/puzzle-sounds';
 import {
   isPuzzleStatsShown,
   leaveGamePuzzleStats,
   openPuzzleStatsPlace,
   readStatsPuzzleRating,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { returnToTabs, signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-stats-records';
 import {
   reopenSpaceLink,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/spaces-harness/space-actions';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
 import {
   activeSpaceVisible,
   readSpaceLink,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import {
+  returnToTabs,
+  signInWithGoogle,
+} from '@product/test-world-harness/auth-actions';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { otherDevice } from '@product/test-world-harness/platform';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import { memoNumber, memoString, memoStrings } from './memo-values';
 

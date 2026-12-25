@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sql-client-root-client-ts",
+  "name": "@platform/sql-context-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,12 +10,12 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/solid-context-client-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

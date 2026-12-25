@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { capture } from '@pkgs/os-server-ts/command';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { capture } from '@platform/os-server/command';
 import { FORMAL_ROOT, type Toolchain, WORK_ROOT } from './toolchain';
 
 const TLA_ROOT = join(FORMAL_ROOT, 'tla');

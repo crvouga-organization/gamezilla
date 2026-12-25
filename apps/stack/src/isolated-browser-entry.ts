@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-import { serveBrowserProcess } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
+import { serveBrowserProcess } from '@platform/ui-testing-bun-webview-server/browser-process-server';
 import { openBrowserTab } from './live-browser-tab';
 
 const viewport = process.env['JOURNEY_CAPTURE_VIEWPORT'];

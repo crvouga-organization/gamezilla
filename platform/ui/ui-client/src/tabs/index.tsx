@@ -1,8 +1,8 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentId } from '@platform/ui-shared/component-id';
 import {
   firstEnabledIndex,
   nextRovingIndex,
-} from '@pkgs/ui-root-shared-ts/roving-focus';
+} from '@platform/ui-shared/roving-focus';
 import type { JSX } from '@solidjs/web';
 import {
   Tabs as SdkTabs,

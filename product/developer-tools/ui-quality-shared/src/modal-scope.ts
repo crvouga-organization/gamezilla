@@ -1,6 +1,6 @@
-import { indexNodes } from '@pkgs/a11y-shared-ts/geometry-reach';
-import { auditedNodes } from '@pkgs/a11y-shared-ts/geometry-rules';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+import { indexNodes } from '@platform/a11y-shared/geometry-reach';
+import { auditedNodes } from '@platform/a11y-shared/geometry-rules';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import type { DomElementBox, PixelBox } from './types';
 
 const EDGE_TOLERANCE_PX = 4;

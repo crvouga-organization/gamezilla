@@ -1,8 +1,8 @@
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import type { LogEntry } from '@platform/room-shared/types';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 const NO_ENTRIES: readonly LogEntry[] = [];

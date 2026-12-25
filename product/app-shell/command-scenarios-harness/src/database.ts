@@ -1,22 +1,22 @@
-import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   adaptEmulatesPostgresAsPool,
   SqlClientImplEmulatesPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
+} from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
 import type {
   PgTextQuery,
   Pool,
   PoolClient,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-postgres-shared/pg-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   createPostgresDbScope,
   quotePgIdent,
-} from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
 
 export type Database = SqlClientImplEmulatesPostgres['rawDb'];
 export type Image = ReturnType<Database['snapshot']>;

@@ -1,5 +1,5 @@
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 
 const BEARER_RETRY_DELAYS_MS = [0, 300, 1000, 2000] as const;
 

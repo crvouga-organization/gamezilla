@@ -1,7 +1,7 @@
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { defineSubClient } from '@product/app-module-client/client';
+import { Handles } from '@product/test-ids-shared/handles';
 import { prefetchAvatarStyles } from './avatar-style';
 import SessionProvider from './session-provider';
 

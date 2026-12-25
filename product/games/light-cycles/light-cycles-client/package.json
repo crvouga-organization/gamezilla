@@ -1,5 +1,5 @@
 {
-  "name": "@libs/light-cycles-client-ts",
+  "name": "@product/light-cycles-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,28 +10,28 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@libs/game-menu-client-ts": "workspace:*",
-    "@libs/how-to-play-client-ts": "workspace:*",
-    "@libs/light-cycles-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-client-ts": "workspace:*",
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/turn-game-client-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@product/light-cycles-shared": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@libs/game-session-client-ts": "workspace:*",
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

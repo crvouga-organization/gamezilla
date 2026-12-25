@@ -1,10 +1,10 @@
-import { AUTH_PENDING_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import { isSignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import { AUTH_PENDING_LINK_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import { isSignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isoFromMs } from './idp-repository';
 import { isRecordLike } from './json-record';
 import type { ProviderIdentity } from './provider-identity';

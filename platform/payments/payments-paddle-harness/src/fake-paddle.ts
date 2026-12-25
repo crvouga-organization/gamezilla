@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { signPaddlePayload } from '@pkgs/billing-paddle-shared-ts/signature';
+import { assert } from '@platform/assert-shared/singleton';
+import { signPaddlePayload } from '@platform/payments-paddle-shared/signature';
 import type {
   PaddleCustomer,
   PaddleNotificationSetting,
   PaddlePrice,
   PaddleProduct,
   PaddleSubscription,
-} from '@pkgs/billing-paddle-shared-ts/wire';
+} from '@platform/payments-paddle-shared/wire';
 import {
   PADDLE_CUSTOM_DATA,
   PADDLE_SIGNATURE_HEADER,
-} from '@pkgs/billing-paddle-shared-ts/wire';
+} from '@platform/payments-paddle-shared/wire';
 import {
   isCustomData,
   isJsonRecord,

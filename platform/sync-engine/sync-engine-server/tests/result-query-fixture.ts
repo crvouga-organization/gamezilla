@@ -1,18 +1,18 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import type { QueryContract } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { present } from '@platform/assert-shared/present';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { ResultQueryRunner } from '@platform/sync-engine-results-shared/result-runner';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 
 export async function openGamesDb(): Promise<SqlClient> {
   const db = SqlClientImplEmulatesSqlite.open();

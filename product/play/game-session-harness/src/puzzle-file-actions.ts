@@ -1,8 +1,12 @@
-import { catalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
 import { twoPartPuzzleFile } from './puzzle-file-fixtures';
 import { puzzleFileGameOf } from './puzzle-file-game';
 import { openPuzzleLoader, showLoaderPlace } from './puzzle-loader-places';

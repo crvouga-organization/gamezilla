@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { formatPlatform } from '@libs/auth-client-ts/device-parsers';
+import { formatPlatform } from '@product/auth-client/device-parsers';
 
 test('a device platform reads as its product name, not its stored code', () => {
   expect(formatPlatform('ios')).toBe('iOS');

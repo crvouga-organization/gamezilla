@@ -1,4 +1,4 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId } from 'solid-js';
 import { ContentScreen } from '../content-screen/index';

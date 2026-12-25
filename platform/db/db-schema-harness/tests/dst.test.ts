@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { RECONCILE_TARGET } from '@pkgs/db-schema-root-harness-ts/reconcile-world';
-import type { WorldArgs } from '@pkgs/db-schema-root-harness-ts/reconcile-world-model';
-import { buildChain } from '@pkgs/db-schema-root-harness-ts/schema-chain';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { RECONCILE_TARGET } from '@platform/db-schema-harness/reconcile-world';
+import type { WorldArgs } from '@platform/db-schema-harness/reconcile-world-model';
+import { buildChain } from '@platform/db-schema-harness/schema-chain';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
 
 describe('production reconcilers under deterministic simulation', () => {

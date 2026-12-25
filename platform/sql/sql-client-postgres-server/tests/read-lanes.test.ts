@@ -2,19 +2,19 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   openPgClient,
   openPgClientWithReadLanes,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import { withReadLanes } from '@pkgs/sql-client-postgres-server-ts/read-lanes';
+} from '@platform/sql-client-postgres-server/connect';
+import { withReadLanes } from '@platform/sql-client-postgres-server/read-lanes';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 const dbScope = createPostgresDbScope('public');
 

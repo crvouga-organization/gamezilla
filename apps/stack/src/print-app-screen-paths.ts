@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import { appScreenPaths } from '@libs/runtime-harness-ts/app-screen-paths';
+import { appScreenPaths } from '@product/app-shell-harness/app-screen-paths';
 
 process.stdout.write(`${JSON.stringify(appScreenPaths())}\n`);
 process.exit(0);

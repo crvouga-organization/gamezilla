@@ -1,9 +1,9 @@
 import type {
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { withFrameworkMutations } from '@pkgs/sync-engine-shared-ts/with-framework-mutations';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { onCleanup, type ParentProps, untrack } from 'solid-js';
 import type {
   MutationClientIds,

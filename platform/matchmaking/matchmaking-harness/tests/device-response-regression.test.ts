@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
-import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
+import { present } from '@platform/assert-shared/present';
+import { MatchmakingDevice } from '@platform/matchmaking-shared/device';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
+import type { Matchmaking } from '@platform/matchmaking-shared/matchmaking';
 
 function transport() {
   const pending: ((value: CurrentSearch | null) => void)[] = [];

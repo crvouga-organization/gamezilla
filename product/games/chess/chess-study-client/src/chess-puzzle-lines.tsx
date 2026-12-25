@@ -1,10 +1,10 @@
-import type { PuzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
 import { t } from '@lingui/core/macro';
-import { playedOn } from '@pkgs/chess-companion-shared-ts/board-view';
+import { playedOn } from '@product/chess-companion-shared/board-view';
 import {
   type MoveFact,
   meritsOf,
-} from '@pkgs/chess-companion-shared-ts/move-facts';
+} from '@product/chess-companion-shared/move-facts';
+import type { PuzzleCommentary } from '@product/chess-puzzle-shared/puzzle-commentary';
 import {
   firstTold,
   purposeOf,

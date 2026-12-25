@@ -1,26 +1,26 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { GeolocationPort } from '@libs/app-env-client-ts/client-env';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import {
-  ProfileDetailsEditor,
-  ProfileDetailsScreen,
-} from '@libs/profile-client-ts/profile-details-screen';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   createSecureStorageStore,
   SecureStorageStoreProvider,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/sync-engine-client/sync-engine-port';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { GeolocationPort } from '@product/app-env-client/client-env';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import {
+  ProfileDetailsEditor,
+  ProfileDetailsScreen,
+} from '@product/profile-client/profile-details-screen';
 import {
   cleanup,
   fireEvent,

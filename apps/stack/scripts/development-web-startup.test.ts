@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createWebStarter } from '@apps/product-ts/scripts/dev-services';
+import { createWebStarter } from '@apps/stack/scripts/dev-services';
 import {
   type DevelopmentServices,
   developmentManifest,
   readDevelopmentServices,
-} from '@apps/product-ts/scripts/development-readiness';
+} from '@apps/stack/scripts/development-readiness';
 import { DEVELOPMENT_PLAN } from './development-readiness-fixture';
 import { browserTestOutput } from './start-web';
 

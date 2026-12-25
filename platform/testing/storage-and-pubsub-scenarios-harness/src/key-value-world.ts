@@ -1,25 +1,25 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Schedule } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import { scheduleOn } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
+import { assert } from '@platform/assert-shared/singleton';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { reconcileKvSqlite } from '@platform/kv-shared/reconcile-sqlite';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
+import type { Schedule } from '@platform/storage-scenarios-harness/postgres-cluster';
+import { scheduleOn } from '@platform/storage-scenarios-harness/postgres-cluster';
 import type {
   Engine,
   Store,
   StoreParts,
-} from '@libs/storage-scenarios-harness-ts/server-store';
-import { openStore } from '@libs/storage-scenarios-harness-ts/server-store';
-import type { Prepare } from '@libs/storage-scenarios-harness-ts/sqlite-device';
-import { LOCKED } from '@libs/storage-scenarios-harness-ts/sqlite-device';
-import { inBackground } from '@libs/storage-scenarios-harness-ts/store-faults';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { reconcileKvSqlite } from '@pkgs/kv-root-shared-ts/reconcile-sqlite';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/storage-scenarios-harness/server-store';
+import { openStore } from '@platform/storage-scenarios-harness/server-store';
+import type { Prepare } from '@platform/storage-scenarios-harness/sqlite-device';
+import { LOCKED } from '@platform/storage-scenarios-harness/sqlite-device';
+import { inBackground } from '@platform/storage-scenarios-harness/store-faults';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { beginWrite, nextTurn } from './register-history';
 import type { Answer, ShelfLedger } from './shelf-ledger';
 import {

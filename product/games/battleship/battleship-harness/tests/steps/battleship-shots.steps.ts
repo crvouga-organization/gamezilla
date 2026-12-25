@@ -1,23 +1,23 @@
 import { expect } from 'bun:test';
-import { shootBattleship } from '@libs/battleship-harness-ts/battleship-actions';
+import { present } from '@platform/assert-shared/present';
+import { shootBattleship } from '@product/battleship-harness/battleship-actions';
 import {
   answeredShots,
   BLUE_SHIP_CELLS,
   BLUE_VICTORY,
   RED_FLEET_DESTROYER_C3,
   RED_SHIP_CELLS,
-} from '@libs/battleship-harness-ts/battleship-fixtures';
+} from '@product/battleship-harness/battleship-fixtures';
 import {
   type BattleshipBoardShown,
   type BattleshipView,
   shipCells,
   shotCells,
-} from '@libs/battleship-harness-ts/battleship-view';
-import { SHIP_IDS } from '@libs/battleship-shared-ts/battleship-board';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { shownText } from '@libs/harness-ts/observations';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/battleship-harness/battleship-view';
+import { SHIP_IDS } from '@product/battleship-shared/battleship-board';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { shownText } from '@product/test-world-harness/observations';
 import {
   type BattleshipWorld,
   cellNamed,

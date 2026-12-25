@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 
 const REFUSED = new Error('current transaction is aborted');
 

@@ -1,9 +1,9 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
 
 export const MULTIPLAYER_SCREEN = 'multiplayer-screen';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/command-server-harness-ts",
+  "name": "@product/command-server-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,29 +7,29 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/command-server.test.ts"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/command-server.test.ts"
   },
   "dependencies": {
-    "@libs/app-root-server-ts": "workspace:*",
-    "@libs/auth-shared-ts": "workspace:*",
-    "@libs/runtime-server-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/outbox-shared-ts": "workspace:*",
-    "@pkgs/room-adapter-memory-shared-ts": "workspace:*",
-    "@pkgs/room-root-server-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-server-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/room-adapter-memory-shared": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@product/app-root-server": "workspace:*",
+    "@product/app-shell-server": "workspace:*",
+    "@product/auth-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

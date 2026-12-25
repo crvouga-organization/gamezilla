@@ -1,6 +1,6 @@
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 

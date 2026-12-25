@@ -23,8 +23,8 @@ test('parallel coverage starts long suites first without splitting batches or dr
   const item = (name: string) => ({ plan: { name } });
   const first = [item('small')];
   const other = [item('other')];
-  const mixed = [item('tiny'), item('@libs/games-harness-ts')];
-  const longest = [item('@pkgs/outbox-formal-harness-ts')];
+  const mixed = [item('tiny'), item('@product/game-plugins-harness')];
+  const longest = [item('@platform/outbox-formal-harness')];
   const input = [first, mixed, other, longest];
   expect(coverageQueue(input, 3)).toEqual([longest, mixed, first, other]);
   expect(coverageQueue(input, 1)).toEqual([first, mixed, other, longest]);

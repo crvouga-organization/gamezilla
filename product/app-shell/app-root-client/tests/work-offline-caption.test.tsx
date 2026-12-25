@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SettingsScreenView } from '@libs/app-root-client-ts/settings-screen-view';
+import { SettingsScreenView } from '@product/app-root-client/settings-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

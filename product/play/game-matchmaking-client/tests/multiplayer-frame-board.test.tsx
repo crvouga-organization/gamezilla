@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerFrameBoard } from '@libs/game-matchmaking-client-ts/multiplayer-frame-board';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   GameFrameBoardProps,
   GameFrameBoardSession,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-frame';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { MultiplayerFrameBoard } from '@product/game-matchmaking-client/multiplayer-frame-board';
 
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

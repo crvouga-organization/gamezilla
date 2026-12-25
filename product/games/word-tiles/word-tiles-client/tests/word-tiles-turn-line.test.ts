@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { wordTilesFrame } from '@libs/word-tiles-client-ts/word-tiles-frame';
+import { frameOffersDraws } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { wordTilesFrame } from '@product/word-tiles-client/word-tiles-frame';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { frameOffersDraws } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-shared/word-tiles-position';
 
 const START = encodePosition(newPosition(2, 'enable1.90ef7a729517'));
 const names: Partial<Record<GameSide, string>> = {

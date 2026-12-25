@@ -1,6 +1,6 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { InMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
+import type { InMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { chessBoardSoundNameForUrl } from '@platform/sounds-shared/sound-evidence';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 function isRecordingPlaybackPort(
   audio: unknown

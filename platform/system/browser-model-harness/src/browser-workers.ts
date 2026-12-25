@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Browser } from './browser';
 import { basicGlobals, navigatorFor } from './browser-globals';
 import type { BrowserThread } from './browser-thread';

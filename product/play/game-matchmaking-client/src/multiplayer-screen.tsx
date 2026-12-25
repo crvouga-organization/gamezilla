@@ -1,27 +1,27 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import {
   type PlayStakes,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import { useSpaceRoomStatusField } from '@libs/spaces-client-ts/use-space-room-selector';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-matchmaking-shared/match-choice';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { DenialModal } from '@product/permissions-client/denial-modal';
+import { useDenialView } from '@product/permissions-client/denial-surface';
+import { useDecisionRead } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { useSpacePresence } from '@product/spaces-client/public-use-space-presence';
+import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
+import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import {
   useGameGoal,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import {

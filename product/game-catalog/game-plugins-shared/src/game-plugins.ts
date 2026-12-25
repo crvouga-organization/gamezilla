@@ -1,32 +1,32 @@
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
-import { connectFourGameShared } from '@libs/connect-four-shared-ts/connect-four-game';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { connectFourGameShared } from '@product/connect-four-shared/connect-four-game';
 import {
   type AnyGameRegistration,
   assertGameDefinitions,
   type GameRegistration,
   isGameRegistration,
-} from '@libs/game-session-shared-ts/game-definition';
-import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
+} from '@product/game-session-shared/game-definition';
+import { heartsGameShared } from '@product/hearts-shared/hearts-game';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
-import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
+} from '@product/light-cycles-shared/light-cycles-game';
+import { numberlinkGameShared } from '@product/numberlink-shared/numberlink-game';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 import {
   quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
-} from '@libs/quoridor-shared-ts/quoridor-game';
-import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
-import { assertGameRegistry } from '@libs/spaces-shared-ts/load-game-plugins';
+} from '@product/quoridor-shared/quoridor-game';
+import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
+import { assertGameRegistry } from '@product/spaces-shared/load-game-plugins';
 import {
   wordTiles3GameShared,
   wordTiles4GameShared,
   wordTilesGameShared,
-} from '@libs/word-tiles-shared-ts/word-tiles-game';
+} from '@product/word-tiles-shared/word-tiles-game';
 import {
   assertCompleteCostExceptions,
   assertGameCostContracts,

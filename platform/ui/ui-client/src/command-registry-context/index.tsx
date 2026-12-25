@@ -1,9 +1,9 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import type { HistorySnapshot } from '@pkgs/ui-root-shared-ts/history-store';
-import { HistoryStore } from '@pkgs/ui-root-shared-ts/history-store';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import type { HistorySnapshot } from '@platform/ui-shared/history-store';
+import { HistoryStore } from '@platform/ui-shared/history-store';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

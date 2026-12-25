@@ -1,8 +1,8 @@
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
-import { currencyMinorUnitExponent } from '@pkgs/billing-root-shared-ts/regional-pricing';
+} from '@platform/payments-shared/offer';
+import { currencyMinorUnitExponent } from '@platform/payments-shared/regional-pricing';
 
 const CURRENCY = /^[a-z]{3}$/;
 

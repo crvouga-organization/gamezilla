@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { frameProps, mountFrame } from './frame-fixture';
 

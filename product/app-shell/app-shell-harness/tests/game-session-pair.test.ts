@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import { prepareGameSessionPair } from '@libs/runtime-harness-ts/game-session-pair';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { prepareGameSessionPair } from '@product/app-shell-harness/game-session-pair';
 
 const unused = (): never => {
   throw new Error('unused gesture');

@@ -8,11 +8,11 @@ export const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
   '.github/workflows/ui-quality.yml',
   '.github/workflows/factory-scope.yml',
   '.github/workflows/deploy.yml',
-  'libs/tools-harness-ts/ci-budgets.json',
-  'libs/tools-harness-ts/scripts/ci-stage.ts',
-  'libs/tools-harness-ts/scripts/pr-selection.ts',
-  'libs/infra-shared-ts/tofu/modules/repository/required-checks/factory-scope.json',
-  'libs/infra-shared-ts/tofu/modules/repository/required-checks/verify-end.json',
+  'platform/build/workspace-cli-harness/ci-budgets.json',
+  'platform/build/workspace-cli-harness/scripts/ci-stage.ts',
+  'platform/build/workspace-cli-harness/scripts/pr-selection.ts',
+  'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/factory-scope.json',
+  'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/verify-end.json',
 ];
 
 const isReqCheck = (p: string): boolean =>

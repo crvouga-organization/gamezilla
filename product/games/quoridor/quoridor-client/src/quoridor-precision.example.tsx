@@ -1,4 +1,4 @@
-import { ancestorsOf } from '@pkgs/a11y-shared-ts/dom-access';
+import { ancestorsOf } from '@platform/a11y-shared/dom-access';
 import { expect, userEvent, within } from 'storybook/test';
 
 export async function expectQuoridorWorkingArea(canvasElement: HTMLElement) {

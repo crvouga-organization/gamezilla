@@ -1,17 +1,16 @@
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   Action,
   type OperationLabels,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-semantic-client/semantic-action';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 import type { JSX } from '@solidjs/web';
 import { contentDraftPlayable } from './content-draft-playable';
 

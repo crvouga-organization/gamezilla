@@ -1,5 +1,5 @@
-import { BROWSER_STARTUP_STAGES } from '@libs/app-env-client-ts/browser-identity';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import { BROWSER_STARTUP_STAGES } from '@product/app-env-client/browser-identity';
 
 type StorageStartup = {
   readonly read: () => unknown;

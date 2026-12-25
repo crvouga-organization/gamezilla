@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { setNote } from '@platform/sync-engine-harness/mutations';
 import {
   authorLeaderboard,
   guardedTotal,
   notesTotal,
-} from '@pkgs/sync-engine-harness-ts/result-queries';
-import type { ResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import { openResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-harness/result-queries';
+import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
+import { openResultWorld } from '@platform/sync-engine-harness/result-world';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 
 const openWorlds = new Set<ResultWorld>();
 

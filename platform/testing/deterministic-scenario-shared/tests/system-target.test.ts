@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Mailbox, Trouble } from './mailbox-fixture';
 import { INVARIANTS, mailboxSystem, mailboxTarget } from './mailbox-fixture';
 
@@ -122,7 +122,7 @@ describe('a target that hides something is refused', () => {
     id: 'test/mailbox',
     title: 'A mailbox',
     domain: 'realtime',
-    sources: ['pkgs/deterministic-scenario-shared-ts/tests'],
+    sources: ['platform/testing/deterministic-scenario-shared/tests'],
     mechanisms: [],
     simulation: '',
     system: mailboxSystem(null),

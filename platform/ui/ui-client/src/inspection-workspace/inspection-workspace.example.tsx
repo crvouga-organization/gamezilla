@@ -1,5 +1,5 @@
-import { InspectionWorkspace } from '@pkgs/ui-root-client-ts/inspection-workspace';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { InspectionWorkspace } from '@platform/ui-client/inspection-workspace';
+import { P } from '@platform/ui-client/text';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

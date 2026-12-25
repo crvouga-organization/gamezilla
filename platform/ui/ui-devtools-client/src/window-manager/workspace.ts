@@ -2,8 +2,8 @@ import {
   type WindowEdge,
   type WindowLayout,
   windowGroups,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import { windowDropCommand } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
+} from '@platform/ui-devtools-shared/window-layout';
+import { windowDropCommand } from '@platform/ui-devtools-shared/window-layout-geometry';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import type { WindowManagerApi } from '../window-manager-context';

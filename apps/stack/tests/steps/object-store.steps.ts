@@ -1,11 +1,11 @@
 // @io-wall-ok random
 
 import { expect } from 'bun:test';
-import { PRODUCT_CONFIG } from '@libs/db-shared-ts/product-config';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { envResourceNames } from '@libs/infra-shared-ts/naming';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
-import { S3SecretName } from '@pkgs/object-store-s3-shared-ts/s3-config';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
+import { S3SecretName } from '@platform/object-store-s3-shared/s3-config';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { envResourceNames } from '@product/infra-shared/naming';
+import { PRODUCT_CONFIG } from '@product/infra-storage-shared/product-config';
 import { Then } from './define';
 import { requireSecret } from './live-world';
 

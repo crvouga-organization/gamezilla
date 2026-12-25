@@ -1,10 +1,10 @@
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
+import { EmptyState } from '@platform/ui-client/empty-state';
 import {
   CompassIcon,
   HouseIcon,
   SearchIcon,
   UsersIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

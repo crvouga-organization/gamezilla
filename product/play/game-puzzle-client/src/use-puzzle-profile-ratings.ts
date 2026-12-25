@@ -1,11 +1,11 @@
-import { puzzleOwnerKey } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import {
   isProvisionalPuzzleRating,
   PUZZLE_RATING_DEFAULT_RD,
-} from '@libs/game-puzzle-shared-ts/rating';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-puzzle-shared/rating';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 

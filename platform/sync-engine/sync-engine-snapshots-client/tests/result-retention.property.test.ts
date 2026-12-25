@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { RetainedResult } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import { chooseEvictions } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { RetainedResult } from '@platform/sync-engine-snapshots-client/result-retention';
+import { chooseEvictions } from '@platform/sync-engine-snapshots-client/result-retention';
 import fc from 'fast-check';
 
 const arbRetained = fc

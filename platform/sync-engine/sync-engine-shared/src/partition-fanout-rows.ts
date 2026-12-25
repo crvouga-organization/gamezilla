@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import { present } from '@platform/assert-shared/present';
+import type { Topic } from '@platform/pubsub-shared/topic';
 
 import type { MutationDb } from './mutations-types';
 import type {

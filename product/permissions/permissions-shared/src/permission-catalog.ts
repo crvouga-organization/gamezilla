@@ -1,5 +1,5 @@
-import { defineCatalog } from '@pkgs/permissions-shared-ts/catalog';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
+import { defineCatalog } from '@platform/policy-shared/catalog';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
 import * as z from 'zod';
 
 export const PERMISSION = defineCatalog({

@@ -1,5 +1,5 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 
 type WordTilesRecord = {
   readonly metadata: {

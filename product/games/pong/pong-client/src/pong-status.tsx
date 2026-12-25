@@ -1,16 +1,16 @@
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+import { plural, t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   otherPongSide,
   type PongSide,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
+} from '@product/pong-shared/pong-state';
 import {
   pointValue,
   suddenDeathTarget,
-} from '@libs/pong-shared-ts/pong-variant';
-import { plural, t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/pong-shared/pong-variant';
 import { nextPointWins, variantTip } from './pong-variant';
 
 const config = pongConfig();

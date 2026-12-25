@@ -1,8 +1,8 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomModule, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
   changeGameSessionAbsence,
   GameSessionAbsenceAttr,

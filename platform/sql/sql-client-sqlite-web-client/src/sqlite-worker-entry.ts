@@ -2,13 +2,13 @@
 import {
   isOpfsSahPoolSupported,
   OpfsSahPoolBackend,
-} from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
-import type { Sqlite3Static } from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
-import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
-import type { SqliteWorkerBackend } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
-import { createSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
-import { attachInitializingSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-startup';
-import { SQLITE_WORKER_API_CONFIG } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
+} from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
+import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
+import type { SqliteWorkerBackend } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import { createSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import { attachInitializingSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-startup';
+import { SQLITE_WORKER_API_CONFIG } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {

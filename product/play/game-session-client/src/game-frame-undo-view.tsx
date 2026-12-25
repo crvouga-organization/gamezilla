@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

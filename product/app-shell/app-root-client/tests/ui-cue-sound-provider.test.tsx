@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/testing';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
-import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { DesignSystemProvider } from '@platform/design-system-client/testing';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-playback-port';
+import { soundUrlsForEvent } from '@platform/sounds-shared/sound-evidence';
 import {
   Action,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-semantic-client/semantic-action';
 
-import { Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { Refusal } from '@platform/ui-semantic-client/semantic-surface';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

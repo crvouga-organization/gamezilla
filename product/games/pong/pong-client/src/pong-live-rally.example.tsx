@@ -1,19 +1,20 @@
 // @io-wall-ok clock timers
-import { pongBot } from '@libs/pong-shared-ts/pong-bot';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { pongBot } from '@product/pong-shared/pong-bot';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   type PongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 import {
   configurePong,
   effectivePongConfig,
-} from '@libs/pong-shared-ts/pong-variant';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/pong-shared/pong-variant';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { createPongLiveInputs } from './pong-live-inputs.example';

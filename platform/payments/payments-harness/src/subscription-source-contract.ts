@@ -1,9 +1,9 @@
 import { describe } from 'bun:test';
-import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { subscriptionSource } from '@pkgs/billing-root-shared-ts/subscription-source';
-import { describeAuthoritativeSourceContract } from '@pkgs/notification-adapter-shared-ts/authoritative-source-contract';
+import { describeAuthoritativeSourceContract } from '@platform/notification-adapter-shared/authoritative-source-contract';
+import type { ContractSituation } from '@platform/payments-shared/contract-fixtures';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import { subscriptionSource } from '@platform/payments-shared/subscription-source';
 
 export type SubscriptionSourceContractHarness = {
   readonly billing: SubscriptionBilling;

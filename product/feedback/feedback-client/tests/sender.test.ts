@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { registerFeedbackCredentials } from '@pkgs/feedback-shared-ts/context';
-import type { BugReportSubmission } from '@pkgs/feedback-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { registerFeedbackCredentials } from '@product/feedback-shared/context';
+import type { BugReportSubmission } from '@product/feedback-shared/types';
 import {
   bugReportEndpoint,
   createBugReportSender,

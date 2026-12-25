@@ -1,6 +1,6 @@
 import { join, relative } from 'node:path';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
+import { slashPath } from '@platform/os-shared/slash-path';
 import type { Environment } from './health-hosts';
 import { hostSkips } from './health-hosts';
 import { REPO_ROOT } from './health-paths';

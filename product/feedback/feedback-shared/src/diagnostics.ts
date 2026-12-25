@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import type { Diagnostic, DiagnosticProvider } from './types';
 
 const MAX_DIAGNOSTIC_BYTES = 64_000;

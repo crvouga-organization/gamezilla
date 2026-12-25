@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import {
   accountReadyDelayFetch,
   createHarnessAccountReadyDelays,
-} from '@libs/harness-ts/account-ready-delay';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+} from '@product/test-world-harness/account-ready-delay';
 
 // regression: account-readiness-delay-restarts-on-retry
 test('a ten-second account setup remains ready after the request deadline and device reopening', async () => {

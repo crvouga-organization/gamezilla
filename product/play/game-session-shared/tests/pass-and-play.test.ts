@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { gameSessionPlayingSide } from '@product/game-session-shared/game-session-state';
 import { fourSeatRoom } from './four-seat-room';
 import { handDrawRules } from './hand-draw';
 import { secretPickRules } from './secret-pick';

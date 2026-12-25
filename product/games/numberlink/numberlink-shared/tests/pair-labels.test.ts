@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   numberlinkDefinitionSchema,
   numberlinkDraftSchema,
-} from '@libs/numberlink-shared-ts/numberlink-definition';
+} from '@product/numberlink-shared/numberlink-definition';
 
 const labelled = (label: string) => ({
   width: 2,

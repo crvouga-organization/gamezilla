@@ -1,8 +1,8 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { puzzleNamespaceOf } from './puzzle-namespace';
 
 export type CataloguePuzzle = {

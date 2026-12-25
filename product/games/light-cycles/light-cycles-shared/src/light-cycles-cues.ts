@@ -1,7 +1,7 @@
 import type {
   GameCueTransition,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import { decodeLightCyclesPosition } from './light-cycles-position';
 import type { LightCyclesState } from './light-cycles-state';
 

@@ -1,9 +1,9 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import type { RoomActor } from '@platform/room-shared/types';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { type Accessor, createMemo } from 'solid-js';
 import { idsThroughDrops } from './ids-through-drops';
 import {

@@ -1,9 +1,6 @@
-import { createBoardArrival } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
-import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
-import {
-  type UiCuePort,
-  useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
+import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
+import { createBoardArrival } from '@product/game-ui-client/game-board-stage/board-presentation';
+import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createProjection, For, Show } from 'solid-js';
 import type { WordTileBoardCell, WordTileBoardProps } from './index';

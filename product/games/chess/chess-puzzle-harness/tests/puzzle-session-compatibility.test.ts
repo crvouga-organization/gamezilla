@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createChessModule } from '@libs/chess-puzzle-harness-ts/chess-module';
-import { HARNESS_CHESS_FIXTURES_DIR } from '@libs/chess-puzzle-harness-ts/chess-puzzles';
 import type {
   HandleResult,
   RoomCommand,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { createChessModule } from '@product/chess-puzzle-harness/chess-module';
+import { HARNESS_CHESS_FIXTURES_DIR } from '@product/chess-puzzle-harness/chess-puzzles';
 
 type RecordedStep = {
   readonly identity: string;

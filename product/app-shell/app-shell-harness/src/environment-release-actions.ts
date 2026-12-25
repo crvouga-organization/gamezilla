@@ -1,10 +1,10 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   type PreparationPolicy,
   type ReleasePolicy,
   ReleaseRehearsal,
-} from '@libs/runtime-server-ts/environment-release';
+} from '@product/app-shell-server/environment-release';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 function requireFact(
   s: ProductHarness,

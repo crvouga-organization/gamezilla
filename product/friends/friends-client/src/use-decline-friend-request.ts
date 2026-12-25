@@ -1,5 +1,5 @@
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
 
 export function useDeclineFriendRequest() {
   const mutationClient = useMutationClient();

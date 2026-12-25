@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { WEEK } from '@libs/game-session-client-ts/weekly-standings';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { WEEK } from '@product/game-session-client/weekly-standings';
 import {
   WeeklyStandings,
   type WeeklyView,
-} from '@libs/game-session-client-ts/weekly-standings-view';
+} from '@product/game-session-client/weekly-standings-view';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-shared/game-session-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 

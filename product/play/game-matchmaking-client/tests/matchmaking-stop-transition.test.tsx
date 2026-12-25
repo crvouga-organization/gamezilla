@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   MatchmakingPlayView,
   type MatchmakingScreenViewProps,
   MatchmakingSetupView,
-} from '@libs/game-matchmaking-client-ts/matchmaking-screen-view';
-import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
-import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-matchmaking-client/matchmaking-screen-view';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
+import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
+import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

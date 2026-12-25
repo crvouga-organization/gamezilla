@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
 
 test('a stalled health probe stops waiting and can recover on a later probe', async () => {
   const { clock, timers } = createHarnessClock();

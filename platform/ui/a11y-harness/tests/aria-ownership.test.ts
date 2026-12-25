@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   requiredContext,
   requiredOwned,
-} from '@pkgs/a11y-shared-ts/aria-rules';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+} from '@platform/a11y-shared/aria-rules';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import { byId, page } from './dom';
 
 function failures(document: Document): string[] {

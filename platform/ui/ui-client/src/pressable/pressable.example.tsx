@@ -1,8 +1,8 @@
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import type { RadiusToken } from '@pkgs/ui-root-shared-ts/token-names';
+import { Pressable } from '@platform/ui-client/pressable';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { P, Text } from '@platform/ui-client/text';
+import type { RadiusToken } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

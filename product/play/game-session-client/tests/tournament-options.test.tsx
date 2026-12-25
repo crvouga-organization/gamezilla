@@ -1,24 +1,24 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  createTournamentOptions,
-  TournamentOptions,
-  TournamentVariant,
-} from '@libs/game-session-client-ts/tournament-options';
-import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   boardOnly,
   fixedPlayers,
   type GameOptionGroup,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  createTournamentOptions,
+  TournamentOptions,
+  TournamentVariant,
+} from '@product/game-session-client/tournament-options';
+import type { Tournament } from '@product/game-session-shared/space-tournament';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

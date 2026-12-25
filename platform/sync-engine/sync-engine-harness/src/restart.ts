@@ -1,8 +1,8 @@
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import { resolveAuthForDevice } from './boot-parts';
 import type { HarnessClient } from './client';
 import { HARNESS_SERVER_NODE_ID } from './clock-skew';

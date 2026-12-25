@@ -1,18 +1,18 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   getSnapshotCompanion,
   type SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
+} from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import type {
   QueryCtx,
   QueryDef,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-shared/queries-types';
+import { topicRowId } from '@platform/sync-engine-shared/tables';
 import { enforceEntitySql } from './enforce-query-sql';
 import type { SharedQueryCache } from './shared-query-cache';
 import {

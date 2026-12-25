@@ -1,7 +1,7 @@
-import { gameSessionLegalMoves } from '@libs/game-session-shared-ts/game-session-position';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { HarnessComposition } from '@libs/harness-ts/composition';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { gameSessionLegalMoves } from '@product/game-session-shared/game-session-position';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { HarnessComposition } from '@product/test-world-harness/composition';
 import { makeGameSessionMove } from './game-session-moves';
 import { readGameSessionProbe } from './game-session-probe';
 import { turnHarnessGameAt } from './harness-game-of';

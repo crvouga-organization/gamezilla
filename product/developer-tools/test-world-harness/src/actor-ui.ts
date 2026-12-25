@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action, ActionDef } from '@pkgs/harness-root-shared-ts/effect';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action, ActionDef } from '@platform/test-runtime-shared/effect';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { describeWhereabouts } from './actor-whereabouts';
 import type { BrowserNavigation } from './browser-navigation';

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { RoleId } from '@pkgs/permissions-shared-ts/catalog';
-import { defineCatalog } from '@pkgs/permissions-shared-ts/catalog';
-import { can, checkLimit } from '@pkgs/permissions-shared-ts/evaluate';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
-import { definePolicy } from '@pkgs/permissions-shared-ts/policy';
-import { permissionsOf } from '@pkgs/permissions-shared-ts/resolve';
-import { createSubject } from '@pkgs/permissions-shared-ts/subject';
+import type { RoleId } from '@platform/policy-shared/catalog';
+import { defineCatalog } from '@platform/policy-shared/catalog';
+import { can, checkLimit } from '@platform/policy-shared/evaluate';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
+import { definePolicy } from '@platform/policy-shared/policy';
+import { permissionsOf } from '@platform/policy-shared/resolve';
+import { createSubject } from '@platform/policy-shared/subject';
 
 const PERMISSION = defineCatalog({
   friendsUse: 'friends:use',

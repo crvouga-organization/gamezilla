@@ -1,8 +1,8 @@
 import {
   puzzleDescriptionText,
   puzzleTitleText,
-} from '@libs/moderation-shared-ts/display';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/display';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 
 import { useModeration } from './moderation-context';
 

@@ -1,11 +1,11 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createTurnGames,
   type GameRules,
   type GameWinner,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 
 const sides = ['white', 'black', 'red', 'blue'] as const;
 export const MULTISEAT_RULES: GameRules = {

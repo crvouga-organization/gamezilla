@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   createRenderCounter,
   isChessBoardDevInstrumentation,
-} from '@pkgs/chess-board-root-shared-ts/render-counts';
+} from '@product/chess-board-shared/render-counts';
 
 const DEV_FLAG = '__CHESS_BOARD_DEV__';
 

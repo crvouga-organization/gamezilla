@@ -1,15 +1,15 @@
+import { t } from '@lingui/core/macro';
+import type { GameFrameAction } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   blockedQuoridorPlayers,
   type Quoridor,
   wallRefusal,
-} from '@libs/quoridor-shared-ts/quoridor';
-import type { RouteTrial } from '@libs/quoridor-shared-ts/quoridor-training';
-import { t } from '@lingui/core/macro';
-import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/quoridor-shared/quoridor';
+import type { RouteTrial } from '@product/quoridor-shared/quoridor-training';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import {
   type Accessor,
   createEffect,

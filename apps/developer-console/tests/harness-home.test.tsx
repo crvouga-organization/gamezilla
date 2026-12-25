@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HarnessHome } from '@pkgs/harness-console-client-ts/harness-home';
-import { harnessPanels } from '@pkgs/harness-console-shared-ts/harness-windows';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { harnessPanels } from '@platform/test-console-shared/harness-windows';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { HarnessHome } from '@product/test-console-client/harness-home';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

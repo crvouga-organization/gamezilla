@@ -1,9 +1,9 @@
-import { PlayGameSessionBot } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { PlayGameSessionBot } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 import { readGameSessionProbe } from './game-session-probe';
 
 type SchedulerHost = HarnessRoomNode & Pick<RoomServerApp, 'dispatchScheduled'>;

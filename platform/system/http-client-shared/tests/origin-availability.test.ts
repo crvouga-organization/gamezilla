@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 
 const HEALTH = 'http://localhost:8788/api/health';
 const SESSION = 'http://localhost:8788/api/auth/get-session';

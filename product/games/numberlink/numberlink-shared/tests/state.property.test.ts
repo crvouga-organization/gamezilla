@@ -1,4 +1,9 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import {
+  assertProperty,
+  propertyNumRuns,
+} from '@platform/property-shared/assert-property';
 import {
   applyNumberlinkAction,
   decodeNumberlinkState,
@@ -6,16 +11,11 @@ import {
   numberlinkComplete,
   previewNumberlinkAction,
   validateNumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import type {
   Cell,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  assertProperty,
-  propertyNumRuns,
-} from '@pkgs/property-shared-ts/assert-property';
+} from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
 import { rowBoard, TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 

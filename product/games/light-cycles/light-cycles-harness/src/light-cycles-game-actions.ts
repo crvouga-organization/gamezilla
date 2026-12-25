@@ -3,10 +3,14 @@ import {
   refreshActorConnection,
   refreshActorQueries,
   restoreActorConnection,
-} from '@libs/harness-ts/actions';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { partitioned } from '@libs/harness-ts/observations';
+} from '@product/test-world-harness/actions';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { partitioned } from '@product/test-world-harness/observations';
 import { restoreLightCyclesArena } from './light-cycles-arena-fixture';
 import {
   LIGHT_CYCLES_RIDER_NAMES,

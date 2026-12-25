@@ -1,11 +1,11 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   BILLING_CUSTOMER_LINK_PREFIX,
   billingCustomerLinkProvider,
-} from '@libs/auth-shared-ts/external-account-providers';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-shared/external-account-providers';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
 
 export type CustomerLinkOutcome =
   | { readonly kind: 'linked' }

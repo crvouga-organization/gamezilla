@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createPlayLock } from '@libs/spaces-client-ts/use-game-screen';
+import { createPlayLock } from '@product/spaces-client/use-game-screen';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 test('navigation checks the current board and releases it on completion or unmount', () => {

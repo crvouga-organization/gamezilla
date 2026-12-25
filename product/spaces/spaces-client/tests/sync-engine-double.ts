@@ -1,10 +1,10 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QuerySubscription } from '@pkgs/sync-engine-client-ts/subscription-runtime';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { QuerySubscription } from '@platform/sync-engine-client/subscription-runtime';
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+} from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 
 function unused(name: string): () => never {
   return () => {

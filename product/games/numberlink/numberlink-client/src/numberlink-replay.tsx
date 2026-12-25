@@ -1,19 +1,19 @@
-import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { PathPuzzle } from '@product/game-board-ui-client/paths';
+import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
 import {
   checkNumberlinkPaths,
   type PathCheck,
-} from '@libs/numberlink-shared-ts/numberlink-path-check';
+} from '@product/numberlink-shared/numberlink-path-check';
 import {
   type numberlinkReplay,
   numberlinkReview,
-} from '@libs/numberlink-shared-ts/numberlink-replay';
-import { connectedPairs } from '@libs/numberlink-shared-ts/numberlink-state';
-import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/numberlink-shared/numberlink-replay';
+import { connectedPairs } from '@product/numberlink-shared/numberlink-state';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { trappedSpace } from './numberlink-space-check';
 

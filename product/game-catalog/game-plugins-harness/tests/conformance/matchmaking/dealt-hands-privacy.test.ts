@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
 import {
-  joinMultiplayerSpace,
-  multiplayerBoardShown,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  MATCH_ROOM_MODULE,
-  matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { readGameSessionIdentity } from '@libs/game-session-harness-ts/game-session-identity';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { deviceRowsOf } from '@libs/game-session-harness-ts/private-setup-observation';
-import { pollUntil } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import {
+  joinMultiplayerSpace,
+  multiplayerBoardShown,
+} from '@product/game-matchmaking-harness/multiplayer-board';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  MATCH_ROOM_MODULE,
+  matchRoomTopic,
+} from '@product/game-matchmaking-shared/match-room';
+import { readGameSessionIdentity } from '@product/game-session-harness/game-session-identity';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { deviceRowsOf } from '@product/game-session-harness/private-setup-observation';
+import { pollUntil } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from '../../conformance-world';
 import { present } from '../../present-value';
 import { forEveryGame } from '../game-suite';

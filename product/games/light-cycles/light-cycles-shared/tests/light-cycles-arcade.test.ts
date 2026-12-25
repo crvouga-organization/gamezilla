@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import {
   initialDrive,
   pickups,
-} from '@libs/light-cycles-shared-ts/light-cycles-arcade';
-import { lightCyclesBotInput } from '@libs/light-cycles-shared-ts/light-cycles-bot';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-arcade';
+import { lightCyclesBotInput } from '@product/light-cycles-shared/light-cycles-bot';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
+} from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 const step = createLightCyclesStep(lightCyclesConfig());
 const codec = lightCyclesPositionCodec(4);

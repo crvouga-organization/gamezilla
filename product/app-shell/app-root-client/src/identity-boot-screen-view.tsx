@@ -1,7 +1,7 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Failure } from '@platform/ui-semantic-client/semantic-state';
+import { OpeningContent } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BootLoadingShell } from './boot-loading-shell';

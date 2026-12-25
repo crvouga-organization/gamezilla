@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   historyPublicLog,
   playedThrough,
-} from '@libs/game-session-client-ts/history-public-log';
+} from '@product/game-session-client/history-public-log';
 
 const moves = [
   { before: 'A', after: 'B', label: '1', action: 'move 1' },

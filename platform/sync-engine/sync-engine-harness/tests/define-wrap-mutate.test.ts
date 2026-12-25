@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   LIVE_ROW_SQL,
   softDeleteById,
-} from '@pkgs/sync-engine-shared-ts/soft-delete';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/soft-delete';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import * as z from 'zod';
 
 function testEnv() {

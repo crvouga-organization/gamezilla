@@ -1,3 +1,8 @@
+import { t } from '@lingui/core/macro';
+import { useTimers } from '@platform/clock-client/solid';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   CONNECT_FOUR_ID,
   type ConnectFour,
@@ -5,39 +10,34 @@ import {
   encodeConnectFour,
   newConnectFour,
   playStep,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { chooseConnectFourStep } from '@libs/connect-four-shared-ts/connect-four-bot';
-import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import { connectFourCues } from '@libs/connect-four-shared-ts/connect-four-cues';
-import { analyzeThreats } from '@libs/connect-four-shared-ts/connect-four-parity';
+} from '@product/connect-four-shared/connect-four';
+import { chooseConnectFourStep } from '@product/connect-four-shared/connect-four-bot';
+import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
+import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
+import { analyzeThreats } from '@product/connect-four-shared/connect-four-parity';
 import {
   directDefense,
   practiceStart,
-} from '@libs/connect-four-shared-ts/connect-four-practice';
+} from '@product/connect-four-shared/connect-four-practice';
 import {
   type ConnectFourStep,
   formatRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
+} from '@product/connect-four-shared/connect-four-steps';
 import {
   poppableColumns,
   replaySteps,
   winningSetups,
   winningSteps,
-} from '@libs/connect-four-shared-ts/connect-four-variants';
-import { t } from '@lingui/core/macro';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { ColumnRatings } from '@pkgs/game-board-ui-client-ts/four-in-line';
+} from '@product/connect-four-shared/connect-four-variants';
+import { ColumnRatings } from '@product/game-board-ui-client/four-in-line';
 import {
   GameActivity,
   Playfield,
   PlaySession,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import { Side } from '@pkgs/game-ui-client-ts/participants';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/game-ui-client/game-activity';
+import { TurnActions } from '@product/game-ui-client/game-command';
+import { Side } from '@product/game-ui-client/participants';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';

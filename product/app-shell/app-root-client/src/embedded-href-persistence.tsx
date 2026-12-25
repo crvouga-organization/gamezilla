@@ -1,5 +1,5 @@
-import { writeEmbeddedHref } from '@libs/app-root-shared-ts/embedded-href';
-import { useKv } from '@pkgs/kv-root-client-ts/solid';
+import { useKv } from '@platform/kv-client/solid';
+import { writeEmbeddedHref } from '@product/app-root-shared/embedded-href';
 import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';

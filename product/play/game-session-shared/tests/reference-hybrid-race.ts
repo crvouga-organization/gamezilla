@@ -1,7 +1,7 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { present } from '@platform/assert-shared/present';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import * as z from 'zod';
 import { rules } from './reference-game';
 import {

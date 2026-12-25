@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Form } from '@pkgs/ui-root-client-ts/form';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
+import { Form } from '@platform/ui-client/form';
+import { FormField } from '@platform/ui-client/form-field';
+import { TextInput } from '@platform/ui-client/text-input';
+import { Textarea } from '@platform/ui-client/textarea';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';

@@ -1,16 +1,20 @@
-import { pairUpWaitingPeople } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { present } from '@platform/assert-shared/present';
+import { pairUpWaitingPeople } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   opponentSearchView,
   seekGameOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { selectedSetupMode } from '@libs/harness-ts/game-tiles';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { selectedSetupMode } from '@product/test-world-harness/game-tiles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   LIGHT_CYCLES_RIDER_NAMES,
   type LightCyclesRiderName,

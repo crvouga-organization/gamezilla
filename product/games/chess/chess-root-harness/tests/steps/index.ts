@@ -1,19 +1,19 @@
-import '@libs/account-privacy-harness-ts/privacy.steps';
+import '@product/account-privacy-harness/privacy.steps';
 
-import '@libs/harness-ts/platform';
-import '@libs/harness-ts/sounds.steps';
-import '@libs/game-session-harness-ts/puzzle-file.steps';
-import '@libs/game-matchmaking-harness-ts/matched-game-app.steps';
-import '@libs/profile-harness-ts/profile.steps';
-import '@libs/profile-harness-ts/auth.steps';
-import '@libs/billing-harness-ts/access.steps';
-import '@libs/friends-harness-ts/friends.steps';
-import '@libs/friends-harness-ts/spaces.steps';
-import '@libs/friends-harness-ts/space-offline.steps';
-import '@libs/friends-harness-ts/space-idle.steps';
-import { heldMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setPhoneOfflineHook } from '@libs/harness-ts/platform';
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
+import '@product/test-world-harness/platform';
+import '@product/test-world-harness/sounds.steps';
+import '@product/game-session-harness/puzzle-file.steps';
+import '@product/game-matchmaking-harness/matched-game-app.steps';
+import '@product/profile-harness/profile.steps';
+import '@product/profile-harness/auth.steps';
+import '@product/billing-harness/access.steps';
+import '@product/friends-harness/friends.steps';
+import '@product/friends-harness/spaces.steps';
+import '@product/friends-harness/space-offline.steps';
+import '@product/friends-harness/space-idle.steps';
+import { heldMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
+import { setPhoneOfflineHook } from '@product/test-world-harness/platform';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import { CHESS_SPEC_SYSTEM } from '../open-chess-harness';
 
 setPhoneOfflineHook(async (w, actor) => {
@@ -31,7 +31,7 @@ useHarnessWorld({
   }),
 });
 
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 import './multiplayer-game.steps';
 import './multiplayer-accessibility.steps';

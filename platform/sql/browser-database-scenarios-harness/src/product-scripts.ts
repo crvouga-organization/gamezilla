@@ -1,16 +1,16 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   BrowserGlobals,
   Script,
-} from '@pkgs/browser-model-harness-ts/scripts';
-import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';
+} from '@platform/browser-model-harness/scripts';
+import { bundleScript } from '@platform/browser-model-harness/scripts';
 import type { BunPlugin } from 'bun';
 import type { startPage } from './page-script';
 
-const CLIENT = '@pkgs/sql-client-sqlite-web-client-ts';
+const CLIENT = '@platform/sql-client-sqlite-web-client';
 const SCRIPT_URL = 'https://app.example/sql-workers/sqlite-worker.js';
 
 export type ProductScripts = {

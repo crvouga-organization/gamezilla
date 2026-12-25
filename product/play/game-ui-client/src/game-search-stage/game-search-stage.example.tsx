@@ -1,15 +1,15 @@
+import { Avatar } from '@platform/ui-client/avatar';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { WifiOffIcon } from '@platform/ui-client/icons';
 import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
-import { GameSearchStage } from '@pkgs/game-ui-client-ts/game-search-stage';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@product/game-ui-client/game-lobby';
+import { GamePlayerBar } from '@product/game-ui-client/game-player-bar';
+import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

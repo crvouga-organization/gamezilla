@@ -1,6 +1,6 @@
-import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import * as z from 'zod';
 
 import { avatarConfigArg, avatarConfigJson } from './avatar-mutation-argument';

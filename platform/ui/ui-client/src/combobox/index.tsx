@@ -1,11 +1,11 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type {
   ComboboxCustomTriggerProps,
   ComboboxProps,
   ComboboxValue,
-} from '@pkgs/ui-root-shared-ts/combobox-types';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/combobox-types';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, Show } from 'solid-js';
 import { ComboboxBody } from '../combobox-body/index';

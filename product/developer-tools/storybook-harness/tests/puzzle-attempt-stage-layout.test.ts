@@ -6,16 +6,16 @@ const source = (file: string): string =>
   readFileSync(join(import.meta.dirname, file), 'utf8');
 
 const FIXED_STAGE = source(
-  '../../game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
+  '../../../play/game-ui-client/src/game-session-layout/fixed-stage.module.css'
 );
 const SIDE_RAIL = source(
-  '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+  '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
 );
 const COMMAND_BAR = source(
-  '../../game-ui-client-ts/src/game-session-layout/command-bar.module.css'
+  '../../../play/game-ui-client/src/game-session-layout/command-bar.module.css'
 );
 const TILE_BOARD = source(
-  '../../game-board-ui-client-ts/src/tile-board/tile-board.module.css'
+  '../../../play/game-board-ui-client/src/tile-board/tile-board.module.css'
 );
 
 test('wide puzzle attempts use the same sidebar actions as other games', () => {

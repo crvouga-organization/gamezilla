@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import { posix } from 'node:path';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { testScriptViolations } from './test-scripts';
 
 const dir = 'product/play/profile-client';
 const config = posix.relative(dir, 'tsconfig.json');
-const preload = '--preload @pkgs/bun-test-solid-client-ts/preload';
+const preload = '--preload @platform/bun-test-solid-client/preload';
 
 test('Solid spec preparation and runtime commands select the canonical config too', () => {
   // regression: solid-spec-launchers-implicit-tsconfig
   for (const command of ['bun run', 'bun --conditions=browser']) {
-    const script = `${command} --preload=@pkgs/bun-test-solid-client-ts/register ../../libs/harness-ts/scripts/prepare-spec.ts`;
+    const script = `${command} --preload=@platform/bun-test-solid-client/register ../../product/developer-tools/test-world-harness/scripts/prepare-spec.ts`;
     expect(
       testScriptViolations({
         dir,

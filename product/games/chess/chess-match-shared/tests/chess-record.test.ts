@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { chessRecord } from '@libs/chess-rules-shared-ts/chess-record';
+import { chessRecord } from '@product/chess-match-shared/chess-record';
 import { Chess } from 'chess.js';
 
 test.each([

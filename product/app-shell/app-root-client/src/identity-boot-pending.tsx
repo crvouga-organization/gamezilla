@@ -1,8 +1,8 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { reloadApp } from '@product/app-root-shared/reload-app';
+import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled } from 'solid-js';
 import { IdentityBootScreenView } from './identity-boot-screen-view';

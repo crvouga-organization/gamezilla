@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   createTimedValue,
   useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/clock-client/solid';
+import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 
 const MINUTE_MS = 60_000;

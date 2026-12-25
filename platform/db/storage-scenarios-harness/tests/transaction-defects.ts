@@ -1,8 +1,8 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import type { StoreParts } from '../src/server-store';
 import {
   TRANSACTION_TARGET,

@@ -1,7 +1,7 @@
-import { closeBuilders } from '@libs/game-puzzle-harness-ts/builder-session';
-import { discoveredOnDevice } from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { closeBuilders } from '@product/game-puzzle-harness/builder-session';
+import { discoveredOnDevice } from '@product/game-puzzle-harness/content-game-reads';
+import { titleText } from '@product/game-puzzle-harness/title-text';
 import { fireEvent } from '@solidjs/testing-library';
 import { builtDefinition, openSokobanBuilder } from './sokoban-building';
 import { completeOnScreen } from './sokoban-play';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { scenarioObligationId } from '@pkgs/gherkin-server-ts/evidence';
-import { runName, runObligation } from '@pkgs/quint-server-ts/trace-runs';
+import { scenarioObligationId } from '@platform/gherkin-server/evidence';
+import { runName, runObligation } from '@platform/quint-server/trace-runs';
 import {
   CONFORMANCE_GAMES,
   conformanceVariants,

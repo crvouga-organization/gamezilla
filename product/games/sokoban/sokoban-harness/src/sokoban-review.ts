@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { dismissSolvedOverlay } from './sokoban-play';

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/game-ui-client-ts",
+  "name": "@product/game-ui-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -64,28 +64,28 @@
     "./testing": "./tests/board-samples.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --parallel tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --parallel tests"
   },
   "dependencies": {
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/intl-format-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

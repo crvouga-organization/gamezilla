@@ -1,4 +1,15 @@
-import { MULTIPLAYER_SETTLED_GAMES } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
+import { t } from '@lingui/core/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Quantity } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { ChoiceOption } from '@platform/ui-semantic-client/semantic-selection';
+import { Pace } from '@platform/ui-semantic-client/semantic-session';
+import { MULTIPLAYER_SETTLED_GAMES } from '@product/game-matchmaking-shared/multiplayer-rating';
 import {
   type ClockSpeed,
   MAX_INCREMENT_SECONDS,
@@ -6,18 +17,7 @@ import {
   TIME_CONTROLS,
   timeControlKey,
   timeControlOf,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { t } from '@lingui/core/macro';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { ChoiceOption } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-matchmaking-shared/time-control';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {

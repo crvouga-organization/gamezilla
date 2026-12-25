@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/observability-root-shared-ts#src",
-        "@pkgs/observability-runtime-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/message-shared#src",
+        "@platform/observability-runtime-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src"
       ]
     }
   }

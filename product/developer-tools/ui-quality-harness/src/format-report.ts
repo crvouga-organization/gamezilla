@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   RankedScreen,
   UiQualitySummary,
-} from '@pkgs/experience-coverage-harness-ts/report';
+} from '@product/experience-coverage-harness/report';
 
 function fmtPct(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
@@ -334,7 +334,7 @@ function rerunSection(summary: UiQualitySummary): string[] {
     'After building Storybook, run this from the repository root.',
     '',
     '```sh',
-    `bun pkgs/ui-quality-harness-ts/scripts/run.ts --scope all --pattern '^(${stories.join('|')})$'`,
+    `bun product/developer-tools/ui-quality-harness/scripts/run.ts --scope all --pattern '^(${stories.join('|')})$'`,
     '```',
     '',
   ];

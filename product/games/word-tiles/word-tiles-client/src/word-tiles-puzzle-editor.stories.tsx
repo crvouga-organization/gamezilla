@@ -1,9 +1,9 @@
-import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { StoryPuzzleBuilder } from '@product/game-puzzle-client/content-builder-story.example';
 import {
   encodePuzzle,
   readPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

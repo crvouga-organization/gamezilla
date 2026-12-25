@@ -4,8 +4,8 @@ import { toolchainsFor } from './task-toolchains';
 import { browserTask, solverTask } from './verify-browser-tasks';
 
 export const RELEASE_INTEGRITY_TASKS: readonly string[] = [
-  '@libs/tools-harness-ts#verify:secrets',
-  '@libs/runtime-server-ts#verify:schema-evolution',
+  '@platform/workspace-cli-harness#verify:secrets',
+  '@product/app-shell-server#verify:schema-evolution',
 ];
 
 const RELEASE_INTEGRITY = new Set(RELEASE_INTEGRITY_TASKS);

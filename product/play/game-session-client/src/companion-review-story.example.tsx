@@ -1,22 +1,22 @@
-import {
-  type GameSession,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { HintMarks } from '@pkgs/game-companion-client-ts/guidance';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { present } from '@platform/assert-shared/present';
+import { useTimers } from '@platform/clock-client/solid';
 import type {
   CompanionWords,
   GameCompanion,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-companion';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
   RecordedMove,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { HintMarks } from '@product/game-companion-client/guidance';
+import {
+  type GameSession,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { fn } from 'storybook/test';

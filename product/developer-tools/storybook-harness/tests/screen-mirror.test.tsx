@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ScreenMirror } from '@pkgs/ui-root-client-ts/screen-mirror';
+import { ScreenMirror } from '@platform/ui-client/screen-mirror';
 import { screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderUi } from './render';

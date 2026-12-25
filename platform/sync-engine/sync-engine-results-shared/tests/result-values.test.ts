@@ -3,7 +3,7 @@ import {
   wireCount,
   wireInstant,
   wireScore,
-} from '@pkgs/sync-engine-results-shared-ts/result-values';
+} from '@platform/sync-engine-results-shared/result-values';
 
 describe('wireCount', () => {
   test('normalizes numbers, bigint and numeric strings', () => {

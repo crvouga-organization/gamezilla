@@ -1,18 +1,18 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { collectBlobRefs } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { collectBlobRefs } from '@platform/sync-engine-results-shared/blob-ref';
 import type {
   ExecuteEnv,
   MutationExecutorRegistry,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { MAX_OPERATION_ARGS_BYTES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { MAX_OPERATION_ARGS_BYTES } from '@platform/sync-engine-results-shared/operation-outcome';
 import {
   canonicalJson,
   sha256Hex,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import type { AnyServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/canonical';
+import type { AnyServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { claimBlobRefs } from './blob-claims';
 import { insertOperation, readOperation } from './operation-store';
 

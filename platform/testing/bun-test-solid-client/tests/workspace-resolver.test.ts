@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { basename, dirname } from 'node:path';
-import { createWorkspaceResolver } from '@pkgs/bun-test-solid-client-ts/register';
+import { createWorkspaceResolver } from '@platform/bun-test-solid-client/register';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/fs-server/workspaces';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const scopes = [
@@ -23,12 +23,12 @@ test('workspace resolution preserves native missing-export errors and remains us
   );
   expect(() =>
     resolve({
-      path: '@pkgs/bun-test-solid-client-ts/no-such-export',
+      path: '@platform/bun-test-solid-client/no-such-export',
       importer: import.meta.filename,
     })
   ).toThrow();
   const resolved = resolve({
-    path: '@pkgs/bun-test-solid-client-ts/render',
+    path: '@platform/bun-test-solid-client/render',
     importer: import.meta.filename,
   });
   expect(resolved).toBeDefined();

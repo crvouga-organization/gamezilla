@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
 import { observeHttpResponse } from './observe-http-response';
 
 type Phase = 'before' | 'after' | 'open';

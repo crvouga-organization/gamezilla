@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { choosePuzzleContentDraftMutation as choose } from '@libs/game-puzzle-shared-ts/choose-content-draft-mutation';
-import { readContentDocument } from '@libs/game-puzzle-shared-ts/content-store';
-import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
+import { choosePuzzleContentDraftMutation as choose } from '@product/game-puzzle-shared/choose-content-draft-mutation';
+import { readContentDocument } from '@product/game-puzzle-shared/content-store';
+import { savePuzzleContentDraftMutation as save } from '@product/game-puzzle-shared/save-content-draft-mutation';
 import {
   CONTENT_BODY,
   createContentFixture,

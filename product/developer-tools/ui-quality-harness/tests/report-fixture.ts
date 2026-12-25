@@ -1,7 +1,7 @@
 import type {
   ScreenScoreRecord,
   ShardOutput,
-} from '@pkgs/experience-coverage-harness-ts/report';
+} from '@product/experience-coverage-harness/report';
 
 export function fixtureScore(
   overrides: Partial<ScreenScoreRecord> = {}

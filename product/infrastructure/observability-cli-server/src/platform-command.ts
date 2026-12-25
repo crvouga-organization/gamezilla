@@ -1,8 +1,8 @@
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObsArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { stringFlag } from '@pkgs/observability-cli-shared-ts/args';
-import { readCloudflareErrors } from '@pkgs/observability-cli-shared-ts/cloudflare-errors';
-import { resolveRange } from '@pkgs/observability-cli-shared-ts/time';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObsArgs } from '@platform/observability-cli-shared/args';
+import { stringFlag } from '@platform/observability-cli-shared/args';
+import { readCloudflareErrors } from '@platform/observability-cli-shared/cloudflare-errors';
+import { resolveRange } from '@platform/observability-cli-shared/time';
 
 export async function platformCommand(
   args: ObsArgs,

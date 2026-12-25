@@ -1,9 +1,9 @@
-import { present } from '@libs/billing-harness-ts/present-value';
-import { readReconciliationManifest } from '@libs/billing-harness-ts/reconciliation-manifest';
+import { present } from '@product/billing-harness/present-value';
+import { readReconciliationManifest } from '@product/billing-harness/reconciliation-manifest';
 import {
   runTlcPool,
   type TlcResult,
-} from '@libs/billing-harness-ts/reconciliation-tlc';
+} from '@product/billing-harness/reconciliation-tlc';
 
 export const manifest = readReconciliationManifest();
 

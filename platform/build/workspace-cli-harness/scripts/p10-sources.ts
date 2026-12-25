@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { P10_SOURCE_FILE, type P10Source } from './p10-lint';
 
-export const P10_REPO_ROOT = resolve(import.meta.dir, '../../..');
+export const P10_REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export function trackedPaths(root: string): readonly string[] {
   const listed = spawnSync(

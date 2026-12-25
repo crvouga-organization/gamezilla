@@ -1,7 +1,7 @@
-import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
-import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
-import { RatingHistory } from '@pkgs/game-companion-client-ts/review';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { RatingHistory } from '@product/game-companion-client/review';
+import { formatPuzzleRating } from '@product/game-puzzle-shared/rating';
+import type { PuzzleStats } from '@product/game-puzzle-shared/stats';
 
 import type { JSX } from '@solidjs/web';
 

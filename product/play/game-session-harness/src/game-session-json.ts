@@ -1,5 +1,5 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionSchema } from '@libs/game-session-shared-ts/game-session-state';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { gameSessionSchema } from '@product/game-session-shared/game-session-state';
 import type { JsonCheck } from './json-shape';
 import { listOf } from './json-shape';
 

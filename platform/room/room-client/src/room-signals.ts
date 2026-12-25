@@ -4,8 +4,8 @@ import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+} from '@platform/room-shared/types';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { type Accessor, createMemo } from 'solid-js';
 import type { RoomClient } from './room-client';
 import {

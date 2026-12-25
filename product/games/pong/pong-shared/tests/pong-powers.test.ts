@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   type Arcade,
   paddleSize,
   powers,
-} from '@libs/pong-shared-ts/pong-arcade';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec as codec } from '@libs/pong-shared-ts/pong-game';
+} from '@product/pong-shared/pong-arcade';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec as codec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { configurePong } from '@libs/pong-shared-ts/pong-variant';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
+import { configurePong } from '@product/pong-shared/pong-variant';
 
 const config = pongConfig();
 const step = createPongStep(config);

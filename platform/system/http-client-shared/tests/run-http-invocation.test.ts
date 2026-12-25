@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { runHttpInvocation } from '@pkgs/http-client-shared-ts/run-http-invocation';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import { runHttpInvocation } from '@platform/http-client-shared/run-http-invocation';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 
 function http() {
   return createScopedHttpClient({

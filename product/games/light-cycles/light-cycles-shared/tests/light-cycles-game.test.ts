@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import {
+  createTurnGames,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-shared/light-cycles-game';
 import {
   decodeLightCyclesPosition,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { lightCyclesRoundStart } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/light-cycles-shared/light-cycles-position';
+import { lightCyclesRoundStart } from '@product/light-cycles-shared/light-cycles-state';
 
 const MODES = [
   lightCyclesDuelShared,

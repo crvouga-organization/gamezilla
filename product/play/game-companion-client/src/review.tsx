@@ -1,11 +1,11 @@
-import { BoardFit, BoardWait } from '@pkgs/game-ui-client-ts/board-fit';
-import { MoveStrip, MoveStripSlot } from '@pkgs/game-ui-client-ts/move-strip';
-import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
+import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { BoardFit, BoardWait } from '@product/game-ui-client/board-fit';
+import { MoveStrip, MoveStripSlot } from '@product/game-ui-client/move-strip';
+import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -314,13 +314,13 @@ export function AttemptPosition(props: {
   );
 }
 
+import { Sparkline } from '@platform/ui-client/sparkline';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
 import {
   GameReviewScreen,
   GameReviewStage,
-} from '@pkgs/game-ui-client-ts/game-review-screen';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { Sparkline } from '@pkgs/ui-root-client-ts/sparkline';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-ui-client/game-review-screen';
+import { GameScreen } from '@product/game-ui-client/game-screen';
 import { Match, Switch } from 'solid-js';
 
 function signed(change: number): string {

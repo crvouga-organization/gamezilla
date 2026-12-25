@@ -34,7 +34,7 @@ export function auditVerdict(json: string): AuditSnapshot {
 
 if (import.meta.main) {
   const path =
-    process.argv[2] ?? join(import.meta.dirname, '../../..', AUDIT_SNAPSHOT);
+    process.argv[2] ?? join(import.meta.dirname, '../../../..', AUDIT_SNAPSHOT);
   const snapshot = auditVerdict(readFileSync(path, 'utf8'));
   if (snapshot.error) console.error(snapshot.error);
   if (snapshot.reported !== undefined)

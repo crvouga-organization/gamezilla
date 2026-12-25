@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 import { isRecord } from './json-narrow';
 
 export type CommentLocation = {
@@ -67,7 +67,7 @@ const TOKENIZERS: Readonly<Record<string, RegExp>> = {
 const SHELL_SOURCE_DIRECTIVES: ReadonlySet<string> = new Set(
   ['lib', 'install'].map(
     (name) =>
-      `# shellcheck source=${posix.join('libs/tools-harness-ts/workspace', name)}.sh`
+      `# shellcheck source=${posix.join('platform/build/workspace-cli-harness/workspace', name)}.sh`
   )
 );
 
@@ -201,10 +201,10 @@ function isNativeDirective(
   return (
     isShebangDirective(path, line, comment) ||
     isMiseDescription(path, line, comment) ||
-    (path === 'libs/tools-harness-ts/workspace/step.sh' &&
+    (path === 'platform/build/workspace-cli-harness/workspace/step.sh' &&
       SHELL_SOURCE_DIRECTIVES.has(comment)) ||
     isTerraformLockNotice(name, line, comment) ||
-    (path === 'apps/product-client-ts/ios/App/CapApp-SPM/Package.swift' &&
+    (path === 'apps/client/ios/App/CapApp-SPM/Package.swift' &&
       comment ===
         '// DO NOT MODIFY THIS FILE - managed by Capacitor CLI commands') ||
     isSwiftToolsVersion(name, line, comment)

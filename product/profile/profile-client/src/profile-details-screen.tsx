@@ -1,9 +1,9 @@
-import type { GeolocationPort } from '@libs/app-env-client-ts/client-env';
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { coordsToMicros } from '@libs/profile-shared-ts/social-types';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { GeolocationPort } from '@product/app-env-client/client-env';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { coordsToMicros } from '@product/profile-shared/social-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {

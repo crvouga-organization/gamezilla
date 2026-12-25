@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const RECEIPT_DOMAIN = 'room-do:move-receipt:v1';
 const BASE64URL_SIGNATURE_PATTERN = /^[A-Za-z0-9_-]{43}$/;

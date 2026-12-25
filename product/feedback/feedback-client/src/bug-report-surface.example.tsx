@@ -1,17 +1,17 @@
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { screenCapture } from '@platform/ui-semantic-client/testing/examples';
 import type {
   BugReportAnnotation,
   FeedbackCategory,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { screenCapture } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@product/feedback-shared/types';
 import {
   ElementPickerOverlay,
   ScreenshotAnnotator,
-} from '@pkgs/ui-shell-client-ts/evidence-draft';
+} from '@product/ui-shell-client/evidence-draft';
 import { createSignal, Show } from 'solid-js';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { autoScreenshot, sampleAnnotations } from './bug-report-form.example';

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import sql from '@platform/sql-shared/sql';
+import {
+  assertPuzzleContent,
+  type BundledPuzzlePack,
+} from '@platform/turn-game-shared/puzzle-content';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   BUNDLED_OWNER_ID,
   builtInEditions,
   isBundledContent,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { discoverContent } from '@libs/game-puzzle-shared-ts/content-library';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { startPuzzleAttemptMutation as start } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  assertPuzzleContent,
-  type BundledPuzzlePack,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/bundled-content';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { discoverContent } from '@product/game-puzzle-shared/content-library';
+import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { startPuzzleAttemptMutation as start } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { storedText } from '@product/moderation-shared/user-written';
 import * as z from 'zod';
 import { type ContentFixture, withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';

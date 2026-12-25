@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-status';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { MultiplayerStatus } from '@product/game-matchmaking-client/multiplayer-status';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   EVERYONE_LEFT,
   STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-shared/match-presence';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
 import {

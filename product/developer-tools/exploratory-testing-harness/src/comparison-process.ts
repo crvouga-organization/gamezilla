@@ -1,10 +1,10 @@
 import { join } from 'node:path';
-import { committedGroupOf } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { startPlayer } from '@libs/scenario-player-harness-ts/player-process';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+import { present } from '@platform/assert-shared/present';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ScenarioResult } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import { committedGroupOf } from '@product/scenario-catalog-harness/catalog-files';
+import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
+import { startPlayer } from '@product/scenario-player-harness/player-process';
 import * as z from 'zod';
 import { COMMIT, INSTANT } from './exploration-report';
 import type { ComparisonResult } from './fidelity-comparisons';

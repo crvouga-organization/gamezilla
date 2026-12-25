@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
-import { assertTraceHasSpan } from '@pkgs/observability-root-shared-ts/assert-trace';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { EVENT } from '@pkgs/observability-root-shared-ts/events';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
+import { assertTraceHasSpan } from '@platform/observability-shared/assert-trace';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { EVENT } from '@platform/observability-shared/events';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 import {
   createGymFixtures,
   GYM_IDS,

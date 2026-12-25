@@ -1,4 +1,4 @@
 export {
   createWorkspaceResolver,
   setDomWindow,
-} from '@pkgs/bun-test-solid-client-ts/bun-register';
+} from '@platform/bun-test-solid-client/bun-register';

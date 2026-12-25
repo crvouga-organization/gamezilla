@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import {
   type LocalMigratePhase,
   migrateLocalSchema,
-} from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+} from '@platform/sync-engine-client/local-schema-migrate';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { setNote } from '@platform/sync-engine-harness/mutations';
 import fc from 'fast-check';
 
 const kinds = [

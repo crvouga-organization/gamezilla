@@ -10,12 +10,12 @@ test('four consecutive UTC dates cover all cold game partitions once', () => {
   const dates = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
   const turns = dates.map((date) => nightlyGameSpecTurn(date + 'T23:59:59Z'));
   for (let partition = 0; partition < 173; partition++) {
-    const task = `@libs/games-harness-ts#test:spec:${partition}`;
+    const task = `@product/game-plugins-harness#test:spec:${partition}`;
     expect(turns.filter((turn) => turn.includes(task))).toHaveLength(1);
   }
   for (const task of [
-    '@libs/billing-harness-ts#test:spec:2',
-    '@libs/games-harness-ts#test:contract:1',
+    '@product/billing-harness#test:spec:2',
+    '@product/game-plugins-harness#test:contract:1',
   ])
     expect(turns.every((turn) => turn.includes(task))).toBe(true);
   expect(nightlyGameSpecTurn('2026-11-30T00:00:00Z').turn).toBe(
@@ -24,7 +24,7 @@ test('four consecutive UTC dates cover all cold game partitions once', () => {
 });
 
 test('planning skips only off-turn game-only scripts and keeps shared spec numbers', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const args = [
     'test:spec:0',
     'test:spec:1',

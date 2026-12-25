@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { requireRecord } from './checked-json';
 import { readWorkspaceModel } from './workspace-model';
 
-const GAME_SPEC_PACKAGE = '@libs/games-harness-ts';
+const GAME_SPEC_PACKAGE = '@product/game-plugins-harness';
 export const GAME_SPEC_NIGHTS = 4;
 
 export function nightlyGameSpecTurn(createdAt: string) {

@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ChessBoardFrame } from '@pkgs/chess-board-root-client-ts/testing';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ChessBoardFrame } from '@product/chess-board-client/testing';
 
-const SRC = join(import.meta.dirname, '../../chess-board-root-client-ts/src');
+const SRC = join(import.meta.dirname, '../../chess-board-client/src');
 const UI_SOURCE_ROOTS = [
-  '../../ui-root-client-ts/src',
-  '../../game-ui-client-ts/src',
-  '../../game-board-ui-client-ts/src',
-  '../../space-ui-client-ts/src',
+  '../../../../../platform/ui/ui-client/src',
+  '../../../../play/game-ui-client/src',
+  '../../../../play/game-board-ui-client/src',
+  '../../../../spaces/space-ui-client/src',
 ].map((path) => join(import.meta.dirname, path));
 const uiPath = (file: string): string =>
   UI_SOURCE_ROOTS.map((dir) => join(dir, file)).find((path) =>

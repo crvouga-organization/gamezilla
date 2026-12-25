@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleSessionStartInput } from '@libs/game-puzzle-shared-ts/session-start-policy';
+import type { PuzzleSessionStartInput } from '@product/game-puzzle-shared/session-start-policy';
 import {
   decidePuzzleSessionStart,
   shouldDeferPuzzleAttemptPlacement,
   shouldReclaimPuzzleDrive,
-} from '@libs/game-puzzle-shared-ts/session-start-policy';
+} from '@product/game-puzzle-shared/session-start-policy';
 
 const READY: PuzzleSessionStartInput = {
   identityReady: true,

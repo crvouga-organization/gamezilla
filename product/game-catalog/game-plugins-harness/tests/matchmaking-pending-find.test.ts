@@ -1,22 +1,25 @@
 import { expect, test } from 'bun:test';
-import { givenOpponentSearch } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { givenOpponentSearch } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerView,
   storedMultiplayerSnapshot,
   waitingSearchCount,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openConformanceHarness } from './conformance-world';
 
 const actor = 'alice';

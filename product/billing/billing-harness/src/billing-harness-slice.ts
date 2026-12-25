@@ -1,8 +1,8 @@
-import { BILLING_CLIENT } from '@libs/billing-client-ts/sub-client';
-import { createBillingServer } from '@libs/billing-server-ts/sub-server';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
+import { BILLING_CLIENT } from '@product/billing-client/sub-client';
+import { createBillingServer } from '@product/billing-server/sub-server';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { BILLING_SUB } from '@product/billing-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   agePaymentRetention,
   makeMembershipPayment,

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
+import { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
 import {
   IndexedTraceStore,
   wholeLoad,
-} from '@pkgs/observability-root-shared-ts/indexed';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
-import type { TraceStore } from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/indexed';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
+import type { TraceStore } from '@platform/observability-shared/types';
 import type { FixtureSpan } from './trace-fixtures';
 import { archiveOf, objectStoreOf, traceIdOf } from './trace-fixtures';
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   dict,
   either,
@@ -10,8 +11,7 @@ import {
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/infra-server/wire-shape';
 
 const workflowStep = shape({
   name: optional(text),

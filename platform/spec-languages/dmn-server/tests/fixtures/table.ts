@@ -1,6 +1,6 @@
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import { parseDmn } from '@pkgs/dmn-shared-ts/model';
-import { escapeXml } from '@pkgs/dmn-shared-ts/xml';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import { parseDmn } from '@platform/dmn-shared/model';
+import { escapeXml } from '@platform/dmn-shared/xml';
 
 export type TableSpec = {
   readonly id?: string;

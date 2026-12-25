@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { pickContentTrail } from '@libs/game-puzzle-client-ts/use-content-trail-state';
+import { pickContentTrail } from '@product/game-puzzle-client/use-content-trail-state';
 
 const PACK = '{"section":"play","trail":[]}';
 const OTHER = '{"section":"build","trail":[]}';

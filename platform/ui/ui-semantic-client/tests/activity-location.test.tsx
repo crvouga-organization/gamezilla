@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { activityLocation } from '@pkgs/ui-root-client-ts/layout-props';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { activityLocation } from '@platform/ui-client/layout-props';
 import { Resume } from '../src/semantic-collection';
 import { Navigation } from '../src/semantic-page';
 import { TaskContext } from './task-context';

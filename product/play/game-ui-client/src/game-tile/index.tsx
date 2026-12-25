@@ -1,10 +1,13 @@
+import { Gamepad2Icon } from '@platform/ui-client/icons';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   Cards,
   Checkered,
   DiscsIcon,
   Fleet,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import styles from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
+} from '@product/game-ui-client/game-tile/board-art';
+import styles from '@product/game-ui-client/game-tile/game-tile.module.css';
 import {
   CourtArtwork,
   Crates,
@@ -12,10 +15,7 @@ import {
   Paths,
   TrailIcon,
   Walls,
-} from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
-import { Gamepad2Icon } from '@pkgs/ui-root-client-ts/icons';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createContext, Show, useContext } from 'solid-js';
 

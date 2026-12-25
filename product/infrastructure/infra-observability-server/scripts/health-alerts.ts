@@ -12,9 +12,9 @@ import {
   writeSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
-import { isObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+import { wallClock } from '@platform/clock-shared/wall';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import { isObjectiveFailure } from '@platform/openslo-shared/failure';
 import type { ObsOutcome } from '../src/alert-evidence';
 import { buildWorkItemsDocument } from '../src/alert-evidence';
 import { alertObsCommand } from '../src/alert-obs-command';
@@ -30,7 +30,7 @@ import {
   renderWorkItems,
 } from '../src/alert-work-items-render';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const QUERY_TIMEOUT_MS = 60_000;
 const EVIDENCE_BUDGET_MS = 5 * 60_000;
 const FAILURES_FILE = /^failures-(.+)\.json$/;
@@ -130,10 +130,12 @@ function writeErrorFallback(error: unknown): void {
     environment,
     slo: 'alert:health-alerts-error',
     title: `Health alert collection failed in ${environment}`,
-    specUri: 'libs/observability-server-ts/scripts/health-alerts.ts',
+    specUri:
+      'product/infrastructure/infra-observability-server/scripts/health-alerts.ts',
     whatIsBroken: `Health failed while collecting alert work items in ${environment}: ${redact(message)}`,
     owner: 'observability',
-    runbook: 'libs/observability-server-ts/scripts/health-alerts.ts',
+    runbook:
+      'product/infrastructure/infra-observability-server/scripts/health-alerts.ts',
     investigate: `bun obs last --since 1h --source prod --env ${environment}`,
     checks: [
       {

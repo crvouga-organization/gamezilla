@@ -1,5 +1,5 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type {
   PreparedStatement,
   RunResult,

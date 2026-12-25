@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { isPlainRecord, type Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import type { Timers } from '@platform/clock-shared/types';
+import { isPlainRecord, type Message } from '@platform/message-shared/message';
 import type {
   RoomAuthorityQueryOptions,
   RoomServicePort,
   RoomServiceReceipt,
-} from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPES } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/room-service';
+import type { RoomError, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPES } from '@platform/room-shared/types';
 import { withCachedRoomAuthority } from './cached-room-authority';
 
 const MAX_AUTHORITY_PROBE_WAVE = 6;

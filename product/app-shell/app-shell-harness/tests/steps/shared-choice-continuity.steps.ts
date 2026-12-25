@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { turnSoundsOff } from '@libs/runtime-harness-ts/app-settings';
-import { layoutPlaceAndPreferences } from '@libs/runtime-harness-ts/device-layout';
+import { turnSoundsOff } from '@product/app-shell-harness/app-settings';
+import { layoutPlaceAndPreferences } from '@product/app-shell-harness/device-layout';
 import {
   attemptSharedChoice,
   prepareSharedChoice,
   sharedChoiceAvailability,
   sharedChoiceCanBePutAside,
   sharedChoiceLink,
-} from '@libs/runtime-harness-ts/shared-choice-continuity';
+} from '@product/app-shell-harness/shared-choice-continuity';
 import {
   askToJoinWithoutAnswer,
   joinClaimShown,
-} from '@libs/spaces-harness-ts/space-join-interruption';
+} from '@product/spaces-harness/space-join-interruption';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function previewChoice(w: HarnessWorld, actor: Actor): Promise<string> {
   await w.s.apply(turnSoundsOff, actor);

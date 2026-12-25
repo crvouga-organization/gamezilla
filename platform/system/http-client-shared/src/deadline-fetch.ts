@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import { trackAbortableResponse } from './abortable-response';
 import { HttpAbortError } from './http-abort-error';
 import { HttpNetworkError } from './http-network-error';

@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   decodeFrontCoded,
   encodeFrontCoded,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
-import { ENABLE_WORDS } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-enable-data';
+} from '@product/word-tiles-shared/word-tiles-lexicon-codec';
+import { ENABLE_WORDS } from '@product/word-tiles-shared/word-tiles-lexicon-enable-data';
 import {
   buildWordTrie,
   ROOT_NODE,
   trieHas,
   type WordTrie,
-} from '@libs/word-tiles-shared-ts/word-tiles-trie';
+} from '@product/word-tiles-shared/word-tiles-trie';
 
 function prefixCount(words: readonly string[]): number {
   const prefixes = new Set<string>();

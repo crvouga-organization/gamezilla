@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
 import {
   HARNESS_STATS_EPOCH,
   HarnessDb,
   type HarnessDbOptions,
-} from '@pkgs/db-indexes-root-harness-ts/db';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+} from '@platform/db-indexes-harness/db';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   AccessPath,
   IndexInfo,
   OwnedMeta,
   ReconcileReport,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

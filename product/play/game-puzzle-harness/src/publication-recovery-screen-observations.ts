@@ -1,4 +1,4 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
 import { within } from '@solidjs/testing-library';
 import { openContentPlace, openLibraryEntry } from './content-screen-places';
 import { contentWait, waitForContent } from './content-sync';

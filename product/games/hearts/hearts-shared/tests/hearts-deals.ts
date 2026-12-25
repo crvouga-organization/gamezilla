@@ -1,5 +1,5 @@
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
 
 const RANKS = '23456789TJQKA';
 const suit = (letter: string): string =>

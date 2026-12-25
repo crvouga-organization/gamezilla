@@ -1,28 +1,28 @@
 {
-  "name": "@pkgs/room-adapter-durable-object-harness-ts",
+  "name": "@platform/room-adapter-durable-object-harness",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
     "@opentelemetry/sdk-trace-base": "catalog:",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/observability-root-server-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/room-adapter-durable-object-server-ts": "workspace:*",
-    "@pkgs/room-adapter-durable-object-shared-ts": "workspace:*",
-    "@pkgs/room-adapter-memory-shared-ts": "workspace:*",
-    "@pkgs/room-root-harness-ts": "workspace:*",
-    "@pkgs/room-root-server-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/room-adapter-durable-object-server": "workspace:*",
+    "@platform/room-adapter-durable-object-shared": "workspace:*",
+    "@platform/room-adapter-memory-shared": "workspace:*",
+    "@platform/room-harness": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

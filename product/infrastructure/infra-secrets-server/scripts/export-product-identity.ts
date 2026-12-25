@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem process environment
 import { appendFileSync } from 'node:fs';
-import { configuredIdentity } from '@libs/product-brand-shared-ts/identity-input';
+import { configuredIdentity } from '@product/product-brand-shared/identity-input';
 
 const mode = process.env['PRODUCT_IDENTITY_MODE'] ?? 'fixture';
 if (mode !== 'fixture' && mode !== 'configured')

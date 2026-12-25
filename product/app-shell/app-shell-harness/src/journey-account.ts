@@ -1,22 +1,25 @@
 import { expect } from 'bun:test';
+import { dismissDialogOutcome } from '@platform/ui-testing-shared/dismiss-dialog-outcome';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import { ageUsername } from '@product/profile-harness/age-username';
+import {
+  openProfileEdit,
+  setUsername,
+} from '@product/profile-harness/profile-actions';
+import { readProfileUsernameShown } from '@product/profile-harness/profile-ui-reads';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import {
   dismissSignedIn,
   openSignInModal,
   signedInToastShown,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
-import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
-import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
+} from '@product/test-world-harness/auth-actions';
+import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import {
-  openProfileEdit,
-  setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { readProfileUsernameShown } from '@libs/profile-harness-ts/profile-ui-reads';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import { dismissDialogOutcome } from '@pkgs/ui-testing-root-shared-ts/dismiss-dialog-outcome';
+  actorEmail,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
+import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
 import { type Device, device } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';

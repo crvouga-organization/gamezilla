@@ -1,9 +1,9 @@
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   gameCommandArgs,
   gameCommandPrefetchTopics,

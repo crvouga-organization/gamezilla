@@ -1,13 +1,13 @@
-import { createChessModule } from '@libs/chess-puzzle-harness-ts/chess-module';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { RoomArgs } from '@pkgs/room-root-harness-ts/args';
-import { ROOM_ARGS, ROOM_DRAW } from '@pkgs/room-root-harness-ts/args';
+import type { RoomArgs } from '@platform/room-harness/args';
+import { ROOM_ARGS, ROOM_DRAW } from '@platform/room-harness/args';
 import {
   bootRoomHarness,
   roomSystemCatalog,
-} from '@pkgs/room-root-harness-ts/boot';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import type { RoomApp } from '@pkgs/room-root-harness-ts/scenario-app';
+} from '@platform/room-harness/boot';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import type { RoomApp } from '@platform/room-harness/scenario-app';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { createChessModule } from '@product/chess-puzzle-harness/chess-module';
 
 const ChessModule = createChessModule(() => 0);
 

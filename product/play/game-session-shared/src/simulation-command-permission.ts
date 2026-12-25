@@ -1,17 +1,17 @@
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_SERVICE_GRANT } from '@platform/room-shared/service-identity';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
+} from '@product/game-matchmaking-shared/match-room';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_SERVICE_GRANT } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/game-simulation-shared/simulation-messages';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import { SubmitMatchSimulationInput } from './simulation-match-input';
 import {
   CheckpointLocalSimulation,

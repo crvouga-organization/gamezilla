@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { usePuzzleClock } from '@libs/game-puzzle-client-ts/use-puzzle-clock';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { usePuzzleClock } from '@product/game-puzzle-client/use-puzzle-clock';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
 import { cleanup } from '@solidjs/testing-library';
 import {
   type Accessor,

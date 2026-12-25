@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sync-engine-snapshots-client-ts",
+  "name": "@platform/sync-engine-snapshots-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": false,
@@ -11,22 +11,22 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/equal-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-results-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/equal-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

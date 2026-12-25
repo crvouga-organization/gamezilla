@@ -1,21 +1,21 @@
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   clockLeftMs,
   clockLowOnTime,
   clockRunning,
   lowOnTimeAtMs,
   sideToMove,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
 import {
   clockCountdownCue,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { useGameMark, WARNED_GAME } from './use-game-mark';
 import { useOfflineSince } from './use-offline-since';

@@ -1,8 +1,8 @@
+import { identityArtwork } from '@platform/ui-evidence-shared/documents';
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
-import { identityArtwork } from '@pkgs/ui-evidence-shared-ts/documents';
+} from '@product/product-identity-shared/product-identity';
 
 function productDescription(name: string): string {
   return `${name} is a place to play board and puzzle games with friends, including chess, in the browser.`;

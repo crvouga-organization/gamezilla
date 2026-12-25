@@ -5,18 +5,18 @@ import {
   providerEvent,
   releasePaymentConfirmations,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
+} from '@product/billing-harness/billing-actions';
 import {
   billingButtonVisible,
   billingNotice,
   billingTier,
-} from '@libs/billing-harness-ts/billing-reads';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SHOWN_WAIT = { maxMs: 30_000, stepMs: 1_000 } as const;

@@ -1,4 +1,4 @@
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 
 const DEFAULT_CACHE_TTL_MS = 2_500;
 const DEFAULT_MAX_ENTRIES = 2_048;

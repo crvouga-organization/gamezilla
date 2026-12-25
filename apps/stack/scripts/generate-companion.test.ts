@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { NormalizeCompanionSpeechOptions } from '@pkgs/tts-elevenlabs-server-ts/normalize-speech';
+import type { NormalizeCompanionSpeechOptions } from '@product/companion-audio-server/normalize-speech';
 import { createCompanionNormalizer } from './generate-companion';
 
 test('companion normalizer resolves ffmpeg lazily once and forwards its path', async () => {

@@ -1,7 +1,7 @@
 import type {
   ProductHarnessPaletteCommand,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
+} from '@platform/test-console-shared/ports';
 
 function collectIds(session: ProductHarnessSession): string[] {
   const ids = [session.loadBalancer.id, ...session.servers.keys()];

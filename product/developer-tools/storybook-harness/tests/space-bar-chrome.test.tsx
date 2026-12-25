@@ -1,10 +1,10 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   SpaceShell,
   type SpaceShellChrome,
-} from '@pkgs/space-ui-client-ts/space-shell';
-import { SpaceStageTemplate } from '@pkgs/space-ui-client-ts/space-stage-template';
+} from '@product/space-ui-client/space-shell';
+import { SpaceStageTemplate } from '@product/space-ui-client/space-stage-template';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

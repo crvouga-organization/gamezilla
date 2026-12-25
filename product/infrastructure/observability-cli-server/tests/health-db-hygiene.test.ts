@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import type { DbHygieneSnapshot } from '@platform/observability-cli-shared/db-hygiene';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   type HealthDbHygieneSession,
   queryProductionDbHygiene,
-} from '@pkgs/observability-cli-server-ts/health-db-hygiene';
-import type { DbHygieneSnapshot } from '@pkgs/observability-cli-shared-ts/db-hygiene';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/observability-cli-server/health-db-hygiene';
 
 const EMPTY_SNAPSHOT: DbHygieneSnapshot = {
   statementsAvailable: true,

@@ -1,9 +1,9 @@
-import { keptContracts } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { keptContracts } from '@platform/storage-scenarios-harness/kept-contracts';
 import type { World } from './browser-world';
 import { judgeWork } from './judge-work';
 
-const CLIENT_TESTS = 'pkgs/sql-client-sqlite-web-client-ts/tests';
-const SHARED_TESTS = 'pkgs/sql-client-sqlite-web-shared-ts/tests';
+const CLIENT_TESTS = 'platform/sql/sql-client-sqlite-web-client/tests';
+const SHARED_TESTS = 'platform/sql/sql-client-sqlite-web-shared/tests';
 
 export const BROWSER_INVARIANTS = keptContracts(
   {
@@ -48,7 +48,7 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every piece of work since the last loss',
       severity: 'critical',
       evidence: 'the work that is missing',
-      basis: 'specs/spaces/space-needs-connection.feature',
+      basis: 'product/spaces/specs/space-needs-connection.feature',
       trust: 'proven',
     },
     {
@@ -126,7 +126,7 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every read',
       severity: 'high',
       evidence: 'the work that the read does not show',
-      basis: 'specs/app-shell/data-copies.feature',
+      basis: 'product/app-shell/specs/data-copies.feature',
       trust: 'provisional',
     },
     {

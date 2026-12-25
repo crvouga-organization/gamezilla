@@ -1,6 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { ServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+import type { Clock } from '@platform/clock-shared/types';
+import type { ServiceRecorder } from '@platform/observability-shared/experience-metrics';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 
 const NOTICES_TABLE = 'notifications';
 

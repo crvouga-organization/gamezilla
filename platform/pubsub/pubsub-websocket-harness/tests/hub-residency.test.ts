@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   createHubDurableObjectClass,
   type HubDurableObjectState,
-} from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
-import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
+} from '@platform/pubsub-websocket-server/durable-object-hub';
+import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
 
 const emptyHubState: HubDurableObjectState = {
   storage: {

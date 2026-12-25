@@ -1,5 +1,5 @@
-import { gamePreferences } from '@libs/game-menu-client-ts/game-preferences';
 import { t } from '@lingui/core/macro';
+import { gamePreferences } from '@product/game-menu-client/game-preferences';
 import { type Accessor, createMemo } from 'solid-js';
 
 const battleship = gamePreferences('battleship');

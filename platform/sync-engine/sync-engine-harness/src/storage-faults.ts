@@ -1,4 +1,4 @@
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { unsafe } from '@platform/sql-shared/sql';
 
 import type { BootedHarnessKernel } from './types';
 

@@ -1,29 +1,29 @@
 // @io-wall-ok clock
 
-import type { AnimationFramePort } from '@libs/app-env-client-ts/client-env';
-import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import type { AnimationFramePort } from '@product/app-env-client/client-env';
+import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
   deferredModule,
-} from '@libs/app-root-client-ts/create-client';
-import { stageFullRuntime } from '@libs/app-root-client-ts/turn-gap';
-import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
-import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
-import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
+} from '@product/app-root-client/create-client';
+import { stageFullRuntime } from '@product/app-root-client/turn-gap';
+import { wallClientEnv } from '@product/app-root-client/wall-client-env';
+import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
+import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
   APP_SUB_CLIENTS,
   onAppGamePluginsLoaded,
   preloadNavigation,
-} from '@libs/runtime-client-ts/app-sub-clients';
-import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+} from '@product/app-shell-client/app-sub-clients';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
+import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
 import {
   AfterReveal,
   ApplicationRewards,
   useBrowserOpening,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
@@ -43,7 +43,7 @@ export type FullBrowserAppProps = {
 };
 
 const appSubs = deferredModule(() =>
-  import('@libs/runtime-shared-ts/app-subs-boot').then((loaded) => {
+  import('@product/app-shell-shared/app-subs-boot').then((loaded) => {
     document.dispatchEvent(new Event('product-ready'));
     return loaded;
   })

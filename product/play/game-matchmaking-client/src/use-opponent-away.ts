@@ -1,10 +1,10 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   awayClaimAtMs,
   type MatchPresence,
   opponentAwaySince,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
-import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
+} from '@product/game-matchmaking-shared/match-presence';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
 import type { Accessor } from 'solid-js';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 

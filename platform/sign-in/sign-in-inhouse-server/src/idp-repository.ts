@@ -1,14 +1,14 @@
+import type { Clock } from '@platform/clock-shared/types';
 import {
   AUTH_LINK_TICKET_TTL_MS,
   AUTH_OAUTH_STATE_TTL_MS,
   AUTH_SESSION_TTL_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { pkceCodeVerifier } from '@pkgs/auth-inhouse-shared-ts/pkce';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
+import { pkceCodeVerifier } from '@platform/sign-in-inhouse-shared/pkce';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 export type IdpUserRow = {
   readonly id: string;

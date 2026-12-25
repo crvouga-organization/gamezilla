@@ -1,8 +1,8 @@
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { storedText } from '@product/moderation-shared/user-written';
+import { Handles } from '@product/test-ids-shared/handles';
+import { Entries } from '@product/ui-records-client/listing';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 
 function SearchResultRow(props: {

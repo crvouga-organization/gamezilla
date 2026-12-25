@@ -1,4 +1,4 @@
-import { storedContextId } from '@pkgs/conformance-server-ts/stored-contexts';
+import { storedContextId } from '@platform/conformance-server/stored-contexts';
 import type { SyntheticCheck } from './synthetic-checks';
 import { SYNTHETIC_CHECKS } from './synthetic-checks';
 
@@ -139,7 +139,7 @@ function contextIssues(
   const issues: string[] = [];
   if (SPEC_COVERAGE[context] === undefined && derived.length === 0) {
     issues.push(
-      `${context} has behavior but no live check is named after it and it has no entry in SPEC_COVERAGE (libs/observability-server-ts/src/spec-coverage.ts): name the live checks that exercise it in production`
+      `${context} has behavior but no live check is named after it and it has no entry in SPEC_COVERAGE (product/infrastructure/infra-observability-server/src/spec-coverage.ts): name the live checks that exercise it in production`
     );
   }
   issues.push(...uncountedIssues(context, derived, input.countedChecks));

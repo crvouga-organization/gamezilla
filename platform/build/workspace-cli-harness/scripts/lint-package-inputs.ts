@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-export const REPO_ROOT = resolve(import.meta.dir, '../../..');
+export const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export function listFiles(
   pathspec: readonly string[]
@@ -64,7 +64,7 @@ export function readSources(
 }
 
 export function commandFile(path: string): boolean {
-  const hooks = 'libs/tools-harness-ts/workspace/';
+  const hooks = 'platform/build/workspace-cli-harness/workspace/';
   if (path.startsWith(hooks))
     return /^[^/]+\.sh$/.test(path.slice(hooks.length));
   return /^(\.github\/(?:workflows\/(?!.+\.lock\.yml$).+|actions\/.+)\.ya?ml|mise-tasks\/[^/]+)$/.test(

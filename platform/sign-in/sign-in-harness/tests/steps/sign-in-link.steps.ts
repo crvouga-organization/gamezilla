@@ -1,20 +1,23 @@
 import { expect } from 'bun:test';
 import {
+  openEmailLinkNumber,
+  requestEmailLink,
+} from '@platform/sign-in-harness/sign-in-actions';
+import {
+  mailWorks,
+  startSigningIn,
+} from '@platform/sign-in-harness/sign-in-events';
+import {
   emailLinksMailed,
   latestEmailLink,
   signInMethodsOffered,
   signInMethodsOfferedTo,
-} from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
-import { lastOutcome, signedInUser } from '@pkgs/auth-inhouse-harness-ts/reads';
+} from '@platform/sign-in-inhouse-harness/email-link-reads';
 import {
-  openEmailLinkNumber,
-  requestEmailLink,
-} from '@pkgs/auth-root-harness-ts/sign-in-actions';
-import {
-  mailWorks,
-  startSigningIn,
-} from '@pkgs/auth-root-harness-ts/sign-in-events';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
+  lastOutcome,
+  signedInUser,
+} from '@platform/sign-in-inhouse-harness/reads';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { SignInSteps } from './world';
 import { device, Given, linkOf, ownEmailAddress, Then, When } from './world';
 

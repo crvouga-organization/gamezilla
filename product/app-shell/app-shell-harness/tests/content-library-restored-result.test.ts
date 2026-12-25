@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const RESULT_CLOSE = 'game-result-close';
 const SAVED: readonly [string, string] = [

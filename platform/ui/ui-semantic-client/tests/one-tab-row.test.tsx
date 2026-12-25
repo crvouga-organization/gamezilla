@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { TabsProps } from '@pkgs/ui-root-client-ts/tabs';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { TabsProps } from '@platform/ui-client/tabs';
 import type { ChoicePurpose } from '../src/interaction-policy';
 import { Topics } from '../src/semantic-section';
 import { TaskContext } from './task-context';

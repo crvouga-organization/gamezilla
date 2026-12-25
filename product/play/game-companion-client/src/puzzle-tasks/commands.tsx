@@ -1,6 +1,6 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type {

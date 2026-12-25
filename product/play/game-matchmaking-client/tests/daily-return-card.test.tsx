@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ReturnOffer } from '@libs/game-matchmaking-client-ts/return-to-game-offer';
+import { ReturnOffer } from '@product/game-matchmaking-client/return-to-game-offer';
 import { fireEvent } from '@solidjs/testing-library';
 import {
   frameFixture,

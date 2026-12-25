@@ -1,6 +1,6 @@
-import { isHttpAbortError } from '@pkgs/http-client-shared-ts/errors';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { isHttpAbortError } from '@platform/http-client-shared/errors';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import { requestOutcome } from './experience-rules';
 
 const TELEMETRY_PATH = '/api/observability/';

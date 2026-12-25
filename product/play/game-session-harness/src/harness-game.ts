@@ -1,27 +1,27 @@
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { assertGameClientDefinitions } from '@libs/game-menu-client-ts/game-client';
-import type {
-  GameRegistration,
-  TurnGameDefinition,
-} from '@libs/game-session-shared-ts/game-definition';
-import { assertGameDefinitions } from '@libs/game-session-shared-ts/game-definition';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import type {
   DealtHandsRules,
   GameRules,
   GameSetups,
   GameWinner,
   TurnGameCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   GAME_SIDES,
   gameSides,
   offeredCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
+import type {
+  GameRegistration,
+  TurnGameDefinition,
+} from '@product/game-session-shared/game-definition';
+import { assertGameDefinitions } from '@product/game-session-shared/game-definition';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import { assertOptionalLines } from './harness-game-line-checks';
 import { assertPuzzlesAgree } from './harness-game-puzzle-checks';
 import type { KnownPuzzles, PuzzleFixture } from './known-puzzles';

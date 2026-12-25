@@ -48,7 +48,7 @@ const result = await build({
       load(id) {
         if (id !== fixture) return null;
         return [
-          "import { Trans } from '@pkgs/lingui-solid-client-ts/macro';",
+          "import { Trans } from '@platform/lingui-solid-client/macro';",
           'const GameFact = (props) => props.label;',
           'export const unrated = () => <GameFact label={<Trans>Unrated</Trans>} />;',
         ].join('\n');

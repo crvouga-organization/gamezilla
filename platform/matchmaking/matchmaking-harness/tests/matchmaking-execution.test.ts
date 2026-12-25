@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { deviceRange } from '@pkgs/matchmaking-root-harness-ts/devices';
+} from '@platform/deterministic-scenario-shared/replay';
+import { deviceRange } from '@platform/matchmaking-harness/devices';
 import {
   answerIsLost,
   changeRange,
   requestArrivesAgain,
   statementFails,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+} from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 
 test('a lost commit reply, a failed statement and a delayed retry survive JSON replay', async () => {
   await using script = await MATCHMAKING_TARGET.open(

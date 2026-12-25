@@ -1,11 +1,11 @@
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, onCleanup, type ParentProps } from 'solid-js';
 
-export { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+export { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 
 const SecureStorageContext = defineContext<SecureStorage>('SecureStorage');
 

@@ -1,7 +1,9 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { gameSessionAwaySince } from '@libs/game-session-shared-ts/game-session-absence';
-import { GameSessionAvailableAttr } from '@libs/game-session-shared-ts/game-session-availability';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { gameSessionAwaySince } from '@product/game-session-shared/game-session-absence';
+import { GameSessionAvailableAttr } from '@product/game-session-shared/game-session-availability';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   type GameSession,
   type GameSessionSide,
@@ -11,25 +13,23 @@ import {
   gameSessionTerminal,
   gameSessionUnderWay,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { AppPermission } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
-import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
+} from '@product/game-session-shared/game-session-state';
+import type { AppPermission } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import { useSpaceDecision } from '@product/spaces-client/use-space-decision';
+import { useSpacePeople } from '@product/spaces-client/use-space-people';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
+} from '@product/spaces-client/use-space-room-selector';
 import {
   SpaceMembersRoomAttr,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-shared/space-members-messages';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { gameSessionChoiceWaits } from './game-session-waiting-move';
 import { useGameSessionCan } from './use-game-session-can';

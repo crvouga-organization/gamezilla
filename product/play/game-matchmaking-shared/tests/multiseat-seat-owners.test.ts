@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   multiplayerSeatOwners,
   rotatedSeatOwners,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
 import { multiseatGame } from './multiseat-fixture';
 
 const three = ['white', 'black', 'red'] as const;

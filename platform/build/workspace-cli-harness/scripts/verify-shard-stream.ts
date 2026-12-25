@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { taskBudgetSeconds } from './verify-budget';
 import type { StreamSnapshot } from './verify-shard-diagnosis';
 import type { VerifyTask } from './verify-shards';
@@ -89,7 +89,7 @@ function dependenciesFinished(
 
 function isBrowserPass(event: StreamEvent): boolean {
   return (
-    event.source.startsWith('@apps/product-ts#test:release-journeys:') &&
+    event.source.startsWith('@apps/stack#test:release-journeys:') &&
     event.text.startsWith('production-browser PASS ')
   );
 }

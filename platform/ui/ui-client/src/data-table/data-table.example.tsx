@@ -1,13 +1,10 @@
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import {
-  DataTable,
-  type DataTableProps,
-} from '@pkgs/ui-root-client-ts/data-table';
-import { PauseIcon, PlayIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { Badge } from '@platform/ui-client/badge';
+import { DataTable, type DataTableProps } from '@platform/ui-client/data-table';
+import { PauseIcon, PlayIcon } from '@platform/ui-client/icons';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import type { TableColumn } from '@platform/ui-client/table';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

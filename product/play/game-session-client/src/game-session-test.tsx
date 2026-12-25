@@ -1,6 +1,6 @@
-import { TEST_HOOKS_ENABLED } from '@libs/app-config-shared-ts/test-hooks';
-import { gameSessionChoiceSchema } from '@libs/game-session-shared-ts/game-session-choice';
-import { SessionConformance } from '@pkgs/game-ui-client-ts/game-command';
+import { TEST_HOOKS_ENABLED } from '@product/app-config-shared/test-hooks';
+import { gameSessionChoiceSchema } from '@product/game-session-shared/game-session-choice';
+import { SessionConformance } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { gameSessionCanMove } from './game-session-can-move';

@@ -4,7 +4,7 @@ import {
   createFitObserver,
   scheduleFitSettle,
   scheduleFrameBatch,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
+} from '@platform/ui-client/observe-element-resize';
 
 function manualFrames() {
   const frames = new Map<number, FrameRequestCallback>();

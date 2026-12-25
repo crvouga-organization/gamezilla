@@ -6,7 +6,7 @@ import {
   scoreUserSearchMatch,
   typoAnchorChunks,
   userSearchHighlightQuery,
-} from '@libs/user-search-shared-ts/user-search-match';
+} from '@product/user-search-shared/user-search-match';
 
 const ALICE: SearchableUserFields = {
   userId: 'd33ab2aa-39c4-4513-926a-afc1023cb888',

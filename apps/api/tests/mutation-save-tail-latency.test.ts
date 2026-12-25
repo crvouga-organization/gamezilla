@@ -3,28 +3,28 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createServer } from '@libs/app-root-server-ts/create-server';
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
-import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { createServer } from '@product/app-root-server/create-server';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 const GUEST_ID = '11111111-1111-4111-8111-111111111111';
 const GUEST_DEVICE_ID = '22222222-2222-4222-8222-222222222222';

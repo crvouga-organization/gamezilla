@@ -1,7 +1,7 @@
-import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import { TableParticipants } from '@pkgs/game-ui-client-ts/participants';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Playfield } from '@product/game-ui-client/game-activity';
+import { TurnActions } from '@product/game-ui-client/game-command';
+import { TableParticipants } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

@@ -1,9 +1,9 @@
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
 import {
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 
 export type MatchSimulationControl = {
   readonly spaceId: string;

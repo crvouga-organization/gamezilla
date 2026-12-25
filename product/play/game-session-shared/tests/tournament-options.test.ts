@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { newGameSession } from '../src/game-session-state';
 import {
   ChangeTournament,

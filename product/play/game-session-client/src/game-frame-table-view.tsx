@@ -1,14 +1,14 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { GameCommand } from '@product/game-ui-client/game-command';
 import {
   Player,
   Players,
   TableParticipant,
   TimeLeft,
-} from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';

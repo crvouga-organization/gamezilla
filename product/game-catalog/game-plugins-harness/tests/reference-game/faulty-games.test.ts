@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
 import type {
   BotDifficulty,
   GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
 import { COUNTING_RACE_FIXTURES } from './counting-race-fixtures';
 import {
   COUNTING_RACE_GAME,

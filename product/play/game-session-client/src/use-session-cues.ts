@@ -1,27 +1,27 @@
+import { createTimedValue } from '@platform/clock-client/solid';
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   gameSessionOutcomeReason,
   gameSessionWinners,
-} from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-shared/game-session-outcome';
 import {
   type GameSession,
   gameSessionPlayingSide,
   gameSessionTimeLeft,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionEarlyEndOf } from '@libs/game-session-shared-ts/game-session-withdrawal';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+} from '@product/game-session-shared/game-session-state';
+import { gameSessionEarlyEndOf } from '@product/game-session-shared/game-session-withdrawal';
 import {
   type GameCueEnding,
   type GameCueMoment,
   type GameCuePhase,
   IDLE_MOMENT,
-} from '@pkgs/turn-game-client-ts/game-cue-moments';
+} from '@product/turn-game-client/game-cue-moments';
 import {
   clockCountdownCue,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/game-cue-port';
+import { useGameCues } from '@product/turn-game-client/use-game-cues';
 import {
   type Accessor,
   createEffect,

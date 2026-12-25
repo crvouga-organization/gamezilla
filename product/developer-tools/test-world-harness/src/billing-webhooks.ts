@@ -1,9 +1,9 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   NotificationGate,
   NotificationRoute,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
+} from '@platform/test-runtime-shared/notification-policy';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import type { StripeWebhookEvent } from 'emulates/stripe';
 import Stripe from 'stripe';
 import { HARNESS_NOTIFICATION_CHANNELS } from './notification-channels';

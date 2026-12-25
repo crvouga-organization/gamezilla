@@ -1,18 +1,21 @@
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Pane } from '@pkgs/ui-root-client-ts/pane';
-import { Spacer } from '@pkgs/ui-root-client-ts/spacer';
-import { Toolbar } from '@pkgs/ui-root-client-ts/toolbar';
-import type { CodeToken } from '@pkgs/ui-root-shared-ts/code-editor-types';
-import { Activate, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Options } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { Pane } from '@platform/ui-client/pane';
+import { Spacer } from '@platform/ui-client/spacer';
+import { Toolbar } from '@platform/ui-client/toolbar';
+import {
+  Activate,
+  Command,
+} from '@platform/ui-semantic-client/semantic-action';
+import { Options } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Details,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Setting } from '@platform/ui-semantic-client/semantic-status';
+import type { CodeToken } from '@platform/ui-shared/code-editor-types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For, Match, Switch } from 'solid-js';
 import type { CompletionCatalog } from './query-completion';

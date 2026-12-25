@@ -1,7 +1,7 @@
-import { indexFromSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardBox } from '@pkgs/chess-board-root-shared-ts/board-box';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+import { indexFromSquare } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
+import type { BoardBox } from '@product/chess-board-shared/board-box';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import type { ChessBoardModel } from './create-chess-board-model';
 
 type Direction = Parameters<NonNullable<ChessBoardProps['onBrowse']>>[0];

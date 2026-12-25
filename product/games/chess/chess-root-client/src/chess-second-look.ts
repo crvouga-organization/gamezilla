@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { isRegretted } from '@platform/turn-game-shared/game-companion';
 import {
   ChessGameReviewer,
   type ChessReviewMove,
   type ChessVerdict,
-} from '@pkgs/chess-companion-shared-ts/game-review';
-import { isRegretted } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/chess-companion-shared/game-review';
 
 const GLANCE_NODES = 12_000;
 const SECOND_LOOK_NODES = 40_000;

@@ -1,12 +1,12 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
-import { useHoverCapable } from '@pkgs/ui-root-client-ts/media-query';
+import { useTimers } from '@platform/clock-client/solid';
+import { KeyHints } from '@platform/ui-client/key-hints';
+import { useHoverCapable } from '@platform/ui-client/media-query';
 import {
   onInputInterrupted,
   useKeyMapShortcuts,
   useShortcutHintsVisible,
-} from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/use-document-shortcuts';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {

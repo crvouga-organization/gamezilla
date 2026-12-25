@@ -2,8 +2,8 @@
 
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { enterDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-entry';
-import { superviseDev } from '@pkgs/dev-owner-server-ts/dev-owner-supervisor';
+import { enterDevOwner } from '@platform/dev-owner-server/dev-owner-entry';
+import { superviseDev } from '@platform/dev-owner-server/dev-owner-supervisor';
 import {
   appLink,
   type BootPhase,
@@ -233,7 +233,10 @@ function announce(launch: LaunchState, withWeb: boolean): void {
   if (launch.ready) return;
   const manifest = readManifestSummary(manifestPath(repoRoot, INSTANCE));
   const storybookSummary = readStorybookSummary(
-    join(repoRoot, 'pkgs/ui-root-harness-ts/.cache/storybook-dev.json')
+    join(
+      repoRoot,
+      'product/developer-tools/storybook-harness/.cache/storybook-dev.json'
+    )
   );
   const product = appLink(manifest, launch.sinceMs);
   const storybook = storybookLink(storybookSummary, alive);
@@ -254,7 +257,7 @@ function superviseDevTurbo(
     join(repoRoot, 'node_modules/.bin/turbo'),
     [
       'run',
-      '@apps/product-ts#dev',
+      '@apps/stack#dev',
       '--continue=never',
       '--env-mode=loose',
       `--concurrency=${String(TASK_SLOTS)}`,

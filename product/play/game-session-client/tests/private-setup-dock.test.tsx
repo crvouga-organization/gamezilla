@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { frameProps, mountFrame, setupProps } from './frame-fixture';
 

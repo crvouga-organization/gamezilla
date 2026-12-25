@@ -1,20 +1,20 @@
-import type {
-  ContentKind,
-  ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import type {
-  ContentBuildPlace,
-  ContentHistoryPlace,
-  ContentPlayPlace,
-} from '@libs/puzzle-draft-client-ts/content-places';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Alerts,
   Failure,
   Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type {
+  ContentKind,
+  ContentRevision,
+} from '@product/game-puzzle-shared/content-types';
+import type {
+  ContentBuildPlace,
+  ContentHistoryPlace,
+  ContentPlayPlace,
+} from '@product/puzzle-draft-client/content-places';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

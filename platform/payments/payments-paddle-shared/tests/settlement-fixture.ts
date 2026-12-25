@@ -1,8 +1,8 @@
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
+} from '@platform/payments-shared/contract-fixtures';
 
 export const customer = 'ctm_alice';
 export const transaction = 'txn_1';

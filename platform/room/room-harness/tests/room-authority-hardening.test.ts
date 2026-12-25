@@ -1,30 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+import { isPlainRecord } from '@platform/message-shared/message';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
+} from '@platform/room-harness/game-room';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
 import {
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
-} from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/room-shared/builtin';
 import {
   fireDueSchedules,
   ScheduleRuntime,
-} from '@pkgs/room-root-shared-ts/schedule-runtime';
+} from '@platform/room-shared/schedule-runtime';
 import {
   ROOM_SERVICE_GRANT,
   ROOM_SERVICE_IDENTITY,
-} from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/service-identity';
 import {
   isClientCommandId,
   MAX_WIRE_ID_LENGTH,
   parseClientToServerWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 import {
   addOneCommand,
   connectPerson,

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { FailureKind } from '@pkgs/deterministic-scenario-shared-ts/failure';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { FailureKind } from '@platform/deterministic-scenario-shared/failure';
 import {
   describeFailure,
   isTestInfrastructureFrame,
   JudgedError,
   productFrame,
-} from '@pkgs/deterministic-scenario-shared-ts/failure';
+} from '@platform/deterministic-scenario-shared/failure';
 
 const SITE = { phase: 'steps', step: 0, action: null, virtualMs: 0 } as const;
 
@@ -104,10 +104,10 @@ test('a failure describes the first cause, not the wrapper around it', () => {
 
 test('test code and product code are told apart by their path', () => {
   const frames = [
-    'pkgs/deterministic-scenario-shared-ts/src/system-session.ts:9 takeStep',
-    'pkgs/room-root-harness-ts/src/clients.ts:4 attach',
-    'pkgs/room-root-server-ts/tests/log.test.ts:2 <anonymous>',
-    'pkgs/room-root-server-ts/src/log.ts:7 append',
+    'platform/testing/deterministic-scenario-shared/src/system-session.ts:9 takeStep',
+    'platform/room/room-harness/src/clients.ts:4 attach',
+    'platform/room/room-server/tests/log.test.ts:2 <anonymous>',
+    'platform/room/room-server/src/log.ts:7 append',
   ];
   expect(frames.map(isTestInfrastructureFrame)).toEqual([
     true,
@@ -116,14 +116,14 @@ test('test code and product code are told apart by their path', () => {
     false,
   ]);
   expect(productFrame(frames)).toBe(
-    'pkgs/room-root-server-ts/src/log.ts:7 append'
+    'platform/room/room-server/src/log.ts:7 append'
   );
   expect(productFrame(frames.slice(0, 3))).toBeNull();
 });
 
 test('a crash in a moved package keeps the recorded source and fingerprint', () => {
   const legacy = ['pkgs', 'clock-shared-ts', 'src', 'wall.ts'].join('/');
-  const current = import.meta.resolve('@pkgs/clock-shared-ts/wall');
+  const current = import.meta.resolve('@platform/clock-shared/wall');
   const crashAt = (file: string) =>
     failed(thrownAt('jammed', `now (${file}:10:3)`), 'crash', null);
   const recorded = crashAt(`/before/${legacy}`);

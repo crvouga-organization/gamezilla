@@ -10,7 +10,7 @@ import { activeSpan } from './span';
 
 type CorrelatedLogEvent = DiagnosticLog;
 
-const LOG_EVENT_BRIDGE = Symbol.for('@pkgs/observability.log-event');
+const LOG_EVENT_BRIDGE = Symbol.for('@platform/observability.log-event');
 
 export function installLogEventBridge(): void {
   Reflect.set(globalThis, LOG_EVENT_BRIDGE, recordLogEvent);

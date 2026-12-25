@@ -1,4 +1,4 @@
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { P } from '@platform/ui-client/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { DesignSystemProvider } from './design-system-provider';
 

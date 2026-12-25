@@ -1,8 +1,8 @@
 import type {
   BunWebView,
   BunWebViewClick,
-} from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
-import { passClick } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+} from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { passClick } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 
 type ChromeView = BunWebView &
   Pick<Bun.WebView, 'url' | 'title' | 'loading' | 'cdp'>;

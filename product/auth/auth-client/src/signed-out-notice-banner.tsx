@@ -1,6 +1,6 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Interruption } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Interruption } from '@platform/ui-semantic-client/semantic-session';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

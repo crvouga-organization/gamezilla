@@ -1,16 +1,16 @@
-import { contentTap } from '@libs/game-puzzle-harness-ts/content-journey-device';
-import {
-  startJourneyAttempt,
-  waitForJourneyPosition,
-} from '@libs/game-puzzle-harness-ts/content-journey-playing';
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import type { JourneyWorld } from '@libs/runtime-harness-ts/journey-types';
-import { openSokobanLibrary } from '@libs/runtime-harness-ts/sokoban-authoring-journey';
-import { observeSokobanJourneyCounts } from '@libs/sokoban-harness-ts/sokoban-journey-board';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-gestures';
+import type { JourneyWorld } from '@product/app-shell-harness/journey-types';
+import { openSokobanLibrary } from '@product/app-shell-harness/sokoban-authoring-journey';
+import { contentTap } from '@product/game-puzzle-harness/content-journey-device';
+import {
+  startJourneyAttempt,
+  waitForJourneyPosition,
+} from '@product/game-puzzle-harness/content-journey-playing';
+import { observeSokobanJourneyCounts } from '@product/sokoban-harness/sokoban-journey-board';
 import { refuseStepSave, reopenAttempt } from './sokoban-retry';
 
 type World = JourneyWorld & { memo: Map<string, unknown> };

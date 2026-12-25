@@ -1,4 +1,4 @@
-import { GOOGLE_PROVIDER } from '@libs/auth-shared-ts/auth-entities';
+import { GOOGLE_PROVIDER } from '@product/auth-shared/auth-entities';
 
 const PROVIDER_LABELS: Record<string, string> = {
   [GOOGLE_PROVIDER]: 'Google',

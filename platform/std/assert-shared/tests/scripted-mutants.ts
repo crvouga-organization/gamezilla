@@ -1,11 +1,11 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const assertFile = 'pkgs/assert-root-shared-ts/src/assert.ts';
-const crashFile = 'pkgs/assert-root-shared-ts/src/crash.ts';
-const presentFile = 'pkgs/assert-root-shared-ts/src/present.ts';
+const assertFile = 'platform/std/assert-shared/src/assert.ts';
+const crashFile = 'platform/std/assert-shared/src/crash.ts';
+const presentFile = 'platform/std/assert-shared/src/present.ts';
 const testFile = 'tests/assert.test.ts';
 const presentTest = 'tests/present.test.ts';
 

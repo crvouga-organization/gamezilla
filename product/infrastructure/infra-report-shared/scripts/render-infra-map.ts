@@ -1,29 +1,29 @@
 #!/usr/bin/env bun
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
-import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
-import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
 // @io-wall-ok filesystem process
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { deliveryOf, scriptsOf } from '@product/infra-shared/infra-delivery';
+import { buildInfraModel } from '@product/infra-shared/infra-model';
+import { workerAppOf } from '@product/infra-shared/infra-worker-app';
 import { renderInfraMap } from '../src/infra-render';
 import { systemOverview } from '../src/infra-system';
 
 const PKG_DIR = workspaceByName(
   readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
-  '@libs/infra-shared-ts'
+  '@product/infra-shared'
 ).directory;
 const REPO_ROOT = findWorkspaceRoot(PKG_DIR);
 const OUT_DIR = join(import.meta.dirname, '..', '.cache');
 const OUT_HTML = join(OUT_DIR, 'infra-map.html');
 const WORKFLOWS = '.github/workflows';
-const WRANGLER = 'apps/product-ts/wrangler.toml';
-const INFRA_TASKS = 'libs/infra-server-ts/package.json';
+const WRANGLER = 'apps/stack/wrangler.toml';
+const INFRA_TASKS = 'product/infrastructure/infra-server/package.json';
 
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 const SKIP = new Set(['.terraform', 'node_modules', '.cache']);

@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   BUG_REPORT_ID,
   BUG_REPORT_PATH,
@@ -9,8 +9,8 @@ import {
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
   UNKNOWN_ATTACHMENT_TYPE,
-} from '@pkgs/feedback-shared-ts/bug-report';
-import type { BugReportStore } from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/bug-report';
+import type { BugReportStore } from '@product/feedback-shared/types';
 import { boundedBodyStream } from './bounded-body';
 import { createBugReportIntake } from './bug-report-intake';
 

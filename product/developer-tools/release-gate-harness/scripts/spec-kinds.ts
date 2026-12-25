@@ -1,7 +1,7 @@
 import {
   PRODUCT_SPEC_FILE_NAMES,
   productSpecFileAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 
 export type BindingKind = {
   readonly field: 'decisions' | 'structures' | 'objectives';

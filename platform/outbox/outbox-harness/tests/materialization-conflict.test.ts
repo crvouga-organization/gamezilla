@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { CONFLICT_RETRY_ATTEMPTS } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { CONFLICT_RETRY_ATTEMPTS } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { openDueWork } from './due-work-fixture';
 
 function conflictAtCommit(db: SqlClient, failures: number, code: string) {

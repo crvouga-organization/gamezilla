@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import {
   MOBILE_RELEASE_SPEC as spec,
   MOBILE_VALIDATORS as validate,

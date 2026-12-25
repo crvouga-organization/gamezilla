@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import {
   BLOB_CHUNK_BYTES,
   BLOB_HEADERS,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-wire';
 import {
   type BlobRefusalCode,
   BlobRefusedError,
-} from '@pkgs/sync-engine-shared-ts/failures';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/failures';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { blobUploadStatus, completeBlob, storeBlobChunk } from './blob-upload';

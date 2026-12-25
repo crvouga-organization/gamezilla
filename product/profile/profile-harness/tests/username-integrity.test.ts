@@ -1,16 +1,15 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { validateUsername } from '@libs/profile-shared-ts/username';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/moderation-shared/policy';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { validateUsername } from '@product/profile-shared/username';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);
 

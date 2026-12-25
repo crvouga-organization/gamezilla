@@ -3,9 +3,9 @@ import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
 import type {
   TelemetryOptions,
   TelemetryRuntime,
-} from '@pkgs/observability-runtime-shared-ts/options';
-import { createProviderConfig } from '@pkgs/observability-runtime-shared-ts/provider-options';
-import { createSignals } from '@pkgs/observability-runtime-shared-ts/signals';
+} from '@platform/observability-runtime-shared/options';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
 
 export const CONTEXT_CAPABILITY = 'async-context' as const;
 

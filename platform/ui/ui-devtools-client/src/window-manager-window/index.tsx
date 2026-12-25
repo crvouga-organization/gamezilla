@@ -1,18 +1,18 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { ScrollView } from '@platform/ui-client/scroll-view';
 import {
   windowById,
   windowGroups,
   windowOfPanel,
   windowPanels,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import type { WindowRect } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-devtools-shared/window-layout';
+import type { WindowRect } from '@platform/ui-devtools-shared/window-layout-geometry';
+import { Command } from '@platform/ui-semantic-client/semantic-action';
 import {
   type Option,
   Options,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import styles from '../window-manager/window-manager.module.css';

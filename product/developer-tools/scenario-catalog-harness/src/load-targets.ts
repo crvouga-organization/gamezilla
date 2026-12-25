@@ -1,6 +1,6 @@
 // @io-wall-ok dynamic
 import { join } from 'node:path';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { REPOSITORY } from './catalog-files';
 import type { ScenarioGroup } from './scenario-groups';
 

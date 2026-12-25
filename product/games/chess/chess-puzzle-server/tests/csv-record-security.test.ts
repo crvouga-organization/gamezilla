@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { PuzzleRowIterator } from '@libs/chess-puzzle-server-ts/puzzle-row-iterator';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { PuzzleRowIterator } from '@product/chess-puzzle-server/puzzle-row-iterator';
 import fc from 'fast-check';
 
 async function readRecord(value: string): Promise<Record<string, unknown>> {

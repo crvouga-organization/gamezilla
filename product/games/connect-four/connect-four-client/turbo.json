@@ -4,17 +4,17 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/connect-four-shared-ts#src",
-        "@libs/game-menu-client-ts#src",
-        "@libs/how-to-play-client-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-client-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/game-board-ui-client-ts#src",
-        "@pkgs/game-ui-client-ts#src",
-        "@pkgs/turn-game-client-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@product/connect-four-shared#src",
+        "@product/game-board-ui-client#src",
+        "@product/game-menu-client#src",
+        "@product/game-ui-client#src",
+        "@product/how-to-play-client#src",
+        "@product/turn-game-client#src"
       ]
     }
   }

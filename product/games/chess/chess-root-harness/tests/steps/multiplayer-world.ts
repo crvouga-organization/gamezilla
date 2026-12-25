@@ -1,14 +1,14 @@
-import { playMultiplayerMove } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+import { playMultiplayerMove } from '@product/chess-root-harness/chess-multiplayer-board';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   acceptedMoves,
   matchedGameOf,
   pairMatchedGame,
   rememberBoardBeforeMove,
   resignedBySecond,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { openMatchedGame } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { openMatchedGame } from '@product/game-matchmaking-harness/opponent-seeking';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { multiplayerPeople } from './multiplayer-people';
 
 export function givenGame(

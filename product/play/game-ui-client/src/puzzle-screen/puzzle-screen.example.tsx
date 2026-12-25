@@ -1,9 +1,9 @@
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ScreenExampleFrame } from '@pkgs/ui-root-client-ts/fixtures/screen-example-frame';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+import { Button } from '@platform/ui-client/button';
+import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-frame';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { GameActions } from '@product/game-ui-client/game-section';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
+import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleBoard } from '../../storybook/fixtures/screen-example-game';

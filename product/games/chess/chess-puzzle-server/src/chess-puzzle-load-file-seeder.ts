@@ -1,13 +1,13 @@
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
 import type {
   DatabaseSeeder,
   DatabaseSeederContext,
-} from '@pkgs/db-migrate-shared-ts/database-seeder';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/db-seed-shared/database-seeder';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { parse } from 'csv-parse/sync';
 import { insertPuzzleBatch } from './fast-path';
 import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from './load-file-constants';

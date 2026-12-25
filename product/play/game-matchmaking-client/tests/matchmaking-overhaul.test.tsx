@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   liveClockLabel,
   liveClockStepMs,
-} from '@libs/game-matchmaking-client-ts/multiplayer-format';
-import { MultiplayerSeat } from '@libs/game-matchmaking-client-ts/multiplayer-seat';
-import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-status';
-import { ReturnOffer } from '@libs/game-matchmaking-client-ts/return-to-game-offer';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/game-matchmaking-client/multiplayer-format';
+import { MultiplayerSeat } from '@product/game-matchmaking-client/multiplayer-seat';
+import { MultiplayerStatus } from '@product/game-matchmaking-client/multiplayer-status';
+import { ReturnOffer } from '@product/game-matchmaking-client/return-to-game-offer';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, screen, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';

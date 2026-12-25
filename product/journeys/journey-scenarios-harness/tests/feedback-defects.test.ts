@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import {
   chooseToReport,
   describeBug,
   sendBugReport,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import {
   FEEDBACK_TARGET,
   feedbackTarget,
   openFeedback,
-} from '@pkgs/feedback-harness-ts/feedback-target';
+} from '@product/feedback-harness/feedback-target';
 
 knownDefectSuite([
   {

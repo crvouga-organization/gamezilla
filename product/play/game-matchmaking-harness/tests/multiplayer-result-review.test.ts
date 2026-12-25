@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { showMultiplayerMoveList } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
+import { showMultiplayerMoveList } from '@product/game-matchmaking-harness/multiplayer-places';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: battleship-watcher-result-covers-history

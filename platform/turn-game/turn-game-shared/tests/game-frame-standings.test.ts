@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   standingsByScore,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 
 const TABLE = ['white', 'black', 'red', 'blue'] as const;
 const POINTS: Readonly<Record<GameSide, number>> = {

@@ -1,21 +1,21 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
-import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
+import { FadeSwitch } from '@platform/ui-client/fade-switch';
+import { FocusTrap } from '@platform/ui-client/focus-trap';
+import { KeyboardShortcutScope } from '@platform/ui-client/keyboard-shortcut-scope';
 import {
   OverlayPortal,
   OverlayPortalProvider,
-} from '@pkgs/ui-root-client-ts/overlay-portal';
+} from '@platform/ui-client/overlay-portal';
 import {
   SurfaceStackProvider,
   SurfaceStackSlot,
   useIsTopSurface,
-} from '@pkgs/ui-root-client-ts/surface-stack';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+} from '@platform/ui-client/surface-stack';
+import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
 import {
   SURFACE_STACK_BASE,
   SURFACE_STACK_STEP,
-} from '@pkgs/ui-root-shared-ts/layers';
+} from '@platform/ui-shared/layers';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

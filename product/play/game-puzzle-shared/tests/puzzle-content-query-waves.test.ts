@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { puzzleContentAttemptsOwned } from '@libs/game-puzzle-shared-ts/attempt-query';
-import { puzzleContentDocumentsById } from '@libs/game-puzzle-shared-ts/content-document-query';
-import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { puzzleContentAttemptsOwned } from '@product/game-puzzle-shared/attempt-query';
+import { puzzleContentDocumentsById } from '@product/game-puzzle-shared/content-document-query';
+import { puzzleContentOwned } from '@product/game-puzzle-shared/content-queries';
 
 function createMockWaveCtx(
   respond: (q: Sql<unknown>) => readonly Record<string, unknown>[]

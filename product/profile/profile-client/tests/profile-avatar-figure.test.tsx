@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { ProfileAvatarFigure } from '@libs/profile-client-ts/profile-avatar-figure';
 import { setupI18n } from '@lingui/core';
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { imageName } from '@pkgs/a11y-shared-ts/name-rules';
-import { roleOf } from '@pkgs/a11y-shared-ts/roles';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { imageName } from '@platform/a11y-shared/name-rules';
+import { roleOf } from '@platform/a11y-shared/roles';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { ProfileAvatarFigure } from '@product/profile-client/profile-avatar-figure';
 
 import { render } from '@solidjs/testing-library';
 

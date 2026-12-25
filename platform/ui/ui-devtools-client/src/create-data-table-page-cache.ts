@@ -1,19 +1,19 @@
-import { createAsync } from '@pkgs/async-root-client-ts/solid';
-import { pageCacheKey } from '@pkgs/ui-devtools-shared-ts/data-table-metrics';
+import { createAsync } from '@platform/async-client/solid';
+import { pageCacheKey } from '@platform/ui-devtools-shared/data-table-metrics';
 import type {
   CacheMaps,
   PageView,
-} from '@pkgs/ui-devtools-shared-ts/data-table-page-load';
+} from '@platform/ui-devtools-shared/data-table-page-load';
 import {
   createCacheMaps,
   ensurePageLoad,
   entryToView,
-} from '@pkgs/ui-devtools-shared-ts/data-table-page-load';
+} from '@platform/ui-devtools-shared/data-table-page-load';
 import type {
   DataTableLoadPage,
   DataTableOrderDir,
   DataTablePageCacheEntry,
-} from '@pkgs/ui-devtools-shared-ts/data-table-types';
+} from '@platform/ui-devtools-shared/data-table-types';
 import {
   type Accessor,
   createEffect,

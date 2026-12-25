@@ -5,7 +5,7 @@ import {
   mouthKeyframes,
   reactionKeyframes,
   tokenizeSpeechPhonetics,
-} from '@pkgs/ui-root-client-ts/speaking-avatar/speech-choreography';
+} from '@platform/ui-client/speaking-avatar/speech-choreography';
 
 function scaleYFromTransform(value: unknown): number {
   const match = /scale\([^,]+,\s*([0-9.]+)\)/.exec(String(value));

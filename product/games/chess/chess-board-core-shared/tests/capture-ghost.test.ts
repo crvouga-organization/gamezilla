@@ -4,8 +4,8 @@ import {
   captureGhostForTransition,
   captureVictimSquare,
   resolveCaptureMove,
-} from '@pkgs/chess-board-core-shared-ts/capture-ghost';
-import { positionFromChess } from '@pkgs/chess-board-core-shared-ts/position';
+} from '@product/chess-board-core-shared/capture-ghost';
+import { positionFromChess } from '@product/chess-board-core-shared/position';
 import { Chess } from 'chess.js';
 
 describe('captureVictimSquare', () => {

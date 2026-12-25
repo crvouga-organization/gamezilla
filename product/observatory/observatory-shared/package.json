@@ -1,5 +1,5 @@
 {
-  "name": "@libs/observatory-shared-ts",
+  "name": "@product/observatory-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/db-schema-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -26,6 +26,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

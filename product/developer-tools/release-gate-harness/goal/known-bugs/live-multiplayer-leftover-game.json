@@ -1,4 +1,4 @@
 {
   "summary": "A reused monitor account resumed a failed run game and could not select a new opponent.",
-  "regressionTest": "libs/runtime-harness-ts/tests/multiplayer-search-loading.test.ts"
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-search-loading.test.ts"
 }

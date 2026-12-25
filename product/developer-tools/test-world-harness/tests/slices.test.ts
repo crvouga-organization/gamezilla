@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
+import type { SubClient } from '@product/app-module-client/client';
+import type { SubServer } from '@product/app-module-shared/server';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   composeHarnessSlices,
   PLATFORM_HARNESS_SLICES,
-} from '@libs/harness-ts/slices';
-import type { SubClient } from '@libs/sub-client-ts/client';
-import type { SubServer } from '@libs/sub-shared-ts/server';
+} from '@product/test-world-harness/slices';
 
 function client(name: string): SubClient {
   return { name, routes: [] };

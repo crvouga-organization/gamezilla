@@ -3,7 +3,7 @@ import {
   MAX_ATTACHMENT_BYTES,
   MAX_SCREENSHOT_BYTES,
   MAX_VIDEO_SOURCE_BYTES,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import { chosenVideo, createDevice, PNG, settle } from './support';
 
 test('an oversized video is compressed to fit and reaches the team', async () => {

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-export const DEV_VARS_PATH = join(REPO_ROOT, 'apps/product-api-ts/.dev.vars');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
+export const DEV_VARS_PATH = join(REPO_ROOT, 'apps/api/.dev.vars');
 
 function decodeDevVarValue(raw: string): string {
   const trimmed = raw.trim();

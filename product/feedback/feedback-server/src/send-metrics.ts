@@ -1,5 +1,5 @@
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
+import { createMetric } from '@platform/observability-shared/metric-contract';
 
 export const BUG_REPORT_SEND_OUTCOMES = ['taken', 'refused', 'failed'] as const;
 export type BugReportSendOutcome = (typeof BUG_REPORT_SEND_OUTCOMES)[number];

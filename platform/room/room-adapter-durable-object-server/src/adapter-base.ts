@@ -1,32 +1,32 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
-import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
+import { Assert } from '@platform/assert-shared/assert';
+import { present } from '@platform/assert-shared/present';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { serializeTraceContext } from '@platform/observability-shared/correlation';
+import { bindIdentity } from '@platform/observability-shared/identity-scope';
+import { withSpan } from '@platform/observability-shared/span';
+import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import {
   DoAlarmHub,
   openDoModuleSchedule,
-} from '@pkgs/room-adapter-durable-object-shared-ts/do-schedule';
-import { writeRoomSocketAttachment } from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
-import { roomDoKeyNs } from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
+} from '@platform/room-adapter-durable-object-shared/do-schedule';
+import { writeRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type {
   DurableObjectInstance,
   DurableObjectInstanceState,
   WebSocketUpgradeResponseInit,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { newWebSocketPair } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { decodeRoomGrants } from '@pkgs/room-root-server-ts/grants-header';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
+} from '@platform/room-adapter-durable-object-shared/types';
+import { newWebSocketPair } from '@platform/room-adapter-durable-object-shared/types';
+import { decodeRoomGrants } from '@platform/room-server/grants-header';
+import { RoomServer } from '@platform/room-server/room-server';
+import { exceedsClientFrameLimit } from '@platform/room-shared/bounds';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { isRealtimeClientFrame } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { isRealtimeClientFrame } from '@platform/room-shared/wire';
 import { createAuthorityTracker } from './authority-tracker';
 import type { WsMeta } from './hibernation-restore';
 import {

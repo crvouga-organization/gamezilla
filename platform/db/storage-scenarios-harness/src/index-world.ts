@@ -1,22 +1,22 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import { reportFindings } from '@pkgs/db-indexes-root-harness-ts/index-safety-invariants';
-import { MIGRATE_RECONCILE_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+import { assert } from '@platform/assert-shared/singleton';
+import { reportFindings } from '@platform/db-indexes-harness/index-safety-invariants';
+import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
+import { MIGRATE_RECONCILE_CONFIG } from '@platform/db-indexes-shared/config';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   DbPort,
   ParsedStatement,
   ReconcileReport,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import type { StoredIndex } from '@pkgs/db-schema-root-harness-ts/probe-statements';
+} from '@platform/db-indexes-shared/types';
+import type { StoredIndex } from '@platform/db-schema-harness/probe-statements';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   Ports,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/test-runtime-shared/runtime-types';
 import { NOTES_TABLES, PROTECTED_INDEXES } from './fixture-tables';
 import type { Findings } from './kept-contracts';
 import { breakRule, noFindings } from './kept-contracts';

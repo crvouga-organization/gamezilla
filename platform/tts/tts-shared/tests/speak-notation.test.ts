@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
-import { speakNotation } from '@pkgs/tts-root-shared-ts/speak-notation';
+import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
+import { speakNotation } from '@platform/tts-shared/speak-notation';
 
 test.each([
   ['Nf3 develops.', 'knight f3 develops.'],

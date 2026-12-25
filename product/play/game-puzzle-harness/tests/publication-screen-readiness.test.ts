@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { arrangeContentDraft } from '@libs/game-puzzle-harness-ts/content-actions';
-import { contentDiscoverable } from '@libs/game-puzzle-harness-ts/content-observations';
-import { contentEditionTitles } from '@libs/game-puzzle-harness-ts/content-publication-observations';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { publishThroughScreen } from '@libs/game-puzzle-harness-ts/publication-screen-actions';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { arrangeContentDraft } from '@product/game-puzzle-harness/content-actions';
+import { contentDiscoverable } from '@product/game-puzzle-harness/content-observations';
+import { contentEditionTitles } from '@product/game-puzzle-harness/content-publication-observations';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { publishThroughScreen } from '@product/game-puzzle-harness/publication-screen-actions';
 
 // regression: puzzle-publication-click-before-ready
 test('a cold publication screen waits for the saved copy before publishing River', async () => {

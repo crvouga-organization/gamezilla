@@ -1,13 +1,13 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   TileRack,
   type TileRackTile,
-} from '@pkgs/game-board-ui-client-ts/tile-rack';
+} from '@product/game-board-ui-client/tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
   type WordTileSquare,
-} from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+} from '@product/game-board-ui-client/word-tile-board';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

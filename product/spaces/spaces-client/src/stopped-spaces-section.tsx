@@ -1,13 +1,13 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { useEventTime } from '@platform/ui-semantic-client/semantic-status';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { useStoppedSpacesState } from './use-stopped-spaces';

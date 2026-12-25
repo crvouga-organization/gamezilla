@@ -1,5 +1,5 @@
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createSignal } from 'solid-js';
 
 export type ContentAttemptHint = {

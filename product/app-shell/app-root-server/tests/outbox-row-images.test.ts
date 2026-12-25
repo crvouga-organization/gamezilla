@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import {
-  drainAndNotifyOutbox,
-  setOutboxConsumerRegistry,
-} from '@libs/app-root-server-ts/outbox-drain';
-import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { PushMessage } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { PushMessage } from '@platform/sync-engine-shared/v2';
+import {
+  drainAndNotifyOutbox,
+  setOutboxConsumerRegistry,
+} from '@product/app-root-server/outbox-drain';
+import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
 import fc from 'fast-check';
 
 const notes = registerTables([

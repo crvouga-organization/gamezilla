@@ -1,26 +1,26 @@
-import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
-import {
-  OWN_EXTERNAL_ACCOUNTS_LIMIT,
-  readCachedOwnExternalAccounts,
-} from '@libs/auth-shared-ts/own-external-accounts-query';
-import {
-  type BillingSummaryValue,
-  billingSummary,
-} from '@libs/billing-shared-ts/billing-summary-query';
-import { governingRow } from '@libs/billing-shared-ts/governing-row';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import { readActiveAccountSubscriptions } from '@libs/permissions-shared-ts/read-access';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import type { ComposeCtx } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/payments-shared/subscription';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { ComposeCtx } from '@platform/sync-engine-results-shared/result-runner';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { billingCustomerLinkProvider } from '@product/auth-shared/external-account-providers';
+import {
+  OWN_EXTERNAL_ACCOUNTS_LIMIT,
+  readCachedOwnExternalAccounts,
+} from '@product/auth-shared/own-external-accounts-query';
+import {
+  type BillingSummaryValue,
+  billingSummary,
+} from '@product/billing-shared/billing-summary-query';
+import { governingRow } from '@product/billing-shared/governing-row';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
+import { readActiveAccountSubscriptions } from '@product/permissions-shared/read-access';
 import {
   BILLING_LIVE_READ_MAX_AGE_MS,
   BILLING_LIVE_READ_MAX_STALE_MS,

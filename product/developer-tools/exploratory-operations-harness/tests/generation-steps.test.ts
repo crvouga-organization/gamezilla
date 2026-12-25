@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readFindingsFile } from '@libs/exploratory-findings-server-ts/findings-file';
-import type { LaneReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
-import { readExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
+import { readFindingsFile } from '@product/exploratory-findings-server/findings-file';
+import type { LaneReport } from '@product/exploratory-testing-harness/exploration-report';
+import { readExplorationState } from '@product/exploratory-testing-harness/exploration-state';
 import {
   readJsonFile,
   writeJsonFile,
-} from '@libs/exploratory-testing-harness-ts/json-files';
+} from '@product/exploratory-testing-harness/json-files';
 import { mergeCommand } from '../src/merge-command';
 import { planCommand } from '../src/plan-command';
 import { answered, fakeGitHub, workflowRun } from './fake-github';

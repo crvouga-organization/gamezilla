@@ -1,7 +1,7 @@
-import { harnessIdpAccountId } from '@libs/harness-ts/idp';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { harnessIdpAccountId } from '@product/test-world-harness/idp';
+import type { Director, Player } from '@product/walkthrough-harness/director';
 
 export async function selectAccount(
   p: Player,

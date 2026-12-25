@@ -1,7 +1,7 @@
 import {
   type AvatarConfig,
   configsEqual,
-} from '@libs/profile-shared-ts/avatar-config';
+} from '@product/profile-shared/avatar-config';
 import {
   type Accessor,
   createEffect,

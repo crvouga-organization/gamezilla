@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   clockLowOnTime,
   lowOnTimeAtMs,
   lowOnTimeLimitMs,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;

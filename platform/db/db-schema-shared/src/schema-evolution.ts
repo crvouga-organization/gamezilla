@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { indexKey } from './index-fingerprint';
 import type { Snapshot } from './types';
 

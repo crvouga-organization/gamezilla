@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
-import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
+import { present } from '@platform/assert-shared/present';
+import type { BackfillExpression } from '@platform/db-schema-shared/backfill-expression';
+import { fingerprintForIndexDef } from '@platform/db-schema-shared/index-fingerprint';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
 import type {
   ColumnType,
   DeclaredColumn,
@@ -11,7 +11,7 @@ import type {
   IntrospectedIndex,
   ReadonlyDeclaredSchema,
   RetiredColumn,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 
 const NAMES = [
   'id',

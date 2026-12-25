@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   dismissPlusWelcomeOn,
   type PersonUi,
-} from '@libs/billing-harness-ts/billing-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/billing-harness/billing-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 
 function personSeeing(welcomeShown: boolean) {
   const taps: string[] = [];

@@ -2,9 +2,6 @@ import { afterAll, afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
-import { openRoundDb } from '@libs/app-root-server-ts/outbox-cron';
-import { withRoundConnection } from '@libs/app-root-server-ts/round-connection';
 import {
   createNoopMeter,
   type Meter,
@@ -16,12 +13,15 @@ import {
   type TracerProvider,
   trace,
 } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
+import { openRoundDb } from '@product/app-root-server/outbox-cron';
+import { withRoundConnection } from '@product/app-root-server/round-connection';
 
 const OPEN_MS = 40;
 const SLOW_STATEMENT_MS = 20;

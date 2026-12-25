@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import { MemoryKv } from './memory-kv';
 
 test('an accepted no-op retains its retry verdict across storage recreation', async () => {

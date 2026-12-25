@@ -1,6 +1,6 @@
-import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import { BellIcon, MailIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { BadgedIcon } from '@platform/ui-client/badged-icon';
+import { BellIcon, MailIcon } from '@platform/ui-client/icons';
+import { StackHorizontal } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

@@ -1,19 +1,19 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { seedBuiltInPacks } from '@product/app-shell-server/seed-built-in-packs';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import {
   goBackInGame,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { seedBuiltInPacks } from '@libs/runtime-server-ts/seed-built-in-packs';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { openHarness } from './open-app-harness';
 
 const reachDailyPuzzles = defineAction({

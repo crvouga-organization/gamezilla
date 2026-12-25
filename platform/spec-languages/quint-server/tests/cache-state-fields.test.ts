@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cacheValueParameters } from '@pkgs/quint-server-ts/cache-value-parameters';
+import { cacheValueParameters } from '@platform/quint-server/cache-value-parameters';
 
 const SOURCE = `module counter {
   var state: { count: int }

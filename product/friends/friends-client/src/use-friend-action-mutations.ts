@@ -1,4 +1,4 @@
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import { type Accessor, createSignal } from 'solid-js';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useCancelFriendRequest } from './use-cancel-friend-request';

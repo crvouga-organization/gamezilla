@@ -28,20 +28,20 @@
     },
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/attribute-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/fs-server-ts#src",
-        "@pkgs/gherkin-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/matchmaking-root-shared-ts#src",
-        "@pkgs/matchmaking-sql-server-ts#src",
-        "@pkgs/postgres-emulates-server-ts#src",
-        "@pkgs/sql-client-postgres-server-ts#src",
-        "@pkgs/sql-client-postgres-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-client-sqlite-root-server-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/fs-server#src",
+        "@platform/gherkin-shared#src",
+        "@platform/matchmaking-shared#src",
+        "@platform/matchmaking-sql-server#src",
+        "@platform/postgres-emulates-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src",
+        "@platform/test-runtime-shared#src"
       ]
     }
   }

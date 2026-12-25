@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { createAlwaysAvailableOrigin } from '@platform/http-client-shared/origin-availability';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   createOriginAvailabilitySnapshot,
   HttpClientProvider,
   OriginAvailabilityProvider,
   useHttpClient,
-} from '@pkgs/http-client-client-ts/solid';
-import { createAlwaysAvailableOrigin } from '@pkgs/http-client-shared-ts/origin-availability';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/http-context-client/solid';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 
 describe('http-client solid bindings', () => {

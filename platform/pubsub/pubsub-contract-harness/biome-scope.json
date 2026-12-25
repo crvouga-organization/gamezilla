@@ -1,6 +1,6 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/pubsub-contract-harness-ts/src/**/*.{ts,tsx}",
-    "**/pkgs/pubsub-contract-harness-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/pubsub/pubsub-contract-harness/src/**/*.{ts,tsx}",
+    "**/platform/pubsub/pubsub-contract-harness/tests/**/*.{ts,tsx}"
   ]
 }

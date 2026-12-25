@@ -1,4 +1,4 @@
-import type { ClientRequestAuth } from '@libs/auth-shared-ts/client-request-auth';
+import type { ClientRequestAuth } from '@product/auth-shared/client-request-auth';
 import { useCurrentAccountId } from './use-current-account-id';
 import { useDeviceId } from './use-device-id';
 import { useFreshAuthToken } from './use-fresh-auth-token';

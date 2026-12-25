@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/chess-board-core-shared-ts#src",
-        "@pkgs/chess-rules-shared-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@platform/ui-shared#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-rules-shared#src"
       ]
     }
   }

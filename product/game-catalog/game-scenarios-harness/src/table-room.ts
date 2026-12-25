@@ -1,18 +1,18 @@
-import type { TurnGameDefinition } from '@libs/game-session-shared-ts/game-definition';
-import type {
-  GameCommandContext,
-  GameDefinition,
-} from '@libs/spaces-shared-ts/game';
-import { mergeGameRouterEntries } from '@libs/spaces-shared-ts/game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import type {
   GameBots,
   GameRules,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { TurnGameDefinition } from '@product/game-session-shared/game-definition';
+import type {
+  GameCommandContext,
+  GameDefinition,
+} from '@product/spaces-shared/game';
+import { mergeGameRouterEntries } from '@product/spaces-shared/game';
 
 type Decide = (
   state: RoomState,

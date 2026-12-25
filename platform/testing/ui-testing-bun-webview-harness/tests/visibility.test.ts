@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { runInThisContext } from 'node:vm';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
-import { visibilityScript } from '@pkgs/ui-testing-bun-webview-shared-ts/visibility-script';
+import { visibilityScript } from '@platform/ui-testing-bun-webview-shared/visibility-script';
 
 beforeAll(() => {
   GlobalRegistrator.register();

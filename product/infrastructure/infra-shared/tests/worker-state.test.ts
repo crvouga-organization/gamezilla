@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { WorkerState } from '@libs/infra-shared-ts/worker-state';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { WorkerState } from '@product/infra-shared/worker-state';
 
 const namespace = {
   id: 'room-storage',

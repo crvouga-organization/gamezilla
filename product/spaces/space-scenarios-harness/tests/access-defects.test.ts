@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { DEFECT_SEARCH } from '@pkgs/exploratory-testing-shared-ts/find-defect';
+import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import { SPACE_MEMBERSHIP_TARGET } from '../src/space-membership-target';
 import { ACCESS_DEFECTS, SPACE_DEFECTS } from './space-defects';
 

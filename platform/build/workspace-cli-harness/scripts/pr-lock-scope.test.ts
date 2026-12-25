@@ -5,44 +5,48 @@ const base = {
   lockfileVersion: 2,
   workspaces: {
     '': { name: 'root' },
-    'pkgs/os-shared-ts': { name: '@pkgs/os-shared-ts' },
+    'platform/system/os-shared': { name: '@platform/os-shared' },
   },
   packages: {
     external: ['external@1', '', {}, 'sha'],
-    '@pkgs/os-shared-ts': ['@pkgs/os-shared-ts@workspace:pkgs/os-shared-ts'],
+    '@platform/os-shared': [
+      '@platform/os-shared@workspace:platform/system/os-shared',
+    ],
   },
 };
 const added = {
   ...base,
   workspaces: {
     ...base.workspaces,
-    'pkgs/fs-server-ts': {
-      name: '@pkgs/fs-server-ts',
-      dependencies: { '@pkgs/os-shared-ts': 'workspace:*' },
+    'platform/system/fs-server': {
+      name: '@platform/fs-server',
+      dependencies: { '@platform/os-shared': 'workspace:*' },
     },
   },
   packages: {
     ...base.packages,
-    '@pkgs/fs-server-ts': ['@pkgs/fs-server-ts@workspace:pkgs/fs-server-ts'],
+    '@platform/fs-server': [
+      '@platform/fs-server@workspace:platform/system/fs-server',
+    ],
   },
 };
 function scope(after: unknown): string[] | null {
   return workspaceLockChanges(JSON.stringify(base), JSON.stringify(after));
 }
 test('workspace additions and dependency edits are scoped to their owners', () => {
-  expect(scope(added)).toEqual(['pkgs/fs-server-ts']);
+  expect(scope(added)).toEqual(['platform/system/fs-server']);
   expect(
     scope({
       ...base,
       workspaces: {
         ...base.workspaces,
-        'pkgs/os-shared-ts': {
-          name: '@pkgs/os-shared-ts',
+        'platform/system/os-shared': {
+          name: '@platform/os-shared',
           dependencies: { external: '1' },
         },
       },
     })
-  ).toEqual(['pkgs/os-shared-ts']);
+  ).toEqual(['platform/system/os-shared']);
   expect(scope(base)).toEqual([]);
 });
 test('external resolution, root configuration and format changes retain full verification', () => {
@@ -56,7 +60,7 @@ test('external resolution, root configuration and format changes retain full ver
     { ...added, workspaces: { '': { name: 'root' } } },
     {
       ...added,
-      packages: { ...added.packages, '@pkgs/fs-server-ts': ['external@1'] },
+      packages: { ...added.packages, '@platform/fs-server': ['external@1'] },
     },
   ])
     expect(scope(after)).toBeNull();

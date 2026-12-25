@@ -1,13 +1,18 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const rules = 'libs/battleship-shared-ts/src/battleship-rules.ts';
-const fleet = 'libs/battleship-shared-ts/src/battleship-fleet.ts';
-const rounds = 'libs/battleship-shared-ts/src/battleship-rounds.ts';
-const position = 'libs/battleship-shared-ts/src/battleship-position.ts';
-const helpers = 'libs/battleship-shared-ts/src/position-helpers.ts';
+const rules =
+  'product/games/battleship/battleship-shared/src/battleship-rules.ts';
+const fleet =
+  'product/games/battleship/battleship-shared/src/battleship-fleet.ts';
+const rounds =
+  'product/games/battleship/battleship-shared/src/battleship-rounds.ts';
+const position =
+  'product/games/battleship/battleship-shared/src/battleship-position.ts';
+const helpers =
+  'product/games/battleship/battleship-shared/src/position-helpers.ts';
 const test = 'tests/private-combat.test.ts';
 const privacy = {
   test,

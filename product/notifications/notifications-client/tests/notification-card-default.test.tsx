@@ -1,14 +1,14 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { NotificationCardDefault } from '@libs/notifications-client-ts/notification-card-default';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationAction } from '@libs/notifications-shared-ts/notification-action';
-import { TIME_CRITICAL_PRIORITY } from '@libs/notifications-shared-ts/notifications-sections';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationAction } from '@product/notifications-shared/notification-action';
+import { TIME_CRITICAL_PRIORITY } from '@product/notifications-shared/notifications-sections';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 

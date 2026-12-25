@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { CombinedSecretStore } from '@pkgs/secret-store-shared-ts/combined-secret-store';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import { CombinedSecretStore } from '@platform/secret-store-shared/combined-secret-store';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
 import {
   wrapSecret,
   wrapSecretOptional,
-} from '@pkgs/secret-store-shared-ts/wrap-secret';
+} from '@platform/secret-store-shared/wrap-secret';
 
 type WritableMockStore = SecretStore & {
   readonly writes: ReadonlyArray<{

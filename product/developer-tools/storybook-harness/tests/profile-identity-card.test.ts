@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const LAYOUTS_CSS = join(
   import.meta.dirname,
-  '../../ui-root-client-ts/src/screen-layouts.module.css'
+  '../../../../platform/ui/ui-client/src/screen-layouts.module.css'
 );
 
 function rule(css: string, selector: string): string {

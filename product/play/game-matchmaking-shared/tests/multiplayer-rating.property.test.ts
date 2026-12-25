@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type MultiplayerRating,
   rateMultiplayerRound,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
 import fc from 'fast-check';
 
 const player = fc.record({

@@ -1,10 +1,10 @@
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   type AuthClientStorage,
   type BearerTokenStore,
   createBearerTokenStore,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
 
 export const AUTH_BEARER_STORAGE_KEY = technicalKey('auth.bearer');
 

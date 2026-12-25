@@ -1,9 +1,9 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { resolveChessPuzzlesLoadFilePath } from '@libs/chess-puzzle-server-ts/load-file';
-import { PuzzleValidationReport } from '@libs/chess-puzzle-server-ts/puzzle-validation-report';
-import { CHESS_PUZZLE_THEMES } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
-import { playUci } from '@pkgs/chess-rules-shared-ts/moves';
+import { resolveChessPuzzlesLoadFilePath } from '@product/chess-puzzle-server/load-file';
+import { PuzzleValidationReport } from '@product/chess-puzzle-server/puzzle-validation-report';
+import { CHESS_PUZZLE_THEMES } from '@product/chess-puzzle-shared/chess-puzzle-themes';
+import { playUci } from '@product/chess-rules-shared/moves';
 import { Chess, type Move } from 'chess.js';
 import { parse } from 'csv-parse/sync';
 

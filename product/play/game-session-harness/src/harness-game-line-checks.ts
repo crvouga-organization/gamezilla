@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides, winningSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
 import type { TurnHarnessGame } from './harness-game';
 import { playedRulesOf } from './played-rules';
 

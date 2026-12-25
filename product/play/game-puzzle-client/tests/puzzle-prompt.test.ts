@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { puzzleVoice } from '@libs/game-puzzle-client-ts/puzzle-prompt';
+import { puzzleVoice } from '@product/game-puzzle-client/puzzle-prompt';
 
 type Moment = Parameters<typeof puzzleVoice>[1];
 const live: Moment = {

@@ -1,34 +1,34 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { LeaveSpaceModalProvider } from '@libs/spaces-client-ts/leave-space-modal-provider';
-import { SpaceDockReservationProvider } from '@libs/spaces-client-ts/space-dock-reservation';
-import { SpaceMiniplayer } from '@libs/spaces-client-ts/space-miniplayer';
-import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { StopSpaceModalProvider } from '@libs/spaces-client-ts/stop-space-modal-provider';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import {
   Application,
   Navigation,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-page';
 import {
   NavigationSession,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
+import { SpaceDockReservationProvider } from '@product/spaces-client/space-dock-reservation';
+import { SpaceMiniplayer } from '@product/spaces-client/space-miniplayer';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
+import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

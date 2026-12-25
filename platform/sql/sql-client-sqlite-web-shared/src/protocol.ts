@@ -1,4 +1,4 @@
-import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { RunResult } from '@platform/sql-client-shared/interface';
 import type { SerializedError, SqlWire } from './rpc';
 
 export type SqliteWorkerOp = keyof SqliteWorkerOps;

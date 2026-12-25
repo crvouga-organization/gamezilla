@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { changeAvailability } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { changeAvailability } from '@platform/matchmaking-sql-shared/owner-repository';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 
 // regression: matchmaking-availability-lock-then-update
 test.each([true, false])(

@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import {
-  AppRouterProvider,
-  useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { AppRouterProvider, useRouter } from '@platform/ui-client/app-router';
+import { useBreadcrumbNav } from '@platform/ui-client/use-breadcrumb-nav';
 import { browserHistory, createRouter } from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { renderUi } from './render';

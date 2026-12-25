@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   handPlace,
   handSpan,
   handSplit,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import CardTableExample from '@pkgs/game-board-ui-client-ts/card-table/card-table.example';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/card-table';
+import CardTableExample from '@product/game-board-ui-client/card-table/card-table.example';
 import { fireEvent } from '@solidjs/testing-library';
 
 function example() {
@@ -169,9 +169,9 @@ test('a seat holds the person lent to it and keeps its name and phase for a list
 const css = (slice: string): string =>
   readFileSync(
     [
-      '../../ui-root-client-ts/src',
-      '../../game-ui-client-ts/src',
-      '../../game-board-ui-client-ts/src',
+      '../../../../platform/ui/ui-client/src',
+      '../../../play/game-ui-client/src',
+      '../../../play/game-board-ui-client/src',
     ]
       .map((path) => join(import.meta.dirname, path, slice))
       .find((path) => existsSync(path)) ?? '',

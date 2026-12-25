@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   hangingPieces,
   knightForks,
-} from '@pkgs/chess-rules-shared-ts/tactics';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-rules-shared/tactics';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 import { tacticalPosition } from './tactical-positions';

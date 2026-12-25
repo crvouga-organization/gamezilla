@@ -1,4 +1,4 @@
-import type { HarnessActor } from '@libs/harness-ts/harness';
+import type { HarnessActor } from '@product/test-world-harness/harness';
 
 export async function dismissGameResult(
   ui: HarnessActor['ui'],

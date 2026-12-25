@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {

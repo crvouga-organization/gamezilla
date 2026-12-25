@@ -2,13 +2,13 @@ import { expect, mock, test } from 'bun:test';
 import {
   requiredContext,
   requiredOwned,
-} from '@pkgs/a11y-shared-ts/aria-rules';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+} from '@platform/a11y-shared/aria-rules';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   BottomTabBar,
   type BottomTabBarItem,
-} from '@pkgs/ui-root-client-ts/bottom-tab-bar';
-import { HouseIcon, SearchIcon, UserIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/bottom-tab-bar';
+import { HouseIcon, SearchIcon, UserIcon } from '@platform/ui-client/icons';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';

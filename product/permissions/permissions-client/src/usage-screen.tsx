@@ -1,17 +1,17 @@
-import { useIsSignedIn } from '@libs/auth-client-ts/access-facts';
-import { useSignInModal } from '@libs/auth-client-ts/auth-modals-context';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
+import type { Decision } from '@platform/policy-shared/decision';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useIsSignedIn } from '@product/auth-client/access-facts';
+import { useSignInModal } from '@product/auth-client/auth-modals-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import {
   ACTION,
   LIMIT,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { type RewardOffer, useRewardRequests } from './reward-transport';

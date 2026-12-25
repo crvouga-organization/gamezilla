@@ -1,8 +1,4 @@
 import { expect } from 'bun:test';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor, openSettings } from '@libs/harness-ts/shell-actions';
 import {
   APP_VERSION_INSTALLED,
   connectionStateShown,
@@ -17,7 +13,14 @@ import {
   versionShownInAbout,
   withoutConnectionShown,
   workOfflineShownInSettings,
-} from '@libs/runtime-harness-ts/app-settings';
+} from '@product/app-shell-harness/app-settings';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  focusActor,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 
 Given('{actor} has chosen to work offline', async (w, actor: Actor) => {
   await w.s.apply(setWorkOfflineInSettings, actor, true);

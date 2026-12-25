@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   squareCenter,
   squareFromIndex,
   squareToXY,
   xyToSquare,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-core-shared/geometry';
 import fc from 'fast-check';
 
 const sizes = fc.double({

@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { createInMemorySyncLeasePort } from '@libs/app-root-shared-ts/sync-lease-port';
-import {
-  createSyncLeasePort,
-  tryAcquireSyncOwnerLease,
-} from '@libs/app-root-shared-ts/sync-owner-lock';
 import {
   createInMemoryPage,
   type InMemoryPage,
-} from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createInMemorySyncLeasePort } from '@product/app-root-shared/sync-lease-port';
+import {
+  createSyncLeasePort,
+  tryAcquireSyncOwnerLease,
+} from '@product/app-root-shared/sync-owner-lock';
 
 function refusingLocks(hold: () => Promise<never>): TabLocks {
   return { hold, held: () => Promise.resolve([]) };

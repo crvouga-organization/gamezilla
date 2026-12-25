@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { onMultiplayerPlace } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { onMultiplayerPlace } from '@product/game-matchmaking-harness/multiplayer-places';
+import { Handles } from '@product/test-ids-shared/handles';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: matched-game-menu-covers-back

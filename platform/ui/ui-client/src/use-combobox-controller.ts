@@ -1,20 +1,20 @@
 import {
   clampHighlightedIndex,
   filterComboboxOptions,
-} from '@pkgs/ui-root-shared-ts/combobox-filter';
-import type { ComboboxKeyEvent } from '@pkgs/ui-root-shared-ts/combobox-key-nav';
-import { handleComboboxKeyNav } from '@pkgs/ui-root-shared-ts/combobox-key-nav';
+} from '@platform/ui-shared/combobox-filter';
+import type { ComboboxKeyEvent } from '@platform/ui-shared/combobox-key-nav';
+import { handleComboboxKeyNav } from '@platform/ui-shared/combobox-key-nav';
 import {
   isMultipleComboboxProps,
   removeSelectedValue,
   selectedOptionsFor,
   toggleSelectedValue,
-} from '@pkgs/ui-root-shared-ts/combobox-selection';
+} from '@platform/ui-shared/combobox-selection';
 import type {
   ComboboxOption,
   ComboboxProps,
   ComboboxValue,
-} from '@pkgs/ui-root-shared-ts/combobox-types';
+} from '@platform/ui-shared/combobox-types';
 import {
   type Accessor,
   createEffect,

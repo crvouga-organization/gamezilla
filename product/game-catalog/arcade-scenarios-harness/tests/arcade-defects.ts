@@ -1,10 +1,10 @@
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import type { PongState } from '@product/pong-shared/pong-state';
 import { arcadeTarget } from '../src/arcade-target';
 import { lawsOf, REAL_TIME_GAMES } from '../src/targets';
 

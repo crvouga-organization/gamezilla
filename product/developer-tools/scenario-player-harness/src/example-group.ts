@@ -2,13 +2,13 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
+import { readWorkspaces, workspaceTier } from '@platform/fs-server/workspaces';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import {
   type ScenarioGroup,
   scenarioGroup,
-} from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
-import { readWorkspaces, workspaceTier } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/scenario-catalog-harness/scenario-groups';
 
 export const EXAMPLES = 'application-examples';
 export const ENTRY = 'tests/steps/index.ts';

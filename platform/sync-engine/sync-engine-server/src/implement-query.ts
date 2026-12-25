@@ -2,12 +2,12 @@ import type {
   ComposeCtx,
   ComposedRunner,
   SnapshotRunner,
-} from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-results-shared/result-runner';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type {
   ComputedResult,
   ResultQueryDef,
-} from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/result-query';
 
 type QueryAuthorization<P> = {
   readonly allowAnon?: boolean;

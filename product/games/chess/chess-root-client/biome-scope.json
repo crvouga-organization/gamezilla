@@ -1,11 +1,11 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
-    "**/libs/chess-root-client-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/games/chess/chess-root-client/src/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
-    "**/libs/chess-root-client-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/games/chess/chess-root-client/src/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-words-puzzle.grit": [
-    "**/libs/chess-root-client-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/games/chess/chess-root-client/src/**/*.{ts,tsx}"
   ]
 }

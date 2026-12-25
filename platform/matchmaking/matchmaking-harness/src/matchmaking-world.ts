@@ -1,18 +1,18 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   DevicePorts,
   MatchmakingDevice,
-} from '@pkgs/matchmaking-root-shared-ts/device';
-import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+} from '@platform/matchmaking-shared/device';
+import type { Matchmaking } from '@platform/matchmaking-shared/matchmaking';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import type {
   JoinResult,
   LeaveResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/matchmaking-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { Hono } from 'hono';
 import { exampleAppSchema } from './attrs';
 import { startReplica } from './boot-replica';

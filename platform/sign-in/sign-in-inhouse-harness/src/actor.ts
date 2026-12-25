@@ -1,18 +1,18 @@
-import { AUTH_SSO_CANCELLED_ERROR } from '@pkgs/auth-inhouse-client-ts/auth-client-http';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { AUTH_SSO_CANCELLED_ERROR } from '@platform/sign-in-inhouse-client/auth-client-http';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   createAuthCookieJar,
   createInProcessOpenAuthSession,
-} from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
-import type { AuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
+} from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import type { AuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 import {
   AUTH_SYSTEM_BASE_URL,

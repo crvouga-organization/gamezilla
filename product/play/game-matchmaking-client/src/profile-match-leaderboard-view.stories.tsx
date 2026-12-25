@@ -1,4 +1,4 @@
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

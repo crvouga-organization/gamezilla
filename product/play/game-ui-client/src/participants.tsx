@@ -1,7 +1,7 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
 import { Show } from 'solid-js';
 import { GameClock } from './game-clock';
 import { GameCountdown } from './game-countdown';

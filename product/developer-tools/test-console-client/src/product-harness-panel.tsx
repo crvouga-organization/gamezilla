@@ -1,7 +1,7 @@
 import {
   coerceDebuggerView,
   defaultViewForKind,
-} from '@pkgs/harness-console-shared-ts/debugger-views';
+} from '@platform/test-console-shared/debugger-views';
 import type {
   ProductHarnessActor,
   ProductHarnessActorView,
@@ -10,9 +10,9 @@ import type {
   ProductHarnessRoomNode,
   ProductHarnessSession,
   ProductHarnessSqlNode,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { InspectSession } from '@pkgs/ui-devtools-client-ts/inspector';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/test-console-shared/ports';
+import { InspectSession } from '@platform/ui-devtools-client/inspector';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { PaneNavPatch, PaneNavValue } from './debugger-chrome';

@@ -1,5 +1,5 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import {
   busyShare,
   createHeartbeat,

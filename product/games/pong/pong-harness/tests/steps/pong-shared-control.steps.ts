@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
 import {
   arrangeSharedPong,
   establishSharedPong,
   guideSharedPong,
   joinSharedPong,
-} from '@libs/pong-harness-ts/pong-shared-actions';
+} from '@product/pong-harness/pong-shared-actions';
 import {
   type PongPlace,
   pongSharedView,
-} from '@libs/pong-harness-ts/pong-shared-view';
-import type { PongPaddle } from '@libs/pong-harness-ts/pong-view';
+} from '@product/pong-harness/pong-shared-view';
+import type { PongPaddle } from '@product/pong-harness/pong-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   'Alice and Bob were paired up for Pong with Alice at the left paddle',

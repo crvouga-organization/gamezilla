@@ -2,7 +2,7 @@
 import type {
   LayoutShiftViolation,
   LayoutStabilityReading,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import type { Frame } from '@playwright/test';
 
 const ENTRIES_LIMIT_MS = 300;

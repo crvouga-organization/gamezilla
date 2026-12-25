@@ -1,9 +1,9 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
-import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
-import { memoryWorkerCeiling } from '@pkgs/os-server-ts/test-concurrency';
+import { killOrphanEsbuildServices } from '@platform/dev-owner-server/kill-orphan-esbuild';
+import { memoryBudget } from '@platform/os-server/memory-budget';
+import { memoryWorkerCeiling } from '@platform/os-server/test-concurrency';
 import { captureAudit } from './audit-snapshot';
 import { isString, objectOf } from './checked-shape';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
@@ -80,7 +80,7 @@ const { apiUrl: TURBO_API, teamSlug: TURBO_TEAM } = readChecked(
   'turbo.json',
   objectOf({ remoteCache: objectOf({ apiUrl: isString, teamSlug: isString }) })
 ).remoteCache;
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const CACHE_WORKERS = 16;
 
@@ -292,7 +292,7 @@ function cliTaskArgs(): string[] {
     .filter((arg) => arg !== RESTORE_OUTPUTS_FLAG && arg !== PLAN_FLAG);
   if (args.length === 0) {
     console.error(
-      'usage: bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts <turbo run args…>'
+      'usage: bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts <turbo run args…>'
     );
     process.exit(1);
   }
@@ -482,7 +482,8 @@ function deadlineFor(
 
 function prepareTaskArgs(raw: readonly string[]): string[] {
   const args = flattenVerifyAggregators(raw);
-  if (args.includes('@libs/tools-harness-ts#ci:audit')) captureAudit(REPO_ROOT);
+  if (args.includes('@platform/workspace-cli-harness#ci:audit'))
+    captureAudit(REPO_ROOT);
   return args;
 }
 

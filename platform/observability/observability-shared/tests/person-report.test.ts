@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
-import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
-import type { PersonData } from '@pkgs/observability-root-shared-ts/person-types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { parseLocalClock } from '@platform/observability-shared/local-clock';
+import { findPersonTrouble } from '@platform/observability-shared/person-trouble';
+import type { PersonData } from '@platform/observability-shared/person-types';
 import {
   ADA,
   ADA_ID,

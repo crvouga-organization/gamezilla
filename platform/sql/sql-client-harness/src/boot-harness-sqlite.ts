@@ -1,18 +1,18 @@
 import { createHash } from 'node:crypto';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   readObjectBytes,
   readUtf8,
   writeUtf8,
-} from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
+} from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { SqlClientImplAgnostic } from '@platform/sql-client-shared/impl-agnostic';
 import type {
   PreparedStatement,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBetterSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-better-sqlite3';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { SqlClientImplBetterSqlite } from '@platform/sql-client-sqlite-server/impl-better-sqlite3';
+import type { Sql } from '@platform/sql-shared/sql';
 import BetterSqlite3 from 'better-sqlite3';
 
 const HARNESS_SQLITE_SEED_VERSION = 1;

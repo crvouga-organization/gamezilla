@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
 import {
   usePuzzleAllInteractions,
   usePuzzleInteractions,
-} from '@libs/game-puzzle-client-ts/puzzle-play-queries';
-import { usePuzzleCompletion } from '@libs/game-puzzle-client-ts/use-puzzle-completion';
-import { deriveCurrentStreak } from '@libs/game-puzzle-shared-ts/derive';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@product/game-puzzle-client/puzzle-play-queries';
+import { usePuzzleCompletion } from '@product/game-puzzle-client/use-puzzle-completion';
+import { deriveCurrentStreak } from '@product/game-puzzle-shared/derive';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import { type Component, createSignal, flush } from 'solid-js';
 import { PUZZLE_NAMESPACE, PUZZLE_TURN_GAMES } from './puzzle-turn-games';

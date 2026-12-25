@@ -1,17 +1,17 @@
-import { formatNotationCell } from '@libs/numberlink-shared-ts/numberlink-notation-records';
-import { connectedPairs } from '@libs/numberlink-shared-ts/numberlink-state';
+import { assert } from '@platform/assert-shared/singleton';
+import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
+import { connectedPairs } from '@product/numberlink-shared/numberlink-state';
 import {
   hasCell,
   openEdge,
   reserved,
-} from '@libs/numberlink-shared-ts/numberlink-terrain';
+} from '@product/numberlink-shared/numberlink-terrain';
 import {
   cellKey,
   type NumberlinkDefinition,
   type NumberlinkState,
   neighbors,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/numberlink-shared/numberlink-types';
 
 export function trappedSpace(
   board: NumberlinkDefinition,

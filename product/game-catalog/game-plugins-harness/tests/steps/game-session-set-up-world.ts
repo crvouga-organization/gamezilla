@@ -1,24 +1,24 @@
 import { expect } from 'bun:test';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { readGameSessionIdentity } from '@libs/game-session-harness-ts/game-session-identity';
-import type { GameSessionLineup } from '@libs/game-session-harness-ts/game-session-lineup';
-import { joinGameSessions } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import { raceGameSessionChoices } from '@libs/game-session-harness-ts/game-session-race';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
+import { operateGameSession } from '@product/game-session-harness/game-session-controls';
+import { readGameSessionIdentity } from '@product/game-session-harness/game-session-identity';
+import type { GameSessionLineup } from '@product/game-session-harness/game-session-lineup';
+import { joinGameSessions } from '@product/game-session-harness/game-session-lineup';
+import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import { raceGameSessionChoices } from '@product/game-session-harness/game-session-race';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
 import type {
   GameSessionChoice,
   GameSessionInput,
-} from '@libs/game-session-shared-ts/game-session-choice';
+} from '@product/game-session-shared/game-session-choice';
 import type {
   GameSession,
   GameSessionSide,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { shownText } from '@libs/harness-ts/observations';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-shared/game-session-state';
+import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { shownText } from '@product/test-world-harness/observations';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { backToGameSessions, gameOf, hostOf, view } from './game-world';
 
 export function clockChoice(text: string): {

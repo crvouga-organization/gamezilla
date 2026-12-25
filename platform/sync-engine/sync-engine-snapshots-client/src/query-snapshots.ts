@@ -1,14 +1,11 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  querySqlChunks,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { querySqlChunks, runSqlChunks } from '@platform/sql-shared/sql-batches';
 import {
   canonicalJson,
   hashResultSnapshot,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import type { ResultSnapshotWire } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/canonical';
+import type { ResultSnapshotWire } from '@platform/sync-engine-shared/v2';
 
 export type SnapshotKind = 'entities' | 'result';
 type SnapshotState = 'present' | 'denied';

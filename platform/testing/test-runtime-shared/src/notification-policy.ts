@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 
 export type NotificationRoute =
   | 'configured'

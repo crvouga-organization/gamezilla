@@ -43,7 +43,7 @@ export function dbcOk(
 ): boolean {
   return clean(
     pkg === '' ? '(root)' : pkg,
-    'Design by Contract engineering standard — canonical assertions, preconditions, postconditions, and invariants (libs/tools-harness-ts/scripts/dbc-rules.ts)',
+    'Design by Contract engineering standard — canonical assertions, preconditions, postconditions, and invariants (platform/build/workspace-cli-harness/scripts/dbc-rules.ts)',
     dbcViolations({
       sources: sources.map((source) => ({
         path: pkg === '' ? source.path : `${pkg}/${source.path}`,
@@ -56,7 +56,7 @@ export function dbcOk(
 export function dbcTypesOk(pkg: string): boolean {
   return clean(
     pkg,
-    'Type-aware Design by Contract standard — exhaustive union handling and sound narrowing (libs/tools-harness-ts/scripts/dbc-type-check.ts)',
+    'Type-aware Design by Contract standard — exhaustive union handling and sound narrowing (platform/build/workspace-cli-harness/scripts/dbc-type-check.ts)',
     analyzePackageTypes(REPO_ROOT, pkg).map(({ path, finding }) =>
       describe(path, finding)
     )

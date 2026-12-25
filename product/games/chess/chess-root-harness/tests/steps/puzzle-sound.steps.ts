@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
   configureSounds,
   readSoundsOn,
-} from '@libs/harness-ts/sounds-preference';
+} from '@product/test-world-harness/sounds-preference';
 import { recentPuzzleCues, recentPuzzleSounds } from './puzzle-sound-evidence';
 
 Given(

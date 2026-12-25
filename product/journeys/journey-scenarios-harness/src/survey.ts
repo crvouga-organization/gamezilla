@@ -1,22 +1,25 @@
-import type { GameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import { leaveStoppedSpace } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf, deviceMemberIdOf } from '@libs/harness-ts/identity';
-import { nodeText, visible } from '@libs/harness-ts/observations';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { openAccountScreen } from '@libs/harness-ts/sign-in-method-actions';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { presencePeople } from '@libs/spaces-harness-ts/space-device-reads';
-import type { SpaceScreen } from '@libs/spaces-harness-ts/space-screen-read';
-import { spaceScreenOf } from '@libs/spaces-harness-ts/space-screen-read';
-import { stopOffered } from '@libs/spaces-harness-ts/space-stopping-ui-reads';
-import { SPACE_WAIT_MS } from '@libs/spaces-harness-ts/space-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { GameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
+import { presencePeople } from '@product/spaces-harness/space-device-reads';
+import type { SpaceScreen } from '@product/spaces-harness/space-screen-read';
+import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
+import { stopOffered } from '@product/spaces-harness/space-stopping-ui-reads';
+import { SPACE_WAIT_MS } from '@product/spaces-harness/space-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import { leaveStoppedSpace } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  accountIdOf,
+  deviceMemberIdOf,
+} from '@product/test-world-harness/identity';
+import { nodeText, visible } from '@product/test-world-harness/observations';
+import { actorUsername } from '@product/test-world-harness/run-scope';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
+import { openAccountScreen } from '@product/test-world-harness/sign-in-method-actions';
 import type { Device, Holder, Person } from './cast';
 import { DEVICES, GUEST, PEOPLE } from './cast';
 import { perform } from './commands';

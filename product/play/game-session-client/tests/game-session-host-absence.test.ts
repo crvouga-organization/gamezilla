@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gameSessionHostKnownAbsent } from '@libs/game-session-client-ts/game-session-host-absence';
+import { gameSessionHostKnownAbsent } from '@product/game-session-client/game-session-host-absence';
 
 const host = { id: 'alice', clientId: 'alice-phone' };
 const view = {

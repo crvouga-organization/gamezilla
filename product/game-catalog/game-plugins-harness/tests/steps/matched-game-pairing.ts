@@ -1,7 +1,7 @@
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { waitingSearchCount } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { OPPONENT_SEARCH_RADIUS } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { waitingSearchCount } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { OPPONENT_SEARCH_RADIUS } from '@product/game-matchmaking-search-shared/search-config';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1000;
 

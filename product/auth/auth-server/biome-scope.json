@@ -1,18 +1,18 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
-    "**/libs/auth-server-ts/src/**/*.{ts,tsx}",
-    "**/libs/auth-server-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/auth/auth-server/src/**/*.{ts,tsx}",
+    "**/product/auth/auth-server/tests/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
-    "**/libs/auth-server-ts/src/**/*.{ts,tsx}",
-    "**/libs/auth-server-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/auth/auth-server/src/**/*.{ts,tsx}",
+    "**/product/auth/auth-server/tests/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-access-facts.grit": [
-    "!**/libs/auth-server-ts/src/**",
-    "!**/libs/auth-server-ts/tests/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/auth/auth-server/src/**",
+    "!**/product/auth/auth-server/tests/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
-    "!**/libs/auth-server-ts/src/**",
-    "!**/libs/auth-server-ts/tests/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/auth/auth-server/src/**",
+    "!**/product/auth/auth-server/tests/**"
   ]
 }

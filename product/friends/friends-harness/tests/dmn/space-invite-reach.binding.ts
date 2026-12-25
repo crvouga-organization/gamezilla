@@ -1,22 +1,22 @@
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   personApplicationLayer,
   personTargetOf,
   seedPerson,
-} from '@libs/permissions-harness-ts/person-world';
-import { DMN_INPUT } from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-harness/person-world';
+import { DMN_INPUT } from '@product/permissions-shared/people';
 import {
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+} from '@product/permissions-shared/server';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import {
   SPACE_ID,
   SPACE_TABLES,
   seedPlaceInSpace,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+} from '@product/spaces-harness/space-decision-world';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
 
 const invite = replayOperation(addSpaceUserMutation, (c) => ({
   spaceId: SPACE_ID,

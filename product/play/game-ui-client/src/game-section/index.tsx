@@ -1,11 +1,11 @@
-import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
+import { OutlineHeading } from '@platform/ui-client/heading';
 import {
   cancelFrameBatch,
   scheduleFrameBatch,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/observe-element-resize';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
 import styles from '../game-ui.module.css';

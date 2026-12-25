@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { reconcileIdpPostgres } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-postgres';
-import { createBearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { createInProcessOpenAuthSession } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { googleEndpointsFor } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { reconcileIdpPostgres } from '@platform/sign-in-inhouse-server/reconcile-idp-postgres';
+import { createBearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { Hono } from 'hono';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 

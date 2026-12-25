@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { DEFAULT_SQLITE_WORKER_URL } from '@pkgs/sql-client-sqlite-web-client-ts/spawn-sqlite-worker';
-import { SQLITE_WORKER_URL_PARAMS } from '@pkgs/sql-client-sqlite-web-server-ts/worker-url-params';
+import { DEFAULT_SQLITE_WORKER_URL } from '@platform/sql-client-sqlite-web-client/spawn-sqlite-worker';
+import { SQLITE_WORKER_URL_PARAMS } from '@platform/sql-client-sqlite-web-server/worker-url-params';
 
 // regression: sqlite-opfs-vfs-proxy-served-as-html
 test('the worker is spawned with the switches that keep sqlite-wasm off its OPFS VFSes', () => {

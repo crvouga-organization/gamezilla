@@ -1,18 +1,18 @@
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
+import { assert } from '@platform/assert-shared/singleton';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
   easyRatedPuzzle,
   type PracticeEvent,
   type PracticeVoice,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-companion-shared-ts/practice-voice';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/game-companion-shared/practice-voice';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
+import { lineActions } from '@product/game-puzzle-shared/step';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';

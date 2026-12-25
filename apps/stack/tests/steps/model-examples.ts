@@ -1,7 +1,5 @@
 import { expect } from 'bun:test';
-import type { AppWorld, Path } from '@libs/runtime-harness-ts/journey-route';
-import { type Transition, via } from '@libs/runtime-harness-ts/journey-route';
-import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
+import { SAFETY_INDEX } from '@platform/db-indexes-harness/index-safety-fixtures';
 import {
   INDEX_SAFETY_TARGET,
   resumeSafetyReconcile,
@@ -10,8 +8,8 @@ import {
   safetySnapshot,
   selectSafetyFixture,
   setWriteInterruption,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@platform/db-indexes-harness/index-safety-system';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   AddOne,
   ClaimRoom,
@@ -21,18 +19,20 @@ import {
   readTally,
   readWinner,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { inSync } from '@pkgs/room-root-harness-ts/observations';
-import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
+} from '@platform/room-harness/game-room';
+import { inSync } from '@platform/room-harness/observations';
+import { readClient, readServer } from '@platform/room-harness/read-state';
 import {
   dispatch,
   addClient as join,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { deleteNote, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import { SYNC_TARGET, syncSetup } from '@pkgs/sync-engine-harness-ts/system';
+} from '@platform/room-harness/room-actions';
+import { ROOM_TARGET, roomSetup } from '@platform/room-harness/system';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { deleteNote, setNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote, liveNotes } from '@platform/sync-engine-harness/reads';
+import { SYNC_TARGET, syncSetup } from '@platform/sync-engine-harness/system';
+import type { AppWorld, Path } from '@product/app-shell-harness/journey-route';
+import { type Transition, via } from '@product/app-shell-harness/journey-route';
 import { openTools } from './model-tools';
 
 export async function independent<T extends AsyncDisposable>(

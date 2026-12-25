@@ -1,4 +1,4 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 

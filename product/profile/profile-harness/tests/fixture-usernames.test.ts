@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   claimFixtureUsername,
   fixtureUsername,
-} from '@libs/profile-harness-ts/remembered-username';
+} from '@product/profile-harness/remembered-username';
 
 // regression: offline-profile-fixture-claims-another-worlds-username
 test('two worlds can hold alice_one while a duplicate claim in one world still collides', () => {

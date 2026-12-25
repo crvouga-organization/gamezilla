@@ -1,14 +1,14 @@
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
 import {
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { runScopedCreateId } from '@libs/harness-ts/run-scope';
-import type { DeviceMutations } from '@libs/harness-ts/webview-mutations';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { runScopedCreateId } from '@product/test-world-harness/run-scope';
+import type { DeviceMutations } from '@product/test-world-harness/webview-mutations';
 
 const VERDICT_MS = 5_000;
 

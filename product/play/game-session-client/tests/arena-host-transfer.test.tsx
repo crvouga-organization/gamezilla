@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { useArenaExpired } from '@libs/game-session-client-ts/tournament-arena';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { useArenaExpired } from '@product/game-session-client/tournament-arena';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

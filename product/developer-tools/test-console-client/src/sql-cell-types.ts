@@ -1,5 +1,5 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { QueryInsert } from '@pkgs/ui-devtools-client-ts/notebook';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { QueryInsert } from '@platform/ui-devtools-client/notebook';
 import type { SqlNotebookCell } from './notebook-doc';
 import type { SqlCellRun } from './run-sql-cell';
 import type { SqlDialect } from './sql-dialect';

@@ -1,13 +1,16 @@
-import type { ProductHarness, ProductProbes } from '@libs/harness-ts/harness';
 import type {
   ReleaseEvidence,
   ReleaseVerdict,
-} from '@pkgs/conformance-shared-ts/release-check';
-import type { SqlNotebookDoc } from '@pkgs/harness-console-client-ts/notebook-doc';
-import { createNotebookStore } from '@pkgs/harness-console-client-ts/notebook-store';
-import type { SqlCellRun } from '@pkgs/harness-console-client-ts/run-sql-cell';
-import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@platform/conformance-shared/release-check';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
+import type { SqlNotebookDoc } from '@product/test-console-client/notebook-doc';
+import { createNotebookStore } from '@product/test-console-client/notebook-store';
+import type { SqlCellRun } from '@product/test-console-client/run-sql-cell';
+import type {
+  ProductHarness,
+  ProductProbes,
+} from '@product/test-world-harness/harness';
 import type { ConsoleNavState } from './console-nav';
 import { DEFAULT_CONSOLE_NAV } from './console-nav';
 
@@ -18,7 +21,7 @@ type ToolsState = {
   snapshots: readonly ProductHarnessSnapshotInfo[];
   snapshotStore: ObjectStoreImplInMemory;
   snapshotChrome: ReturnType<
-    typeof import('@pkgs/harness-console-client-ts/use-snapshot-chrome-state')['useSnapshotChromeState']
+    typeof import('@product/test-console-client/use-snapshot-chrome-state')['useSnapshotChromeState']
   > | null;
   beforeApps: Map<string, string>;
   checkpointApps: Map<string, Map<string, string>>;

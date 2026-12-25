@@ -1,4 +1,4 @@
-import { BUILDER_ACTIONS } from '@libs/game-puzzle-harness-ts/builder-session';
+import { BUILDER_ACTIONS } from '@product/game-puzzle-harness/builder-session';
 import { SOKOBAN_BUILDING_ACTIONS } from './sokoban-building';
 import { SOKOBAN_PLAY_ACTIONS } from './sokoban-play';
 import { SOKOBAN_PROOF_ACTIONS } from './sokoban-proof';

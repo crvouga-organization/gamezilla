@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import type {
-  ReadGameRecord,
-  TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { fixedPlayers } from '@pkgs/turn-game-shared-ts/game-frame';
+import { fixedPlayers } from '@platform/turn-game-shared/game-frame';
 import type {
   GameRecordMetadata,
   GameRules,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type {
+  ReadGameRecord,
+  TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
 import { present } from '../present-value';
 import { COUNTING_RACE_FIXTURES } from './counting-race-fixtures';
 import {

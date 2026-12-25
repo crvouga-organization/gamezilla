@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
-import { FrameStageConditionLine } from '@libs/game-session-client-ts/game-frame-status-view';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { FrameBoard } from '@product/game-session-client/game-frame-play';
+import { FrameStageConditionLine } from '@product/game-session-client/game-frame-status-view';
 import {
   awayOpponent,
   useFramePlay,
-} from '@libs/game-session-client-ts/use-frame-play';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/game-session-client/use-frame-play';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

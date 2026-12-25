@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import {
-  isPostgresTransientMigrateError,
-  transientMigrateRetryReason,
-} from '@libs/db-server-ts/migrate-transient-errors';
+import { IndexTimeoutResetError } from '@platform/db-indexes-postgres-shared/index-timeout';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   disconnectAfterFailure,
   formatMigrateErrorDetail,
   runWithMigrateRetries,
-} from '@libs/runtime-server-ts/migrate-retry';
-import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@product/app-shell-server/migrate-retry';
+import {
+  isPostgresTransientMigrateError,
+  transientMigrateRetryReason,
+} from '@product/infra-database-server/migrate-transient-errors';
 
 function createRecordingTimers(clock: { current: number }) {
   const delays: number[] = [];

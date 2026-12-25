@@ -1,15 +1,15 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
+import type { Reconcile } from '@platform/notification-adapter-shared/notification-route';
 import type {
   CallbackResult,
   ReadCallbackInput,
   SubscriptionBilling,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { Reconcile } from '@pkgs/notification-adapter-shared-ts/notification-route';
+} from '@platform/payments-shared/subscription';
 import {
   processExternalEvents,
   recordExternalEvent,
-} from '@pkgs/sync-engine-server-ts/external-events';
-import { sha256Hex } from '@pkgs/sync-engine-shared-ts/canonical';
+} from '@platform/sync-engine-server/external-events';
+import { sha256Hex } from '@platform/sync-engine-shared/canonical';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import type { BillingEventPayload } from './billing-event-handler';
 import {
   BILLING_EVENT_SOURCE_PREFIX,

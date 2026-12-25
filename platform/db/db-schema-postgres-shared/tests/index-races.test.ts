@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
 import type { NotesScript } from './notes-database';
 import { NOTES, notesDatabase } from './notes-database';
 

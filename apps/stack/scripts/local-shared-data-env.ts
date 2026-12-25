@@ -1,4 +1,4 @@
-import { SHARED_DATA_SECRET_NAMES } from '@libs/secrets-shared-ts/shared-data-credentials';
+import { SHARED_DATA_SECRET_NAMES } from '@product/infra-secrets-shared/shared-data-credentials';
 
 export function isolatedSharedDataEnv(infra: Readonly<Record<string, string>>) {
   return Object.fromEntries(

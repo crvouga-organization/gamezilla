@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   abandonedLockId,
   mayPrintToolStdout,
@@ -7,8 +8,7 @@ import {
   stateUnlockArgs,
   toolDeadline,
   toolProcessEnv,
-} from '@libs/infra-shared-ts/tofu-process-policy';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-shared/tofu-process-policy';
 import fc from 'fast-check';
 
 const paths = { tofuDir: '/tofu', cacheDir: '/cache' };

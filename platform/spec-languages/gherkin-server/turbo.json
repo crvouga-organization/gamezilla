@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/conformance-server-ts#src",
-        "@pkgs/conformance-shared-ts#src",
-        "@pkgs/gherkin-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/conformance-server#src",
+        "@platform/conformance-shared#src",
+        "@platform/gherkin-shared#src"
       ]
     }
   }

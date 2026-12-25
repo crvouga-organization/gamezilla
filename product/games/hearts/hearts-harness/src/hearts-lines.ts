@@ -1,14 +1,14 @@
-import { parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { parseCards } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   HEARTS_SIDES,
   type HeartsPosition,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { heartsDealDraws } from './hearts-deal-draws';
 
 const COMMITMENTS = 'commit:';

@@ -1,11 +1,11 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import { moveFocus } from '@pkgs/ui-root-client-ts/move-focus';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppFrame } from '@platform/ui-client/app-frame';
+import { moveFocus } from '@platform/ui-client/move-focus';
+import { ScreenBase } from '@platform/ui-client/screen-base';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
@@ -14,7 +14,7 @@ import { renderUi } from './render';
 const COMPACT = { width: 390, height: 800 };
 const HOSTS_CSS = join(
   import.meta.dirname,
-  '../../ui-root-client-ts/src/hosts.css'
+  '../../../../platform/ui/ui-client/src/hosts.css'
 );
 
 type At = 'a' | 'b';

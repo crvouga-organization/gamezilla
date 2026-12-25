@@ -1,27 +1,27 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { BackIconButton } from '@pkgs/ui-root-client-ts/back-icon-button';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CloseIconButton } from '@pkgs/ui-root-client-ts/close-icon-button';
-import { FloatingActionButton } from '@pkgs/ui-root-client-ts/floating-action-button';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { BackIconButton } from '@platform/ui-client/back-icon-button';
+import { Button } from '@platform/ui-client/button';
+import { CloseIconButton } from '@platform/ui-client/close-icon-button';
+import { FloatingActionButton } from '@platform/ui-client/floating-action-button';
 import {
   ICON_BUTTON_MIN_HIT_TARGET,
   IconButton,
   iconButtonAvatarContentSize,
-} from '@pkgs/ui-root-client-ts/icon-button';
+} from '@platform/ui-client/icon-button';
 import {
   ChevronRightIcon,
   PlusIcon,
   SettingsIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { MutationStateTransition } from '@pkgs/ui-root-client-ts/mutation-lifecycle';
-import type { OverflowMenuRenderProps } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { TOAST_DURATION_MS } from '@pkgs/ui-root-client-ts/toaster';
+} from '@platform/ui-client/icons';
+import type { MutationStateTransition } from '@platform/ui-client/mutation-lifecycle';
+import type { OverflowMenuRenderProps } from '@platform/ui-client/overflow-menu-button';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
+import { TOAST_DURATION_MS } from '@platform/ui-client/toaster';
 import {
   LOADING_FACE_DELAY_MS,
   useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+} from '@platform/ui-client/use-mutation-button';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

@@ -1,8 +1,8 @@
-import type { GameSessions } from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { GameSessions } from '@product/game-session-shared/game-session-state';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { isGameSessionProbe } from './game-session-probe-shape';
 
 export type GameSessionProbe = GameSessions & {

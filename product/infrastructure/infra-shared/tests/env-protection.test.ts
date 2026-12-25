@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
+import type { EnvFile } from '@product/infra-shared/env-file';
 import {
   apiWorkerVars,
   isProductionEnv,
   parseEnvFile,
   productionEnvNames,
   sharedIdentities,
-} from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES, PRODUCTION_ENV_NAMES } from '@libs/infra-shared-ts/envs';
-import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
+} from '@product/infra-shared/env-file';
+import { ENV_FILES, PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
+import { renderWranglerConfig } from '@product/infra-shared/wrangler';
 import * as z from 'zod';
 
 const RenderedVars = z.record(z.string(), z.unknown());

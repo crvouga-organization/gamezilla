@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import {
   PropertyViolation,
   transitionCoverage,
-} from '@pkgs/harness-root-shared-ts/checkpoint';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { runEvidence } from '@pkgs/harness-root-shared-ts/evidence';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/test-runtime-shared/checkpoint';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { runEvidence } from '@platform/test-runtime-shared/evidence';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 const virtual = defineRuntime({
   default: true,

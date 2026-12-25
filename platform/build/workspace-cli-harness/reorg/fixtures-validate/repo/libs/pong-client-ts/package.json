@@ -2,9 +2,9 @@
   "name": "@libs/pong-client-ts",
   "version": "0.0.0",
   "private": true,
-  "category": "client",
-  "language": "typescript",
   "dependencies": {
     "@pkgs/clock-shared-swift": "workspace:*"
-  }
+  },
+  "category": "client",
+  "language": "typescript"
 }

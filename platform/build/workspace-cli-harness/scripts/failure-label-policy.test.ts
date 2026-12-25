@@ -2,32 +2,32 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const LABELS = join(
   REPO_ROOT,
-  'libs/infra-shared-ts/tofu/modules/repository/labels'
+  'product/infrastructure/infra-shared/tofu/modules/repository/labels'
 );
 
 const CREATORS: readonly { file: string; label: string }[] = [
   {
-    file: 'libs/tools-harness-ts/scripts/ci-failure-issue.ts',
+    file: 'platform/build/workspace-cli-harness/scripts/ci-failure-issue.ts',
     label: 'ci-failure',
   },
   {
-    file: 'libs/tools-harness-ts/scripts/ci-run-sweep-report.ts',
+    file: 'platform/build/workspace-cli-harness/scripts/ci-run-sweep-report.ts',
     label: 'ci-failure',
   },
   { file: '.github/workflows/ci-failure-issues.yml', label: 'ci-failure' },
   {
-    file: 'libs/tools-harness-ts/scripts/security-alert-issues.ts',
+    file: 'platform/build/workspace-cli-harness/scripts/security-alert-issues.ts',
     label: 'security-alert',
   },
   {
-    file: 'libs/observability-server-ts/scripts/slo-failure-issues.ts',
+    file: 'product/infrastructure/infra-observability-server/scripts/slo-failure-issues.ts',
     label: 'slo-failure',
   },
   {
-    file: 'libs/observability-server-ts/src/planetscale-issue-sync.ts',
+    file: 'product/infrastructure/infra-observability-server/src/planetscale-issue-sync.ts',
     label: 'planetscale-insight',
   },
 ];

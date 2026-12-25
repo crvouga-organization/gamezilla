@@ -1,30 +1,30 @@
 import { expect, test } from 'bun:test';
-import { choosePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/choose-content-draft-mutation';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { createPuzzleFromPackMutation } from '@libs/game-puzzle-shared-ts/create-pack-puzzle-mutation';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { PUZZLE_SCORE_PERMILLE } from '@libs/game-puzzle-shared-ts/rating';
-import { withdrawPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
-import {
-  createAppModeration,
-  SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import {
   createPredictedWriteSlot,
   predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { choosePuzzleContentDraftMutation } from '@product/game-puzzle-shared/choose-content-draft-mutation';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { createPuzzleFromPackMutation } from '@product/game-puzzle-shared/create-pack-puzzle-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { PUZZLE_SCORE_PERMILLE } from '@product/game-puzzle-shared/rating';
+import { withdrawPuzzleContentMutation } from '@product/game-puzzle-shared/withdraw-content-mutation';
+import {
+  createAppModeration,
+  SHIPPED_TEAM_RULES,
+} from '@product/moderation-shared/policy';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const billingSubscriptions = defineTable({
   domain: 'billing',

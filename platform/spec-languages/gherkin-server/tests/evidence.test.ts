@@ -5,17 +5,17 @@ import { join } from 'node:path';
 import {
   evidenceDir,
   readEvidence,
-} from '@pkgs/conformance-server-ts/evidence-store';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { recordScenario } from '@pkgs/gherkin-server-ts/evidence';
-import { observeCase } from '@pkgs/gherkin-shared-ts/observed-cases';
+} from '@platform/conformance-server/evidence-store';
+import { sha256 } from '@platform/conformance-shared/evidence';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { recordScenario } from '@platform/gherkin-server/evidence';
+import { observeCase } from '@platform/gherkin-shared/observed-cases';
 import {
   hostLimit,
   setWorld,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
 
 const reportDir = mkdtempSync(join(tmpdir(), 'gherkin-evidence-'));
 afterAll(() => removeTree(reportDir, { whenLocked: 'leave' }));

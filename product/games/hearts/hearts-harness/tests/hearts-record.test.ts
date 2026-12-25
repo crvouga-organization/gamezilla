@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   SOUTH_VICTORY,
   SOUTH_VICTORY_LABELS,
-} from '@libs/hearts-harness-ts/hearts-known-match';
-import { readHeartsRecord } from '@libs/hearts-harness-ts/hearts-record-reading';
-import { heartsRecord } from '@libs/hearts-shared-ts/hearts-game';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/hearts-harness/hearts-known-match';
+import { readHeartsRecord } from '@product/hearts-harness/hearts-record-reading';
+import { heartsRecord } from '@product/hearts-shared/hearts-game';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 
 test('a Hearts record keeps the four participants, clock, outcome and move labels', () => {
   const names = ['Ada', 'Bo', 'Carlos', 'Dee'];

@@ -4,7 +4,7 @@ import {
   type DirectoryDb,
   peopleByEmail,
   peopleByName,
-} from '@pkgs/observability-cli-shared-ts/person-directory';
+} from '@platform/observability-cli-shared/person-directory';
 
 const PROVIDER_USERS = [
   { id: 'idp-ada', name: 'Ada Lovelace', email: 'ada@example.test' },

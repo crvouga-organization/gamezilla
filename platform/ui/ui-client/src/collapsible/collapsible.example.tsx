@@ -1,4 +1,4 @@
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
+import { Collapsible } from '@platform/ui-client/collapsible';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

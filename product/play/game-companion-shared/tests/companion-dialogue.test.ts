@@ -3,11 +3,11 @@ import {
   createHistory,
   type DialogueQuery,
   selectResponse,
-} from '@pkgs/dialogue-root-shared-ts/response-rules';
+} from '@platform/response-rules-shared/response-rules';
 import {
   companionRecordings,
   companionScript,
-} from '@pkgs/tts-root-shared-ts/companion-script';
+} from '@platform/tts-shared/companion-script';
 import { createCompanionDialogue } from '../src/companion-dialogue';
 import { responseRules } from '../src/response-rules';
 

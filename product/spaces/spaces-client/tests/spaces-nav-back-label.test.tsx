@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   DefineBackButton,
   GameChoicesName,
@@ -6,9 +8,7 @@ import {
   useGameChoicesName,
   useSpacesNavBackLabel,
   useSpacesNavPlace,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/spaces-client/spaces-nav-context';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';

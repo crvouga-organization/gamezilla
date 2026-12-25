@@ -1,20 +1,20 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { JsonPath } from '@pkgs/ui-devtools-shared-ts/json-view-logic';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { iconPixels } from '@platform/ui-client/create-icon';
+import { ChevronRightIcon, CopyIcon } from '@platform/ui-client/icons';
+import {
+  type ScrollMaxHeight,
+  ScrollView,
+} from '@platform/ui-client/scroll-view';
+import type { JsonPath } from '@platform/ui-devtools-shared/json-view-logic';
 import {
   classifyValue,
   collectAllContainerPaths,
   isContainer,
   safeStringify,
-} from '@pkgs/ui-devtools-shared-ts/json-view-logic';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
-import { ChevronRightIcon, CopyIcon } from '@pkgs/ui-root-client-ts/icons';
-import {
-  type ScrollMaxHeight,
-  ScrollView,
-} from '@pkgs/ui-root-client-ts/scroll-view';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-devtools-shared/json-view-logic';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   ToolbarButton as SdkToolbarButton,

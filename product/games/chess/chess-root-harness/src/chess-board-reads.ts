@@ -1,6 +1,6 @@
-import { readPuzzleBoardProbe } from '@libs/chess-puzzle-harness-ts/chess-puzzle-solve-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { ChessBoardProbe } from '@pkgs/chess-board-core-shared-ts/probe';
+import type { ChessBoardProbe } from '@product/chess-board-core-shared/probe';
+import { readPuzzleBoardProbe } from '@product/chess-puzzle-harness/chess-puzzle-solve-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readGameSessionBoardProbe } from './chess-game-session-board';
 
 export async function readShownChessBoard(

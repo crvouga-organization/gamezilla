@@ -2,10 +2,10 @@ import {
   AVATAR_SEAT_COLORS,
   Avatar,
   avatarInitials,
-} from '@pkgs/ui-root-client-ts/avatar';
-import { Gamepad2Icon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useThemeTokens } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/avatar';
+import { Gamepad2Icon } from '@platform/ui-client/icons';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { useThemeTokens } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { sampleAvatarSvg } from '../../storybook/fixtures/avatar-sample-svg';

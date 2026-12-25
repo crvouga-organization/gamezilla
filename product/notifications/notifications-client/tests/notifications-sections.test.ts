@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+import type { Notification } from '@product/notifications-shared/notification';
 import {
   buildNotificationSections,
   NEEDS_YOU_SECTION_KEY,
   notificationNeedsYou,
   utcCalendarDay,
-} from '@libs/notifications-shared-ts/notifications-sections';
+} from '@product/notifications-shared/notifications-sections';
 
 const NOW_MS = Date.parse('2023-11-14T22:00:00.000Z');
 const now = (): number => NOW_MS;

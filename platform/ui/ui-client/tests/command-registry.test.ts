@@ -1,14 +1,14 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   CommandRegistryStore,
   createCommandRegistryStore,
-} from '@pkgs/ui-root-client-ts/command-registry-store';
-import type { RegisteredCommand } from '@pkgs/ui-root-client-ts/types';
+} from '@platform/ui-client/command-registry-store';
+import type { RegisteredCommand } from '@platform/ui-client/types';
 import {
   COMMAND_HISTORY_DEFAULT_LIMIT,
   HistoryStore,
-} from '@pkgs/ui-root-shared-ts/history-store';
+} from '@platform/ui-shared/history-store';
 
 function cmd(id: string, title = id): RegisteredCommand {
   return { id, title, run: () => {}, _version: 0 };

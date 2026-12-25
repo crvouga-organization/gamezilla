@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem network timers
 import { existsSync } from 'node:fs';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import * as z from 'zod';
 
 const platforms = ['tiktok', 'youtube', 'instagram'];

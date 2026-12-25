@@ -3,8 +3,8 @@ import {
   answerGameBack,
   gameBackOffered,
   goBackInGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/game-navigation';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 When('{actor} goes back from the board', (w, actor: string) =>
   w.s.apply(goBackInGame, actor)

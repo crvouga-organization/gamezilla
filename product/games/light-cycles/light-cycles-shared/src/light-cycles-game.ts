@@ -1,13 +1,13 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type {
   GamePositionRules,
   GameSide,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   defineSimulation,
   type RegisteredSimulation,
-} from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/turn-game-shared/game-simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { lightCyclesAutomation } from './light-cycles-automation';
 import { lightCyclesBotInput } from './light-cycles-bot';
 import {

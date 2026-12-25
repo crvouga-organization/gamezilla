@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import * as fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 type Manifest = Readonly<Record<string, unknown>>;
 

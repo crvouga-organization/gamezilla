@@ -1,4 +1,4 @@
 {
   "summary": "Enabling reduced motion leaves an existing slide running.",
-  "regressionTest": "specs/chess/board-motion.feature"
+  "regressionTest": "product/games/chess/specs/board-motion.feature"
 }

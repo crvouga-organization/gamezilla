@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
 import { localApiEnv } from './local-api-env';
 import { localProcessEnv } from './local-process-env';
 import { isolatedSharedDataEnv } from './local-shared-data-env';
@@ -10,14 +10,14 @@ import { stackSuiteArgs } from './stack-suite-args';
 test('a scenario filter reaches the suite after Bun consumes the separator', () => {
   expect(
     stackSuiteArgs([
-      'specs/play/finding-an-opponent-without-a-clock.feature',
+      'product/play/specs/finding-an-opponent-without-a-clock.feature',
       '-t',
       'A person without a connection keeps the search they were shown',
     ])
   ).toEqual({
     stack: ['--no-local-seed'],
     suite: [
-      'specs/play/finding-an-opponent-without-a-clock.feature',
+      'product/play/specs/finding-an-opponent-without-a-clock.feature',
       '-t',
       'A person without a connection keeps the search they were shown',
     ],
@@ -87,14 +87,14 @@ test('a feature path selects a suite and trailing flags select its scenarios', (
     stackSuiteArgs([
       '--api-nodes',
       '2',
-      'specs/profile/apple-sign-in.feature',
+      'product/profile/specs/apple-sign-in.feature',
       '--',
       '-t',
       'Apple',
     ])
   ).toEqual({
     stack: ['--api-nodes', '2', '--no-local-seed'],
-    suite: ['specs/profile/apple-sign-in.feature', '-t', 'Apple'],
+    suite: ['product/profile/specs/apple-sign-in.feature', '-t', 'Apple'],
   });
 });
 
@@ -115,7 +115,7 @@ test('stack sessions use the same signing authority as harness assertions', () =
 // regression: stack-specs-import-development-puzzles
 test('the chess repeat scenario and its partition start with fixture-owned puzzles', () => {
   const named = [
-    'specs/play/puzzle-play.feature',
+    'product/play/specs/puzzle-play.feature',
     '--',
     '-t',
     'A repeat of a played puzzle shows it is unrated instead of a rating change',

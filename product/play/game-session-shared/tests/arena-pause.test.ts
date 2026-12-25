@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { tournamentResults } from '../src/competition-results';
 import { GameSessionsAttr } from '../src/game-session-state';
 import {

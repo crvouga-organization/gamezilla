@@ -1,16 +1,16 @@
+import { KvProvider } from '@platform/kv-client/solid';
+import {
+  AudioPlaybackProvider,
+  SoundsPreferenceProvider,
+} from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import {
   PUZZLE_PLAY_STORY_ARGS,
   PuzzleStageScreenView,
   STORY_LINE,
   type StoryPuzzleBoardProps,
   storyLine,
-} from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import {
-  AudioPlaybackProvider,
-  SoundsPreferenceProvider,
-} from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+} from '@product/game-puzzle-client/puzzle-screen-story.example';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { createJSXDecorator } from 'storybook-solidjs-vite';

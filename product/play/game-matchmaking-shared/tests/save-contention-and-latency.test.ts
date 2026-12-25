@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   lockOwner,
   lockOwners,
-} from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/matchmaking-sql-shared/owner-repository';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 

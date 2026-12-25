@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
 // @io-wall-ok process environment
 
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   type DbHygieneSnapshot,
   evaluateDbHygiene,
   formatDbHygieneReport,
   queryDbHygieneSnapshot,
-} from '@pkgs/observability-cli-shared-ts/db-hygiene';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/observability-cli-shared/db-hygiene';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { healthDbHygieneTimers } from './health-db-hygiene-timers';
 
 export type HealthDbHygieneSession = {

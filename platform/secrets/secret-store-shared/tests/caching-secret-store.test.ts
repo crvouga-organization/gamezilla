@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { CachingSecretStore } from '@pkgs/secret-store-shared-ts/caching-secret-store';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
-import { SecretMissingError } from '@pkgs/secret-store-shared-ts/secret-missing-error';
+import { CachingSecretStore } from '@platform/secret-store-shared/caching-secret-store';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import { SecretMissingError } from '@platform/secret-store-shared/secret-missing-error';
 import {
   wrapSecret,
   wrapSecretOptional,
-} from '@pkgs/secret-store-shared-ts/wrap-secret';
+} from '@platform/secret-store-shared/wrap-secret';
 
 type CountingStore = SecretStore & {
   readonly counts: { g: number; o: number; m: number; om: number; s: number };

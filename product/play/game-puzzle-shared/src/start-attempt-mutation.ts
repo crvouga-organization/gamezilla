@@ -1,20 +1,20 @@
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import {
   consumeQuotaMutation,
   prepareConsume,
   REUSED_CHARGE_IDS,
   writeConsumeCharge,
-} from '@libs/permissions-shared-ts/consume-quota-mutation';
+} from '@product/permissions-shared/consume-quota-mutation';
 import {
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
+} from '@product/permissions-shared/mutation-permission-snapshot';
 import {
   ACTION,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import { readContentAttempt } from './attempt-store';
 import { decodePackDefinition } from './content-pack';
 import type { ContentMutationCtx, EditionWithStatus } from './content-store';

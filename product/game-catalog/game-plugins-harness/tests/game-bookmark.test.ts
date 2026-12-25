@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   playedRulesOf,
   publicPosition,
-} from '@libs/game-session-harness-ts/played-rules';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+} from '@product/game-session-harness/played-rules';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
@@ -38,7 +38,7 @@ test('a completed match can be recovered from saved games and removed', async ()
       s,
       memo: new Map(),
       ctx: {
-        packageName: '@libs/games-harness-ts',
+        packageName: '@product/game-plugins-harness',
         featureUri: 'game-bookmark',
         featureName: 'Saved games',
         scenarioName: 'Save a matched game',

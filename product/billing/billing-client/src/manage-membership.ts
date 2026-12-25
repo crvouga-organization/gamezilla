@@ -1,4 +1,4 @@
-import type { StoreBillingPort } from '@pkgs/billing-root-shared-ts/store-billing-port';
+import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
 
 export type ManageMembershipDeps = {
   readonly storeBilling: StoreBillingPort | undefined;

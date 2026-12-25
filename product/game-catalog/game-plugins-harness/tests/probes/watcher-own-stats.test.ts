@@ -2,23 +2,26 @@ import { expect, test } from 'bun:test';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/game-system';
+import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleStatsShown,
   readStatsPuzzleRating,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import {
   partition,
   refreshActorConnection,
   refreshActorQueries,
-} from '@libs/harness-ts/actions';
-import { returnToTabs, signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/test-world-harness/actions';
+import {
+  returnToTabs,
+  signInWithGoogle,
+} from '@product/test-world-harness/auth-actions';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 
 const SYSTEM = gameSystem('watcher-own-stats', [SOLO_COUNT_GAME], {

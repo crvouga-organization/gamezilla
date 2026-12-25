@@ -5,18 +5,18 @@ import {
   serviceSyncActor,
   sessionAccountId,
   syncActorOf,
-} from '@libs/auth-shared-ts/auth-context';
+} from '@product/auth-shared/auth-context';
 import {
   HOSTED_SIGN_IN_UNAVAILABLE_REASON,
   HostedAuthNotConfiguredError,
   isHostedAuthNotConfiguredError,
-} from '@libs/auth-shared-ts/auth-errors';
+} from '@product/auth-shared/auth-errors';
 import {
   isUnauthorizedRefreshError,
   RefreshAuthError,
   refreshAuth,
-} from '@libs/auth-shared-ts/refresh-auth-fetch';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
+} from '@product/auth-shared/refresh-auth-fetch';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 
 function fakeFetch(status: number, body: string) {
   return async () => new Response(body, { status });

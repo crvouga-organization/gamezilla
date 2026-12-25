@@ -1,5 +1,5 @@
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import { liveNotes } from './reads';
 import type { SyncHarness } from './scenario-system';
 import {

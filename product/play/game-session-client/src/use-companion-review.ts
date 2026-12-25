@@ -2,7 +2,7 @@ import {
   isNotable,
   isRegretted,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type {
   CompanionReview,

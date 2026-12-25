@@ -1,9 +1,9 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { countsForDay } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { FIRST_DAILY_DAY } from '@platform/turn-game-shared/daily-puzzles';
+import { countsForDay } from '@product/game-puzzle-daily-shared/daily-results';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { dailyWorld, envAt, runStamped, time } from './daily-world';
 
 const { db, results } = dailyWorld();

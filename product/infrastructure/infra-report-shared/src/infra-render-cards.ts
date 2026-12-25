@@ -1,7 +1,7 @@
 import type {
   NodeModel,
   StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
+} from '@product/infra-shared/infra-model-types';
 import type { LayoutEdge } from './infra-layout';
 import type { Card } from './infra-render-graph';
 import { moduleAnchor, plural, resourceAnchor } from './infra-render-text';

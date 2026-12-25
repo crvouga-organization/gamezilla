@@ -1,16 +1,16 @@
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
+import type { AudioPlayerStatus } from '@platform/sounds-shared/ports';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { ExecuteSqlStatements } from '@platform/sql-client-shared/statements';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
 import type {
   Ports,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { AudioPlayerStatus } from '@pkgs/sounds-shared-ts/ports';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ExecuteSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
+} from '@platform/test-runtime-shared/runtime-types';
 import type {
   BrowserDocument,
   DocumentControls,
-} from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { BrowserNavigation } from './browser-navigation';
 import type { ActorCheckpointPort } from './client-checkpoint';
 import type { Harness } from './create-harness';

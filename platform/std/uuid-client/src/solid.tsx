@@ -1,5 +1,5 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 

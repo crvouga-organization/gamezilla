@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  flatTierViolations,
   type LanguageManifest,
   languageViolations,
   type NativeFiles,
@@ -10,7 +9,7 @@ import {
 
 const WORKSPACE = new Map<string, LanguageManifest>([
   [
-    '@pkgs/clock-shared-swift',
+    '@platform/clock-shared-swift',
     { language: 'swift', platforms: ['linux', 'macos', 'ios'] },
   ],
   [
@@ -64,7 +63,7 @@ describe('platforms and dependencies', () => {
         name: '@platform/a-client-swift',
         language: 'swift',
         platforms: ['ios'],
-        dependencies: { '@pkgs/clock-shared-swift': 'workspace:*' },
+        dependencies: { '@platform/clock-shared-swift': 'workspace:*' },
       })
     ).toEqual([]);
     expect(
@@ -117,7 +116,7 @@ function native(
     files: Object.keys(files),
     read: (path) => files[path] ?? '',
     packagesByDir: new Map([
-      ['platform/std/clock-shared-swift', '@pkgs/clock-shared-swift'],
+      ['platform/std/clock-shared-swift', '@platform/clock-shared-swift'],
     ]),
   };
 }
@@ -127,7 +126,7 @@ const PBXPROJ = (path: string) =>
 
 const SWIFT_APP: LanguageManifest = {
   language: 'swift',
-  dependencies: { '@pkgs/clock-shared-swift': 'workspace:*' },
+  dependencies: { '@platform/clock-shared-swift': 'workspace:*' },
 };
 
 describe('the native graph is the package.json graph', () => {
@@ -152,7 +151,7 @@ describe('the native graph is the package.json graph', () => {
         })
       )
     ).toEqual([
-      'a.xcodeproj/project.pbxproj depends on @pkgs/clock-shared-swift; declare it in package.json "dependencies" so Turborepo\'s graph has the edge',
+      'a.xcodeproj/project.pbxproj depends on @platform/clock-shared-swift; declare it in package.json "dependencies" so Turborepo\'s graph has the edge',
     ]);
     expect(
       nativeGraphViolations(
@@ -160,7 +159,7 @@ describe('the native graph is the package.json graph', () => {
         native({ 'a.xcodeproj/project.pbxproj': '' })
       )
     ).toEqual([
-      'package.json depends on @pkgs/clock-shared-swift, which no Package.swift or Xcode project references',
+      'package.json depends on @platform/clock-shared-swift, which no Package.swift or Xcode project references',
     ]);
   });
 });
@@ -272,23 +271,4 @@ describe('native sources', () => {
       )
     ).toEqual([]);
   });
-});
-
-test('tiers hold for every language', () => {
-  expect(
-    flatTierViolations(
-      {
-        dependencies: { '@libs/b-shared-swift': 'workspace:*' },
-        devDependencies: { '@apps/c-client-swift': 'workspace:*' },
-      },
-      'pkgs',
-      new Map([
-        ['@libs/b-shared-swift', { tier: 'product' }],
-        ['@apps/c-client-swift', { tier: 'apps' }],
-      ])
-    )
-  ).toEqual([
-    'dependencies names @libs/b-shared-swift: pkgs/ depend only on pkgs/',
-    'devDependencies names the app @apps/c-client-swift: nothing outside apps/ depends on an app',
-  ]);
 });

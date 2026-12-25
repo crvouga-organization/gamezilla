@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   Candidate,
   IndexInfo,
   OwnedMeta,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 import { fixedClock, RECORDED_EPOCH, RecordingPort } from './recording-port';
 
 const SQL = 'SELECT id FROM notes WHERE user_id = ?';

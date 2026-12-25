@@ -1,11 +1,11 @@
-import type { DailyResultRow } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { utcDayOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { utcDayOf } from '@platform/turn-game-shared/daily-puzzles';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { DailyResultRow } from '@product/game-puzzle-daily-shared/daily-results';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

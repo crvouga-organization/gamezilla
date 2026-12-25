@@ -1,16 +1,16 @@
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   type PongInput,
   type PongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

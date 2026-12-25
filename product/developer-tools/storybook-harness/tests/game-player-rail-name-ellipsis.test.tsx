@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
+} from '@product/game-ui-client/game-player-rail';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 
@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const RAIL_CSS = join(
   import.meta.dirname,
-  '../../game-ui-client-ts/src/game-player-rail/game-player-rail.module.css'
+  '../../../play/game-ui-client/src/game-player-rail/game-player-rail.module.css'
 );
 
 function rule(css: string, selector: string): string {

@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { assert } from '@platform/assert-shared/singleton';
 import '../src/polyfill-entry';
 
 test('browser startup installs disposal symbols and renders assertion failures', () => {

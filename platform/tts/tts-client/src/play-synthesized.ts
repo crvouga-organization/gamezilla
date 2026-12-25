@@ -1,4 +1,4 @@
-import type { TtsSynthesizeResponse } from '@pkgs/tts-root-shared-ts/tts-types';
+import type { TtsSynthesizeResponse } from '@platform/tts-shared/tts-types';
 
 export async function playSynthesized<
   Request extends { readonly signal: AbortSignal },

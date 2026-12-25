@@ -1,8 +1,8 @@
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
 import {
   lastMutationId,
   outcome,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
+} from '@platform/sync-engine-harness/sync-observations';
 import { writeAndSettleNote } from './note-writes';
 import type { Device } from './world';
 import { app, ensureDevice, Given, When } from './world';

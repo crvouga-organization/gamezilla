@@ -1,6 +1,6 @@
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { Network } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { Network } from '@platform/test-runtime-shared/network-state';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 
 import type { HarnessPollablePromise } from './decorate-harness-client';
 

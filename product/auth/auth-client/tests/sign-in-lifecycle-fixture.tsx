@@ -1,23 +1,23 @@
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { useSignInPending } from '@libs/auth-client-ts/sign-in-pending';
-import {
-  type UseSignInModalLifecycleResult,
-  useSignInModalLifecycle,
-} from '@libs/auth-client-ts/use-sign-in-modal-lifecycle';
-import {
-  SESSION_TOKEN_KEY,
-  SIGN_IN_PENDING_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   AUTH_SESSION_INITIAL,
   type AuthSessionState,
-} from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@platform/sign-in-shared/auth-session-state';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { useSignInPending } from '@product/auth-client/sign-in-pending';
+import {
+  type UseSignInModalLifecycleResult,
+  useSignInModalLifecycle,
+} from '@product/auth-client/use-sign-in-modal-lifecycle';
+import {
+  SESSION_TOKEN_KEY,
+  SIGN_IN_PENDING_KEY,
+} from '@product/auth-shared/auth-storage-keys';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

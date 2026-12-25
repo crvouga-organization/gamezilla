@@ -5,9 +5,9 @@ import {
   readOwner,
   readTurnedAway,
   TurnAway,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
-import { dispatch } from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/game-room';
+import { readClient, readServer } from '@platform/room-harness/read-state';
+import { dispatch } from '@platform/room-harness/room-actions';
 import { everyone, expectToldThat, settleEveryone } from './room.steps';
 import type { RoomWorld } from './world';
 import { Given, Then, When } from './world';

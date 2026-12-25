@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
 import {
   canonicalUserPair,
   otherUserInPair,
-} from '@libs/friends-shared-ts/canonical-pair';
+} from '@product/friends-shared/canonical-pair';
 import {
   FRIENDS_NOT_FOUND,
   FRIENDS_SELF,
-} from '@libs/friends-shared-ts/friends-mutation-codes';
-import { FriendshipRepository } from '@libs/friends-shared-ts/friendship-repository';
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
-import { UserBlockRepository } from '@libs/friends-shared-ts/user-block-repository';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/friends-shared/friends-mutation-codes';
+import { FriendshipRepository } from '@product/friends-shared/friendship-repository';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
+import { UserBlockRepository } from '@product/friends-shared/user-block-repository';
 import {
   ALICE,
   BOB,

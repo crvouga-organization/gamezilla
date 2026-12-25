@@ -1,25 +1,25 @@
+import { useClipboard } from '@platform/device-client/solid';
 import {
   bothHaveMoved,
   isFinished,
   type MultiplayerGame,
   matchActions,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@product/game-matchmaking-shared/game-state';
+import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import {
   computerPlays,
   matchTurnLimit,
   standInSides,
   stayedPeople,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   multiplayerPeople,
   multiplayerSideOf,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { useClipboard } from '@pkgs/device-client-ts/solid';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { gameRecord } from './game-record';
 import type {

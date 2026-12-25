@@ -1,10 +1,10 @@
-import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { MatchSettings } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { GameInformation } from '@product/game-ui-client/game-activity';
+import { MatchSettings } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';

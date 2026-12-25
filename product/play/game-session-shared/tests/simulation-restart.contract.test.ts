@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+} from '@product/game-simulation-shared/simulation-messages';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

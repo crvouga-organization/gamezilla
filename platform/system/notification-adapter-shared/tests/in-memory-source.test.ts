@@ -1,6 +1,6 @@
 import { describe } from 'bun:test';
-import type { AuthoritativeSource } from '@pkgs/notification-adapter-shared-ts/authoritative-source';
-import { describeAuthoritativeSourceContract } from '@pkgs/notification-adapter-shared-ts/authoritative-source-contract';
+import type { AuthoritativeSource } from '@platform/notification-adapter-shared/authoritative-source';
+import { describeAuthoritativeSourceContract } from '@platform/notification-adapter-shared/authoritative-source-contract';
 
 type Order = { readonly id: string; readonly paid: boolean };
 

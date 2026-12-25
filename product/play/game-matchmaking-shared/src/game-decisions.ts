@@ -1,4 +1,4 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type { MultiplayerGame } from './game-state';
 import {
   bothHaveMoved,

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const NOTIFICATIONS_MAX_PAYLOAD_BYTES = 4096;
 

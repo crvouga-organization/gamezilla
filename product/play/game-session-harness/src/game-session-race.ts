@@ -1,7 +1,7 @@
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { waitGameSessionChoice } from './game-session-ui';
 
 export const raceGameSessionChoices = scenarioAction({

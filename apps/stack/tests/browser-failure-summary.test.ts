@@ -3,9 +3,9 @@ import {
   browserFailureLog,
   captureBrowserStorageEvidence,
   readBrowserStorageEvidence,
-} from '@apps/product-ts/browser-failure-summary';
-import { BROWSER_STARTUP_STAGES } from '@libs/app-env-client-ts/browser-identity';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@apps/stack/browser-failure-summary';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { BROWSER_STARTUP_STAGES } from '@product/app-env-client/browser-identity';
 
 const ACCOUNT = 'a63ba7ed-145a-4b8c-8161-eed141a55334';
 const DEVICE = 'd0228b57-28c8-4971-93cd-a3e70f62ab83';

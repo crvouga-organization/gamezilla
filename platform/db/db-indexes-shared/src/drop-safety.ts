@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { Clock } from '@platform/clock-shared/types';
 import type { Config } from './config';
 import { catalogueAfterBuilds, usageChange, usageRow } from './plan';
 import {

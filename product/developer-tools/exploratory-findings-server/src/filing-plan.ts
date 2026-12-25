@@ -1,4 +1,4 @@
-import { SEVERITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { SEVERITIES } from '@platform/deterministic-scenario-shared/taxonomy';
 import { LABELS, labelFor, labelsIn } from './finding-labels';
 import type { ComparedFinding, FindingRecord } from './finding-record';
 import { newRecord } from './finding-record';

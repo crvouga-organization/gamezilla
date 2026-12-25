@@ -1,8 +1,8 @@
+import { sampleBrandMark } from '@platform/ui-evidence-shared/identity-sample';
 import {
   PRODUCT,
   type ProductIdentity,
-} from '@libs/product-identity-shared-ts/product-identity';
-import { sampleBrandMark } from '@pkgs/ui-evidence-shared-ts/identity-sample';
+} from '@product/product-identity-shared/product-identity';
 
 export function syntheticIdentity(
   identity: ProductIdentity = PRODUCT

@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
+import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
+import { TileBoard } from '@product/game-board-ui-client/tile-board';
 import { renderUi } from './render';
 
 const UI_SOURCE_ROOTS = [
-  '../../ui-root-client-ts/src',
-  '../../game-ui-client-ts/src',
-  '../../game-board-ui-client-ts/src',
-  '../../space-ui-client-ts/src',
+  '../../../../platform/ui/ui-client/src',
+  '../../../play/game-ui-client/src',
+  '../../../play/game-board-ui-client/src',
+  '../../../spaces/space-ui-client/src',
 ].map((path) => join(import.meta.dirname, path));
 const uiPath = (file: string): string =>
   UI_SOURCE_ROOTS.map((dir) => join(dir, file)).find((path) =>

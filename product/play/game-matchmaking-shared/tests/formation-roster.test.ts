@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import { NEW_MULTIPLAYER_RATING } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { NEW_MULTIPLAYER_RATING } from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import fc from 'fast-check';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   decodePayload,
   encodePayload,
   PAYLOAD_MAX_BYTES,
-} from '@pkgs/pubsub-root-shared-ts/payload';
-import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
+} from '@platform/pubsub-shared/payload';
+import { assertValidTopic } from '@platform/pubsub-shared/topic';
 
 const logger = createNoopLogger();
 

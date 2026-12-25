@@ -1,6 +1,6 @@
-import { hslaToRgba } from '@pkgs/colors-shared-ts/convert';
-import type { Rgba } from '@pkgs/colors-shared-ts/types';
-import { clamp01, rgba } from '@pkgs/colors-shared-ts/types';
+import { hslaToRgba } from '@platform/colors-shared/convert';
+import type { Rgba } from '@platform/colors-shared/types';
+import { clamp01, rgba } from '@platform/colors-shared/types';
 
 function expandShortHex(hex: string): string {
   let out = '';

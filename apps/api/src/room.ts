@@ -1,4 +1,4 @@
-import { createLazyRoomServerDurableObject } from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+import { createLazyRoomServerDurableObject } from '@product/room-app-server/lazy-room-server-durable-object';
 import type { RoomWorkerEnv } from './room-boot';
 
 const SPACE_AUTHORITY_GRANT = 'spaces:run-room';
@@ -18,7 +18,7 @@ export const RoomServer = createLazyRoomServerDurableObject<RoomWorkerEnv>(
     onAuthorityChange: async (env, topic, online) => {
       if (env.PUBSUB_HUB === undefined) return;
       const { reportRoomAuthority } = await import(
-        '@libs/room-app-server-ts/room-authority-hub'
+        '@product/room-app-server/room-authority-hub'
       );
       await reportRoomAuthority(env.PUBSUB_HUB, topic, online);
     },

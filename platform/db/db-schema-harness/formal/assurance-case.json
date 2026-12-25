@@ -37,48 +37,48 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "client.transaction",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-sqlite-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-sqlite-shared/src/driver.ts",
           "symbol": "client.transaction",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/fault-sweep.test.ts",
+          "file": "platform/db/db-schema-harness/tests/fault-sweep.test.ts",
           "name": "never leaves a half-applied table phase",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/fault-sweep.test.ts",
+          "file": "platform/db/db-schema-harness/tests/fault-sweep.test.ts",
           "name": "an ambiguous commit is safe to retry",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/dst.test.ts",
+          "file": "platform/db/db-schema-harness/tests/dst.test.ts",
           "name": "hold every safety property across faults",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/db-schema-root-harness-ts/tests/mutation.test.ts",
+          "file": "platform/db/db-schema-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-sqlite-harness-ts/tests/sqlite-reconcile.integration.test.ts",
+          "file": "platform/db/db-schema-sqlite-harness/tests/sqlite-reconcile.integration.test.ts",
           "name": "a failure after the first DDL statement leaves the database exactly as it was",
           "classification": "empirical"
         },
@@ -122,14 +122,14 @@
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
+          "file": "platform/db/db-schema-harness/tests/conformance.test.ts",
           "name": "production planner against the Lean reference",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/db-schema-root-harness-ts/tests/properties.test.ts",
+          "file": "platform/db/db-schema-harness/tests/properties.test.ts",
           "name": "monotone: nothing a supported application relied on is lost or retyped",
           "classification": "empirical"
         },
@@ -192,14 +192,14 @@
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/dst.test.ts",
+          "file": "platform/db/db-schema-harness/tests/dst.test.ts",
           "name": "hold every safety property across faults",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-root-harness-ts/tests/executor-conformance.test.ts",
+          "file": "platform/db/db-schema-harness/tests/executor-conformance.test.ts",
           "name": "every plan Lean accepts reaches the Lean catalog when executed",
           "classification": "empirical"
         }
@@ -226,21 +226,21 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/plan-server.ts",
+          "file": "platform/db/db-schema-shared/src/plan-server.ts",
           "symbol": "executing it would not reach the declared schema",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/db-schema-root-harness-ts/tests/properties.test.ts",
+          "file": "platform/db/db-schema-harness/tests/properties.test.ts",
           "name": "idempotent and convergent",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/fault-sweep.test.ts",
+          "file": "platform/db/db-schema-harness/tests/fault-sweep.test.ts",
           "name": "an ambiguous commit is safe to retry",
           "classification": "empirical"
         },
@@ -282,14 +282,14 @@
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/db-schema-root-harness-ts/tests/properties.test.ts",
+          "file": "platform/db/db-schema-harness/tests/properties.test.ts",
           "name": "deterministic: the same input always produces the same plan",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/db-schema-root-harness-ts/tests/properties.test.ts",
+          "file": "platform/db/db-schema-harness/tests/properties.test.ts",
           "name": "order-insensitive",
           "classification": "empirical"
         }
@@ -362,13 +362,13 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/catalog.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/catalog.ts",
           "symbol": "pg_advisory_xact_lock",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/sealed-plan.ts",
+          "file": "platform/db/db-schema-shared/src/sealed-plan.ts",
           "symbol": "assertSealedPlan",
           "classification": "runtime-enforced"
         },
@@ -380,34 +380,34 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-postgres-server-ts/tests/concurrent-reconcile.contract.test.ts",
+          "file": "platform/db/db-schema-postgres-server/tests/concurrent-reconcile.contract.test.ts",
           "name": "four reconcilers of the same build serialize and apply the change once",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-postgres-server-ts/tests/concurrent-reconcile.contract.test.ts",
+          "file": "platform/db/db-schema-postgres-server/tests/concurrent-reconcile.contract.test.ts",
           "name": "an older build racing a newer one never undoes or blocks it",
           "classification": "empirical"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "isAbandonedPostgresIndex",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "file": "platform/db/db-schema-postgres-shared/tests/index-races.test.ts",
           "name": "a working index that the other run has built is kept, even if this run dies",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "file": "platform/db/db-schema-postgres-shared/tests/index-races.test.ts",
           "name": "an index that the other run is still building is waited for, not dropped",
           "classification": "empirical"
         }
@@ -456,54 +456,54 @@
         {
           "kind": "test",
           "role": "differential",
-          "file": "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
+          "file": "platform/db/db-schema-harness/tests/conformance.test.ts",
           "name": "every vector plan Lean accepts also runs to a state that satisfies the schema",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "property",
-          "file": "pkgs/db-schema-root-harness-ts/tests/properties.test.ts",
+          "file": "platform/db/db-schema-harness/tests/properties.test.ts",
           "name": "idempotent and convergent",
           "classification": "empirical"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/plan-server.ts",
+          "file": "platform/db/db-schema-shared/src/plan-server.ts",
           "symbol": "executing it would not reach the declared schema",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "declared indexes are still missing or broken",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "file": "platform/db/db-schema-postgres-shared/tests/index-races.test.ts",
           "name": "a broken index that the other run left is rebuilt, not taken for the declared one",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "file": "platform/db/db-schema-postgres-shared/tests/index-races.test.ts",
           "name": "a run whose index never works stops after three rounds and names it",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-shared-ts/tests/missing-primary-key.test.ts",
+          "file": "platform/db/db-schema-shared/tests/missing-primary-key.test.ts",
           "name": "the server planner reports drift instead of adding a nullable id",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-shared-ts/tests/missing-primary-key.test.ts",
+          "file": "platform/db/db-schema-shared/tests/missing-primary-key.test.ts",
           "name": "the client planner reports drift instead of adding a nullable id",
           "classification": "empirical"
         }
@@ -546,34 +546,34 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/simulate-plan.ts",
+          "file": "platform/db/db-schema-shared/src/simulate-plan.ts",
           "symbol": "does not permit",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/sealed-plan.ts",
+          "file": "platform/db/db-schema-shared/src/sealed-plan.ts",
           "symbol": "db-schema refused plan",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts",
+          "file": "platform/db/db-schema-harness/tests/negative-space.test.ts",
           "name": "dangerous schema changes are rejected before any statement exists",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts",
+          "file": "platform/db/db-schema-harness/tests/negative-space.test.ts",
           "name": "a plan cannot be sealed unless every operation is provably safe",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/db-schema-root-harness-ts/tests/mutation.test.ts",
+          "file": "platform/db/db-schema-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         }
@@ -631,14 +631,14 @@
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/dst.test.ts",
+          "file": "platform/db/db-schema-harness/tests/dst.test.ts",
           "name": "hold every safety property across faults",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/db-schema-root-harness-ts/tests/mutation.test.ts",
+          "file": "platform/db/db-schema-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         }
@@ -686,7 +686,7 @@
         {
           "kind": "test",
           "role": "dst",
-          "file": "pkgs/db-schema-root-harness-ts/tests/dst.test.ts",
+          "file": "platform/db/db-schema-harness/tests/dst.test.ts",
           "name": "hold every safety property across faults",
           "classification": "empirical"
         },
@@ -718,40 +718,40 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/sealed-plan.ts",
+          "file": "platform/db/db-schema-shared/src/sealed-plan.ts",
           "symbol": "assertSealedPlan",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-root-shared-ts/src/backfill-expression.ts",
+          "file": "platform/db/db-schema-shared/src/backfill-expression.ts",
           "symbol": "parseBackfillExpression",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/emit.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/emit.ts",
           "symbol": "assertPhysicalPostgres",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts",
+          "file": "platform/db/db-schema-harness/tests/negative-space.test.ts",
           "name": "backfill expressions cannot express arbitrary SQL",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "negative",
-          "file": "pkgs/db-schema-root-harness-ts/tests/repository-guards.test.ts",
+          "file": "platform/db/db-schema-harness/tests/repository-guards.test.ts",
           "name": "no source outside the approved emitters writes schema-changing SQL",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "mutation",
-          "file": "pkgs/db-schema-root-harness-ts/tests/mutation.test.ts",
+          "file": "platform/db/db-schema-harness/tests/mutation.test.ts",
           "name": "removing a safety check makes verification fail",
           "classification": "empirical"
         }
@@ -814,21 +814,21 @@
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-root-harness-ts/tests/engine-semantics.test.ts",
+          "file": "platform/db/db-schema-harness/tests/engine-semantics.test.ts",
           "name": "DDL is transactional, so a failed plan leaves no partial schema",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-root-harness-ts/tests/engine-semantics.test.ts",
+          "file": "platform/db/db-schema-harness/tests/engine-semantics.test.ts",
           "name": "NULLs are distinct in a unique index",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-root-harness-ts/tests/executor-conformance.test.ts",
+          "file": "platform/db/db-schema-harness/tests/executor-conformance.test.ts",
           "name": "every plan Lean accepts reaches the Lean catalog when executed",
           "classification": "empirical"
         },
@@ -905,53 +905,53 @@
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "assertLockBudget",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "lockTimeoutSql",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
           "symbol": "runTablePhaseWithLockRetry",
           "classification": "runtime-enforced"
         },
         {
           "kind": "runtime",
-          "file": "pkgs/db-schema-postgres-shared-ts/src/emit.ts",
+          "file": "platform/db/db-schema-postgres-shared/src/emit.ts",
           "symbol": "CREATE INDEX CONCURRENTLY",
           "classification": "runtime-enforced"
         },
         {
           "kind": "test",
           "role": "unit",
-          "file": "pkgs/db-schema-postgres-shared-ts/tests/lock-budget.test.ts",
+          "file": "platform/db/db-schema-postgres-shared/tests/lock-budget.test.ts",
           "name": "a rewrite is admitted up to the budget and refused above it or when the size is unknown",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-postgres-server-ts/tests/no-downtime.contract.test.ts",
+          "file": "platform/db/db-schema-postgres-server/tests/no-downtime.contract.test.ts",
           "name": "a constant backfill fills existing rows without rewriting them and leaves no default behind",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-postgres-server-ts/tests/no-downtime.contract.test.ts",
+          "file": "platform/db/db-schema-postgres-server/tests/no-downtime.contract.test.ts",
           "name": "a computed backfill on a table above the lock budget is refused before any change",
           "classification": "empirical"
         },
         {
           "kind": "test",
           "role": "integration",
-          "file": "pkgs/db-schema-postgres-server-ts/tests/no-downtime.contract.test.ts",
+          "file": "platform/db/db-schema-postgres-server/tests/no-downtime.contract.test.ts",
           "name": "a lock that is never released gives up with a clear error instead of waiting",
           "classification": "empirical"
         },
@@ -980,8 +980,8 @@
       "leanOp": "createTable",
       "engines": ["postgres", "sqlite"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -989,8 +989,8 @@
       "leanOp": "createTable",
       "engines": ["postgres", "sqlite"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -998,8 +998,8 @@
       "leanOp": "addColumn",
       "engines": ["postgres", "sqlite"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1007,8 +1007,8 @@
       "leanOp": "backfill",
       "engines": ["postgres", "sqlite"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1016,8 +1016,8 @@
       "leanOp": "createIndex",
       "engines": ["postgres", "sqlite"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1025,8 +1025,8 @@
       "leanOp": "dropInvalidIndex",
       "engines": ["postgres"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1034,8 +1034,8 @@
       "leanOp": "dropNotNull",
       "engines": ["postgres"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1043,8 +1043,8 @@
       "leanOp": "widenInteger",
       "engines": ["postgres"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     },
     {
@@ -1052,8 +1052,8 @@
       "leanOp": "dropDefault",
       "engines": ["postgres"],
       "tests": [
-        "pkgs/db-schema-root-harness-ts/tests/conformance.test.ts",
-        "pkgs/db-schema-root-harness-ts/tests/negative-space.test.ts"
+        "platform/db/db-schema-harness/tests/conformance.test.ts",
+        "platform/db/db-schema-harness/tests/negative-space.test.ts"
       ]
     }
   ],
@@ -1095,7 +1095,7 @@
     "Lean 4.36 kernel, elaborator and core library",
     "TLC (tlc2 bundled in the pinned Apalache distribution) and the JVM",
     "Bun runtime and TypeScript compiler",
-    "The SQL emitters in pkgs/db-schema-postgres-shared-ts/src/emit.ts and pkgs/db-schema-sqlite-shared-ts/src/emit.ts",
+    "The SQL emitters in platform/db/db-schema-postgres-shared/src/emit.ts and platform/db/db-schema-sqlite-shared/src/emit.ts",
     "PostgreSQL and SQLite engines and their drivers",
     "The assurance-case checker (src/assurance-case.ts) and the verification runners"
   ],

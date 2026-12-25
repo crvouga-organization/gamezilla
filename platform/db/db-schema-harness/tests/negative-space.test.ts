@@ -2,33 +2,33 @@ import { describe, expect, test } from 'bun:test';
 import {
   parseBackfillExpression,
   printBackfillExpression,
-} from '@pkgs/db-schema-root-shared-ts/backfill-expression';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+} from '@platform/db-schema-shared/backfill-expression';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   type DialectCaps,
   POSTGRES_CAPS,
   SQLITE_CAPS,
-} from '@pkgs/db-schema-root-shared-ts/dialect-caps';
+} from '@platform/db-schema-shared/dialect-caps';
 import {
   asPackageIndexName,
   asSchemaIdent,
   fingerprintForIndexDef,
-} from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+} from '@platform/db-schema-shared/index-fingerprint';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import {
   assertSealedPlan,
   sealPlan,
-} from '@pkgs/db-schema-root-shared-ts/sealed-plan';
-import { simulatePlan } from '@pkgs/db-schema-root-shared-ts/simulate-plan';
-import { PG_TYPE_SQL } from '@pkgs/db-schema-root-shared-ts/type-map';
+} from '@platform/db-schema-shared/sealed-plan';
+import { simulatePlan } from '@platform/db-schema-shared/simulate-plan';
+import { PG_TYPE_SQL } from '@platform/db-schema-shared/type-map';
 import type {
   IntrospectedCatalog,
   IntrospectedColumn,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-schema-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const MANAGED = ['id', 'created_at', 'updated_at', 'deleted_at'];

@@ -1,9 +1,9 @@
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import type {
   AudienceLevel,
   PersonScope,
-} from '@libs/permissions-shared-ts/access-scope';
-import { USER_FRIENDS_LIST_LIMIT } from '@libs/profile-shared-ts/social-result-queries';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/access-scope';
+import { USER_FRIENDS_LIST_LIMIT } from '@product/profile-shared/social-result-queries';
 import {
   userLessonsSql,
   userMatchesSql,

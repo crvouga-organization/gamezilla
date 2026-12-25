@@ -1,13 +1,13 @@
-import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
+import { journey, socialRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, socialRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { accounts, open, search } from './people';
 
 export async function settings(d: Director) {

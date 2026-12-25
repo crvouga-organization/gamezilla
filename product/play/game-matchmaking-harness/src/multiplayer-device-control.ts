@@ -1,6 +1,9 @@
-import { multiplayerSpaceControl } from '@libs/game-matchmaking-shared-ts/multiplayer-device-control';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront, nodeText } from '@libs/harness-ts/observations';
+import { multiplayerSpaceControl } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  bringToFront,
+  nodeText,
+} from '@product/test-world-harness/observations';
 
 export async function multiplayerDeviceControl(
   s: ProductHarness,

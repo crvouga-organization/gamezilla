@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { wallClientEnv } from '@product/app-root-client/wall-client-env';
 import { silentOfflineLogger } from './offline-test-logger';
 
 function readObsHelper(): string {

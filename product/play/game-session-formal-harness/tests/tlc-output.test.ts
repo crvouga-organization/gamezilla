@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parseDistinctStates } from '@libs/game-session-formal-harness-ts/tlc';
+import { parseDistinctStates } from '@product/game-session-formal-harness/tlc';
 
 test('the state count is the final total, not an earlier progress report', () => {
   const output = [

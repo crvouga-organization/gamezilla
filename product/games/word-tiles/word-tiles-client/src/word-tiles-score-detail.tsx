@@ -1,13 +1,13 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
 import {
   bonusSquareAt,
   cellName,
   letterMultiplier,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import type { ScoredWord } from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { letterPoints } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-board';
+import type { ScoredWord } from '@product/word-tiles-shared/word-tiles-placement';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
+import { letterPoints } from '@product/word-tiles-shared/word-tiles-tiles';
 import { squareName } from './word-tiles-cells';
 
 export function wordDetail(

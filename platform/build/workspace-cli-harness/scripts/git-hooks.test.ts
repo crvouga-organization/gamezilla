@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const hooks = join(import.meta.dirname, '../workspace');
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const GIT_HOOK_NAMES = new Set([
   'applypatch-msg',
   'commit-msg',

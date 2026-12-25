@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { assertHashCanonical } from '@pkgs/room-root-harness-ts/assert-hash-canonical';
+import { assertHashCanonical } from '@platform/room-harness/assert-hash-canonical';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/room-harness/game-room';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 
 describe('kit: hash canonicality (M-F02)', () => {
   test('game room states hash independent of key insertion order', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 
 const { canWin } = chessTurnGame.rules;
 const blackCanWin = (position: string) => canWin(position, 'black');

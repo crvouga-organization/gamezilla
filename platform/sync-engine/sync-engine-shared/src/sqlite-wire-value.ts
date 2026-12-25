@@ -1,4 +1,4 @@
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
+import type { Value } from '@platform/sql-shared/sql';
 
 export function sqliteWireValue(value: unknown): Value {
   if (value === null || value === undefined) return null;

@@ -1,19 +1,19 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import type {
   AnyServerMutation,
   MutationResult,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { OperationSelection } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-shared/queries-types';
+import type { OperationSelection } from '@platform/sync-engine-snapshots-client/operation-observer';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type Accessor,
   createMemo,

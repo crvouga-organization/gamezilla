@@ -1,19 +1,19 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Read } from '@pkgs/harness-root-shared-ts/effect';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import { present } from '@platform/assert-shared/present';
 import type {
   RoomCommand,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/room-shared/types';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Read } from '@platform/test-runtime-shared/effect';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import {
   createSeededRng,
   type SeededRng,
-} from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/uuid-shared/seeded-rng';
 import type { RoomArgs } from './args';
 import { ROOM_ARGS, ROOM_DRAW } from './args';
 import { assertHashCanonical } from './assert-hash-canonical';

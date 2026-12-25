@@ -1,9 +1,9 @@
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   missingTelemetryArchiveSettings,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
-import type { TraceArchive } from '@libs/observability-server-ts/app-trace-probe';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/app-root-server/telemetry-archive-store';
+import type { TraceArchive } from '@product/infra-observability-server/app-trace-probe';
 
 export function traceArchive(
   http: HttpClient,

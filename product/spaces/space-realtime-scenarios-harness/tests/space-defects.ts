@@ -1,17 +1,17 @@
-import { CounterIncremented } from '@libs/spaces-shared-ts/counter';
-import { GameScreenShown } from '@libs/spaces-shared-ts/games';
-import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
+import type { Clock } from '@platform/clock-shared/types';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { MessageTag } from '@platform/message-shared/message';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { CounterIncremented } from '@product/spaces-shared/counter';
+import { GameScreenShown } from '@product/spaces-shared/games';
+import { NoteActivity } from '@product/spaces-shared/space-activity';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
-import { SpaceSeatLeft } from '@libs/spaces-shared-ts/space-members-messages';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { MessageTag } from '@pkgs/message-shared-ts/message';
+} from '@product/spaces-shared/space-device-control';
+import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
+import { SpaceSeatLeft } from '@product/spaces-shared/space-members-messages';
 import fc from 'fast-check';
 import { grantsOf } from '../src/space-people';
 import { SPACE_ROOMS_TARGET, spaceTarget } from '../src/space-target';

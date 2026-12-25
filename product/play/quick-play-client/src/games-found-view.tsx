@@ -1,10 +1,10 @@
-import { GamePicture } from '@pkgs/collab-ui-client-ts/game-picture';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { GamePicture } from '@product/collab-ui-client/game-picture';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { GameFound } from './game-search';

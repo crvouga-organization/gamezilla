@@ -1,4 +1,4 @@
-import type { ChessBoardProps } from '@pkgs/chess-board-root-client-ts/testing/evidence';
+import type { ChessBoardProps } from '@product/chess-board-client/testing/evidence';
 
 export const CHESSBOARD_CONTRACT_PROOFS = {
   fen: ['board-authority.feature'],

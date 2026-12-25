@@ -1,4 +1,4 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   type GameRules,
   type GameSetups,
@@ -6,7 +6,7 @@ import {
   gameSides,
   type PlayedPosition,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   awaitingSetups,
   endMultiplayerGame,

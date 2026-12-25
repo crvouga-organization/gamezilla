@@ -2,14 +2,14 @@ import { test } from 'bun:test';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+} from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   givenStartedMatchedGames,
   startOfToday,
-} from '@libs/game-matchmaking-harness-ts/started-matched-games';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-matchmaking-harness/started-matched-games';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

@@ -1,14 +1,14 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { SearchScreenView } from '@product/search-client/search-screen-view';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 

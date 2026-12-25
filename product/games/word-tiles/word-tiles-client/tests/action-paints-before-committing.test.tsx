@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { WordTilesBoard } from '@libs/word-tiles-client-ts/word-tiles-board';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { VisitSession } from '@product/space-ui-client/testing';
+import { WordTilesBoard } from '@product/word-tiles-client/word-tiles-board';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

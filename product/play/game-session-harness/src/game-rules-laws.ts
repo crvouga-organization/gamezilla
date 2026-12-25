@@ -1,17 +1,17 @@
-import {
-  matchDrawn,
-  matchedResult,
-  matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   GameRules,
   GameSide,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides, plainWinner } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides, plainWinner } from '@platform/turn-game-shared/game-rules';
+import {
+  matchDrawn,
+  matchedResult,
+  matchWinners,
+} from '@product/game-matchmaking-shared/match-winners';
 import fc from 'fast-check';
 import { type GameLaw, law, must, mustBe } from './game-law-framework';
 import { offered, seat } from './game-rules-hands';

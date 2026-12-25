@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SPACES_TOPIC_MAP } from '@libs/spaces-shared-ts/topic-map';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { topicsFromHeldRows } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { topicsFromHeldRows } from '@platform/sync-engine-shared/topic-map';
+import { SPACES_TOPIC_MAP } from '@product/spaces-shared/topic-map';
 import fc from 'fast-check';
 
 const ctx = {

@@ -1,4 +1,7 @@
-import { contextSpecAt, specKey } from '@pkgs/conformance-shared-ts/spec-paths';
+import {
+  contextSpecAt,
+  specKey,
+} from '@platform/conformance-shared/spec-paths';
 import type { LanguageInput, QuintSpecNames } from './glossary';
 
 const EVENTS_MODULE = 'events';

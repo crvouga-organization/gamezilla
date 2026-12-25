@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   assertGameSettings,
   type GameSettingsRow,
-} from '@libs/game-menu-client-ts/game-settings';
+} from '@product/game-menu-client/game-settings';
 import { chessGameClient } from '../src/chess-game-client';
 import { chessPresentation } from '../src/chess-game-presentation';
 import { chessSettings } from '../src/chess-settings';

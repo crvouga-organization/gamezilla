@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { multiplayerText } from './multiplayer-reads';
 
 export const FIRST_MOVE_COUNTDOWN = 'multiplayer-first-move-countdown';

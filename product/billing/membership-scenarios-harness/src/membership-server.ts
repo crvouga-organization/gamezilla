@@ -1,42 +1,42 @@
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { accountSyncActor } from '@libs/auth-shared-ts/auth-context';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { BillingApp } from '@libs/billing-server-ts/billing-app';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { setDefaultLogLevel } from '@platform/logger-shared/logger';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { ensureRecurringOutboxEvents } from '@platform/outbox-shared/recurring';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { HarnessSqliteBundle } from '@platform/sync-engine-harness/open-harness-sqlite';
+import { openHarnessSqliteServer } from '@platform/sync-engine-harness/open-harness-sqlite';
+import { processExternalEvents } from '@platform/sync-engine-server/external-events';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { accountSyncActor } from '@product/auth-shared/auth-context';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { BillingApp } from '@product/billing-server/billing-app';
 import {
   BILLING_EVENT_SOURCE_PREFIX,
   billingEventHandler,
-} from '@libs/billing-server-ts/billing-event-handler';
-import { billingSummaryRunner } from '@libs/billing-server-ts/billing-summary-runner';
-import { checkoutExecutor } from '@libs/billing-server-ts/checkout-executor';
-import { registerCheckoutSettlement } from '@libs/billing-server-ts/checkout-settlement-consumer';
-import { registerMembershipDiscovery } from '@libs/billing-server-ts/membership-discovery-consumer';
-import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
-import { registerMembershipShown } from '@libs/billing-server-ts/membership-shown';
+} from '@product/billing-server/billing-event-handler';
+import { billingSummaryRunner } from '@product/billing-server/billing-summary-runner';
+import { checkoutExecutor } from '@product/billing-server/checkout-executor';
+import { registerCheckoutSettlement } from '@product/billing-server/checkout-settlement-consumer';
+import { registerMembershipDiscovery } from '@product/billing-server/membership-discovery-consumer';
+import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
+import { registerMembershipShown } from '@product/billing-server/membership-shown';
 import {
   confirmReturnExecutor,
   refreshExecutor,
-} from '@libs/billing-server-ts/membership-sync-executors';
-import { registerPaymentAccessCheck } from '@libs/billing-server-ts/payment-access-consumer';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type { HarnessBillingProviders } from '@libs/harness-ts/billing';
-import { harnessMembershipBilling } from '@libs/harness-ts/billing';
-import type { HarnessNet } from '@libs/harness-ts/net';
-import { createHarnessNet } from '@libs/harness-ts/net';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { HarnessSqliteBundle } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
-import { openHarnessSqliteServer } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
-import { processExternalEvents } from '@pkgs/sync-engine-server-ts/external-events';
+} from '@product/billing-server/membership-sync-executors';
+import { registerPaymentAccessCheck } from '@product/billing-server/payment-access-consumer';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { readAccess } from '@product/permissions-shared/read-access';
+import type { HarnessBillingProviders } from '@product/test-world-harness/billing';
+import { harnessMembershipBilling } from '@product/test-world-harness/billing';
+import type { HarnessNet } from '@product/test-world-harness/net';
+import { createHarnessNet } from '@product/test-world-harness/net';
 
 type Hop = Parameters<HarnessNet['wrapHop']>[2];
 

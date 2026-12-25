@@ -1,10 +1,10 @@
 import { Database } from 'bun:sqlite';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createRecordingPostgresClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createRecordingPostgresClient } from '@platform/db-schema-shared/fake-sql-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
 
 export const NOTES = registerTables([
   defineTable({

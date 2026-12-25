@@ -1,4 +1,8 @@
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
+import type {
+  RoomCommandPayload,
+  RoomState,
+} from '@platform/room-shared/types';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import {
   RequestPuzzleHint,
   ResetPuzzlePlay,
@@ -7,12 +11,8 @@ import {
   SkipPuzzlePlay,
   StepBackPuzzlePlay,
   SubmitPuzzleMove,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import type {
-  RoomCommandPayload,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/play-messages';
+import { lineActions } from '@product/game-puzzle-shared/step';
 
 export type PuzzleSessionCommand =
   | { readonly kind: 'move'; readonly action: string }

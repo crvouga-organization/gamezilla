@@ -1,5 +1,5 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useConnectedSpaceRoster } from '@libs/spaces-client-ts/use-connected-space-roster';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { useConnectedSpaceRoster } from '@product/spaces-client/use-connected-space-roster';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function seatedPeople(game: GameSession | null): ReadonlySet<string> {

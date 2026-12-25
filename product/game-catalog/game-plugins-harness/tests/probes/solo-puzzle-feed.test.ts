@@ -1,27 +1,30 @@
 import { expect, test } from 'bun:test';
+import { matchStep } from '@platform/gherkin-shared/registry';
 import {
   goBackInGame,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/game-session-harness/game-navigation';
 import {
   closePuzzleFeedSettingsNoWait,
   includePlayedPuzzles,
   openPuzzleFeedSettings,
   readFeedHistoryLabel,
   setPuzzleFeedTheme,
-} from '@libs/game-session-harness-ts/puzzle-feed';
-import { isPuzzleSetupShown } from '@libs/game-session-harness-ts/puzzle-places';
-import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
-import { isEmptyFeedShown } from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { returnToTabs, signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/game-session-harness/puzzle-feed';
+import { isPuzzleSetupShown } from '@product/game-session-harness/puzzle-places';
+import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { isEmptyFeedShown } from '@product/game-session-harness/puzzle-screen-observations';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import {
+  returnToTabs,
+  signInWithGoogle,
+} from '@product/test-world-harness/auth-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { openConformanceHarness } from '../conformance-world';
 import '../steps/puzzle-feed.steps';
 import { SOLO_COUNT_GAME } from './solo-count-game';
@@ -41,8 +44,8 @@ test('the shared themed-pool precondition completes an already served solo puzzl
     s,
     memo: new Map(),
     ctx: {
-      packageName: '@libs/games-harness-ts',
-      featureUri: 'specs/play/puzzle-exhaust.feature',
+      packageName: '@product/game-plugins-harness',
+      featureUri: 'product/play/specs/puzzle-exhaust.feature',
       featureName: 'A themed feed',
       scenarioName: 'The matching puzzle is already served',
       scenarioLine: 1,

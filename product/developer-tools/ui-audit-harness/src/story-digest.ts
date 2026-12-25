@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const CHUNK = /(?<![\w.-])([\w.-]{1,120})-[\w-]{8}\.(js|css)(?![\w.-])/g;
 const STORY_IMPORT =

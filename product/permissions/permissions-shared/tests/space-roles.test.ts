@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   leftWhileConnecting,
   spaceRoomAdmits,
-} from '@libs/permissions-shared-ts/space-roles';
+} from '@product/permissions-shared/space-roles';
 
 const MEMBER = [PERMISSION.spacesParticipate];
 const VISITOR = [PERMISSION.spacesJoin];

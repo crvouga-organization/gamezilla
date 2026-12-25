@@ -1,21 +1,21 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   defineGameClient,
   type GameClientPresentation,
-} from '@libs/game-menu-client-ts/game-client';
+} from '@product/game-menu-client/game-client';
 import {
   decodeQuoridor,
   type QuoridorMode,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { quoridorCues } from '@libs/quoridor-shared-ts/quoridor-cues';
+} from '@product/quoridor-shared/quoridor';
+import { quoridorCues } from '@product/quoridor-shared/quoridor-cues';
 import {
   quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
-} from '@libs/quoridor-shared-ts/quoridor-game';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/quoridor-shared/quoridor-game';
 import { quoridorCompanionTip } from './quoridor-companion';
 import { quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';

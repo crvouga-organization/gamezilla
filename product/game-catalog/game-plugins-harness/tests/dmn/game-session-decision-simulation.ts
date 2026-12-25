@@ -1,21 +1,21 @@
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { ClaimSimulationControl } from '@libs/game-session-shared-ts/simulation-steering';
+import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
+import {
+  isMessageEnvelope,
+  type Message,
+} from '@platform/message-shared/message';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import { ClaimSimulationControl } from '@product/game-session-shared/simulation-steering';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import { OperationRefused } from '@libs/permissions-shared-ts/server';
-import { asControllingDevice } from '@libs/spaces-harness-ts/room-command-probe';
-import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  isMessageEnvelope,
-  type Message,
-} from '@pkgs/message-shared-ts/message';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@product/game-simulation-shared/simulation-messages';
+import { OperationRefused } from '@product/permissions-shared/server';
+import { asControllingDevice } from '@product/spaces-harness/room-command-probe';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 import { present } from '../present-value';
 
 type Frame = {

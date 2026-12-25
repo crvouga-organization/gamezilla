@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 const billingSubscriptions = defineTable({

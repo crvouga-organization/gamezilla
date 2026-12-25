@@ -1,12 +1,12 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import type { RoomState } from '@platform/room-shared/types';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import {
   GameSessionsAttr,
   gameSessionTerminal,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { SPACE_GAME } from '@libs/realtime-scenarios-harness-ts/space-game';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
+import { SPACE_GAME } from '@product/space-realtime-scenarios-harness/space-game';
 import { roomState } from './space-look';
 import { HOST } from './space-people';
 import type { SpaceWorld } from './space-world';

@@ -1,11 +1,11 @@
 import type {
   PuzzleCatalogueSource,
   PuzzlesCapability,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzles';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 const SHAPE = /^pile:\d+:(white|black)$/;
 

@@ -1,17 +1,17 @@
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import {
   type LightCyclesHeading,
   leftOf,
   oppositeHeading,
   rightOf,
   stepCell,
-} from '@libs/light-cycles-shared-ts/light-cycles-heading';
+} from '@product/light-cycles-shared/light-cycles-heading';
 import {
   EMPTY_CELL,
   type LightCyclesState,
   lightCyclesRider,
   plannedHeading,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
+} from '@product/light-cycles-shared/light-cycles-state';
 
 export type SteerStyle = 'valid' | 'reversed' | 'burst';
 

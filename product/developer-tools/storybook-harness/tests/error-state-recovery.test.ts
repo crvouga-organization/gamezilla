@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { ErrorStateProps } from '@pkgs/ui-root-client-ts/error-state';
+import type { ErrorStateProps } from '@platform/ui-client/error-state';
 
 type Failure = { title: string; body: string };
 type Action = { onClick: () => void };

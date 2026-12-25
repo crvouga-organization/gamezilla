@@ -1,10 +1,10 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import type { StorageArea } from '@pkgs/browser-root-shared-ts/storage-area';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertKvRecord } from '@pkgs/kv-root-shared-ts/assert-kv-record';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { assert } from '@platform/assert-shared/singleton';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import type { StorageArea } from '@platform/browser-shared/storage-area';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { assertKvRecord } from '@platform/kv-shared/assert-kv-record';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import { assertKvKey, StorageAreaTx } from './storage-area-tx';
 
 export class KvImplWeb implements Kv {

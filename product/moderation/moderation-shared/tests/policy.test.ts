@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 
-import { moderationAlias } from '@libs/moderation-shared-ts/alias';
+import { moderationAlias } from '@product/moderation-shared/alias';
 import {
   spaceTitleText,
   usernameLabel,
-} from '@libs/moderation-shared-ts/display';
+} from '@product/moderation-shared/display';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
+} from '@product/moderation-shared/policy';
 import {
   isReservedName,
   reservedNameMatcher,
-} from '@libs/moderation-shared-ts/reserved-name-check';
+} from '@product/moderation-shared/reserved-name-check';
 import {
   NAMESPACE,
   PRODUCT,
-} from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/product-identity';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);
 

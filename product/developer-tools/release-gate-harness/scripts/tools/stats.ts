@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { report } from '../tool-reports';
 
 function stats(form: FormData) {
@@ -7,7 +7,7 @@ function stats(form: FormData) {
     throw new SetupError('Choose between one and 30 days.');
   return [
     'bun',
-    'libs/tools-harness-ts/scripts/ci-stats.ts',
+    'platform/build/workspace-cli-harness/scripts/ci-stats.ts',
     '--days',
     String(days),
     ...(form.has('online') ? [] : ['--no-github']),

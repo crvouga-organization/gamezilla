@@ -1,13 +1,13 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { useAppLifecycle } from '@platform/device-client/solid';
+import type { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
 import {
   AUTH_REVOCATION_TOPIC,
   type AuthRevocationEvent,
   isAuthRevocationEvent,
-} from '@libs/auth-shared-ts/account-privacy';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useAppLifecycle } from '@pkgs/device-client-ts/solid';
-import type { useOptionalOriginAvailability } from '@pkgs/http-client-client-ts/solid';
-import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
+} from '@product/auth-shared/account-privacy';
 import { type Accessor, createEffect } from 'solid-js';
 import { originRevalidate } from './session-revalidate-on-origin';
 

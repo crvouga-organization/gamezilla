@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FriendActionPillsForStatus } from '@libs/friends-client-ts/friend-action-pills-by-status';
-import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FriendActionPillsForStatus } from '@product/friends-client/friend-action-pills-by-status';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 

@@ -1,5 +1,5 @@
-import { gamePreferences } from '@libs/game-menu-client-ts/game-preferences';
 import { t } from '@lingui/core/macro';
+import { gamePreferences } from '@product/game-menu-client/game-preferences';
 
 const pong = gamePreferences('pong');
 

@@ -1,23 +1,23 @@
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { resolveAvatarSeed } from '@libs/profile-shared-ts/avatar-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Edit } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Edit } from '@platform/ui-semantic-client/semantic-field';
+import type { Ancestor } from '@platform/ui-semantic-client/semantic-page';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   PortraitPreview,
   PortraitSeed,
-} from '@pkgs/ui-semantic-client-ts/semantic-profile';
+} from '@platform/ui-semantic-client/semantic-profile';
 import {
   Related,
   Section,
   Supplementary,
   Task,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import { resolveAvatarSeed } from '@product/profile-shared/avatar-config';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { avatarEditorFields, avatarStyleKey } from './avatar-editor-fields';

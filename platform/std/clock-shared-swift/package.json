@@ -1,13 +1,13 @@
 {
-  "name": "@pkgs/clock-shared-swift",
+  "name": "@platform/clock-shared-swift",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
-    "tc": "bun run ../../libs/tools-harness-ts/scripts/swift-task.ts tc",
-    "test": "bun run ../../libs/tools-harness-ts/scripts/swift-task.ts test"
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "bun run ../../build/workspace-cli-harness/scripts/swift-task.ts tc",
+    "test": "bun run ../../build/workspace-cli-harness/scripts/swift-task.ts test"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "swift",
   "platforms": [
     "linux",

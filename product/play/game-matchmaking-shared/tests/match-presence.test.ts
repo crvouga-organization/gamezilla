@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   awayClaimAtMs,
   claimWin,
@@ -7,16 +11,12 @@ import {
   type MatchPresence,
   matchPresence,
   opponentAwaySince,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomModule,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-matchmaking-shared/match-room';
 
 const LEFT_AT = 100_000;
 

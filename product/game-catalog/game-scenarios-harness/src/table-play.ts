@@ -1,8 +1,8 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { gameSessionHand } from '@libs/game-session-shared-ts/game-session-hands';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { gameSessionHand } from '@product/game-session-shared/game-session-hands';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { drawTalkAfterMove } from './draw-offer';
 import type { Attempt, Table } from './table';
 import { currentGame, deviceOf, personAt, send, tableText } from './table';

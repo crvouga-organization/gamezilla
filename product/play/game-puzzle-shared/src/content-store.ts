@@ -1,12 +1,12 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationCtx,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import { isBundledContent, starterEditions } from './bundled-content';
 import type {
   ContentDocument,

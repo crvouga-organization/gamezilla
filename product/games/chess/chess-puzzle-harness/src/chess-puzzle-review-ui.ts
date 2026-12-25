@@ -1,7 +1,7 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export async function readRenderedPuzzleReviewBoard(
   s: ProductHarness,

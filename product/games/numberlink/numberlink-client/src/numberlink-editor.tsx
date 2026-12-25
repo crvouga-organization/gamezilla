@@ -1,19 +1,19 @@
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Field, Quantity } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
+import { useCreateId, useRandom } from '@platform/uuid-client/solid';
+import { ComposePosition } from '@product/game-board-ui-client/composition';
+import { PathPuzzle } from '@product/game-board-ui-client/paths';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
 import type {
   EndpointPair,
   NumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { PAIR_COLORS } from '@libs/numberlink-shared-ts/numberlink-types';
-import { ComposePosition } from '@pkgs/game-board-ui-client-ts/composition';
-import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Field, Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { useCreateId, useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/numberlink-shared/numberlink-types';
+import { PAIR_COLORS } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { NumberlinkBoardOptions } from './numberlink-board-options';

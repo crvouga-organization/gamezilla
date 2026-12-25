@@ -1,7 +1,7 @@
-import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
-import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { ScreenExampleFrame } from '@pkgs/ui-root-client-ts/fixtures/screen-example-frame';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-frame';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { GameReviewScreen } from '@product/game-ui-client/game-review-screen';
+import { GameSection } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleStage } from '../../storybook/fixtures/screen-example-game';

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   CONTENT_PLACES,
   type ContentPlace,
@@ -10,14 +11,13 @@ import {
   encodeContentTrail,
   openContentSubject,
   contentStageOf as stageOf,
-} from '@libs/puzzle-draft-client-ts/content-places';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/puzzle-draft-client/content-places';
 import {
   type OpenedPlace,
   placeBehind,
   placeIn,
   stageShows,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
 const SECTIONS: readonly ContentSection[] = ['play', 'build', 'history'];

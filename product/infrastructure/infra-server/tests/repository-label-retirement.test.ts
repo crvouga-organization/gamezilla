@@ -2,18 +2,18 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseShape, shape, text } from '@libs/infra-server-ts/wire-shape';
-import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
-import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
-import { repositoryPolicyRetirementDenials } from '@libs/infra-shared-ts/repository-policy';
+import { parseShape, shape, text } from '@product/infra-server/wire-shape';
+import { parseConfig, parseExpression } from '@product/infra-shared/hcl-parse';
+import type { PlanJson } from '@product/infra-shared/plan-policy';
+import { repositoryPolicyRetirementDenials } from '@product/infra-shared/repository-policy';
 import {
   movedSources,
   RETIREMENT_FILE,
   retiredAddresses,
   retirementDenials,
-} from '@libs/infra-shared-ts/retirement';
+} from '@product/infra-shared/retirement';
 
-const TOFU = join(import.meta.dirname, '../../infra-shared-ts/tofu');
+const TOFU = join(import.meta.dirname, '../../infra-shared/tofu');
 const SOURCE_ADDRESS =
   'module.repository.github_issue_label.this["needs-human"]';
 

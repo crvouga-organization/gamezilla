@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   asArrayOf,
   asRecord,
   asString,
   requiredField,
-} from '@libs/tools-harness-ts/json-checks';
-import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/json-checks';
+import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 
-const REPO = join(import.meta.dir, '../../..');
+const REPO = join(import.meta.dir, '../../../..');
 const TASKS = [
   'ci:goals',
   'ci:i18n',
@@ -23,18 +23,22 @@ const TASKS = [
 function fixture(root: string): void {
   const write = (path: string, value: unknown) =>
     writeFileSync(join(root, path), JSON.stringify(value));
-  mkdirSync(join(root, 'libs/release-gate-harness-ts'), { recursive: true });
-  mkdirSync(join(root, 'libs/app-root-shared-ts/locales/en'), {
+  mkdirSync(join(root, 'product/developer-tools/release-gate-harness'), {
     recursive: true,
   });
-  mkdirSync(join(root, 'libs/connect-four-client-ts/src'), { recursive: true });
+  mkdirSync(join(root, 'product/app-shell/app-root-shared/locales/en'), {
+    recursive: true,
+  });
+  mkdirSync(join(root, 'product/games/connect-four/connect-four-client/src'), {
+    recursive: true,
+  });
   write('package.json', {
     name: 'fixture',
     packageManager: `bun@${Bun.version}`,
-    workspaces: ['libs/release-gate-harness-ts'],
+    workspaces: ['product/developer-tools/release-gate-harness'],
   });
-  write('libs/release-gate-harness-ts/package.json', {
-    name: '@libs/release-gate-harness-ts',
+  write('product/developer-tools/release-gate-harness/package.json', {
+    name: '@product/release-gate-harness',
     scripts: Object.fromEntries(TASKS.map((name) => [name, 'echo check'])),
   });
   const policy = readTurboTasks(REPO);
@@ -44,8 +48,8 @@ function fixture(root: string): void {
         name,
         {
           inputs: present(
-            policy[`@libs/release-gate-harness-ts#${name}`],
-            'policy[`@libs/release-gate-harness-ts#${name}`]'
+            policy[`@product/release-gate-harness#${name}`],
+            'policy[`@product/release-gate-harness#${name}`]'
           ).inputs,
           outputs: [],
         },
@@ -55,10 +59,10 @@ function fixture(root: string): void {
   writeFileSync(join(root, 'bun.lock'), '');
   writeFileSync(
     join(root, '.gitignore'),
-    'libs/app-root-shared-ts/locales/*/messages.po\n'
+    'product/app-shell/app-root-shared/locales/*/messages.po\n'
   );
   writeFileSync(
-    join(root, 'libs/connect-four-client-ts/src/label.tsx'),
+    join(root, 'product/games/connect-four/connect-four-client/src/label.tsx'),
     'export const label = "Drop a disc";'
   );
   execFileSync('git', ['init', '-q'], { cwd: root });
@@ -96,7 +100,7 @@ test('generated catalog timestamps do not change check hashes, but source copy d
     fixture(root);
     const catalog = join(
       root,
-      'libs/app-root-shared-ts/locales/en/messages.po'
+      'product/app-shell/app-root-shared/locales/en/messages.po'
     );
     writeFileSync(catalog, '"POT-Creation-Date: 2026-11-30 06:30+0000\\n"');
     const planned = hashes(root);
@@ -104,7 +108,10 @@ test('generated catalog timestamps do not change check hashes, but source copy d
     writeFileSync(catalog, '"POT-Creation-Date: 2026-11-30 06:39+0000\\n"');
     expect(hashes(root)).toEqual(planned);
     writeFileSync(
-      join(root, 'libs/connect-four-client-ts/src/label.tsx'),
+      join(
+        root,
+        'product/games/connect-four/connect-four-client/src/label.tsx'
+      ),
       'export const label = "Choose a column";'
     );
     const changed = hashes(root);

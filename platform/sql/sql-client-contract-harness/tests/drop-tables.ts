@@ -1,5 +1,5 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { raw } from '@platform/sql-shared/sql';
 import type { SqlDialect } from './types';
 
 export async function dropTables(

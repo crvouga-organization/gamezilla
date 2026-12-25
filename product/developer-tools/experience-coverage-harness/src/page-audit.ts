@@ -1,15 +1,15 @@
 // @io-wall-ok filesystem
 import { resolve } from 'node:path';
-import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
-import { probePoints } from '@pkgs/a11y-shared-ts/geometry-audit';
+import type { ActFailure } from '@platform/a11y-shared/act-rule';
+import { probePoints } from '@platform/a11y-shared/geometry-audit';
 import {
   GEOMETRY_COLLECT_SCRIPT,
   geometryProbeScript,
-} from '@pkgs/a11y-shared-ts/geometry-script';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
-import { parseActFailures } from '@pkgs/ui-quality-shared-ts/browser-probes';
-import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
+} from '@platform/a11y-shared/geometry-script';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import { errors, type Page } from '@playwright/test';
+import { parseActFailures } from '@product/ui-quality-shared/browser-probes';
+import type { UxStructure } from '@product/ui-quality-shared/ux-structure';
 
 const STILL_LAYOUT_LIMIT_MS = 500;
 
@@ -20,7 +20,7 @@ export async function buildAuditTreeInitScript(): Promise<string> {
     entrypoints: [auditEntry],
     files: {
       [auditEntry]: `
-        import { auditTree } from '@pkgs/a11y-shared-ts/audit';
+        import { auditTree } from '@platform/a11y-shared/audit';
         import { collectUxStructure } from ${probe};
         Object.defineProperty(window, '__uiQualityAuditTree__', { value: auditTree });
         Object.defineProperty(window, '__uiQualityStructure__', { value: collectUxStructure });
@@ -32,7 +32,7 @@ export async function buildAuditTreeInitScript(): Promise<string> {
   });
   const output = built.outputs[0];
   if (!built.success || !output) {
-    throw new Error('Failed to bundle @pkgs/a11y-shared-ts/audit');
+    throw new Error('Failed to bundle @platform/a11y-shared/audit');
   }
   return output.text();
 }

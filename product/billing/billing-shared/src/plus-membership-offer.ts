@@ -1,8 +1,8 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
+} from '@platform/payments-shared/offer';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 
 export const PLUS_MEMBERSHIP_OFFER = {
   product: {

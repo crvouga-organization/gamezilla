@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   createRecordingPostgresClient,
   type RecordingSqlClient,
-} from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/fake-sql-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
 
 const ROWS = 2500;
 const CHUNK = 500;

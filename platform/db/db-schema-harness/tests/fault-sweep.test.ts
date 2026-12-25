@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   openWorld,
   reconcileOnce,
-} from '@pkgs/db-schema-root-harness-ts/reconcile-world';
-import type { EngineName } from '@pkgs/db-schema-root-harness-ts/reconcile-world-model';
-import type { Mutation } from '@pkgs/db-schema-root-harness-ts/schema-chain';
+} from '@platform/db-schema-harness/reconcile-world';
+import type { EngineName } from '@platform/db-schema-harness/reconcile-world-model';
+import type { Mutation } from '@platform/db-schema-harness/schema-chain';
 
 const MUTATIONS: readonly Mutation[] = [
   { kind: 'addColumn', table: 0, type: 'integer', backfilled: true },

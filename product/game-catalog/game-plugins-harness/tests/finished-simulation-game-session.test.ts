@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   finishingSimulationExample,
   restoreSharedSimulationAt,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
+} from '@product/game-session-harness/simulation-fixtures';
+import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@product/light-cycles-harness/light-cycles-harness-game';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
 import { openConformanceHarness } from './conformance-world';
 
 // regression: simulation-finished-game-session-needs-turns

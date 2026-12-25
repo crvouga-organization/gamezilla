@@ -4,7 +4,7 @@ import {
   type MultiplayerLinkOpening,
   type MultiplayerLinkTarget,
   startMultiplayerLinkAttempt,
-} from '@libs/game-matchmaking-client-ts/multiplayer-link-attempt';
+} from '@product/game-matchmaking-client/multiplayer-link-attempt';
 
 function manualTimers() {
   const pending = new Map<number, { fn: () => void; ms: number }>();

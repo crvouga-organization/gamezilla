@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const dialect = fc.constantFrom('PostgreSQL' as const, 'Sqlite' as const);

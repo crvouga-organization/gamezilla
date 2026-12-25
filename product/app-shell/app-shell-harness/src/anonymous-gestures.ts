@@ -1,6 +1,6 @@
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import {
   atTabShell,
   check,

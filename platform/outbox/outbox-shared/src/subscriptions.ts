@@ -1,8 +1,8 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { Clock } from '@platform/clock-shared/types';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk, join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { OutboxConsumerRegistry } from './define-consumer';
 
 export type SyncOutboxSubscriptionsDeps = {

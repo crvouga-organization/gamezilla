@@ -3,33 +3,33 @@ import {
   decodeNumberlinkDefinition,
   encodeNumberlinkDefinition,
   validateNumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-definition';
+} from '@product/numberlink-shared/numberlink-definition';
 import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
-} from '@libs/numberlink-shared-ts/numberlink-drawing';
+} from '@product/numberlink-shared/numberlink-drawing';
 import {
   formatNumberlinkNotation,
   parseNumberlinkNotation,
-} from '@libs/numberlink-shared-ts/numberlink-notation';
+} from '@product/numberlink-shared/numberlink-notation';
 import {
   definitionOfNotation,
   notationOfDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-notation-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { solveNumberlink } from '@libs/numberlink-shared-ts/numberlink-solver';
-import { findNumberlinkSolution } from '@libs/numberlink-shared-ts/numberlink-solver-fast';
+} from '@product/numberlink-shared/numberlink-notation-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
+import { findNumberlinkSolution } from '@product/numberlink-shared/numberlink-solver-fast';
 import {
   numberlinkComplete,
   validateNumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-state';
-import { numberlinkSymmetryKey } from '@libs/numberlink-shared-ts/numberlink-symmetry';
-import { touching } from '@libs/numberlink-shared-ts/numberlink-terrain';
+} from '@product/numberlink-shared/numberlink-state';
+import { numberlinkSymmetryKey } from '@product/numberlink-shared/numberlink-symmetry';
+import { touching } from '@product/numberlink-shared/numberlink-terrain';
 import {
   type NumberlinkDefinition,
   neighbors,
   type WrapMode,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 
 function simpleBoard(
   width: number,

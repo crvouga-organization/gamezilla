@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/auth-inhouse-server-ts",
+  "name": "@platform/sign-in-inhouse-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,30 +10,30 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/auth-inhouse-shared-ts": "workspace:*",
-    "@pkgs/auth-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/db-schema-postgres-shared-ts": "workspace:*",
-    "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/notification-adapter-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/ui-tools-server-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/notification-adapter-shared": "workspace:*",
+    "@platform/sign-in-inhouse-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/ui-tools-server": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
     "hono": "catalog:",
     "jose": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/sql-client-postgres-server-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

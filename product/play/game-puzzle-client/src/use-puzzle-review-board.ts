@@ -1,17 +1,17 @@
-import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
-import { buildPuzzleMoveHistory } from '@libs/game-puzzle-shared-ts/move-history';
-import type { PuzzleNavIntent } from '@libs/game-puzzle-shared-ts/puzzle-nav';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
+import { buildPuzzleMoveHistory } from '@product/game-puzzle-shared/move-history';
+import type { PuzzleNavIntent } from '@product/game-puzzle-shared/puzzle-nav';
 import {
   puzzleProgression,
   resolvePuzzleNavTarget,
-} from '@libs/game-puzzle-shared-ts/puzzle-nav';
+} from '@product/game-puzzle-shared/puzzle-nav';
 import {
   positionAt,
   setupPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { lineActions, lineLength } from '@libs/game-puzzle-shared-ts/step';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/puzzle-setup';
+import { lineActions, lineLength } from '@product/game-puzzle-shared/step';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 

@@ -1,15 +1,15 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import {
   type GameSession,
   gameSessionTerminal,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   DefineSpaceTitle,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/spaces-client/spaces-nav-context';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';

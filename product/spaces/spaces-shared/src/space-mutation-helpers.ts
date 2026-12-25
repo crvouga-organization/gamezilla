@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { present } from '@platform/assert-shared/present';
+import { settleAll } from '@platform/async-shared/settle-all';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import * as z from 'zod';
 import {
   resolveSpaceMemberId,

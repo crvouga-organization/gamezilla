@@ -61,22 +61,22 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
-        "@libs/billing-harness-ts#src",
-        "@libs/friends-client-ts#src",
-        "@libs/friends-server-ts#src",
-        "@libs/friends-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/notifications-harness-ts#src",
-        "@libs/profile-harness-ts#src",
-        "@libs/search-harness-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@libs/user-search-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/quint-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src"
+        "@platform/quint-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@product/auth-shared#src",
+        "@product/billing-harness#src",
+        "@product/friends-client#src",
+        "@product/friends-server#src",
+        "@product/friends-shared#src",
+        "@product/notifications-harness#src",
+        "@product/profile-harness#src",
+        "@product/search-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src",
+        "@product/user-search-shared#src"
       ]
     }
   }

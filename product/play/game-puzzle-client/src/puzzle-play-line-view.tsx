@@ -1,4 +1,4 @@
-import { PuzzleRecord } from '@pkgs/game-companion-client-ts/puzzle-tasks';
+import { PuzzleRecord } from '@product/game-companion-client/puzzle-tasks';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { PlayedMoves, PuzzleMoveHistory } from './puzzle-move-history';

@@ -1,7 +1,7 @@
-import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, empty, join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk, empty, join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import {
   byDueTime,
   type ClaimRow,

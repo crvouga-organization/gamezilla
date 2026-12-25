@@ -1,13 +1,13 @@
-import type { ProfileName } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
-import { profileNamed } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
-import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceCategory,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
+import type { ProfileName } from '@product/exploratory-testing-harness/exploration-profiles';
+import { profileNamed } from '@product/exploratory-testing-harness/exploration-profiles';
+import type { ExplorationState } from '@product/exploratory-testing-harness/exploration-state';
 
 const HOUR_MS = 3_600_000;
 const DEEP_EVERY_MS = 24 * HOUR_MS;
@@ -23,8 +23,7 @@ function adapter(path: string): boolean {
     (workspaceTier(owner) === 'platform' &&
       (category === 'client' || category === 'server') &&
       path.startsWith(owner.path + '/src/')) ||
-    (owner.name === '@apps/product-ts' &&
-      path.startsWith(owner.path + '/scripts/'))
+    (owner.name === '@apps/stack' && path.startsWith(owner.path + '/scripts/'))
   );
 }
 

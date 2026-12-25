@@ -1,9 +1,9 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import {
   type CompanionMood,
   Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-companion-client/guidance';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';

@@ -3,50 +3,50 @@ import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import { moduleOwner, packageSpecifier, sourceOwner } from './workspace-model';
 
 const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
-  ['@pkgs/game-sensory-client-ts', /^(?:feedback|live-position)$/],
-  ['@pkgs/space-ui-client-ts', /^visit$/],
-  ['@pkgs/ui-root-shared-ts', /^document-build$/],
-  ['@pkgs/ui-tools-server-ts', /^(?:setup|documents)$/],
-  ['@pkgs/ui-evidence-shared-ts', /^(?:identity-sample|documents)$/],
-  ['@pkgs/device-capacitor-client-ts', /^wall-capacitor$/],
-  ['@pkgs/sokoban-board-client-ts', /^warehouse$/],
-  ['@pkgs/battleship-board-client-ts', /^(?:waters|encounter|deployment)$/],
-  ['@pkgs/hearts-board-client-ts', /^deal$/],
-  ['@pkgs/quoridor-board-client-ts', /^position$/],
-  ['@pkgs/chess-board-root-client-ts', /^(?:position|match)$/],
-  ['@pkgs/ui-catalog-client-ts', /^catalog$/],
-  ['@pkgs/ui-devtools-client-ts', /^(?:inspector|notebook|observation)$/],
+  ['@product/game-sensory-client', /^(?:feedback|live-position)$/],
+  ['@product/space-ui-client', /^visit$/],
+  ['@platform/ui-shared', /^document-build$/],
+  ['@platform/ui-tools-server', /^(?:setup|documents)$/],
+  ['@platform/ui-evidence-shared', /^(?:identity-sample|documents)$/],
+  ['@platform/device-capacitor-client', /^wall-capacitor$/],
+  ['@product/sokoban-board-client', /^warehouse$/],
+  ['@product/battleship-board-client', /^(?:waters|encounter|deployment)$/],
+  ['@product/hearts-board-client', /^deal$/],
+  ['@product/quoridor-board-client', /^position$/],
+  ['@product/chess-board-client', /^(?:position|match)$/],
+  ['@platform/ui-catalog-client', /^catalog$/],
+  ['@platform/ui-devtools-client', /^(?:inspector|notebook|observation)$/],
   [
-    '@pkgs/ui-records-client-ts',
+    '@product/ui-records-client',
     /^(?:authoring|history|library|listing|register|summary)$/,
   ],
   [
-    '@pkgs/design-system-client-ts',
+    '@platform/design-system-client',
     /^(?:application-host|preferences|feedback-evidence|design-system-commands)$/,
   ],
   [
-    '@pkgs/collab-ui-client-ts',
+    '@product/collab-ui-client',
     /^(?:game-picture|presence|session-control|space-cards|space-directory)$/,
   ],
   [
-    '@pkgs/game-board-ui-client-ts',
+    '@product/game-board-ui-client',
     /^(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)$/,
   ],
   [
-    '@pkgs/game-ui-client-ts',
+    '@product/game-ui-client',
     /^(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)$/,
   ],
   [
-    '@pkgs/game-companion-client-ts',
+    '@product/game-companion-client',
     /^(?:analysis|puzzle-tasks|guidance|review)$/,
   ],
-  ['@pkgs/ui-recovery-client-ts', /^(?:recovery|opening)$/],
+  ['@platform/ui-recovery-client', /^(?:recovery|opening)$/],
   [
-    '@pkgs/ui-shell-client-ts',
+    '@product/ui-shell-client',
     /^(?:opening|evidence|evidence-draft|external-session|browser-entry|notification-session|subject|tasks|workspace-entry)$/,
   ],
   [
-    '@pkgs/ui-semantic-client-ts',
+    '@platform/ui-semantic-client',
     /^semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface)$/,
   ],
 ]);
@@ -171,12 +171,12 @@ function exampleImport(node: ts.ImportDeclaration) {
 }
 
 const TOOL_MODULES = new Set([
-  '@libs/ui-identity-harness-ts/artwork',
-  '@pkgs/ui-evidence-server-ts/proof',
-  '@pkgs/ui-evidence-server-ts/comparison',
-  '@pkgs/ui-evidence-server-ts/graph',
-  '@pkgs/ui-evidence-server-ts/faults',
-  '@pkgs/ui-evidence-server-ts/capture',
+  '@product/ui-identity-harness/artwork',
+  '@platform/ui-evidence-server/proof',
+  '@platform/ui-evidence-server/comparison',
+  '@platform/ui-evidence-server/graph',
+  '@platform/ui-evidence-server/faults',
+  '@platform/ui-evidence-server/capture',
 ]);
 
 export function toolContract(node: ts.Node, name: string) {
@@ -188,10 +188,10 @@ export function toolContract(node: ts.Node, name: string) {
     bindings.elements.length > 0 &&
     bindings.elements.every((field) => {
       const key = (field.propertyName ?? field.name).text;
-      if (name === '@pkgs/ui-root-shared-ts/shadows')
+      if (name === '@platform/ui-shared/shadows')
         return key === 'pairingAllowed';
       return (
-        name === '@pkgs/ui-root-shared-ts/component-id' &&
+        name === '@platform/ui-shared/component-id' &&
         (key === 'OBSERVATION_FIELDS' || key === 'OBSERVATION_SUBJECTS')
       );
     })

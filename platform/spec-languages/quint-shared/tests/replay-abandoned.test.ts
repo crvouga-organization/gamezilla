@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { ItfTrace } from '@pkgs/quint-shared-ts/itf';
-import type { QuintWorld } from '@pkgs/quint-shared-ts/registry';
-import { replayTrace } from '@pkgs/quint-shared-ts/replay';
+import type { ItfTrace } from '@platform/quint-shared/itf';
+import type { QuintWorld } from '@platform/quint-shared/registry';
+import { replayTrace } from '@platform/quint-shared/replay';
 
 const ctx = {
   packageName: '@platform/quint',
@@ -94,7 +94,7 @@ test('an unreadable browser at dispose preserves the billing step that failed', 
   );
   const cleanup = new Error('alice at an unreadable page (screen: none)');
   const replay = replayTrace({
-    ctx: { ...ctx, specUri: 'specs/billing/grace-and-refunds.qnt' },
+    ctx: { ...ctx, specUri: 'product/billing/specs/grace-and-refunds.qnt' },
     trace: { vars: [], states: [{ action: 'subscribe', picks: {}, vars: {} }] },
     world: {
       create: async () => ({}),

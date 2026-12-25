@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { assert } from '@platform/assert-shared/singleton';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
 import {
   AddOne,
   ClaimRoom,
@@ -9,12 +9,12 @@ import {
   StartMatch,
   TakeOne,
   TurnAway,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { SealNote } from '@pkgs/room-root-harness-ts/game-room-notes';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import { SealNote } from '@platform/room-harness/game-room-notes';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { FaultyRoomStorage } from './faulty-room-storage';
 import { required } from './required';
 

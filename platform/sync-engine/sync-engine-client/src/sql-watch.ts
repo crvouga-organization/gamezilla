@@ -1,8 +1,8 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { errorChainMessageMatches } from '@pkgs/sync-engine-shared-ts/error-cause-chain';
+import type { Timers } from '@platform/clock-shared/types';
+import { isEqual } from '@platform/equal-shared/is-equal';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
 
 import type { TableChangeBus } from './table-change-bus';
 

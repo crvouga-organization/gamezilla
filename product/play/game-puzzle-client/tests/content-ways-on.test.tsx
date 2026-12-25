@@ -1,11 +1,11 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   type ContentAttemptPack,
   PuzzlePackStageScreenView,
-} from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
+import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { renderPlace, VIEW } from './content-library-fixtures';
 import { StageProviders } from './puzzle-stage-providers';

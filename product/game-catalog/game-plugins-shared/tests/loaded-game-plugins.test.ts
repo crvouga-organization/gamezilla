@@ -2,19 +2,19 @@ import { expect, test } from 'bun:test';
 import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
-} from '@libs/games-shared-ts/game-plugins';
+} from '@product/game-plugins-shared/game-plugins';
 import {
   loadSharedGame,
   sealLoadedGameDefinitions,
-} from '@libs/games-shared-ts/loaded-game-plugins';
+} from '@product/game-plugins-shared/loaded-game-plugins';
 
 test('each shared game module stays behind its own dynamic import', async () => {
   const source = await Bun.file(
     new URL('../src/loaded-game-plugins.ts', import.meta.url)
   ).text();
-  expect(source.includes("from '@libs/chess-game-shared-ts/")).toBe(false);
+  expect(source.includes("from '@product/chess-game-shared/")).toBe(false);
   expect(
-    source.includes("import('@libs/chess-game-shared-ts/chess-game')")
+    source.includes("import('@product/chess-game-shared/chess-game')")
   ).toBe(true);
 });
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
 import {
   CLOSED_CUSTOMER_PAYMENT_RECHECK_MS,
   CLOSED_CUSTOMER_PAYMENT_WATCH_MS,
-} from '@libs/billing-server-ts/closed-customer-payments';
-import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
+} from '@product/billing-server/closed-customer-payments';
 import {
   DAY_MS,
   DISCOVERY_NOW_MS,

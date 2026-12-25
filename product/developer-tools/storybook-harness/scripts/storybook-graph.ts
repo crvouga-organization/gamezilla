@@ -1,11 +1,11 @@
 import { posix } from 'node:path';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 import {
   readWorkspaces,
   workspaceCategory,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@platform/fs-server/workspaces';
+import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
 import ts from 'typescript';
 import {
   componentModule,
@@ -152,10 +152,10 @@ function namedForward(node: ts.Node): node is ts.ExportDeclaration & {
 }
 
 const TESTING_WORKSPACES = new Set([
-  '@pkgs/ui-root-harness-ts',
-  '@pkgs/chess-board-root-harness-ts',
-  '@pkgs/ui-testing-root-shared-ts',
-  '@pkgs/ui-testing-solid-dom-client-ts',
+  '@product/storybook-harness',
+  '@product/chess-board-harness',
+  '@platform/ui-testing-shared',
+  '@platform/ui-testing-solid-dom-client',
 ]);
 
 export function testingEntrypoint(

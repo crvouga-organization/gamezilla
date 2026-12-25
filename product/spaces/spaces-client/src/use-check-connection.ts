@@ -1,10 +1,10 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import {
   CONNECTION_CHECK_BUDGET_MS,
   onlineAfterRefresh,
-} from '@libs/spaces-shared-ts/answer-connection';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useOptionalOriginAvailability } from '@pkgs/http-client-client-ts/solid';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/answer-connection';
 
 export function useCheckConnection(): () => Promise<boolean> {
   const engine = useSyncEngineInstance();

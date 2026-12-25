@@ -1,7 +1,7 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
+import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleGameLogRow } from './puzzle-game-log-row';

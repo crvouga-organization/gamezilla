@@ -1,19 +1,25 @@
-import { deviceMutationEnv } from '@libs/auth-shared-ts/device-mutation-env';
-import { requireVirtualTime, sleepThroughTime } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSIONS_TOPIC_MAP } from '@libs/permissions-shared-ts/topic-map';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import {
   topicMapCtxFromEnv,
   topicsFromWriteCapture,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/topic-map';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { deviceMutationEnv } from '@product/auth-shared/device-mutation-env';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import {
+  requireVirtualTime,
+  sleepThroughTime,
+} from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
 import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameOf } from './harness-game-of';
 import { openPuzzleLink, puzzleLinkTo } from './puzzle-link';

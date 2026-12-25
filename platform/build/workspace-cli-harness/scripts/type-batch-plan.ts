@@ -18,9 +18,10 @@ import {
   type WorkspaceModel,
 } from './workspace-model';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
-export const TYPE_BATCH_TASK = '@libs/tools-harness-ts#verify:type-batch';
+export const TYPE_BATCH_TASK =
+  '@platform/workspace-cli-harness#verify:type-batch';
 export const TYPE_BATCH_ENV = 'VERIFY_TYPE_BATCH';
 
 const TYPE_CHECK = '#tc';

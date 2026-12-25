@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import { connectFourRules as rules } from '@libs/connect-four-shared-ts/connect-four-rules';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import { connectFourRules as rules } from '@product/connect-four-shared/connect-four-rules';
 import { tacticalChallenges } from '../src/connect-four-challenges';
 import { seriesDefense } from '../src/connect-four-defenses';
 import { connectFourLesson } from '../src/connect-four-lesson';

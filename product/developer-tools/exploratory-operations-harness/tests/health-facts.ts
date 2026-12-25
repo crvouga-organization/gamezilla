@@ -1,11 +1,11 @@
-import type { FindingRecord } from '@libs/exploratory-findings-server-ts/finding-record';
+import type { FindingRecord } from '@product/exploratory-findings-server/finding-record';
 import type {
   TrackedFinding,
   TrackedIssue,
-} from '@libs/exploratory-findings-server-ts/tracked-finding';
-import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
-import type { Generation } from '@libs/exploratory-testing-harness-ts/generation';
-import { NO_VOLUME } from '@libs/exploratory-testing-harness-ts/generation';
+} from '@product/exploratory-findings-server/tracked-finding';
+import type { ExplorationState } from '@product/exploratory-testing-harness/exploration-state';
+import type { Generation } from '@product/exploratory-testing-harness/generation';
+import { NO_VOLUME } from '@product/exploratory-testing-harness/generation';
 import type { HealthFacts } from '../src/health-signals';
 import { workflowRun } from './fake-github';
 import { NOW } from './surroundings';

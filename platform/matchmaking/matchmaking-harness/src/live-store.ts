@@ -2,13 +2,13 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
-import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
+import { SqlClientImplAgnostic } from '@platform/sql-client-shared/impl-agnostic';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import type { HarnessStore } from './store';
 
 export async function openLiveStore(): Promise<HarnessStore> {

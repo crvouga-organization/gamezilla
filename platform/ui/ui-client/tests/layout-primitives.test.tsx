@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
+import { Grid } from '@platform/ui-client/grid';
 import {
   responsiveClass,
   responsiveTable,
-} from '@pkgs/ui-root-client-ts/responsive';
-import { spacingClass } from '@pkgs/ui-root-client-ts/space-classes';
+} from '@platform/ui-client/responsive';
+import { spacingClass } from '@platform/ui-client/space-classes';
 import {
   Stack,
   StackHorizontal,
   StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+} from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
 import {
   RADIUS_TOKENS,
   SPACE_TOKENS,
   SURFACE_TONES,
-} from '@pkgs/ui-root-shared-ts/token-names';
-import { surfaceToneColor } from '@pkgs/ui-root-shared-ts/tones';
+} from '@platform/ui-shared/token-names';
+import { surfaceToneColor } from '@platform/ui-shared/tones';
 import { render } from '@solidjs/testing-library';
 import { createSignal, For, flush } from 'solid-js';
 

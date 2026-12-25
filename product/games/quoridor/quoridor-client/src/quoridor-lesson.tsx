@@ -1,16 +1,16 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   practiceBoard,
   turnLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import type { QuoridorMode } from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/how-to-play-client/lesson';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
 import {
   quoridorFourRules,
   quoridorHillRules,
   quoridorRules,
-} from '@libs/quoridor-shared-ts/quoridor-rules';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/quoridor-shared/quoridor-rules';
 import { routeTrial } from './quoridor-trials';
 
 const QuoridorBoard = deferredComponent(

@@ -1,6 +1,6 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { isTurnHarnessGame } from './harness-game';
 import { harnessGameOf, registeredHarnessGames } from './harness-game-of';
 import type { PuzzleFileFixtures } from './puzzle-file-fixtures';

@@ -1,5 +1,5 @@
-import type { BrowserNavigation } from '@libs/harness-ts/browser-navigation';
-import type { ProductHttp } from '@libs/harness-ts/ports';
+import type { BrowserNavigation } from '@product/test-world-harness/browser-navigation';
+import type { ProductHttp } from '@product/test-world-harness/ports';
 import type { JourneyBrowser } from './journey-types';
 
 export function harnessJourneyBrowser(args: {

@@ -5,7 +5,7 @@ import {
   runTlcPool,
   type TlcRun,
   tlcPassed,
-} from '@pkgs/sync-engine-harness-ts/formal-tools';
+} from '@platform/sync-engine-harness/formal-tools';
 
 const manifest = readTlcManifest();
 

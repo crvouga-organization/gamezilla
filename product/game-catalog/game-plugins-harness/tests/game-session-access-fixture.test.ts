@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { serverEnforcementLayer } from '@libs/permissions-shared-ts/server';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
+import { serverEnforcementLayer } from '@product/permissions-shared/server';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
 import { gamesHeldTo } from './conformance-world';
 import {
   performGameSessionDecision,
@@ -13,7 +13,7 @@ const layer = serverEnforcementLayer({
   seed: seedGameSessionDecision,
   operationFor: () =>
     performGameSessionDecision(
-      gamesHeldTo('specs/play/game-session-access.dmn')
+      gamesHeldTo('product/play/specs/game-session-access.dmn')
     ),
 });
 
@@ -49,7 +49,7 @@ test('a joined guest playing a two-person game may call it off before each side 
     seed: seedGameSessionDecision,
     operationFor: () =>
       performParticipantCallOff(
-        gamesHeldTo('specs/play/game-session-access.dmn')
+        gamesHeldTo('product/play/specs/game-session-access.dmn')
       ),
   }).decide(
     {

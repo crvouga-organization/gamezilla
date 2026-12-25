@@ -1,6 +1,6 @@
 // @io-wall-ok network clock timers
 import { createPrivateKey, sign, X509Certificate } from 'node:crypto';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@platform/os-server/tool-form';
 
 type Resource = {
   readonly id: string;

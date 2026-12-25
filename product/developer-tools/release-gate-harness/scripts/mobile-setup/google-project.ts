@@ -1,5 +1,5 @@
 // @io-wall-ok network timers
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@platform/os-server/tool-form';
 
 export async function checkGoogleProject(
   id: string,

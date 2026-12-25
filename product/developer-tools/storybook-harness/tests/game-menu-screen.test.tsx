@@ -1,10 +1,10 @@
 import { expect, mock, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { GameMenuScreen } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { iconSize } from '@platform/ui-shared/sizes';
+import { GameMenuScreen } from '@product/game-ui-client/game-menu-screen';
 import { fireEvent } from '@solidjs/testing-library';
 
 function threeChoices(width: number) {
@@ -78,7 +78,7 @@ function menu(width: number, onPlay: () => void) {
 const CSS = readFileSync(
   join(
     import.meta.dirname,
-    '../../game-ui-client-ts/src/game-menu-screen/game-menu-screen.module.css'
+    '../../../play/game-ui-client/src/game-menu-screen/game-menu-screen.module.css'
   ),
   'utf8'
 );

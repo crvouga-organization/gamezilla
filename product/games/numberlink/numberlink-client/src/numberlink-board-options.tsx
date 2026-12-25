@@ -1,16 +1,16 @@
-import { canGenerate } from '@libs/numberlink-shared-ts/numberlink-generate';
-import type {
-  NumberlinkDefinition,
-  WrapMode,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Details } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
   Selection,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-selection';
+import { canGenerate } from '@product/numberlink-shared/numberlink-generate';
+import type {
+  NumberlinkDefinition,
+  WrapMode,
+} from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

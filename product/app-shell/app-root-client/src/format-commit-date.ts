@@ -1,5 +1,5 @@
-import { assertCommitDateIso } from '@pkgs/git-shared-ts/git';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { assertCommitDateIso } from '@platform/git-shared/git';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 
 export function formatCommitDate(iso: string, locale: string): string {
   assertCommitDateIso(iso);

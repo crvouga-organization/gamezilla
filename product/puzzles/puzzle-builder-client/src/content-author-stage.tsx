@@ -1,6 +1,6 @@
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent } from 'solid-js';

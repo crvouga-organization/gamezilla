@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
 
 function decodeRequestBody(body: BodyInit | null | undefined): string {
   if (body instanceof ArrayBuffer || ArrayBuffer.isView(body))

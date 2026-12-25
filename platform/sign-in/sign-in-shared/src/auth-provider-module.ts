@@ -1,12 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { AuthServerPort } from './auth-server-port';
 import type { OauthProviderId, SignInMethodId } from './sign-in-method';
 

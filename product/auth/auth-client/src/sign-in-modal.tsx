@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

@@ -1,16 +1,16 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/target';
 import type {
   DecisionLog,
   DecisionPlan,
   ScheduleDecision,
   SchedulePick,
-} from '@pkgs/harness-root-shared-ts/decisions';
+} from '@platform/test-runtime-shared/decisions';
 
 export type ScheduleExploration = {
   readonly target: ScenarioTarget;

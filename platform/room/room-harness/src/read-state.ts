@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { RoomState } from '@platform/room-shared/types';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import type { RoomHarness } from './harness';
 import {
   clientHash,

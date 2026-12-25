@@ -17,7 +17,7 @@ import {
   rackLetters,
   startTable,
   viewOf,
-} from '@libs/word-tiles-harness-ts/word-tiles-table';
+} from '@product/word-tiles-harness/word-tiles-table';
 import { Given, Then, When } from './world';
 
 type Span = {

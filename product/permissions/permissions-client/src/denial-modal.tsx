@@ -1,6 +1,6 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import type { StateSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import type { Decision } from '@platform/policy-shared/decision';
+import type { StateSubject } from '@platform/ui-semantic-client/semantic-state';
+import { Refusal } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { useDenialView } from './denial-surface';
 

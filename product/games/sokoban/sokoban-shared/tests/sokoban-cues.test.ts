@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { sokobanCues } from '@libs/sokoban-shared-ts/sokoban-cues';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { sokobanCues } from '@product/sokoban-shared/sokoban-cues';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { rowsText } from './sokoban-fixtures';
 
 const { rules } = sokobanPuzzleContent;

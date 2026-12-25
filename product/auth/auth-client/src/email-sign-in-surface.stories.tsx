@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { EmailLinkRefusedError } from '@pkgs/auth-root-client-ts/email-link-refused-error';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { EmailLinkRefusedError } from '@platform/sign-in-client/email-link-refused-error';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AuthClientProvider } from './auth-client-provider';

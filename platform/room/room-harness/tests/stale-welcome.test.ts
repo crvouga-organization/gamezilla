@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { openClient, tallyEntry } from './client-rig';
 
 function batch(fromSeq: number, count: number, lastSeq: number) {

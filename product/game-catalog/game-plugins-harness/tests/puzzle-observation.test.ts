@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { readPuzzleStartsLeft } from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { readPuzzleStartsLeft } from '@product/game-session-harness/puzzle-screen-observations';
 import { fakeProductHarness } from './fake-product-harness';
 
 function allowanceSurface(text: () => Promise<string | null>) {

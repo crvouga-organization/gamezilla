@@ -1,26 +1,26 @@
-import type { ChessMoveSoundPlayer } from '@pkgs/chess-board-core-shared-ts/move-sound';
 import {
   createPlayFromStartHandles,
   useAudioPlaybackPort,
   useOptionalSoundsPreference,
   warmAudioPlayers,
-} from '@pkgs/sounds-client-ts/solid';
+} from '@platform/sounds-client/solid';
 import type {
   PlayableAudioPlayer,
   PlayFromStartHandle,
-} from '@pkgs/sounds-shared-ts/play-from-start';
+} from '@platform/sounds-shared/play-from-start';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
-} from '@pkgs/sounds-shared-ts/ports';
-import { semanticTierGain } from '@pkgs/sounds-shared-ts/semantic-sound';
-import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
-import { perceptualVolumeGain } from '@pkgs/sounds-shared-ts/volume-curve';
+} from '@platform/sounds-shared/ports';
+import { semanticTierGain } from '@platform/sounds-shared/semantic-sound';
+import { sounds } from '@platform/sounds-shared/sounds.generated';
+import { perceptualVolumeGain } from '@platform/sounds-shared/volume-curve';
+import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
+import type { ChessMoveSoundPlayer } from '@product/chess-board-core-shared/move-sound';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 

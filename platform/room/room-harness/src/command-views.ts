@@ -1,11 +1,11 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomServer } from '@platform/room-server/room-server';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 export type ScheduledCommandSink = {
   injectCommand(args: {

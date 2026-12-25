@@ -1,13 +1,13 @@
-import { dailyPuzzleDaysPath } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   changeDestination,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { dailyPuzzleDaysPath } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';

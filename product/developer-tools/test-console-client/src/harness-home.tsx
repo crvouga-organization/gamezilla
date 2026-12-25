@@ -1,11 +1,11 @@
-import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
-import type { HarnessNodeKind } from '@pkgs/harness-console-shared-ts/node';
+import type { HarnessPanelRef } from '@platform/test-console-shared/harness-windows';
+import type { HarnessNodeKind } from '@platform/test-console-shared/node';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 

@@ -1,13 +1,13 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useLimitRead } from '@libs/permissions-client-ts/use-can';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useLimitRead } from '@product/permissions-client/use-can';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { useHostingInvite } from './hosting-invite';

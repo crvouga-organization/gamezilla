@@ -1,28 +1,28 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { SavedPreference } from '@libs/game-menu-client-ts/game-preferences-device';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SavedPreference } from '@product/game-menu-client/game-preferences-device';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
   lightCyclesTrioClient,
-} from '@libs/light-cycles-client-ts/light-cycles-game-client';
+} from '@product/light-cycles-client/light-cycles-game-client';
 import {
   lightCyclesCameraPreference,
   lightCyclesRiderSizePreference,
   lightCyclesTurnPreviewPreference,
-} from '@libs/light-cycles-client-ts/light-cycles-preferences';
-import { lightCyclesSettings } from '@libs/light-cycles-client-ts/light-cycles-settings';
+} from '@product/light-cycles-client/light-cycles-preferences';
+import { lightCyclesSettings } from '@product/light-cycles-client/light-cycles-settings';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-shared/light-cycles-game';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/light-cycles-shared/light-cycles-position';
 
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

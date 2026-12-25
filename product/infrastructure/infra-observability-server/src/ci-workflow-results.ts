@@ -1,6 +1,6 @@
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
+import { otlpGaugeRequest } from '@platform/observability-shared/otlp-gauge';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 
 const CI_WORKFLOWS = ['health', 'verify-nightly'] as const;
 

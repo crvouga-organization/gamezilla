@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { answerOfRoomCommand } from '@libs/spaces-harness-ts/room-command-probe';
-import { CounterRoomAttr, Increment } from '@libs/spaces-shared-ts/counter';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
+import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
+} from '@product/spaces-shared/space-device-control';
 
 function createDeviceNode() {
   const { clock, timers } = createHarnessClock({ startMs: 100 });

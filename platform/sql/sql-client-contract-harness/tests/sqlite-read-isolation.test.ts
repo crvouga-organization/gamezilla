@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY } from './registry';
 
 for (const factory of [BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY]) {

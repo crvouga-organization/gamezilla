@@ -1,4 +1,4 @@
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
 import { sourceOwner } from './workspace-model';
 

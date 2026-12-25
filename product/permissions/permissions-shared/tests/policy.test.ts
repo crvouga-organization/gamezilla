@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
-import type { AppPermission } from '@libs/permissions-shared-ts/permission-catalog';
+import type { Decision } from '@platform/policy-shared/decision';
+import {
+  decideQuota,
+  resolveUnlockRef,
+} from '@platform/policy-shared/decision';
+import { can } from '@platform/policy-shared/evaluate';
+import { createSubject } from '@platform/policy-shared/subject';
+import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
+import type { AppPermission } from '@product/permissions-shared/permission-catalog';
 import {
   ACTION,
   LIMIT,
   PERMISSION,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import {
-  decideQuota,
-  resolveUnlockRef,
-} from '@pkgs/permissions-shared-ts/decision';
-import { can } from '@pkgs/permissions-shared-ts/evaluate';
-import { createSubject } from '@pkgs/permissions-shared-ts/subject';
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const NOON = Date.UTC(2026, 8, 19, 12);
 

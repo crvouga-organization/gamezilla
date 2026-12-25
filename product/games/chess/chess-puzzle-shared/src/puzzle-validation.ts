@@ -1,8 +1,8 @@
-import type { Color, FenFields } from '@pkgs/chess-rules-shared-ts/fen';
-import { fenConsistencyError, parseFen } from '@pkgs/chess-rules-shared-ts/fen';
-import { playUci } from '@pkgs/chess-rules-shared-ts/moves';
-import { parseUci, tokenizeUciLine } from '@pkgs/chess-rules-shared-ts/uci';
-import { fnv1a64Hex } from '@pkgs/room-root-shared-ts/hash-room-state';
+import { fnv1a64Hex } from '@platform/room-shared/hash-room-state';
+import type { Color, FenFields } from '@product/chess-rules-shared/fen';
+import { fenConsistencyError, parseFen } from '@product/chess-rules-shared/fen';
+import { playUci } from '@product/chess-rules-shared/moves';
+import { parseUci, tokenizeUciLine } from '@product/chess-rules-shared/uci';
 import { Chess } from 'chess.js';
 import { compareCodeUnit } from './code-unit-order';
 

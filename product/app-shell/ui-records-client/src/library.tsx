@@ -1,10 +1,10 @@
-import { BooksArt, PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
+import { BooksArt, PuzzleArt } from '@platform/ui-client/illustration';
 import {
   PreviewCard,
   PreviewCardGrid,
-} from '@pkgs/ui-root-client-ts/preview-card-grid';
-import { PreviewThumbnail } from '@pkgs/ui-root-client-ts/preview-thumbnail';
-import { useDrawingTurn } from '@pkgs/ui-root-client-ts/screen-slot';
+} from '@platform/ui-client/preview-card-grid';
+import { PreviewThumbnail } from '@platform/ui-client/preview-thumbnail';
+import { useDrawingTurn } from '@platform/ui-client/screen-slot';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 

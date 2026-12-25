@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SvgFinish } from '@pkgs/ui-root-client-ts/create-icon';
+import { SvgFinish } from '@platform/ui-client/create-icon';
 import { render } from '@solidjs/testing-library';
 import { resolve, rootVariables } from './css-resolution';
 import { flatTheme, productionTheme } from './flat-theme';

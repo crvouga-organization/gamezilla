@@ -1,8 +1,8 @@
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { type PongConfig, pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { type PongConfig, pongConfig } from '@product/pong-shared/pong-config';
+import { initialPongState } from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 
 export function pongSimulation(
   seed = 'pong',

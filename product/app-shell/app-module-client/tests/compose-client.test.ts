@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { deferredModule } from '@platform/async-shared/deferred';
+import {
+  defineSubClient,
+  type SubClient,
+} from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
 import type { Component } from 'solid-js';
 
 const Screen: Component = () => null;

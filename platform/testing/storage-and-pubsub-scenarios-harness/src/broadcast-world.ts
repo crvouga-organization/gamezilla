@@ -1,13 +1,13 @@
-import { noFindings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { scheduleOn } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
+import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import {
   encodeFrame,
   parseClientFrame,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
+import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
+import { scheduleOn } from '@platform/storage-scenarios-harness/postgres-cluster';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { hear, watchMessage } from './heard-messages';
 import type {
   BroadcastParts,

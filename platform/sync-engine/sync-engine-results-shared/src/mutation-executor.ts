@@ -1,12 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import type {
   AnyServerMutation,
   MutationRegistry,
   ServerMutation,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { BlobReader } from './blob-ref';
 

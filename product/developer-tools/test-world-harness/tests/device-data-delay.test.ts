@@ -1,18 +1,18 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { afterEach, expect, test } from 'bun:test';
-import { ensureActor } from '@libs/harness-ts/actor-ui';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import { createHarnessDeviceDataDelays } from '@libs/harness-ts/device-data-delay';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { openFreshHarnessClientSql } from '@libs/harness-ts/sql';
-import type { HarnessSql } from '@libs/harness-ts/sql-types';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { ensureActor } from '@product/test-world-harness/actor-ui';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import { createHarnessDeviceDataDelays } from '@product/test-world-harness/device-data-delay';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
+import { openFreshHarnessClientSql } from '@product/test-world-harness/sql';
+import type { HarnessSql } from '@product/test-world-harness/sql-types';
 
 const ROUND_TRIP_MS = 10;
 const LONGER_THAN_ANY_TEST_MS = 3_600_000;

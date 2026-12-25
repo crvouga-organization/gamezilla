@@ -1,5 +1,5 @@
 import { setupI18n } from '@lingui/core';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';

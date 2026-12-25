@@ -1,7 +1,7 @@
 // @io-wall-ok timers
 import { afterEach, expect, test } from 'bun:test';
-import { bugReportsOf } from '@pkgs/feedback-client-ts/request-bug-report';
-import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
+import { bugReportsOf } from '@product/feedback-client/request-bug-report';
+import { bootBrowserBugReports } from '@product/feedback-client/wall';
 
 const teardown: { dispose: () => void } = { dispose: () => undefined };
 

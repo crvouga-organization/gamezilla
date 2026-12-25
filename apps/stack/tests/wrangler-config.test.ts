@@ -1,32 +1,37 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SECURITY_CONTACT } from '@libs/app-root-shared-ts/app-metadata';
-import { WEB_CLIENT_ORIGIN_BINDING } from '@libs/app-root-shared-ts/auth-provider';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { SECURITY_CONTACT } from '@product/app-root-shared/app-metadata';
+import { WEB_CLIENT_ORIGIN_BINDING } from '@product/app-root-shared/auth-provider';
 import {
   BILLING_PROVIDER_BINDING,
   DEPLOYMENT_PROTECTION_BINDING,
   readDeploymentProtection,
-} from '@libs/app-root-shared-ts/env';
+} from '@product/app-root-shared/env';
+import { getApiWorkerSecrets } from '@product/infra-secrets-server/registry';
+import { workerSecretPayload } from '@product/infra-secrets-server/worker-secrets';
 import {
   LEGACY_ROOM_CLASS,
   ROOM_CLASS,
-} from '@libs/infra-shared-ts/durable-object-names';
+} from '@product/infra-shared/durable-object-names';
 import {
   type EnvFile,
   envOrigins,
   isProductionEnv,
   oauthCallbackOrigin,
   parseEnvFile,
-} from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
+} from '@product/infra-shared/env-file';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { GLOBAL } from '@product/infra-shared/global';
 import {
   ROOM_MIGRATION_TAG,
   roomMigrations,
   type WorkerNamespace,
-} from '@libs/infra-shared-ts/worker-lifecycle';
-import type { WranglerConfig } from '@libs/infra-shared-ts/wrangler';
+} from '@product/infra-shared/worker-lifecycle';
+import type { WranglerConfig } from '@product/infra-shared/wrangler';
 import {
   databasePlacement,
   deletedDurableObjectClasses,
@@ -34,13 +39,8 @@ import {
   renderWranglerConfig,
   SELF_BINDING,
   workerName,
-} from '@libs/infra-shared-ts/wrangler';
-import { IDENTITY_PLACEHOLDERS } from '@libs/product-identity-shared-ts/identity-placeholders';
-import { getApiWorkerSecrets } from '@libs/secrets-server-ts/registry';
-import { workerSecretPayload } from '@libs/secrets-server-ts/worker-secrets';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { INHOUSE_AUTH_SECRET } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-shared/wrangler';
+import { IDENTITY_PLACEHOLDERS } from '@product/product-identity-shared/identity-placeholders';
 import fc from 'fast-check';
 import { unstable_getDurableObjectClassNameToUseSQLiteMap } from 'wrangler';
 

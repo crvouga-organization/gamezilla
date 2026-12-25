@@ -1,4 +1,4 @@
-import { defineSubClient } from '@libs/sub-client-ts/client';
+import { defineSubClient } from '@product/app-module-client/client';
 import { LiveSessionReporter } from './live-session-reporter';
 
 export const LIVE_REPORTING_CLIENT = defineSubClient({

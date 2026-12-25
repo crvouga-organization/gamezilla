@@ -1,15 +1,15 @@
-import {
-  dailyNumberOfParam,
-  LINKED_DAILY_PARAM,
-} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { dailyDayOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { dailyDayOf } from '@platform/turn-game-shared/daily-puzzles';
 import {
   useLocalSearchParams,
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  dailyNumberOfParam,
+  LINKED_DAILY_PARAM,
+} from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { dailyPackPuzzle, dailyTriesFrom } from './content-daily-puzzle';

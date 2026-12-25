@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { iconPixels } from '@platform/ui-client/create-icon';
+import { XIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TabsTab } from '@ui-sdk/solid/tabs';

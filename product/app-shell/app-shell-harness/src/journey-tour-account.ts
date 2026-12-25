@@ -2,23 +2,26 @@ import { expect } from 'bun:test';
 import {
   acceptFriendRequest,
   searchUntilAddOffered,
-} from '@libs/friends-harness-ts/friends-actions';
+} from '@product/friends-harness/friends-actions';
 import {
   openPersonFromSearch,
   sendRequestFromProfile,
-} from '@libs/friends-harness-ts/person-actions';
-import { sharedRelationships } from '@libs/friends-harness-ts/shared-relationship-reads';
+} from '@product/friends-harness/person-actions';
+import { sharedRelationships } from '@product/friends-harness/shared-relationship-reads';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/auth-actions';
+import {
+  backToTabs,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 import {
   connectSignInMethod,
   showAccountScreen,
   signInMethodsShown,
-} from '@libs/harness-ts/sign-in-method-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/sign-in-method-actions';
 import { existing, original } from './journey-account';
 import { exportSteps } from './journey-account-closure';
 import type { Device } from './journey-app';

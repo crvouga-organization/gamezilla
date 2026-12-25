@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { resolveBackfill } from './backfill';
 import { backfillColumnReferences } from './backfill-expression';
 import {

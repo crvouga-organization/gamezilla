@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
+import { BRAND_ARTIFACTS } from '@product/product-brand-shared/brand-artifacts';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
 
 test('deployment identity and every branded build artifact are ignored and untracked', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const paths = [
-    'libs/product-identity/product-identity.json',
+    'product/brand/product-identity-shared-neutral/product-identity.json',
     ...BRAND_ARTIFACTS.map(({ path }) => path),
     ...BRAND_IMAGE_ARTIFACTS.map(({ path }) => path),
   ];

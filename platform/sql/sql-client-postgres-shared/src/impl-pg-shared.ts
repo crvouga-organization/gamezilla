@@ -4,12 +4,12 @@ import type {
   RunResult,
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { questionMarkParamsToDollarParams } from '@pkgs/sql-client-root-shared-ts/positional-params';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { questionMarkParamsToDollarParams } from '@platform/sql-client-shared/positional-params';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { pgQueryRows } from './normalize-pg-int8';
 import type {
   Pool,

@@ -1,11 +1,11 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runWebOpfsRecoveryAndReload } from '@pkgs/sql-client-sqlite-web-client-ts/recover-in-process';
+import type { Timers } from '@platform/clock-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import { runWebOpfsRecoveryAndReload } from '@platform/sql-client-sqlite-web-client/recover-in-process';
 import {
   createWebSqlClient,
   warmWebSqlClient,
-} from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+} from '@platform/sql-client-sqlite-web-client/web-sql-client';
 
 const WIPE_CHANNEL = 'local-database-wipe';
 

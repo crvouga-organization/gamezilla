@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { isNotificationShapedPath } from '@pkgs/notification-adapter-shared-ts/notification-paths';
+import { isNotificationShapedPath } from '@platform/notification-adapter-shared/notification-paths';
 import ts from 'typescript';
 import {
   consumerUnits,
@@ -63,7 +63,7 @@ const DEFERRED_CALLS = new Set([
 const MUTABLE_CONTAINERS = new Set(['Map', 'Set', 'Array', 'WeakMap']);
 
 const GUIDE =
-  'notifications are hints, never the source of truth (libs/tools-harness-ts/scripts/notification-independence.ts)';
+  'notifications are hints, never the source of truth (platform/build/workspace-cli-harness/scripts/notification-independence.ts)';
 
 type Finding = { readonly node: ts.Node; readonly message: string };
 

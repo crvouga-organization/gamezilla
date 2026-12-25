@@ -1,12 +1,12 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MAX_BLOB_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/message-shared/message';
+import sql from '@platform/sql-shared/sql';
+import { MAX_BLOB_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import * as z from 'zod';
 
 export const CATALOGUE_UPLOAD_MAX_BYTES = 256_000;

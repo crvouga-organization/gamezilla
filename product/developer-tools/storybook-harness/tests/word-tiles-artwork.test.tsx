@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
-import WordTileBoardExample from '@pkgs/game-board-ui-client-ts/word-tile-board/word-tile-board.example';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
-import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
-import { SpaceLauncher } from '@pkgs/space-ui-client-ts/space-launcher';
+import { labelInName } from '@platform/a11y-shared/name-rules';
+import WordTileBoardExample from '@product/game-board-ui-client/word-tile-board/word-tile-board.example';
+import { GameTile } from '@product/game-ui-client/game-tile';
+import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
+import { SpaceLauncher } from '@product/space-ui-client/space-launcher';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 import { HOST_CAN } from './space-test-fixtures';

@@ -1,8 +1,8 @@
-import { encodeNdjsonFrame } from '@pkgs/ndjson-shared-ts/encode';
+import { encodeNdjsonFrame } from '@platform/ndjson-shared/encode';
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
+} from '@platform/ndjson-shared/frames';
 
 export type EncodeNdjsonReadableStreamOptions = {
   mapTailError?: (error: unknown) => NdjsonErrorFrame;

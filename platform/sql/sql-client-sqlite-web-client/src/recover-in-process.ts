@@ -1,23 +1,23 @@
-import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
-import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
+import { webPrivateFiles } from '@platform/browser-client/web-private-files';
+import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import {
   hasSharedWorkers,
   joinSharedWorker,
-} from '@pkgs/browser-client-ts/web-tab-workers';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/browser-client/web-tab-workers';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   openWithWaitRetry,
   sleepMs,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/open-retry';
-import { createRpcIdFactory } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/open-retry';
+import { createRpcIdFactory } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostSharedWorkerName,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
-import { isSqlOwnerWipeWorthyError } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
+} from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
+import { isSqlOwnerWipeWorthyError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import { OPFS_SAH_POOL_ROOT } from './opfs-sah-pool-backend';
 
 import { DEFAULT_DB_HOST_SHARED_WORKER_URL } from './warm-web-sql-client';

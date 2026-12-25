@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { current, identityOf } from './game-session-set-up-world';
 import { turnGameOf, view } from './game-world';
 

@@ -1,4 +1,4 @@
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 import { workspace } from './workspace-tools';
 
 const UNSTRUCTURED_EXTENSION =
@@ -43,8 +43,8 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'docs/BROWSER.md': 8192,
   'docs/EXPLORATORY_AND_REGRESSION_TESTING.md': 16384,
   'docs/audits/bdd/rubric.md': 8192,
-  'docs/audits/bdd/inventory.md': 90112,
-  'docs/audits/bdd/findings.md': 57344,
+  'docs/audits/bdd/inventory.md': 96256,
+  'docs/audits/bdd/findings.md': 59392,
   'docs/audits/bdd/vocabulary.md': 10240,
   'docs/audits/bdd/remediation-plan.md': 14336,
   'docs/audits/bdd/enforcement.md': 9216,
@@ -124,13 +124,13 @@ const AUDIT_DATA = new Set([
 ]);
 
 const ALLOWED_TEXT_FILES: ReadonlySet<string> = new Set([
-  'libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt',
-  'pkgs/ui-root-client-ts/src/social-sign-in-button/license.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/client.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/server.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/shared.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/solid.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/test.txt',
+  'product/games/sokoban/sokoban-shared/src/catalog/boxoban-levels-license.txt',
+  'platform/ui/ui-client/src/social-sign-in-button/license.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/client.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/server.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/shared.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/solid.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/test.txt',
 ]);
 
 type ConfigSpec = {
@@ -168,7 +168,7 @@ export const HARNESS_CONFIG_PATHS: readonly string[] =
 const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [/\.test\.[cm]?[jt]sx?$/];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
-  'libs/tools-harness-ts/scripts/spec-ownership.ts',
+  'platform/build/workspace-cli-harness/scripts/spec-ownership.ts',
 ]);
 
 const DANGLING_DOC_PATTERNS: readonly RegExp[] = [

@@ -1,21 +1,21 @@
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import {
   CASE_NOW_MS,
   DMN_INPUT,
   type Person,
-} from '@libs/permissions-shared-ts/people';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
+} from '@product/permissions-shared/people';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import {
   type AppPolicy,
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/world';
 
 const billing = defineTable({
   domain: 'billing',

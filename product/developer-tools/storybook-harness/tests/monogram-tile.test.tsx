@@ -4,12 +4,12 @@ import {
   MonogramTile,
   monogramOf,
   monogramPaint,
-} from '@pkgs/ui-root-client-ts/monogram-tile';
+} from '@platform/ui-client/monogram-tile';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
-} from '@pkgs/ui-root-shared-ts/color-palette';
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
+} from '@platform/ui-shared/color-palette';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 import { mustQuery, renderUi } from './render';
 
 describe('monogramOf', () => {

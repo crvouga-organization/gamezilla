@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { DiagnosticsSection } from '@libs/app-root-client-ts/diagnostics-section';
-import { PerformanceSettingsScreenView } from '@libs/app-root-client-ts/performance-screen-view';
-import { EMPTY_PERF_SNAPSHOT } from '@libs/app-root-shared-ts/types';
+import { DiagnosticsSection } from '@product/app-root-client/diagnostics-section';
+import { PerformanceSettingsScreenView } from '@product/app-root-client/performance-screen-view';
+import { EMPTY_PERF_SNAPSHOT } from '@product/app-root-shared/types';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

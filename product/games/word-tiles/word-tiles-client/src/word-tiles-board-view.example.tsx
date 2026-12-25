@@ -1,16 +1,16 @@
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
+import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
 import {
   DEFAULT_LEXICON_KEY,
   ENABLE_LEXICON,
   type Lexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { encodeFrontCoded } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import { encodeFrontCoded } from '@product/word-tiles-shared/word-tiles-lexicon-codec';
 import {
   EMPTY_BOARD,
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { buildWordTrie } from '@libs/word-tiles-shared-ts/word-tiles-trie';
+} from '@product/word-tiles-shared/word-tiles-position';
+import { buildWordTrie } from '@product/word-tiles-shared/word-tiles-trie';
 import type { LexiconState } from './use-word-tiles-lexicon';
 
 const STORY_WORDS = new Set(['CAT', 'TOE', 'CATS', 'TEA', 'EAT']);

@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import {
   puzzleContentOwned,
   puzzleContentPublished,
-} from '@libs/game-puzzle-shared-ts/content-queries';
-import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
+} from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
 import {
   readContentDocument,
   readContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-store';
-import { publishPuzzleContentMutation as publish } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation as save } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { validatePuzzleContentDraftMutation as validate } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
-import { withdrawPuzzleContentMutation as withdraw } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/content-store';
+import { publishPuzzleContentMutation as publish } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation as save } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { validatePuzzleContentDraftMutation as validate } from '@product/game-puzzle-shared/validate-content-mutation';
+import { withdrawPuzzleContentMutation as withdraw } from '@product/game-puzzle-shared/withdraw-content-mutation';
 import {
   CONTENT_BODY,
   createContentFixture,

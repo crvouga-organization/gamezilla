@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { report } from '../tool-reports';
 
 function billing(form: FormData) {
@@ -12,7 +12,7 @@ function billing(form: FormData) {
     throw new SetupError('Check the UTC dates and optional page cursor.');
   return [
     'bun',
-    'libs/billing-server-ts/scripts/cancellation-feedback-report.ts',
+    'product/billing/billing-server/scripts/cancellation-feedback-report.ts',
     from,
     until,
     ...(cursor ? [cursor] : []),

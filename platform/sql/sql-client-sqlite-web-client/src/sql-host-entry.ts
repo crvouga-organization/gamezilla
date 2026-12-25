@@ -1,11 +1,11 @@
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { spawnSqliteWorker } from '@pkgs/sql-client-sqlite-web-client-ts/spawn-sqlite-worker';
-import type { SqliteWorkerSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
-import { createSqliteWorkerSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { spawnSqliteWorker } from '@platform/sql-client-sqlite-web-client/spawn-sqlite-worker';
+import type { SqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import type { Value } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
 
 export type SqlHostRunResult = {
   readonly lastInsertRowId: number;

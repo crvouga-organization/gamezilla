@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { scenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { present } from '@platform/assert-shared/present';
+import { scenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import {
   brokenReferences,
   catalogGaps,
@@ -34,7 +34,7 @@ const FACTS = {
   rules: [DICE_SOURCE, 'product/play/cards-shared'],
   systems: ['a.ts'],
   commands: ['rollDice'],
-  boundaries: ['pkgs/kv-root-shared-ts'],
+  boundaries: ['platform/kv/kv-shared'],
   exists: (path: string) => path === 'here.test.ts',
 };
 
@@ -58,7 +58,7 @@ test('an explored system and a faulted boundary need no excuse', () => {
         systems: { 'a.ts': { exploredAs: 'dice' } },
         commands: { rollDice: { performedBy: { 'test/dice': ['restart'] } } },
         boundaries: {
-          'pkgs/kv-root-shared-ts': {
+          'platform/kv/kv-shared': {
             exploredBy: ['test/dice'],
             faults: ['process-restart'],
           },
@@ -87,7 +87,7 @@ test('new, vanished and unproven entries are gaps', () => {
           },
         },
         boundaries: {
-          'pkgs/kv-root-shared-ts': {
+          'platform/kv/kv-shared': {
             exploredBy: ['test/dice', 'test/cards'],
             faults: ['partition'],
           },
@@ -108,8 +108,8 @@ test('new, vanished and unproven entries are gaps', () => {
     'gone.ts is said to be explored as cards, but no target runs that system',
     'dealCards is said to be performed by deal, which test/dice does not have',
     'dealCards names test/cards, which is no target',
-    'pkgs/kv-root-shared-ts names test/cards, which is no target',
-    'pkgs/kv-root-shared-ts claims partition, which no named target injects',
+    'platform/kv/kv-shared names test/cards, which is no target',
+    'platform/kv/kv-shared claims partition, which no named target injects',
   ]);
 });
 
@@ -200,8 +200,13 @@ describe('what a target says rests on files that exist', () => {
 
   test('files in the folder of the first one need no folder', () => {
     expect(
-      filesNamedIn('specs/chess/moves.feature, draws.feature; the FIDE laws')
-    ).toEqual(['specs/chess/moves.feature', 'specs/chess/draws.feature']);
+      filesNamedIn(
+        'product/games/chess/specs/moves.feature, draws.feature; the FIDE laws'
+      )
+    ).toEqual([
+      'product/games/chess/specs/moves.feature',
+      'product/games/chess/specs/draws.feature',
+    ]);
   });
 
   test('an invariant names a file, and the file exists', () => {

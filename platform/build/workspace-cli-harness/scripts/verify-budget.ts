@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem environment
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { verificationTimeLimitsEnabled } from '@pkgs/quint-shared-ts/wall';
+import { verificationTimeLimitsEnabled } from '@platform/quint-shared/wall';
 import { jsonField } from './json-fields';
 import {
   profileBudgetSeconds,
@@ -12,8 +12,8 @@ import {
 export const DEFAULT_TASK_BUDGET_SECONDS = 300;
 
 export const TASK_BUDGET_SECONDS: Readonly<Record<string, number>> = {
-  '@apps/product-ts#health': 720,
-  '@libs/games-harness-ts#test:spec:2': 420,
+  '@apps/stack#health': 720,
+  '@product/game-plugins-harness#test:spec:2': 420,
 };
 
 export const SLOW_RUNNER_MULTIPLIER = 2;
@@ -152,7 +152,7 @@ export function formatBudgetOverruns(overruns: readonly TaskOverrun[]): string {
     `verify-budget: ${String(overruns.length)} task(s) over budget:`,
     ...lines,
     'Make the task faster (split it, cache it, shrink its inputs), or raise its',
-    'entry in libs/tools-harness-ts/scripts/verify-budget.ts with the measurement behind it.',
+    'entry in platform/build/workspace-cli-harness/scripts/verify-budget.ts with the measurement behind it.',
   ].join('\n');
 }
 

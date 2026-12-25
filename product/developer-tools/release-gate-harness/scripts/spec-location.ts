@@ -2,7 +2,7 @@ import {
   contextOfSpecFolder,
   contextSpecAt,
   isSpecPath,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 
 export type SpecLocationFile = {
   readonly path: string;

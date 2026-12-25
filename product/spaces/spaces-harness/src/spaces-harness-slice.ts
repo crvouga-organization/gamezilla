@@ -1,12 +1,12 @@
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
-import type { SpaceBlockRelation } from '@libs/spaces-server-ts/space-restrictions';
-import { createSpacesServer } from '@libs/spaces-server-ts/sub-server';
+import { createSpacesClient } from '@product/spaces-client/sub-client';
+import type { SpaceBlockRelation } from '@product/spaces-server/space-restrictions';
+import { createSpacesServer } from '@product/spaces-server/sub-server';
 import type {
   GameClientDefinition,
   GameDefinition,
-} from '@libs/spaces-shared-ts/game';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
+} from '@product/spaces-shared/game';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import { createInProcessRoomNode } from './in-process-room-node';
 import { SPACES_HARNESS_ACTIONS } from './space-actions';
 import { askToJoinWithoutAnswer } from './space-join-interruption';

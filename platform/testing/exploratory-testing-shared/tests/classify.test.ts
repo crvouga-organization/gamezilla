@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type {
   ClassificationInput,
   FindingKind,
-} from '@pkgs/exploratory-testing-shared-ts/classify';
-import { classify } from '@pkgs/exploratory-testing-shared-ts/classify';
+} from '@platform/exploratory-testing-shared/classify';
+import { classify } from '@platform/exploratory-testing-shared/classify';
 import { tallyTarget } from './shared-tally-target';
 
-const PRODUCT = 'pkgs/chess-rules-shared-ts/src/moves.ts:4 legalMoves';
-const TEST_CODE = 'pkgs/room-root-harness-ts/src/clients.ts:9 attach';
+const PRODUCT =
+  'product/games/chess/chess-rules-shared/src/moves.ts:4 legalMoves';
+const TEST_CODE = 'platform/room/room-harness/src/clients.ts:9 attach';
 const SIMULATED = tallyTarget(null);
 const DIRECT: ScenarioTarget = {
   ...SIMULATED,

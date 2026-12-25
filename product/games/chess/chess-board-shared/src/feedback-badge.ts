@@ -1,11 +1,11 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   CellFeedback,
   CellFeedbackCorner,
   CellFeedbackKind,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import { CELL_UNITS, squareOrigin } from './board-units';
 
 export const GLYPH_PATHS_100: Partial<Record<CellFeedbackKind, string>> = {

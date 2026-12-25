@@ -1,5 +1,5 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Assert } from '@platform/assert-shared/assert';
+import { assert } from '@platform/assert-shared/singleton';
 
 declare const KeywordBrand: unique symbol;
 

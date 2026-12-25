@@ -1,7 +1,7 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomModule, RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import type { Random } from '@platform/uuid-shared/create-id';
 import type { GameDefinition } from './game';
 import { gameModules } from './game-modules';
 import {

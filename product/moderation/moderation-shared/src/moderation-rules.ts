@@ -1,4 +1,4 @@
-import { Lru } from '@pkgs/moderation-shared-ts/lru';
+import { Lru } from '@platform/text-safety-shared/lru';
 
 import type { AppModeration, TeamRule } from './policy';
 import { createAppModeration, SHIPPED_TEAM_RULES, teamRuleKey } from './policy';

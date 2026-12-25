@@ -20,15 +20,15 @@ export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
 };
 
 export const TURBO_ENTRY_PROGRAMS = [
-  'libs/tools-harness-ts/scripts/turbo-ci-run.ts',
-  'libs/tools-harness-ts/scripts/verify-local.ts',
-  'apps/product-ts/scripts/dev-run.ts',
+  'platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts',
+  'platform/build/workspace-cli-harness/scripts/verify-local.ts',
+  'apps/stack/scripts/dev-run.ts',
 ] as const;
 
 const LAUNCHER_PREFIXES = [
-  'bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- ',
-  'bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- ',
-  'bun run libs/secrets-server-ts/scripts/secrets-run.ts -- ',
+  'bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture --isolated -- ',
+  'bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- ',
+  'bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- ',
   'bun run own -- ',
 ] as const;
 
@@ -141,7 +141,7 @@ function classifyRoot(
   tasks: TurboTasks
 ): RootScript {
   const bare = stripEnvironment(command).replace(
-    'bun --preload ./libs/release-gate-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
+    'bun --preload ./product/developer-tools/release-gate-harness/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
     'turbo run '
   );
   const turbo = /^turbo run (.+)$/.exec(bare);

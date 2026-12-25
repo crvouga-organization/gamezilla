@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
+import { assert } from '@platform/assert-shared/singleton';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
 
 export class AuthFlowError extends Error {
   readonly code: AuthErrorCode;

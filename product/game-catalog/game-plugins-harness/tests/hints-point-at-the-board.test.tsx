@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import type {
   CompanionSuggestion,
   GameCompanion,
   HintRequest,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import type { GameClientPresentation } from '@product/game-menu-client/game-client';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { showBoard } from './hint-board';
 import { hintProblems } from './hint-check';
 import {

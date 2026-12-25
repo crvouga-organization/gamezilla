@@ -1,5 +1,5 @@
-import { removeFriendMutation } from '@libs/friends-shared-ts/remove-friend-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { removeFriendMutation } from '@product/friends-shared/remove-friend-mutation';
 
 export function useRemoveFriend() {
   const mutationClient = useMutationClient();

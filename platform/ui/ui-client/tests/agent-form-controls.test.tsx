@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
+import { Checkbox } from '@platform/ui-client/checkbox';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { RangeControl } from '@platform/ui-client/range-control';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { Switch } from '@platform/ui-client/switch';
+import { TextInput } from '@platform/ui-client/text-input';
+import { Textarea } from '@platform/ui-client/textarea';
 import { render } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal, untrack } from 'solid-js';

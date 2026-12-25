@@ -1,6 +1,6 @@
-import type { Config } from '@pkgs/db-indexes-root-shared-ts/config';
-import { MIGRATE_RECONCILE_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
+import type { Config } from '@platform/db-indexes-shared/config';
+import { MIGRATE_RECONCILE_CONFIG } from '@platform/db-indexes-shared/config';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
 import type { SafetyFixture } from './index-safety-fixtures';
 import { SAFETY_CONFIG, safetyManifest } from './index-safety-fixtures';
 

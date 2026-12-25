@@ -1,10 +1,10 @@
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import { userTopic } from '@libs/sub-shared-ts/sync';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { userTopic } from '@product/app-module-shared/sync';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { nextComposedCheckpoint } from './outbox-drain';
 
 export type NotifyUserChannelsOptions = {

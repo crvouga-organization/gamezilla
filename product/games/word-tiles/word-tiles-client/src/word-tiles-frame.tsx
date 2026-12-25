@@ -1,24 +1,24 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  boardOnly,
+  type GameFrame,
+  type GamePlayerName,
+  standingsByScore,
+} from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   decodePosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import {
   RULESET,
   seatOf,
   seatSides,
   WORD_TILES_IDS,
   type WordTilesSeatCount,
-} from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import {
-  boardOnly,
-  type GameFrame,
-  type GamePlayerName,
-  standingsByScore,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-shared/word-tiles-ruleset';
+import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import type { JSX } from '@solidjs/web';
 import { seatName } from './word-tiles-panels';
 

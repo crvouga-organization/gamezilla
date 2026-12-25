@@ -1,8 +1,8 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { numberlinkCues } from '@libs/numberlink-shared-ts/numberlink-cues';
-import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { numberlinkCues } from '@product/numberlink-shared/numberlink-cues';
+import { numberlinkGameShared } from '@product/numberlink-shared/numberlink-game';
 import { numberlinkContentFrame } from './numberlink-content-frame';
 import { initialNumberlinkDefinition } from './numberlink-editor-actions';
 import { numberlinkLesson } from './numberlink-lesson';

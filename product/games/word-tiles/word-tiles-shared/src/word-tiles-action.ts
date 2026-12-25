@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { cellName, layoutValid, parseCell, sizeFor } from './word-tiles-board';
 import { RULESET } from './word-tiles-ruleset';
 import { isBlankTile, isLetter, tileOf } from './word-tiles-tiles';

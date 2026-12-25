@@ -1,5 +1,5 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action } from '@platform/test-runtime-shared/effect';
 import type { HarnessAuthStatus } from './client-factory-parts';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';

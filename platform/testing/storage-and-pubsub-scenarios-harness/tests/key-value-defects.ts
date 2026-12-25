@@ -1,10 +1,10 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { KEY_VALUE_TARGET, keyValueTarget } from '../src/key-value-target';
 import type { ShelfParts } from '../src/key-value-world';
 

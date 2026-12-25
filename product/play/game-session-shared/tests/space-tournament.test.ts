@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { decideResourceGrant } from '@libs/permissions-shared-ts/decide-resource-grant';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { gameSessionCommandPermission } from '../src/game-session-permissions';
 import { ChangeTournament, tournamentRevision } from '../src/space-tournament';
 import { PEOPLE } from './four-seat-room';

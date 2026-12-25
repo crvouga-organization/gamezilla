@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import * as z from 'zod';
 import type { LightCyclesMoveOutcome } from './light-cycles-collision';
 import { courseLayout, inStorm, stepDestination } from './light-cycles-course';

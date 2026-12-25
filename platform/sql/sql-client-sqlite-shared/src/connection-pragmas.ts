@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { raw } from '@platform/sql-shared/sql';
 
 export function applySqliteSessionPragmas(
   client: Pick<SqlClient, 'run' | 'runBatch'>

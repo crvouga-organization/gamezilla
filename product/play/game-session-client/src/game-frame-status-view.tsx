@@ -1,12 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';

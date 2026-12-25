@@ -1,4 +1,4 @@
-import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
 import * as z from 'zod';
 import { SOURCE_EDIT } from './mutant';
 

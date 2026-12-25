@@ -1,27 +1,27 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  type Topic,
+  Topics,
+} from '@platform/ui-semantic-client/semantic-selection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type {
   UserFriendEntry,
   UserFriendsListResult,
   UserProfileViewResult,
-} from '@libs/profile-shared-ts/social-result-queries';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import {
-  type Topic,
-  Topics,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/profile-shared/social-result-queries';
+import { Entries } from '@product/ui-records-client/listing';
+import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';

@@ -1,5 +1,5 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { SocialSignInButton } from '@pkgs/ui-root-client-ts/social-sign-in-button';
+import { useTimers } from '@platform/clock-client/solid';
+import { SocialSignInButton } from '@platform/ui-client/social-sign-in-button';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

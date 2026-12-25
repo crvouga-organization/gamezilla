@@ -1,11 +1,7 @@
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import {
-  GaugeIcon,
-  WifiIcon,
-  WifiOffIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { GaugeIcon, WifiIcon, WifiOffIcon } from '@platform/ui-client/icons';
+import { useRegisterCommands } from '@platform/ui-client/register-command';
+import { useCommandPalette } from '@platform/ui-client/use-command-palette';
 import type { JSX } from '@solidjs/web';
 
 const operations = {
@@ -41,7 +37,7 @@ export function useAvailableTasks(
 }
 
 const CommandPalette = deferredComponent(
-  () => import('@pkgs/ui-root-client-ts/command-palette'),
+  () => import('@platform/ui-client/command-palette'),
   'CommandPalette',
   { fallback: () => null }
 );
@@ -67,8 +63,8 @@ export function useFindTask(): () => void {
   return useCommandPalette().open;
 }
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ContextMenu } from '@pkgs/ui-root-client-ts/context-menu';
+import { present } from '@platform/assert-shared/present';
+import { ContextMenu } from '@platform/ui-client/context-menu';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { sessions } from './context-menu';
 import { CONTEXT_MENU } from './context-menu-items';
@@ -101,4 +97,4 @@ export function SubjectTasks(props: { readonly actions: SubjectActions }) {
 export {
   ConnectionDiagnostics,
   ConnectionHealth,
-} from '@pkgs/ui-root-client-ts/status-icon-slot';
+} from '@platform/ui-client/status-icon-slot';

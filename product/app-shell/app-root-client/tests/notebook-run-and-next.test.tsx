@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createEmptyNotebook } from '@pkgs/harness-console-client-ts/notebook-doc';
-import { createNotebookStore } from '@pkgs/harness-console-client-ts/notebook-store';
-import { NotebookStoreProvider } from '@pkgs/harness-console-client-ts/notebook-store-context';
-import { SqlNotebookPane } from '@pkgs/harness-console-client-ts/sql-notebook-pane';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createEmptyNotebook } from '@product/test-console-client/notebook-doc';
+import { createNotebookStore } from '@product/test-console-client/notebook-store';
+import { NotebookStoreProvider } from '@product/test-console-client/notebook-store-context';
+import { SqlNotebookPane } from '@product/test-console-client/sql-notebook-pane';
 import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   CORE_TABLES,
   type DatabaseSnapshot,
   restoreProblems,
-} from '@libs/infra-server-ts/restore-drill';
-
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-server/restore-drill';
 import fc from 'fast-check';
 
 const CORE = ['auth_users', 'spaces'];

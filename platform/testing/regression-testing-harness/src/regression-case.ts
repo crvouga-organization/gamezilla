@@ -1,10 +1,10 @@
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
 import {
   IncompatibleReplay,
   readReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 
 const REGRESSION_CASE_SCHEMA = 'regression-case';
 const REGRESSION_CASE_VERSION = 1;

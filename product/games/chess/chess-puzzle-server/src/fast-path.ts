@@ -1,14 +1,11 @@
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { insertNewCatalogueRows } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join, raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join, raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { insertNewCatalogueRows } from '@product/game-puzzle-shared/puzzle-catalogue';
 import type {
   ExistingPuzzleKey,
   PuzzleIngestTally,

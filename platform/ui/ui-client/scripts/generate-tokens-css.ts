@@ -5,23 +5,19 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { parseCssColor } from '@pkgs/ui-root-shared-ts/css-color';
-import {
-  renderThemeCss,
-  renderTokensCss,
-} from '@pkgs/ui-root-shared-ts/css-vars';
-import { kebab } from '@pkgs/ui-root-shared-ts/document-palette';
-import { renderTokenNamesTs } from '@pkgs/ui-root-shared-ts/render-token-names';
-import { renderTokensJson } from '@pkgs/ui-root-shared-ts/render-tokens-json';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import { parseCssColor } from '@platform/ui-shared/css-color';
+import { renderThemeCss, renderTokensCss } from '@platform/ui-shared/css-vars';
+import { kebab } from '@platform/ui-shared/document-palette';
+import { renderTokenNamesTs } from '@platform/ui-shared/render-token-names';
+import { renderTokensJson } from '@platform/ui-shared/render-tokens-json';
 
 const REPO = findWorkspaceRoot(import.meta.dir);
 const PKG = path.join(import.meta.dir, '..');
-const SHARED = workspaceByName(readWorkspaces(REPO), '@pkgs/ui-root-shared-ts');
-const GENERATE =
-  'bunx turbo run tokens:generate --filter=@pkgs/ui-root-client-ts';
+const SHARED = workspaceByName(readWorkspaces(REPO), '@platform/ui-shared');
+const GENERATE = 'bunx turbo run tokens:generate --filter=@platform/ui-client';
 
 const check = process.argv.includes('--check');
 
@@ -61,7 +57,7 @@ function appleColorSet(
   return {
     file: path.join(
       REPO,
-      'apps/product-client-swift/src/assets.xcassets',
+      'apps/client-swift/src/assets.xcassets',
       `table-${kebab(role)}.colorset`,
       'Contents.json'
     ),

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { envHostnames } from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import { envResourceNames } from '@libs/infra-shared-ts/naming';
-import type { ResourceKind } from '@pkgs/resource-naming-shared-ts/provider-rules';
-import { nameViolations } from '@pkgs/resource-naming-shared-ts/resource-name';
+import type { ResourceKind } from '@platform/resource-naming-shared/provider-rules';
+import { nameViolations } from '@platform/resource-naming-shared/resource-name';
+import { envHostnames } from '@product/infra-shared/env-file';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { GLOBAL } from '@product/infra-shared/global';
+import { envResourceNames } from '@product/infra-shared/naming';
 
 function declaredNames(): [ResourceKind, string][] {
   const names: [ResourceKind, string][] = [

@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { QuoridorBoard } from '@libs/quoridor-client-ts/quoridor-board';
-import { encodeQuoridor, newQuoridor } from '@libs/quoridor-shared-ts/quoridor';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { QuoridorBoard } from '@product/quoridor-client/quoridor-board';
+import { encodeQuoridor, newQuoridor } from '@product/quoridor-shared/quoridor';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

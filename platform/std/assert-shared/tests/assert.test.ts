@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { getCrashCount } from '@pkgs/assert-root-shared-ts/crash';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
+import { Assert } from '@platform/assert-shared/assert';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { getCrashCount } from '@platform/assert-shared/crash';
+import { assert } from '@platform/assert-shared/singleton';
+import { ValidationError } from '@platform/assert-shared/validation-error';
 
 test('enforces ok, fail, and never fail-closed across modes', () => {
   const a: Assert = assert;

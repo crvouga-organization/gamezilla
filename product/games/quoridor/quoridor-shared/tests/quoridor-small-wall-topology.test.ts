@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   newQuoridor,
   type Quoridor,
   quoridorDistance,
   quoridorGoal,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import {
   QUORIDOR_DIRECTIONS,
   quoridorConnected,
   quoridorNeighbor,
-} from '@libs/quoridor-shared-ts/quoridor-geometry';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor-geometry';
 
 function cornerRectangle(corner: number, width: number, height: number) {
   const cells: number[] = [];

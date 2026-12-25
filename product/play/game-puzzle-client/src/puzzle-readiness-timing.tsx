@@ -1,6 +1,6 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { beginExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useClock } from '@platform/clock-client/solid';
+import { beginExperience } from '@platform/observability-shared/experience-metrics';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup } from 'solid-js';

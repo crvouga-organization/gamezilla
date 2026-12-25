@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { sendTurnNotice } from '@libs/game-session-server-ts/multiplayer-turn-notice';
-import { TIME_CRITICAL_PRIORITY } from '@libs/notifications-shared-ts/notifications-sections';
-import type { PublishNotificationInput } from '@libs/notifications-shared-ts/publish-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { sendTurnNotice } from '@product/game-session-server/multiplayer-turn-notice';
+import { TIME_CRITICAL_PRIORITY } from '@product/notifications-shared/notifications-sections';
+import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
 
 async function published(
   remindLeft: string | null

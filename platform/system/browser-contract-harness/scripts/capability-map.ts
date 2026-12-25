@@ -7,7 +7,7 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceOwner,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   BROWSER_CAPABILITIES,
   capabilityDocument,

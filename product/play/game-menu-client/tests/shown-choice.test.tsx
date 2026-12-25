@@ -1,20 +1,19 @@
 import { expect, test } from 'bun:test';
-import {
-  GameHomeScreenView,
-  type GameMenuChoiceView,
-  HOW_TO_PLAY_CHOICE,
-} from '@libs/game-menu-client-ts/game-home-screen-view';
-import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
-
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   ClockProvider,
   type FramePort,
   useShownChoice,
-} from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  GameHomeScreenView,
+  type GameMenuChoiceView,
+  HOW_TO_PLAY_CHOICE,
+} from '@product/game-menu-client/game-home-screen-view';
+import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
 import { flush } from 'solid-js';
 
 const CHOICES: readonly GameMenuChoiceView[] = [

@@ -1,9 +1,9 @@
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   type OnlineNowEntry,
   onlineNow,
-} from '@libs/observatory-shared-ts/online-now-query';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/observatory-shared/online-now-query';
 import { type Accessor, createMemo } from 'solid-js';
 import { type OnlineNowGlance, tallyOnlineNow } from './live-labels';
 import { observedRead } from './observed-read';

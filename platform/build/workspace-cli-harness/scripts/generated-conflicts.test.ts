@@ -7,13 +7,13 @@ import {
 test('generated files are rebuilt, everything else stays manual', () => {
   const plan = planGeneratedConflicts([
     'bun.lock',
-    'libs/app-root-shared-ts/locales/en/messages.po',
+    'product/app-shell/app-root-shared/locales/en/messages.po',
     'product/play/chess-client/biome-scope.json',
     'README.md',
   ]);
   expect(plan.generated.map((entry) => entry.path)).toEqual([
     'bun.lock',
-    'libs/app-root-shared-ts/locales/en/messages.po',
+    'product/app-shell/app-root-shared/locales/en/messages.po',
     'product/play/chess-client/biome-scope.json',
   ]);
   expect(plan.manual).toEqual(['README.md']);
@@ -37,7 +37,7 @@ test('each rebuild runs once, however many of its files conflicted', () => {
 test('a hand-written lookalike is not treated as generated', () => {
   const plan = planGeneratedConflicts([
     'docs/bun.lock.md',
-    'libs/app-root-shared-ts/locales/en/messages.ts.bak',
+    'product/app-shell/app-root-shared/locales/en/messages.ts.bak',
     'biome.json',
   ]);
   expect(plan.generated).toEqual([]);
@@ -48,13 +48,13 @@ test('the hint settles each generated file before rebuilding', () => {
   const hint = generatedConflictHint(
     planGeneratedConflicts([
       'bun.lock',
-      'libs/app-root-shared-ts/locales/en/messages.po',
+      'product/app-shell/app-root-shared/locales/en/messages.po',
     ])
   );
   expect(hint).toContain('git checkout --theirs -- bun.lock');
   expect(hint).toContain('before committing the merge');
   expect(hint).toContain(
-    'git rm --cached --quiet -- libs/app-root-shared-ts/locales/en/messages.po'
+    'git rm --cached --quiet -- product/app-shell/app-root-shared/locales/en/messages.po'
   );
   expect(hint.indexOf('bun install')).toBeGreaterThan(
     hint.indexOf('git checkout --theirs')

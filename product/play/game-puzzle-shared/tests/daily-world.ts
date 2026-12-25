@@ -1,31 +1,31 @@
 import { afterEach, beforeEach } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import type { DailyResultRow } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import {
-  bundledDocumentId,
-  starterEditions,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationCtx,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import type { DailyResultRow } from '@product/game-puzzle-daily-shared/daily-results';
+import {
+  bundledDocumentId,
+  starterEditions,
+} from '@product/game-puzzle-shared/bundled-content';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { uniqueTables } from '@product/permissions-shared/world';
 import { PILE_GAME } from './pile-game';
 
 const puzzle = (id: string) => ({

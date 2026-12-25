@@ -1,8 +1,8 @@
 import { i18n as globalI18n, setupI18n } from '@lingui/core';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import {
   applyStorySafeArea,
   ExampleHost,
@@ -10,17 +10,17 @@ import {
   ProductExample,
   RoutedExample,
   type ScenarioRouter,
-} from '@pkgs/design-system-client-ts/testing/examples';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import {
-  SPACE_STORY_VIEWPOINT_GLOBAL,
-  SPACE_STORY_VIEWPOINT_TOOLBAR,
-} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+} from '@platform/design-system-client/testing/examples';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import {
   backgrounds,
   viewports,
-} from '@pkgs/ui-root-client-ts/testing/examples/conditions';
+} from '@platform/ui-client/testing/examples/conditions';
+import {
+  SPACE_STORY_VIEWPOINT_GLOBAL,
+  SPACE_STORY_VIEWPOINT_TOOLBAR,
+} from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import type { JSX } from '@solidjs/web';
 import { createEffect, onCleanup, Show } from 'solid-js';
 import { addons } from 'storybook/preview-api';

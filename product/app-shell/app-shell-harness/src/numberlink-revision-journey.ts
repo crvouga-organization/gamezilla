@@ -1,4 +1,4 @@
-import { publishJourneyDraft } from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+import { publishJourneyDraft } from '@product/game-puzzle-harness/content-journey-authoring';
 import {
   contentAttribute,
   contentInput,
@@ -7,17 +7,17 @@ import {
   openContentDetails,
   openContentPlace,
   type PublishedJourneyContent,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 import {
   observeJourneyPack,
   type PublishedJourneyPack,
-} from '@libs/game-puzzle-harness-ts/content-journey-pack';
-import { startJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
+} from '@product/game-puzzle-harness/content-journey-pack';
+import { startJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
 import {
   drawNumberlinkJourneyRow,
   NUMBERLINK_JOURNEY_BOARD,
   observeNumberlinkJourneyRow,
-} from '@libs/numberlink-harness-ts/numberlink-journey-board';
+} from '@product/numberlink-harness/numberlink-journey-board';
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import { authorNumberlinkJourney } from './numberlink-authoring-journey';

@@ -1,10 +1,10 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { soundSourceKey } from '@libs/harness-ts/sound-source';
 import {
   parseSoundSourceTag,
   soundUrlsForEvent,
-} from '@pkgs/sounds-shared-ts/sound-evidence';
-import { GAME_CUES, type GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/sounds-shared/sound-evidence';
+import { GAME_CUES, type GameCue } from '@platform/turn-game-shared/game-cue';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { soundSourceKey } from '@product/test-world-harness/sound-source';
 import type { TurnHarnessGame } from './harness-game';
 
 function buildCueSourceMap(): ReadonlyMap<string, readonly GameCue[]> {

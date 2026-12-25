@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/matchmaking-root-harness-ts#src",
-        "@pkgs/room-root-harness-ts#src",
-        "@pkgs/sync-engine-harness-ts#src"
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/matchmaking-harness#src",
+        "@platform/room-harness#src",
+        "@platform/sync-engine-harness#src"
       ]
     }
   }

@@ -1,15 +1,15 @@
+import { WebSocketRoomTransport } from '@platform/room-adapter-web-shared/websocket-transport';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
+} from '@product/auth-shared/auth-storage-keys';
 import {
   apiUrlToRoomWebSocketUrl,
   requestRoomTicket,
-} from '@libs/spaces-shared-ts/space-room-url';
-import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+} from '@product/spaces-shared/space-room-url';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
 
 export async function puzzleClosingTransport(
   s: ProductHarness,

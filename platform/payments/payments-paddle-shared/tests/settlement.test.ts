@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { isPaddleCustomer } from '@pkgs/billing-paddle-shared-ts/paddle-guards';
-import { signPaddlePayload } from '@pkgs/billing-paddle-shared-ts/signature';
+import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
+import { isPaddleCustomer } from '@platform/payments-paddle-shared/paddle-guards';
+import { signPaddlePayload } from '@platform/payments-paddle-shared/signature';
 import {
   customer,
   fixture,

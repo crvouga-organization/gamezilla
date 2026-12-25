@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   ALLOWED_LEAN_AXIOMS,
   checkLean,
-} from '@pkgs/sync-engine-harness-ts/formal-tools';
+} from '@platform/sync-engine-harness/formal-tools';
 import * as z from 'zod';
 
 const LEAN_DIR = join(import.meta.dirname, '../formal/lean');

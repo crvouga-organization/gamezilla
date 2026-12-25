@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { bindSyncConnectivity } from '../src/local-sync-engine-services';
 import { createLocalSyncStatusStore } from '../src/local-sync-status';
 

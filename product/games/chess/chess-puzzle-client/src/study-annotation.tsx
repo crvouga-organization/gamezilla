@@ -1,10 +1,21 @@
+import { t } from '@lingui/core/macro';
+import { useClipboard } from '@platform/device-client/solid';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Field,
+  ResponseField,
+} from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   type Entry,
   LINE_NAME_LIMIT,
   type StudyBook,
   type TrainingSide,
   validLineName,
-} from '@libs/chess-study-client-ts/study-book';
+} from '@product/chess-study-client/study-book';
 import {
   COMMENT_LIMIT,
   EMPTY_NOTE,
@@ -12,24 +23,13 @@ import {
   type MoveNote,
   NAG_LIMIT,
   validComment,
-} from '@libs/chess-study-client-ts/study-notes';
+} from '@product/chess-study-client/study-notes';
 import {
   lineNotation,
   type Session,
   type StudyState,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import {
-  Field,
-  ResponseField,
-} from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/chess-study-client/study-session';
+import { GameActivity } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import type { LibraryState } from './study-library';

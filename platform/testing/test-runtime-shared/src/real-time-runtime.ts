@@ -1,6 +1,6 @@
 // @io-wall-ok clock timers
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import type { Timers } from '@platform/clock-shared/types';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import { createRuntime, disposeHooks } from './create-runtime';
 import { NO_DECISIONS } from './decisions';
 import { createNetwork } from './network';

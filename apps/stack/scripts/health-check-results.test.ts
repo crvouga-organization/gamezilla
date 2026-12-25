@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  checkResultsRequest,
-  type SyntheticCheck,
-} from '@libs/observability-server-ts/synthetic-checks';
-import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   createArchiveMetricSource,
   staticMetricSource,
-} from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+} from '@platform/observability-archive-shared/metric-archive';
+import { metricPointsOf } from '@platform/observability-archive-shared/otlp-metric-points';
+import {
+  checkResultsRequest,
+  type SyntheticCheck,
+} from '@product/infra-observability-server/synthetic-checks';
 import {
   confirmCheckResults,
   featureVerdicts,
@@ -25,7 +25,7 @@ const record = (
   specUri,
   kind: 'behavior',
   specSha256: 'x',
-  packageName: '@apps/product-ts',
+  packageName: '@apps/stack',
   obligations: statuses.map((status, i) => ({
     id: `scenario:${String(i)}`,
     layer: 'release',
@@ -37,19 +37,25 @@ function readsEachFeatureVerdict(): void {
   expect(
     featureVerdicts({
       featureUris: [
-        'specs/auth/sign-in.feature',
-        'specs/spaces/spaces.feature',
+        'product/auth/specs/sign-in.feature',
+        'product/spaces/specs/spaces.feature',
       ],
-      records: [record('specs/auth/sign-in.feature', ['pass', 'fail'])],
+      records: [record('product/auth/specs/sign-in.feature', ['pass', 'fail'])],
     })
   ).toEqual([
-    { featureUri: 'specs/auth/sign-in.feature', statuses: ['pass', 'fail'] },
-    { featureUri: 'specs/spaces/spaces.feature', statuses: [] },
+    {
+      featureUri: 'product/auth/specs/sign-in.feature',
+      statuses: ['pass', 'fail'],
+    },
+    { featureUri: 'product/spaces/specs/spaces.feature', statuses: [] },
   ]);
 }
 
 const SIGN_IN = [
-  { featureUri: 'specs/auth/sign-in.feature', statuses: ['pass' as const] },
+  {
+    featureUri: 'product/auth/specs/sign-in.feature',
+    statuses: ['pass' as const],
+  },
 ];
 
 async function recordsChecksInTheArchive(): Promise<void> {
@@ -135,8 +141,8 @@ function confirmationBase() {
 async function confirmsWhatTheArchiveHolds(): Promise<void> {
   const store = new ObjectStoreImplInMemory();
   for (const featureUri of [
-    'specs/auth/sign-in.feature',
-    'specs/spaces/spaces.feature',
+    'product/auth/specs/sign-in.feature',
+    'product/spaces/specs/spaces.feature',
   ]) {
     await recordCheckResults({
       verdicts: [{ featureUri, statuses: ['pass'] }],

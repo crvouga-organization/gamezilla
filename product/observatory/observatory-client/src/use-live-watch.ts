@@ -1,12 +1,12 @@
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { watchLiveSession } from '@libs/observatory-shared-ts/observatory-operations';
 import {
   createQuery,
   useMutationOutcome,
-} from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { watchLiveSession } from '@product/observatory-shared/observatory-operations';
 import {
   type Accessor,
   createEffect,

@@ -1,6 +1,6 @@
-import { contentClient } from '@libs/game-puzzle-harness-ts/content-actions';
-import { refusePositionSave } from '@libs/game-puzzle-harness-ts/refuse-position-save';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { contentClient } from '@product/game-puzzle-harness/content-actions';
+import { refusePositionSave } from '@product/game-puzzle-harness/refuse-position-save';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { playView, waitFor } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';

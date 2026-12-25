@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { contractViolations, semanticFindings } from './semantic-boundary';
 
-const pkg = 'libs/auth-client-ts';
+const pkg = 'product/auth/auth-client';
 const source = 'src/settings.tsx';
 const action =
-  "import { Action as Save } from '@pkgs/ui-semantic-client-ts/semantic-action';";
-const primitive = '@pkgs/ui-root-client-ts/button';
+  "import { Action as Save } from '@platform/ui-semantic-client/semantic-action';";
+const primitive = '@platform/ui-client/button';
 
 function errors(text: string, path = source) {
   return contractViolations(pkg, [{ path, text }]);
@@ -13,92 +13,92 @@ function errors(text: string, path = source) {
 
 describe('semantic contracts', () => {
   test.each([
-    "import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board'",
-    "import { ChessBoard } from '@pkgs/chess-board-root-client-ts/testing'",
-    "const board = import('@pkgs/chess-board-root-client-ts/position')",
-    "import { MatchPosition } from '@pkgs/chess-board-root-client-ts/match'; const v=<MatchPosition {...p} />",
-    "import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position'; const v=<ChessPosition size={48} />",
+    "import { ChessBoard } from '@product/chess-board-client/chess-board'",
+    "import { ChessBoard } from '@product/chess-board-client/testing'",
+    "const board = import('@product/chess-board-client/position')",
+    "import { MatchPosition } from '@product/chess-board-client/match'; const v=<MatchPosition {...p} />",
+    "import { ChessPosition } from '@product/chess-board-client/position'; const v=<ChessPosition size={48} />",
   ])('rejects chess renderer access through %s', (text) => {
     expect(errors(text).length).toBeGreaterThan(0);
   });
 });
 
 test.each([
-  "import type { PathGridBoardProps } from '@pkgs/game-board-ui-client-ts/path-grid-board'",
-  "import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths'; const v=<PathPuzzle style={{color:'red'}}/>",
-  "import { warehouseArt } from '@pkgs/sokoban-board-client-ts/piece'",
-  "export * from '@pkgs/sokoban-board-client-ts/gestures'",
-  "import { WarehouseRun } from '@pkgs/sokoban-board-client-ts/warehouse'; const el=<WarehouseRun boardTheme='city'/>",
-  "import { SpaceCardTileView } from '@pkgs/collab-ui-client-ts/directory/tile'",
-  "import { SpaceDirectory } from '@pkgs/collab-ui-client-ts/space-directory'; const d=<SpaceDirectory variant='grid'/>",
-  "import { StatusIconSlot } from '@pkgs/ui-root-client-ts/status-icon-slot'",
-  "import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette'",
-  "import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette'",
-  "import { QuoridorSurface } from '@pkgs/quoridor-board-client-ts/surface'",
-  "import { renderSquare } from '@pkgs/quoridor-board-client-ts/testing'",
-  "import { QuoridorPosition } from '@pkgs/quoridor-board-client-ts/position'; const el=<QuoridorPosition transition='slide'/>",
+  "import type { PathGridBoardProps } from '@product/game-board-ui-client/path-grid-board'",
+  "import { PathPuzzle } from '@product/game-board-ui-client/paths'; const v=<PathPuzzle style={{color:'red'}}/>",
+  "import { warehouseArt } from '@product/sokoban-board-client/piece'",
+  "export * from '@product/sokoban-board-client/gestures'",
+  "import { WarehouseRun } from '@product/sokoban-board-client/warehouse'; const el=<WarehouseRun boardTheme='city'/>",
+  "import { SpaceCardTileView } from '@product/collab-ui-client/directory/tile'",
+  "import { SpaceDirectory } from '@product/collab-ui-client/space-directory'; const d=<SpaceDirectory variant='grid'/>",
+  "import { StatusIconSlot } from '@platform/ui-client/status-icon-slot'",
+  "import { CommandPalette } from '@platform/ui-client/command-palette'",
+  "import { useCommandPalette } from '@platform/ui-client/use-command-palette'",
+  "import { QuoridorSurface } from '@product/quoridor-board-client/surface'",
+  "import { renderSquare } from '@product/quoridor-board-client/testing'",
+  "import { QuoridorPosition } from '@product/quoridor-board-client/position'; const el=<QuoridorPosition transition='slide'/>",
 ])('rejects presentation overrides for a wall board with %s', (text) => {
   expect(errors(text)).toHaveLength(1);
 });
 
 test('only the design system places session status', () => {
   expect(
-    errors("import '@pkgs/collab-ui-client-ts/device-policy'")
+    errors("import '@product/collab-ui-client/device-policy'")
   ).toHaveLength(1);
   expect(
     errors(
-      "import { SessionControl } from '@pkgs/collab-ui-client-ts/session-control'; const x=<SessionControl layout='wide'/>"
+      "import { SessionControl } from '@product/collab-ui-client/session-control'; const x=<SessionControl layout='wide'/>"
     )
   ).toHaveLength(1);
 });
 
 test.each([
-  "import { createHeartsInput } from '@pkgs/hearts-board-client-ts/input'",
-  "import { Main } from '@pkgs/ui-root-client-ts/landmarks'",
-  "import { BrandIcon } from '@pkgs/ui-root-client-ts/brand-icon'",
-  "import * as SignIn from '@pkgs/ui-root-client-ts/social-sign-in-button'",
-  "const controls = import('@pkgs/ui-root-client-ts/preview-card-grid')",
-  "export { PreviewThumbnail } from '@pkgs/ui-root-client-ts/preview-thumbnail'",
-  "import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus'",
-  "import { releaseWebFocus } from '@pkgs/ui-root-shared-ts/release-web-focus'",
-  "import { CardTable } from '@pkgs/game-board-ui-client-ts/card-table'",
-  "import { HeartsDeal } from '@pkgs/hearts-board-client-ts/deal'; const el=<HeartsDeal style={look}/>",
+  "import { createHeartsInput } from '@product/hearts-board-client/input'",
+  "import { Main } from '@platform/ui-client/landmarks'",
+  "import { BrandIcon } from '@platform/ui-client/brand-icon'",
+  "import * as SignIn from '@platform/ui-client/social-sign-in-button'",
+  "const controls = import('@platform/ui-client/preview-card-grid')",
+  "export { PreviewThumbnail } from '@platform/ui-client/preview-thumbnail'",
+  "import { KeepAlivePane } from '@platform/ui-client/screen-focus'",
+  "import { releaseWebFocus } from '@platform/ui-shared/release-web-focus'",
+  "import { CardTable } from '@product/game-board-ui-client/card-table'",
+  "import { HeartsDeal } from '@product/hearts-board-client/deal'; const el=<HeartsDeal style={look}/>",
 ])('rejects direct card-table rendering through %s', (text) => {
   expect(errors(text)).toHaveLength(1);
 });
 
 test.each([
-  "import { BattleshipNavigableGrid } from '@pkgs/battleship-board-client-ts/navigable-grid'",
-  "import { Waters } from '@pkgs/battleship-board-client-ts/waters'; const v=<Waters tone='open'/>",
-  "export * from '@pkgs/battleship-board-client-ts/water-policy'",
+  "import { BattleshipNavigableGrid } from '@product/battleship-board-client/navigable-grid'",
+  "import { Waters } from '@product/battleship-board-client/waters'; const v=<Waters tone='open'/>",
+  "export * from '@product/battleship-board-client/water-policy'",
 ])('rejects game cell overrides through %s', (text) => {
   expect(errors(text)).toHaveLength(1);
 });
 
 describe('semantic renderer restrictions', () => {
   test.each([
-    "const inspector = require('@pkgs/ui-devtools-client-ts/data-table')",
-    "import '@pkgs/ui-root-client-ts/code-editor'",
-    "import '@pkgs/ui-root-client-ts/toolbar'",
-    "import '@pkgs/ui-root-client-ts/embedded-frame'",
-    "import '@pkgs/ui-root-client-ts/pane'",
-    "import '@pkgs/ui-root-client-ts/spacer'",
-    "import '@pkgs/ui-root-client-ts/log-line'",
-    "import '@pkgs/ui-root-client-ts/suggestion-list'",
-    "import {TabStrip} from '@pkgs/ui-devtools-client-ts/tab-strip'",
-    "import {Inspection} from '@pkgs/ui-devtools-client-ts/inspector'; const v=<Inspection columns={[]} />",
-    "export * from '@pkgs/ui-devtools-client-ts/src/window-manager'",
-    "export {AppRouterProvider} from '@pkgs/ui-root-client-ts/app-router'",
-    "export {useToast} from '@pkgs/ui-root-client-ts/toaster'",
-    "const host=import('@pkgs/ui-root-client-ts/overlay-portal')",
-    "import {Theme} from '@pkgs/design-system-client-ts/design-system-provider'",
-    "import {TurnActions} from '@pkgs/game-ui-client-ts/game-command'; const v=<TurnActions width='content'/>",
-    "import {MoveRecord} from '@pkgs/game-ui-client-ts/game-command'; const v=<MoveRecord layout='turn'/>",
-    "import {Entry} from '@pkgs/ui-semantic-client-ts/semantic-collection'; const v=<Entry icon={Flag} />",
-    "import '@pkgs/ui-root-client-ts/collapsible'",
-    "import '@pkgs/ui-root-client-ts/disclosure-card'",
-    "import '@pkgs/ui-catalog-client-ts/catalog-detail-nav'",
-    "import '@pkgs/ui-catalog-client-ts/catalog-list'",
+    "const inspector = require('@platform/ui-devtools-client/data-table')",
+    "import '@platform/ui-client/code-editor'",
+    "import '@platform/ui-client/toolbar'",
+    "import '@platform/ui-client/embedded-frame'",
+    "import '@platform/ui-client/pane'",
+    "import '@platform/ui-client/spacer'",
+    "import '@platform/ui-client/log-line'",
+    "import '@platform/ui-client/suggestion-list'",
+    "import {TabStrip} from '@platform/ui-devtools-client/tab-strip'",
+    "import {Inspection} from '@platform/ui-devtools-client/inspector'; const v=<Inspection columns={[]} />",
+    "export * from '@platform/ui-devtools-client/src/window-manager'",
+    "export {AppRouterProvider} from '@platform/ui-client/app-router'",
+    "export {useToast} from '@platform/ui-client/toaster'",
+    "const host=import('@platform/ui-client/overlay-portal')",
+    "import {Theme} from '@platform/design-system-client/design-system-provider'",
+    "import {TurnActions} from '@product/game-ui-client/game-command'; const v=<TurnActions width='content'/>",
+    "import {MoveRecord} from '@product/game-ui-client/game-command'; const v=<MoveRecord layout='turn'/>",
+    "import {Entry} from '@platform/ui-semantic-client/semantic-collection'; const v=<Entry icon={Flag} />",
+    "import '@platform/ui-client/collapsible'",
+    "import '@platform/ui-client/disclosure-card'",
+    "import '@platform/ui-catalog-client/catalog-detail-nav'",
+    "import '@platform/ui-catalog-client/catalog-list'",
   ])('rejects concrete imports %s', (text) => {
     expect(errors(text).length).toBeGreaterThan(0);
   });
@@ -106,57 +106,57 @@ describe('semantic renderer restrictions', () => {
 
 describe('rendering must stay private', () => {
   test.each([
-    "import '@pkgs/ui-root-client-ts/picker-section'",
-    "import '@pkgs/ui-root-client-ts/combobox'",
-    "import '@pkgs/ui-root-client-ts/multi-select-swatch-grid'",
-    "import '@pkgs/ui-root-client-ts/avatar'",
-    "import '@pkgs/ui-root-client-ts/avatar-group'",
-    "import '@pkgs/ui-root-client-ts/avatar-hero'",
-    "import '@pkgs/collab-ui-client-ts/participant-color-ring'",
-    "import '@pkgs/ui-root-client-ts/overflow-menu-button'",
-    "import '@pkgs/ui-root-client-ts/profile-screen-layout'",
-    "import '@pkgs/ui-root-client-ts/modal-parts'",
-    "import '@pkgs/ui-root-client-ts/status-dot'",
-    "import '@pkgs/ui-root-client-ts/progress-bar'",
+    "import '@platform/ui-client/picker-section'",
+    "import '@platform/ui-client/combobox'",
+    "import '@platform/ui-client/multi-select-swatch-grid'",
+    "import '@platform/ui-client/avatar'",
+    "import '@platform/ui-client/avatar-group'",
+    "import '@platform/ui-client/avatar-hero'",
+    "import '@product/collab-ui-client/participant-color-ring'",
+    "import '@platform/ui-client/overflow-menu-button'",
+    "import '@platform/ui-client/profile-screen-layout'",
+    "import '@platform/ui-client/modal-parts'",
+    "import '@platform/ui-client/status-dot'",
+    "import '@platform/ui-client/progress-bar'",
   ])('rejects %s', (text) => {
     expect(errors(text).length).toBeGreaterThan(0);
   });
 });
 describe('game rendering and dynamic access', () => {
   test.each([
-    "import '@pkgs/ui-root-client-ts/paired-panels'",
-    "import '@pkgs/game-board-ui-client-ts/battleship-fleet-roster'",
-    "import '@pkgs/game-board-ui-client-ts/battleship-ship-dock'",
-    "import '@pkgs/game-board-ui-client-ts/battleship-target-layout'",
-    "import '@pkgs/game-ui-client-ts/game-board-stage'",
-    "import '@pkgs/game-ui-client-ts/game-session-layout'",
-    "import '@pkgs/game-ui-client-ts/game-lobby'",
-    "import '@pkgs/game-ui-client-ts/game-screen'",
-    "import '@pkgs/game-ui-client-ts/game-section'",
-    "import '@pkgs/game-ui-client-ts/game-ordinal'",
-    "import '@pkgs/game-ui-client-ts/game-turn-pill'",
-    "import '@pkgs/game-ui-client-ts/game-action-button'",
-    "import { GameTile } from '@pkgs/game-ui-client-ts/game-tile'",
-    "export * from '@pkgs/game-ui-client-ts/game-tile'",
-    "const picture=import('@pkgs/game-ui-client-ts/game-tile')",
-    "import { GameMoveSteps } from '@pkgs/game-ui-client-ts/game-move-steps'",
-    "import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit'",
-    "import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen'",
-    "import { MoveStrip } from '@pkgs/game-ui-client-ts/move-strip'",
-    "import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts'",
-    "import { Replay } from '@pkgs/game-ui-client-ts/game-subject'; const v=<Replay {...props}/>",
-    "import { PuzzleLine } from '@pkgs/game-companion-client-ts/review'; const v=<PuzzleLine overflow='scroll'/>",
-    "export * from '@pkgs/ui-recovery-client-ts/opening'",
-    "export * from '@pkgs/game-sensory-client-ts/live-position'",
-    "import { launchPolicy } from '@pkgs/ui-recovery-client-ts/state-policy'",
+    "import '@platform/ui-client/paired-panels'",
+    "import '@product/game-board-ui-client/battleship-fleet-roster'",
+    "import '@product/game-board-ui-client/battleship-ship-dock'",
+    "import '@product/game-board-ui-client/battleship-target-layout'",
+    "import '@product/game-ui-client/game-board-stage'",
+    "import '@product/game-ui-client/game-session-layout'",
+    "import '@product/game-ui-client/game-lobby'",
+    "import '@product/game-ui-client/game-screen'",
+    "import '@product/game-ui-client/game-section'",
+    "import '@product/game-ui-client/game-ordinal'",
+    "import '@product/game-ui-client/game-turn-pill'",
+    "import '@product/game-ui-client/game-action-button'",
+    "import { GameTile } from '@product/game-ui-client/game-tile'",
+    "export * from '@product/game-ui-client/game-tile'",
+    "const picture=import('@product/game-ui-client/game-tile')",
+    "import { GameMoveSteps } from '@product/game-ui-client/game-move-steps'",
+    "import { BoardFit } from '@product/game-ui-client/board-fit'",
+    "import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen'",
+    "import { MoveStrip } from '@product/game-ui-client/move-strip'",
+    "import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts'",
+    "import { Replay } from '@product/game-ui-client/game-subject'; const v=<Replay {...props}/>",
+    "import { PuzzleLine } from '@product/game-companion-client/review'; const v=<PuzzleLine overflow='scroll'/>",
+    "export * from '@platform/ui-recovery-client/opening'",
+    "export * from '@product/game-sensory-client/live-position'",
+    "import { launchPolicy } from '@platform/ui-recovery-client/state-policy'",
     "import 'emulates/notifications/ui'",
-    "export {GameResultCard} from '@pkgs/game-ui-client-ts/game-stage-overlay'",
-    "import {GameStandings} from '@pkgs/game-ui-client-ts/game-result'",
-    "import {Outcome} from '@pkgs/game-ui-client-ts/game-result/completion';const v=<Outcome tone='won'/>",
-    "export { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar'",
-    "import {GameCommand} from '@pkgs/game-ui-client-ts/game-command'; const v=<GameCommand {...props}/>",
-    "import {Options} from '@pkgs/ui-semantic-client-ts/semantic-collection'; const v=<Options icon={Custom} />",
-    "const make = require; make('@pkgs/ui-root-client-ts/button')",
+    "export {GameResultCard} from '@product/game-ui-client/game-stage-overlay'",
+    "import {GameStandings} from '@product/game-ui-client/game-result'",
+    "import {Outcome} from '@product/game-ui-client/game-result/completion';const v=<Outcome tone='won'/>",
+    "export { GameActionBar } from '@product/game-ui-client/game-action-bar'",
+    "import {GameCommand} from '@product/game-ui-client/game-command'; const v=<GameCommand {...props}/>",
+    "import {Options} from '@platform/ui-semantic-client/semantic-collection'; const v=<Options icon={Custom} />",
+    "const make = require; make('@platform/ui-client/button')",
     "const content = dynamic(() => 'div')",
     "const label = createComponent('input', attrs)",
     "const el = document.createElement('div')",
@@ -191,31 +191,31 @@ describe('semantic module boundaries', () => {
     "const component = await import('" + primitive + "?raw')",
     "const component = require('" + primitive + "/index')",
     "import Button = require('" + primitive + "')",
-    "import '../../../pkgs/ui-root-client-ts/src/button/index.tsx'",
-    "import '@pkgs/ui-semantic-client-ts/action-policy'",
-    "import '@pkgs/ui-semantic-client-ts/src/tracking'",
-    "export * from '../../../pkgs/ui-shell-client-ts/src/private-preview-picker'",
-    "import '@pkgs/ui-root-client-ts/%62utton'",
-    "import '@pkgs/ui-root-client-ts/icon-button'",
-    "import '@pkgs/ui-root-client-ts/visually-hidden'",
-    "import '@pkgs/ui-root-client-ts/menu-row'",
-    "import '@pkgs/ui-root-client-ts/content-screen'",
-    "import '@pkgs/ui-root-client-ts/stack'",
-    "import '@pkgs/ui-root-client-ts/heading'",
-    "import { Action as useWidget } from '@pkgs/ui-semantic-client-ts/semantic-action'; useWidget(p)",
-    "const lazy = import.meta.glob('../../../pkgs/ui-root-client-ts/src/*/index.tsx')",
-    "const Button = module.require('@pkgs/ui-root-client-ts/button')",
-    "const renderer = require.resolve('@pkgs/ui-root-client-ts/button')",
-    "const renderer = require.call(null, '@pkgs/ui-root-client-ts/button')",
+    "import '../../../ui/ui-client/src/button/index.tsx'",
+    "import '@platform/ui-semantic-client/action-policy'",
+    "import '@platform/ui-semantic-client/src/tracking'",
+    "export * from '../../../../product/app-shell/ui-shell-client/src/private-preview-picker'",
+    "import '@platform/ui-client/%62utton'",
+    "import '@platform/ui-client/icon-button'",
+    "import '@platform/ui-client/visually-hidden'",
+    "import '@platform/ui-client/menu-row'",
+    "import '@platform/ui-client/content-screen'",
+    "import '@platform/ui-client/stack'",
+    "import '@platform/ui-client/heading'",
+    "import { Action as useWidget } from '@platform/ui-semantic-client/semantic-action'; useWidget(p)",
+    "const lazy = import.meta.glob('../../../ui/ui-client/src/*/index.tsx')",
+    "const Button = module.require('@platform/ui-client/button')",
+    "const renderer = require.resolve('@platform/ui-client/button')",
+    "const renderer = require.call(null, '@platform/ui-client/button')",
     action + ' const view = <Save data-size="lg" />;',
     action + ' const view = <Save attr:class="custom" />;',
     action + ' const view = <Save use:paint={theme} />;',
     action + ' const settings = { intent: wrong as never };',
     action + ' const view = <Save label={ok ? label : bad as any} />;',
-    "import '@pkgs/ui-semantic-client-ts/semantic-action/../button'",
-    "import * as UI from '@pkgs/ui-semantic-client-ts/semantic-action'",
-    "export * from '@pkgs/ui-semantic-client-ts/semantic-action'",
-    "const action = import('@pkgs/ui-semantic-client-ts/semantic-action')",
+    "import '@platform/ui-semantic-client/semantic-action/../button'",
+    "import * as UI from '@platform/ui-semantic-client/semantic-action'",
+    "export * from '@platform/ui-semantic-client/semantic-action'",
+    "const action = import('@platform/ui-semantic-client/semantic-action')",
     action + ' export { Save };',
     action + ' const Alias = Save as any;',
     action + ' export default (p) => <Save {...p} />;',
@@ -227,10 +227,10 @@ describe('semantic module boundaries', () => {
     action + ' const view = <Save ref={el => el.focus()} />;',
     action + ' const view = <Save size={"sm" as never} />;',
     action + ' const view = <Save label={((label as any))} run={save} />;',
-    "import { Switch } from '@pkgs/ui-root-client-ts/switch'",
+    "import { Switch } from '@platform/ui-client/switch'",
     "import { Input } from '@ui-sdk/solid/input'",
     "import './custom.scss?inline'",
-    "import { TextInput } from '@pkgs/ui-root-client-ts/text-input'",
+    "import { TextInput } from '@platform/ui-client/text-input'",
     'const value = <input />',
     'const value = <Another style={{ background: color }} />',
     'const panel = import(path)',
@@ -300,38 +300,38 @@ describe('indirect rendering in ordinary modules', () => {
     "export const compile = (element) => element.style.color = 'red'",
     "node.setAttribute('class',token)",
     'const dependency = import(resolveUI())',
-    "export * from '@pkgs/game-companion-client-ts/puzzle-tasks/commands'",
-    "export * from '@pkgs/ui-shell-client-ts/private-video'",
-    "export * from '@pkgs/ui-shell-client-ts/context-menu'",
-    "export * from '@pkgs/game-board-ui-client-ts/paddle-court'",
-    "import { StateBlockIcon } from '@pkgs/ui-root-client-ts/state-block'",
-    "import { createCapacitorPlatform } from '@pkgs/device-capacitor-client-ts/wall-capacitor'; createCapacitorPlatform(p,customStyle)",
-    "import {createMobilePlatform as launch} from '@pkgs/ui-shell-client-ts/browser-entry'; launch(themeOverride,options)",
-    "import {createCapacitorPlatform as connect} from '@pkgs/device-capacitor-client-ts/wall-capacitor'; createMobilePlatform(connect,policy)",
-    "import { Layer } from '@pkgs/ui-root-client-ts/layer'",
-    "import {ScreenBodyVirtualList} from '@pkgs/ui-root-client-ts/screen-body-virtual-list'",
-    "import type {VirtualListPanelPlace} from '@pkgs/ui-root-client-ts/virtual-list'",
-    "import {recordEstimate} from '@pkgs/ui-records-client-ts/listing-policy'",
-    "import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen'",
-    "import { DismissibleBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner'",
-    "import { BlockingSurface } from '@pkgs/ui-root-client-ts/blocking-surface'",
-    "import { Divider } from '@pkgs/ui-root-client-ts/divider'",
-    "import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip'",
-    "import { List } from '@pkgs/ui-root-client-ts/list'",
-    "import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list'",
-    "import { PlayIcon } from '@pkgs/ui-root-client-ts/icons'",
-    "export * from '@pkgs/ui-root-client-ts/table'",
-    "const module = import('@pkgs/ui-root-client-ts/data-table')",
-    "export * from '@pkgs/ui-root-client-ts/tabs'",
-    "import { Art } from '@pkgs/ui-root-client-ts/illustration'",
-    "import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base'",
-    "import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types'",
-    "import { defaultBoardTheme } from '@pkgs/chess-board-root-shared-ts/board-theme'",
-    "export * from '../../../pkgs/chess-board-root-shared-ts/src/board-motion'",
-    "import { TrailArena } from '@pkgs/game-board-ui-client-ts/trail-arena'",
-    "import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode'",
-    "import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query'",
-    "import { RangeControl } from '@pkgs/ui-root-client-ts/range-control'",
+    "export * from '@product/game-companion-client/puzzle-tasks/commands'",
+    "export * from '@product/ui-shell-client/private-video'",
+    "export * from '@product/ui-shell-client/context-menu'",
+    "export * from '@product/game-board-ui-client/paddle-court'",
+    "import { StateBlockIcon } from '@platform/ui-client/state-block'",
+    "import { createCapacitorPlatform } from '@platform/device-capacitor-client/wall-capacitor'; createCapacitorPlatform(p,customStyle)",
+    "import {createMobilePlatform as launch} from '@product/ui-shell-client/browser-entry'; launch(themeOverride,options)",
+    "import {createCapacitorPlatform as connect} from '@platform/device-capacitor-client/wall-capacitor'; createMobilePlatform(connect,policy)",
+    "import { Layer } from '@platform/ui-client/layer'",
+    "import {ScreenBodyVirtualList} from '@platform/ui-client/screen-body-virtual-list'",
+    "import type {VirtualListPanelPlace} from '@platform/ui-client/virtual-list'",
+    "import {recordEstimate} from '@product/ui-records-client/listing-policy'",
+    "import { FormScreen } from '@platform/ui-client/form-screen'",
+    "import { DismissibleBanner } from '@platform/ui-client/dismissible-top-banner'",
+    "import { BlockingSurface } from '@platform/ui-client/blocking-surface'",
+    "import { Divider } from '@platform/ui-client/divider'",
+    "import { MetricStrip } from '@platform/ui-client/metric-strip'",
+    "import { List } from '@platform/ui-client/list'",
+    "import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list'",
+    "import { PlayIcon } from '@platform/ui-client/icons'",
+    "export * from '@platform/ui-client/table'",
+    "const module = import('@platform/ui-client/data-table')",
+    "export * from '@platform/ui-client/tabs'",
+    "import { Art } from '@platform/ui-client/illustration'",
+    "import { ScreenBase } from '@platform/ui-client/screen-base'",
+    "import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types'",
+    "import { defaultBoardTheme } from '@product/chess-board-shared/board-theme'",
+    "export * from '../../../../product/games/chess/chess-board-shared/src/board-motion'",
+    "import { TrailArena } from '@product/game-board-ui-client/trail-arena'",
+    "import { useLayoutMode } from '@platform/ui-client/use-layout-mode'",
+    "import { createMediaQuery } from '@platform/ui-client/media-query'",
+    "import { RangeControl } from '@platform/ui-client/range-control'",
   ])('rejects %s inside a module', (text) => {
     expect(errors(text, 'src/checkout.ts').length).toBeGreaterThan(0);
   });
@@ -339,35 +339,35 @@ describe('indirect rendering in ordinary modules', () => {
 
 describe('private renderer boundaries', () => {
   test.each([
-    "import {GamePlayerChip} from '@pkgs/game-ui-client-ts/game-player-rail'",
-    "import {GameSeatSwatch} from '@pkgs/game-ui-client-ts/game-seat-swatch'",
-    "import {Sparkline} from '@pkgs/ui-root-client-ts/sparkline'",
-    "import {FilePicker} from '@pkgs/ui-root-client-ts/file-picker'",
-    "export * from '@pkgs/ui-root-client-ts/editor-workbench'",
-    "import {EditorStageScreen} from '@pkgs/ui-root-client-ts/editor-stage-screen'",
-    "import {PuzzleGrid} from '@pkgs/game-board-ui-client-ts/puzzle-grid'",
-    "import {NumberStepper} from '@pkgs/ui-root-client-ts/number-stepper'",
-    "import {StepTrack} from '@pkgs/ui-root-client-ts/step-track'",
-    "import {GameReviewScreen} from '@pkgs/game-ui-client-ts/game-review-screen'",
-    "import {SpectatorIndicator} from '@pkgs/game-ui-client-ts/spectator-indicator'",
-    "import {ExternalUrlProvider} from '@pkgs/ui-root-client-ts/external-url'",
-    "import {useCompanionCue} from '@pkgs/ui-root-client-ts/companion-voice'",
-    "export * from '@pkgs/game-ui-client-ts/held-value'",
-    "import {useRelativeTimeLabel} from '@pkgs/ui-root-client-ts/relative-time'",
-    "import {DiscDropBoard} from '@pkgs/game-board-ui-client-ts/disc-drop-board'",
-    "import {TileRack} from '@pkgs/game-board-ui-client-ts/tile-rack'",
-    "import {WordTileBoard} from '@pkgs/game-board-ui-client-ts/word-tile-board'",
-    "export * from '@pkgs/game-board-ui-client-ts/word-tile-workbench'",
-    "export * from '@pkgs/game-board-ui-client-ts/race/model'",
-    "export * from '@pkgs/game-board-ui-client-ts/paddle-court/policy'",
-    "import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally'; <PaddlePlay style={{}}/>",
-    "export * from '@pkgs/ui-root-client-ts/file-drop-zone'",
-    "import { EvidenceSubmission as E } from '@pkgs/ui-shell-client-ts/evidence-draft'; <E size='xs'/>",
-    "export * from '@pkgs/ui-root-client-ts/context-menu'",
-    "export * from '@pkgs/ui-recovery-client-ts/recovery-styles'",
-    "const { createFailureHandler } = await import('@pkgs/ui-recovery-client-ts/recovery')",
-    "import '@pkgs/ui-root-client-ts/screen-base-types'",
-    "import '@pkgs/ui-root-client-ts/speaking-avatar'",
+    "import {GamePlayerChip} from '@product/game-ui-client/game-player-rail'",
+    "import {GameSeatSwatch} from '@product/game-ui-client/game-seat-swatch'",
+    "import {Sparkline} from '@platform/ui-client/sparkline'",
+    "import {FilePicker} from '@platform/ui-client/file-picker'",
+    "export * from '@platform/ui-client/editor-workbench'",
+    "import {EditorStageScreen} from '@platform/ui-client/editor-stage-screen'",
+    "import {PuzzleGrid} from '@product/game-board-ui-client/puzzle-grid'",
+    "import {NumberStepper} from '@platform/ui-client/number-stepper'",
+    "import {StepTrack} from '@platform/ui-client/step-track'",
+    "import {GameReviewScreen} from '@product/game-ui-client/game-review-screen'",
+    "import {SpectatorIndicator} from '@product/game-ui-client/spectator-indicator'",
+    "import {ExternalUrlProvider} from '@platform/ui-client/external-url'",
+    "import {useCompanionCue} from '@platform/ui-client/companion-voice'",
+    "export * from '@product/game-ui-client/held-value'",
+    "import {useRelativeTimeLabel} from '@platform/ui-client/relative-time'",
+    "import {DiscDropBoard} from '@product/game-board-ui-client/disc-drop-board'",
+    "import {TileRack} from '@product/game-board-ui-client/tile-rack'",
+    "import {WordTileBoard} from '@product/game-board-ui-client/word-tile-board'",
+    "export * from '@product/game-board-ui-client/word-tile-workbench'",
+    "export * from '@product/game-board-ui-client/race/model'",
+    "export * from '@product/game-board-ui-client/paddle-court/policy'",
+    "import { PaddlePlay } from '@product/game-board-ui-client/rally'; <PaddlePlay style={{}}/>",
+    "export * from '@platform/ui-client/file-drop-zone'",
+    "import { EvidenceSubmission as E } from '@product/ui-shell-client/evidence-draft'; <E size='xs'/>",
+    "export * from '@platform/ui-client/context-menu'",
+    "export * from '@platform/ui-recovery-client/recovery-styles'",
+    "const { createFailureHandler } = await import('@platform/ui-recovery-client/recovery')",
+    "import '@platform/ui-client/screen-base-types'",
+    "import '@platform/ui-client/speaking-avatar'",
   ])('rejects %s when obscured by an ordinary module', (text) => {
     expect(errors(text, 'src/checkout.ts').length).toBeGreaterThan(0);
   });
@@ -381,7 +381,7 @@ test('clocks and seating are selected from participant requirements', () => {
     'game-player-bar',
   ]) {
     expect(
-      errors(`import '@pkgs/game-ui-client-ts/${name}'`).length
+      errors(`import '@product/game-ui-client/${name}'`).length
     ).toBeGreaterThan(0);
   }
 });
@@ -390,21 +390,21 @@ test.each(['game-choice-grid', 'game-facts', 'game-stat', 'game-option-field'])(
   'protects private play terms in %s',
   (name) => {
     expect(
-      errors(`import '@pkgs/game-ui-client-ts/${name}'`).length
+      errors(`import '@product/game-ui-client/${name}'`).length
     ).toBeGreaterThan(0);
   }
 );
 
 test.each([
-  '@pkgs/design-system-client-ts/testing',
-  '@pkgs/design-system-client-ts/ui-sound-theme',
-  '@pkgs/design-system-client-ts/sound-controls',
-  '@pkgs/ui-root-client-ts/theme-controls',
-  '@pkgs/ui-root-shared-ts/fonts',
-  '@pkgs/ui-root-client-ts/main-menu-item-row',
-  '@pkgs/ui-root-client-ts/test-command-probe',
-  '@pkgs/ui-root-client-ts/semantic-list',
-  '@pkgs/ui-root-client-ts/arrow-key-group',
+  '@platform/design-system-client/testing',
+  '@platform/design-system-client/ui-sound-theme',
+  '@platform/design-system-client/sound-controls',
+  '@platform/ui-client/theme-controls',
+  '@platform/ui-shared/fonts',
+  '@platform/ui-client/main-menu-item-row',
+  '@platform/ui-client/test-command-probe',
+  '@platform/ui-client/semantic-list',
+  '@platform/ui-client/arrow-key-group',
 ])('rejects direct control through %s', (name) => {
   expect(errors(`import '${name}'`).length).toBeGreaterThan(0);
 });
@@ -413,7 +413,7 @@ test.each(['theme-context', 'screen-mirror'])(
   'rejects direct observations through %s',
   (name) => {
     expect(
-      errors(`import '@pkgs/ui-root-client-ts/${name}'`).length
+      errors(`import '@platform/ui-client/${name}'`).length
     ).toBeGreaterThan(0);
   }
 );
@@ -425,8 +425,7 @@ test.each([
   'document-build',
 ])('rejects application access to %s', (name) => {
   expect(
-    errors(`import {compileOpening} from '@pkgs/ui-root-shared-ts/${name}'`)
-      .length
+    errors(`import {compileOpening} from '@platform/ui-shared/${name}'`).length
   ).toBeGreaterThan(0);
 });
 
@@ -438,19 +437,19 @@ test.each([
   'space-stage-template',
 ])('rejects space internals in %s', (name) => {
   expect(
-    errors(`import '@pkgs/space-ui-client-ts/${name}'`).length
+    errors(`import '@product/space-ui-client/${name}'`).length
   ).toBeGreaterThan(0);
 });
 
 test.each([
-  "import { NewRenderer } from '@pkgs/ui-root-client-ts/future-component'",
-  "import type { Options } from '@pkgs/game-companion-client-ts/private'",
-  "export * from '@pkgs/ui-root-shared-ts/next-palette'",
-  "import * as colors from '../../pkgs/game-sensory-client-ts/src/game-sound-theme'",
-  "const view = require('@pkgs/game-board-ui-client-ts/unregistered')",
-  "import { GameFeedback } from '@pkgs/game-sensory-client-ts/testing'",
-  "import { MoveGradeMark } from '@pkgs/game-ui-client-ts/move-grade'",
-  "import { Test } from '@pkgs/ui-shell-client-ts/testing'",
+  "import { NewRenderer } from '@platform/ui-client/future-component'",
+  "import type { Options } from '@product/game-companion-client/private'",
+  "export * from '@platform/ui-shared/next-palette'",
+  "import * as colors from '../../product/play/game-sensory-client/src/game-sound-theme'",
+  "const view = require('@product/game-board-ui-client/unregistered')",
+  "import { GameFeedback } from '@product/game-sensory-client/testing'",
+  "import { MoveGradeMark } from '@product/game-ui-client/move-grade'",
+  "import { Test } from '@product/ui-shell-client/testing'",
 ])('unpublished rendering contracts are private by default with %s', (text) => {
   expect(errors(text)).toHaveLength(1);
 });
@@ -478,7 +477,7 @@ test.each([
 ])('rejects rendering escapes in other workspace packages with %s', (text) => {
   const path = text.includes(' as ') ? 'src/props.ts' : source;
   expect(
-    contractViolations('pkgs/device-client-ts', [{ path, text }]).length
+    contractViolations('platform/device/device-client', [{ path, text }]).length
   ).toBeGreaterThan(0);
 });
 

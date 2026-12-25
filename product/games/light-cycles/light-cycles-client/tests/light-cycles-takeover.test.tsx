@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/light-cycles-shared/light-cycles-position';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

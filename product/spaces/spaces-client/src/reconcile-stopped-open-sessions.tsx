@@ -1,10 +1,10 @@
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
-import { closeEndedOpenSessionsMutation } from '@libs/spaces-shared-ts/close-stopped-open-sessions-mutation';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useTimers } from '@platform/clock-client/solid';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useDeviceId } from '@product/auth-client/use-device-id';
+import { closeEndedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
 import { createEffect } from 'solid-js';
 
 type StoppedSessionRow = {

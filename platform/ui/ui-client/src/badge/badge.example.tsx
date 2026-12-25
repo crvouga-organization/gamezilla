@@ -4,8 +4,8 @@ import {
   CurrentBadge,
   HostBadge,
   LiveBadge,
-} from '@pkgs/ui-root-client-ts/badge';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@platform/ui-client/badge';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

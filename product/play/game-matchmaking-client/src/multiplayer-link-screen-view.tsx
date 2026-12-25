@@ -1,13 +1,13 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 
 import {
   Empty,
   type EmptyStateAction,
   Failure,
   Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

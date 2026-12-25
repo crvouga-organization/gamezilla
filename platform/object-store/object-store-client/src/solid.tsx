@@ -1,5 +1,5 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 

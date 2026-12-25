@@ -1,3 +1,5 @@
+import { sequentialFocusOrder } from '@platform/a11y-shared/focus';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorPage,
   keyboardElement,
@@ -5,16 +7,18 @@ import {
   keyboardToStart,
   pressTab,
   tabTo,
-} from '@libs/harness-ts/actor-page';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/test-world-harness/actor-page';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   backToTabs,
   openSettings,
   openTab,
-} from '@libs/harness-ts/shell-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { sequentialFocusOrder } from '@pkgs/a11y-shared-ts/focus';
+} from '@product/test-world-harness/shell-actions';
 import {
   recordKeyboardBeforeSettings,
   recordKeyboardVisits,

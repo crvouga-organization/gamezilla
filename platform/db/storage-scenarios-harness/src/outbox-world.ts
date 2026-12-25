@@ -1,28 +1,28 @@
-import type {
-  Ports,
-  Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   defineOutboxConsumer,
   defineOutboxPassOn,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { OUTBOX_DELIVERY_LEASE_MS } from '@pkgs/outbox-shared-ts/delivery-claim';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
+} from '@platform/outbox-shared/define-consumer';
+import { OUTBOX_DELIVERY_LEASE_MS } from '@platform/outbox-shared/delivery-claim';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
+import { Outbox } from '@platform/outbox-shared/outbox';
 import {
   reconcileOutbox,
   reconcileOutboxPostgres,
-} from '@pkgs/outbox-shared-ts/reconcile';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/reconcile';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import type {
+  Ports,
+  Session,
+} from '@platform/test-runtime-shared/runtime-types';
 import { createOrderTables } from './fixture-tables';
 import type { Findings } from './kept-contracts';
 import { breakRule, noFindings } from './kept-contracts';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlMutationTraceIndex } from '@pkgs/observability-cli-shared-ts/sql-mutation-trace-index';
-import { SqlPgStatsSource } from '@pkgs/observability-cli-shared-ts/sql-pg-stats';
+import { SqlMutationTraceIndex } from '@platform/observability-cli-shared/sql-mutation-trace-index';
+import { SqlPgStatsSource } from '@platform/observability-cli-shared/sql-pg-stats';
 
 describe('read-only SQL operator sources', () => {
   test('pg stats bounds its SELECT and extracts sqlcommenter correlation', async () => {

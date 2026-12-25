@@ -1,8 +1,8 @@
-import { originAvailabilityFor } from '@libs/app-root-client-ts/origin-availability-for-env';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { visible } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { NetworkState } from '@pkgs/device-shared-ts/network-state';
+import type { NetworkState } from '@platform/device-shared/network-state';
+import { originAvailabilityFor } from '@product/app-root-client/origin-availability-for-env';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { visible } from '@product/test-world-harness/observations';
 import { deviceMemberIdOf } from './identity';
 
 export function connectionMissing(

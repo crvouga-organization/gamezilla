@@ -1,4 +1,4 @@
-import type { LogEntry, RoomEvent } from '@pkgs/room-root-shared-ts/types';
+import type { LogEntry, RoomEvent } from '@platform/room-shared/types';
 
 import type { LogLine, LogLineContext } from './log-line';
 import type { EventLogRouter } from './log-router';

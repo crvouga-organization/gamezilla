@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { sanitizePostgresUrlForNodePg } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-node-pg';
+import { sanitizePostgresUrlForNodePg } from '@platform/sql-client-postgres-shared/sanitize-url-for-node-pg';
 
 describe('sanitizePostgresUrlForNodePg', () => {
   test('strips sslrootcert=system (the libpq sentinel that crashes pg)', () => {

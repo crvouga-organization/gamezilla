@@ -1,12 +1,12 @@
-import { BottomActionBar } from '@pkgs/ui-root-client-ts/bottom-action-bar';
-import type { BottomActionBarItem } from '@pkgs/ui-root-client-ts/bottom-action-bar-types';
+import { BottomActionBar } from '@platform/ui-client/bottom-action-bar';
+import type { BottomActionBarItem } from '@platform/ui-client/bottom-action-bar-types';
 import {
   ChevronRightIcon,
   LightbulbIcon,
   LogOutIcon,
   SettingsIcon,
   ShareIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

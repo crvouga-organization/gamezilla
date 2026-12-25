@@ -1,9 +1,9 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { collectBlobRefs } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { BLOB_REFUSAL_MESSAGES } from '@pkgs/sync-engine-shared-ts/failures';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { collectBlobRefs } from '@platform/sync-engine-results-shared/blob-ref';
+import { BLOB_REFUSAL_MESSAGES } from '@platform/sync-engine-shared/failures';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { readStagedBlob } from './staged-blobs';
 
 export type LinkRequest = {

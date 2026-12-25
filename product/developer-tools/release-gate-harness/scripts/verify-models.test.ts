@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DEFAULT_VERIFY_STEPS,
   DEFAULT_VERIFY_TIMEOUT_MS,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 import fc from 'fast-check';
 import {
   modelEncodingOf,
@@ -67,7 +67,7 @@ describe('modelVerifications', () => {
 describe('modelVerifications: short-circuit and solver bounds', () => {
   test('username solver mode retains the original bound and deadline', () => {
     const [verify] = modelVerificationsFromBindings(
-      ['specs/profile/username-changes.qnt'],
+      ['product/profile/specs/username-changes.qnt'],
       new Map([
         [
           'username-changes',
@@ -76,7 +76,7 @@ describe('modelVerifications: short-circuit and solver bounds', () => {
       ])
     );
     expect(verify).toEqual({
-      specUri: 'specs/profile/username-changes.qnt',
+      specUri: 'product/profile/specs/username-changes.qnt',
       steps: 4,
       timeoutMs: 240_000,
       inductiveInvariant: null,
@@ -116,7 +116,10 @@ describe('modelVerifications: short-circuit and solver bounds', () => {
 describe('modelVerifications: induction and encodings', () => {
   test('only the matching binding opts into separate induction', () => {
     const verifications = modelVerificationsFromBindings(
-      ['specs/play/matched-game.qnt', 'specs/play/game-session.qnt'],
+      [
+        'product/play/specs/matched-game.qnt',
+        'product/play/specs/game-session.qnt',
+      ],
       new Map([
         [
           'matched-game',
@@ -129,10 +132,10 @@ describe('modelVerifications: induction and encodings', () => {
       verifications
         .filter((verify) => verify.separateInduction)
         .map((verify) => verify.specUri)
-    ).toEqual(['specs/play/matched-game.qnt']);
+    ).toEqual(['product/play/specs/matched-game.qnt']);
     expect(
       verifications.find(
-        (verify) => verify.specUri === 'specs/play/game-session.qnt'
+        (verify) => verify.specUri === 'product/play/specs/game-session.qnt'
       )?.separateInduction
     ).toBeUndefined();
   });

@@ -1,4 +1,4 @@
-import { processLifecycle } from '@pkgs/os-server-ts/process-lifecycle';
+import { processLifecycle } from '@platform/os-server/process-lifecycle';
 import type { Device } from './live-browser';
 
 export async function reportOpeningPerformance(

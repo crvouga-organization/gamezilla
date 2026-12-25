@@ -1,16 +1,17 @@
 // @io-wall-ok platform
-import type {
-  AnimateTransform,
-  BoardMotionEnvironment,
-} from '@pkgs/chess-board-root-shared-ts/board-motion';
-import { isLowEndDevice } from '@pkgs/chess-board-root-shared-ts/board-motion';
+
 import {
   useOptionalVisibilityPort,
   type VisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
-import { useOptionalReducedMotion } from '@pkgs/ui-root-client-ts/theme-context';
-import { easing } from '@pkgs/ui-root-shared-ts/motion';
+} from '@platform/clock-client/solid';
+import { createMediaQuery } from '@platform/ui-client/media-query';
+import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
+import { easing } from '@platform/ui-shared/motion';
+import type {
+  AnimateTransform,
+  BoardMotionEnvironment,
+} from '@product/chess-board-shared/board-motion';
+import { isLowEndDevice } from '@product/chess-board-shared/board-motion';
 import { createContext, createSignal, onCleanup, useContext } from 'solid-js';
 
 const BoardMotionContext = createContext<BoardMotionEnvironment | null>(null);

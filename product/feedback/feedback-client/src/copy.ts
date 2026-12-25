@@ -1,11 +1,11 @@
+import { numberFormat } from '@platform/intl-format-client/intl-format';
 import {
   MAX_ATTACHMENT_MB,
   MAX_ATTACHMENTS,
   MAX_DESCRIPTION_LENGTH,
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
-} from '@pkgs/feedback-shared-ts/bug-report';
-import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
+} from '@product/feedback-shared/bug-report';
 
 export const MAX_SCREENSHOT_MB = Math.round(
   MAX_SCREENSHOT_BYTES / (1024 * 1024)

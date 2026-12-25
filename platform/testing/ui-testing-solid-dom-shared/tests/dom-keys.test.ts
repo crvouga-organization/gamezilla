@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 import {
   DRIVER_KEY_TO_USER_EVENT,
   escapeUserEventText,
   userEventKeyFromDom,
-} from '@pkgs/ui-testing-solid-dom-shared-ts/dom-keys';
+} from '@platform/ui-testing-solid-dom-shared/dom-keys';
 
 describe('dom keys', () => {
   test('every portable key has a user-event descriptor', () => {

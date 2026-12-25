@@ -1,11 +1,11 @@
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   controlsIn,
   describeControl,
   keyboardStops,
-} from '@pkgs/a11y-shared-ts/controls';
-import { isHiddenFromAt } from '@pkgs/a11y-shared-ts/visibility';
+} from '@platform/a11y-shared/controls';
+import { isHiddenFromAt } from '@platform/a11y-shared/visibility';
 import {
   attachmentsText,
   type BugReportNotice,
@@ -14,11 +14,11 @@ import {
   noticeText,
   screenshotsText,
   waitingText,
-} from '@pkgs/feedback-client-ts/copy';
+} from '@product/feedback-client/copy';
 import {
   MAX_ATTACHMENTS,
   MAX_SCREENSHOTS,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 
 const NOTICES: readonly BugReportNotice[] = [
   'describe',

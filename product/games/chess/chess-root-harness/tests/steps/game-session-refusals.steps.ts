@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { readGameSessionRefusal } from '@libs/game-session-harness-ts/game-session-screen';
-import { Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { readGameSessionRefusal } from '@product/game-session-harness/game-session-screen';
+import { Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 function refusal(reason: string) {
   return async (w: HarnessWorld, actor: string): Promise<void> => {

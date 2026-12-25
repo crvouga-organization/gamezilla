@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { playUntilSolved } from '@libs/chess-puzzle-harness-ts/chess-actions';
-import { readLocalPuzzleRow } from '@libs/chess-puzzle-harness-ts/chess-puzzle-data';
-import { squaresOfUci } from '@libs/chess-puzzle-harness-ts/uci-squares';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import { playUntilSolved } from '@product/chess-puzzle-harness/chess-actions';
+import { readLocalPuzzleRow } from '@product/chess-puzzle-harness/chess-puzzle-data';
+import { squaresOfUci } from '@product/chess-puzzle-harness/uci-squares';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   isPuzzleAttemptRated,
   readPuzzleOnBoard,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { puzzleStarts } from '@libs/game-session-harness-ts/puzzle-records';
+} from '@product/game-session-harness/puzzle-probe';
+import { puzzleStarts } from '@product/game-session-harness/puzzle-records';
 import {
   readLocalPuzzleResult,
   readRecordedPuzzleResult,
-} from '@libs/game-session-harness-ts/puzzle-result-recovery';
+} from '@product/game-session-harness/puzzle-result-recovery';
 import {
   leavePuzzleForGameChoices,
   openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-chess-harness';
 
 const actor = 'alice';

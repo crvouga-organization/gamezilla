@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   createCoalescedFlush,
   TELEMETRY_FLUSH_WINDOW_MS,
-} from '@apps/product-api-ts/coalesced-flush';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@apps/api/coalesced-flush';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 
 function flushes() {
   const { clock, timers } = createHarnessClock();

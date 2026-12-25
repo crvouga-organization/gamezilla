@@ -1,14 +1,14 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
 import {
   Action,
   type ActionTask,
   Command,
   type Continuation,
   useContinuation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 

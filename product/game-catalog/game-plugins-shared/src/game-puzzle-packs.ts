@@ -1,7 +1,7 @@
-import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
-import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 
 export const GAME_PUZZLE_PACKS: readonly {
   readonly gameId: string;

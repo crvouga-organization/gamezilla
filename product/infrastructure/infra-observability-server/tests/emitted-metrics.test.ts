@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  is,
+  not,
+} from '@platform/observability-archive-shared/metric-selector';
+import {
   EMITTED_METRICS,
   emittedMetric,
   environmentSelector,
-} from '@libs/observability-server-ts/emitted-metrics';
-import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
+} from '@product/infra-observability-server/emitted-metrics';
 
 describe('the emitted metrics', () => {
   test('are named by their OpenTelemetry names', () => {

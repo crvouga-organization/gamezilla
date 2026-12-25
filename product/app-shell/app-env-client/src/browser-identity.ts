@@ -1,9 +1,9 @@
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import type { ObservabilityIdentity } from '@platform/observability-shared/identity';
 import {
   recordFeedbackTrace,
   registerFeedbackContext,
-} from '@pkgs/feedback-shared-ts/context';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import type { ObservabilityIdentity } from '@pkgs/observability-root-shared-ts/identity';
+} from '@product/feedback-shared/context';
 
 type BrowserIdentityState = {
   identity: ObservabilityIdentity;

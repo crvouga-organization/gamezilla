@@ -1,7 +1,7 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import { playedRulesOf } from '@libs/game-session-harness-ts/played-rules';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import { playedRulesOf } from '@product/game-session-harness/played-rules';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   check,
   hostSpace,

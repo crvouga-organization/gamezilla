@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
-import { FIVE_BY_FIVE } from '@libs/numberlink-client-ts/numberlink-player.example';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
+import { FIVE_BY_FIVE } from '@product/numberlink-client/numberlink-player.example';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { createSignal } from 'solid-js';
 import {
   playerFixture,

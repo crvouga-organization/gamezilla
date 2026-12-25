@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { DRIFT_STOP_SIGNALS } from '@libs/infra-shared-ts/drift-process-policy';
-import { planArgs } from '@libs/infra-shared-ts/tofu-command';
+import { DRIFT_STOP_SIGNALS } from '@product/infra-shared/drift-process-policy';
+import { planArgs } from '@product/infra-shared/tofu-command';
 
 const paths = { tofuDir: '/tofu', cacheDir: '/cache' };
 const foundation = { stack: 'foundation' as const, env: 'dev' };

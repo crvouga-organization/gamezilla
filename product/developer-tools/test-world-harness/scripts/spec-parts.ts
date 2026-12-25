@@ -1,9 +1,9 @@
 // @io-wall-ok locale
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
-import type { ReplayPlan } from '@pkgs/quint-server-ts/trace-runs';
-import { sliceReplays } from '@pkgs/quint-server-ts/trace-runs';
+import { present } from '@platform/assert-shared/present';
+import { specKey } from '@platform/conformance-shared/spec-paths';
+import type { ReplayPlan } from '@platform/quint-server/trace-runs';
+import { sliceReplays } from '@platform/quint-server/trace-runs';
 
 export type Part = { readonly index: number; readonly count: number };
 type Slice = { readonly index: number; readonly count: number };

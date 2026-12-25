@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { resolveSearchPhaseState } from '@libs/search-client-ts/search-screen-view';
+import { resolveSearchPhaseState } from '@product/search-client/search-screen-view';
 
 test('resolves online search failure to failed phase and wires retry callback', () => {
   let retried = 0;

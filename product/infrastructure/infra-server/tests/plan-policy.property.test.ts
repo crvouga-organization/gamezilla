@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   ConftestRunner,
   PlanJson,
-} from '@libs/infra-shared-ts/plan-policy';
-import { evaluatePlanPolicy } from '@libs/infra-shared-ts/plan-policy';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-shared/plan-policy';
+import { evaluatePlanPolicy } from '@product/infra-shared/plan-policy';
 import fc from 'fast-check';
 
-const PKG = join(import.meta.dirname, '../../infra-shared-ts');
+const PKG = join(import.meta.dirname, '../../infra-shared');
 const POLICY = join(PKG, 'policy');
 
 const CONFTEST = Bun.spawnSync(['mise', 'which', 'conftest'])

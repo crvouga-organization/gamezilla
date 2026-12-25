@@ -1,5 +1,5 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import { requestMethod, requestPath } from './http-request';
 import {
   createHttpRequestControls,

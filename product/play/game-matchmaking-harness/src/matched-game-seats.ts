@@ -1,16 +1,16 @@
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   computerPlays,
   standInSides,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { multiplayerView } from './multiplayer-reads';
 import { present } from './present-value';
 

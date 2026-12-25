@@ -1,7 +1,15 @@
+import { plural, t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
   LessonStep,
   PracticeBoardProps,
-} from '@libs/how-to-play-client-ts/lesson';
+} from '@product/how-to-play-client/lesson';
+import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   encodeQuoridor,
@@ -10,8 +18,8 @@ import {
   type Quoridor,
   type QuoridorMode,
   quoridorGoal,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
+} from '@product/quoridor-shared/quoridor';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   evaluateTrial,
   type RouteTrial,
@@ -20,15 +28,7 @@ import {
   trialExample,
   trialRounds,
   trialStart,
-} from '@libs/quoridor-shared-ts/quoridor-training';
-import { plural, t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
-import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/quoridor-shared/quoridor-training';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { quoridorCompanion, quoridorVerdict } from './quoridor-review';
 

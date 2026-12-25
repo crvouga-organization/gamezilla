@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { useContentAttempts } from '@libs/game-puzzle-client-ts/use-content-attempts';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { useContentAttempts } from '@product/game-puzzle-client/use-content-attempts';
 import { cleanup, render } from '@solidjs/testing-library';
 import { slowLocalEngine } from './slow-local-engine';
 

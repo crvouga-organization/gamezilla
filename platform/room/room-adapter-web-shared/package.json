@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/room-adapter-web-shared-ts",
+  "name": "@platform/room-adapter-web-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -7,25 +7,25 @@
     "./websocket-transport": "./src/websocket-transport.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/websocket-transport.ts": "The browser WebSocket transport for a room connection."

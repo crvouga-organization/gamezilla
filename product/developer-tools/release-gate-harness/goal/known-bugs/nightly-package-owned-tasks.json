@@ -1,4 +1,4 @@
 {
   "summary": "Nightly task validation rejected valid tasks declared by a package other than the product app.",
-  "regressionTest": "libs/release-gate-harness-ts/scripts/verify-profile.test.ts"
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/verify-profile.test.ts"
 }

@@ -1,15 +1,15 @@
-import { InitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
-import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
-import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createLogger } from '@platform/logger-shared/logger';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
+import { InitializePuzzleCatalog } from '@product/chess-puzzle-server/initialize-puzzle-catalog';
+import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@product/chess-puzzle-server/load-file-constants';
+import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 
 async function exportEmptyCatalog(): Promise<Uint8Array> {
   const db = SqlClientImplEmulatesSqlite.open();

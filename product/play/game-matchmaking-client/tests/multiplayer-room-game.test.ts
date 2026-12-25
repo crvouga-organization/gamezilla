@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   awaitsMatchRoom,
   matchingMultiplayerRoomGame,
   withRoom,
-} from '@libs/game-matchmaking-client-ts/multiplayer-room-game';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-client/multiplayer-room-game';
+import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import fc from 'fast-check';
 import { MATCH } from './multiplayer-presentation-fixture';
 

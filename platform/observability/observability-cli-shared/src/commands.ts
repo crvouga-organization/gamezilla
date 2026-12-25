@@ -1,10 +1,10 @@
-import type { ResolvedIdentity } from '@pkgs/observability-root-shared-ts/identity-resolver';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+import type { ResolvedIdentity } from '@platform/observability-shared/identity-resolver';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
 import type {
   TimeRange,
   TraceMatch,
   TraceRef,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { stringFlag } from './args';
 import type { CommandResult, Context } from './command-kit';

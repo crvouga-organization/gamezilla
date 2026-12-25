@@ -3,12 +3,12 @@ import {
   field,
   items,
   naturals,
-} from '@pkgs/matchmaking-formal-harness-ts/formal-json';
+} from '@platform/matchmaking-formal-harness/formal-json';
 import {
   buildLean,
   leanVectors,
-} from '@pkgs/matchmaking-formal-harness-ts/lean';
-import { planGroups } from '@pkgs/matchmaking-root-shared-ts/groups';
+} from '@platform/matchmaking-formal-harness/lean';
+import { planGroups } from '@platform/matchmaking-shared/groups';
 
 type Candidate = { readonly id: string; readonly at: number };
 

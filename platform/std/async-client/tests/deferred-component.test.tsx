@@ -3,9 +3,12 @@ import {
   DeferredFallback,
   deferredComponent,
   setDeferredMountYield,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/async-client/deferred-component';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading } from 'solid-js';

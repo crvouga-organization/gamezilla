@@ -1,9 +1,12 @@
 #!/usr/bin/env bun
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
 // @io-wall-ok process environment timers
-import { cliHttp } from '@libs/secrets-shared-ts/cli-io';
-import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { cliHttp } from '@product/infra-secrets-shared/cli-io';
+import {
+  TURBO_API,
+  TURBO_TEAM,
+} from '@product/infra-secrets-shared/turbo-token';
 
 import { storeCacheToken } from './cache-token-file';
 export async function configureAccess(github: string, cache: string) {

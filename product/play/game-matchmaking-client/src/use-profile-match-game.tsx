@@ -1,6 +1,6 @@
-import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
 import { plural } from '@lingui/core/macro';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useGamesRegistry } from '@product/spaces-client/games-registry-context';
 import { createMemo } from 'solid-js';
 
 export function useProfileMatchGame() {

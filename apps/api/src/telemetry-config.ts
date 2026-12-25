@@ -1,12 +1,12 @@
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   missingTelemetryArchiveSettings,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
-import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/app-root-server/telemetry-archive-store';
+import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
+import { readDeploymentProtection } from '@product/app-root-shared/env';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 
 export const ROOM_SERVICE_NAME = serviceName('room-server');
 

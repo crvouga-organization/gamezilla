@@ -1,6 +1,6 @@
 import { PassThrough, Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { parse } from 'csv-parse';
 import { RowPass } from './puzzle-row-pass';
 import type { ResolvedSource } from './streaming';

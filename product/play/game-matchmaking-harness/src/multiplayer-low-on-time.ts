@@ -1,8 +1,8 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { soundSourceKey } from '@libs/harness-ts/sound-source';
-import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
+import { soundUrlsForEvent } from '@platform/sounds-shared/sound-evidence';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
+import { soundSourceKey } from '@product/test-world-harness/sound-source';
 
 export async function shownMultiplayerClockLow(
   s: ProductHarness,

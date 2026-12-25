@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { FeelValue, UnaryTest } from '@pkgs/dmn-shared-ts/feel';
+import type { FeelValue, UnaryTest } from '@platform/dmn-shared/feel';
 import {
   matches,
   numericEndpoints,
   parseLiteral,
   parseUnaryTests,
-} from '@pkgs/dmn-shared-ts/feel';
+} from '@platform/dmn-shared/feel';
 
 function tests(text: string): UnaryTest {
   const parsed = parseUnaryTests(text);

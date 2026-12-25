@@ -1,16 +1,16 @@
 // @io-wall-ok random
 import { expect, test } from 'bun:test';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { multiplayerGames } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { rewardRows } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { multiplayerGames } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { rewardRows } from '@product/permissions-shared/matched-game-allowance';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import { verifiedCompletion } from '../src/admob';
 import {
   createRewardApp,
@@ -243,7 +243,7 @@ async function checkMobileOffer({
 }: {
   app: ReturnType<typeof createRewardApp>;
   start: (platform?: string) => Promise<Response> | Response;
-  db: import('@libs/app-root-shared-ts/request-scope').ApiRequestAsyncStore['sqlClient'];
+  db: import('@product/app-root-shared/request-scope').ApiRequestAsyncStore['sqlClient'];
   at: string;
 }) {
   expect((await app.request('/rewards/ready')).status).toBe(200);

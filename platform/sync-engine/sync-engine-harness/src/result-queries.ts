@@ -1,6 +1,6 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { ResultPeriod } from '@pkgs/sync-engine-shared-ts/result-query';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { ResultPeriod } from '@platform/sync-engine-shared/result-query';
 import * as z from 'zod';
 import { NOTES_ALL_TOPIC } from './topics';
 

@@ -1,18 +1,21 @@
 #!/usr/bin/env bun
-// @io-wall-ok timers process
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import type { GitSyncOptions } from '@libs/tools-harness-ts/git-sync';
-import { gitSync, parseGitSyncArgs } from '@libs/tools-harness-ts/git-sync';
+import type { GitSyncOptions } from '@platform/workspace-cli-harness/git-sync';
+import {
+  gitSync,
+  parseGitSyncArgs,
+} from '@platform/workspace-cli-harness/git-sync';
 import type {
   GitHubTarget,
   GitHubWorkflow,
-} from '@libs/tools-harness-ts/workflow-github';
+} from '@platform/workspace-cli-harness/workflow-github';
 import {
   listWorkflows,
   selectWorkflow,
   startWorkflow,
   watchWorkflow,
-} from '@libs/tools-harness-ts/workflow-github';
+} from '@platform/workspace-cli-harness/workflow-github';
+// @io-wall-ok timers process
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 
 const TRUNK = 'main';
 

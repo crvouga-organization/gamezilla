@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { validateGoalGate } from '../goal/goal-manifest';
 
 const bindingPath =
-  'libs/games-harness-ts/tests/quint/game-session-play.binding.ts';
+  'product/game-catalog/game-plugins-harness/tests/quint/game-session-play.binding.ts';
 const fixturePath =
-  'libs/games-harness-ts/tests/quint/fixtures/partition.itf.json';
+  'product/game-catalog/game-plugins-harness/tests/quint/fixtures/partition.itf.json';
 const binding = `
-import { bindQuintModel } from '@pkgs/quint-shared-ts/registry';
+import { bindQuintModel } from '@platform/quint-shared/registry';
 import trace from './fixtures/partition.itf.json';
 bindQuintModel<World>({
   model: 'game-session-play',

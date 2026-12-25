@@ -1,24 +1,24 @@
 import { expect } from 'bun:test';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
 import {
   nameEveryoneSeesOf,
   profileIdOf,
-} from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/profile-harness/profile-ui-reads';
 import {
   closeSpaceMembers,
   openSpaceLink,
   openSpaceMembers,
-} from '@libs/spaces-harness-ts/space-actions';
-import { presenceShown } from '@libs/spaces-harness-ts/space-presence-reads';
-import { spaceScreenOf } from '@libs/spaces-harness-ts/space-screen-read';
+} from '@product/spaces-harness/space-actions';
+import { presenceShown } from '@product/spaces-harness/space-presence-reads';
+import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
 import {
   readSpacePresenceCount,
   spaceMemberName,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { rememberedSpaceLink } from './spaces.steps';
 
 Given("{actor} is viewing the space's presence", async (w, actor: Actor) => {

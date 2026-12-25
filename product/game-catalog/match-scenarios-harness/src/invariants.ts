@@ -1,6 +1,6 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import type { InvariantSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type { InvariantSpec } from '@platform/deterministic-scenario-shared/target';
 import type { Choice } from './choices';
 import { INVARIANT } from './doubts';
 import type { MatchWorld } from './world';
@@ -13,7 +13,7 @@ type Told = Pick<
 > &
   Partial<Pick<InvariantSpec, 'domain'>>;
 
-const SPECS = 'specs/play';
+const SPECS = 'product/play/specs';
 
 const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
   oneResult: {
@@ -68,7 +68,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'who plays each side, and until when, after every change',
     severity: 'critical',
     evidence: 'the game before, as it should be and as it is',
-    basis: 'specs/hearts/hearts-matched-turn-limit.feature',
+    basis: 'product/games/hearts/specs/hearts-matched-turn-limit.feature',
   },
   draws: {
     contract:
@@ -122,7 +122,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'every message, all scheduled work and live play in a match room',
     severity: 'medium',
     evidence: 'the room, what it was dealing with and its error',
-    basis: `${SPECS}/matched-game-abort.feature, pkgs/room-root-server-ts/src/room-server-entries.ts and libs/observability-server-ts/src/pipeline-alerts.ts`,
+    basis: `${SPECS}/matched-game-abort.feature, platform/room/room-server/src/room-server-entries.ts and product/infrastructure/infra-observability-server/src/pipeline-alerts.ts`,
   },
   rematches: {
     contract:
@@ -158,7 +158,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'every game that a search began',
     severity: 'high',
     evidence: 'the people, their ratings and how long they waited',
-    basis: 'specs/matchmaking/rating-ranges.feature',
+    basis: 'platform/matchmaking/specs/rating-ranges.feature',
   },
   sides: {
     contract:
@@ -176,7 +176,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'every search for an opponent',
     severity: 'high',
     evidence: 'the search and what ended it',
-    basis: `${SPECS}/finding-an-opponent.feature, ${SPECS}/finding-an-opponent-devices.feature and specs/matchmaking/search-identity.feature`,
+    basis: `${SPECS}/finding-an-opponent.feature, ${SPECS}/finding-an-opponent-devices.feature and platform/matchmaking/specs/search-identity.feature`,
   },
   ratings: {
     contract:
@@ -213,7 +213,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'the room of every matched game that is over',
     severity: 'medium',
     evidence: 'the game, its ending and the moment of the alarm',
-    basis: 'specs/app-shell/cost-efficiency.openslo.yaml',
+    basis: 'product/app-shell/specs/cost-efficiency.openslo.yaml',
   },
 };
 
@@ -262,7 +262,7 @@ const AFTER_ALL_TROUBLE: Readonly<Partial<Record<Subject, Told>>> = {
     severity: 'high',
     evidence: 'the people who still wait, their ratings and since when',
     basis:
-      'specs/matchmaking/waiting-for-a-match.feature and specs/matchmaking/complete-groups.feature',
+      'platform/matchmaking/specs/waiting-for-a-match.feature and platform/matchmaking/specs/complete-groups.feature',
   },
   outboxEmpty: {
     contract:
@@ -274,7 +274,7 @@ const AFTER_ALL_TROUBLE: Readonly<Partial<Record<Subject, Told>>> = {
     evidence:
       'the deliveries that are left, their failed tries and when they were due',
     basis:
-      'specs/app-shell/background-work.openslo.yaml and pkgs/outbox-shared-ts/src/types.ts',
+      'product/app-shell/specs/background-work.openslo.yaml and platform/outbox/outbox-shared/src/types.ts',
   },
 };
 

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
-import { leaveGameSessionSpace } from '@libs/game-session-harness-ts/game-session-departure';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { leaveSpace } from '@libs/spaces-harness-ts/space-actions';
+import { BATTLESHIP_HARNESS_GAME } from '@product/battleship-harness/battleship-harness-game';
+import { leaveGameSessionSpace } from '@product/game-session-harness/game-session-departure';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { leaveSpace } from '@product/spaces-harness/space-actions';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
 const holdUpload = scenarioAction({

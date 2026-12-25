@@ -1,11 +1,14 @@
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_EXPIRES_AT_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf, actorLocalSql } from '@libs/harness-ts/identity';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/auth-shared/auth-storage-keys';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  accountIdOf,
+  actorLocalSql,
+} from '@product/test-world-harness/identity';
 import { subscriptionsEverywhere } from './billing-provider-driver';
 
 async function membershipRows(db: SqlTx, accountId: string) {

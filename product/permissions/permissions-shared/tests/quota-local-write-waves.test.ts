@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { consumeQuotaMutation } from '@libs/permissions-shared-ts/consume-quota-mutation';
-import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import { consumeQuotaMutation } from '@product/permissions-shared/consume-quota-mutation';
+import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@product/permissions-shared/world';
 
 const billingSubscriptionsFixture = defineTable({
   domain: 'billing',

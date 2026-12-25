@@ -1,13 +1,13 @@
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
 
 export async function openBillingDb(): Promise<SqlClient> {

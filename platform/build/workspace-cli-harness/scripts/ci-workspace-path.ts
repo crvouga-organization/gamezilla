@@ -26,7 +26,7 @@ export function ciWorkspaceRoot(start: string): string {
 }
 
 export function isProductInfrastructure(path: string): boolean {
-  return (
-    path.startsWith('libs/infra-') || path.startsWith('product/infrastructure/')
+  return /^product\/infrastructure\/infra-(?:cost-|report-|server\/|shared\/)/.test(
+    path
   );
 }

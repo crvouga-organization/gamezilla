@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   PRESETS,
   setupBoard,
-} from '@libs/battleship-shared-ts/battleship-board';
-import { chooseBattleshipShot } from '@libs/battleship-shared-ts/battleship-bot';
+} from '@product/battleship-shared/battleship-board';
+import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import {
   acceptFleet,
   fallbackFleet,
   randomFleet,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
+} from '@product/battleship-shared/battleship-fleet';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
 import {
   decodeBattleshipPosition,
   replayBattleship,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   resolveBattleshipShot,
   battleshipRules as rules,
-} from '@libs/battleship-shared-ts/battleship-rules';
+} from '@product/battleship-shared/battleship-rules';
 import {
   isNoTouchPosition,
   radarArea,
   radarContacts,
-} from '@libs/battleship-shared-ts/battleship-spacing';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/battleship-shared/battleship-spacing';
 
 const config = present(rules.configuration, 'configuration');
 function start(...choices: string[]) {

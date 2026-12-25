@@ -1,8 +1,8 @@
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
-import { splitPlace } from '@pkgs/observability-root-shared-ts/place';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { PROBE_ENVIRONMENT } from '@platform/observability-shared/deployment-environment';
+import { parseLocalClock } from '@platform/observability-shared/local-clock';
+import { splitPlace } from '@platform/observability-shared/place';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 
 export type PersonPlant = {
   readonly name: string;

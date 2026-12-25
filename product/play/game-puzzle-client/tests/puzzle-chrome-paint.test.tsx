@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { HistoryPlyCluster } from '@libs/game-puzzle-client-ts/puzzle-move-history-ply';
-import { PuzzleRating } from '@libs/game-puzzle-client-ts/puzzle-rating';
-import { PuzzleStatusHeader } from '@libs/game-puzzle-client-ts/puzzle-status-header';
 import { setupI18n } from '@lingui/core';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { HistoryPlyCluster } from '@product/game-puzzle-client/puzzle-move-history-ply';
+import { PuzzleRating } from '@product/game-puzzle-client/puzzle-rating';
+import { PuzzleStatusHeader } from '@product/game-puzzle-client/puzzle-status-header';
 
 import { cleanup, render, screen } from '@solidjs/testing-library';
 

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const FRESH_LANDING_STYLE =
@@ -285,7 +285,7 @@ function renderFreshLandingMarkup(args: {
         '--preload',
         args.preload,
         '--preload',
-        '@pkgs/bun-test-solid-client-ts/register',
+        '@platform/bun-test-solid-client/register',
         args.entry,
       ],
       {

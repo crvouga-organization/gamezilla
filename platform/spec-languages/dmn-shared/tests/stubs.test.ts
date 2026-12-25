@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { bindDecisions, decisionBinding } from '@pkgs/dmn-shared-ts/registry';
-import { dmnStubFileName, dmnStubSource } from '@pkgs/dmn-shared-ts/stubs';
+import { bindDecisions, decisionBinding } from '@platform/dmn-shared/registry';
+import { dmnStubFileName, dmnStubSource } from '@platform/dmn-shared/stubs';
 
 describe('stubs', () => {
   test('one stub file per spec, named after its path', () => {
@@ -16,18 +16,18 @@ describe('stubs', () => {
     expect(
       dmnStubSource({
         packageName: '@product/billing',
-        specPath: '/repo/specs/billing/access.dmn',
-        specUri: 'specs/billing/access.dmn',
+        specPath: '/repo/product/billing/specs/access.dmn',
+        specUri: 'product/billing/specs/access.dmn',
         entry: '/repo/product/play/billing/tests/decisions/index.ts',
-        bridge: '/repo/pkgs/dmn-server-ts/src/bun-test.ts',
+        bridge: '/repo/platform/spec-languages/dmn-server/src/bun-test.ts',
         reportDir: '/repo/product/play/billing/.cache/report',
       })
     ).toBe(
       [
         'import "/repo/product/play/billing/tests/decisions/index.ts";',
-        'import { runDecisionSpec } from "/repo/pkgs/dmn-server-ts/src/bun-test.ts";',
+        'import { runDecisionSpec } from "/repo/platform/spec-languages/dmn-server/src/bun-test.ts";',
         '',
-        'runDecisionSpec({ packageName: "@product/billing", specPath: "/repo/specs/billing/access.dmn", specUri: "specs/billing/access.dmn", reportDir: "/repo/product/play/billing/.cache/report" });',
+        'runDecisionSpec({ packageName: "@product/billing", specPath: "/repo/product/billing/specs/access.dmn", specUri: "product/billing/specs/access.dmn", reportDir: "/repo/product/play/billing/.cache/report" });',
         '',
       ].join('\n')
     );

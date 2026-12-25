@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   PuzzleInteractionKind,
   PuzzleOutcomeKind,
-} from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-puzzle-shared/interaction-entities';
 import type { Accessor } from 'solid-js';
 import { PuzzleInteractionDb } from './puzzle-interaction-db';
 import type { AcceptedMove } from './recover-puzzle-moves';

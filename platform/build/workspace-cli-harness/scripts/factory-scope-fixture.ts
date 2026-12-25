@@ -11,7 +11,7 @@ const scope = valueAt(
       readYamlFixture(
         join(
           import.meta.dirname,
-          '../../../.github/workflows/factory-scope.yml'
+          '../../../../.github/workflows/factory-scope.yml'
         )
       ),
       'jobs',
@@ -84,7 +84,7 @@ export function runScope(
     commits: [commit],
     reviews: [review, policy],
     labels: [{ name: 'allow-governance-change' }],
-    files: [{ filename: 'libs/profile-client-ts/src/view.tsx' }],
+    files: [{ filename: 'product/profile/profile-client/src/view.tsx' }],
     ...changes,
   };
   const fixture = `

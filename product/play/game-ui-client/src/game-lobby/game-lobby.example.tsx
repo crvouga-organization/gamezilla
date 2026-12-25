@@ -1,17 +1,17 @@
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
 import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
   GameOpponentCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+} from '@product/game-ui-client/game-lobby';
+import { GameSubject } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 

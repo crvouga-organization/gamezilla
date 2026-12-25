@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Turnstile } from '../src/turnstile';
 import { createTurnstile } from '../src/turnstile';
 

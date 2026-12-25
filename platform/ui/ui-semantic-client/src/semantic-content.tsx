@@ -1,9 +1,9 @@
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
-import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
-import { Code, P, SwapText, Text } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { CodeBlock } from '@platform/ui-client/code-block';
+import { Collapsible } from '@platform/ui-client/collapsible';
+import { DisclosureCard } from '@platform/ui-client/disclosure-card';
+import { PlacedHeading } from '@platform/ui-client/heading';
+import { Code, P, SwapText, Text } from '@platform/ui-client/text';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show, untrack } from 'solid-js';
 import {
@@ -187,7 +187,7 @@ import {
   CircleCheckIcon,
   DatabaseIcon,
   Trash2Icon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import { Section } from './semantic-section';
 
 const accountTasks = {
@@ -207,7 +207,7 @@ export function AccountTaskTitle(props: {
   );
 }
 
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import { TextLink } from '@platform/ui-client/text-link';
 
 type DestinationProps = {
   href: string;
@@ -232,13 +232,13 @@ export function Destination(props: DestinationProps): JSX.Element {
   );
 }
 
-import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
+import { explainedError } from '@platform/ui-client/mutation-outcome-unknown-error';
 
 export function explained(reason: string): Error {
   return explainedError(reason);
 }
 
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 
 type Destination = string | { readonly inbox: () => () => number };
 

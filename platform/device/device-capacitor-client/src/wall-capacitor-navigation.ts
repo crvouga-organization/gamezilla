@@ -6,7 +6,7 @@ import { Share } from '@capacitor/share';
 import type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from '@pkgs/auth-root-shared-ts/open-auth-session';
+} from '@platform/sign-in-shared/open-auth-session';
 
 export type LinkPolicy = {
   readonly callbackUrl: string;

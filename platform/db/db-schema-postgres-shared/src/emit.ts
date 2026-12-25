@@ -1,15 +1,15 @@
 import {
   type BackfillExpression,
   printBackfillExpression,
-} from '@pkgs/db-schema-root-shared-ts/backfill-expression';
+} from '@platform/db-schema-shared/backfill-expression';
 import type {
   CreateTableColumn,
   ServerOperation,
-} from '@pkgs/db-schema-root-shared-ts/operations';
-import { assertPhysicalPostgres } from '@pkgs/db-schema-root-shared-ts/physical-types';
-import { PG_TYPE_SQL } from '@pkgs/db-schema-root-shared-ts/type-map';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/operations';
+import { assertPhysicalPostgres } from '@platform/db-schema-shared/physical-types';
+import { PG_TYPE_SQL } from '@platform/db-schema-shared/type-map';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { ident, join, raw } from '@platform/sql-shared/sql';
 
 export function pgStatStatementsExtensionSql(): Sql<void> {
   return sql`CREATE EXTENSION IF NOT EXISTS pg_stat_statements SCHEMA public`;

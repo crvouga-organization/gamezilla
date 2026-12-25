@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { ExplorationBounds } from './bounded-exploration';
 import { exploreWithinBounds } from './bounded-exploration';
 import type { DefectSearch } from './find-defect';

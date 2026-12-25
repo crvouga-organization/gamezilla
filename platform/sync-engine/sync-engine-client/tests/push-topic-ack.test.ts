@@ -1,19 +1,16 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { attachPush } from '@pkgs/sync-engine-client-ts/attach-push';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
-import type { MergeApplierDeps } from '@pkgs/sync-engine-client-ts/merge';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { attachPush } from '@platform/sync-engine-client/attach-push';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type {
   QueryDef,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

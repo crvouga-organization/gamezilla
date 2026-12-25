@@ -2,10 +2,10 @@ import { afterEach, expect, test } from 'bun:test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { NodeFs } from '@pkgs/object-store-node-fs-shared-ts/node-fs';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { NodeFs } from '@platform/object-store-node-fs-shared/node-fs';
 
 const dirs: string[] = [];
 

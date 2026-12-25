@@ -1,4 +1,4 @@
-import { hasInventory } from '@pkgs/ui-testing-root-shared-ts/inventory';
+import { hasInventory } from '@platform/ui-testing-shared/inventory';
 import { actorUi } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { actorHtml } from './observations';

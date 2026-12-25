@@ -1,4 +1,4 @@
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 import type { CommandSurroundings } from '../src/command';
 
 export const NOW = Date.parse('2026-12-22T11:00:00.000Z');

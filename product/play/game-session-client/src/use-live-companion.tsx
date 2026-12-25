@@ -1,33 +1,33 @@
-import {
-  type GameSession,
-  gameSessionAwaitingSetup,
-} from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   afterPaint,
   useOptionalFramePort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { standingWords } from '@pkgs/game-companion-shared-ts/companion-conversation';
-import {
-  type CompanionFacts,
-  type CompanionResponse,
-  CompanionSession,
-} from '@pkgs/game-companion-shared-ts/companion-session';
-import {
-  useGamePresentation,
-  useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@platform/clock-client/solid';
 import type {
   CompanionMood,
   CompanionSuggestion,
   GameCompanion,
   HintSearch,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { HintStep } from '@pkgs/turn-game-shared-ts/hint-area';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { HintStep } from '@platform/turn-game-shared/hint-area';
+import { standingWords } from '@product/game-companion-shared/companion-conversation';
+import {
+  type CompanionFacts,
+  type CompanionResponse,
+  CompanionSession,
+} from '@product/game-companion-shared/companion-session';
+import {
+  type GameSession,
+  gameSessionAwaitingSetup,
+} from '@product/game-session-shared/game-session-state';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

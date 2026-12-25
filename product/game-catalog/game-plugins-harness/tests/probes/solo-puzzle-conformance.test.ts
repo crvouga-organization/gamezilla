@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { gamePuzzleJudgeLaws } from '@libs/game-session-harness-ts/game-puzzle-judge-laws';
-import { gamePuzzlePlaybackLaws } from '@libs/game-session-harness-ts/game-puzzle-playback-laws';
-import { gameRulesLaws } from '@libs/game-session-harness-ts/game-rules-laws';
+import { gamePuzzleJudgeLaws } from '@product/game-session-harness/game-puzzle-judge-laws';
+import { gamePuzzlePlaybackLaws } from '@product/game-session-harness/game-puzzle-playback-laws';
+import { gameRulesLaws } from '@product/game-session-harness/game-rules-laws';
 import {
   assertKnownPuzzles,
   type PuzzleFixture,
-} from '@libs/game-session-harness-ts/known-puzzles';
-import { wrongMoveAt } from '@libs/game-session-harness-ts/puzzle-moves';
+} from '@product/game-session-harness/known-puzzles';
+import { wrongMoveAt } from '@product/game-session-harness/puzzle-moves';
 import { COUNTING_RACE_GAME } from '../reference-game/counting-race-game';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 

@@ -1,4 +1,4 @@
-import type { MutationFailure } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { MutationFailure } from '@platform/sync-engine-shared/mutations-types';
 
 export type ConstraintErrorMap = Readonly<
   Record<string, { readonly code: string; readonly message: string }>

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { withdrawMultiplayer } from '@libs/game-matchmaking-shared-ts/account-privacy';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { withdrawMultiplayer } from '@product/game-matchmaking-shared/account-privacy';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 // regression: multiseat-early-withdrawal

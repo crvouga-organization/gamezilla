@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   localRoomPeers,
   roomAuthority,
-} from '@libs/infra-shared-ts/room-authority';
+} from '@product/infra-shared/room-authority';
 
 test('a live match can read its source from the same node as the space socket', () => {
   const peers = localRoomPeers('3071,3072,3073');

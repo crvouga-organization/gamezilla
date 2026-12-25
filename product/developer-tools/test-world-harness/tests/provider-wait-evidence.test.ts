@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { harnessIdpAccountId } from '@libs/harness-ts/idp';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import {
   completeProviderSignIn,
   type ProviderHarness,
-} from '@libs/harness-ts/provider-walk';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/test-world-harness/provider-walk';
 import { providerBrowser, providerHarness } from './provider-harness-fixture';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 

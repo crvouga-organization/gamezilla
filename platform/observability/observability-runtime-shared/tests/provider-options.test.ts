@@ -4,7 +4,7 @@ import {
   AlwaysOnSampler,
   ParentBasedSampler,
 } from '@opentelemetry/sdk-trace-base';
-import { createProviderConfig } from '@pkgs/observability-runtime-shared-ts/provider-options';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
 
 const baseOptions = {
   serviceName: 'test-service',

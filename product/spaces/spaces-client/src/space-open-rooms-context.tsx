@@ -1,7 +1,7 @@
-import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
-import { isViewerSpaceHost } from '@libs/spaces-shared-ts/resolve-space-presence';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
+import { isViewerSpaceHost } from '@product/spaces-shared/resolve-space-presence';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For, Show } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';

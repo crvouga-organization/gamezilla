@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
-import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
+import { GameClock } from '@product/game-ui-client/game-clock';
+import { GamePlayerBar } from '@product/game-ui-client/game-player-bar';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+} from '@product/game-ui-client/game-player-rail';
+import { GameScreen } from '@product/game-ui-client/game-screen';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import { screen, within } from '@solidjs/testing-library';
 import { mustQuery, renderUi } from './render';
 

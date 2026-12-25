@@ -1,10 +1,10 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { LiveRoomRuntime } from '@pkgs/room-root-shared-ts/runtime';
+import type { Message } from '@platform/message-shared/message';
+import type { LiveRoomRuntime } from '@platform/room-shared/runtime';
 import {
   ROOM_ERROR_TYPE,
   type RoomModule,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import {
   PreviewPuzzlePath,
   unwrapSpaceDeviceCommand,

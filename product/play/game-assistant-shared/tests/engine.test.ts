@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { GameAdapter } from '@pkgs/assistant-shared-ts/adapter';
-import type { AssistantCandidate } from '@pkgs/assistant-shared-ts/candidates';
-import { defineCandidate } from '@pkgs/assistant-shared-ts/candidates';
-import { createAssistant } from '@pkgs/assistant-shared-ts/engine';
-import { INTENT } from '@pkgs/assistant-shared-ts/intents';
-import type { AssistantRenderer } from '@pkgs/assistant-shared-ts/renderer';
-import { defineSignal } from '@pkgs/assistant-shared-ts/signals';
+import type { GameAdapter } from '@product/game-assistant-shared/adapter';
+import type { AssistantCandidate } from '@product/game-assistant-shared/candidates';
+import { defineCandidate } from '@product/game-assistant-shared/candidates';
+import { createAssistant } from '@product/game-assistant-shared/engine';
+import { INTENT } from '@product/game-assistant-shared/intents';
+import type { AssistantRenderer } from '@product/game-assistant-shared/renderer';
+import { defineSignal } from '@product/game-assistant-shared/signals';
 import { createTestClock } from './test-clock';
 
 const noopRenderer: AssistantRenderer = { render(): void {} };

@@ -1,9 +1,9 @@
-import { RefusedChangeNotice } from '@libs/app-env-client-ts/refused-change-notice';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import { removeFriendMutation } from '@libs/friends-shared-ts/remove-friend-mutation';
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
+import { RefusedChangeNotice } from '@product/app-env-client/refused-change-notice';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
+import { removeFriendMutation } from '@product/friends-shared/remove-friend-mutation';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
 import type { JSX } from '@solidjs/web';
 
 const FRIEND_CHANGES: readonly string[] = [

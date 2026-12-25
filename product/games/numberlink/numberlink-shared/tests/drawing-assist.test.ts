@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
 import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
-} from '@libs/numberlink-shared-ts/numberlink-drawing';
+} from '@product/numberlink-shared/numberlink-drawing';
 import {
   autoFinishForced,
   autoFinishOnRelease,
@@ -11,19 +13,17 @@ import {
   finishNumberlinkStroke,
   resetStrokeFlags,
   stepNumberlinkStroke,
-} from '@libs/numberlink-shared-ts/numberlink-drawing-assist';
+} from '@product/numberlink-shared/numberlink-drawing-assist';
 import {
   applyNumberlinkAction,
   numberlinkComplete,
   validateNumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import type {
   Cell,
   NumberlinkDefinition,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
 import { rowBoard } from './numberlink-fixtures';
 

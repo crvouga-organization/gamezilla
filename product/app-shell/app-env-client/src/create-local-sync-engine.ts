@@ -1,43 +1,46 @@
-import {
-  createAppSyncLifecycle,
-  type DisposableAppLifecycle,
-} from '@libs/app-root-shared-ts/app-sync-lifecycle';
-import {
-  pubsubUrlHolderFor,
-  releasePubSubUrlForDatabase,
-} from '@libs/app-root-shared-ts/pubsub-url-holder';
-import type {
-  SyncLeasePort,
-  SyncOwnerLease,
-} from '@libs/app-root-shared-ts/sync-lease-port';
-import { tryAcquireSyncOwnerLease } from '@libs/app-root-shared-ts/sync-owner-lock';
-import { localSyncActor } from '@libs/auth-shared-ts/auth-context';
-import type { ConfigService } from '@libs/auth-shared-ts/config-service-types';
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import type { ChannelsCtx, OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import { defaultEntryChannel } from '@libs/sub-shared-ts/sync';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { wallWebAppLifecycle } from '@pkgs/device-client-ts/wall-web-device';
-import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { WebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { wallWebAppLifecycle } from '@platform/device-client/wall-web-device';
+import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,
   SyncClientAuth,
-} from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { prewarmSpecs } from '@pkgs/sync-engine-results-shared-ts/session-queries';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-client/sync-http-client';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import { prewarmSpecs } from '@platform/sync-engine-results-shared/session-queries';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type {
+  ChannelsCtx,
+  OpenSqlClient,
+} from '@product/app-module-shared/sync';
+import { defaultEntryChannel } from '@product/app-module-shared/sync';
+import {
+  createAppSyncLifecycle,
+  type DisposableAppLifecycle,
+} from '@product/app-root-shared/app-sync-lifecycle';
+import {
+  pubsubUrlHolderFor,
+  releasePubSubUrlForDatabase,
+} from '@product/app-root-shared/pubsub-url-holder';
+import type {
+  SyncLeasePort,
+  SyncOwnerLease,
+} from '@product/app-root-shared/sync-lease-port';
+import { tryAcquireSyncOwnerLease } from '@product/app-root-shared/sync-owner-lock';
+import { localSyncActor } from '@product/auth-shared/auth-context';
+import type { ConfigService } from '@product/auth-shared/config-service-types';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import { traceBrowserStartup } from './browser-boundaries';
 import {
   type ClientPubSubArgs,
@@ -309,7 +312,7 @@ function isUnusableDeviceData(error: unknown): boolean {
 }
 
 const DISPOSABLE_SQLITE = deferredModule(
-  () => import('@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite')
+  () => import('@platform/sql-client-sqlite-shared/impl-emulates-sqlite')
 );
 
 async function openDisposableSqlClient(

@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyRowImages,
-} from '@pkgs/sync-engine-client-ts/merge';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { createTableChangeSqlClient } from '@pkgs/sync-engine-client-ts/table-change-sql-client';
+} from '@platform/sync-engine-client/merge';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 
 const puzzleBoards = defineTable({
   domain: 'puzzle',

@@ -8,9 +8,9 @@ import {
   savedNotebook,
   saveNotebookQuestion,
   shownNotebook,
-} from '@apps/harness-ts/developer-notebook';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@apps/developer-console/developer-notebook';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   "{actor}'s phone has a saved data notebook question about her friends",

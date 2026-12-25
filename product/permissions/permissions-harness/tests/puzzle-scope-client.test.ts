@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useDecision } from '@product/permissions-client/use-can';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createSignal, flush } from 'solid-js';
 import { billingSubscriptionsFixture } from './billing-fixture';
 

@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import {
   createSubscriptionProviders,
   subscriptionCallbackPath,
-} from '@pkgs/billing-root-shared-ts/providers';
+} from '@platform/payments-shared/providers';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
   SubscriptionListRequest,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
 import {
   paidCheckoutSource,
   subscriptionSource,
-} from '@pkgs/billing-root-shared-ts/subscription-source';
+} from '@platform/payments-shared/subscription-source';
 
 function adapter(provider: string): SubscriptionBilling {
   const unused = () => Promise.reject(new Error('unused'));

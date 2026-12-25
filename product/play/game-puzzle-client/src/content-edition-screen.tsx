@@ -1,14 +1,14 @@
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
   type ContentText,
   useContentText,
-} from '@libs/moderation-client-ts/use-content-text';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+} from '@product/moderation-client/use-content-text';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { ContentPreview } from '@product/puzzle-draft-client/content-preview';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { contentEditionAvailable } from './content-availability';

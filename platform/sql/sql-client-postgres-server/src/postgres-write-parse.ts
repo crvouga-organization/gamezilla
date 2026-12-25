@@ -1,4 +1,4 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 
 const MAX_SINGLE_COALESCED_VALUES = 64;
 

@@ -4,7 +4,7 @@ import { verifyStoryScenario } from '../verify-story-scenario';
 
 const robotSource = `data:image/webp;base64,${readFileSync(
   new URL(
-    '../../../../ui-root-client-ts/assets/fluent-emoji/robot.webp',
+    '../../../../../../platform/ui/ui-client/assets/fluent-emoji/robot.webp',
     import.meta.url
   )
 ).toString('base64')}`;

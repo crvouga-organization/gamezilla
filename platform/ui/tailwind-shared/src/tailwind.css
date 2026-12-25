@@ -1,32 +1,32 @@
 @layer ui-sdk;
 @import "tailwindcss" source(none);
 
-@import "../../ui-root-client-ts/src/theme.css";
+@import "../../ui-client/src/theme.css";
 
-@source "../../battleship-board-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../chess-board-root-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../collab-ui-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../design-system-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../game-board-ui-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../game-companion-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../game-sensory-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../game-ui-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../hearts-board-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../quoridor-board-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../sokoban-board-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../space-ui-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-catalog-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-devtools-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-records-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-recovery-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-root-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-semantic-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../ui-shell-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../design-system-client-ts/tests/example-host.tsx";
+@source "../../../../product/games/battleship/battleship-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/chess/chess-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/spaces/collab-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-board-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-companion-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-sensory-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/hearts/hearts-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/quoridor/quoridor-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/sokoban/sokoban-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/spaces/space-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-catalog-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-devtools-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/app-shell/ui-records-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-recovery-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-semantic-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/app-shell/ui-shell-client/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client/tests/example-host.tsx";
 
-@source not "../../../**/*.generated.ts";
-@source not "../../../**/*.test.*";
-@source not "../../../**/*.spec.*";
+@source not "../../../../**/*.generated.ts";
+@source not "../../../../**/*.test.*";
+@source not "../../../../**/*.spec.*";
 
 @utility color-scheme-system {
   color-scheme: light dark;

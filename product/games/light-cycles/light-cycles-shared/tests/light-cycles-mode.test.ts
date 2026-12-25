@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { defineLightCyclesMode } from '@libs/light-cycles-shared-ts/light-cycles-game';
+import { present } from '@platform/assert-shared/present';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
+import { defineLightCyclesMode } from '@product/light-cycles-shared/light-cycles-game';
 import {
   lightCyclesModeConfig,
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 const slow = {
   id: 'light-cycles-slow',

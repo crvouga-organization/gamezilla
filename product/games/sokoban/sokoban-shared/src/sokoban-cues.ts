@@ -1,11 +1,11 @@
-import {
-  createDeadlockAnalyzer,
-  type SokobanDeadlockReport,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import type {
   GameCueTransition,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import {
+  createDeadlockAnalyzer,
+  type SokobanDeadlockReport,
+} from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import { validateSokobanDefinition } from './sokoban-definition';
 import {
   applySokobanMove,

@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { drainCommittedMutationOutbox } from '@libs/app-root-server-ts/mutation-outbox';
-import { requestOutboxRegistry } from '@libs/app-root-server-ts/outbox-drain';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   defineOutboxConsumer,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@platform/outbox-shared/define-consumer';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { drainCommittedMutationOutbox } from '@product/app-root-server/mutation-outbox';
+import { requestOutboxRegistry } from '@product/app-root-server/outbox-drain';
 
 const Telemetry = createMessageNamespace('telemetry', 'save')(
   'recorded',

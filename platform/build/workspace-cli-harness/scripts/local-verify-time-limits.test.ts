@@ -1,7 +1,7 @@
 // @io-wall-ok clock timers random
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { verifyDeadlineMs } from '@pkgs/quint-shared-ts/wall';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { verifyDeadlineMs } from '@platform/quint-shared/wall';
 import fc from 'fast-check';
 import { localVerifyEnv } from './local-verify-queue';
 import { findBudgetOverruns, resolveRunDeadlineSeconds } from './verify-budget';
@@ -19,7 +19,7 @@ test('local verification can finish after the observed run and model deadlines',
       {
         tasks: [
           {
-            taskId: '@libs/games-harness-ts#verify:models:2',
+            taskId: '@product/game-plugins-harness#verify:models:2',
             execution: { startTime: 0, endTime: 645_400 },
           },
         ],

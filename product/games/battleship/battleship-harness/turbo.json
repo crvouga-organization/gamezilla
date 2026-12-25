@@ -25,11 +25,11 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/battleship-client-ts#src",
-        "@libs/battleship-shared-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/harness-ts#src",
-        "@pkgs/assert-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@product/battleship-client#src",
+        "@product/battleship-shared#src",
+        "@product/game-session-harness#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

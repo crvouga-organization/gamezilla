@@ -1,11 +1,11 @@
+import { createServiceRecorder } from '@platform/observability-shared/experience-metrics';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import sql from '@platform/sql-shared/sql';
 import {
   type PrivacyRequestDue,
   privacyRequestDue,
-} from '@libs/account-privacy-shared-ts/messages';
-import { EXPORT_READY_WITHIN_MS } from '@libs/account-privacy-shared-ts/privacy-deadlines';
-import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/account-privacy-shared/messages';
+import { EXPORT_READY_WITHIN_MS } from '@product/account-privacy-shared/privacy-deadlines';
 
 export type PrivacyRequestJudged = (onTime: boolean) => void;
 

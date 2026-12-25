@@ -3,16 +3,16 @@ import { partitionPrTasks } from './turbo-ci-plan';
 
 test('the product type check and slow suites get separate runners before lighter harness tests', () => {
   const heavy = [
-    '@apps/product-ts#tc',
-    '@libs/profile-harness-ts#test',
-    '@libs/friends-harness-ts#test',
-    '@libs/hearts-harness-ts#test',
-    '@libs/tools-harness-ts#test',
+    '@apps/stack#tc',
+    '@product/profile-harness#test',
+    '@product/friends-harness#test',
+    '@product/hearts-harness#test',
+    '@platform/workspace-cli-harness#test',
   ];
   const tasks = [
     ...heavy,
-    '@libs/account-privacy-harness-ts#test',
-    '@libs/billing-harness-ts#test',
+    '@product/account-privacy-harness#test',
+    '@product/billing-harness#test',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -30,11 +30,11 @@ test('the product type check and slow suites get separate runners before lighter
 
 test('a workspace lint cache miss spreads expensive checks and the remaining lint work', () => {
   const expensive = [
-    '@apps/product-ts#lint',
-    '@libs/game-session-shared-ts#lint',
-    '@libs/game-session-client-ts#lint',
-    '@libs/game-matchmaking-client-ts#lint',
-    '@libs/game-puzzle-client-ts#lint',
+    '@apps/stack#lint',
+    '@product/game-session-shared#lint',
+    '@product/game-session-client#lint',
+    '@product/game-matchmaking-client#lint',
+    '@product/game-puzzle-client#lint',
   ];
   const tasks = [
     ...expensive,
@@ -42,8 +42,8 @@ test('a workspace lint cache miss spreads expensive checks and the remaining lin
       { length: 13 },
       (_, i) => '@product/ui-' + String(i) + '-client-ts#lint'
     ),
-    '@libs/chess-root-harness-ts#test',
-    '@apps/product-ts#tc',
+    '@product/chess-root-harness#test',
+    '@apps/stack#tc',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -56,8 +56,8 @@ test('a workspace lint cache miss spreads expensive checks and the remaining lin
       tasks,
       { index: i + 1, total: expensive.length },
       {
-        '@apps/product-ts#lint': 50,
-        '@libs/game-session-shared-ts#lint': 6,
+        '@apps/stack#lint': 50,
+        '@product/game-session-shared#lint': 6,
       }
     )
   );
@@ -79,14 +79,14 @@ test('a workspace lint cache miss spreads expensive checks and the remaining lin
 });
 
 test('the shared build is scheduled as one job before long suites take the remaining runners', () => {
-  const build = '@apps/product-ts#build';
+  const build = '@apps/stack#build';
   const tasks = [
-    '@apps/product-ts#verify:bundle-budget',
-    '@apps/product-ts#verify:worker-bundle',
-    '@apps/product-ts#verify:worker-retirement',
-    '@libs/chess-root-harness-ts#test',
-    '@libs/profile-harness-ts#test',
-    '@libs/hearts-harness-ts#test',
+    '@apps/stack#verify:bundle-budget',
+    '@apps/stack#verify:worker-bundle',
+    '@apps/stack#verify:worker-retirement',
+    '@product/chess-root-harness#test',
+    '@product/profile-harness#test',
+    '@product/hearts-harness#test',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -106,19 +106,19 @@ test('the shared build is scheduled as one job before long suites take the remai
 
 test('a heavy two-shard PR balances load evenly across both shards now that contracts run in parallel', () => {
   const costs: Record<string, number> = {
-    '@libs/journey-scenarios-harness-ts#test': 81,
-    '@libs/journey-scenarios-harness-ts#test:unit:1': 74,
-    '@libs/journey-scenarios-harness-ts#test:unit:2': 77,
-    '@libs/arcade-scenarios-harness-ts#test': 64,
-    '@libs/game-scenarios-harness-ts#test': 62,
-    '@libs/match-scenarios-harness-ts#test': 42,
-    '@libs/turn-game-scenarios-harness-ts#test': 44,
-    '@libs/puzzle-scenarios-harness-ts#test:unit:1': 32,
-    '@libs/puzzle-scenarios-harness-ts#test:unit:2': 44,
-    '@libs/tools-harness-ts#test': 45,
-    '@apps/product-ts#tc': 65,
-    '@libs/light-cycles-harness-ts#tc': 45,
-    '@libs/arcade-scenarios-harness-ts#tc': 40,
+    '@product/journey-scenarios-harness#test': 81,
+    '@product/journey-scenarios-harness#test:unit:1': 74,
+    '@product/journey-scenarios-harness#test:unit:2': 77,
+    '@product/arcade-scenarios-harness#test': 64,
+    '@product/game-scenarios-harness#test': 62,
+    '@product/match-scenarios-harness#test': 42,
+    '@product/turn-game-scenarios-harness#test': 44,
+    '@product/puzzle-scenarios-harness#test:unit:1': 32,
+    '@product/puzzle-scenarios-harness#test:unit:2': 44,
+    '@platform/workspace-cli-harness#test': 45,
+    '@apps/stack#tc': 65,
+    '@product/light-cycles-harness#tc': 45,
+    '@product/arcade-scenarios-harness#tc': 40,
   };
   const tasks = Object.keys(costs).map((taskId) => ({
     taskId,
@@ -144,18 +144,18 @@ test('a heavy two-shard PR balances load evenly across both shards now that cont
 
 test('slow harness lints and tools tests are spread across shards', () => {
   const tasks = [
-    '@libs/journey-scenarios-harness-ts#test',
-    '@libs/journey-scenarios-harness-ts#test:unit:1',
-    '@libs/journey-scenarios-harness-ts#test:unit:2',
-    '@libs/arcade-scenarios-harness-ts#test',
-    '@libs/game-scenarios-harness-ts#test',
-    '@libs/match-scenarios-harness-ts#test',
-    '@libs/turn-game-scenarios-harness-ts#test',
-    '@libs/tools-harness-ts#test',
-    '@libs/games-harness-ts#lint',
-    '@libs/light-cycles-harness-ts#lint',
-    '@libs/game-scenarios-harness-ts#lint',
-    '@apps/product-ts#lint',
+    '@product/journey-scenarios-harness#test',
+    '@product/journey-scenarios-harness#test:unit:1',
+    '@product/journey-scenarios-harness#test:unit:2',
+    '@product/arcade-scenarios-harness#test',
+    '@product/game-scenarios-harness#test',
+    '@product/match-scenarios-harness#test',
+    '@product/turn-game-scenarios-harness#test',
+    '@platform/workspace-cli-harness#test',
+    '@product/game-plugins-harness#lint',
+    '@product/light-cycles-harness#lint',
+    '@product/game-scenarios-harness#lint',
+    '@apps/stack#lint',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -168,8 +168,8 @@ test('slow harness lints and tools tests are spread across shards', () => {
   );
   const s1Ids = new Set((shard1 ?? []).map((t) => t.taskId));
   expect(
-    s1Ids.has('@libs/games-harness-ts#lint') &&
-      s1Ids.has('@libs/tools-harness-ts#test')
+    s1Ids.has('@product/game-plugins-harness#lint') &&
+      s1Ids.has('@platform/workspace-cli-harness#test')
   ).toBe(false);
   expect(
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
@@ -177,35 +177,35 @@ test('slow harness lints and tools tests are spread across shards', () => {
 });
 
 test('two-shard server PRs spread scenario and runtime suites across both shards when recorded costs are stale or missing', () => {
-  const build = '@apps/product-ts#build';
+  const build = '@apps/stack#build';
   const staleCosts: Record<string, number> = {
     [build]: 22,
-    '@libs/journey-scenarios-harness-ts#test': 81,
-    '@libs/journey-scenarios-harness-ts#test:unit:1': 74,
-    '@libs/journey-scenarios-harness-ts#test:unit:2': 77,
-    '@libs/command-scenarios-harness-ts#test': 65,
-    '@libs/runtime-server-ts#test': 57,
-    '@libs/match-scenarios-harness-ts#test': 42,
-    '@libs/tools-harness-ts#test': 4,
-    '@apps/product-ts#tc': 38,
-    '@apps/product-ts#lint': 50,
-    '@apps/product-api-ts#lint': 25,
+    '@product/journey-scenarios-harness#test': 81,
+    '@product/journey-scenarios-harness#test:unit:1': 74,
+    '@product/journey-scenarios-harness#test:unit:2': 77,
+    '@product/command-scenarios-harness#test': 65,
+    '@product/app-shell-server#test': 57,
+    '@product/match-scenarios-harness#test': 42,
+    '@platform/workspace-cli-harness#test': 4,
+    '@apps/stack#tc': 38,
+    '@apps/stack#lint': 50,
+    '@apps/api#lint': 25,
   };
   const tasks = [
-    '@apps/product-ts#verify:bundle-budget',
-    '@apps/product-ts#verify:worker-bundle',
-    '@apps/product-ts#verify:worker-retirement',
-    '@libs/journey-scenarios-harness-ts#test',
-    '@libs/journey-scenarios-harness-ts#test:unit:1',
-    '@libs/journey-scenarios-harness-ts#test:unit:2',
-    '@libs/command-scenarios-harness-ts#test',
-    '@libs/command-scenarios-harness-ts#test:unit:2',
-    '@libs/runtime-server-ts#test',
-    '@libs/match-scenarios-harness-ts#test',
-    '@libs/tools-harness-ts#test',
-    '@apps/product-ts#tc',
-    '@apps/product-ts#lint',
-    '@apps/product-api-ts#lint',
+    '@apps/stack#verify:bundle-budget',
+    '@apps/stack#verify:worker-bundle',
+    '@apps/stack#verify:worker-retirement',
+    '@product/journey-scenarios-harness#test',
+    '@product/journey-scenarios-harness#test:unit:1',
+    '@product/journey-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test',
+    '@product/command-scenarios-harness#test:unit:2',
+    '@product/app-shell-server#test',
+    '@product/match-scenarios-harness#test',
+    '@platform/workspace-cli-harness#test',
+    '@apps/stack#tc',
+    '@apps/stack#lint',
+    '@apps/api#lint',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -217,13 +217,13 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
     partitionPrTasks(tasks, { index, total: 2 }, staleCosts)
   );
   const heavySuites = new Set([
-    '@libs/journey-scenarios-harness-ts#test',
-    '@libs/journey-scenarios-harness-ts#test:unit:1',
-    '@libs/journey-scenarios-harness-ts#test:unit:2',
-    '@libs/command-scenarios-harness-ts#test',
-    '@libs/command-scenarios-harness-ts#test:unit:2',
-    '@libs/runtime-server-ts#test',
-    '@libs/match-scenarios-harness-ts#test',
+    '@product/journey-scenarios-harness#test',
+    '@product/journey-scenarios-harness#test:unit:1',
+    '@product/journey-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test',
+    '@product/command-scenarios-harness#test:unit:2',
+    '@product/app-shell-server#test',
+    '@product/match-scenarios-harness#test',
   ]);
   const s1Heavy = (shard1 ?? []).filter((t) => heavySuites.has(t.taskId));
   const s2Heavy = (shard2 ?? []).filter((t) => heavySuites.has(t.taskId));
@@ -235,19 +235,19 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
 });
 
 test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group web-build checks', () => {
-  const build = '@apps/product-ts#build';
+  const build = '@apps/stack#build';
   const webChecks = [
-    '@apps/product-ts#verify:bundle-budget',
-    '@apps/product-ts#verify:worker-bundle',
-    '@apps/product-ts#verify:worker-retirement',
+    '@apps/stack#verify:bundle-budget',
+    '@apps/stack#verify:worker-bundle',
+    '@apps/stack#verify:worker-retirement',
   ];
   const heavySuites = [
-    '@libs/journey-scenarios-harness-ts#test',
-    '@libs/journey-scenarios-harness-ts#test:unit:1',
-    '@libs/journey-scenarios-harness-ts#test:unit:2',
-    '@libs/match-scenarios-harness-ts#test',
-    '@libs/membership-scenarios-harness-ts#test',
-    '@libs/command-scenarios-harness-ts#test:unit:2',
+    '@product/journey-scenarios-harness#test',
+    '@product/journey-scenarios-harness#test:unit:1',
+    '@product/journey-scenarios-harness#test:unit:2',
+    '@product/match-scenarios-harness#test',
+    '@product/membership-scenarios-harness#test',
+    '@product/command-scenarios-harness#test:unit:2',
   ];
   const filler = Array.from(
     { length: 24 },
@@ -297,18 +297,18 @@ function shardWith(
 
 test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap lints to lighter shards', () => {
   const heavy = [
-    '@libs/journey-scenarios-harness-ts#test',
-    '@libs/journey-scenarios-harness-ts#test:unit:1',
-    '@libs/journey-scenarios-harness-ts#test:unit:2',
-    '@libs/journey-scenarios-harness-ts#test:unit:3',
-    '@libs/journey-scenarios-harness-ts#test:unit:4',
-    '@libs/command-scenarios-harness-ts#test:unit:2',
-    '@libs/command-scenarios-harness-ts#test',
-    '@libs/match-scenarios-harness-ts#test',
-    '@libs/friends-harness-ts#test',
-    '@libs/tools-harness-ts#test',
-    '@libs/games-harness-ts#lint',
-    '@libs/tools-harness-ts#lint',
+    '@product/journey-scenarios-harness#test',
+    '@product/journey-scenarios-harness#test:unit:1',
+    '@product/journey-scenarios-harness#test:unit:2',
+    '@product/journey-scenarios-harness#test:unit:3',
+    '@product/journey-scenarios-harness#test:unit:4',
+    '@product/command-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test',
+    '@product/match-scenarios-harness#test',
+    '@product/friends-harness#test',
+    '@platform/workspace-cli-harness#test',
+    '@product/game-plugins-harness#lint',
+    '@platform/workspace-cli-harness#lint',
   ];
   const cheapLints = Array.from(
     { length: 60 },
@@ -327,19 +327,22 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
   );
   for (const shard of shards)
     expect(shard.filter((task) => heavy.includes(task.taskId))).toHaveLength(1);
-  const toolsLintShard = shardWith(shards, '@libs/tools-harness-ts#lint');
+  const toolsLintShard = shardWith(
+    shards,
+    '@platform/workspace-cli-harness#lint'
+  );
   expect(
     toolsLintShard?.some((task) =>
-      task.taskId.startsWith('@libs/journey-scenarios-harness-ts#test')
+      task.taskId.startsWith('@product/journey-scenarios-harness#test')
     )
   ).toBe(false);
   const heaviest = shardWith(
     shards,
-    '@libs/command-scenarios-harness-ts#test:unit:2'
+    '@product/command-scenarios-harness#test:unit:2'
   );
   const lightest = shardWith(
     shards,
-    '@libs/journey-scenarios-harness-ts#test:unit:4'
+    '@product/journey-scenarios-harness#test:unit:4'
   );
   expect(heaviest?.length).toBeLessThan(lightest?.length ?? 0);
   expect(

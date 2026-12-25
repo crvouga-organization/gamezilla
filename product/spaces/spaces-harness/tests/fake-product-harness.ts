@@ -1,4 +1,4 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export type FakeHarnessParts = {
   readonly actors: Map<string, object>;

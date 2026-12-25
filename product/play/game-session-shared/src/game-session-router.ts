@@ -1,9 +1,9 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import * as z from 'zod';
 import {
   GameSessionAbsenceAttr,

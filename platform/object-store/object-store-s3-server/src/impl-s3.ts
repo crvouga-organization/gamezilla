@@ -6,17 +6,17 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
+import { assert } from '@platform/assert-shared/singleton';
+import { createFetchRequestHandler } from '@platform/object-store-s3-shared/fetch-request-handler';
+import type { S3ObjectStoreConfig } from '@platform/object-store-s3-shared/s3-config';
+import { installS3DomParser } from '@platform/object-store-s3-shared/s3-dom-parser';
+import { ObjectStoreWithPrefix } from '@platform/object-store-shared/impl-with-prefix';
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
-import { assertRemoteObjectKey } from '@pkgs/object-store-root-shared-ts/namespace-guard';
-import { normalizeObjectStoreRootPrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
-import { createFetchRequestHandler } from '@pkgs/object-store-s3-shared-ts/fetch-request-handler';
-import type { S3ObjectStoreConfig } from '@pkgs/object-store-s3-shared-ts/s3-config';
-import { installS3DomParser } from '@pkgs/object-store-s3-shared-ts/s3-dom-parser';
+} from '@platform/object-store-shared/interface';
+import { assertRemoteObjectKey } from '@platform/object-store-shared/namespace-guard';
+import { normalizeObjectStoreRootPrefix } from '@platform/object-store-shared/prefixes';
 import { listS3Keys } from './list-keys';
 
 const DEFAULT_CONTENT_TYPE = 'application/octet-stream';

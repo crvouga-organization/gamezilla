@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   type MatchSpeedFilter,
   matchLeaderboard,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const games = createTurnGames(
   PLAYABLE_GAME_DEFINITIONS.map((game) => game.registration)

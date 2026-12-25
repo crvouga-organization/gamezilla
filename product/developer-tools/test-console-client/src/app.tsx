@@ -1,5 +1,5 @@
-import type { HarnessConsolePorts } from '@pkgs/harness-console-shared-ts/ports';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { HarnessConsolePorts } from '@platform/test-console-shared/ports';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import type { HarnessConsoleNav } from './debugger-chrome';
 import { NotebookStoreProvider } from './notebook-store-context';

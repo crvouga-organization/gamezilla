@@ -2,17 +2,17 @@ import { expect } from 'bun:test';
 import {
   searchFor,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { MultiplayerSearchView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { everInASpace } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import type { MultiplayerSearchView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { everInASpace } from '@product/game-matchmaking-harness/multiplayer-spaces';
 import {
   findGameOpponent,
   findGameOpponentOutsideSpaces,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { dailyTimeControlId } from '@libs/game-matchmaking-shared-ts/time-control';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { dailyTimeControlId } from '@product/game-matchmaking-shared/time-control';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import { actOnOtherDevice, readyPeople, timeControlFor } from './matched-game';
 

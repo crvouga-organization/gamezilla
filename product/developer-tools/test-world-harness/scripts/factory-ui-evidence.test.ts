@@ -11,7 +11,7 @@ const now = candidate.observedAt;
 function requireWorkflowSteps(jobName: string, required: string[]) {
   const file = resolve(
     import.meta.dir,
-    '../../../.github/workflows/ui-quality.yml'
+    '../../../../.github/workflows/ui-quality.yml'
   );
   const workflow = record(Bun.YAML.parse(readFileSync(file, 'utf8')));
   const jobs = record(workflow['jobs']);

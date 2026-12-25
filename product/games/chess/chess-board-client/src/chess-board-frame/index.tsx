@@ -1,4 +1,4 @@
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import styles from './chess-board-frame.module.css';

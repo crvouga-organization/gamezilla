@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
-import {
-  closeEndedOpenSessionsMutation,
-  closeStoppedOpenSessionsMutation,
-} from '@libs/spaces-shared-ts/close-stopped-open-sessions-mutation';
-import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import {
   createPredictedWriteSlot,
   predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
+import {
+  closeEndedOpenSessionsMutation,
+  closeStoppedOpenSessionsMutation,
+} from '@product/spaces-shared/close-stopped-open-sessions-mutation';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+import { removeSpaceUserMutation } from '@product/spaces-shared/remove-space-user-mutation';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 
 const HOST = 'bd77dc60-49af-491b-91d4-21e8856ca939';
 const GUEST = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';

@@ -1,34 +1,37 @@
 import { expect } from 'bun:test';
-import { removeFriend } from '@libs/friends-harness-ts/friends-actions';
-import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
+import { removeFriend } from '@product/friends-harness/friends-actions';
+import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
 import {
   matchedGameOf,
   ownerOf,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerText,
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   openFindingAnOpponent,
   seekGameOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { signInWithGoogle, signOut } from '@libs/harness-ts/auth-actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { ageUsername } from '@product/profile-harness/age-username';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
+} from '@product/profile-harness/profile-actions';
 import {
   closeSpaceScreen,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
+import {
+  signInWithGoogle,
+  signOut,
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import { openAccount } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { seeking } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import { otherDevice, pairedAt } from './matched-game';

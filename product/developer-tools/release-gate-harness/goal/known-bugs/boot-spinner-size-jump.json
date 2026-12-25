@@ -1,4 +1,4 @@
 {
   "summary": "Cold starts showed a jumping spinner as successive startup stages replaced one another. The opening document and session handoff now stay spinner-free.",
-  "regressionTest": "libs/app-root-client-ts/tests/boot-loading-shell.test.tsx"
+  "regressionTest": "product/app-shell/app-root-client/tests/boot-loading-shell.test.tsx"
 }

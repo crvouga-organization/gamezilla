@@ -1,10 +1,10 @@
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { defineSubClient } from '@product/app-module-client/client';
 import {
   ADMINISTRATION_PATH,
   OBSERVATORY_PATH,
   ONLINE_NOW_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/observatory-shared/observatory-routes';
 
 export const OBSERVATORY_CLIENT = defineSubClient({
   name: 'observatory',

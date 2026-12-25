@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem environment
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { capture } from '@pkgs/os-server-ts/command';
+import { present } from '@platform/assert-shared/present';
+import { capture } from '@platform/os-server/command';
 import { FORMAL_ROOT, type Toolchain, WORK_ROOT } from './toolchain';
 
 export const LEAN_ROOT = join(FORMAL_ROOT, 'lean');

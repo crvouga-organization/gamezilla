@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { LaneReport, ShardReport } from '../src/exploration-report';
 import { readShardReport } from '../src/exploration-report';
 import type { LaneStart, RunningLane } from '../src/exploration-shard';

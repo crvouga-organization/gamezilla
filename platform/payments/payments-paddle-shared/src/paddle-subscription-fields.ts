@@ -1,5 +1,5 @@
-import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { Subscription } from '@pkgs/billing-root-shared-ts/subscription';
+import { changedAt } from '@platform/payments-shared/changed-at';
+import type { Subscription } from '@platform/payments-shared/subscription';
 import type {
   PaddleAdjustmentRow,
   PaddleRefundTransaction,

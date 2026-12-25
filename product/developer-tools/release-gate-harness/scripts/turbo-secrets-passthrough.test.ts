@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
 import {
   asRecord,
   asStringArray,
   requiredField,
-} from '@libs/tools-harness-ts/json-checks';
+} from '@platform/workspace-cli-harness/json-checks';
+import { SECRETS } from '@product/infra-secrets-server/registry';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 function loadPassThroughEnv(): readonly string[] {
   const turbo = asRecord(

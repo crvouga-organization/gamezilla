@@ -6,7 +6,7 @@ import {
   trailEnvironmentSources,
   trailEnvironments,
   unknownEnvironments,
-} from '@libs/observability-server-ts/trail-probes';
+} from '@product/infra-observability-server/trail-probes';
 import {
   type ArchivedSpan,
   archiveSpans,

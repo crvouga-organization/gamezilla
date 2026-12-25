@@ -1,8 +1,8 @@
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import type {
   TopicMap,
   TopicMapEntry,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   multiplayerTopics,
   multiplayerTopicsByGameId,

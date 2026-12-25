@@ -1,8 +1,8 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { AttemptPack } from './content-attempt-standing';

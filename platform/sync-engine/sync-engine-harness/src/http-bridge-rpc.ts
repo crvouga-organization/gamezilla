@@ -1,6 +1,6 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import type {
   HarnessHttpRequestBody,
   HarnessHttpResponse,

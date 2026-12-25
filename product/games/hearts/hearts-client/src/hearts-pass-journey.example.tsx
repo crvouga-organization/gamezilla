@@ -1,25 +1,25 @@
 import {
   boardArgs,
   type renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   type Card,
   parseCards,
   writeCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   dealFrom,
   shufflerFrom,
   twoOfClubsSeat,
-} from '@libs/hearts-shared-ts/hearts-hidden';
+} from '@product/hearts-shared/hearts-hidden';
 import {
   encodeHearts,
   INITIAL_HEARTS,
   passTarget,
   SEATS,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { legalCards, seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
+} from '@product/hearts-shared/hearts-position';
+import { legalCards, seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { createSignal } from 'solid-js';
 import { renderHeartsTable } from './hearts-table.example';
 

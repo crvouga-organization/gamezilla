@@ -1,8 +1,8 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import type { Domain } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type { Domain } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Holder, Member, Person } from './cast';
 import { GUEST, memberOn } from './cast';
 import { is } from './commands';
@@ -188,7 +188,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device in use, once every outage is over',
     severity: 'critical',
     evidence: 'the device, the account it shows and the accounts it may show',
-    basis: 'specs/auth/sign-in-ends.feature',
+    basis: 'product/auth/specs/sign-in-ends.feature',
     broken: ({ world, views }) =>
       firstOf(views, ({ device, holder }) => {
         const possible = world.model.devices[device].holder.possible();
@@ -209,7 +209,7 @@ const CLAIMS: readonly Claim[] = [
     severity: 'critical',
     evidence: 'the device, the names it shows and where it shows them',
     basis:
-      'specs/friends/friends-gates.feature and the lobby in specs/spaces/ubiquitous-language.yml',
+      'product/friends/specs/friends-gates.feature and the lobby in product/spaces/specs/ubiquitous-language.yml',
     broken: ({ world, views }) =>
       firstOf(views, ({ device, holder, namesShown }) => {
         const guest = memberOn(device, GUEST);
@@ -233,7 +233,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every pair of people with an account',
     severity: 'critical',
     evidence: 'what each device shows about the other person',
-    basis: 'specs/friends/friend-request-accept.feature',
+    basis: 'product/friends/specs/friend-request-accept.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.ties, (facts) => {
         const seen = tiesSeen(facts, views);
@@ -253,7 +253,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every pair of people with an account',
     severity: 'critical',
     evidence: 'what each device shows and what the choices lead to',
-    basis: 'specs/friends/friend-request-decline-cancel.feature',
+    basis: 'product/friends/specs/friend-request-decline-cancel.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.ties, (facts) => {
         const seen = tiesSeen(facts, views);
@@ -274,7 +274,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space',
     severity: 'high',
     evidence: 'the number a device shows and the people who are there',
-    basis: 'specs/spaces/space-live-presence.feature',
+    basis: 'product/spaces/specs/space-live-presence.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const visits = visitsTo(space, views);
@@ -297,7 +297,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space',
     severity: 'critical',
     evidence: 'the device, its person and the space',
-    basis: 'specs/spaces/space-links.feature',
+    basis: 'product/spaces/specs/space-links.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) =>
         firstOf(visitsTo(space, views), ({ view }) => {
@@ -319,7 +319,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space',
     severity: 'high',
     evidence: 'the device and the screen it shows',
-    basis: 'specs/spaces/space-host-leaves.feature',
+    basis: 'product/spaces/specs/space-host-leaves.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) =>
         firstOf(views, ({ device, space: seen }) => {
@@ -340,7 +340,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space',
     severity: 'critical',
     evidence: 'the device and whether it offers to stop the space',
-    basis: 'specs/spaces/space-host-leaves.feature',
+    basis: 'product/spaces/specs/space-host-leaves.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) =>
         firstOf(visitsTo(space, views), ({ view, space: seen }) => {
@@ -364,7 +364,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a stopped space at the end',
     severity: 'medium',
     evidence: 'the device and where the way back led',
-    basis: 'specs/spaces/ubiquitous-language.yml',
+    basis: 'product/spaces/specs/ubiquitous-language.yml',
     broken: ({ views }) =>
       firstOf(views, ({ device, wayBackLedTo }) =>
         wayBackLedTo === null || wayBackLedTo === LOBBY
@@ -383,7 +383,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every person who has one space open on several devices',
     severity: 'high',
     evidence: 'the devices of that person and whether each of them acts',
-    basis: 'specs/spaces/space-device-control.feature',
+    basis: 'product/spaces/specs/space-device-control.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const visits = visitsTo(space, views);
@@ -417,7 +417,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space with a game',
     severity: 'critical',
     evidence: 'the game each device shows',
-    basis: 'specs/play/game-turns.feature',
+    basis: 'product/play/specs/game-turns.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const visits = visitsTo(space, views).filter(
@@ -448,7 +448,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every game that was started',
     severity: 'critical',
     evidence: 'the game a device shows and the games the moves lead to',
-    basis: 'specs/play/game-turns.feature',
+    basis: 'product/play/specs/game-turns.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const facts = space.table.game;
@@ -472,7 +472,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device in use, once every outage is over',
     severity: 'critical',
     evidence: 'the device, where it was and what it shows',
-    basis: 'specs/spaces/space-host-leaves.feature',
+    basis: 'product/spaces/specs/space-host-leaves.feature',
     broken: ({ world, views }) =>
       firstOf(views, ({ device, connected, space: seen }) => {
         if (!connected)

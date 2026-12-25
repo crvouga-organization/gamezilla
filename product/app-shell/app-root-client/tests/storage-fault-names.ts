@@ -1,4 +1,4 @@
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
 
 export type StorageFaultName = keyof typeof STORAGE_FAULTS;
 

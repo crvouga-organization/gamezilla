@@ -1,10 +1,18 @@
 import { expect, test } from 'bun:test';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
+import {
+  createTurnGames,
+  type GamePositionRules,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   applyPgnDelta,
   computePgnDelta,
   encodePgnDelta,
   isDoAuthoritativeTurnGame,
-} from '@libs/game-matchmaking-shared-ts/match-intent';
+} from '@product/game-matchmaking-shared/match-intent';
 import {
   MatchMoveApplied,
   type MatchRoomGame,
@@ -12,15 +20,7 @@ import {
   matchRoomGame,
   matchRoomModule,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import {
-  createTurnGames,
-  type GamePositionRules,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/game-matchmaking-shared/match-room';
 
 const accepted: MatchRoomGame = {
   id: 'accepted-match',

@@ -3,8 +3,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { sliceDrift, syncBiomeSlices } from './biome-scope-slices';
 import { fileReachWithin, readImportGraph } from './cache-file-reach';
 import {
@@ -36,7 +36,7 @@ import { syncTsconfigLists, tsconfigDrift } from './tsconfig-lists';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
-const POLICY_FILE = 'libs/tools-harness-ts/cache-hygiene.json';
+const POLICY_FILE = 'platform/build/workspace-cli-harness/cache-hygiene.json';
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(join(ROOT, path), 'utf8'));

@@ -1,14 +1,14 @@
-import { useLessonOffer } from '@libs/quick-play-client-ts/lesson-offer-context';
-import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@platform/clock-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceChoices } from '@platform/kv-client/device-choices';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { useLessonOffer } from '@product/quick-play-client/lesson-offer-context';
+import { useGamesRegistry } from '@product/spaces-client/games-registry-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

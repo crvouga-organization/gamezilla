@@ -1,9 +1,9 @@
 import {
   type ClaimRow,
   releaseLeases,
-} from '@pkgs/outbox-shared-ts/delivery-claim';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/outbox-shared/delivery-claim';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export async function withFreshOutboxConnectionRetry(args: {
   readonly openFreshSqlClient?: (() => Promise<SqlClient>) | undefined;

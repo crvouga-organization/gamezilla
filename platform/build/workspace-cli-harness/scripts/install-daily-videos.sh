@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-identity=./libs/product-identity-shared-ts/src/product-identity.ts
+identity=./product/brand/product-identity-shared/src/product-identity.ts
 namespace=$(bun -e "import { NAMESPACE } from '$identity'; process.stdout.write(NAMESPACE)")
 brand=$(bun -e "import { PRODUCT } from '$identity'; process.stdout.write(PRODUCT.brand.shortName)")
 unit="$namespace-shorts"
@@ -9,9 +9,9 @@ app="$HOME/.local/share/$unit"
 units="$HOME/.config/systemd/user"
 mkdir -p "$app" "$units"
 bun_path=$(bun -e 'process.stdout.write(process.execPath)')
-sharp=$(bun -e 'import pkg from "./libs/games-harness-ts/package.json"; process.stdout.write(pkg.devDependencies.sharp)')
-cp libs/games-harness-ts/scripts/marketing.svg "$app/"
-bun build libs/games-harness-ts/scripts/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
+sharp=$(bun -e 'import pkg from "./product/game-catalog/game-plugins-harness/package.json"; process.stdout.write(pkg.devDependencies.sharp)')
+cp product/game-catalog/game-plugins-harness/scripts/marketing.svg "$app/"
+bun build product/game-catalog/game-plugins-harness/scripts/marketing.ts --target=bun --external sharp --outfile "$app/render.mjs"
 (cd "$app" && "$bun_path" add --ignore-scripts "sharp@$sharp")
 
 cat >"$units/$unit.service" <<UNIT

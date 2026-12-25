@@ -1,35 +1,35 @@
 import { describe, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import {
+  standingsByScore,
+  standingsFromWinner,
+} from '@platform/turn-game-shared/game-frame';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   frameHeadline,
   frameHeadlineText,
   frameStandingRows,
-} from '@libs/game-session-client-ts/game-frame-headline';
-import { useDeviceBoardProps } from '@libs/game-session-client-ts/game-frame-play';
+} from '@product/game-session-client/game-frame-headline';
+import { useDeviceBoardProps } from '@product/game-session-client/game-frame-play';
 import {
   gameSessionDrawReason,
   gameSessionWinner,
-} from '@libs/game-session-client-ts/game-frame-result';
+} from '@product/game-session-client/game-frame-result';
 import {
   frameTable,
   sameTable,
-} from '@libs/game-session-client-ts/game-frame-table';
-import { seatedPeople } from '@libs/game-session-client-ts/game-frame-watchers';
+} from '@product/game-session-client/game-frame-table';
+import { seatedPeople } from '@product/game-session-client/game-frame-watchers';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Standings } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
-import {
-  standingsByScore,
-  standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import {
-  GAME_SIDES,
-  type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-shared/game-session-state';
+import { Standings } from '@product/game-ui-client/game-result/completion';
+import { VisitSession } from '@product/space-ui-client/testing';
 
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

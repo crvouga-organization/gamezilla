@@ -1,5 +1,5 @@
-import type { OperationWorld } from '@pkgs/sync-engine-harness-ts/operation-world';
-import { openOperationWorld } from '@pkgs/sync-engine-harness-ts/operation-world';
+import type { OperationWorld } from '@platform/sync-engine-harness/operation-world';
+import { openOperationWorld } from '@platform/sync-engine-harness/operation-world';
 
 export function createWorldTracker() {
   const opened: OperationWorld[] = [];

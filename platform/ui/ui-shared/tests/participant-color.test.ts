@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   assignParticipantColors,
   resolveParticipantColor,
-} from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-shared/color-palette';
 
 describe('participant colors', () => {
   it('is deterministic for a single key', () => {

@@ -1,4 +1,4 @@
-import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
+import type { OpenSloDoc } from '@platform/openslo-shared/model';
 import type { AlertRule } from './alert-rule';
 import { ciWorkflowAlerts } from './ci-workflow-alerts';
 import {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { isSyntheticMonitor } from '@pkgs/auth-inhouse-server-ts/synthetic-monitor';
-import { requestSyntheticMonitorSignIn } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
+import { isSyntheticMonitor } from '@platform/sign-in-inhouse-server/synthetic-monitor';
+import { requestSyntheticMonitorSignIn } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
 import { sessionUserIdOf } from './json-body';
 import {
   API,

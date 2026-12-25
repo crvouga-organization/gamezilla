@@ -1,7 +1,7 @@
-import type { DisplayFrames } from '@libs/game-session-harness-ts/live-network-system';
-import type { DeviceTimers } from '@libs/realtime-scenarios-harness-ts/space-device-timers';
-import { createDeviceTimers } from '@libs/realtime-scenarios-harness-ts/space-device-timers';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { DisplayFrames } from '@product/game-session-harness/live-network-system';
+import type { DeviceTimers } from '@product/space-realtime-scenarios-harness/space-device-timers';
+import { createDeviceTimers } from '@product/space-realtime-scenarios-harness/space-device-timers';
 import { RACE_PLAYERS } from './race-record';
 
 export type RaceLoops = DeviceTimers & {

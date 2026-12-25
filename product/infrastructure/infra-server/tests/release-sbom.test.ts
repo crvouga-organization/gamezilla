@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { fieldOf } from '@libs/infra-server-ts/wire-shape';
-import { releaseSbom } from '@libs/infra-server-ts/worker-deploy';
+import { fieldOf } from '@product/infra-server/wire-shape';
+import { releaseSbom } from '@product/infra-server/worker-deploy';
 
 const UUID_URN =
   /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

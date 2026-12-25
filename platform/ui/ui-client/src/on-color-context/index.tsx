@@ -1,5 +1,5 @@
-import type { OnColorSet } from '@pkgs/ui-root-shared-ts/contrast';
-import { bestOnColor } from '@pkgs/ui-root-shared-ts/contrast';
+import type { OnColorSet } from '@platform/ui-shared/contrast';
+import { bestOnColor } from '@platform/ui-shared/contrast';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createContext, createMemo } from 'solid-js';
 

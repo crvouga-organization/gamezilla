@@ -2,16 +2,16 @@ import {
   type OptimisticCommandPort,
   type OptimisticReadPort,
   runOptimisticBegin,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
+} from '@product/game-matchmaking-client/optimistic-commands';
 import {
   applyOptimisticSearch,
   createOptimisticMatchmaking,
   isOptimisticSearchSettled,
   type OptimisticSearchRow,
-} from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@product/game-matchmaking-client/optimistic-matchmaking';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {

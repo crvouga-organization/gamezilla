@@ -1,5 +1,5 @@
-import { BILLING_OPERATION_REJECTIONS } from '@libs/billing-shared-ts/billing-operations';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { BILLING_OPERATION_REJECTIONS } from '@product/billing-shared/billing-operations';
 
 export type BillingRequestFailure =
   | 'has_membership'

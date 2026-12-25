@@ -1,4 +1,4 @@
-import type { SelectOption } from '@pkgs/ui-root-shared-ts/select-types';
+import type { SelectOption } from '@platform/ui-shared/select-types';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, mocked, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

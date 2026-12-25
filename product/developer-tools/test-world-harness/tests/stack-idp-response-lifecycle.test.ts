@@ -1,6 +1,6 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { ensureStackIdpAccounts } from '@libs/harness-ts/stack-idp-accounts';
+import { ensureStackIdpAccounts } from '@product/test-world-harness/stack-idp-accounts';
 
 test('successful setup responses release every transport body', async () => {
   // regression: stack-idp-setup-response-leak

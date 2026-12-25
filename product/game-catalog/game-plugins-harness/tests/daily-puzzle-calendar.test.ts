@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import {
   type DailyPuzzles,
   dailyDayOf,
   dailyPuzzleIdOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import { present } from './present-value';
 
 function dailyOf(gameId: string): DailyPuzzles {

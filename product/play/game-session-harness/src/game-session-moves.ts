@@ -1,6 +1,6 @@
-import { gameSessionLegalMoves } from '@libs/game-session-shared-ts/game-session-position';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { gameSessionLegalMoves } from '@product/game-session-shared/game-session-position';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readGameSessionProbe } from './game-session-probe';
 import { chooseGameSession, waitGameSessionSettled } from './game-session-ui';
 import type { TurnHarnessGame } from './harness-game';

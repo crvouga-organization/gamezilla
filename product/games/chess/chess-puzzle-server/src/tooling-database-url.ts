@@ -1,15 +1,16 @@
 // @io-wall-ok environment
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
+
+import { assertNonProdDatabaseUrlForTooling } from '@platform/database-url-policy-server/database-url-policy-tooling';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { createScriptSecretStore } from '@platform/secret-store-shared/create-script-secret-store';
+import { resolveSecretsScope } from '@platform/secrets-config-server/secrets-scope';
+import { isProductionEnv } from '@product/infra-shared/env-file';
 import {
   PRODUCTION_ENV_NAMES,
   type SecretsEnv,
   secretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import { assertNonProdDatabaseUrlForTooling } from '@pkgs/database-url-policy-server-ts/database-url-policy-tooling';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
-import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
+} from '@product/infra-shared/envs';
 
 export type ToolingDatabaseUrlArgs = {
   readonly configStore: ObjectStore;

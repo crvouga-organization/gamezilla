@@ -4,7 +4,7 @@ import {
   CHECKOUT_SETTLEMENT_GRACE_MS,
   checkoutSettlementDue,
   pendingCheckoutId,
-} from '@libs/billing-shared-ts/checkout-settlement';
+} from '@product/billing-shared/checkout-settlement';
 
 const checkout = {
   provider: 'stripe',

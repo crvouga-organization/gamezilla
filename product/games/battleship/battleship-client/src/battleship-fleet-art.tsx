@@ -1,15 +1,15 @@
+import type { FleetRosterShip } from '@product/battleship-board-client/encounter';
+import type { Boundary, Vessel } from '@product/battleship-board-client/waters';
 import {
   boardFor,
   type ShipId,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import type {
   Fleet,
   PlacedShip,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
-import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
-import type { FleetRosterShip } from '@pkgs/battleship-board-client-ts/encounter';
-import type { Boundary, Vessel } from '@pkgs/battleship-board-client-ts/waters';
+} from '@product/battleship-shared/battleship-fleet';
+import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
+import type { Shot } from '@product/battleship-shared/battleship-position';
 import { shipName } from './battleship-copy';
 import type { Draft, PlacementPreview } from './battleship-draft';
 

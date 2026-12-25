@@ -1,5 +1,5 @@
-import { letTimePass } from '@libs/harness-ts/actions';
-import { When } from '@libs/harness-ts/define';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { When } from '@product/test-world-harness/define';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

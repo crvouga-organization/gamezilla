@@ -1,11 +1,8 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Message, MessageTag } from '@pkgs/message-shared-ts/message';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Message, MessageTag } from '@platform/message-shared/message';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 export type OutboxSendCtx = {
   readonly tx: SqlTx;

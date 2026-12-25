@@ -1,12 +1,24 @@
+import { t } from '@lingui/core/macro';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { SalvoState } from '@product/battleship-board-client/encounter';
+import type { Water } from '@product/battleship-board-client/waters';
 import {
   cellCoordinates,
   cellLabel,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   availablePowers,
   type BattleshipPosition,
   untargetedCells,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   hasPowers,
   isSalvo,
@@ -14,26 +26,14 @@ import {
   type Round,
   roundCells,
   roundProposal,
-} from '@libs/battleship-shared-ts/battleship-rounds';
+} from '@product/battleship-shared/battleship-rounds';
 import {
   hasDrops,
   salvoProposal,
   salvoShotCount,
-} from '@libs/battleship-shared-ts/battleship-salvo';
-import { radarArea } from '@libs/battleship-shared-ts/battleship-spacing';
-import { t } from '@lingui/core/macro';
-import type { SalvoState } from '@pkgs/battleship-board-client-ts/encounter';
-import type { Water } from '@pkgs/battleship-board-client-ts/waters';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/battleship-shared/battleship-salvo';
+import { radarArea } from '@product/battleship-shared/battleship-spacing';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import {
   createEffect,
   createMemo,

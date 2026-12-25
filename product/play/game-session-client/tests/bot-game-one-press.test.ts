@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import { createMemo, createRoot } from 'solid-js';
 
 type Answer = (choice: GameSessionChoice) => 'refuse' | undefined;

@@ -1,13 +1,13 @@
-import { createServer } from '@libs/app-root-server-ts/create-server';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { createServer } from '@product/app-root-server/create-server';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 export const noRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   read: () => Promise.reject(new Error('no rooms in this test')),

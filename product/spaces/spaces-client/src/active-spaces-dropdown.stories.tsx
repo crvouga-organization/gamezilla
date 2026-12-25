@@ -1,4 +1,4 @@
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

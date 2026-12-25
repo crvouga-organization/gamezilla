@@ -1,11 +1,12 @@
 // @io-wall-ok clock timers
-import { DenseDragExample } from '@libs/numberlink-client-ts/numberlink-drag.example';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { mountApplication } from '@pkgs/ui-root-client-ts/mount';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { mountApplication } from '@platform/ui-client/mount';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { DenseDragExample } from '@product/numberlink-client/numberlink-drag.example';
 import { flush } from 'solid-js';
 
 const time = createHarnessClock();

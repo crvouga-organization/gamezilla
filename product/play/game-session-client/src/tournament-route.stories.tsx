@@ -1,11 +1,11 @@
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import {
   AVERY,
   JORDAN,
   MORGAN,
   ROBIN,
   SAM,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+} from '@product/spaces-client/spaces-story.example';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { inputWithin } from './story-field.example';

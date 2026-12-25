@@ -1,7 +1,7 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { defineSub } from '@product/app-module-shared/manifest';
 
 export async function seedAccount(
   db: SqlClient,

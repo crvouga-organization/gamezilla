@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql } from '@platform/sql-shared/sql';
 import { Parser } from 'node-sql-parser/build/postgresql';
 
 export type SqlAstDialect = 'postgresql' | 'sqlite';

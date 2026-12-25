@@ -1,26 +1,26 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { PlayedPosition } from '@platform/turn-game-shared/game-rules';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import {
   MOVE_FLAG,
   moveFlag,
   moveFrom,
   moveTo,
   moveUci,
-} from '@pkgs/chess-companion-shared-ts/engine-move-code';
-import { engineLegalMoves } from '@pkgs/chess-companion-shared-ts/engine-moves';
+} from '@product/chess-companion-shared/engine-move-code';
+import { engineLegalMoves } from '@product/chess-companion-shared/engine-moves';
 import {
   at,
   KING,
   KNIGHT,
   PAWN,
-} from '@pkgs/chess-companion-shared-ts/engine-piece';
+} from '@product/chess-companion-shared/engine-piece';
 import {
   EnginePosition,
   MAX_LINE,
-} from '@pkgs/chess-companion-shared-ts/engine-position';
-import type { PlayedPosition } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@product/chess-companion-shared/engine-position';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 setDefaultTimeout(30_000);

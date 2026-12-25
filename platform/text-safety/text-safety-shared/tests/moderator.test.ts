@@ -4,9 +4,9 @@ import {
   defineDynamicCheck,
   defineStaticCheck,
   predicateCheck,
-} from '@pkgs/moderation-shared-ts/check';
-import { createModerator } from '@pkgs/moderation-shared-ts/moderator';
-import { defineModerationPolicy } from '@pkgs/moderation-shared-ts/policy';
+} from '@platform/text-safety-shared/check';
+import { createModerator } from '@platform/text-safety-shared/moderator';
+import { defineModerationPolicy } from '@platform/text-safety-shared/policy';
 
 const containsBad = predicateCheck({
   id: 'bad',

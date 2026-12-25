@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
-import {
-  brandMarkSource,
-  renderBrandMark,
-} from '@libs/product-brand-shared-ts/brand-mark';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
-import {
-  BRAND_VISUALS,
-  renderBrandImage,
-} from '@libs/ui-identity-harness-ts/artwork';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { LAUNCH_ICON_PERCENT } from '@pkgs/ui-root-shared-ts/app-icon';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { LAUNCH_ICON_PERCENT } from '@platform/ui-shared/app-icon';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
-} from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-shared/color-palette';
+import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
+import { BRAND_ARTIFACTS } from '@product/product-brand-shared/brand-artifacts';
+import {
+  brandMarkSource,
+  renderBrandMark,
+} from '@product/product-brand-shared/brand-mark';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import {
+  BRAND_VISUALS,
+  renderBrandImage,
+} from '@product/ui-identity-harness/artwork';
 import fc from 'fast-check';
 import sharp from 'sharp';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
@@ -28,12 +28,12 @@ import {
   mobileImages,
 } from './mobile-artwork';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test('every web install image and source icon belongs to the generated catalog', () => {
-  const pwa = 'apps/product-client-ts/public/pwa';
-  const sitePwa = 'apps/product-ts/public/pwa';
-  const source = 'apps/product-client-ts/src';
+  const pwa = 'apps/client/public/pwa';
+  const sitePwa = 'apps/stack/public/pwa';
+  const source = 'apps/client/src';
   const actual = [
     ...readdirSync(join(ROOT, pwa))
       .filter((name) => /\.(png|svg|ico)$/.test(name))
@@ -44,10 +44,10 @@ test('every web install image and source icon belongs to the generated catalog',
     ...readdirSync(join(ROOT, source))
       .filter((name) => name.includes('icon') && name.endsWith('.png'))
       .map((name) => `${source}/${name}`),
-    'apps/product-client-ts/public/favicon.ico',
-    'apps/product-ts/public/favicon.ico',
-    'apps/product-client-swift/src/assets.xcassets/app-icon.appiconset/app-icon.png',
-    'apps/product-client-swift/src/assets.xcassets/brand-mark.imageset/mark.svg',
+    'apps/client/public/favicon.ico',
+    'apps/stack/public/favicon.ico',
+    'apps/client-swift/src/assets.xcassets/app-icon.appiconset/app-icon.png',
+    'apps/client-swift/src/assets.xcassets/brand-mark.imageset/mark.svg',
   ];
   const declared = [
     ...BRAND_IMAGE_ARTIFACTS.map((artifact) => artifact.path),
@@ -100,20 +100,20 @@ test('generated colors and transparency follow configuration across image varian
 // regression: brand-artwork-test-reads-stale-generation
 test('the tests regenerate the artwork they compare under the current identity', () => {
   expect(
-    readTurboTasks(ROOT)['@libs/release-gate-harness-ts#test']?.dependsOn
+    readTurboTasks(ROOT)['@product/release-gate-harness#test']?.dependsOn
   ).toContain('generate:brand-artifacts');
 });
 
 test('createBrandImageRenderer deduplicates identical image specs with byte-identical output', async () => {
   const render = createBrandImageRenderer();
   const a = {
-    path: 'apps/product-ts/public/pwa/apple-icon-180.png',
+    path: 'apps/stack/public/pwa/apple-icon-180.png',
     width: 180,
     height: 180,
     splash: false,
   };
   const b = {
-    path: 'apps/product-client-ts/public/pwa/apple-icon-180.png',
+    path: 'apps/client/public/pwa/apple-icon-180.png',
     width: 180,
     height: 180,
     splash: false,
@@ -140,7 +140,7 @@ describe('configured brand artwork', () => {
 
 describe('brand artwork surfaces', () => {
   test('browser favicons contain a transparent 16 px PNG at the declared offset', async () => {
-    for (const path of ['apps/product-client-ts', 'apps/product-ts']) {
+    for (const path of ['apps/client', 'apps/stack']) {
       const ico = readFileSync(join(ROOT, path, 'public/favicon.ico'));
       expect([...ico.subarray(6, 8)]).toEqual([16, 16]);
       const png = ico.subarray(ico.readUInt32LE(18));

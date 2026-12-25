@@ -151,7 +151,7 @@ describe('deterministic code and injected capabilities are accepted', () => {
     'new Intl.DateTimeFormat("en-US", { timeZone: "UTC" })',
     'new Date(0).toLocaleDateString("en-US", { timeZone: "UTC" })',
     'WebSocket.OPEN',
-    'import type { Clock } from "@pkgs/clock-shared-ts/types"',
+    'import type { Clock } from "@platform/clock-shared/types"',
     'const require = (id: string) => id; require(name)',
     'const seeded = (seed: number) => () => (seed = (seed * 1664525) % 4294967296)',
     'const text = "Date.now() setTimeout fetch process.env"',

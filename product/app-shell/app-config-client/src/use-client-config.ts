@@ -1,18 +1,18 @@
-import type {
-  ClientConfigDbRow,
-  ClientRuntimeConfig,
-} from '@libs/app-config-shared-ts/parse-client-config';
-import {
-  DEFAULT_CLIENT_RUNTIME_CONFIG,
-  parseClientConfigRows,
-} from '@libs/app-config-shared-ts/parse-client-config';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   resolveScreenQueryOpening,
   ScreenQueryOpening,
-} from '@pkgs/sync-engine-client-ts/screen-query-opening';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/screen-query-opening';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type {
+  ClientConfigDbRow,
+  ClientRuntimeConfig,
+} from '@product/app-config-shared/parse-client-config';
+import {
+  DEFAULT_CLIENT_RUNTIME_CONFIG,
+  parseClientConfigRows,
+} from '@product/app-config-shared/parse-client-config';
 import {
   type Accessor,
   createContext,

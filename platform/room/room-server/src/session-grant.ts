@@ -1,7 +1,4 @@
-import {
-  type RoomError,
-  sessionExpired,
-} from '@pkgs/room-root-shared-ts/types';
+import { type RoomError, sessionExpired } from '@platform/room-shared/types';
 
 export function sessionGrantValid(
   grants: readonly string[],

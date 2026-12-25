@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { report } from '../tool-reports';
 
 function prodSql(form: FormData) {
@@ -9,7 +9,7 @@ function prodSql(form: FormData) {
     throw new SetupError('Give max rows as a whole number.');
   return [
     'bun',
-    'pkgs/sql-cli-prod-server-ts/src/cli-io.ts',
+    'platform/sql/sql-cli-prod-server/src/cli-io.ts',
     '--json',
     ...(maxRows === '' ? [] : ['--max-rows', maxRows]),
     sql,

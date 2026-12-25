@@ -2,9 +2,10 @@ import { join } from 'node:path';
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const authority = 'libs/game-session-shared-ts/src/simulation-authority.ts';
+const authority =
+  'product/play/game-session-shared/src/simulation-authority.ts';
 const test = 'tests/concurrent-live-rooms.test.ts';
 const restart = /\(fail\) authority restart preserves committed gameplay/;
 const load = /\(fail\) concurrent live games isolate seats/;
@@ -27,7 +28,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'reuse-epoch-on-authority-restart',
-    file: 'libs/game-session-shared-ts/src/simulation-session-launch.ts',
+    file: 'product/play/game-session-shared/src/simulation-session-launch.ts',
     test,
     evidence: restart,
     find: '(view.execution?.generation ?? 0) + 1',
@@ -44,7 +45,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'double-snapshot-fanout',
-    file: 'libs/game-session-shared-ts/src/simulation-session-runtime.ts',
+    file: 'product/play/game-session-shared/src/simulation-session-runtime.ts',
     test,
     evidence: load,
     find: 'this.ports.broadcast(frame.message, frame.audience);',
@@ -57,11 +58,11 @@ export const sessionCampaign = {
   entry: import.meta,
   flags: [
     '--tsconfig-override',
-    join(import.meta.dirname, '../../../tsconfig.json'),
+    join(import.meta.dirname, '../../../../tsconfig.json'),
     '--conditions=browser',
     '--conditions=development',
     '--preload',
-    '@pkgs/bun-test-solid-client-ts/preload',
+    '@platform/bun-test-solid-client/preload',
   ],
   mutants,
 };

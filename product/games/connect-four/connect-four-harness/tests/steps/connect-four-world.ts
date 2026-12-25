@@ -1,9 +1,9 @@
-import type { ConnectFourSetup } from '@libs/connect-four-harness-ts/connect-four-actions';
+import type { ConnectFourSetup } from '@product/connect-four-harness/connect-four-actions';
 import {
   connectFourView,
   establishConnectFour,
-} from '@libs/connect-four-harness-ts/connect-four-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/connect-four-harness/connect-four-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type FourWorld = Pick<HarnessWorld, 's' | 'memo'>;
 

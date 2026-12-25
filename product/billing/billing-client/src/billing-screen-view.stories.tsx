@@ -1,6 +1,6 @@
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BillingRequestError } from './billing-request-error';

@@ -1,18 +1,18 @@
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
+} from '@product/profile-harness/profile-actions';
 import {
   nameEveryoneSeesOf,
   readProfileTabUsername,
-} from '@libs/profile-harness-ts/profile-ui-reads';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+} from '@product/profile-harness/profile-ui-reads';
+import { searchUsername } from '@product/search-harness/search-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { actorUsername } from '@product/test-world-harness/run-scope';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { addFriend } from './friends-actions';
 import { pendingRequestStored } from './relationship-reads';
 

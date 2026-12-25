@@ -1,6 +1,6 @@
-import { ensureDeviceMutation } from '@libs/auth-shared-ts/ensure-device-mutation';
-import { wallWebUserAgent } from '@pkgs/device-client-ts/wall-web-device';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
+import { wallWebUserAgent } from '@platform/device-client/wall-web-device';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { ensureDeviceMutation } from '@product/auth-shared/ensure-device-mutation';
 
 export type DeviceSnapshot = {
   readonly platform: string | null;

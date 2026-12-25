@@ -1,5 +1,5 @@
 import { test } from 'bun:test';
-import { gameBotLaws } from '@libs/game-session-harness-ts/game-bot-laws';
+import { gameBotLaws } from '@product/game-session-harness/game-bot-laws';
 import { forEveryTurnGame } from '../game-suite';
 
 forEveryTurnGame(import.meta.path, (game) => {

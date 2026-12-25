@@ -1,12 +1,12 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
-} from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { assertUuid } from '@platform/uuid-shared/uuid';
 import { AccountDeviceMembership } from './account-device-membership';
 import { assertDeviceId } from './device-id';
 

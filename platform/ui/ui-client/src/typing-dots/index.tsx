@@ -1,6 +1,6 @@
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { cssPx } from '@platform/ui-shared/css-px';
 
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { useThemeTokens } from '../theme-context/index';

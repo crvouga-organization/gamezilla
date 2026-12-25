@@ -1,15 +1,15 @@
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
 import type {
   AfterUserChangeCommitted,
   AuthProvider,
   AuthProviderEnv,
   AuthProviderModule,
-} from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sign-in-shared/auth-provider-module';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type { DeploymentProtection } from './env';
 import { requireRequestStore } from './request-scope';
 import { ApiSecretName } from './secret-names';

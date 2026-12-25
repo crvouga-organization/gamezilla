@@ -1,4 +1,3 @@
-import { chosen, drawsFrom } from '@libs/game-scenarios-harness-ts/draws';
 import type {
   DealtHandsRules,
   GameCommitments,
@@ -7,7 +6,8 @@ import type {
   GameSide,
   HandsResolution,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { chosen, drawsFrom } from '@product/game-scenarios-harness/draws';
 
 export type Secret = GameSetups | string | null;
 

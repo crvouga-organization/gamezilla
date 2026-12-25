@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
 
 test('a cold product-server import does not evaluate game plugins', async () => {
   const child = spawnOwned(

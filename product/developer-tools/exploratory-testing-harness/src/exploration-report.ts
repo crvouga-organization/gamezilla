@@ -1,5 +1,5 @@
-import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import { parseScenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
 import * as z from 'zod';
 
 export const SHARD_SCHEMA = 'exploration-shard';

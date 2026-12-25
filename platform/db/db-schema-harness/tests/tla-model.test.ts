@@ -3,8 +3,8 @@ import {
   runTlc,
   TLC_TIMEOUT_MS,
   type TlcOutcome,
-} from '@pkgs/db-schema-root-harness-ts/tla-models';
-import { resolveToolchain } from '@pkgs/db-schema-root-harness-ts/toolchain';
+} from '@platform/db-schema-harness/tla-models';
+import { resolveToolchain } from '@platform/db-schema-harness/toolchain';
 
 const toolchain = resolveToolchain();
 const TEST_TIMEOUT_MS = TLC_TIMEOUT_MS + 60_000;

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
   FeedbackRecorder,
   type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 
 import { flush } from 'solid-js';
 import { renderBoard } from './render';

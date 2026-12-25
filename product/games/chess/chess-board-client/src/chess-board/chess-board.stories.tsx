@@ -1,6 +1,6 @@
-import { boardThemePreset } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { boardThemePreset } from '@product/chess-board-shared/board-theme';
 import type { ComponentProps } from '@solidjs/web';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {

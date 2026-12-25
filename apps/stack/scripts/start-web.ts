@@ -3,9 +3,9 @@
 import type { ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { spawnOwned as spawn } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { spawnOwned as spawn } from '@platform/dev-owner-server/dev-owner-spawn';
+import { createLogger } from '@platform/logger-shared/logger';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { waitForHttp } from './free-port';
 import { localProcessEnv } from './local-process-env';
 import {
@@ -18,7 +18,7 @@ export const REPO_ROOT = join(import.meta.dir, '../../..');
 const PRODUCT_DEV_ARGS = [
   'run',
   '--cwd',
-  'apps/product-ts',
+  'apps/stack',
   'vite',
   '--',
   '--host',
@@ -26,7 +26,7 @@ const PRODUCT_DEV_ARGS = [
 ] as const;
 const PRODUCT_VITE_BIN = join(
   REPO_ROOT,
-  'apps/product-ts/node_modules/vite/bin/vite.js'
+  'apps/stack/node_modules/vite/bin/vite.js'
 );
 
 const childLog = createLogger({
@@ -115,7 +115,7 @@ export async function startWeb(
   buildDir?: string
 ): Promise<ChildProcess> {
   const useNode = existsSync(PRODUCT_VITE_BIN);
-  const cwd = useNode ? join(REPO_ROOT, 'apps/product-ts') : REPO_ROOT;
+  const cwd = useNode ? join(REPO_ROOT, 'apps/stack') : REPO_ROOT;
   const env = webEnvironment(args);
   const lockOptions = buildDir ? ['--bypass-lock'] : [];
   const output = buildDir ?? browserTestOutput(args, useNode);

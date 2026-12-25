@@ -2,8 +2,8 @@ import { expect, mock, test } from 'bun:test';
 import {
   type BlockSteps,
   runBlock,
-} from '@libs/friends-harness-ts/setup-block';
-import type { DeviceMutations } from '@libs/harness-ts/webview-mutations';
+} from '@product/friends-harness/setup-block';
+import type { DeviceMutations } from '@product/test-world-harness/webview-mutations';
 
 const BLOCK_ID = 'abcddcba-0000-4000-8000-000000000001';
 const POLL_ATTEMPTS = 5;

@@ -1,26 +1,26 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { forgetReads } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { forgetReads } from '@platform/sync-engine-shared/define-mutation';
 import {
   isMutationError,
   mutationErrorToFailure,
-} from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-shared/failures';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
-} from '@pkgs/sync-engine-shared-ts/managed-columns';
+} from '@platform/sync-engine-shared/managed-columns';
 import type {
   MutationDb,
   MutationEnv,
   MutationFailure,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { mutationAppliedId } from '@pkgs/sync-engine-shared-ts/tables';
-import { topicMapCtxFromEnv } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { WrappedMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/mutations-types';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
+import { topicMapCtxFromEnv } from '@platform/sync-engine-shared/topic-map';
+import type { WrappedMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import {
   acceptServerMutation,
   conflictsWithAcceptedOperation,

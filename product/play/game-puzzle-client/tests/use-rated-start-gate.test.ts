@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'bun:test';
-import { createRatedStartGate } from '@libs/game-puzzle-client-ts/use-rated-start-gate';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Decision } from '@platform/policy-shared/decision';
+import { createRatedStartGate } from '@product/game-puzzle-client/use-rated-start-gate';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 const ALLOWED: Decision = { allowed: true, policyVersion: 'test' };

@@ -4,23 +4,23 @@ import {
   type LiveTarget,
   openDevice,
   readLocation,
-} from '@apps/product-ts/live-browser';
+} from '@apps/stack/live-browser';
 import {
   actOnLiveDevice,
   type LiveDevices,
   navigateLiveDevice,
   requireDevice,
-} from '@apps/product-ts/live-journey-devices';
-import { prepareCriticalJourneyAccess } from '@apps/product-ts/prepare-critical-journey-access';
+} from '@apps/stack/live-journey-devices';
+import { prepareCriticalJourneyAccess } from '@apps/stack/prepare-critical-journey-access';
 import {
   atTabShell,
   confirmSignedIn,
-} from '@libs/runtime-harness-ts/journey-gestures';
+} from '@product/app-shell-harness/journey-gestures';
 import type {
   JourneyAccess,
   JourneyPeerDevice,
-} from '@libs/runtime-harness-ts/journey-types';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
+} from '@product/app-shell-harness/journey-types';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 
 export function liveJourneyPeerDevice(
   target: LiveTarget,

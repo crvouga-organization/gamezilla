@@ -3,8 +3,8 @@ import {
   createBrowserObjectStore,
   wallCacheStorage,
   wallOpfsRoot,
-} from '@pkgs/object-store-opfs-client-ts/wall-browser-fs';
-import { createMemoryOpfsRoot } from '@pkgs/object-store-opfs-shared-ts/memory-opfs';
+} from '@platform/object-store-opfs-client/wall-browser-fs';
+import { createMemoryOpfsRoot } from '@platform/object-store-opfs-shared/memory-opfs';
 
 type MutableGlobals = { navigator?: unknown; caches?: unknown };
 const g: MutableGlobals = globalThis;

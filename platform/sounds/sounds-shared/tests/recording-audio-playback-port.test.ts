@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-playback-port';
 
 // regression: puzzle-sounds-observed-on-wrong-device
 test('recording retains the device playback history after replacement and removal', async () => {

@@ -1,40 +1,40 @@
 // @io-wall-ok timers
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
-import type { AppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import { createAppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
-import { LocalIdentityProvider } from '@libs/app-root-client-ts/identity-context';
-import { useSyncEngineBootViews } from '@libs/app-root-client-ts/use-sync-engine-boot-views';
-import { createAppBearerTokenStore } from '@libs/app-root-shared-ts/auth-client-storage';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { createInMemoryAuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
+import type { AppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { AppCompositionProvider } from '@product/app-root-client/app-subs-context';
+import { LocalIdentityProvider } from '@product/app-root-client/identity-context';
+import { useSyncEngineBootViews } from '@product/app-root-client/use-sync-engine-boot-views';
+import { createAppBearerTokenStore } from '@product/app-root-shared/auth-client-storage';
 import {
   TEST_LOCAL_SQL_GLOBAL,
   type TestLocalSql,
-} from '@libs/app-root-shared-ts/test-local-sql';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+} from '@product/app-root-shared/test-local-sql';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/auth-shared/auth-storage-keys';
 import { render } from '@solidjs/testing-library';
 import { clientEnvDouble } from './client-env-double';
 import { STORAGE_FAULT_NAMES } from './storage-fault-names';

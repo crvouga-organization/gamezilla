@@ -1,6 +1,6 @@
-import { userWritten } from '@libs/moderation-shared-ts/user-written';
-import { playStyleSchema } from '@libs/profile-shared-ts/social-types';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { userWritten } from '@product/moderation-shared/user-written';
+import { playStyleSchema } from '@product/profile-shared/social-types';
 import * as z from 'zod';
 import { USER_SEARCH_MAX_RESULTS } from './user-search-types';
 

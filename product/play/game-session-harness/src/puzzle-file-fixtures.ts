@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
 
 export type PuzzleFileFixtures = {
   readonly header: string;

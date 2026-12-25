@@ -1,6 +1,6 @@
-import { ScreenExampleFrame } from '@pkgs/ui-root-client-ts/fixtures/screen-example-frame';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-frame';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameBoardStage } from '../game-board-stage/index';
 import { GameScreen } from '../game-screen/index';

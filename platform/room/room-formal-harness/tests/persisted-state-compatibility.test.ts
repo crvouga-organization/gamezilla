@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 import {
   currentGoldenLog,
   readGoldenLog,
-} from '@pkgs/room-formal-harness-ts/golden-log';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-formal-harness/golden-log';
+import { gameRoomModule } from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import type { RoomState } from '@platform/room-shared/types';
 
 test('a log committed by an earlier release still hydrates to the same state', async () => {
   const golden = readGoldenLog();

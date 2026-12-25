@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
-import { HttpOtlpExporter } from '@pkgs/observability-runtime-shared-ts/http-otlp-exporter';
-import { workerExporterOptions } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { HttpOtlpExporter } from '@platform/observability-runtime-shared/http-otlp-exporter';
+import { workerExporterOptions } from '@platform/observability-runtime-shared/worker-exporters';
 
 const base = {
   serviceName: 'fixture',

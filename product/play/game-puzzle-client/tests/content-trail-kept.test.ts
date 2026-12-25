@@ -3,7 +3,7 @@ import {
   type ContentSubject,
   decodeContentTrail,
   encodeContentTrail,
-} from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/puzzle-draft-client/content-places';
 
 // regression: puzzle-pack-screen-lost-on-refresh
 test('an opened pack is still open after a refresh', () => {

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 import { oneOf, weighted } from './arguments';
 import {
   atEveryMoment,
@@ -354,7 +354,7 @@ const PUZZLES = {
   needs: ['virtualTime'],
   guarantee: 'safety',
   severity: 'high',
-  basis: 'specs/play/puzzle-rating.feature',
+  basis: 'product/play/specs/puzzle-rating.feature',
 } as const;
 
 export const PUZZLE_INVARIANTS: readonly CommandInvariant[] = [

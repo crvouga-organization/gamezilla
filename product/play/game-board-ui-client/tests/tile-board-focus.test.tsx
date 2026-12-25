@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
+import { TileBoard } from '@product/game-board-ui-client/tile-board';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "standard": "libs/tools-harness-ts/scripts/p10-rules.ts",
+  "standard": "platform/build/workspace-cli-harness/scripts/p10-rules.ts",
   "rules": {
     "1": {
       "title": "Simple control flow",
@@ -15,7 +15,7 @@
           "check": "nursery/useExhaustiveSwitchCases and suspicious/noImportCycles at error"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/dbc-type-check.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/dbc-type-check.ts",
           "check": "DBC-10-EXHAUSTIVE-UNION rejects silent default branches on closed unions via TypeScript TypeChecker"
         }
       ],
@@ -43,11 +43,11 @@
         { "analyzer": "P10-2-UNBOUNDED-LOOP" },
         { "analyzer": "P10-2-FOR-IN" },
         {
-          "existing": "pkgs/async-root-shared-ts/src/bounded-iteration.ts",
+          "existing": "platform/std/async-shared/src/bounded-iteration.ts",
           "check": "boundedWalk, boundedAttempts and boundedAttemptsAsync are the shared bounded primitives"
         },
         {
-          "existing": "pkgs/async-root-shared-ts/src/fetch-with-retry.ts",
+          "existing": "platform/std/async-shared/src/fetch-with-retry.ts",
           "check": "network retries are bounded"
         }
       ],
@@ -68,15 +68,15 @@
       "title": "Bounded resource consumption",
       "mechanisms": [
         {
-          "existing": "libs/tools-harness-ts/scripts/determinism-policy.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/determinism-policy.ts",
           "check": "timers and I/O are reached only through declared capabilities"
         },
         {
-          "existing": "pkgs/room-formal-harness-ts/formal/assurance-case.json",
+          "existing": "platform/room/room-formal-harness/formal/assurance-case.json",
           "check": "room storage reads and frames are bounded with proofs and mutants"
         },
         {
-          "existing": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+          "existing": "platform/db/db-schema-harness/formal/assurance-case.json",
           "check": "reconciliation is bounded with an assurance case"
         }
       ],
@@ -125,11 +125,11 @@
           "check": "noUncheckedIndexedAccess and exactOptionalPropertyTypes"
         },
         {
-          "existing": "pkgs/assert-root-shared-ts/src/hot-asserts.ts",
+          "existing": "platform/std/assert-shared/src/hot-asserts.ts",
           "check": "production-retained assertions"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/dbc-rules.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/dbc-rules.ts",
           "check": "DBC-1 through DBC-11 enforce canonical assertions, purity, ordering, postcondition path coverage, numeric/allocation bounds, stateful class invariants, and contract regression detection"
         }
       ],
@@ -156,7 +156,7 @@
           "check": "style/useConst and suspicious/noVar"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/package-boundaries.ts",
           "check": "package and layer import boundaries"
         },
         {
@@ -216,11 +216,11 @@
         { "analyzer": "P10-8-ENUM" },
         { "analyzer": "P10-8-NAMESPACE" },
         {
-          "existing": "libs/tools-harness-ts/scripts/determinism-uses.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/determinism-uses.ts",
           "check": "computed module specifiers and computed global access need a declared dynamic capability"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/generated-conflicts.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/generated-conflicts.ts",
           "check": "generated files are derived by scripts and rebuilt rather than merged by hand"
         }
       ],
@@ -241,7 +241,7 @@
       "title": "Explicit references, ownership and dependencies",
       "mechanisms": [
         {
-          "existing": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/package-boundaries.ts",
           "check": "unauthorized cross-layer imports"
         },
         {
@@ -249,11 +249,11 @@
           "check": "suspicious/noImportCycles and correctness/noUndeclaredDependencies at error"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/determinism-policy.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/determinism-policy.ts",
           "check": "side effects pass through declared ports and entry points"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/platform-boundaries.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/platform-boundaries.ts",
           "check": "platform capabilities live behind the design system and device port"
         }
       ],
@@ -286,7 +286,7 @@
           "check": "p10-config-policy.ts requires denyWarnings and rejects warning-level rules"
         },
         {
-          "existing": "libs/tools-harness-ts/scripts/source-comments.ts",
+          "existing": "platform/build/workspace-cli-harness/scripts/source-comments.ts",
           "check": "suppression comments are accepted only from the central register in p10-policy.ts"
         },
         {

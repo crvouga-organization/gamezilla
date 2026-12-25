@@ -1,4 +1,4 @@
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+import type { Random } from '@platform/uuid-shared/create-id';
 import type { Chess, Move, Square } from 'chess.js';
 import { playablePosition } from './chess-position';
 

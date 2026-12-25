@@ -175,7 +175,7 @@ function noteUnresolved(
     makeIssue(
       { path: frame.path, source: frame.source, node: frame.node.tag },
       'sql-unresolved-tag',
-      'sql tag does not resolve to @pkgs/sql-root-shared-ts/sql. Import that symbol so the statement is checked.'
+      'sql tag does not resolve to @platform/sql-shared/sql. Import that symbol so the statement is checked.'
     )
   );
 }

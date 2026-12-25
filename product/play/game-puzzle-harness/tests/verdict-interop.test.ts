@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createContentDraft } from '@libs/game-puzzle-harness-ts/content-actions';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { outcome } from '@pkgs/sync-engine-harness-ts/sync-observations';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { outcome } from '@platform/sync-engine-harness/sync-observations';
+import { createContentDraft } from '@product/game-puzzle-harness/content-actions';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 
 // regression: puzzle-content-harness-unpolled-verdict
 // regression: puzzle-content-ports-lost-on-replay

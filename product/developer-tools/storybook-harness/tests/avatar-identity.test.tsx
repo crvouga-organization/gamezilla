@@ -5,15 +5,15 @@ import {
   avatarInitials,
   avatarTone,
   YOUR_AVATAR_TONE,
-} from '@pkgs/ui-root-client-ts/avatar';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@platform/ui-client/avatar';
+import { COLOR_PALETTE } from '@platform/ui-shared/color-palette';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   compositeOver,
   contrastRatio,
   parseColor,
-} from '@pkgs/ui-root-shared-ts/contrast';
-import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
+} from '@platform/ui-shared/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@platform/ui-shared/css-color';
 import { cssOf, mustQuery, renderUi } from './render';
 
 const TEXT = 4.5;

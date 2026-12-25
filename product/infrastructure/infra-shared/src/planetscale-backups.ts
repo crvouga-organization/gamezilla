@@ -1,4 +1,4 @@
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 import * as z from 'zod';
 import type { EnvFile } from './env-file';
 import { GLOBAL } from './global';

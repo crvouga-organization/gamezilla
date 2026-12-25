@@ -1,5 +1,5 @@
-import { AUTH_BEARER_STORAGE_KEY } from '@libs/app-root-shared-ts/auth-client-storage';
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
+import { AUTH_BEARER_STORAGE_KEY } from '@product/app-root-shared/auth-client-storage';
 
 export async function injectWebViewSnapshotAuth(args: {
   readonly view: {

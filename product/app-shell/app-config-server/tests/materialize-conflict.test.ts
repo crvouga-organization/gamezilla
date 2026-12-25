@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import type { DesiredClientConfig } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import { EnsureClientConfigMaterialized } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
+} from '@platform/sql-client-shared/statement-cache';
+import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
+import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 
 const desired: DesiredClientConfig = {
   kind: 'complete',

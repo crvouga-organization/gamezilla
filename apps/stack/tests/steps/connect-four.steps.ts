@@ -1,8 +1,8 @@
-import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
 import {
   observeGameJourney,
   playGameJourney,
-} from '@libs/runtime-harness-ts/game-journey';
+} from '@product/app-shell-harness/game-journey';
+import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-four-playable';
 import { Then, When } from './define';
 
 When('the team checks Connect Four in this environment', async (w) => {

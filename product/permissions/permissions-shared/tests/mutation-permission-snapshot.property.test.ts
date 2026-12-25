@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decideInMutation,
   requireInMutation,
-} from '@libs/permissions-shared-ts/mutation-permission';
+} from '@product/permissions-shared/mutation-permission';
 import {
   decideInMutationSnapshot,
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import fc from 'fast-check';
 import {
   refusal,

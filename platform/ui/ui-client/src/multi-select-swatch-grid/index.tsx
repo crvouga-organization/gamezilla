@@ -1,8 +1,8 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { arraysEqualAsSets } from '@pkgs/ui-root-shared-ts/arrays-equal-as-sets';
-import { colorVar } from '@pkgs/ui-root-shared-ts/colors-types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { arraysEqualAsSets } from '@platform/ui-shared/arrays-equal-as-sets';
+import { colorVar } from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Checkbox } from '@ui-sdk/solid/checkbox';

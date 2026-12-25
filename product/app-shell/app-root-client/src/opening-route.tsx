@@ -1,9 +1,9 @@
-import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
-import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
+import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
 import {
   OpeningStage,
   useBrowserOpening,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createComponent } from 'solid-js';
 

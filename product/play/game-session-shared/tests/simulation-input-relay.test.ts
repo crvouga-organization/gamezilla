@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { SimulationAuthority } from '@libs/game-session-shared-ts/simulation-authority';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { SimulationAuthority } from '@product/game-session-shared/simulation-authority';
 import {
   SimulationInputRelayed,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
+} from '@product/game-simulation-shared/simulation-messages';
 import { raceSimulation } from './reference-simulation';
 
 const EPOCH = 'race-round-1';

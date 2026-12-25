@@ -1,7 +1,7 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
 import { readAttemptPosition, readContentAttempt } from './attempt-store';

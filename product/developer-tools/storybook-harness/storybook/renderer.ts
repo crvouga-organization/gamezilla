@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
+} from '@platform/ui-testing-bun-webview-server/chrome-for-testing';
 
 function storybookRenderer(): string {
   if (process.platform === 'linux' && process.arch === 'arm64') {

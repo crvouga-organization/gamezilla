@@ -1,19 +1,19 @@
-import { pauseRaceForEverybody } from '@libs/game-session-harness-ts/live-network-system';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
+} from '@platform/deterministic-scenario-shared/system-target';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
 import {
   CONNECTION_FAULTS,
   FAR_AWAY,
   observeConnections,
-} from '@pkgs/room-root-harness-ts/connection-faults';
-import { invariants } from '@pkgs/room-root-harness-ts/observations';
-import { recoverAll } from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/connection-faults';
+import { invariants } from '@platform/room-harness/observations';
+import { recoverAll } from '@platform/room-harness/room-actions';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { pauseRaceForEverybody } from '@product/game-session-harness/live-network-system';
 import { acceptsRaceStep, RACE_ACTIONS } from './race-actions';
 import { RACE_INVARIANTS } from './race-invariants';
 import { RACE_PLAYERS, RACE_SIDES } from './race-record';
@@ -83,14 +83,14 @@ export function raceTarget(parts: RaceParts = {}): SystemTarget<RaceWorld> {
     title: 'Live games: two players and a watcher in one race',
     domain: 'multiplayer',
     sources: [
-      'libs/game-simulation-shared-ts',
-      'libs/game-session-shared-ts',
-      'libs/game-session-client-ts',
-      'libs/game-session-harness-ts',
-      'libs/spaces-shared-ts',
-      'pkgs/room-root-client-ts',
-      'pkgs/room-root-server-ts',
-      'pkgs/room-root-harness-ts',
+      'product/play/game-simulation-shared',
+      'product/play/game-session-shared',
+      'product/play/game-session-client',
+      'product/play/game-session-harness',
+      'product/spaces/spaces-shared',
+      'platform/room/room-client',
+      'platform/room/room-server',
+      'platform/room/room-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

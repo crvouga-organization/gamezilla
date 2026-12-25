@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { ownExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
-import { billingSummary } from '@libs/billing-shared-ts/billing-summary-query';
-import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createSubscriptionProviders,
   type SubscriptionProviders,
-} from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/payments-shared/providers';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createExternalReads } from '@platform/sync-engine-server/external-reads';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { ownExternalAccounts } from '@product/auth-shared/own-external-accounts-query';
+import { billingSummary } from '@product/billing-shared/billing-summary-query';
+import { mySubscription } from '@product/billing-shared/my-subscription-query';
 import { billingSummaryRunner } from '../src/billing-summary-runner';
 import { dbScope, offerBilling } from './billing-db';
 import { linkCustomer, stubProvider } from './stub-provider';

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 const operationObjects = new AsyncLocalStorage<ObjectStore>();
 

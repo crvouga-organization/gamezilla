@@ -1,8 +1,11 @@
-import { partition } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { deviceMemberIdOf } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { partition } from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { deviceMemberIdOf } from '@product/test-world-harness/identity';
 import { askToJoinWithoutAnswer } from './space-join-interruption';
 
 async function joinAccepted(

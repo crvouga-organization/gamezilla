@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { runLiveMatchCommand } from '@libs/game-matchmaking-shared-ts/live-match-command';
+import { present } from '@platform/assert-shared/present';
+import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
 import {
   MATCH_AWAY_CLAIM_MS,
   matchPresence,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   matchRoomGame,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { GAME_SESSION_AWAY_CLAIM_MS } from '@libs/game-session-shared-ts/game-session-refusal';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-matchmaking-shared/match-room';
+import { GAME_SESSION_AWAY_CLAIM_MS } from '@product/game-session-shared/game-session-refusal';
 import {
   createAuthoritativeFixture,
   MINI_CHESS,

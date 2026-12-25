@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
+import { Button } from '@platform/ui-client/button';
+import { createFocusTarget } from '@platform/ui-client/focus';
 import { render } from '@solidjs/testing-library';
 import { createSignal, For, flush, Show } from 'solid-js';
 

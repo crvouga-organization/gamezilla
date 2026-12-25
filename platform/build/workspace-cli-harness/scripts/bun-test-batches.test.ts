@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   batchArguments,
   missingTestResults,
@@ -22,8 +22,8 @@ import { assignedTests } from './verify-unit-batches';
 import { repositoryWorkspace } from './workspace-model';
 
 const plain = (directory: string) => ({ directory, command: 'bun test tests' });
-const clock = plain('pkgs/clock-shared-ts');
-const equal = plain('pkgs/equal-shared-ts');
+const clock = plain('platform/std/clock-shared');
+const equal = plain('platform/std/equal-shared');
 const task = (directory: string): PlannedTask => ({
   taskId:
     present(repositoryWorkspace().byDir.get(directory), directory).name +
@@ -38,7 +38,7 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   const groups = testBatches([
     clock,
     equal,
-    plain('libs/game-session-formal-harness-ts'),
+    plain('product/play/game-session-formal-harness'),
     { ...equal, command: 'bun test --preload custom tests' },
   ]);
   expect(groups).toHaveLength(3);
@@ -46,9 +46,9 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   const split = testBatches([
     clock,
     equal,
-    plain('pkgs/keyword-shared-ts'),
-    plain('pkgs/message-shared-ts'),
-    plain('pkgs/room-root-shared-ts'),
+    plain('platform/std/keyword-shared'),
+    plain('platform/std/message-shared'),
+    plain('platform/room/room-shared'),
   ]);
   expect(split.map((group) => group.length)).toEqual([4, 1]);
   expect(batchArguments([clock, equal], 'cases.xml')).toEqual([
@@ -181,11 +181,11 @@ test('shared Bun runs both packages in one PID, isolates globals and propagates 
 });
 
 test('expensive DOM setup stays package-local and instrumented Solid retains its coverage denominator', () => {
-  const directory = 'libs/auth-client-ts';
+  const directory = 'product/auth/auth-client';
   const command = jsonRecordField(
     JSON.parse(
       readFileSync(
-        join(import.meta.dirname, '../../..', directory, 'package.json'),
+        join(import.meta.dirname, '../../../..', directory, 'package.json'),
         'utf8'
       )
     ),
@@ -194,7 +194,7 @@ test('expensive DOM setup stays package-local and instrumented Solid retains its
   if (typeof command !== 'string') throw new Error('Missing Solid test');
   const solid = [
     { directory, command },
-    { directory: 'libs/profile-client-ts', command },
+    { directory: 'product/profile/profile-client', command },
   ];
   expect(testBatches(solid)).toHaveLength(1);
   expect(testBatches([...solid, clock, equal], true)).toHaveLength(3);

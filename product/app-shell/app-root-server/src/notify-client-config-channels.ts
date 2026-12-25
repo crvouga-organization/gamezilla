@@ -1,8 +1,8 @@
-import { clientConfigTopic } from '@libs/app-config-shared-ts/sync-topics';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 
 export async function notifyClientConfigChannels(
   label: string,

@@ -1,10 +1,10 @@
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Emblem } from '@platform/ui-semantic-client/semantic-identity';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SpaceHostNameText } from './space-host-name-text';

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useFeedbackDelivery } from '@libs/billing-client-ts/use-feedback-delivery';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { useFeedbackDelivery } from '@product/billing-client/use-feedback-delivery';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';

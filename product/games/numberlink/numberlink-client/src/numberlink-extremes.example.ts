@@ -1,4 +1,4 @@
-import type { NumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-types';
+import type { NumberlinkDefinition } from '@product/numberlink-shared/numberlink-types';
 
 export const DENSE_NUMBERLINK: NumberlinkDefinition = {
   format: 1,

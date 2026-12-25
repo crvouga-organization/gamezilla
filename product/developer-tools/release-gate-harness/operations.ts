@@ -1,4 +1,4 @@
-import type { AgentTool } from '@pkgs/os-server-ts/tool-form';
+import type { AgentTool } from '@platform/os-server/tool-form';
 
 const operations = {
   ads: async () => (await import('./scripts/google-ads-setup')).googleAdsTool(),

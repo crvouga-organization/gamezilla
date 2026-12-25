@@ -3,12 +3,12 @@ import {
   goBackInGame,
   openGameChoice,
   switchSpaceGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
-import { QUORIDOR_HARNESS_GAME } from '@libs/quoridor-harness-ts/quoridor-harness-game';
+} from '@product/game-session-harness/game-navigation';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
+import { QUORIDOR_HARNESS_GAME } from '@product/quoridor-harness/quoridor-harness-game';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
 const startBotGame = scenarioAction({

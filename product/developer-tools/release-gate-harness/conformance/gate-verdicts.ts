@@ -3,21 +3,21 @@
 import {
   SECRETS_RANGE_ENV,
   secretsScanRange,
-} from '@libs/tools-harness-ts/secrets-scan-range';
+} from '@platform/workspace-cli-harness/secrets-scan-range';
 import {
   flattenVerifyAggregators,
   hasRemoteCreds,
   resolveCacheFlag,
   turboChildEnv,
-} from '@libs/tools-harness-ts/turbo-ci-run';
-import type { RunPlan } from '@libs/tools-harness-ts/turbo-preflight';
+} from '@platform/workspace-cli-harness/turbo-ci-run';
+import type { RunPlan } from '@platform/workspace-cli-harness/turbo-preflight';
 import {
   dryRunPlan,
   localCacheFlag,
   resolveRemoteHits,
   wallArtifactQuery,
-} from '@libs/tools-harness-ts/turbo-preflight';
-import { workspaceGlobs } from '@libs/tools-harness-ts/workspace-globs';
+} from '@platform/workspace-cli-harness/turbo-preflight';
+import { workspaceGlobs } from '@platform/workspace-cli-harness/workspace-globs';
 import { REPO_ROOT } from '../scripts/spec-constants';
 import type { TaskVerdict } from './evaluate';
 

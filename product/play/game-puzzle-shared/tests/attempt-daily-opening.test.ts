@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import {
+  FIRST_DAILY_DAY,
+  UTC_DAY_MS,
+} from '@platform/turn-game-shared/daily-puzzles';
+import {
   type AttemptLibrary,
   chooseAttemptOpening,
   readAttemptLibrary,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import {
-  FIRST_DAILY_DAY,
-  UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@product/game-puzzle-shared/attempt-library';
 import {
   dailyWorld,
   EDITIONS,

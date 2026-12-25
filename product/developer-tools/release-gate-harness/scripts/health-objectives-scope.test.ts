@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   optionalOf,
   requireRecord,
   requireString,
-} from '@libs/tools-harness-ts/checked-json';
-import { needsOf } from '@libs/tools-harness-ts/workflow-shape';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/workspace-cli-harness/checked-json';
+import { needsOf } from '@platform/workspace-cli-harness/workflow-shape';
 import fc from 'fast-check';
 
 type HealthJob = {
@@ -37,7 +37,7 @@ const workflow = {
             readFileSync(
               join(
                 import.meta.dirname,
-                '../../../.github/workflows/health.yml'
+                '../../../../.github/workflows/health.yml'
               ),
               'utf8'
             )
@@ -108,13 +108,15 @@ test('main still measures after live probes finish and branch probes remain enab
 
 test('the production check is admitted by the Release-aware admission decision', () => {
   const health = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/health.yml'),
+    join(import.meta.dirname, '../../../../.github/workflows/health.yml'),
     'utf8'
   );
   expect(health).toContain(
-    'bun libs/tools-harness-ts/scripts/health-admission.ts'
+    'bun platform/build/workspace-cli-harness/scripts/health-admission.ts'
   );
-  expect(health).toContain('libs/tools-harness-ts/scripts/checked-json.ts');
+  expect(health).toContain(
+    'platform/build/workspace-cli-harness/scripts/checked-json.ts'
+  );
   expect(health).toContain('GH_EVENT: ${{ github.event_name }}');
 });
 
@@ -125,7 +127,7 @@ test.each([
   'health-objectives enforces production %s without continue-on-error',
   (_name, script) => {
     const health = readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows/health.yml'),
+      join(import.meta.dirname, '../../../../.github/workflows/health.yml'),
       'utf8'
     );
     const parsed = requireRecord(Bun.YAML.parse(health), 'health workflow');

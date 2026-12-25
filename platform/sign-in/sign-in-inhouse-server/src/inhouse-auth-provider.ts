@@ -1,11 +1,11 @@
-import { IDP_PROVIDER_LABEL } from '@pkgs/auth-inhouse-shared-ts/provider-label';
-import { buildAuthTrustedOrigins } from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { buildAuthTrustedOrigins } from '@platform/sign-in-inhouse-shared/trusted-origins';
 import type {
   AuthProvider,
   AuthProviderEnv,
   AuthProviderModule,
-} from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-shared/auth-provider-module';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
 import { Hono } from 'hono';
 import { createAuthApp } from './create-auth-app';
 import {

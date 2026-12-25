@@ -1,11 +1,11 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { NOTES_ALL_TOPIC } from './topics';
 

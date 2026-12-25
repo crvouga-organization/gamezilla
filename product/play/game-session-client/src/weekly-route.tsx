@@ -1,13 +1,13 @@
-import { UserUsername } from '@libs/profile-client-ts/user-username';
+import { t } from '@lingui/core/macro';
+import { UserUsername } from '@product/profile-client/user-username';
 import {
   DefineBackButton,
   DefineSpaceTitle,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { t } from '@lingui/core/macro';
+} from '@product/spaces-client/spaces-nav-context';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { TournamentRoute } from './tournament-route';

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import {
   parseScenario,
   scenarioId,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/scenario';
 
 const SCENARIO: Scenario = {
   target: 'test/mailbox@sound',

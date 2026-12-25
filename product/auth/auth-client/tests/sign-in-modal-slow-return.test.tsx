@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SignInModal } from '@libs/auth-client-ts/sign-in-modal';
-import { useSignInPending } from '@libs/auth-client-ts/sign-in-pending';
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SignInModal } from '@product/auth-client/sign-in-modal';
+import { useSignInPending } from '@product/auth-client/sign-in-pending';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

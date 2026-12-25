@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { waypointAllows } from './numberlink-special-tiles';
 import { allowsStep, forcedExit, hasCell, track } from './numberlink-terrain';
 import {

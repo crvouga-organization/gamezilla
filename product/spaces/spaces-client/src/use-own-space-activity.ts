@@ -1,9 +1,9 @@
+import { present } from '@platform/assert-shared/present';
+import { createTimedValue } from '@platform/clock-client/solid';
 import {
   type ActivityMap,
   IDLE_AFTER_MS,
-} from '@libs/spaces-shared-ts/space-activity';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+} from '@product/spaces-shared/space-activity';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useOwnSpaceActivity(

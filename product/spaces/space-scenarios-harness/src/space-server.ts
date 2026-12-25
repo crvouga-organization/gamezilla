@@ -1,22 +1,22 @@
-import { identityFor } from '@libs/permissions-shared-ts/people';
-import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { setDefaultLogLevel } from '@platform/logger-shared/logger';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationCtx,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { identityFor } from '@product/permissions-shared/people';
 import { pauseOf } from './room-calls';
 import type { SpaceDatabase } from './space-database';
 import { phoneOf } from './space-people';

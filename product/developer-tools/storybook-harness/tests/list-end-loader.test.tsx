@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { ListEndLoader } from '@pkgs/ui-root-client-ts/list-end-loader';
+import { ListEndLoader } from '@platform/ui-client/list-end-loader';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';

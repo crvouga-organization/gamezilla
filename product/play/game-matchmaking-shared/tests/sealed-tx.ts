@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { bindSaveWaveSeal } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sql-client-shared/statement-cache';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { bindSaveWaveSeal } from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 
 export function sealedTx(db: SqlClient, env: MutationEnv) {
   const state = { sealed: false };

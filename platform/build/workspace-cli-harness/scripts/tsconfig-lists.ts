@@ -3,9 +3,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
   asRecord,
@@ -91,20 +91,20 @@ const AMBIENT: readonly {
 }[] = [
   {
     anchor: undefined,
-    files: [['@pkgs/ts-reset-shared-ts', 'src/ts-reset.ts']],
+    files: [['@platform/ts-reset-shared', 'src/ts-reset.ts']],
   },
   {
-    anchor: '@libs/app-root-shared-ts',
+    anchor: '@product/app-root-shared',
     files: [
-      ['@pkgs/ui-root-client-ts', 'src/css-modules.d.ts'],
-      ['@pkgs/ui-root-client-ts', 'src/lucide-icons.d.ts'],
-      ['@pkgs/ui-root-client-ts', 'src/lingui-augmentation.ts'],
-      ['@libs/app-root-shared-ts', 'src/vite-env.d.ts'],
+      ['@platform/ui-client', 'src/css-modules.d.ts'],
+      ['@platform/ui-client', 'src/lucide-icons.d.ts'],
+      ['@platform/ui-client', 'src/lingui-augmentation.ts'],
+      ['@product/app-root-shared', 'src/vite-env.d.ts'],
     ],
   },
   {
-    anchor: '@pkgs/bun-test-solid-client-ts',
-    files: [['@pkgs/bun-test-solid-client-ts', 'src/jest-dom.d.ts']],
+    anchor: '@platform/bun-test-solid-client',
+    files: [['@platform/bun-test-solid-client', 'src/jest-dom.d.ts']],
   },
 ];
 
@@ -256,7 +256,7 @@ export function syncTsconfigLists(root: string): number {
 }
 
 if (import.meta.main) {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   process.stdout.write(
     `tsconfig lists: ${String(syncTsconfigLists(root))} files rewritten\n`
   );

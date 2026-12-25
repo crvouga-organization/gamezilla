@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { loadGamePluginsAcrossTurns } from '@libs/games-client-ts/load-game-plugins-across-turns';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { loadGamePluginsAcrossTurns } from '@product/game-plugins-client/load-game-plugins-across-turns';
 import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
-} from '@libs/games-shared-ts/game-plugins';
+} from '@product/game-plugins-shared/game-plugins';
 
 test('each game module loads on its own turn and matches the registries', async () => {
   const source = await Bun.file(
     new URL('../src/load-game-plugins-across-turns.ts', import.meta.url)
   ).text();
-  expect(source.includes("from '@libs/chess-root-client-ts/")).toBe(false);
-  expect(source.includes('@libs/chess-game-shared-ts/')).toBe(false);
+  expect(source.includes("from '@product/chess-root-client/")).toBe(false);
+  expect(source.includes('@product/chess-game-shared/')).toBe(false);
   expect(
-    source.includes("import('@libs/chess-root-client-ts/chess-game-client')")
+    source.includes("import('@product/chess-root-client/chess-game-client')")
   ).toBe(true);
   let turns = 0;
   const loaded = await loadGamePluginsAcrossTurns(async () => {

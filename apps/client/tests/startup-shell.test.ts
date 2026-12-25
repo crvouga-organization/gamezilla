@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import {
   androidLaunchColorIssues,
   startupShellIssues,
-} from '@pkgs/ui-root-shared-ts/testing';
-import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+} from '@platform/ui-shared/testing';
+import { openingDocument } from '@product/app-shell-vite-server/design-system-plugins';
 
 const opening = openingDocument(
   join(import.meta.dir, '../../..'),

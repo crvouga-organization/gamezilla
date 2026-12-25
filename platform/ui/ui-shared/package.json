@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/ui-root-shared-ts",
+  "name": "@platform/ui-shared",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -65,16 +65,16 @@
     "./virtual-list-types": "./src/virtual-list-types.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/colors-shared-ts": "workspace:*",
-    "@pkgs/i18n-shared-ts": "workspace:*",
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/kv-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/colors-shared": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
@@ -83,9 +83,9 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
+  "scenarioBoundary": true,
   "wallModules": {
     "src/component-id.ts": "Reads the build flag that keeps component ids in the DOM.",
     "src/match.ts": "Reads the browser platform to pick the shortcut modifier."

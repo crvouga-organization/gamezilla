@@ -1,6 +1,6 @@
-import type { SignInTriggerResult } from '@libs/auth-shared-ts/types';
-import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import type { SignInTriggerResult } from '@product/auth-shared/types';
 import { useAuthClientPort } from './auth-client-provider';
 
 export function useSignIn(): {

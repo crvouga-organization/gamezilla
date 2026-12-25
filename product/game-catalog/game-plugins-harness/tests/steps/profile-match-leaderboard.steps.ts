@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { ownerOf } from '@libs/game-matchmaking-harness-ts/matched-game-world';
+import { ownerOf } from '@product/game-matchmaking-harness/matched-game-world';
 import {
   shownEmptyMatchLeaderboard,
   shownLeaderboardChoice,
   shownMatchStanding,
-} from '@libs/game-matchmaking-harness-ts/profile-match-leaderboard';
-import { Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { pressProfileControl } from '@libs/profile-harness-ts/profile-direct-open';
+} from '@product/game-matchmaking-harness/profile-match-leaderboard';
+import { pressProfileControl } from '@product/profile-harness/profile-direct-open';
+import { Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function profileStats(w: HarnessWorld, viewer: string) {
   await w.s.apply(pressProfileControl, viewer, 'profile-tabs-stats');

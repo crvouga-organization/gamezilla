@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { pongControlledPaddles } from '@libs/pong-harness-ts/pong-controls-view';
+import { pongControlledPaddles } from '@product/pong-harness/pong-controls-view';
 import {
   establishPongLocalStage,
   finishLocalPong,
   startLocalPong,
-} from '@libs/pong-harness-ts/pong-local-actions';
+} from '@product/pong-harness/pong-local-actions';
 import {
   type PongLocalOpponent,
   type PongLocalStage,
   pongLocalView,
-} from '@libs/pong-harness-ts/pong-local-view';
-import type { PongPaddle } from '@libs/pong-harness-ts/pong-view';
+} from '@product/pong-harness/pong-local-view';
+import type { PongPaddle } from '@product/pong-harness/pong-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   '{actor} has local Pong {pongLocalStage} against {pongLocalOpponent}',

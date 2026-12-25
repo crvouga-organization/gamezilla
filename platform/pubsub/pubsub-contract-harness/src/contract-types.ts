@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 
 export type PubSubContractEnv = {
   make: () => Promise<PubSub>;

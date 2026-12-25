@@ -1,5 +1,5 @@
-import type { RoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { parseRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import type { RoomModuleName } from '@platform/room-shared/types';
+import { parseRoomModuleName } from '@platform/room-shared/types';
 
 export type RoomSocketAttachment = {
   readonly connId: string;

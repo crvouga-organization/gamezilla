@@ -1,15 +1,15 @@
 // @io-wall-ok dynamic
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { ClipboardPort } from '@pkgs/device-shared-ts/clipboard';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { ClipboardPort } from '@platform/device-shared/clipboard';
+import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
   createVibrationHaptics,
   noopHaptics,
-} from '@pkgs/device-shared-ts/haptics';
-import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import { createWebAppLifecycle } from '@pkgs/device-shared-ts/web-app-lifecycle';
-import { createWebNetworkStatePort } from '@pkgs/device-shared-ts/web-network-state';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/device-shared/haptics';
+import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import { createWebAppLifecycle } from '@platform/device-shared/web-app-lifecycle';
+import { createWebNetworkStatePort } from '@platform/device-shared/web-network-state';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 
 type BrowserGlobals = {
   navigator?: BrowserNavigator | undefined;

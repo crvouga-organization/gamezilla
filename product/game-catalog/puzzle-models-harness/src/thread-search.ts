@@ -1,8 +1,8 @@
-import type { ThreadBoard } from '@libs/numberlink-harness-ts/threads';
-import { nextTo } from '@libs/numberlink-harness-ts/threads';
-import { numbersBelow } from '@libs/turn-game-scenarios-harness-ts/counting';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ThreadBoard } from '@product/numberlink-harness/threads';
+import { nextTo } from '@product/numberlink-harness/threads';
+import { numbersBelow } from '@product/turn-game-scenarios-harness/counting';
 
 type Walk = {
   readonly pair: number;

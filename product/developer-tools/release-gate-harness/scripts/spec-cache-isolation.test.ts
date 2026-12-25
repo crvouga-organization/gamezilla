@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
-import { partOf, type SpecUnit, specUnits } from '@libs/harness-ts/spec-parts';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import {
+  partOf,
+  type SpecUnit,
+  specUnits,
+} from '@product/test-world-harness/spec-parts';
 import fc from 'fast-check';
 
 function identitiesOf(items: readonly SpecUnit[]): string[] {

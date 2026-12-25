@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadAssuranceCase } from '@pkgs/db-schema-root-harness-ts/assurance-case-parse';
+import { loadAssuranceCase } from '@platform/db-schema-harness/assurance-case-parse';
 import {
   ALLOWED_AXIOMS,
   buildLean,
@@ -9,8 +9,8 @@ import {
   LEAN_ROOT,
   modulesInBuildOrder,
   printAxioms,
-} from '@pkgs/db-schema-root-harness-ts/lean-proofs';
-import { resolveToolchain } from '@pkgs/db-schema-root-harness-ts/toolchain';
+} from '@platform/db-schema-harness/lean-proofs';
+import { resolveToolchain } from '@platform/db-schema-harness/toolchain';
 
 const toolchain = resolveToolchain();
 const modules = modulesInBuildOrder();

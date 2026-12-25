@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { AppWorkerEnv } from '@apps/product-ts/worker';
-import worker from '@apps/product-ts/worker';
+import type { AppWorkerEnv } from '@apps/stack/worker';
+import worker from '@apps/stack/worker';
 
 const APP_ORIGIN = 'https://app.example.test';
 const context = {

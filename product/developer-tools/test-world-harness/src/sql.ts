@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import { getHarnessSqlEngines } from './sql-engines';
 import type { HarnessSql } from './sql-types';
 

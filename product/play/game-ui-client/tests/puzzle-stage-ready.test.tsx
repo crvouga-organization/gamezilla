@@ -4,9 +4,9 @@ import {
   ClockProvider,
   type ClockProviderProps,
   type FramePort,
-} from '@pkgs/clock-client-ts/solid';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/clock-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { FixedGameSession } from '../src/game-session-layout/fixed-game-session';

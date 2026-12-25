@@ -1,10 +1,7 @@
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
-import type { WebhookTimeliness } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import statement from '@pkgs/sql-root-shared-ts/sql';
+import type { WebhookTimeliness } from '@platform/observability-shared/billing-metrics';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import statement from '@platform/sql-shared/sql';
 
 type Projection = {
   readonly price_key: string | null;

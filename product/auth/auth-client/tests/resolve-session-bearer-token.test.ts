@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { SessionBearerTokenResolver } from '@libs/auth-client-ts/resolve-session-bearer-token';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { SessionBearerTokenResolver } from '@product/auth-client/resolve-session-bearer-token';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

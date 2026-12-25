@@ -1,6 +1,6 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 
 const THIS_DIR = dirname(fileURLToPath(import.meta.url));
 

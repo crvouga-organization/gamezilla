@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
+import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
 import {
   applyUci,
   isDrawnPosition,
   type PositionStatus,
-} from '@pkgs/chess-rules-shared-ts/moves';
-import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/chess-rules-shared/moves';
 import type { TrainingSide } from './study-book';
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

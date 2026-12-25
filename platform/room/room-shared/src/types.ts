@@ -1,6 +1,6 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Message } from '@platform/message-shared/message';
 import type { RoomEffectHandler } from './handler';
 import type { LiveRoomPorts, LiveRoomRuntime } from './runtime';
 

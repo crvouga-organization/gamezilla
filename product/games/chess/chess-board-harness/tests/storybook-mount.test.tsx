@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { parameters } from '@pkgs/chess-board-root-client-ts/testing/space-preview';
-import meta from '@pkgs/chess-board-root-client-ts/testing/story';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import space from '@pkgs/space-ui-client-ts/space-in-game-template/space-in-game-template.stories';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { parameters } from '@product/chess-board-client/testing/space-preview';
+import meta from '@product/chess-board-client/testing/story';
+import space from '@product/space-ui-client/space-in-game-template/space-in-game-template.stories';
 
 // regression: storybook-clock-context-child-spread
 test('the initial chess story mounts once inside its real injected providers', () => {

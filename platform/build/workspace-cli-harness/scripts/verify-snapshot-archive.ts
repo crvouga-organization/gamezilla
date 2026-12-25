@@ -2,8 +2,8 @@
 import { execFile } from 'node:child_process';
 import { basename, dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 
 export async function archiveVerifySnapshot(root: string): Promise<string> {
   const container = dirname(root);

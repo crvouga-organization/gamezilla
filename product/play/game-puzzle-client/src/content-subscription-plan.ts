@@ -1,13 +1,13 @@
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { isBundledContent } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import type { PackDefinition } from '@libs/game-puzzle-shared-ts/content-types';
-import type { ContentSubject } from '@libs/puzzle-draft-client-ts/content-places';
-import type { ContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SyncEngineQuerySubscriptionSpec } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SyncEngineQuerySubscriptionSpec } from '@platform/sync-engine-client/sync-engine-port';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
+import type { PackDefinition } from '@product/game-puzzle-shared/content-types';
+import type { ContentSubject } from '@product/puzzle-draft-client/content-places';
+import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
 
 type Plan = SyncEngineQuerySubscriptionSpec[];
 type Selection = {

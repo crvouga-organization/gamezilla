@@ -1,9 +1,10 @@
 // @io-wall-ok platform
+
+import type { Page } from '@playwright/test';
 import {
   type InputMark,
   inputPoint,
-} from '@pkgs/experience-harness-ts/input-contracts';
-import type { Page } from '@playwright/test';
+} from '@product/experience-harness/input-contracts';
 
 export async function watchInputs(
   page: Page,

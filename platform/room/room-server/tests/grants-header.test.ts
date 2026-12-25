@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   decodeRoomGrants,
   encodeRoomGrants,
-} from '@pkgs/room-root-server-ts/grants-header';
+} from '@platform/room-server/grants-header';
 
 describe('room grants header', () => {
   test('round-trips the grants a gateway decided', () => {

@@ -1,7 +1,7 @@
 import {
   count,
   table,
-} from '@libs/exploratory-testing-harness-ts/generation-summary';
+} from '@product/exploratory-testing-harness/generation-summary';
 import type {
   DetectionOutcome,
   DetectionReport,

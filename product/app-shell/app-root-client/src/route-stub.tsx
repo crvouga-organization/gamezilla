@@ -1,4 +1,4 @@
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   RouteStubScreenView,

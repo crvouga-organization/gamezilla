@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
+import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
+import { cutConnection } from '@product/test-world-harness/platform';
 
 function browserWorld(partition: () => Promise<void>) {
   const applied: string[] = [];

@@ -1,17 +1,17 @@
-import { compareText } from '@libs/infra-shared-ts/hcl-value';
+import { compareText } from '@product/infra-shared/hcl-value';
 import type {
   DeliveryAction,
   DeliveryWorkflow,
   Verb,
-} from '@libs/infra-shared-ts/infra-delivery';
-import { deliveryActions } from '@libs/infra-shared-ts/infra-delivery';
+} from '@product/infra-shared/infra-delivery';
+import { deliveryActions } from '@product/infra-shared/infra-delivery';
 import type {
   EnvModel,
   InfraModel,
   NodeModel,
   StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
-import type { WorkerApp } from '@libs/infra-shared-ts/infra-worker-app';
+} from '@product/infra-shared/infra-model-types';
+import type { WorkerApp } from '@product/infra-shared/infra-worker-app';
 import { nodeLabel } from './infra-render-cards';
 import { moduleAnchor, stackAnchor } from './infra-render-text';
 

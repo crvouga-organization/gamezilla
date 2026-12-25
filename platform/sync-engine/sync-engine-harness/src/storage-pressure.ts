@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
-import { SqliteStorageFullError } from '@pkgs/sync-engine-shared-ts/storage-full-error';
+import { SqliteStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
 
 export type StoragePressureKind = 'sqliteFull' | 'tornTxnAfterStatement';
 

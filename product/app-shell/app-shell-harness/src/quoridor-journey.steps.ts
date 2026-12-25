@@ -1,8 +1,8 @@
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   QUORIDOR_HILL_PLAYABLE,
   QUORIDOR_PLAYABLE,
-} from '@libs/quoridor-harness-ts/quoridor-playable';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/quoridor-harness/quoridor-playable';
 import { observeGameJourney, playGameJourney } from './game-journey';
 import {
   observeGameSessionPartyJourney,

@@ -1,21 +1,21 @@
 // @io-wall-ok clock platform
 import { join } from 'node:path';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
+import { present } from '@platform/assert-shared/present';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { processLifecycle } from '@platform/os-server/process-lifecycle';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import {
   pongRoomProfile,
   primePongProfile,
   readPongRoomProfile,
   samplePongRoom,
-} from '@libs/pong-harness-ts/pong-room-profile';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { processLifecycle } from '@pkgs/os-server-ts/process-lifecycle';
+} from '@product/pong-harness/pong-room-profile';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 
 const processPorts = processLifecycle();
 const simulation = present(

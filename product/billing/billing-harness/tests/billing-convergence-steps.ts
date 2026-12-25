@@ -1,6 +1,6 @@
-import type { HarnessBillingFault } from '@libs/harness-ts/billing';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { NotificationPolicy } from '@pkgs/harness-root-shared-ts/notification-policy';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { NotificationPolicy } from '@platform/test-runtime-shared/notification-policy';
+import type { HarnessBillingFault } from '@product/test-world-harness/billing';
 import type Stripe from 'stripe';
 import { type BillingWorld, customerOf } from './billing-world';
 import type { BillingOperationName } from './billing-world-operations';

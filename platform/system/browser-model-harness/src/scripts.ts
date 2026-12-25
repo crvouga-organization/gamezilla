@@ -1,6 +1,6 @@
 // @io-wall-ok dynamic filesystem
 import { compileFunction } from 'node:vm';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { BunPlugin } from 'bun';
 
 const BROWSER_NAMES = [

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { PADDLE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
-import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { PADDLE_SUBSCRIPTION_PROVIDER } from '@platform/payments-paddle-shared/provider-module';
+import { PaddleSecretKeys } from '@platform/payments-paddle-shared/secret-keys';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 
 function setUp(apiKey: string | null) {
   const created: string[] = [];

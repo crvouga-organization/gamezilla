@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { DenseDragExample } from '@libs/numberlink-client-ts/numberlink-drag.example';
-import { DENSE_NUMBERLINK } from '@libs/numberlink-client-ts/numberlink-extremes.example';
+import { PathPuzzle } from '@product/game-board-ui-client/paths';
+import { DenseDragExample } from '@product/numberlink-client/numberlink-drag.example';
+import { DENSE_NUMBERLINK } from '@product/numberlink-client/numberlink-extremes.example';
 import {
   connectedPairs,
   createNumberlinkPreview,
-} from '@libs/numberlink-shared-ts/numberlink-state';
-import type { NumberlinkState } from '@libs/numberlink-shared-ts/numberlink-types';
-import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
+} from '@product/numberlink-shared/numberlink-state';
+import type { NumberlinkState } from '@product/numberlink-shared/numberlink-types';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

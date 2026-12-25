@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { jsonField, jsonRecordField } from './json-fields';
 import { keepTogether } from './pr-shard-balance';
 import { partitionPrTasks } from './turbo-ci-plan';
@@ -27,7 +27,7 @@ import { readWorkspaceModel } from './workspace-model';
 
 const fromFixture = (path: string) =>
   posix.relative('platform/db/fixture', path);
-const RESET = fromFixture('pkgs/ts-reset-shared-ts/src/ts-reset.ts');
+const RESET = fromFixture('platform/std/ts-reset-shared/src/ts-reset.ts');
 const STYLES = fromFixture('platform/db/theme-client/src/styles.d.ts');
 const COMMAND =
   'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
@@ -89,7 +89,7 @@ write('tsconfig.base.json', {
   },
 });
 write(
-  'pkgs/ts-reset-shared-ts/src/ts-reset.ts',
+  'platform/std/ts-reset-shared/src/ts-reset.ts',
   'export {};\ndeclare global { interface JSON { parse(text: string): unknown } }\n'
 );
 write('platform/db/theme-client/src/styles.d.ts', "declare module '*.css';\n");

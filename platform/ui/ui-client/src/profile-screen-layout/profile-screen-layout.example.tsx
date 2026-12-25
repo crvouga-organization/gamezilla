@@ -1,8 +1,8 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Button } from '@platform/ui-client/button';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';

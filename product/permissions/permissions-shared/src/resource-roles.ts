@@ -1,10 +1,7 @@
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
-import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
-import {
-  resolveSubject,
-  restrictedOf,
-} from '@pkgs/permissions-shared-ts/resolve';
-import type { Subject } from '@pkgs/permissions-shared-ts/subject';
+import type { Facts } from '@platform/policy-shared/facts';
+import type { PolicyVersion } from '@platform/policy-shared/policy';
+import { resolveSubject, restrictedOf } from '@platform/policy-shared/resolve';
+import type { Subject } from '@platform/policy-shared/subject';
 import type { AccessScope, PersonScope } from './access-scope';
 import {
   type AppLimit,

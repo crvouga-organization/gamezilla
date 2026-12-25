@@ -1,8 +1,8 @@
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
 
 export async function applyDeclineFriendRequest(
   tx: SqlTx,

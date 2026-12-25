@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   CATALOGUE_LOAD_PLACES,
   type CatalogueLoadJobStatus,
@@ -10,14 +11,13 @@ import {
   catalogueLoadLink,
   catalogueLoadStage,
   catalogueSourceStatus,
-} from '@libs/game-puzzle-client-ts/catalogue-load-places';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-puzzle-client/catalogue-load-places';
 import {
   type OpenedPlace,
   placeBehind,
   placeIn,
   stageShows,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
 const PLACES = CATALOGUE_LOAD_PLACES;

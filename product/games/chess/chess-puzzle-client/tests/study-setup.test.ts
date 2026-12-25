@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { START_FEN } from '@pkgs/chess-rules-shared-ts/fen';
+import { START_FEN } from '@product/chess-rules-shared/fen';
 import {
   availableEnPassant,
   availableRights,

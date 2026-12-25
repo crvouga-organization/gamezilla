@@ -1,23 +1,23 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
-import { SignInCapabilitiesProvider } from '@libs/auth-client-ts/sign-in-capabilities-context';
-import { useSignInMethods } from '@libs/auth-client-ts/use-sign-in-methods';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   AUTH_SESSION_INITIAL,
   type AuthSessionStore,
-} from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/sign-in-shared/auth-session-state';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import { SignInCapabilitiesProvider } from '@product/auth-client/sign-in-capabilities-context';
+import { useSignInMethods } from '@product/auth-client/use-sign-in-methods';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

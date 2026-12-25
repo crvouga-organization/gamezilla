@@ -1,23 +1,23 @@
-import { serviceSyncActor } from '@libs/auth-shared-ts/auth-context';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { runLiveMatchCommand } from '@libs/game-matchmaking-shared-ts/live-match-command';
-import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { serviceSyncActor } from '@product/auth-shared/auth-context';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
+import { isDoAuthoritativeTurnGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { settleMatchedGame } from '@libs/game-matchmaking-shared-ts/match-stand-in';
-import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { scheduleEarlyLook } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-room';
+import { settleMatchedGame } from '@product/game-matchmaking-shared/match-stand-in';
+import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { scheduleEarlyLook } from '@product/game-matchmaking-shared/multiplayer-deadline';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { synchronizeLockedLiveMatch } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 
 type DeadlineInput = {
   readonly gameId: string;

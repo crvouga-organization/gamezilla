@@ -1,8 +1,8 @@
-import type { TestMutationVerdict } from '@libs/app-root-shared-ts/test-mutations';
 import type {
   MutateResult,
   MutationFailure,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { TestMutationVerdict } from '@product/app-root-shared/test-mutations';
 
 export function isJsonRecord(
   value: unknown

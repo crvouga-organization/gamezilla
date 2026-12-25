@@ -1,4 +1,4 @@
-import { PaginationControls } from '@pkgs/ui-root-client-ts/pagination-controls';
+import { PaginationControls } from '@platform/ui-client/pagination-controls';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

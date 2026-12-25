@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   chooseBattleshipTarget,
   listenToBattleship,
   preferBattleshipReducedMotion,
   shootBattleship,
-} from '@libs/battleship-harness-ts/battleship-actions';
+} from '@product/battleship-harness/battleship-actions';
 import {
   battleshipHeard,
   shotCells,
-} from '@libs/battleship-harness-ts/battleship-view';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/battleship-harness/battleship-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   type BattleshipWorld,
   cellNamed,

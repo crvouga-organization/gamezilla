@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { sokobanGameClient } from '@libs/sokoban-client-ts/sokoban-game-client';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const SOKOBAN_TABLE_CUES: readonly TableCue[] = ['move', 'push', 'crate-home'];
 

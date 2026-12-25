@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { returnedToSpace } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { returnedToSpace } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
 
 function pageShowing(shown: readonly string[]) {
   return {

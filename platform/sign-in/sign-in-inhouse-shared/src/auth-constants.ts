@@ -1,4 +1,4 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
 export const AUTH_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const AUTH_OAUTH_STATE_TTL_MS = 10 * 60 * 1000;

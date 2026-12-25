@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { webStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import { webStorageArea } from '@platform/browser-client/web-storage-area';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 
 function withLocks<T>(locks: unknown, work: () => T): T {
   const original = Object.getOwnPropertyDescriptor(navigator, 'locks');

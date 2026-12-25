@@ -1,4 +1,6 @@
-import type { CheckpointSessionCtx } from '@libs/harness-ts/checkpoint-state';
+import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-migrate';
+import type { HarnessCheckpoint } from '@platform/test-console-shared/checkpoint';
+import type { CheckpointSessionCtx } from '@product/test-world-harness/checkpoint-state';
 import {
   applyCheckpointFaults,
   collectFaultFields,
@@ -9,11 +11,9 @@ import {
   restoreCheckpointKv,
   restoreCheckpointRooms,
   restoreCheckpointServers,
-} from '@libs/harness-ts/checkpoint-state';
-import { awaitProductHarnessMutationDrain } from '@libs/harness-ts/snapshot-sync';
-import { getHarnessSqlEngines } from '@libs/harness-ts/sql-engines';
-import type { HarnessCheckpoint } from '@pkgs/harness-console-shared-ts/checkpoint';
-import { getLocalSchemaTargetVersion } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+} from '@product/test-world-harness/checkpoint-state';
+import { awaitProductHarnessMutationDrain } from '@product/test-world-harness/snapshot-sync';
+import { getHarnessSqlEngines } from '@product/test-world-harness/sql-engines';
 
 export async function captureCheckpoint(
   ctx: CheckpointSessionCtx,

@@ -1,5 +1,5 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTablesOnFirstUse } from '@platform/db-schema-shared/register-tables';
 
 const entityStoreTable = defineTable({
   domain: 'entity_store',

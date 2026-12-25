@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe } from 'bun:test';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import { runKvContractTests } from '@pkgs/kv-root-shared-ts/kv-contract';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import { runKvContractTests } from '@platform/kv-shared/kv-contract';
+import { createLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { raw } from '@platform/sql-shared/sql';
 
 describe('KvImplPostgres (emulates-postgres contract)', () => {
   let sqlClient: SqlClientImplEmulatesPostgres;

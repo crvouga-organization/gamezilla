@@ -1,14 +1,14 @@
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import { bindObjectives } from '@platform/openslo-shared/registry';
 import {
   measurePongFrames,
   pongFrameSystem,
-} from '@libs/pong-harness-ts/pong-frame-probe';
+} from '@product/pong-harness/pong-frame-probe';
 import {
   PONG_FRAME_PROFILES,
   PONG_FRAME_SEEDS,
-} from '@libs/pong-harness-ts/pong-frame-profiles';
-import type { PongFrameEvidence } from '@libs/pong-harness-ts/pong-frame-report';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+} from '@product/pong-harness/pong-frame-profiles';
+import type { PongFrameEvidence } from '@product/pong-harness/pong-frame-report';
 
 function playOnce<T>(make: () => T): () => T {
   let made: { readonly value: T } | undefined;

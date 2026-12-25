@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
-import { expireMatchSimulation } from '@libs/game-session-shared-ts/simulation-match-checkpoint';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
+import { expireMatchSimulation } from '@product/game-session-shared/simulation-match-checkpoint';
 import {
   CheckpointSimulation,
   ExpireSimulation,
-} from '@libs/game-session-shared-ts/simulation-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/game-session-shared/simulation-session-state';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 

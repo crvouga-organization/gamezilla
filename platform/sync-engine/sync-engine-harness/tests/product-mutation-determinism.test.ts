@@ -7,15 +7,15 @@ import {
   workspaceCategory,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import ts from 'typescript';
 
 const REPO_DIR = findWorkspaceRoot(import.meta.dirname);
 const PRODUCT_APPS = new Set([
-  '@apps/product-ts',
-  '@apps/product-api-ts',
-  '@apps/product-client-ts',
-  '@apps/product-client-swift',
+  '@apps/stack',
+  '@apps/api',
+  '@apps/client',
+  '@apps/client-swift',
 ]);
 const REGISTRATIONS = ['defineMutation', 'implementMutation'];
 const NON_PRODUCT =
@@ -131,7 +131,7 @@ function isRootInput(input: unknown): input is string {
 
 function testInputs(): readonly string[] {
   const text = readFileSync(
-    join(REPO_DIR, 'pkgs/sync-engine-harness-ts/turbo.json'),
+    join(REPO_DIR, 'platform/sync-engine/sync-engine-harness/turbo.json'),
     'utf8'
   );
   const tasks = recordField(JSON.parse(text), 'tasks');

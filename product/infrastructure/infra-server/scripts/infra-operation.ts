@@ -1,5 +1,5 @@
-import { boundedOperation } from '@libs/infra-shared-ts/bounded-operation';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { boundedOperation } from '@product/infra-shared/bounded-operation';
 import { writeLine } from './stdout-line';
 
 export function infraOperation<T>(

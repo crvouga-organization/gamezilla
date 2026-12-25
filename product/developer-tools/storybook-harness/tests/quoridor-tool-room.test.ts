@@ -7,7 +7,7 @@ test('the Quoridor board leaves each tool row a control and its gap', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/cell-grid-board/cell-grid-board-quoridor.module.css'
+      '../../../play/game-board-ui-client/src/cell-grid-board/cell-grid-board-quoridor.module.css'
     ),
     'utf8'
   ).replace(/\s+/g, ' ');
@@ -27,7 +27,7 @@ test('only the pressed precise tool row, not the wall box, buys a third row', ()
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/cell-grid-board/cell-grid-board-quoridor.module.css'
+      '../../../play/game-board-ui-client/src/cell-grid-board/cell-grid-board-quoridor.module.css'
     ),
     'utf8'
   ).replace(/\s+/g, ' ');
@@ -41,7 +41,7 @@ test('desktop coordinate mode keeps routes above the board and pairs tools with 
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/cell-grid-board/cell-grid-board-quoridor.module.css'
+      '../../../play/game-board-ui-client/src/cell-grid-board/cell-grid-board-quoridor.module.css'
     ),
     'utf8'
   ).replace(/\s+/g, ' ');

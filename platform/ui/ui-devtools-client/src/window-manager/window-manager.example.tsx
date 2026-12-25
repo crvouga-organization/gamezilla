@@ -1,13 +1,5 @@
-import {
-  applyWindowLayoutCommand,
-  createWindowLayout,
-  type WindowLayout,
-  type WindowLayoutCommand,
-  type WindowLayoutSpec,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import { serializeWindowLayout } from '@pkgs/ui-devtools-shared-ts/window-layout-codec';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   DatabaseIcon,
   FlaskConicalIcon,
@@ -15,7 +7,15 @@ import {
   PaintbrushIcon,
   ScrollTextIcon,
   TerminalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
+import {
+  applyWindowLayoutCommand,
+  createWindowLayout,
+  type WindowLayout,
+  type WindowLayoutCommand,
+  type WindowLayoutSpec,
+} from '@platform/ui-devtools-shared/window-layout';
+import { serializeWindowLayout } from '@platform/ui-devtools-shared/window-layout-codec';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, untrack } from 'solid-js';

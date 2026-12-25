@@ -1,8 +1,8 @@
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import type { StatusDotStatus } from '@platform/ui-client/status-dot';
+import { StatusDot } from '@platform/ui-client/status-dot';
+import { Text } from '@platform/ui-client/text';
+import { colorVar } from '@platform/ui-shared/document-palette';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

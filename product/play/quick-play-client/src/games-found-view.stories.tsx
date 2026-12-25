@@ -1,4 +1,4 @@
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { GameFound } from './game-search';

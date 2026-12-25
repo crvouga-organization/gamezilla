@@ -2,10 +2,9 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
-  flatTierViolations,
   languageViolations,
   nativeGraphViolations,
   nativeSourceViolations,
@@ -452,9 +451,6 @@ function languageAndNativeViolations(
   };
   return [
     ...languageViolations(manifest, { workspace: workspace.byName }),
-    ...(workspace.modern
-      ? []
-      : flatTierViolations(manifest, manifest.tier ?? '', workspace.byName)),
     ...nativeGraphViolations(manifest, native),
     ...nativeSourceViolations(manifest, native),
   ];

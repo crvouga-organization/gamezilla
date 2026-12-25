@@ -3,11 +3,11 @@ import {
   type BrowserWindow,
   type ForegroundPort,
   installResizeExperience,
-} from '@pkgs/observability-root-client-ts/experience-frames';
+} from '@platform/observability-client/experience-frames';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 
 type Listener = (event: { readonly timeStamp: number }) => void;
 

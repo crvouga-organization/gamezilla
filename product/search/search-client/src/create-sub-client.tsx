@@ -1,6 +1,9 @@
-import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  defineSubClient,
+  type SubClient,
+} from '@product/app-module-client/client';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
 function searchTabLabel(): string {

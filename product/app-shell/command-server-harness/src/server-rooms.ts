@@ -1,20 +1,20 @@
-import type {
-  Clock,
-  Timers,
-} from '@pkgs/harness-root-shared-ts/resting-timers';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomError,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import type {
+  Clock,
+  Timers,
+} from '@platform/test-runtime-shared/resting-timers';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 export type ServerRoomModule = RoomModule<RoomState, Message, Message, string>;
 

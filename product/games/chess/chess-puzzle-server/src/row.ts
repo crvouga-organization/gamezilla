@@ -1,7 +1,7 @@
-import { CHESS_TURN_GAMES } from '@libs/chess-game-shared-ts/chess-game';
-import type { Puzzle } from '@libs/chess-puzzle-shared-ts/puzzle-validation';
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { admitCataloguePuzzle } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { CHESS_TURN_GAMES } from '@product/chess-game-shared/chess-game';
+import type { Puzzle } from '@product/chess-puzzle-shared/puzzle-validation';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { admitCataloguePuzzle } from '@product/game-puzzle-shared/puzzle-catalogue';
 
 export type PuzzleBatchEntry = {
   puzzleId: string;

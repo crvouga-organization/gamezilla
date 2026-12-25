@@ -28,19 +28,19 @@
     },
     "src": {
       "dependsOn": [
-        "@pkgs/a11y-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/bun-test-solid-client-ts#src",
-        "@pkgs/chess-board-core-shared-ts#src",
-        "@pkgs/chess-board-root-client-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/sounds-client-ts#src",
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@product/chess-board-client#src",
+        "@product/chess-board-core-shared#src"
       ]
     }
   }

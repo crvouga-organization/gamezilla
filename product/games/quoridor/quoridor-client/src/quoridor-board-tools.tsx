@@ -1,17 +1,17 @@
 import { t } from '@lingui/core/macro';
+import type { GameFrameAction } from '@platform/turn-game-shared/game-frame';
+import type {
+  ActionTask,
+  Continuation,
+} from '@platform/ui-semantic-client/semantic-action';
+import { Action, Activate } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
 import {
   QuoridorInteraction,
   type Square,
   squareDescription,
-} from '@pkgs/quoridor-board-client-ts/position';
-import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  ActionTask,
-  Continuation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/quoridor-board-client/position';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { type QuoridorTool, quoridorBoundary } from './quoridor-board-cells';

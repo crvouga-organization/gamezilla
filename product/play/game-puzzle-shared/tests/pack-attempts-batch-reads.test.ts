@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
 import * as z from 'zod';
 import type { ContentFixture } from './content-fixture';
 import {

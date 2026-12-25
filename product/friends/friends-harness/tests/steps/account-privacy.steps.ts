@@ -2,25 +2,18 @@ import { expect } from 'bun:test';
 import {
   confirmDeletion,
   proveAccount,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
-import { requestDeletionReason } from '@libs/friends-harness-ts/privacy-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import {
-  recall,
-  remember,
-  signedInAccountKey,
-} from '@libs/harness-ts/spec-world';
+} from '@product/account-privacy-harness/privacy-actions';
+import { requestDeletionReason } from '@product/friends-harness/privacy-actions';
 import {
   nameEveryoneSeesOf,
   profileIdOf,
-} from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/profile-harness/profile-ui-reads';
 import {
   closeSpaceMembers,
   openSpaceLink,
   openSpaceMembers,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   activeSpaceVisible,
   joinOffered,
@@ -29,7 +22,14 @@ import {
   spaceEndedShown,
   spaceMemberName,
   spaceMemberRowText,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  recall,
+  remember,
+  signedInAccountKey,
+} from '@product/test-world-harness/spec-world';
 
 Then(
   '{actor} cannot open the deleted profile because the account was deleted',
@@ -113,7 +113,7 @@ import {
   deletedProfileNotice,
   openDeletedProfile,
   tryDeletedDeviceJoin,
-} from '@libs/friends-harness-ts/deleted-device';
+} from '@product/friends-harness/deleted-device';
 
 When(
   "{actor}'s other device attempts to join Bob's open space as the deleted account",

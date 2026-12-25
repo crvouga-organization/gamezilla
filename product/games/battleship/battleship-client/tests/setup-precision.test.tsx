@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { BattleshipSetupBoard } from '@product/battleship-client/battleship-setup-board';
 
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';

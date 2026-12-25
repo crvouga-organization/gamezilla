@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { normalizeSpan } from '@pkgs/observability-root-shared-ts/normalize';
+import { normalizeSpan } from '@platform/observability-shared/normalize';
 
 // regression: otlp-integer-attributes-read-as-text
 test('OTLP integer fields retain their numeric meaning without rounding large identifiers', () => {

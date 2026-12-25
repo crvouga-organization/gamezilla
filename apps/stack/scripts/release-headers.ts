@@ -7,9 +7,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { mobileAssociations } from '@libs/product-identity-shared-ts/mobile-identity';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { artifactDigest } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
+import { mobileAssociations } from '@product/product-identity-shared/mobile-identity';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { distHeadersFile } from './dist-headers';
 
 export function writeDistHeaders(

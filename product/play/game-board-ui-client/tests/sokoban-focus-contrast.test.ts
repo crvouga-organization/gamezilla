@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 function tokenHex(scheme: ColorScheme, name: string): string {
@@ -47,10 +47,10 @@ test('the focused board ring reads against the page and the board edge', () => {
     '--ui-color-focus-ring: var(--ui-color-game-sokoban-focus);'
   );
   expect(
-    read('pkgs/game-board-ui-client-ts/src/tile-board/index.tsx')
+    read('product/play/game-board-ui-client/src/tile-board/index.tsx')
   ).toContain('data-game-surface="sokoban"');
   const cellGrid = read(
-    'pkgs/game-board-ui-client-ts/src/cell-grid-board/index.tsx'
+    'product/play/game-board-ui-client/src/cell-grid-board/index.tsx'
   );
   expect(cellGrid).toContain("'sokoban'");
   expect(cellGrid).toContain('data-game-surface');

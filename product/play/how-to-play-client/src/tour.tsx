@@ -1,25 +1,25 @@
-import type { LessonAttempt } from '@libs/spaces-shared-ts/games';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type CompanionMood,
   type CompanionPrompt,
   type CompanionSpeaker,
   Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
+} from '@product/game-companion-client/guidance';
 import {
   Audience,
   GameActivity,
   GuidedPlay,
-} from '@pkgs/game-ui-client-ts/game-activity';
+} from '@product/game-ui-client/game-activity';
 import {
   type LessonResult,
   ReviewAchievement,
   useLessonResult,
-} from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/game-ui-client/game-result/completion';
+import type { LessonAttempt } from '@product/spaces-shared/games';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import {

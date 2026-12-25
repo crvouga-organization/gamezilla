@@ -1,37 +1,40 @@
 import { expect } from 'bun:test';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   observeMembership,
   openBilling,
   providerEvent,
   switchPlusInterval,
-} from '@libs/billing-harness-ts/billing-actions';
+} from '@product/billing-harness/billing-actions';
 import {
   backOnBilling,
   dismissPlusWelcome,
   payOnCheckoutPage,
   pressBillingButton,
   STRIPE_PAGE as stripe,
-} from '@libs/billing-harness-ts/billing-gestures';
-import { paymentFacts } from '@libs/billing-harness-ts/billing-payment-facts';
+} from '@product/billing-harness/billing-gestures';
+import { paymentFacts } from '@product/billing-harness/billing-payment-facts';
 import {
   billingTier,
   currentPlan,
   type MembershipShown,
   membershipShown,
   serverMembershipRow,
-} from '@libs/billing-harness-ts/billing-reads';
-import { returnFromPortal } from '@libs/billing-harness-ts/checkout-actions';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { sleepThroughTime } from '@libs/harness-ts/actions';
+} from '@product/billing-harness/billing-reads';
+import { returnFromPortal } from '@product/billing-harness/checkout-actions';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { closeSpaceScreen } from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { sleepThroughTime } from '@product/test-world-harness/actions';
 import {
   signInWithGoogle,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
-import { closeSpaceScreen } from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import {
+  backToTabs,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 import { existing, original } from './journey-account';
 import { type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';

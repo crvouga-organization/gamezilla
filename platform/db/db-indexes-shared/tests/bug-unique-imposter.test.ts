@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
 import { fixedClock, RecordingPort } from './recording-port';
 
 describe('BUG-1 unique autoidx imposter', () => {

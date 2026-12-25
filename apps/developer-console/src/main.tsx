@@ -1,8 +1,8 @@
 // @io-wall-ok build
 
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
-import { renderApplication } from '@pkgs/ui-shell-client-ts/workspace-entry';
+import { assert } from '@platform/assert-shared/singleton';
+import { bootBrowserBugReports } from '@product/feedback-client/wall';
+import { renderApplication } from '@product/ui-shell-client/workspace-entry';
 import './polyfill-entry';
 
 const root = document.getElementById('root');

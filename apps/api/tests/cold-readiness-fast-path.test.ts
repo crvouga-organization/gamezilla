@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
+import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 
 async function runFixture(mode: string): Promise<unknown> {
   const child = spawnOwned(

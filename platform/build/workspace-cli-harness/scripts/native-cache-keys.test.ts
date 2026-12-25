@@ -9,15 +9,15 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
 import { workspaceGlobs } from './workspace-globs';
 
-const ROOT = join(import.meta.dirname, '../../..');
-const UI = 'pkgs/ui-semantic-client-swift';
-const LIB = 'pkgs/clock-shared-swift';
-const APP = 'apps/product-client-swift';
+const ROOT = join(import.meta.dirname, '../../../..');
+const UI = 'product/app-shell/ui-semantic-client-swift';
+const LIB = 'platform/std/clock-shared-swift';
+const APP = 'apps/client-swift';
 
 function writeFixtureFile(root: string, path: string, text: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -42,9 +42,9 @@ function writeRootFiles(root: string): void {
     })
   );
   write(
-    'libs/release-gate-harness-ts/package.json',
+    'product/developer-tools/release-gate-harness/package.json',
     JSON.stringify({
-      name: '@libs/release-gate-harness-ts',
+      name: '@product/release-gate-harness',
       private: true,
       scripts: {
         'generate:brand-artifacts': 'bun brand.ts',
@@ -53,12 +53,15 @@ function writeRootFiles(root: string): void {
     })
   );
   write(
-    'pkgs/ui-root-shared-ts/package.json',
-    JSON.stringify({ name: '@pkgs/ui-root-shared-ts', private: true })
+    'platform/ui/ui-shared/package.json',
+    JSON.stringify({ name: '@platform/ui-shared', private: true })
   );
   write(
-    'libs/release-gate-harness-ts/turbo.json',
-    readFileSync(join(ROOT, 'libs/release-gate-harness-ts/turbo.json'), 'utf8')
+    'product/developer-tools/release-gate-harness/turbo.json',
+    readFileSync(
+      join(ROOT, 'product/developer-tools/release-gate-harness/turbo.json'),
+      'utf8'
+    )
   );
   write('turbo.json', readFileSync(join(ROOT, 'turbo.json'), 'utf8'));
   write('mise.toml', readFileSync(join(ROOT, 'mise.toml'), 'utf8'));
@@ -74,8 +77,8 @@ function copyToolchainScripts(root: string): void {
     'xcode-task.ts',
   ])
     cpSync(
-      join(ROOT, 'libs/tools-harness-ts/scripts', script),
-      join(root, 'libs/tools-harness-ts/scripts', script),
+      join(ROOT, 'platform/build/workspace-cli-harness/scripts', script),
+      join(root, 'platform/build/workspace-cli-harness/scripts', script),
       { recursive: true }
     );
 }
@@ -101,24 +104,24 @@ function writeNativeFiles(root: string): void {
   write(`${LIB}/tests/clock-tests.swift`, 'import Testing\n');
   write(`${APP}/src/app.swift`, 'import SwiftUI\n');
   write(
-    'pkgs/clock-shared-ts/package.json',
+    'platform/std/clock-shared/package.json',
     JSON.stringify({
-      name: '@pkgs/clock-shared-ts',
+      name: '@platform/clock-shared',
       private: true,
       scripts: { test: 'bun test tests' },
     })
   );
-  write('pkgs/clock-shared-ts/src/value.ts', 'export const value = 1;\n');
+  write('platform/std/clock-shared/src/value.ts', 'export const value = 1;\n');
   write(
-    'pkgs/assert-root-shared-ts/package.json',
+    'platform/std/assert-shared/package.json',
     JSON.stringify({
-      name: '@pkgs/assert-root-shared-ts',
+      name: '@platform/assert-shared',
       private: true,
       scripts: { test: 'bun test tests' },
     })
   );
   write(
-    'pkgs/assert-root-shared-ts/src/present.ts',
+    'platform/std/assert-shared/src/present.ts',
     'export const present = 1;\n'
   );
 }
@@ -188,8 +191,8 @@ test('a native library change reruns its app, a test change does not, and other 
   const root = fixture();
   try {
     const base = hashes(root);
-    expect(base.has('@apps/product-client-swift#test')).toBe(true);
-    expect(base.has('@pkgs/clock-shared-ts#test')).toBe(true);
+    expect(base.has('@apps/client-swift#test')).toBe(true);
+    expect(base.has('@platform/clock-shared#test')).toBe(true);
 
     writeFileSync(
       join(root, LIB, 'src/clock.swift'),
@@ -197,9 +200,9 @@ test('a native library change reruns its app, a test change does not, and other 
     );
     const source = hashes(root);
     expect(changed(base, source)).toEqual([
-      '@apps/product-client-swift#test',
-      '@pkgs/clock-shared-swift#tc',
-      '@pkgs/clock-shared-swift#test',
+      '@apps/client-swift#test',
+      '@platform/clock-shared-swift#tc',
+      '@platform/clock-shared-swift#test',
     ]);
 
     writeFileSync(
@@ -208,17 +211,17 @@ test('a native library change reruns its app, a test change does not, and other 
     );
     const clockTests = hashes(root);
     expect(changed(source, clockTests)).toEqual([
-      '@pkgs/clock-shared-swift#tc',
-      '@pkgs/clock-shared-swift#test',
+      '@platform/clock-shared-swift#tc',
+      '@platform/clock-shared-swift#test',
     ]);
     writeFileSync(
       join(root, UI, 'src/welcome.swift'),
       'import SwiftUI\nstruct Landing {}\n'
     );
     expect(changed(clockTests, hashes(root))).toEqual([
-      '@apps/product-client-swift#test',
-      '@pkgs/ui-semantic-client-swift#tc',
-      '@pkgs/ui-semantic-client-swift#test',
+      '@apps/client-swift#test',
+      '@product/ui-semantic-client-swift#tc',
+      '@product/ui-semantic-client-swift#test',
     ]);
   } finally {
     removeTree(root, { whenLocked: 'leave' });
@@ -229,11 +232,11 @@ test('a native verdict never answers for another host or toolchain', () => {
   const root = fixture();
   try {
     const native = [
-      '@apps/product-client-swift#test',
-      '@pkgs/clock-shared-swift#tc',
-      '@pkgs/clock-shared-swift#test',
-      '@pkgs/ui-semantic-client-swift#tc',
-      '@pkgs/ui-semantic-client-swift#test',
+      '@apps/client-swift#test',
+      '@platform/clock-shared-swift#tc',
+      '@platform/clock-shared-swift#test',
+      '@product/ui-semantic-client-swift#tc',
+      '@product/ui-semantic-client-swift#test',
     ];
     const base = hashes(root);
     writeFileSync(

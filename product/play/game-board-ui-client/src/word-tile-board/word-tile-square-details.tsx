@@ -1,5 +1,5 @@
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { P } from '@platform/ui-client/text';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

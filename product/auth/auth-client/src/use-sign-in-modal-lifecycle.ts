@@ -1,21 +1,21 @@
-import {
-  authSessionError,
-  isAuthSessionSignedIn,
-} from '@libs/auth-shared-ts/session-snapshot';
-import {
-  resolveSignInReturnHref,
-  SignInPendingStore,
-} from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import {
   useOptionalRouter,
   usePathname,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  authSessionError,
+  isAuthSessionSignedIn,
+} from '@product/auth-shared/session-snapshot';
+import {
+  resolveSignInReturnHref,
+  SignInPendingStore,
+} from '@product/auth-shared/sign-in-pending-parse';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { useFreshAuthToken } from './use-fresh-auth-token';

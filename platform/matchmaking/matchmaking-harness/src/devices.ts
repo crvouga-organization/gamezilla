@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
+import { present } from '@platform/assert-shared/present';
+import { MatchmakingDevice } from '@platform/matchmaking-shared/device';
 import type { MatchmakingWorld } from './matchmaking-world';
 
 export type PersonDevice = {

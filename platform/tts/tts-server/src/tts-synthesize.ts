@@ -1,11 +1,11 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
 import type {
   TtsProvider,
   TtsSynthesizeInput,
-} from '@pkgs/tts-root-shared-ts/tts-provider';
-import type { TtsAudioFormat } from '@pkgs/tts-root-shared-ts/tts-types';
-import { ttsContentTypeFor } from '@pkgs/tts-root-shared-ts/tts-types';
+} from '@platform/tts-shared/tts-provider';
+import type { TtsAudioFormat } from '@platform/tts-shared/tts-types';
+import { ttsContentTypeFor } from '@platform/tts-shared/tts-types';
 
 export function ttsObjectKey(
   providerId: string,

@@ -1,20 +1,20 @@
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
-import { restartApp } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+} from '@product/game-session-harness/game-navigation';
+import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
 import {
   joinViaLink,
   reopenSpaceLink,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { restartApp } from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { present } from './present-value';
 
 export async function openTournamentMenu(s: OpenHarness, actor: string) {

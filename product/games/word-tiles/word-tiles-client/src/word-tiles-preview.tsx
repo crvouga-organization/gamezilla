@@ -1,15 +1,15 @@
-import type { RackBenchmark } from '@libs/word-tiles-shared-ts/word-tiles-equity';
+import { t } from '@lingui/core/macro';
+import type { RackBenchmark } from '@product/word-tiles-shared/word-tiles-equity';
 import {
   evaluatePlacement,
   type PlacementRefusal,
   type PlacementScore,
   type ScoredWord,
   unknownWords,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
-import { tileSymbol } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
-import { t } from '@lingui/core/macro';
+} from '@product/word-tiles-shared/word-tiles-placement';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
+import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
+import { tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import type { Candidate } from './word-tiles-candidate';
 

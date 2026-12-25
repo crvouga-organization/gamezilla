@@ -1,11 +1,11 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useTimers } from '@platform/clock-client/solid';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { SpaceUpdate } from '@product/space-ui-client/visit';
 import {
   type SpaceFeedItem,
   spaceFeedImportant,
-} from '@libs/spaces-shared-ts/space-feed';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { SpaceUpdate } from '@pkgs/space-ui-client-ts/visit';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/spaces-shared/space-feed';
 import {
   type Accessor,
   createEffect,

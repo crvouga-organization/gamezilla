@@ -7,12 +7,15 @@ import {
   workflowBudgetViolations,
 } from './workflow-budget-policy';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const WORKFLOWS = join(ROOT, '.github/workflows');
 
 function budgets(): CiBudgets {
   return parseCiBudgets(
-    readFileSync(join(ROOT, 'libs/tools-harness-ts/ci-budgets.json'), 'utf8')
+    readFileSync(
+      join(ROOT, 'platform/build/workspace-cli-harness/ci-budgets.json'),
+      'utf8'
+    )
   );
 }
 

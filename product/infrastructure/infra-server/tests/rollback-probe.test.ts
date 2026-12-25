@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { healthy, productTargets } from '@libs/infra-server-ts/rollback';
+import { healthy, productTargets } from '@product/infra-server/rollback';
 import { workflowJobs } from './workflow-jobs.ts';
 
 test('a failing probe says what answered, and sends the headers it was given', async () => {
@@ -29,10 +29,7 @@ test('a failing probe says what answered, and sends the headers it was given', a
 test('production probe targets use the canonical web host rather than redirecting apex', () => {
   const targets = productTargets(
     readFileSync(
-      join(
-        import.meta.dirname,
-        '../../infra-shared-ts/tofu/envs/prd.tfvars.json'
-      ),
+      join(import.meta.dirname, '../../infra-shared/tofu/envs/prd.tfvars.json'),
       'utf8'
     ),
     JSON.stringify({

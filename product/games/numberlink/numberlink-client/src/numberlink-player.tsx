@@ -1,25 +1,25 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import {
   type PuzzlePlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { severedTails } from '@libs/numberlink-shared-ts/numberlink-drawing';
-import { readNumberlinkInput } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+} from '@product/game-puzzle-client/puzzle-content-client';
+import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { severedTails } from '@product/numberlink-shared/numberlink-drawing';
+import { readNumberlinkInput } from '@product/numberlink-shared/numberlink-puzzle-content';
 import {
   applyNumberlinkAction,
   connectedPairs,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import type {
   NumberlinkDefinition,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

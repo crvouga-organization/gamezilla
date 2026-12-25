@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { artifactDigest } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
 import type { Plugin } from 'vite';
 
 const database = [

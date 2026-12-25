@@ -1,5 +1,5 @@
-import { columnOf, rowOf } from '@libs/turn-game-scenarios-harness-ts/counting';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { columnOf, rowOf } from '@product/turn-game-scenarios-harness/counting';
 
 export type Warehouse = {
   readonly width: number;

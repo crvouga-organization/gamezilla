@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/room-root-shared-ts",
+  "name": "@platform/room-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -29,25 +29,25 @@
     "./wire": "./src/wire.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
-  "language": "typescript"
+  "category": "shared",
+  "language": "typescript",
+  "scenarioBoundary": true
 }

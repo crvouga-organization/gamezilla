@@ -4,7 +4,7 @@ import {
   storedSpecAt,
   storedSpecKey,
   withStoredContextIds,
-} from '@pkgs/conformance-server-ts/stored-contexts';
+} from '@platform/conformance-server/stored-contexts';
 
 const ROOT = 'specs';
 
@@ -17,14 +17,14 @@ test('renamed contexts keep the id that was already stored', () => {
   );
   expect(
     withStoredContextIds(
-      `examples/@libs/games-harness-ts/${ROOT}/play/a.feature`
+      `examples/@product/game-plugins-harness/${ROOT}/play/a.feature`
     )
-  ).toBe('examples/@libs/games-harness-ts/games/a.feature');
+  ).toBe('examples/@product/game-plugins-harness/games/a.feature');
   expect(
     withStoredContextIds(
-      'examples/@libs/pong-harness-ts/product/games/pong/specs/a.feature'
+      'examples/@product/pong-harness/product/games/pong/specs/a.feature'
     )
-  ).toBe('examples/@libs/pong-harness-ts/pong/a.feature');
+  ).toBe('examples/@product/pong-harness/pong/a.feature');
   expect(storedSpecAt(`${ROOT}/app-shell/serving-people.feature`)).toEqual({
     context: 'runtime',
     file: 'serving-people.feature',

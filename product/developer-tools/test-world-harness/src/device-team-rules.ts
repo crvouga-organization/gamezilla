@@ -1,8 +1,8 @@
 import type {
   ModerationRules,
   TeamRuleSource,
-} from '@libs/moderation-shared-ts/moderation-rules';
-import { moderationRulesOver } from '@libs/moderation-shared-ts/moderation-rules';
+} from '@product/moderation-shared/moderation-rules';
+import { moderationRulesOver } from '@product/moderation-shared/moderation-rules';
 
 export function deviceTeamRules(args: {
   readonly source: TeamRuleSource;

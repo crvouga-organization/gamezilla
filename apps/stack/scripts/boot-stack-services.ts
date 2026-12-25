@@ -3,19 +3,19 @@
 import type { ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { SUBSCRIPTION_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
-import { subscriptionCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
-import { STRIPE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
-import { STRIPE_PROVIDER } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import { spawnOwned as spawn } from '@platform/dev-owner-server/dev-owner-spawn';
+import { createLogger } from '@platform/logger-shared/logger';
+import { SUBSCRIPTION_PROVIDER_MODULES } from '@platform/payments-providers-server/billing-providers';
+import { subscriptionCallbackPath } from '@platform/payments-shared/providers';
+import { STRIPE_SUBSCRIPTION_PROVIDER } from '@platform/payments-stripe-server/provider-module';
+import { STRIPE_PROVIDER } from '@platform/payments-stripe-server/stripe-subscription';
 import {
   StripeBindingKeys,
   StripeSecretKeys,
-} from '@pkgs/billing-stripe-shared-ts/secret-keys';
-import { spawnOwned as spawn } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-stripe-shared/secret-keys';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import {
   createServer as createStripeServer,
   type StripeServer,
@@ -92,7 +92,7 @@ function startApiNode(args: {
 }): ChildProcess {
   const child = spawn(
     'bun',
-    ['--no-env-file', 'run', 'apps/product-api-ts/scripts/serve-api-node.ts'],
+    ['--no-env-file', 'run', 'apps/api/scripts/serve-api-node.ts'],
     {
       cwd: REPO_ROOT,
       stdio: ['inherit', 'inherit', 'pipe'],

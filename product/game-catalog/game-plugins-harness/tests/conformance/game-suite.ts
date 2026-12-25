@@ -1,23 +1,23 @@
 import { test as bunTest, describe } from 'bun:test';
 import { basename, dirname, join } from 'node:path';
 import type {
-  HarnessGame,
-  SimulationHarnessGame,
-  TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import {
-  isSimulationHarnessGame,
-  isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import type {
   ConformanceArea,
   ConformanceNeed,
   PlannedCodeSuite,
-} from '@libs/games-harness-ts/game-conformance';
+} from '@product/game-plugins-harness/game-conformance';
 import {
   CONFORMANCE_AREAS,
   offersAll,
-} from '@libs/games-harness-ts/game-conformance';
+} from '@product/game-plugins-harness/game-conformance';
+import type {
+  HarnessGame,
+  SimulationHarnessGame,
+  TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
+import {
+  isSimulationHarnessGame,
+  isTurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
 import { CONFORMANCE_GAMES } from '../conformance-world';
 
 function suiteArea(suiteFile: string): ConformanceArea {

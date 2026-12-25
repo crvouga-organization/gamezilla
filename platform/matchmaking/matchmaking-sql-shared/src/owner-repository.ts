@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { OwnerRequest } from '@pkgs/matchmaking-root-shared-ts/identity';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { OwnerRequest } from '@platform/matchmaking-shared/identity';
 import type {
   JoinResult,
   LeaveResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import { parseJsonValue } from './matchmaker-internals';
 import { isRecord } from './wire-values';
 

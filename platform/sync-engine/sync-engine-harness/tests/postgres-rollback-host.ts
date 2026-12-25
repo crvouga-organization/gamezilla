@@ -1,18 +1,18 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   createPgPool,
   openPgClient,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sql-client-postgres-server/connect';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 
 export async function openRollbackHost(driver: 'pool' | 'session' | 'bun') {
   const dataDir = mkdtempSync(join(tmpdir(), 'note-rollback-'));

@@ -1,9 +1,9 @@
-import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import { MatchmakingImplSql } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Matchmaking } from '@platform/matchmaking-shared/matchmaking';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
+import { MatchmakingImplSql } from '@platform/matchmaking-sql-server/matchmaking';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { asSeededRng } from '@platform/test-runtime-shared/rng';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 function createSeededCreateId(random: () => number): () => string {
   return () => {

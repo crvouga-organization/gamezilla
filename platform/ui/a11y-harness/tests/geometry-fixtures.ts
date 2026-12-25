@@ -2,7 +2,7 @@ import type {
   GeometryNode,
   GeometryRect,
   GeometrySnapshot,
-} from '@pkgs/a11y-shared-ts/geometry-snapshot';
+} from '@platform/a11y-shared/geometry-snapshot';
 
 export const PHONE = { width: 390, height: 844 } as const;
 

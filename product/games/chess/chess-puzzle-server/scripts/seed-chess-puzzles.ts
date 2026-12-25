@@ -1,19 +1,19 @@
 // @io-wall-ok random process
 import { fileURLToPath } from 'node:url';
-import { ChessPuzzleSeeder } from '@libs/chess-puzzle-server-ts/chess-puzzle-seeder';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { ChessPuzzleSeeder } from '@product/chess-puzzle-server/chess-puzzle-seeder';
 import {
   formatPostgresStorageLimitError,
   isPostgresStorageLimitError,
-} from '@libs/chess-puzzle-server-ts/defer-indexes';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+} from '@product/chess-puzzle-server/defer-indexes';
 
 const fs = wallNodeFs();
-const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../../../..', import.meta.url));
 
 await ChessPuzzleSeeder.fromArgv(
   process.argv.slice(2),

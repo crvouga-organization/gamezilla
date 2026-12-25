@@ -1,7 +1,7 @@
 // @io-wall-ok process environment
 import { spawn, spawnSync } from 'node:child_process';
-import { cliClock } from '@libs/secrets-shared-ts/cli-io';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { cliClock } from '@product/infra-secrets-shared/cli-io';
 import { fmtMs } from './fmt';
 
 export interface RunOpts {

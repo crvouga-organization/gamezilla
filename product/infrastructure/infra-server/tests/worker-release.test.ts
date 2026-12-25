@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SMOKE_ATTEMPTS } from '@libs/infra-server-ts/release-health';
+import { SMOKE_ATTEMPTS } from '@product/infra-server/release-health';
 import {
   currentVersionId,
   goLive,
@@ -7,7 +7,7 @@ import {
   releaseWorker,
   uploadVersion,
   type WranglerResult,
-} from '@libs/infra-server-ts/worker-release';
+} from '@product/infra-server/worker-release';
 
 const PREVIOUS = '11111111-1111-4111-8111-111111111111';
 const NEXT = '22222222-2222-4222-8222-222222222222';

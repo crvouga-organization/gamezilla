@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { readSqliteCatalog } from '@platform/db-schema-sqlite-shared/catalog';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import { raw } from '@platform/sql-shared/sql';
 
 describe('db-schema roundtrip PBT pins', () => {
   test('sqlite: apply then re-plan is empty', async () => {
     const { SqlClientImplEmulatesSqlite } = await import(
-      '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
+      '@platform/sql-client-sqlite-shared/impl-emulates-sqlite'
     );
     const client = SqlClientImplEmulatesSqlite.open();
     await client.connect();
@@ -54,9 +54,9 @@ describe('db-schema roundtrip PBT pins', () => {
         harness.sqlClient,
         schema._declared
       );
-      const plan = await import(
-        '@pkgs/db-schema-root-shared-ts/plan-server'
-      ).then((m) => m.planServer(schema._declared, catalog));
+      const plan = await import('@platform/db-schema-shared/plan-server').then(
+        (m) => m.planServer(schema._declared, catalog)
+      );
       expect(plan.ok).toBe(true);
       if (!plan.ok) return;
       expect(plan.operations.length).toBe(0);
@@ -68,7 +68,7 @@ describe('db-schema roundtrip PBT pins', () => {
 
 async function sqliteRebuildPreservesRowIdsAndLiveColumns(): Promise<void> {
   const { SqlClientImplEmulatesSqlite } = await import(
-    '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
+    '@platform/sql-client-sqlite-shared/impl-emulates-sqlite'
   );
   const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
@@ -108,7 +108,7 @@ async function sqliteRebuildPreservesRowIdsAndLiveColumns(): Promise<void> {
 
 async function renamedFromCopiesValuesWithoutDataLoss(): Promise<void> {
   const { SqlClientImplEmulatesSqlite } = await import(
-    '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
+    '@platform/sql-client-sqlite-shared/impl-emulates-sqlite'
   );
   const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { chessPuzzles } from '@libs/chess-puzzle-shared-ts/chess-puzzles';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 
 const played = (position: string, action: string): string | null =>
   chessRules.play(

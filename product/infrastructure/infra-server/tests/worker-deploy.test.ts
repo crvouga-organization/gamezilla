@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseShape, shape, text } from '@libs/infra-server-ts/wire-shape';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { parseShape, shape, text } from '@product/infra-server/wire-shape';
 import { runWrangler } from '../scripts/wrangler-cli';
 
 test('runWrangler executes the workspace wrangler binary even when wrangler is absent from PATH', async () => {

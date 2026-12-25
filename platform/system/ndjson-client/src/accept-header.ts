@@ -1,4 +1,4 @@
-import { EVENT_STREAM_CONTENT_TYPE } from '@pkgs/ndjson-shared-ts/content-type';
+import { EVENT_STREAM_CONTENT_TYPE } from '@platform/ndjson-shared/content-type';
 
 export function acceptsEventStream(
   acceptHeader: string | null | undefined

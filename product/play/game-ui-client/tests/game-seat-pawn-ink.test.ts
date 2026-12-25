@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GAME_SEAT_PAWN_INKS } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { GAME_SEAT_PAWN_INKS } from '@product/game-ui-client/game-seat-swatch';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 function tokenHex(scheme: ColorScheme, name: string): string {
@@ -34,7 +34,9 @@ function token(utility: string): string {
 
 // regression: seat-chip-ink-differs-from-pawn
 test('a pawn seat chip draws its mark in the pawn ink on the board square, readable', () => {
-  const swatch = read('pkgs/game-ui-client-ts/src/game-seat-swatch/index.tsx');
+  const swatch = read(
+    'product/play/game-ui-client/src/game-seat-swatch/index.tsx'
+  );
   for (const [paint, ink] of Object.entries(GAME_SEAT_PAWN_INKS)) {
     const ground = new RegExp(`'${paint}': '(bg-[a-z-]+)'`).exec(swatch)?.[1];
     expect(ground).toBe('bg-game-quoridor-surface');

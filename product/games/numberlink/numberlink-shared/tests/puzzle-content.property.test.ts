@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
-import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { routePacks } from '@libs/numberlink-shared-ts/numberlink-routes';
-import { encodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
+import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkGameShared } from '@product/numberlink-shared/numberlink-game';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { routePacks } from '@product/numberlink-shared/numberlink-routes';
+import { encodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import fc from 'fast-check';
 import { rowBoard, TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 

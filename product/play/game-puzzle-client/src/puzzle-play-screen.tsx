@@ -1,14 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
-import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { AttemptPosition } from '@pkgs/game-companion-client-ts/review';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { present } from '@platform/assert-shared/present';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { AttemptPosition } from '@product/game-companion-client/review';
+import { PUZZLE_REPLY_WINDOW_MS } from '@product/game-puzzle-shared/opponent-stage';
+import { lineActions } from '@product/game-puzzle-shared/step';
+import { DenialModal } from '@product/permissions-client/denial-modal';
+import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

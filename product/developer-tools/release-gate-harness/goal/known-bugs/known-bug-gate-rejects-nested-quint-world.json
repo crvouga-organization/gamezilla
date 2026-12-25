@@ -1,4 +1,4 @@
 {
   "summary": "The known-bug gate stopped at the first closing type bracket and rejected a valid literal Quint regression using a nested world type.",
-  "regressionTest": "libs/release-gate-harness-ts/scripts/quint-regression-proof.test.ts"
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/quint-regression-proof.test.ts"
 }

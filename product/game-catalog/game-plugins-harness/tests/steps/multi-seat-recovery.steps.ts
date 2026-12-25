@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { finishGameSessionAgainstBots } from '@libs/game-session-harness-ts/game-session-bots';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { gameSessionSchema } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then } from '@libs/harness-ts/define';
-import { cutConnection } from '@libs/harness-ts/platform';
+import { finishGameSessionAgainstBots } from '@product/game-session-harness/game-session-bots';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { gameSessionSchema } from '@product/game-session-shared/game-session-state';
+import { Given, Then } from '@product/test-world-harness/define';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { present } from '../present-value';
 import { chosen, current } from './game-session-set-up-world';
 import { setupGameSession, turnGameOf } from './game-world';

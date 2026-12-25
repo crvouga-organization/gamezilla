@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import { type JSX, render } from '@solidjs/web';
 import { createContext, onCleanup, useContext } from 'solid-js';
 

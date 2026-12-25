@@ -1,4 +1,4 @@
-import { HARNESS_APPLE_CLIENT_ID } from '@libs/sub-shared-ts/harness-constants';
+import { HARNESS_APPLE_CLIENT_ID } from '@product/app-module-shared/harness-constants';
 import { scenarioAction } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';

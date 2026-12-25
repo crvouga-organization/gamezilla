@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleGameLog } from '@libs/game-puzzle-client-ts/puzzle-game-log';
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PuzzleGameLog } from '@product/game-puzzle-client/puzzle-game-log';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 
 import { cleanup } from '@solidjs/testing-library';
 

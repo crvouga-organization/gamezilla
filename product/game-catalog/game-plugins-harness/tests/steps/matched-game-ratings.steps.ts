@@ -3,18 +3,18 @@ import {
   bothBoards,
   pairOf,
   resignation,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { givenMultiplayerRating } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { givenMultiplayerRating } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { MULTIPLAYER_SETTLED_GAMES } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import type { ClockSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import { gameSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { MULTIPLAYER_SETTLED_GAMES } from '@product/game-matchmaking-shared/multiplayer-rating';
+import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+import { gameSpeed } from '@product/game-matchmaking-shared/time-control';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { daily } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import { firstMoves, pairedAt, readyPeople } from './matched-game';

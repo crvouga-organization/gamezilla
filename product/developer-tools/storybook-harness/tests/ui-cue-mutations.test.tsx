@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { FloatingActionButton } from '@pkgs/ui-root-client-ts/floating-action-button';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { Button } from '@platform/ui-client/button';
+import { FloatingActionButton } from '@platform/ui-client/floating-action-button';
+import { MutationModal } from '@platform/ui-client/mutation-modal';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { UiCueProvider } from '@platform/ui-client/theme-context';
+import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush, Show } from 'solid-js';

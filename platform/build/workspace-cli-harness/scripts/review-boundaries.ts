@@ -3,11 +3,11 @@ import type { Manifest, ModuleFile } from './package-manifest';
 import { sourceImports } from './source-imports';
 import { repositoryWorkspace, workspaceName } from './workspace-model';
 
-const contracts = '@pkgs/experience-harness-ts';
-const review = '@apps/review-harness-ts';
-const harness = '@apps/harness-ts';
+const contracts = '@product/experience-harness';
+const review = '@apps/review-console';
+const harness = '@apps/developer-console';
 const recording = harness + '/scripts/walkthroughs/';
-const director = '@libs/walkthrough-harness-ts';
+const director = '@product/walkthrough-harness';
 const tooling = new Set([contracts, review, director]);
 
 function touchesReview(owner: string, text: string) {

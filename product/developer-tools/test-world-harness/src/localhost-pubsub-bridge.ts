@@ -1,9 +1,9 @@
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   createHubHost,
   type HubSocketData,
-} from '@pkgs/pubsub-websocket-server-ts/hub-host';
+} from '@platform/pubsub-websocket-server/hub-host';
+import type { RoomNamespace } from '@product/app-root-shared/env';
 import type { Harness } from './create-harness';
 
 export const PUBSUB_UPGRADE_HEADER = 'x-harness-pubsub-upgrade';

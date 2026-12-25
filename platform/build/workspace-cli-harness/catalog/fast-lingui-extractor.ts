@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { join, relative } from 'node:path';
 import { threadId } from 'node:worker_threads';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { LINGUI_SOLID_MACRO } from './lingui-scope';
 
 const POSSIBLE_LINGUI_SOURCE =

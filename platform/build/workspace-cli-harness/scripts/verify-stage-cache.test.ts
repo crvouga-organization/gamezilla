@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { collectResults } from './verify-shard-results';
 import type { VerifyPlan, VerifyTask } from './verify-shards';
 import { prepareStage } from './verify-stage-cache';
@@ -19,7 +19,7 @@ function task(
     source: hit ? 'LOCAL' : null,
     dependencies,
     command: 'bun test',
-    directory: 'libs/tools-harness-ts',
+    directory: 'platform/build/workspace-cli-harness',
     seconds: 1,
     durationSource: 'fallback',
   };
@@ -32,12 +32,16 @@ function blockedPlan(): {
   readonly independent: VerifyTask;
   readonly cached: VerifyTask;
 } {
-  const prerequisite = task('@libs/chess-root-harness-ts#prepare:spec');
-  const dependent = task('@libs/chess-root-harness-ts#test:spec:0', [
+  const prerequisite = task('@product/chess-root-harness#prepare:spec');
+  const dependent = task('@product/chess-root-harness#test:spec:0', [
     prerequisite.taskId,
   ]);
-  const independent = task('@libs/tools-harness-ts#test');
-  const cached = task('@libs/tools-harness-ts#verify:actionlint', [], true);
+  const independent = task('@platform/workspace-cli-harness#test');
+  const cached = task(
+    '@platform/workspace-cli-harness#verify:actionlint',
+    [],
+    true
+  );
   const shard = {
     index: 0,
     stage: 'verifications' as const,

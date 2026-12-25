@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 
-import { closureProblems } from '@pkgs/conformance-shared-ts/closure';
+import { closureProblems } from '@platform/conformance-shared/closure';
 
 import { readConformanceWorld } from '../conformance/world';
 

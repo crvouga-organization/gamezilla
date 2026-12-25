@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { campaign, queen } from './scripted-mutants';
 
 test('Hearts scoring detects every scripted mutation', () => {

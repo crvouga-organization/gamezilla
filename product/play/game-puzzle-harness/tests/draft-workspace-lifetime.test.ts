@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   arrangeContentDraft,
   changeContentMetadata,
-} from '@libs/game-puzzle-harness-ts/content-actions';
-import { currentSavedContentDraft } from '@libs/game-puzzle-harness-ts/content-observations';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { saveMetadataThroughScreen } from '@libs/game-puzzle-harness-ts/metadata-screen-actions';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/game-puzzle-harness/content-actions';
+import { currentSavedContentDraft } from '@product/game-puzzle-harness/content-observations';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { saveMetadataThroughScreen } from '@product/game-puzzle-harness/metadata-screen-actions';
 
 test('independent head and draft watch deliveries keep the pending editor alive', async () => {
   // regression: puzzle-autosave-remount-loses-next-field

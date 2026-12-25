@@ -1,7 +1,7 @@
 import type {
   BugReport,
   FeedbackCategory,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 
 const CATEGORY_TO_LABEL: Readonly<Record<FeedbackCategory, string>> = {
   bug: 'type-defect',

@@ -1,13 +1,13 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { StorageArea } from '@pkgs/browser-root-shared-ts/storage-area';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { assert } from '@platform/assert-shared/singleton';
+import type { StorageArea } from '@platform/browser-shared/storage-area';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { assertNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import {
   assertKvRecord,
   parseKvRecordFromUnknown,
-} from '@pkgs/kv-root-shared-ts/assert-kv-record';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+} from '@platform/kv-shared/assert-kv-record';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 
 export function assertKvKey(key: string): asserts key is Keyword {
   assertNamespacedKeyword(hotAssert(), key);

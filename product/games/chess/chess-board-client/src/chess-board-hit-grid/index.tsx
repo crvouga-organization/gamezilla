@@ -1,8 +1,8 @@
 import {
   indexFromSquare,
   isSquare,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
-import { chessBoardSquareTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/geometry';
+import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   CellFeedback,
@@ -11,12 +11,12 @@ import type {
   Position,
   RankChar,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import { cellTransform } from '@pkgs/chess-board-root-shared-ts/board-units';
+} from '@product/chess-board-core-shared/types';
+import { cellTransform } from '@product/chess-board-shared/board-units';
 import {
   isArrowKey,
   moveCursor,
-} from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
+} from '@product/chess-board-shared/keyboard-nav';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';

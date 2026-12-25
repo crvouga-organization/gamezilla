@@ -1,18 +1,18 @@
-import type { ConfigService } from '@libs/auth-shared-ts/config-service-types';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { MutationUploadRow } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import type { QueryRequest } from '@pkgs/sync-engine-client-ts/subscription-runtime';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { MutationUploadRow } from '@platform/sync-engine-client/mutation-upload-queue';
+import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
 import type {
   GetFreshAuthToken,
   SyncClientAuth,
   SyncHttpFetch,
-} from '@pkgs/sync-engine-client-ts/sync-http-client';
+} from '@platform/sync-engine-client/sync-http-client';
 import {
   createSyncHttpClient,
   SyncApiAuthError,
-} from '@pkgs/sync-engine-client-ts/sync-http-client';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/sync-http-client';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { ConfigService } from '@product/auth-shared/config-service-types';
 export type SyncApiFetch = SyncHttpFetch;
 
 function httpClient(args: {

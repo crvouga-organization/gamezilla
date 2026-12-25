@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { MAX_CLIENT_FRAME_BYTES } from '@pkgs/room-root-shared-ts/bounds';
+import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import { gameRoomModule } from '@platform/room-harness/game-room';
+import { MAX_CLIENT_FRAME_BYTES } from '@platform/room-shared/bounds';
 import { fakeHibernatableSocket, type SocketClose } from './fake-socket';
 import { MemoryKv } from './memory-kv';
 

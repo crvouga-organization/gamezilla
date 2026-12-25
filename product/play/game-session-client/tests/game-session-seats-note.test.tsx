@@ -1,30 +1,27 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import * as user from '@libs/auth-client-ts/use-current-user';
-import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import {
+  type AnyRoomClient,
+  RoomClientsProvider,
+} from '@platform/room-client/room-clients-context';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import * as user from '@product/auth-client/use-current-user';
+import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
 import {
   type GameSession,
   type GameSessions,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import {
-  type AnyRoomClient,
-  RoomClientsProvider,
-} from '@pkgs/room-root-client-ts/room-clients-context';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+} from '@product/game-session-shared/game-session-state';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { pendingSyncEngine } from './synced-clock-fixture';

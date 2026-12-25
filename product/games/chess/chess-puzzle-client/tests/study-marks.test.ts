@@ -2,20 +2,20 @@ import { expect, test } from 'bun:test';
 import {
   isBook,
   LINE_NAME_LIMIT,
-} from '@libs/chess-study-client-ts/study-book';
-import { START } from '@libs/chess-study-client-ts/study-lines';
+} from '@product/chess-study-client/study-book';
+import { START } from '@product/chess-study-client/study-lines';
 import {
   branchNotes,
   COMMENT_LIMIT,
   MARK_LIMIT,
   validMark,
-} from '@libs/chess-study-client-ts/study-notes';
+} from '@product/chess-study-client/study-notes';
 import {
   exportStudy,
   importPgn,
   MAX_MOVES,
   PGN_LIMIT,
-} from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-pgn';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch, note } from './study-fixture';

@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MessageTag } from '@pkgs/message-shared-ts/message';
-import type { RoomSignalListener } from '@pkgs/room-root-shared-ts/signals';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MessageTag } from '@platform/message-shared/message';
+import type { RoomSignalListener } from '@platform/room-shared/signals';
 import type {
   RoomCommandPayload,
   RoomError,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 type LiveError = { readonly id: string; readonly error: RoomError };
 export class RoomSignalSubscriptions {

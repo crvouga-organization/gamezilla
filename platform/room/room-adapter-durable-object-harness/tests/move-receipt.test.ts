@@ -3,7 +3,7 @@ import {
   type MoveReceiptPayload,
   signMoveReceipt,
   verifyMoveReceipt,
-} from '@pkgs/room-adapter-durable-object-shared-ts/move-receipt';
+} from '@platform/room-adapter-durable-object-shared/move-receipt';
 
 const SAMPLE_PAYLOAD: MoveReceiptPayload = {
   gameId: 'game-42',

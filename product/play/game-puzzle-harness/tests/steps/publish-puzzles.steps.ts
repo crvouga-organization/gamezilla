@@ -2,13 +2,13 @@ import { expect } from 'bun:test';
 import {
   arrangeContentDraft,
   renameContentDraft,
-} from '@libs/game-puzzle-harness-ts/content-actions';
+} from '@product/game-puzzle-harness/content-actions';
 import {
   contentDetailsOpen,
   contentDiscoverable,
   contentDraftTitle,
   currentSavedContentDraft,
-} from '@libs/game-puzzle-harness-ts/content-observations';
+} from '@product/game-puzzle-harness/content-observations';
 import {
   arrangePublishedContent,
   publishContentDraft,
@@ -16,18 +16,18 @@ import {
   publishOtherContentDraft,
   reviseContentDraft,
   withdrawContent,
-} from '@libs/game-puzzle-harness-ts/content-publication-actions';
+} from '@product/game-puzzle-harness/content-publication-actions';
 import {
   contentEditionTitles,
   contentIssue,
   contentValidationIssues,
   contentValidationStatus,
-} from '@libs/game-puzzle-harness-ts/content-publication-observations';
-import { editDraftTitleThroughScreen } from '@libs/game-puzzle-harness-ts/draft-history-actions';
+} from '@product/game-puzzle-harness/content-publication-observations';
+import { editDraftTitleThroughScreen } from '@product/game-puzzle-harness/draft-history-actions';
 import {
   publishThroughScreen,
   validateThroughScreen,
-} from '@libs/game-puzzle-harness-ts/publication-screen-actions';
+} from '@product/game-puzzle-harness/publication-screen-actions';
 import { Given, Then, When } from './world';
 
 Given('Alice owns a valid puzzle draft with no title', async (w) => {

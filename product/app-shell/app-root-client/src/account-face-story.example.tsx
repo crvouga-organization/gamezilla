@@ -1,10 +1,10 @@
 import { funEmoji } from '@dicebear/collection';
 import { createAvatar } from '@dicebear/core';
-import type { GlobalMenuIdentity } from '@libs/app-env-client-ts/global-menu-identity-context';
 import {
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import type { GlobalMenuIdentity } from '@product/app-env-client/global-menu-identity-context';
 import type { JSX } from '@solidjs/web';
 
 export function storyAccountFace(purpose: PortraitPurpose): JSX.Element {

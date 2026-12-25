@@ -1,10 +1,10 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
-    "**/libs/spaces-shared-ts/src/**/*.{ts,tsx}",
-    "**/libs/spaces-shared-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/spaces/spaces-shared/src/**/*.{ts,tsx}",
+    "**/product/spaces/spaces-shared/tests/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
-    "**/libs/spaces-shared-ts/src/**/*.{ts,tsx}",
-    "**/libs/spaces-shared-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/spaces/spaces-shared/src/**/*.{ts,tsx}",
+    "**/product/spaces/spaces-shared/tests/**/*.{ts,tsx}"
   ]
 }

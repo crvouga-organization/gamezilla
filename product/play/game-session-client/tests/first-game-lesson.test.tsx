@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { settleLessonOffer } from '@libs/game-session-client-ts/use-first-game';
+import { settleLessonOffer } from '@product/game-session-client/use-first-game';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { frameProps, mountFrame } from './frame-fixture';
 

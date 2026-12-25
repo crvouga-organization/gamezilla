@@ -1,15 +1,15 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { forgetReads } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { present } from '@platform/assert-shared/present';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import { forgetReads } from '@platform/sync-engine-shared/define-mutation';
 import type {
   ContentRules,
   Mutation,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isAuthErrorBody } from './auth-error';
 import type { MutationRow, PreparedMutationInput } from './replay-mutation';
 import { buildReplayMutationEnv } from './replay-mutation-env';

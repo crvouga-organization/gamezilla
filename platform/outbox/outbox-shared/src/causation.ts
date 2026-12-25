@@ -1,5 +1,5 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 
 import type { OutboxConsumerRegistry } from './define-consumer';
 

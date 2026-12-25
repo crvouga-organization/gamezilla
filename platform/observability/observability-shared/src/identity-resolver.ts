@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { normalizePersonName } from './person-name';
 
 export type ResolvedIdentity = {

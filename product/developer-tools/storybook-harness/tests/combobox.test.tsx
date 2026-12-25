@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
-import { comboboxOptionId } from '@pkgs/ui-root-client-ts/combobox-list';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { ComboboxOption } from '@pkgs/ui-root-shared-ts/combobox-types';
+import { Combobox } from '@platform/ui-client/combobox';
+import { comboboxOptionId } from '@platform/ui-client/combobox-list';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

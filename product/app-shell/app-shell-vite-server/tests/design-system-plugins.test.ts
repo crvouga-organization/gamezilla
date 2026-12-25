@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { matchesLaunchPalette } from '@pkgs/ui-root-shared-ts/testing';
+import { matchesLaunchPalette } from '@platform/ui-shared/testing';
 import {
   designSystemViteSetup,
   openingDocument,
-} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+} from '@product/app-shell-vite-server/design-system-plugins';
 
-const repoRoot = join(import.meta.dirname, '../../..');
+const repoRoot = join(import.meta.dirname, '../../../..');
 
 describe('designSystemViteSetup', () => {
   test('provides the boot canvas color and inline document fragment plugin', () => {
@@ -47,7 +47,7 @@ test('installed keeps the display font without the browser recovery endpoint', (
 test('site keeps the display font and emits the browser recovery endpoint', () => {
   const { policy, render } = openingDocument(repoRoot, 'site');
   expect(policy.recovery).toEqual({
-    path: 'pkgs/ui-shell-client-ts/src/unregister.html',
+    path: 'product/app-shell/ui-shell-client/src/unregister.html',
     file: 'unregister.html',
   });
   expect(policy.preload).not.toBeNull();
@@ -64,10 +64,10 @@ test.each(['application', 'installed', 'site'] as const)(
     const setup = designSystemViteSetup({ repoRoot: '/project', subject });
     expect(setup.warmup).toEqual([
       ...(subject === 'site'
-        ? ['../../pkgs/ui-root-client-ts/src/private-workspace.css']
+        ? ['../../platform/ui/ui-client/src/private-workspace.css']
         : []),
-      '../../pkgs/tailwind-shared-ts/src/tailwind.css',
-      '../../pkgs/ui-root-client-ts/src/hosts.css',
+      '../../platform/ui/tailwind-shared/src/tailwind.css',
+      '../../platform/ui/ui-client/src/hosts.css',
     ]);
   }
 );

@@ -1,27 +1,27 @@
-import {
-  decideInMutationSnapshot,
-  type MutationPermissionSnapshot,
-  readMutationPermissionSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import {
-  PERMISSION,
-  type SpacePresenceRole,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { settleAll } from '@platform/async-shared/settle-all';
+import sql from '@platform/sql-shared/sql';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationCtx,
   MutationDb,
   MutationReadAheadAuth,
   TopicPrefetchRow,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import {
+  decideInMutationSnapshot,
+  type MutationPermissionSnapshot,
+  readMutationPermissionSnapshot,
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import {
+  PERMISSION,
+  type SpacePresenceRole,
+} from '@product/permissions-shared/permission-catalog';
 import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   getSpaceHost,

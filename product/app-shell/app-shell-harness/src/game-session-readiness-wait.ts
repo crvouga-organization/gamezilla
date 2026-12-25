@@ -1,4 +1,4 @@
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   publicJourneyText,
   publicJourneyVisible,

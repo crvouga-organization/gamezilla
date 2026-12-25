@@ -5,7 +5,7 @@ import {
   jsonRecordField,
   jsonString,
   jsonStringArray,
-} from '@libs/tools-harness-ts/json-fields';
+} from '@platform/workspace-cli-harness/json-fields';
 
 function text(report: unknown, key: string): string | null {
   return jsonString(jsonField(report, key)) ?? null;

@@ -1,13 +1,13 @@
-import { requireInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   requireTurnGames,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {

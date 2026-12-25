@@ -4,14 +4,14 @@ import {
   TrailArena,
   type TrailOverlay,
   type TrailRider,
-} from '@pkgs/game-board-ui-client-ts/trail-arena';
+} from '@product/game-board-ui-client/trail-arena';
 import {
   trailShapes,
   withoutGlidingHeads,
-} from '@pkgs/game-board-ui-client-ts/trail-arena/geometry';
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
-import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+} from '@product/game-board-ui-client/trail-arena/geometry';
+import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
+import { GameTile } from '@product/game-ui-client/game-tile';
+import { TRAIL_PALETTE } from '@product/game-ui-client/game-tile/puzzle-art';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal, For, flush } from 'solid-js';

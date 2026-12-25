@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
-import { maxWidth } from '@pkgs/ui-root-shared-ts/sizes';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import type { Href } from '@platform/ui-shared/href';
+import { maxWidth } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import type { ActionBarOverflowPolicy } from './action-bar-logic';
 import type { IconComponent } from './create-icon/index';

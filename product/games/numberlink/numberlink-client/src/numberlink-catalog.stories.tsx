@@ -2,10 +2,10 @@ import {
   StoryPackAttempt,
   type StoryPackPuzzle,
   storyFigures,
-} from '@libs/game-puzzle-client-ts/content-attempt-story.example';
-import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
+} from '@product/game-puzzle-client/content-attempt-story.example';
+import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

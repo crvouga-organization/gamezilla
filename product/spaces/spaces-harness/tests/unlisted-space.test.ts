@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { recommendedSpacesRunner } from '@libs/spaces-server-ts/recommended-spaces-runner';
-import { spaceByLink } from '@libs/spaces-shared-ts/space-by-link-query';
-import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { recommendedSpacesRunner } from '@product/spaces-server/recommended-spaces-runner';
+import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 import { SPACE_TABLES } from '../src/space-decision-world';
 
 const NOW = '2026-12-22T08:00:00.000Z';

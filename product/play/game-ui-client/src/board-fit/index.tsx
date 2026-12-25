@@ -1,8 +1,8 @@
-import { bindElementTargets } from '@pkgs/ui-root-client-ts/element-targets';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { bindElementTargets } from '@platform/ui-client/element-targets';
+import { LoadingState } from '@platform/ui-client/loading-state';
+import { createMeasure } from '@platform/ui-client/measure';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 import styles from './board-fit.module.css';

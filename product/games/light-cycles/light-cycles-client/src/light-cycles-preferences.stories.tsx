@@ -1,19 +1,19 @@
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import {
   GamePreferencesDevice,
   type SavedPreference,
-} from '@libs/game-menu-client-ts/game-preferences-device';
+} from '@product/game-menu-client/game-preferences-device';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { LIGHT_CYCLES_SEATS } from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/game-session-client/game-frame-table.example';
+import { LIGHT_CYCLES_SEATS } from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/light-cycles-shared/light-cycles-position';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { uniqueIndexDriftTables } from '@pkgs/db-schema-root-shared-ts/compatibility';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import type { IntrospectedTable } from '@pkgs/db-schema-root-shared-ts/types';
+import { uniqueIndexDriftTables } from '@platform/db-schema-shared/compatibility';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import type { IntrospectedTable } from '@platform/db-schema-shared/types';
 import { catalog, declared, table } from './planner-fixtures';
 
 function withoutId(existing: IntrospectedTable): IntrospectedTable {

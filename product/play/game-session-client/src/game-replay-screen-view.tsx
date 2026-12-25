@@ -1,27 +1,27 @@
 import { t } from '@lingui/core/macro';
-import type { RecordedMove } from '@pkgs/game-ui-client-ts/game-command';
-import { Replay, type ReplayPace } from '@pkgs/game-ui-client-ts/game-subject';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  Status,
+  Supplement,
+  useEventTime,
+} from '@platform/ui-semantic-client/semantic-status';
+import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
+import type { RecordedMove } from '@product/game-ui-client/game-command';
+import { Replay, type ReplayPace } from '@product/game-ui-client/game-subject';
 import {
   type Participant,
   Player,
   Players,
   Side,
-} from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import {
-  Status,
-  Supplement,
-  useEventTime,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,

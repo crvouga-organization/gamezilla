@@ -1,4 +1,4 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
 import { type PlayScreenProps, WiredPlayScreen } from './game-session-screen';
 

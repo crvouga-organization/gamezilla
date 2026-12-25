@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   LIGHT_CYCLES_RIDERS,
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { parseLightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { parseLightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
 import {
   lightCyclesCheckpointKey,
   lightCyclesPhase,
   lightCyclesResult,
   lightCyclesRound,
-} from '@libs/light-cycles-shared-ts/light-cycles-result';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
-import { lightCyclesStarts } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
+} from '@product/light-cycles-shared/light-cycles-result';
+import { retireLightCyclesRider } from '@product/light-cycles-shared/light-cycles-round';
+import { lightCyclesStarts } from '@product/light-cycles-shared/light-cycles-spawns';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-state';
 import {
   type LightCyclesSchedule,
   playFrom,

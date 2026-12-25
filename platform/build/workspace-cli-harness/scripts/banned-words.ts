@@ -8,14 +8,14 @@ type BannedWord = {
 const NO_DEBT =
   'the finished design now: delete the code or move it onto its owner in this change; the repo keeps no debt markers, ledgers, baselines or pinned counts';
 const DEBT_POLICY_FILES = new Set([
-  'libs/tools-harness-ts/cache-hygiene.json',
-  'libs/tools-harness-ts/scripts/cache-hygiene.ts',
-  'libs/tools-harness-ts/scripts/cache-hygiene.test.ts',
-  'libs/tools-harness-ts/scripts/cache-policy-json.ts',
+  'platform/build/workspace-cli-harness/cache-hygiene.json',
+  'platform/build/workspace-cli-harness/scripts/cache-hygiene.ts',
+  'platform/build/workspace-cli-harness/scripts/cache-hygiene.test.ts',
+  'platform/build/workspace-cli-harness/scripts/cache-policy-json.ts',
 ]);
 
 const WORD_GAME_DICTIONARY = new Set([
-  'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts',
+  'product/games/word-tiles/word-tiles-shared/src/word-tiles-lexicon-enable-data.ts',
 ]);
 
 const BANNED: readonly BannedWord[] = [
@@ -51,7 +51,7 @@ const BANNED: readonly BannedWord[] = [
     pattern:
       /(?<!Chess\.com )(?<!chess-com-play-)(?<!chess-com-play-coach-choose-)coach/i,
     instead:
-      'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@pkgs/game-companion-client-ts`)',
+      'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@product/game-companion-client`)',
     exempt: WORD_GAME_DICTIONARY,
   },
 ];
@@ -63,7 +63,7 @@ const TEXT_FILE =
 const EXEMPT = /^scripts\/banned-words(\.test)?\.ts$/;
 
 export function isWordedFile(path: string): boolean {
-  const own = 'libs/tools-harness-ts/';
+  const own = 'platform/build/workspace-cli-harness/';
   const relative = path.startsWith(own) ? path.slice(own.length) : path;
   return TEXT_FILE.test(path) && !EXEMPT.test(relative);
 }

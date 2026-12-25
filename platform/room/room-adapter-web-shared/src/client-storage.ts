@@ -1,25 +1,25 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
+import { Assert } from '@platform/assert-shared/assert';
 import {
   isMessageEnvelope,
   isPlainRecord,
   type Message,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import type {
   ClientRoomStorage,
   QueuedCommand,
-} from '@pkgs/room-root-shared-ts/core-storage';
+} from '@platform/room-shared/core-storage';
 import {
   parseRoomLiveState,
   type RoomLiveState,
   roomLiveState,
-} from '@pkgs/room-root-shared-ts/live-state';
+} from '@platform/room-shared/live-state';
 import type {
   CommittedLogBlobs,
   CommittedLogManifest,
   SegmentedCommittedLog,
-} from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import { createSegmentedCommittedLog } from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/segmented-committed-log';
+import { createSegmentedCommittedLog } from '@platform/room-shared/segmented-committed-log';
+import type { LogEntry } from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 

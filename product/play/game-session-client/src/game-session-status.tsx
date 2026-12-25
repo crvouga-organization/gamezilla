@@ -1,12 +1,16 @@
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+import { t } from '@lingui/core/macro';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   gameSessionOutcomeReason,
   gameSessionWinners,
-} from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-shared/game-session-outcome';
 import type {
   GameSession,
   GameSessionSide,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   gameSessionAwaitingSetup,
   gameSessionCommitting,
@@ -14,22 +18,18 @@ import {
   gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTimeLeft,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameText } from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import { useProfileUsername } from '@libs/profile-client-ts/use-profile-column';
-import { t } from '@lingui/core/macro';
-import type { NextActor } from '@pkgs/game-ui-client-ts/game-command';
+} from '@product/game-session-shared/game-session-state';
+import type { NextActor } from '@product/game-ui-client/game-command';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameText } from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
+import type { UserWritten } from '@product/moderation-shared/user-written';
+import { useProfileUsername } from '@product/profile-client/use-profile-column';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 import { type Accessor, createMemo } from 'solid-js';
 import { rulesDrawDetail } from './draw-detail';
 import type {

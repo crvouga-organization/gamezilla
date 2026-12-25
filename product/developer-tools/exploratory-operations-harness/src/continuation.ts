@@ -1,4 +1,4 @@
-import type { Generation } from '@libs/exploratory-testing-harness-ts/generation';
+import type { Generation } from '@product/exploratory-testing-harness/generation';
 
 export type ContinuationFacts = {
   readonly branch: string;

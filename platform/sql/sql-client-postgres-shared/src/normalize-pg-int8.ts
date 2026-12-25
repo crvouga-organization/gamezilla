@@ -1,4 +1,4 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import type { QueryResult, QueryResultRow } from './pg-types';
 
 const NORMALIZE_STEP_LIMIT = 10_000_000;

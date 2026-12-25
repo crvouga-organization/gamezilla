@@ -1,20 +1,20 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { defineSchema } from '@pkgs/db-schema-root-shared-ts/define-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineSchema } from '@platform/db-schema-shared/define-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   createRecordingSqlClient,
   type RecordingSqlClient,
-} from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+} from '@platform/db-schema-shared/fake-sql-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 function createRecordingProxy(
   sqlClient: PostgresSqlClient,

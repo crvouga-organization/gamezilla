@@ -2,8 +2,7 @@
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 
-const ILLUSTRATION_SUFFIX =
-  '/pkgs/ui-root-client-ts/src/illustration/index.tsx';
+const ILLUSTRATION_SUFFIX = '/platform/ui/ui-client/src/illustration/index.tsx';
 const FACTORY_QUERY = '?illustration-factory';
 const ITEM_QUERY_PREFIX = '?illustration-item=';
 
@@ -39,7 +38,7 @@ function extractFactoryBlock(source: string): string {
     );
   }
   return [
-    "import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';",
+    "import { componentDataAttrs } from '@platform/ui-shared/component-id';",
     "import type { JSX } from '@solidjs/web';",
     "import { type IconProps, iconEdge } from '../create-icon/index';",
     '',

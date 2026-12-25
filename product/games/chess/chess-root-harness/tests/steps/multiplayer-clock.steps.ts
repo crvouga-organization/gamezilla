@@ -2,16 +2,16 @@ import { expect } from 'bun:test';
 import {
   givenMultiplayerClock,
   givenMultiplayerPosition,
-} from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+} from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   bothBoards,
   matchedGameOf,
   sameBoards,
   winner,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { givenGame } from './multiplayer-world';
 
 async function lastPieces(

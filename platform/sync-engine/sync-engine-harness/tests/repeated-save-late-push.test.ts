@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { appendNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
+import sql from '@platform/sql-shared/sql';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { appendNote } from '@platform/sync-engine-harness/mutations';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
 import type {
   MutationBatchRequest,
   MutationBatchResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import { pushHost } from './push-delivery-fixture';
 
 const noteSaying = (body: string, at: number) => ({

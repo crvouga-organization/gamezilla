@@ -1,7 +1,7 @@
 import type {
   ComposedMessageRouter,
   MessageRouter,
-} from '@pkgs/message-shared-ts/router';
+} from '@platform/message-shared/router';
 
 import type { LogLineContext, LogLineDraft } from './log-line';
 

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   arrayOf,
   checked,
@@ -14,7 +14,7 @@ import {
 import { runScope } from './factory-scope-fixture';
 import { fieldOf, parseWorkflowYaml } from './workflow-yaml';
 
-const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
+const WORKFLOWS = join(import.meta.dirname, '../../../../.github/workflows');
 const read = (file: string) =>
   parseWorkflowYaml(readFileSync(join(WORKFLOWS, file), 'utf8'), file);
 

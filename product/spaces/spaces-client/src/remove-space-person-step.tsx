@@ -1,8 +1,8 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Identity } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Identity } from '@platform/ui-semantic-client/semantic-identity';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 

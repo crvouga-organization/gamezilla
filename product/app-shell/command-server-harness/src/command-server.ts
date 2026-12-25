@@ -1,27 +1,27 @@
-import '@libs/app-root-server-ts/install-native-als';
-import {
-  drainCommittedMutationOutbox,
-  scopeMutationOutbox,
-} from '@libs/app-root-server-ts/mutation-outbox';
-import { requestOutboxRegistry } from '@libs/app-root-server-ts/outbox-registry';
-import { accountSyncActor } from '@libs/auth-shared-ts/auth-context';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
-import type { CreateSyncAppDeps } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import '@product/app-root-server/install-native-als';
+import { present } from '@platform/assert-shared/present';
+import { setDefaultLogLevel } from '@platform/logger-shared/logger';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import type { OutboxConsumerDef } from '@platform/outbox-shared/types';
+import type { CreateSyncAppDeps } from '@platform/sync-engine-server/create-sync-app';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import {
+  drainCommittedMutationOutbox,
+  scopeMutationOutbox,
+} from '@product/app-root-server/mutation-outbox';
+import { requestOutboxRegistry } from '@product/app-root-server/outbox-registry';
+import { accountSyncActor } from '@product/auth-shared/auth-context';
 import { forgiveOutage } from './outage';
 import type { OutboxRounds } from './outbox-rounds';
 import { startOutboxRounds } from './outbox-rounds';

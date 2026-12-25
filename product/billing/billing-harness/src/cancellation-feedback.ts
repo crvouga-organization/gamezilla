@@ -1,8 +1,12 @@
-import { cancellationFeedbackReportCommand } from '@libs/billing-server-ts/cancellation-feedback-report';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { cancellationFeedbackReportCommand } from '@product/billing-server/cancellation-feedback-report';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { cancelPlus, openBilling, subscribeToPlus } from './billing-actions';
 
 const REASON_LABELS: Readonly<Record<string, string>> = {

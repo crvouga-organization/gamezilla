@@ -1,3 +1,3 @@
-import '@pkgs/ui-shell-client-ts/report-entry';
+import '@product/ui-shell-client/report-entry';
 
 export { renderBugReportSurface } from './bug-report-surface';

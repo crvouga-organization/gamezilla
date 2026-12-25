@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { replayOnReplacement } from '@apps/product-ts/replay-cold-action';
+import { replayOnReplacement } from '@apps/stack/replay-cold-action';
 
 function screen() {
   const taps: string[] = [];

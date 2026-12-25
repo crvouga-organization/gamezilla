@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Serve } from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Serve } from '@platform/sql-client-harness/server-trouble';
+import type { Turnstile } from '@platform/sql-client-harness/turnstile';
 import type { Act } from './sign-in-record';
 import { NO_ACT } from './sign-in-record';
 

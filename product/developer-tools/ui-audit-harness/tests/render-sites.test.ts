@@ -3,7 +3,7 @@ import { renderSites } from '../src/render-sites';
 
 test('only tags imported from design-system client packages are render sites, with their owner', () => {
   const text = [
-    "import { Button } from '@pkgs/ui-root-client-ts/button';",
+    "import { Button } from '@platform/ui-client/button';",
     "import { Other } from 'somewhere-else';",
     'export function Screen() {',
     '  return <div><Button /><Other /></div>;',

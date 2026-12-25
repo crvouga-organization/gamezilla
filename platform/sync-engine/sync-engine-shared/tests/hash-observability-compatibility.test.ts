@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   hashQueryTables,
   sha256Hex,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import { sqliteWireValue } from '@pkgs/sync-engine-shared-ts/sqlite-wire-value';
+} from '@platform/sync-engine-shared/canonical';
+import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
 import fc from 'fast-check';
 
 function storedRowText(row: Record<string, unknown>): string {

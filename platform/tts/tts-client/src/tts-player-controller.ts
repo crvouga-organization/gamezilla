@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
-import { isReleasedSharedObjectError } from '@pkgs/sounds-shared-ts/safe-audio-play';
-import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
+} from '@platform/sounds-shared/ports';
+import { isReleasedSharedObjectError } from '@platform/sounds-shared/safe-audio-play';
+import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
 
 export type TtsPlayerSnapshot = {
   readonly isPlaying: boolean;

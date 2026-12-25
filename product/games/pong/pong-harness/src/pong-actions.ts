@@ -1,12 +1,12 @@
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { configureGameSession } from '@libs/game-session-harness-ts/game-session-ui';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { configureGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   actorUi,
   type PollHarness,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { pongGuidance } from './pong-guidance';
 import { holdPaddleUnlessFinished } from './pong-local-actions';
 import {

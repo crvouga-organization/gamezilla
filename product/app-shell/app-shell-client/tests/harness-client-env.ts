@@ -1,13 +1,13 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { appExampleEnv } from '@libs/app-root-client-ts/app-env.example';
-import { createHarnessServerFetch } from '@libs/app-root-client-ts/app-server.example';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { appExampleEnv } from '@product/app-root-client/app-env.example';
+import { createHarnessServerFetch } from '@product/app-root-client/app-server.example';
 import {
   createAppBearerTokenStore,
   createSecureStoreAuthClientStorage,
-} from '@libs/app-root-shared-ts/auth-client-storage';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@product/app-root-shared/auth-client-storage';
 
 const HARNESS_SERVER_URL = 'https://harness-api.invalid';
 

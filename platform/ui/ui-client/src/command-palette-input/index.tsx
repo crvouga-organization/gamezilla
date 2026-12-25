@@ -1,6 +1,6 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { onSettled, untrack } from 'solid-js';
 import { SearchIcon } from '../icons';

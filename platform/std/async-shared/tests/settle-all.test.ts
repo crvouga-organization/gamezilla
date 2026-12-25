@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
+import { settleAll } from '@platform/async-shared/settle-all';
 
 test('returns every value in the order the work was given', async () => {
   const late = Promise.withResolvers<string>();

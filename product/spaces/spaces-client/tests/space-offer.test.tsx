@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import {
   SpaceOffer,
   SpaceOfferProvider,
-} from '@libs/spaces-client-ts/space-offer-context';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/spaces-client/space-offer-context';
 import { render } from '@solidjs/testing-library';
 
 test('a supplied offer shows at the top of the space', () => {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { personProbeClock } from '@libs/observability-server-ts/person-trouble-document';
-import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
+import { parseLocalClock } from '@platform/observability-shared/local-clock';
+import { personProbeClock } from '@product/infra-observability-server/person-trouble-document';
 
 const REFERENCE = '6:33 in the evening Mountain time';
 

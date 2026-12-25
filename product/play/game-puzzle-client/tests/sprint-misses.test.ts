@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SprintPuzzle } from '@libs/game-puzzle-client-ts/puzzle-sprint';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { SprintPuzzle } from '@product/game-puzzle-client/puzzle-sprint';
 import {
   indexSprintPuzzles,
   missedReferences,
   readMisses,
   retryPuzzles,
-} from '@libs/game-puzzle-client-ts/sprint-misses';
-import type { SprintRun } from '@libs/game-puzzle-client-ts/use-sprint-history';
-import { PUZZLE_CANDIDATE_LIMIT } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+} from '@product/game-puzzle-client/sprint-misses';
+import type { SprintRun } from '@product/game-puzzle-client/use-sprint-history';
+import { PUZZLE_CANDIDATE_LIMIT } from '@product/game-puzzle-shared/next-puzzle-selection';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { PUZZLE_NAMESPACE } from './puzzle-turn-games';

@@ -1,22 +1,22 @@
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
   playStep,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
+} from '@product/connect-four-shared/connect-four';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
   parseRulesAction,
   stepDisplayLabel,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
-import { renderCompanionReview } from '@libs/game-session-client-ts/companion-review-story.example';
+} from '@product/connect-four-shared/connect-four-steps';
+import { renderCompanionReview } from '@product/game-session-client/companion-review-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-client/game-frame-table.example';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

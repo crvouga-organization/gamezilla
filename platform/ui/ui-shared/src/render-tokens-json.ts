@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
 import { fonts } from './fonts';
 import { duration } from './motion';
@@ -36,7 +36,7 @@ function resolvedTextStyles() {
 export function renderTokensJson(): string {
   const tokens = {
     $description:
-      'GENERATED from pkgs/ui-root-shared-ts/src/design-tokens.json — do not edit. Every value resolved; px for dimensions, ms for durations.',
+      'GENERATED from platform/ui/ui-shared/src/design-tokens.json — do not edit. Every value resolved; px for dimensions, ms for durations.',
     color: COLOR_PALETTE,
     colorLight: COLOR_PALETTES.light,
     textStyle: resolvedTextStyles(),

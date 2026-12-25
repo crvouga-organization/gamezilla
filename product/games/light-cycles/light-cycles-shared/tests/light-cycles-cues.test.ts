@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { lightCyclesCues } from '@libs/light-cycles-shared-ts/light-cycles-cues';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import type {
   GameCueMover,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
+import { lightCyclesCues } from '@product/light-cycles-shared/light-cycles-cues';
+import { retireLightCyclesRider } from '@product/light-cycles-shared/light-cycles-round';
 import {
   bothIntoWalls,
   codec,

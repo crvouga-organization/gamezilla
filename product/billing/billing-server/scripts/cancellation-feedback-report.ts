@@ -1,7 +1,8 @@
 // @io-wall-ok process environment
-import { cancellationFeedbackReportCommand } from '@libs/billing-server-ts/cancellation-feedback-report';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
+
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { cancellationFeedbackReportCommand } from '@product/billing-server/cancellation-feedback-report';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const connectionString = process.env['DATABASE_URL']?.trim();
 if (!connectionString)

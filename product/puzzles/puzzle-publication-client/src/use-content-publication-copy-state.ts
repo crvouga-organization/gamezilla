@@ -1,6 +1,6 @@
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { contentPublicationCopyState } from './content-publication-copy-state';
 import type { ContentPublicationProps } from './use-content-publication';
 

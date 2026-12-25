@@ -1,5 +1,5 @@
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

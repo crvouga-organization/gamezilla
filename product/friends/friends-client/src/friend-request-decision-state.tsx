@@ -1,7 +1,7 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import type { JSX } from '@solidjs/web';
 import { createContext, createMemo, createSignal, useContext } from 'solid-js';
 

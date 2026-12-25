@@ -1,14 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { isBundledContent } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import {
   byNewestPublication,
   CONTENT_PAGE_SIZE,
   PUBLISHED_PAGE_START,
   type PublishedPageCursor,
-} from '@libs/game-puzzle-shared-ts/content-query-scope';
-import type { ContentDocument } from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-query-scope';
+import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { ContentSubject } from './content-places';
 

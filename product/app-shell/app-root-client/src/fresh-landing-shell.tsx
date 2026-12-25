@@ -1,26 +1,26 @@
-import { BOOT_GLOBAL_MENU_IDENTITY } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import type { SubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   ActiveJourney,
   AppPreferences,
   DeviceFeedback,
-} from '@pkgs/design-system-client-ts/application-host';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@platform/design-system-client/application-host';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   Application,
   Journey,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-page';
 import {
   Destinations,
   PrimaryJourney,
   Section,
   useDestinations,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-section';
+import { BOOT_GLOBAL_MENU_IDENTITY } from '@product/app-env-client/global-menu-identity-context';
+import type { SubClient } from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { i18n } from '@product/app-root-shared/i18n-boot';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';

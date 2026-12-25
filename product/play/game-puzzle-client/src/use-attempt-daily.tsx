@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  type DailyStanding,
-  dailyStanding,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { bundledPuzzleId } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { t } from '@lingui/core/macro';
 import {
   dailyNumberOf,
   lastDailyDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  type DailyStanding,
+  dailyStanding,
+} from '@product/game-puzzle-daily-shared/daily-results';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { bundledPuzzleId } from '@product/game-puzzle-shared/bundled-content';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { daysInARow } from './daily-result-text';
 import { useDailyResults, useUtcToday } from './use-daily-results';

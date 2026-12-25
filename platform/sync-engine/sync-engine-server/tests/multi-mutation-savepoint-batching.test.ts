@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/define-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 async function openBatchDb(): Promise<SqlClient> {

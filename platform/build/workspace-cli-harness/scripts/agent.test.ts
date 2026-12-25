@@ -8,8 +8,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
 import { query } from './agent-query';
@@ -226,11 +226,11 @@ test('Knip rejects replacement, relocation and duplicates at unchanged totals', 
 test('knip config skips executing review-harness vite config when HeroUI Pro is absent', () => {
   expect(
     JSON.parse(
-      readFileSync(join(import.meta.dir, '../../../knip.json'), 'utf8')
+      readFileSync(join(import.meta.dir, '../../../../knip.json'), 'utf8')
     )
   ).toMatchObject({
     workspaces: {
-      'apps/review-harness-ts': {
+      'apps/review-console': {
         vite: false,
         entry: ['src/main.tsx', 'vite.config.mts', 'types/*.d.ts'],
       },
@@ -239,45 +239,45 @@ test('knip config skips executing review-harness vite config when HeroUI Pro is 
 });
 
 test('knip config registers standalone drill, preload, fixture and step entries that exist on disk', () => {
-  const root = join(import.meta.dir, '../../..');
+  const root = join(import.meta.dir, '../../../..');
   const config: {
     readonly workspaces: Readonly<
       Record<string, { readonly entry?: readonly string[] }>
     >;
   } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8'));
   expect(config.workspaces).toMatchObject({
-    'apps/product-api-ts': {
+    'apps/api': {
       entry: [
         'tests/cold-options-fast-path.fixture.ts',
         'tests/cold-pubsub-game-plugins.fixture.ts',
       ],
     },
-    'apps/product-ts': {
+    'apps/stack': {
       entry: expect.arrayContaining([
         'tests/steps/index.ts',
         'tests/steps/release-index.ts',
       ]),
     },
-    'libs/friends-harness-ts': {
+    'product/friends/friends-harness': {
       entry: [
         'tests/dmn/*.binding.ts',
         'tests/steps/index.ts',
         'tests/steps/*.steps.ts',
       ],
     },
-    'libs/game-puzzle-shared-ts': {
+    'product/play/game-puzzle-shared': {
       entry: ['tests/native-rating-drill.ts'],
     },
-    'libs/harness-ts': {
+    'product/developer-tools/test-world-harness': {
       entry: [
         'scripts/critical-preload.ts',
         'scripts/factory-coverage-inventory.ts',
       ],
     },
-    'libs/runtime-server-ts': {
+    'product/app-shell/app-shell-server': {
       entry: ['tests/native-index-deadline.ts'],
     },
-    'pkgs/db-schema-postgres-server-ts': {
+    'platform/db/db-schema-postgres-server': {
       entry: ['tests/native-postgres-drill.ts'],
     },
   });

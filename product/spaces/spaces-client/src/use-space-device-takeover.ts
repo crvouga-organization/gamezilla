@@ -1,4 +1,4 @@
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import type { SpaceOpenRoomEntry } from './space-open-rooms-store';
 

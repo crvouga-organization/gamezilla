@@ -1,24 +1,24 @@
-import { RefusedChangeCard } from '@libs/app-env-client-ts/refused-change-card';
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
   markWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/user-written';
 import {
   STORY_PROFILE_VIEW,
   type StoryFeed,
   type StoryFriendsTab,
   StorySocialTabs,
-} from '@libs/profile-client-ts/profile-social-story.example';
-import type { ProfileTabKey } from '@libs/profile-client-ts/social-profile-tabs-view';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
+} from '@product/profile-client/profile-social-story.example';
+import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import {
   FriendLiveSpaceJoinView,
   FriendLiveSpaceStatusView,
-} from '@libs/spaces-client-ts/friend-live-space';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-client/friend-live-space';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

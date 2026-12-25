@@ -268,7 +268,7 @@ export function runWatchdog(options: {
     if (isBranchOnlyWorkflow(run, checkedOutWorkflows)) continue;
     failed = true;
     sections.push(
-      `### ${run.path} has no CI stage\n\nRun: ${run.url}\n\nAdd the workflow to a stage in libs/tools-harness-ts/ci-budgets.json so it inherits a performance budget.`
+      `### ${run.path} has no CI stage\n\nRun: ${run.url}\n\nAdd the workflow to a stage in platform/build/workspace-cli-harness/ci-budgets.json so it inherits a performance budget.`
     );
   }
   const report =

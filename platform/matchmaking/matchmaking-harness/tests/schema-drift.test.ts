@@ -1,18 +1,18 @@
 import { Database } from 'bun:sqlite';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   exampleAppSchema,
   RatingAttr,
   ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
-import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
-import { MatchmakingSchemaDriftError } from '@pkgs/matchmaking-root-shared-ts/errors';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import { MatchmakingImplSql } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/matchmaking-harness/attrs';
+import { registerTestCrashHandler } from '@platform/matchmaking-harness/crash-handler';
+import { MatchmakingSchemaDriftError } from '@platform/matchmaking-shared/errors';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
+import { MatchmakingImplSql } from '@platform/matchmaking-sql-server/matchmaking';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 
 async function bootExampleApp(
   sqlClient: SqlClient,

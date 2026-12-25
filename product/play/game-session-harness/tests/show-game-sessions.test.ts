@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { showGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { showGameSessions } from '@product/game-session-harness/game-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 function menuThatMovesOn(

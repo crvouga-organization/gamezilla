@@ -1,5 +1,5 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import { contentDocuments } from './content-publication';
 import type {
   ContentDocument,

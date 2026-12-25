@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { createComposedMessageRouter } from '@platform/message-shared/router';
+import {
+  type HandleResult,
+  ROOM_ERROR_TYPE,
+  type RoomState,
+} from '@platform/room-shared/types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   ChangeLesson,
   ChooseLesson,
@@ -15,14 +21,8 @@ import {
   gamesEvtNs,
   SelectGame,
   ShowGameScreen,
-} from '@libs/spaces-shared-ts/games';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { createComposedMessageRouter } from '@pkgs/message-shared-ts/router';
-import {
-  type HandleResult,
-  ROOM_ERROR_TYPE,
-  type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/games';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 
 const FIRST = {
   id: 'alpha',

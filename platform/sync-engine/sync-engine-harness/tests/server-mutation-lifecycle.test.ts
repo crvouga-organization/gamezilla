@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+import sql from '@platform/sql-shared/sql';
+import { setNote } from '@platform/sync-engine-harness/mutations';
 import {
   changePlan,
   provisionWorkspace,
   startCheckout,
   subscriptionSummary,
-} from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import { notesTotal } from '@pkgs/sync-engine-harness-ts/result-queries';
-import type { WorldClient } from '@pkgs/sync-engine-harness-ts/result-world';
-import { pruneOperations } from '@pkgs/sync-engine-server-ts/operation-store';
+} from '@platform/sync-engine-harness/operation-contracts';
+import { notesTotal } from '@platform/sync-engine-harness/result-queries';
+import type { WorldClient } from '@platform/sync-engine-harness/result-world';
+import { pruneOperations } from '@platform/sync-engine-server/operation-store';
 import { present } from './operation-world-fixture';
 import {
   open,

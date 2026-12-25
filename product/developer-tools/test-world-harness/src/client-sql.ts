@@ -1,9 +1,9 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { openFreshHarnessClientSql } from './sql';
 import type { HarnessSql } from './sql-types';
 import { handleBoundSqlClient } from './sql-types';

@@ -1,5 +1,5 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { Decision } from '@platform/policy-shared/decision';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 
 import type { AccessScope } from './access-scope';
 import { decideForActor } from './decide-for-actor';

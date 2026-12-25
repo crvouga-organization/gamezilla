@@ -1,7 +1,7 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 
 export class PuzzleSnapshotIndexDeferral {
   constructor(

@@ -1,3 +1,3 @@
-import { regenerateGoldenLog } from '@pkgs/room-formal-harness-ts/golden-log';
+import { regenerateGoldenLog } from '@platform/room-formal-harness/golden-log';
 
 await regenerateGoldenLog();

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   allocateTopicPushSeq,
   allocateTopicPushSeqs,
-} from '@pkgs/sync-engine-server-ts/allocate-topic-push-seq';
+} from '@platform/sync-engine-server/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
   prefetchSharedTopicSeqs,
   runGroupedQuery,
   runQuery,
-} from '@pkgs/sync-engine-server-ts/run-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-server/run-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import * as z from 'zod';
 
 const TOPIC = 'system:test-content' as const;

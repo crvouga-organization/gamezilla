@@ -1,12 +1,12 @@
 import {
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   decodeQuoridor,
   encodeQuoridor,
   playQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 

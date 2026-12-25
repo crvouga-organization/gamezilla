@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   PUZZLE_PLAY_STATUS,
   PuzzlePlayAttr,
-} from '@libs/game-puzzle-shared-ts/play-attr';
+} from '@product/game-puzzle-shared/play-attr';
 import {
   ClearPuzzlePlay,
   ReclaimPuzzlePlay,
@@ -13,10 +15,8 @@ import {
   StartPuzzlePlay,
   StepBackPuzzlePlay,
   StepForwardPuzzlePlay,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { projectBoardPosition } from '@libs/game-puzzle-shared-ts/solve-projection';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/play-messages';
+import { projectBoardPosition } from '@product/game-puzzle-shared/solve-projection';
 import { forEveryTurnGame } from '../game-suite';
 import {
   apply,

@@ -1,23 +1,23 @@
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { Clock } from '@platform/clock-shared/types';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import {
   isPostgresTransactionBatched,
   withPostgresTransactionBatching,
-} from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
-import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+} from '@platform/sql-client-postgres-server/batch-postgres-tx';
+import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/topic-map';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import { outboxNotificationPlan } from './outbox-notification-plan';
 import { topicMapForRegistry } from './outbox-registry';
 

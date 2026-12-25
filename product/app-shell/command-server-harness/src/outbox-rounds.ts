@@ -1,16 +1,16 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { resolveRetryPolicy } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import sql from '@platform/sql-shared/sql';
+import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import {
   backgroundOutboxRegistry,
   requestOutboxRegistry,
-} from '@libs/app-root-server-ts/outbox-registry';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
-import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
-import { resolveRetryPolicy } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-root-server/outbox-registry';
 import { forgiveOutage } from './outage';
 
 type Leftover = {

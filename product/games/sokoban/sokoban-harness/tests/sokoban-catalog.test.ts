@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const catalog = readFileSync(
-  join(import.meta.dir, '../../app-root-shared-ts/locales/en/messages.po'),
+  join(
+    import.meta.dir,
+    '../../../../app-shell/app-root-shared/locales/en/messages.po'
+  ),
   'utf8'
 );
 

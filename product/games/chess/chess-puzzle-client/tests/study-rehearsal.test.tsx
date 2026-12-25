@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { exportStudy, importPgn } from '@libs/chess-study-client-ts/study-pgn';
+import { START } from '@product/chess-study-client/study-lines';
+import { exportStudy, importPgn } from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { controls, session } from './study-view';

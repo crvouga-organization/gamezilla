@@ -1,15 +1,15 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
+import type { SpecFile } from '@platform/conformance-shared/proofs';
 import {
   asRecord,
   asString,
   asStringMap,
   optionalField,
   requiredField,
-} from '@libs/tools-harness-ts/json-checks';
-import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
-import type { SpecFile } from '@pkgs/conformance-shared-ts/proofs';
+} from '@platform/workspace-cli-harness/json-checks';
 import {
   campaignProblems,
   contractGateCovered,

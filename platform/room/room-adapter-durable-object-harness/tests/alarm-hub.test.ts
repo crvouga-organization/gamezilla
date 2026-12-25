@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DoAlarmHub,
   persistScheduleUpsert,
-} from '@pkgs/room-adapter-durable-object-shared-ts/do-schedule';
-import { AddOne } from '@pkgs/room-root-harness-ts/game-room';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/do-schedule';
+import { AddOne } from '@platform/room-harness/game-room';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import fc from 'fast-check';
 import { MemoryKv } from './memory-kv';
 

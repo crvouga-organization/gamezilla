@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createWallOpenAuthSession } from '@libs/app-root-client-ts/wall-open-auth-session';
+import { createWallOpenAuthSession } from '@product/app-root-client/wall-open-auth-session';
 
 // regression: social-auth-popup-blocked
 test('OAuth navigates the current tab when an integrated browser blocks popups', async () => {

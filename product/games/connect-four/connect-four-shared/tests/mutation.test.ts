@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { scoring, variantCampaign } from './scripted-mutants';
 
 test('the variant model detects every scripted rules mutation', () => {

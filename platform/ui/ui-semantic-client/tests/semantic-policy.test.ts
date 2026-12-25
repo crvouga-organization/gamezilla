@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { surfaceEdge } from '@pkgs/ui-root-client-ts/layout-props';
+import { surfaceEdge } from '@platform/ui-client/layout-props';
 import {
   actionCapacity,
   actionTreatment,

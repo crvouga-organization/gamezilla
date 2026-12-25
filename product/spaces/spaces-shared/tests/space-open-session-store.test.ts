@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { SpaceOpenSessionStore } from '@libs/spaces-shared-ts/space-open-session-store';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { SpaceOpenSessionStore } from '@product/spaces-shared/space-open-session-store';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

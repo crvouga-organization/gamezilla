@@ -1,38 +1,38 @@
 import { expect, test } from 'bun:test';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import {
-  FRIENDS_FOREIGN_TOPICS,
-  FRIENDS_TOPIC_MAP,
-} from '@libs/friends-shared-ts/topic-map';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { PROFILE_TOPIC_MAP } from '@libs/profile-shared-ts/topic-map';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import {
-  SPACES_FOREIGN_TOPICS,
-  SPACES_TOPIC_MAP,
-} from '@libs/spaces-shared-ts/topic-map';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import {
   attachPipelinedCommit,
   type SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   defineTopicMap,
   resolveTopicsByRow,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import {
+  FRIENDS_FOREIGN_TOPICS,
+  FRIENDS_TOPIC_MAP,
+} from '@product/friends-shared/topic-map';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import {
+  SPACES_FOREIGN_TOPICS,
+  SPACES_TOPIC_MAP,
+} from '@product/spaces-shared/topic-map';
 
 const NOW = Date.parse('2026-12-17T00:00:00.000Z');
 const SPACE = 'f724f291-a735-477a-b014-e07c4d070f8c';

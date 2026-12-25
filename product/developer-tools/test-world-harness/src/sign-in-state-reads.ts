@@ -1,4 +1,4 @@
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { ProductHarness } from './harness';
 
 export async function deviceShowsSignedIn(

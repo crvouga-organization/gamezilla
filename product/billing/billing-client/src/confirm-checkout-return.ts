@@ -1,4 +1,4 @@
-import { CHECKOUT_SESSION_PARAM } from '@pkgs/billing-root-shared-ts/checkout-return';
+import { CHECKOUT_SESSION_PARAM } from '@platform/payments-shared/checkout-return';
 
 export type ConfirmCheckoutReturnDeps = {
   readonly params: Readonly<Record<string, string | undefined>>;

@@ -1,4 +1,4 @@
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 
 export function isSpecFile(path: string): boolean {
   return path.endsWith('.feature') || isSpecPath(path);

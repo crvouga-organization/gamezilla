@@ -1,14 +1,14 @@
+import { t } from '@lingui/core/macro';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import {
   type PuzzleAnnouncementPart,
   type PuzzleSide,
   puzzleAnnouncement,
   spokenPiece,
-} from '@libs/chess-puzzle-shared-ts/puzzle-announcement';
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { t } from '@lingui/core/macro';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/chess-puzzle-shared/puzzle-announcement';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';

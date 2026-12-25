@@ -1,26 +1,26 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
-import {
-  DEVICE_BOOTSTRAP_TTL_MS,
-  DeviceEntityBootstrap,
-} from '@libs/app-root-client-ts/device-bootstrap';
-import {
-  DEVICE_ID_KEY,
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import {
   createSecureStorageStore,
   type SecureStorageStore,
-} from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/secure-storage-shared/secure-storage-store';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import {
+  DEVICE_BOOTSTRAP_TTL_MS,
+  DeviceEntityBootstrap,
+} from '@product/app-root-client/device-bootstrap';
+import {
+  DEVICE_ID_KEY,
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+} from '@product/auth-shared/auth-storage-keys';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);

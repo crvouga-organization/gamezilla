@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { NumberlinkNotation } from './numberlink-notation';
 import type { NumberlinkRecord } from './numberlink-notation-records';
 import type { Cell, GateDirection } from './numberlink-types';

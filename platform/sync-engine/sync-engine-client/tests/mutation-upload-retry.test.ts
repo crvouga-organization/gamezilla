@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import sql from '@platform/sql-shared/sql';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import {
   listUnackedWriteRejections,
   mutationStatus,
   readMutationSettlement,
-} from '@pkgs/sync-engine-client-ts/mutation-status';
+} from '@platform/sync-engine-client/mutation-status';
 import {
   MutationUploadQueue,
   type MutationUploadQueueOptions,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { refuseQueuedOnlineOnly } from '@pkgs/sync-engine-client-ts/online-only-refusal';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import { refuseQueuedOnlineOnly } from '@platform/sync-engine-client/online-only-refusal';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 async function retryFixture(tab: 'owner' | 'follower' = 'owner') {

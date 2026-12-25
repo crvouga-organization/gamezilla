@@ -1,25 +1,25 @@
-import { STORY_SIGNED_IN_IDENTITY } from '@libs/app-root-client-ts/account-face-story.example';
-import { AppBarView } from '@libs/app-root-client-ts/app-bar-view';
-import { AppHeaderGlobalMenuView } from '@libs/app-root-client-ts/app-header-global-menu-view';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
+import { Application } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { STORY_SIGNED_IN_IDENTITY } from '@product/app-root-client/account-face-story.example';
+import { AppBarView } from '@product/app-root-client/app-bar-view';
+import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
 import {
   StoryAppStatus,
   storyConnectionCause,
   storyConnectivityStatus,
-} from '@libs/app-root-client-ts/app-status-story.example';
-import { AppTabBarView } from '@libs/app-root-client-ts/app-tab-bar-view';
-import { STORY_APP_TABS } from '@libs/app-root-client-ts/app-tabs-story.example';
-import { StorySpaceBarDestinations } from '@libs/app-root-client-ts/space-bar-destinations.example';
+} from '@product/app-root-client/app-status-story.example';
+import { AppTabBarView } from '@product/app-root-client/app-tab-bar-view';
+import { STORY_APP_TABS } from '@product/app-root-client/app-tabs-story.example';
+import { StorySpaceBarDestinations } from '@product/app-root-client/space-bar-destinations.example';
 import {
   StorySpaceFrame,
   StorySpaceSession,
   type StoryViewpoint,
   storyViewpointOf,
-} from '@libs/spaces-client-ts/space-screen-chrome-story.example';
-import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
-import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Application } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/spaces-client/space-screen-chrome-story.example';
+import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
+import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
 import { FORCE_REMOUNT } from 'storybook/internal/core-events';

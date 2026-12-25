@@ -4,7 +4,7 @@ import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

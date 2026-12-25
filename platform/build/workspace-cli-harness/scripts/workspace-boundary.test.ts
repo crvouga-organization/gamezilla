@@ -5,13 +5,10 @@ import { isString, objectOf, optional, recordOf } from './checked-shape';
 import { listFiles, REPO_ROOT, readChecked } from './lint-package-inputs';
 import { sourceImports } from './source-imports';
 
-const directory = 'libs/tools-harness-ts';
+const directory = 'platform/build/workspace-cli-harness';
 
 function productDependency(specifier: string): boolean {
-  return (
-    specifier.startsWith('@libs/') &&
-    !/^@libs\/srp-lint-harness-ts(?:\/|$)/.test(specifier)
-  );
+  return specifier.startsWith('@product/');
 }
 
 test('workspace tooling has no product dependencies in its manifest or source', () => {

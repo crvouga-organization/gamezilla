@@ -1,6 +1,6 @@
-import { LINKED_PUZZLE_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { useGameScreen } from '@libs/spaces-client-ts/use-game-screen';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
+import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
 import { createEffect, untrack } from 'solid-js';
 import type { GamePuzzlesClient } from './puzzle-client';

@@ -1,6 +1,6 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { useThemeTokens } from '@pkgs/ui-root-client-ts/theme-context';
+import { Avatar } from '@platform/ui-client/avatar';
+import { AvatarGroup } from '@platform/ui-client/avatar-group';
+import { useThemeTokens } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { sampleAvatarSvg } from '../../storybook/fixtures/avatar-sample-svg';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

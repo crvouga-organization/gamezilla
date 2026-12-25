@@ -1,10 +1,10 @@
-import type { NotificationFilter } from '@libs/notifications-shared-ts/notification';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type Topic,
   Topics,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-section';
+import type { NotificationFilter } from '@product/notifications-shared/notification';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   NOTIFICATIONS_FILTER_ACTION_REQUIRED,

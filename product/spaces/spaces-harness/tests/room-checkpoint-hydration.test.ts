@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
 import {
   SpaceAwayChanged,
   SpaceMembersRoomAttr,
   SpaceSeatJoined,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/spaces-shared/space-members-messages';
 
 test('restoring a room immediately preserves its full pre-choice member history', async () => {
   // regression: room-checkpoint-initial-hydration-race

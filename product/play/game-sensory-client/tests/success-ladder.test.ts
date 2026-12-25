@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { sounds } from '@platform/sounds-shared/sounds.generated';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
 import {
   createGameCuePort,
   GAME_CUE_COOLDOWN_MS,
-} from '@pkgs/game-sensory-client-ts/testing';
-import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/game-sensory-client/testing';
 import { SUCCESS_LADDER_STEPS } from '../src/success-ladder';
 
 const CLIMBS: readonly GameCue[] = [

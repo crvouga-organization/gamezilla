@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  DeferredFallback,
+  deferredComponent,
+} from '@platform/async-client/deferred-component';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ClaimSpaceShell } from '@product/space-ui-client/testing';
+import {
   type SpaceDetailStatus,
   type SpaceScreenChromeValue,
   SpaceScreenChromeValueProvider,
-} from '@libs/spaces-client-ts/space-screen-chrome';
-import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  DeferredFallback,
-  deferredComponent,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ClaimSpaceShell } from '@pkgs/space-ui-client-ts/testing';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/space-screen-chrome';
+import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

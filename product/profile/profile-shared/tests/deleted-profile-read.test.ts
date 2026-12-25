@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   deletedAccountSql,
   isErasedAccount,
-} from '@libs/profile-shared-ts/deleted-account';
-import { ownPrivacySettings } from '@libs/profile-shared-ts/own-privacy-settings-query';
-import { ownProfileDetails } from '@libs/profile-shared-ts/own-profile-details-query';
-import { profileRowByIdSql } from '@libs/profile-shared-ts/profile-row-sql';
-import { profilesByIds } from '@libs/profile-shared-ts/profiles-by-ids-query';
-import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
+} from '@product/profile-shared/deleted-account';
+import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';
+import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { profileRowByIdSql } from '@product/profile-shared/profile-row-sql';
+import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
+import { ProfileReadRepository } from '@product/profile-shared/read-profile';
 import {
   privacySettingsByOwnerSql,
   profileDetailsByOwnerSql,
-} from '@libs/profile-shared-ts/social-row-sql';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/profile-shared/social-row-sql';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 test('a retained tombstone is absent from profile display reads', async () => {
   // regression: deleted-profile-display

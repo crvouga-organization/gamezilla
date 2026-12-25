@@ -1,6 +1,6 @@
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import { nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import { nextPick } from '@product/game-scenarios-harness/draws';
 import { numbersBelow } from './counting';
 import type { Referee, Verdict } from './referee';
 

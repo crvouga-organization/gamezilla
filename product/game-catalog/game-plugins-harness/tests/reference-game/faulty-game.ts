@@ -1,20 +1,20 @@
-import type { GameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { gameBotLaws } from '@libs/game-session-harness-ts/game-bot-laws';
+import type { GameClient } from '@product/game-menu-client/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { gameBotLaws } from '@product/game-session-harness/game-bot-laws';
 import {
   gameFrameLaws,
   gamePresentationLaws,
   gameRecordLaws,
-} from '@libs/game-session-harness-ts/game-capability-laws';
-import type { GameLaw } from '@libs/game-session-harness-ts/game-law-framework';
-import { gamePuzzleLaws } from '@libs/game-session-harness-ts/game-puzzle-laws';
-import { gameRulesLaws } from '@libs/game-session-harness-ts/game-rules-laws';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/game-capability-laws';
+import type { GameLaw } from '@product/game-session-harness/game-law-framework';
+import { gamePuzzleLaws } from '@product/game-session-harness/game-puzzle-laws';
+import { gameRulesLaws } from '@product/game-session-harness/game-rules-laws';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import type {
   TurnGame,
   TurnGameDefinition,
-} from '@libs/game-session-shared-ts/game-definition';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+} from '@product/game-session-shared/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { SETUP_RACE_GAME } from '../probes/setup-race-game';
 import { SOLO_COUNT_GAME } from '../probes/solo-count-game';
 import { COUNTING_RACE_FIXTURES } from './counting-race-fixtures';

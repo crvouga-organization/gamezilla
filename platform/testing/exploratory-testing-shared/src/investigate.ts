@@ -1,11 +1,11 @@
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import { describeFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
+import { describeFailure } from '@platform/deterministic-scenario-shared/failure';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { familyOf } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/target';
+import { familyOf } from '@platform/deterministic-scenario-shared/target';
 import { classify } from './classify';
 import type { Confirmation } from './confirm';
 import { confirm } from './confirm';

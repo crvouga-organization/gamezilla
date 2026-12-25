@@ -1,27 +1,27 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { assertExecutorsMatchContracts } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { assertRunnersMatchContracts } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
-import { FRAMEWORK_MUTATIONS } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import { withFrameworkTopicMap } from '@pkgs/sync-engine-shared-ts/framework-topic-map';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { assertExecutorsMatchContracts } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { assertRunnersMatchContracts } from '@platform/sync-engine-results-shared/result-runner';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
+import { FRAMEWORK_MUTATIONS } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
 import type {
   ContentRules,
   MutationAuthorize,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
-import { withFrameworkMutations } from '@pkgs/sync-engine-shared-ts/with-framework-mutations';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
+import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { Hono } from 'hono';
 import type { MutationLifecycle } from './mutation-lifecycle';
 import { withFrameworkRunners } from './operation-query-runner';

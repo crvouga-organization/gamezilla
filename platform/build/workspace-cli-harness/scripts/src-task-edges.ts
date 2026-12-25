@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { isProductionSource } from './production-source';
 import { workspaceDirectories } from './workspace-globs';
 
@@ -64,7 +64,7 @@ export function withSrcDependsOn(
   return { ...base, tasks };
 }
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const NAMED_WORKSPACE_PACKAGE =
   /['"](@[a-z0-9-]+\/[a-z0-9-]+)(?:\/[^'"]*)?['"]/g;
 

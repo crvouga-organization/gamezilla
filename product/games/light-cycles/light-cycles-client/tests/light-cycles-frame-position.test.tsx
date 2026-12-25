@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
-import * as board from '@libs/light-cycles-client-ts/light-cycles-decode';
-import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
-import { LIGHT_CYCLES_SEATS } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import * as board from '@product/light-cycles-client/light-cycles-decode';
+import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
+import { LIGHT_CYCLES_SEATS } from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 
 // regression: light-cycles-frame-repeated-position-decode
 test('Quad frame readers validate one shared position once and invalidate it on every changed position', () => {

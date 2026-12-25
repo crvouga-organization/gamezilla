@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { decidePrivacyAccess } from '@libs/permissions-shared-ts/privacy-permission';
+import { decidePrivacyAccess } from '@product/permissions-shared/privacy-permission';
 
 test('privacy proof requires an elapsed age strictly below ten minutes', () => {
   const allowed = { allowed: true, policyVersion: 'fixture' };

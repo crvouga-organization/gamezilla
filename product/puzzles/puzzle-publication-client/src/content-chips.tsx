@@ -1,8 +1,8 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

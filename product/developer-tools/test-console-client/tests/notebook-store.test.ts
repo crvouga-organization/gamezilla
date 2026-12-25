@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmptyNotebook } from '@pkgs/harness-console-client-ts/notebook-doc';
-import { createNotebookStore } from '@pkgs/harness-console-client-ts/notebook-store';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createEmptyNotebook } from '@product/test-console-client/notebook-doc';
+import { createNotebookStore } from '@product/test-console-client/notebook-store';
 
 describe('notebook-store', () => {
   test('load save clear', async () => {

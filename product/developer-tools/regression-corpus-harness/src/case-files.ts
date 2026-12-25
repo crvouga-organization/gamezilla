@@ -1,6 +1,9 @@
 // @io-wall-ok filesystem
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import { catalogedRegressions } from '@platform/regression-testing-harness/scenario-catalog';
 import {
   catalogPath,
   committedCatalog,
@@ -8,11 +11,8 @@ import {
   REPOSITORY,
   regressionsHome,
   writeCatalog,
-} from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { formatFiles } from '@libs/scenario-player-harness-ts/format-files';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import { catalogedRegressions } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@product/scenario-catalog-harness/catalog-files';
+import { formatFiles } from '@product/scenario-player-harness/format-files';
 
 function write(path: string, value: unknown): void {
   writeFileSync(join(REPOSITORY, path), `${JSON.stringify(value, null, 2)}\n`);

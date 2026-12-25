@@ -1,6 +1,6 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 export const clientConfigFixture = defineTable({
   domain: 'client_config',

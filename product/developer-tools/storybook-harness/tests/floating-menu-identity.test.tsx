@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'bun:test';
-import { FloatingMenu } from '@pkgs/ui-root-client-ts/floating-menu';
-import type { FloatingMenuContent } from '@pkgs/ui-root-client-ts/floating-menu-content';
-import { UserIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { FloatingMenu } from '@platform/ui-client/floating-menu';
+import type { FloatingMenuContent } from '@platform/ui-client/floating-menu-content';
+import { UserIcon } from '@platform/ui-client/icons';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { renderUi } from './render';

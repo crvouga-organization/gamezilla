@@ -1,5 +1,5 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { MutationBatchRequest } from '@pkgs/sync-engine-shared-ts/v2';
+import type { MutationBatchRequest } from '@platform/sync-engine-shared/v2';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { JsonCheck } from './json-shape';
 import {
   isNumber,

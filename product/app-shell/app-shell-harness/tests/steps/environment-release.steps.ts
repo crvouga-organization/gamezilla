@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
 import {
   environmentView,
   noteReleaseFact,
   overlapReleases,
   prepareDespiteFailure,
   runCheckedRelease,
-} from '@libs/runtime-harness-ts/environment-release-actions';
+} from '@product/app-shell-harness/environment-release-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   readPreparationPolicy,
   readReleasePolicy,

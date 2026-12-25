@@ -1,5 +1,5 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import type { RoomHarness } from './harness';
 import type { MalformedMessageInjectKind } from './malformed-messages';

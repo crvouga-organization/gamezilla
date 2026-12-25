@@ -1,4 +1,4 @@
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 import { isBlockingCiTask, PR_TASKS } from './ci-stage';
 import { isProductInfrastructure } from './ci-workspace-path';
 import { lockScope } from './pr-lock-scope';
@@ -45,7 +45,7 @@ export type PrSelection = {
 };
 
 const NO_OP = '<NONEXISTENT>';
-const RANGE_TASK = '@libs/tools-harness-ts#verify:secrets';
+const RANGE_TASK = '@platform/workspace-cli-harness#verify:secrets';
 const MAX_GRAPH_STEPS = Number.MAX_SAFE_INTEGER;
 
 const ALLOWED_PR_PREREQUISITES: ReadonlySet<string> = new Set(
@@ -173,7 +173,7 @@ function scopeDeferReason(
   changes: readonly Change[]
 ): string | null {
   if (
-    taskId === '@libs/infra-server-ts#test' &&
+    taskId === '@product/infra-server#test' &&
     !changes.some((change) => isProductInfrastructure(change.path))
   )
     return 'validates infrastructure with OpenTofu and Conftest';

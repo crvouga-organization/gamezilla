@@ -1,7 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { PuzzlePackStageScreenView } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { StageProviders } from './puzzle-stage-providers';
 

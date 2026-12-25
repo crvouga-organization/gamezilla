@@ -1,12 +1,12 @@
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { grantOperatorPermissions } from '@libs/observatory-actions-harness-ts/operator-access-actions';
+import { grantOperatorPermissions } from '@product/observatory-actions-harness/operator-access-actions';
 import {
   observatoryDenied,
   openUserObservatory,
-} from '@libs/observatory-actions-harness-ts/user-observatory-actions';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/observatory-actions-harness/user-observatory-actions';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 const SHOWN_MS = 10_000;
 

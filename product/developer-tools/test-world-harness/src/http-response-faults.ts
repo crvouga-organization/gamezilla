@@ -1,5 +1,5 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import { requestMethod, requestPath } from './http-request';
 import { HttpResponseBarrier } from './http-response-barrier';
 

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { prepareMutationPush } from '@pkgs/sync-engine-server-ts/prepare-mutation-push';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 const AUTH = {
   actorId: 'white',

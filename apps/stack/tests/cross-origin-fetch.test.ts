@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { crossOriginFetch } from '@apps/product-ts/cross-origin-fetch';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { crossOriginFetch } from '@apps/stack/cross-origin-fetch';
+import type { HttpClient } from '@platform/http-client-shared/types';
 
 const WEB = 'https://www.example.test';
 const API = 'https://api.example.test';

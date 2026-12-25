@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { Given, Then } from '@libs/harness-ts/define';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { Given, Then } from '@product/test-world-harness/define';
 import { chosen, current, toldOf } from './game-session-set-up-world';
 import { gameOf, setupGameSession } from './game-world';
 

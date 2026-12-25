@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 export type TtsAudioCacheLimits = {
   readonly maxEntries: number;

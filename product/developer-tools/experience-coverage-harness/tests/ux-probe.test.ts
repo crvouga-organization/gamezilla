@@ -1,10 +1,10 @@
 import { afterAll, expect, test } from 'bun:test';
+import type { Page } from '@playwright/test';
 import {
   type BrowserStage1DomBundle,
   buildStage1DomProbeScript,
-} from '@pkgs/ui-quality-shared-ts/browser-probes';
-import { evaluateUxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
-import type { Page } from '@playwright/test';
+} from '@product/ui-quality-shared/browser-probes';
+import { evaluateUxStructure } from '@product/ui-quality-shared/ux-structure';
 import { launchPinnedBrowser } from '../src/browser-pool';
 import { resolveChromeBinary } from '../src/chrome';
 import {

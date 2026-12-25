@@ -1,5 +1,5 @@
-import { LogLine } from '@pkgs/ui-root-client-ts/log-line';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { LogLine } from '@platform/ui-client/log-line';
+import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

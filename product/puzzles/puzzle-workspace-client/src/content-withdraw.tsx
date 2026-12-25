@@ -1,5 +1,5 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 

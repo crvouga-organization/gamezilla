@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import {
   gameRoomModule,
   readMatchStatus,
   readWinner,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+} from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import { MemoryKv } from './memory-kv';
 
 test('an interrupted timeout can finish without a player reconnecting', async () => {

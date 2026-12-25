@@ -1,5 +1,5 @@
 {
-  "name": "@libs/puzzle-models-harness-ts",
+  "name": "@product/puzzle-models-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,20 +7,20 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/game-scenarios-harness-ts": "workspace:*",
-    "@libs/numberlink-harness-ts": "workspace:*",
-    "@libs/numberlink-shared-ts": "workspace:*",
-    "@libs/sokoban-mechanics-shared-ts": "workspace:*",
-    "@libs/sokoban-shared-ts": "workspace:*",
-    "@libs/turn-game-scenarios-harness-ts": "workspace:*",
-    "@libs/word-tiles-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/numberlink-harness": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
+    "@product/sokoban-mechanics-shared": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
+    "@product/turn-game-scenarios-harness": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {

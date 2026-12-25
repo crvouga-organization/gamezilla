@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
-import { readBattleshipRecord } from '@libs/battleship-harness-ts/battleship-record-reading';
+import { BATTLESHIP_HARNESS_GAME } from '@product/battleship-harness/battleship-harness-game';
+import { readBattleshipRecord } from '@product/battleship-harness/battleship-record-reading';
 
 const { fixtures, shared } = BATTLESHIP_HARNESS_GAME;
 const rules = shared.turnGame.rules;

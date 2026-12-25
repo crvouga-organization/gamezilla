@@ -1,7 +1,7 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import type { AppPermission } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { useCan } from '@product/permissions-client/use-can';
+import type { AppPermission } from '@product/permissions-shared/permission-catalog';
+import { useSpacePresence } from '@product/spaces-client/public-use-space-presence';
 import type { Accessor } from 'solid-js';
 
 export function useGameSessionCan(

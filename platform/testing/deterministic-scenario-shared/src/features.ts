@@ -1,4 +1,4 @@
-import type { DecisionLog } from '@pkgs/harness-root-shared-ts/decisions';
+import type { DecisionLog } from '@platform/test-runtime-shared/decisions';
 import type { TimelineEntry } from './outcome';
 import type { ActionSpec } from './target';
 

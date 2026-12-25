@@ -1,16 +1,23 @@
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { requireVirtualTime } from '@libs/harness-ts/actions';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { reachAccountMenu } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { partitioned, serverIds } from '@libs/harness-ts/observations';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
 import {
   HARNESS_FIRST_BILLING_PROVIDER,
   HARNESS_SERVER_URL,
-} from '@libs/sub-shared-ts/harness-constants';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
+} from '@product/app-module-shared/harness-constants';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
+import { requireVirtualTime } from '@product/test-world-harness/actions';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { reachAccountMenu } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import {
+  partitioned,
+  serverIds,
+} from '@product/test-world-harness/observations';
 import {
   BILLING_WAIT_MS,
   backOnBilling,

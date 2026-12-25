@@ -1,19 +1,19 @@
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import type { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomServer } from '@platform/room-server/room-server';
 import {
   entriesFor,
   RoomEventWithheld,
-} from '@pkgs/room-root-shared-ts/private-events';
+} from '@platform/room-shared/private-events';
 import type {
   LogEntry,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import type { HarnessLoopbackRoomTransport } from './loopback-transport';
 import type { HarnessRoomNetwork } from './network';
 import type { SerialQueue } from './serial-queue';

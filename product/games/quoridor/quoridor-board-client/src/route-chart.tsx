@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { createMemo } from 'solid-js';
 
 /** Plots South’s signed lead in steps, in move order, against a tied-race baseline. */

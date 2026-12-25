@@ -1,6 +1,6 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { LeaveSpaceModalProvider } from './leave-space-modal-provider';

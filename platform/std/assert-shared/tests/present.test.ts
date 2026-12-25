@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
+import { present } from '@platform/assert-shared/present';
 
 describe('present', () => {
   it('returns the value unchanged, including falsy values', () => {

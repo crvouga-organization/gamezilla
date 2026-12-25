@@ -1,4 +1,4 @@
-import type { BrowserPorts } from '@pkgs/browser-root-shared-ts/browser-ports';
+import type { BrowserPorts } from '@platform/browser-shared/browser-ports';
 import { webPageLifecycle } from './web-page-lifecycle';
 import { deviceStorageArea, tabStorageArea } from './web-storage-area';
 import { webTabChannels } from './web-tab-channels';

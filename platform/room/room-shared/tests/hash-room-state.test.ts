@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   canonicalRoomJson,
   fnv1a64Hex,
   hashRoomState,
-} from '@pkgs/room-root-shared-ts/hash-room-state';
+} from '@platform/room-shared/hash-room-state';
 import fc from 'fast-check';
 
 function referenceCanonical(value: unknown): string {

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import type {
   TopicMap,
   TopicMapCtx,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import { topicsFromWriteCapture } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/topic-map';
+import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import fc from 'fast-check';
 
 const CTX: TopicMapCtx = {

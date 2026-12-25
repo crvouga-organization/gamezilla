@@ -1,12 +1,12 @@
-import { heartsBots } from '@libs/hearts-shared-ts/hearts-bot';
-import { HEARTS_SIDES } from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   BotDifficulty,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { heartsBots } from '@product/hearts-shared/hearts-bot';
+import { HEARTS_SIDES } from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 
 export type Table = {
   position: string;

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   ApplySpaceMembership,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/spaces-shared/space-service-command';
 import { GameSessionsChanged } from '../src/game-session-commands';
 import {
   ChangeTournament,

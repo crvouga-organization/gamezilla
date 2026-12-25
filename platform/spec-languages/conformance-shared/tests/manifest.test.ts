@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseManifest } from '@pkgs/conformance-shared-ts/manifest';
+import { parseManifest } from '@platform/conformance-shared/manifest';
 
 import { manifestText, section } from './fixtures/manifest';
 
@@ -9,7 +9,7 @@ function issues(text: string): readonly string[] {
 }
 
 describe('parseManifest', () => {
-  test('reads a manifest written like specs/conformance.yaml', () => {
+  test('reads a manifest written like product/developer-tools/specs/conformance.yaml', () => {
     const parsed = parseManifest(`
 product:
   contexts: [spaces]

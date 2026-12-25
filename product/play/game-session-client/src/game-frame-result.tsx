@@ -1,16 +1,16 @@
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
+import { plural, t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { formatOrdinal } from '@platform/intl-format-client/intl-format';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { GameWinner } from '@platform/turn-game-shared/game-rules';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
 import {
   type GameSession,
   gameSessionSharesBoard,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { GameSessionEarlyEnd } from '@libs/game-session-shared-ts/game-session-withdrawal';
-import { plural, t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameWinner } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import type { GameSessionEarlyEnd } from '@product/game-session-shared/game-session-withdrawal';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { rulesDrawDetail } from './draw-detail';
 import {

@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
-import { QuoridorBoard } from '@libs/quoridor-client-ts/quoridor-board';
-import { quoridorBoardCells } from '@libs/quoridor-client-ts/quoridor-board-cells';
-import { quoridorFrame } from '@libs/quoridor-client-ts/quoridor-frame';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
+import { QuoridorBoard } from '@product/quoridor-client/quoridor-board';
+import { quoridorBoardCells } from '@product/quoridor-client/quoridor-board-cells';
+import { quoridorFrame } from '@product/quoridor-client/quoridor-frame';
 import {
   quoridorFourGameClient,
   quoridorGameClient,
   quoridorHillGameClient,
-} from '@libs/quoridor-client-ts/quoridor-game-client';
+} from '@product/quoridor-client/quoridor-game-client';
 import {
   encodeQuoridor,
   newQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/quoridor-shared/quoridor';
 
 test('Four-Player frame names each seat’s opposite edge and marks goalDirection', () => {
   const frame = quoridorFrame('four');

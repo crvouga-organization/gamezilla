@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { FAULT_PROFILE_NAMES } from '@pkgs/sync-engine-harness-ts/fault-profiles';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { FAULT_PROFILE_NAMES } from '@platform/sync-engine-harness/fault-profiles';
 import {
   arbConvergenceCommands,
   divergentNodes,
   onlineConformance,
   runConvergenceModel,
-} from '@pkgs/sync-engine-harness-ts/offline-convergence-model';
+} from '@platform/sync-engine-harness/offline-convergence-model';
 import fc from 'fast-check';
 
 const arbDevicesAndCommands = fc

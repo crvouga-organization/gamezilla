@@ -1,10 +1,10 @@
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import type { RoomClient } from '@platform/room-client/room-client';
 import type {
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 export type RoomHarnessClient<
   S extends RoomState = RoomState,
   C extends RoomCommandPayload = RoomCommandPayload,

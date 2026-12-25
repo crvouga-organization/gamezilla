@@ -1,17 +1,17 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type {
   ScenarioProbe,
   SystemDefinition,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Gen } from '@platform/test-runtime-shared/gen';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import {
   acceptsStep,
   COMMAND_FAULTS,
@@ -49,19 +49,19 @@ const RUNTIME = defineRuntime({
 });
 
 const FEATURES = [
-  'libs/account-privacy-shared-ts',
-  'libs/auth-shared-ts',
-  'libs/billing-shared-ts',
-  'libs/friends-shared-ts',
-  'libs/game-matchmaking-shared-ts',
-  'libs/game-puzzle-catalogue-shared-ts',
-  'libs/game-puzzle-shared-ts',
-  'libs/game-session-sub-shared-ts',
-  'libs/notifications-shared-ts',
-  'libs/observatory-shared-ts',
-  'libs/permissions-shared-ts',
-  'libs/profile-shared-ts',
-  'libs/spaces-shared-ts',
+  'product/profile/account-privacy-shared',
+  'product/auth/auth-shared',
+  'product/billing/billing-shared',
+  'product/friends/friends-shared',
+  'product/play/game-matchmaking-shared',
+  'product/puzzles/puzzle-import-shared',
+  'product/play/game-puzzle-shared',
+  'product/play/game-session-app-module-shared',
+  'product/notifications/notifications-shared',
+  'product/observatory/observatory-shared',
+  'product/permissions/permissions-shared',
+  'product/profile/profile-shared',
+  'product/spaces/spaces-shared',
 ] as const;
 
 const SIMULATION =
@@ -231,14 +231,14 @@ export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
     domain: 'persistence',
     sources: [
       ...FEATURES,
-      'libs/app-root-server-ts',
-      'libs/moderation-shared-ts',
-      'libs/runtime-server-ts',
-      'libs/runtime-shared-ts',
-      'libs/spaces-server-ts',
-      'pkgs/outbox-shared-ts',
-      'pkgs/sync-engine-server-ts',
-      'pkgs/sync-engine-shared-ts',
+      'product/app-shell/app-root-server',
+      'product/moderation/moderation-shared',
+      'product/app-shell/app-shell-server',
+      'product/app-shell/app-shell-shared',
+      'product/spaces/spaces-server',
+      'platform/outbox/outbox-shared',
+      'platform/sync-engine/sync-engine-server',
+      'platform/sync-engine/sync-engine-shared',
     ],
     mechanisms: [
       'property-based',

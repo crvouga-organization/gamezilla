@@ -1,27 +1,27 @@
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import {
   joinGameSessions,
   joinGameSessionsAsGuest,
-} from '@libs/game-session-harness-ts/game-session-lineup';
+} from '@product/game-session-harness/game-session-lineup';
 import type {
   GameSessionAction,
   GameSessionShown,
-} from '@libs/game-session-harness-ts/game-session-screen';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-session-screen';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
 import {
   reopenSpaceLink,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   activeSpaceVisible,
   readSpaceLink,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 type CustomWorld = Pick<HarnessWorld, 's' | 'memo'>;
 

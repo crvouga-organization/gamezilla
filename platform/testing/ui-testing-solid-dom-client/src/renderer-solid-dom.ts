@@ -1,8 +1,8 @@
-import type { SerializeDomHtmlOptions } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
-import { serializeDomHtml } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
-import type { ScrollDirection } from '@pkgs/ui-testing-root-shared-ts/driver';
-import type { RenderedApp } from '@pkgs/ui-testing-root-shared-ts/render-adapter';
-import { userEventKeyFromDom } from '@pkgs/ui-testing-solid-dom-shared-ts/dom-keys';
+import type { SerializeDomHtmlOptions } from '@platform/ui-evidence-shared/testing/snapshot';
+import { serializeDomHtml } from '@platform/ui-evidence-shared/testing/snapshot';
+import type { ScrollDirection } from '@platform/ui-testing-shared/driver';
+import type { RenderedApp } from '@platform/ui-testing-shared/render-adapter';
+import { userEventKeyFromDom } from '@platform/ui-testing-solid-dom-shared/dom-keys';
 import userEvent from '@testing-library/user-event';
 import {
   assertPointerActionable,

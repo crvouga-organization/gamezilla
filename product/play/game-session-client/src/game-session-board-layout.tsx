@@ -1,12 +1,12 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   Audience,
   GameActivity,
   PlaySession,
   SessionTerms,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-ui-client/game-activity';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 
 const messages = createMessageNamespace(GAME_PLATFORM_NAMESPACE, 'outbox');

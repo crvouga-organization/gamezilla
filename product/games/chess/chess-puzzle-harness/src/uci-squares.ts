@@ -1,5 +1,5 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
 
 export type UciSquares = { readonly from: Square; readonly to: Square };
 

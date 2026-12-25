@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   IncompatibleReplay,
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/replay';
+import { parseScenario } from '@platform/deterministic-scenario-shared/scenario';
 import { mailboxTarget } from './mailbox-fixture';
 
 const WRITTEN_BY_FORMAT_1 = {

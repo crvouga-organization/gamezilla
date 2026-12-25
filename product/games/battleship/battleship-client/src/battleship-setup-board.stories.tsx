@@ -1,13 +1,13 @@
+import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   parseFleet,
   randomFleet,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { battleshipRules } from '@libs/battleship-shared-ts/battleship-rules';
+} from '@product/battleship-shared/battleship-fleet';
+import { battleshipRules } from '@product/battleship-shared/battleship-rules';
 import {
   GameFrameOptions,
   GameSetupPlace,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/game-session-client/game-frame-table.example';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

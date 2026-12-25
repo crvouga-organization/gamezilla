@@ -1,12 +1,12 @@
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
   defineParameterType,
   setWorld,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
+} from '@platform/gherkin-shared/registry';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import { ROOM_TARGET, roomSetup } from '@platform/room-harness/system';
 
 export type RoomWorld = SystemScript<RoomHarness>;
 export const { Given, When, Then } = stepsFor<RoomWorld>();

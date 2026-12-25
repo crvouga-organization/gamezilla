@@ -1,9 +1,9 @@
-import { isSubscriptionListed } from '@pkgs/billing-root-shared-ts/precedence';
+import { isSubscriptionListed } from '@platform/payments-shared/precedence';
 import type {
   SubscriptionListing,
   SubscriptionListPage,
   SubscriptionListRequest,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
 import type Stripe from 'stripe';
 import {
   asRecord,

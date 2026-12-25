@@ -1,5 +1,5 @@
-import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
+import type { Director, Player } from '@product/walkthrough-harness/director';
 
 const line = [
   'e2e3 a7a6 f1a6 g7g5 a6b7 b8a6 b7c8 g5g4',

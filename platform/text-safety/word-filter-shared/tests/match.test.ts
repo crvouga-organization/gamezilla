@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   containsBlockedTerm,
   normalizeForMatch,
-} from '@pkgs/word-filter-shared-ts/match';
+} from '@platform/word-filter-shared/match';
 
 describe('normalizeForMatch', () => {
   test('folds case, leetspeak, accents and separators', () => {

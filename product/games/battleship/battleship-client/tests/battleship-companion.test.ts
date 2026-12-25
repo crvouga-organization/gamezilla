@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   battleshipRules,
   canProposeBattleshipShot,
-} from '@libs/battleship-shared-ts/battleship-rules';
+} from '@product/battleship-shared/battleship-rules';
 import {
   battleshipCompanion,
   battleshipCompanionTip,

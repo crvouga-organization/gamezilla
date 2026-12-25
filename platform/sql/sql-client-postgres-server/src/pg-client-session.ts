@@ -1,5 +1,5 @@
-import type { Client } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { adaptPgQuery } from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
+import type { Client } from '@platform/sql-client-postgres-shared/pg-types';
+import { adaptPgQuery } from '@platform/sql-client-postgres-shared/query-adapter';
 import {
   type CoalescedWriteStream,
   coalesceSocketWrites,

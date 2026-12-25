@@ -1,8 +1,8 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type SokobanSquare,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/sokoban-shared/sokoban-types';
 
 export function useSokobanWords() {
   const { t } = useLingui();

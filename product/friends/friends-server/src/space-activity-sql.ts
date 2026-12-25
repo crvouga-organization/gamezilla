@@ -1,4 +1,4 @@
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 
 function spaceHost(): Sql<unknown> {
   return sql`COALESCE(s.host_member_id, s.host_account_id, s.host_id)`;

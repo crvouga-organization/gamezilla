@@ -1,5 +1,5 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/solid/switch';
 import { Show } from 'solid-js';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { createUserSearchState } from '@libs/user-search-client-ts/use-user-search';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { createUserSearchState } from '@product/user-search-client/use-user-search';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 const EMPTY_RESULTS: readonly UserSearchResult[] = [];

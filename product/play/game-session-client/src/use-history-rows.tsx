@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { t } from '@lingui/core/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { createMemo } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import { recordOutcome, useGameRecordEnding } from './game-record-label';

@@ -1,8 +1,8 @@
-import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
 import { type Accessor, createEffect, createMemo, onCleanup } from 'solid-js';
 import type { UsernameChange } from './username-change-feedback-view';
 

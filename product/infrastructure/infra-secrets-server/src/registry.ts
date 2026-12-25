@@ -4,16 +4,16 @@ import {
   VITE_API_URL,
   VITE_COMMIT_DATE,
   VITE_COMMIT_HASH,
-} from '@libs/secrets-shared-ts/api-url';
+} from '@product/infra-secrets-shared/api-url';
 import {
   AUTH_SECRET,
   SYNTHETIC_MONITOR_TOKEN,
   WEB_CLIENT_GOOGLE_CLIENT_ID,
   WEB_CLIENT_GOOGLE_CLIENT_SECRET,
-} from '@libs/secrets-shared-ts/auth-secrets';
-import { CLOUDFLARE_ACCOUNT_ID } from '@libs/secrets-shared-ts/cf-account-id';
-import { CLOUDFLARE_API_TOKEN } from '@libs/secrets-shared-ts/cf-api-token';
-import { HYPERDRIVE_ID } from '@libs/secrets-shared-ts/hyperdrive-id';
+} from '@product/infra-secrets-shared/auth-secrets';
+import { CLOUDFLARE_ACCOUNT_ID } from '@product/infra-secrets-shared/cf-account-id';
+import { CLOUDFLARE_API_TOKEN } from '@product/infra-secrets-shared/cf-api-token';
+import { HYPERDRIVE_ID } from '@product/infra-secrets-shared/hyperdrive-id';
 import {
   FEEDBACK_GITHUB_TOKEN,
   GITHUB_ADMIN_TOKEN,
@@ -22,11 +22,11 @@ import {
   TOFU_STATE_ACCESS_KEY_ID,
   TOFU_STATE_PASSPHRASE,
   TOFU_STATE_SECRET_ACCESS_KEY,
-} from '@libs/secrets-shared-ts/infra-secrets';
-import { Secret } from '@libs/secrets-shared-ts/secret';
-import { SHARED_DATA_SECRETS } from '@libs/secrets-shared-ts/shared-data-credentials';
-import { ELEVEN_LABS_API_KEY } from '@libs/secrets-shared-ts/tts-secrets';
-import { TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
+} from '@product/infra-secrets-shared/infra-secrets';
+import { Secret } from '@product/infra-secrets-shared/secret';
+import { SHARED_DATA_SECRETS } from '@product/infra-secrets-shared/shared-data-credentials';
+import { ELEVEN_LABS_API_KEY } from '@product/infra-secrets-shared/tts-secrets';
+import { TURBO_TOKEN } from '@product/infra-secrets-shared/turbo-token';
 import { BILLING_VENDOR_SECRETS } from './billing-vendor-secrets';
 import { DATABASE_URL } from './db-url';
 import {

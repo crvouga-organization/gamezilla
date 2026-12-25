@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { harnessPostgresSchemas } from '@libs/harness-ts/postgres-schemas';
-import { harnessPostgresSeedSource } from '@libs/harness-ts/postgres-seed-fingerprint';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import type { Snapshot } from '@pkgs/db-schema-root-shared-ts/types';
-import { computeHarnessEmulatesPostgresSeedFingerprint } from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
+import type { Snapshot } from '@platform/db-schema-shared/types';
+import { computeHarnessEmulatesPostgresSeedFingerprint } from '@platform/sql-client-harness/boot-harness-emulates-postgres';
+import { harnessPostgresSchemas } from '@product/test-world-harness/postgres-schemas';
+import { harnessPostgresSeedSource } from '@product/test-world-harness/postgres-seed-fingerprint';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 const FIXED = {
   name: 'schema-inputs',

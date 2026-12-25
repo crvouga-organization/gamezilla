@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { appScreenPaths } from '@libs/runtime-harness-ts/app-screen-paths';
+import { appScreenPaths } from '@product/app-shell-harness/app-screen-paths';
 
 test('every screen of the app is an address a device can open', () => {
   const paths = appScreenPaths();

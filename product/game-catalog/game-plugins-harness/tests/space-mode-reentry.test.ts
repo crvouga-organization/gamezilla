@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { waitingSearchCount } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { seekGameOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { waitingSearchCount } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   goBackInGame,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { gameSessionScreen } from '@libs/game-session-harness-ts/game-session-places';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/game-navigation';
+import { operateGameSession } from '@product/game-session-harness/game-session-controls';
+import { gameSessionScreen } from '@product/game-session-harness/game-session-places';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
 const tap = scenarioAction({

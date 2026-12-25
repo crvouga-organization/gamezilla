@@ -1,9 +1,9 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   claimActiveTooltip,
   releaseActiveTooltip,
-} from '@pkgs/ui-root-shared-ts/tooltip-coordinator';
+} from '@platform/ui-shared/tooltip-coordinator';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,

@@ -1,6 +1,6 @@
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 
 import type { JSX } from '@solidjs/web';
 

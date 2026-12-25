@@ -1,7 +1,7 @@
 import {
   isSoundPresetName,
   type SoundPresetName,
-} from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-presets';
 import type { SoundCatalogEntry } from './catalog-schema';
 import type { SoundLicenseId, SoundProviderId } from './lockfile';
 

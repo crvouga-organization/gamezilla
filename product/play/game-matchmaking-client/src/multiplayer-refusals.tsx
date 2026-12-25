@@ -1,12 +1,9 @@
 import { t } from '@lingui/core/macro';
-import {
-  type Decision,
-  isDecision,
-} from '@pkgs/permissions-shared-ts/decision';
+import { type Decision, isDecision } from '@platform/policy-shared/decision';
 import type {
   MutateResult,
   MutationFailure,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import { createEffect, createSignal } from 'solid-js';
 import type { MultiplayerData } from './use-multiplayer-data';
 

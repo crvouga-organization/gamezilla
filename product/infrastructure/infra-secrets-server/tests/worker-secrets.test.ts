@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
-import { envFile } from '@libs/infra-shared-ts/envs';
-import { getApiWorkerSecrets } from '@libs/secrets-server-ts/registry';
-import { releaseWorkerSecrets } from '@libs/secrets-server-ts/worker-secrets';
+import { getApiWorkerSecrets } from '@product/infra-secrets-server/registry';
+import { releaseWorkerSecrets } from '@product/infra-secrets-server/worker-secrets';
+import { envFile } from '@product/infra-shared/envs';
 
 const production = envFile('prd');
 const values = Object.fromEntries(

@@ -1,9 +1,9 @@
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
-import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
+import type { StatusResult } from '@platform/matchmaking-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   epochMs,
   parseJsonObject,

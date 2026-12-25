@@ -1,12 +1,12 @@
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { BootRoomOpts } from '@pkgs/room-root-harness-ts/boot';
-import { exampleApp } from '@pkgs/room-root-harness-ts/example-app-app';
-import { ClaimRoom, TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_TARGET, roomDefinition } from '@pkgs/room-root-harness-ts/system';
-import type { RoomModule } from '@pkgs/room-root-shared-ts/types';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { BootRoomOpts } from '@platform/room-harness/boot';
+import { exampleApp } from '@platform/room-harness/example-app-app';
+import { ClaimRoom, TallyChanged } from '@platform/room-harness/game-room';
+import { ROOM_TARGET, roomDefinition } from '@platform/room-harness/system';
+import type { RoomModule } from '@platform/room-shared/types';
 
 const { module } = exampleApp;
 

@@ -1,6 +1,6 @@
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { CodeBlock } from '@platform/ui-client/code-block';
+import { StackVertical } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

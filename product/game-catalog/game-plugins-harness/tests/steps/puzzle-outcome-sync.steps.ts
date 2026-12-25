@@ -2,12 +2,18 @@ import {
   finishGamePuzzleAsAppCloses,
   finishGamePuzzleBy,
   finishGamePuzzleOnTwoDevices,
-} from '@libs/game-session-harness-ts/puzzle-finishes';
-import { viewGamePuzzleStatsOnReturn } from '@libs/game-session-harness-ts/puzzle-result-recovery';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor, PuzzleFinishName } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/puzzle-finishes';
+import { viewGamePuzzleStatsOnReturn } from '@product/game-session-harness/puzzle-result-recovery';
+import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import { Given, When } from '@product/test-world-harness/define';
+import type {
+  Actor,
+  PuzzleFinishName,
+} from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
 import { ensureOnPuzzle, focusPuzzle, puzzleGameId } from './puzzle-world';
 
 function otherFinish(first: PuzzleFinishName): PuzzleFinishName {

@@ -58,7 +58,7 @@ export function clean(
 export function wordsOk(pkg: string, paths: readonly string[]): boolean {
   return clean(
     pkg,
-    'banned words and debt markers (libs/tools-harness-ts/scripts/banned-words.ts)',
+    'banned words and debt markers (platform/build/workspace-cli-harness/scripts/banned-words.ts)',
     bannedWordViolations({
       paths,
       files: paths.filter(isWordedFile).map((path) => ({
@@ -77,7 +77,7 @@ export function designVocabularyOk(
   const ui = sources.some((source) => /\.(tsx|css)$/.test(source.path));
   return clean(
     pkg,
-    'UI speaks the design vocabulary — screens compose @pkgs/ui-root-client-ts components, and every type role, surface, step and color is a token (libs/tools-harness-ts/scripts/design-vocabulary.ts)',
+    'UI speaks the design vocabulary — screens compose @platform/ui-client components, and every type role, surface, step and color is a token (platform/build/workspace-cli-harness/scripts/design-vocabulary.ts)',
     profile === null || !ui ? [] : designVocabularyViolations(sources, profile)
   );
 }
@@ -88,7 +88,7 @@ export function unsettledQueriesOk(
 ): boolean {
   return clean(
     pkg,
-    'a screen must never draw before the local database has answered (libs/tools-harness-ts/scripts/unsettled-queries.ts)',
+    'a screen must never draw before the local database has answered (platform/build/workspace-cli-harness/scripts/unsettled-queries.ts)',
     unsettledQueryViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )
@@ -110,7 +110,7 @@ export function layoutStabilityOk(
   }));
   return clean(
     pkg,
-    'a region must hold its place while its data is pending — nothing on screen may move when it settles (libs/tools-harness-ts/scripts/layout-stability.ts, layout-geometry.ts)',
+    'a region must hold its place while its data is pending — nothing on screen may move when it settles (platform/build/workspace-cli-harness/scripts/layout-stability.ts, layout-geometry.ts)',
     [
       ...layoutStabilityViolations(files),
       ...layoutGeometryViolations(files),
@@ -125,7 +125,7 @@ export function intlFormattersOk(
 ): boolean {
   return clean(
     pkg,
-    'Intl formatters are built once and reused — never inside a function (libs/tools-harness-ts/scripts/intl-formatters.ts)',
+    'Intl formatters are built once and reused — never inside a function (platform/build/workspace-cli-harness/scripts/intl-formatters.ts)',
     intlFormatterViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )
@@ -138,7 +138,7 @@ export function notificationIndependenceOk(
 ): boolean {
   return clean(
     pkg,
-    'notifications are hints: an adapter only verifies and calls its reconcile entry point, and no handler leaves an obligation in memory (libs/tools-harness-ts/scripts/notification-independence.ts)',
+    'notifications are hints: an adapter only verifies and calls its reconcile entry point, and no handler leaves an obligation in memory (platform/build/workspace-cli-harness/scripts/notification-independence.ts)',
     notificationIndependenceViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )
@@ -151,7 +151,7 @@ export function sqlVerifyOk(
 ): boolean {
   return clean(
     pkg,
-    'SQL is a static sql template checked against the schema (libs/tools-harness-ts/scripts/sql-verify.ts)',
+    'SQL is a static sql template checked against the schema (platform/build/workspace-cli-harness/scripts/sql-verify.ts)',
     sqlVerifyViolations(
       sources.map((source) => ({
         path: `${pkg}/${source.path}`,
@@ -167,7 +167,7 @@ export function sqlPerfOk(
 ): boolean {
   return clean(
     pkg,
-    'SQL performance standard — no N+1 SQL in loops, no LOWER/UPPER in predicates, no SELECT-list subqueries, no >3-branch constant UNION ALL (libs/tools-harness-ts/scripts/sql-perf-lint.ts)',
+    'SQL performance standard — no N+1 SQL in loops, no LOWER/UPPER in predicates, no SELECT-list subqueries, no >3-branch constant UNION ALL (platform/build/workspace-cli-harness/scripts/sql-perf-lint.ts)',
     sqlPerfViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )
@@ -180,7 +180,7 @@ export function platformBoundaryOk(
 ): boolean {
   return clean(
     pkg,
-    'native-quality platform boundary — gestures, viewport, history, haptics, platform detection and global listeners belong to the design system and the device port, not to this package (libs/tools-harness-ts/scripts/platform-boundaries.ts)',
+    'native-quality platform boundary — gestures, viewport, history, haptics, platform detection and global listeners belong to the design system and the device port, not to this package (platform/build/workspace-cli-harness/scripts/platform-boundaries.ts)',
     isPlatformGoverned(pkg)
       ? platformBoundaryViolations({
           pkgDir: pkg,
@@ -208,7 +208,7 @@ export function unusedDependenciesOk(
 export function tsconfigsOk(owner: string, files: readonly string[]): boolean {
   return clean(
     owner === '' ? '(root)' : owner,
-    'compiler options may never weaken the base (libs/tools-harness-ts/scripts/p10-config-policy.ts)',
+    'compiler options may never weaken the base (platform/build/workspace-cli-harness/scripts/p10-config-policy.ts)',
     files
       .filter((path) => /(^|\/)tsconfig[^/]*\.json$/.test(path))
       .flatMap((path) =>
@@ -224,7 +224,7 @@ export function determinismOk(
 ): boolean {
   return clean(
     pkg,
-    'nondeterminism enters only through declared boundaries (libs/tools-harness-ts/scripts/determinism-policy.ts)',
+    'nondeterminism enters only through declared boundaries (platform/build/workspace-cli-harness/scripts/determinism-policy.ts)',
     determinismLintViolations({ root: REPO_ROOT, pkg, manifest, files })
   );
 }
@@ -249,14 +249,14 @@ export function sourceCommentsOk(
   }
   return clean(
     scope,
-    'unstructured comments are forbidden; express intent in code, types, or tests (libs/tools-harness-ts/scripts/source-comments.ts)',
+    'unstructured comments are forbidden; express intent in code, types, or tests (platform/build/workspace-cli-harness/scripts/source-comments.ts)',
     violations
   );
 }
 
 export function solidScopeOk(): boolean {
   const scope = readChecked(
-    'libs/tools-harness-ts/port/solid-scope.json',
+    'platform/build/workspace-cli-harness/port/solid-scope.json',
     isSolidScope
   );
   const paths = [
@@ -269,7 +269,7 @@ export function solidScopeOk(): boolean {
     .filter((entry) => !existsSync(join(REPO_ROOT, entry)))
     .map(
       (entry) =>
-        `libs/tools-harness-ts/port/solid-scope.json: stale path "${entry}" no longer exists`
+        `platform/build/workspace-cli-harness/port/solid-scope.json: stale path "${entry}" no longer exists`
     );
   return clean(
     '(root)',
@@ -285,7 +285,7 @@ export function toolchainOk(
 ): boolean {
   return clean(
     pkg,
-    'toolchain policy — one canonical tool per responsibility (libs/tools-harness-ts/scripts/toolchain-policy.ts)',
+    'toolchain policy — one canonical tool per responsibility (platform/build/workspace-cli-harness/scripts/toolchain-policy.ts)',
     packageToolchainViolations({
       manifest: readChecked(`${pkg}/package.json`, isPackageManifest),
       paths: files ?? [],

@@ -1,4 +1,4 @@
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 import { PILE_GAME } from './pile-game';
 
 export const SOLO_PILE_GAME: PuzzleGame = {

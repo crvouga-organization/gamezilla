@@ -1,5 +1,5 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { useTimers } from '@pkgs/clock-client-ts/solid';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { useTimers } from '@platform/clock-client/solid';
 import { contactGesture, type Point, type ShipDrag } from './contact';
 
 type GridPorts = {

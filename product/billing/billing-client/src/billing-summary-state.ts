@@ -1,7 +1,7 @@
-import type { BillingSummaryValue } from '@libs/billing-shared-ts/billing-summary-query';
-import { governingRow } from '@libs/billing-shared-ts/governing-row';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
+import type { BillingSummaryValue } from '@product/billing-shared/billing-summary-query';
+import { governingRow } from '@product/billing-shared/governing-row';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 
 export function membershipRowOf(
   state: QueryState<BillingSummaryValue>

@@ -1,14 +1,14 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
+import type { Clock } from '@platform/clock-shared/types';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { AfterUserChangeCommitted } from '@platform/sign-in-shared/auth-provider-module';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import {
   changedAuthUser,
   recordChangedAuthUser,
-} from '@libs/auth-server-ts/changed-auth-user-consumer';
-import type { AfterUserChangeCommitted } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-server/changed-auth-user-consumer';
 import { withFreshOutboxConnectionRetry } from './outbox-connection-retry';
 import {
   drainAndNotifyOutbox,

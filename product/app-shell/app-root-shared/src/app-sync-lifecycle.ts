@@ -1,11 +1,11 @@
 import type {
   NetworkState,
   NetworkStatePort,
-} from '@pkgs/device-shared-ts/network-state';
+} from '@platform/device-shared/network-state';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
-} from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/sync-engine-shared/app-lifecycle';
 
 function alwaysForegroundLifecycle(): AppLifecycle {
   return {

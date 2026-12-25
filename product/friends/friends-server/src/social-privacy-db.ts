@@ -5,7 +5,7 @@ import {
   type SocialPrivacySettings,
   type SpaceInvitePolicy,
   type VisibilityLevel,
-} from '@libs/profile-shared-ts/social-types';
+} from '@product/profile-shared/social-types';
 
 function toBool(value: unknown, fallback: boolean): boolean {
   if (typeof value === 'boolean') return value;

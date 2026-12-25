@@ -3,7 +3,7 @@ import {
   bindObjectives,
   objectiveSpecStem,
   objectivesBinding,
-} from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/registry';
 
 describe('the registry', () => {
   test('finds a binding by its spec stem', () => {
@@ -26,8 +26,8 @@ describe('the registry', () => {
   });
 
   test.each([
-    ['specs/sync-engine/note-delivery.openslo.yaml', 'note-delivery'],
-    ['/abs/specs/billing/checkout.openslo.yml', 'checkout'],
+    ['platform/sync-engine/specs/note-delivery.openslo.yaml', 'note-delivery'],
+    ['/abs/product/billing/specs/checkout.openslo.yml', 'checkout'],
   ])('the stem of %s', (path, stem) => {
     expect(objectiveSpecStem(path)).toBe(stem);
   });

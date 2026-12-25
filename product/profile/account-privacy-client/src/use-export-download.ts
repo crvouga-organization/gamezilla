@@ -1,9 +1,9 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { decidePrivacyExportOwner } from '@libs/permissions-shared-ts/privacy-permission';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useDenialView } from '@product/permissions-client/denial-surface';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { decidePrivacyExportOwner } from '@product/permissions-shared/privacy-permission';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import type { ExportDownloadState, ExportPhase } from './privacy-export-state';
 import type { AccountPrivacyRow } from './use-account-privacy';

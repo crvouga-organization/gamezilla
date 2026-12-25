@@ -1,6 +1,6 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { RoomState } from '@platform/room-shared/types';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import type { PuzzleOutcomeKind } from './interaction-entities';
 
 const result = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'puzzle', 'result');

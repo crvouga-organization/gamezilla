@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type LightCyclesArena,
   type LightCyclesProposal,
   resolveMovement,
-} from '@libs/light-cycles-shared-ts/light-cycles-collision';
-import { LIGHT_CYCLES_SEAT_ORDER } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/light-cycles-shared/light-cycles-collision';
+import { LIGHT_CYCLES_SEAT_ORDER } from '@product/light-cycles-shared/light-cycles-config';
 import fc from 'fast-check';
 
 const WIDTH = 6;

@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { derivePuzzleRatingChange } from '@libs/game-puzzle-shared-ts/rating-change';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import { derivePuzzleRatingChange } from '@product/game-puzzle-shared/rating-change';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 import { usePuzzleInteractions } from './puzzle-play-queries';

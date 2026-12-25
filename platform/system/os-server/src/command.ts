@@ -1,6 +1,6 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
-import { currentPlatform } from '@pkgs/os-shared-ts/platform';
+import { currentPlatform } from '@platform/os-shared/platform';
 
 export interface RunOptions {
   readonly cwd?: string;

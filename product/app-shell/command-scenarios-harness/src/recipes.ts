@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type { Columns, Contents, Row } from './database';
 import type { Device } from './people';
 

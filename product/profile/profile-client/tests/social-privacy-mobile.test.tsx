@@ -1,13 +1,13 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { SocialPrivacyScreenView } from '@libs/profile-client-ts/social-privacy-screen';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SocialPrivacyScreenView } from '@product/profile-client/social-privacy-screen';
 import {
   DEFAULT_SOCIAL_PRIVACY,
   type SocialPrivacySettings,
-} from '@libs/profile-shared-ts/social-types';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/profile-shared/social-types';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 

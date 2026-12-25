@@ -1,12 +1,12 @@
 // @io-wall-ok process environment
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
-import { boundedOperation } from '@libs/infra-shared-ts/bounded-operation';
-import { DRIFT_STOP_SIGNALS } from '@libs/infra-shared-ts/drift-process-policy';
-import type { Stack } from '@libs/infra-shared-ts/tofu-command';
-import { ENV_STACKS } from '@libs/infra-shared-ts/tofu-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { present } from '@platform/assert-shared/present';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { boundedOperation } from '@product/infra-shared/bounded-operation';
+import { DRIFT_STOP_SIGNALS } from '@product/infra-shared/drift-process-policy';
+import type { Stack } from '@product/infra-shared/tofu-command';
+import { ENV_STACKS } from '@product/infra-shared/tofu-command';
 import { writeLine } from './stdout-line';
 
 const SCRIPT = join(import.meta.dirname, 'tofu.ts');

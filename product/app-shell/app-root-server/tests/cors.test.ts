@@ -5,7 +5,7 @@ import {
   apiCors,
   createApiCors,
   preflightResponse,
-} from '@libs/app-root-shared-ts/cors';
+} from '@product/app-root-shared/cors';
 import { Hono } from 'hono';
 
 async function reflectsOriginOnPost(): Promise<void> {

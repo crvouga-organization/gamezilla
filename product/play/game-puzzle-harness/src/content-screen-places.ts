@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fireEvent } from '@solidjs/testing-library';
 
 export type ContentScreen = {

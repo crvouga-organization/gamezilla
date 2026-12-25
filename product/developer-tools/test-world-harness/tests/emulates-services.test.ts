@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createHarnessObjectStore } from '@libs/harness-ts/emulates-object-store';
-import { readObjectBytes } from '@pkgs/object-store-root-shared-ts/helpers';
+import { readObjectBytes } from '@platform/object-store-shared/helpers';
+import { createHarnessObjectStore } from '@product/test-world-harness/emulates-object-store';
 
 const clock = { now: () => Date.parse('2024-06-01T00:00:00Z') };
 

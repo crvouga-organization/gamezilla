@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import type { BillingActions } from '@libs/billing-client-ts/billing-plan-actions';
-import { BillingRequestError } from '@libs/billing-client-ts/billing-request-error';
-import { BillingScreenView } from '@libs/billing-client-ts/billing-screen-view';
+import { setupI18n } from '@lingui/core';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { BillingActions } from '@product/billing-client/billing-plan-actions';
+import { BillingRequestError } from '@product/billing-client/billing-request-error';
+import { BillingScreenView } from '@product/billing-client/billing-screen-view';
 import type {
   BillingView,
   BillingViewInput,
-} from '@libs/billing-client-ts/billing-view-model';
+} from '@product/billing-client/billing-view-model';
 import {
   billingViewChangesAtMs,
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
-} from '@libs/billing-client-ts/billing-view-model';
-import { PlusWelcomeModal } from '@libs/billing-client-ts/plus-welcome-modal';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/billing-client/billing-view-model';
+import { PlusWelcomeModal } from '@product/billing-client/plus-welcome-modal';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import {
   cleanup,

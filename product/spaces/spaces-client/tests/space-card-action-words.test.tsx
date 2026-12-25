@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
-import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
+import { SpacesList } from '@product/spaces-client/spaces-list';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
   SECOND_HOSTED_SPACE,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

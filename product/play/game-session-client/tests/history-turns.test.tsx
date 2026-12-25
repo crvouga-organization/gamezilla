@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
-} from '@libs/game-session-client-ts/game-history-screen-view';
-import { longestOwnTurn } from '@libs/game-session-client-ts/history-turns';
-import type { GameHistoryRecord } from '@libs/game-session-client-ts/use-game-records';
-import { countOutcomes } from '@libs/game-session-client-ts/use-history-search';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/game-history-screen-view';
+import { longestOwnTurn } from '@product/game-session-client/history-turns';
+import type { GameHistoryRecord } from '@product/game-session-client/use-game-records';
+import { countOutcomes } from '@product/game-session-client/use-history-search';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

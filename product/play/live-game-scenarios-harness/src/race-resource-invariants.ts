@@ -1,11 +1,11 @@
-import { simulationAwaitsAbsence } from '@libs/game-session-shared-ts/simulation-absence';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { simulationAwaitsAbsence } from '@product/game-session-shared/simulation-absence';
 import type { RaceWorld } from './race-world';
 import { raceIn } from './race-world';
 
 const LIFECYCLE =
-  'libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts';
+  'product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts';
 
 const RESOURCE = {
   needs: ['virtualTime'],

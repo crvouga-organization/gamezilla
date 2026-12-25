@@ -1,8 +1,8 @@
-import { loadBootGamePlugins } from '@libs/runtime-shared-ts/boot-game-plugins';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { loadBootGamePlugins } from '@product/app-shell-shared/boot-game-plugins';
 import type { Row } from './database';
 import { markOf } from './recipes';
 import { LEAVING } from './rights';

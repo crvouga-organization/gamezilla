@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { SubmitMatchMove } from '@libs/game-matchmaking-shared-ts/match-room';
-import { FIRST_MOVE_MS } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { offerMultiplayerDrawMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-draw-mutations';
-import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { SubmitMatchMove } from '@product/game-matchmaking-shared/match-room';
+import { FIRST_MOVE_MS } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
+import { offerMultiplayerDrawMutation } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
+import { settleDueGame } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import {
   createAuthoritativeFixture,
   MINI_C4,

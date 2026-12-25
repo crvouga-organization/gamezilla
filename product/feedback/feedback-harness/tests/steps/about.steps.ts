@@ -3,7 +3,7 @@ import {
   readScreenshotMarks,
   readTeamBugReport,
   reportBugAbout,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import { Given, Then, When } from './world';
 
 Given('Alice has reported a bug about {string}', (w, name: string) =>

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { PairedPanels } from '@platform/ui-client/paired-panels';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

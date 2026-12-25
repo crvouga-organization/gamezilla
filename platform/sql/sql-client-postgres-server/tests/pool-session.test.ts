@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { adaptPgClientAsPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { adaptPgClientAsPool } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 test('request pool checkouts preserve the owner and serialize pinned statements', async () => {
   const calls: string[] = [];

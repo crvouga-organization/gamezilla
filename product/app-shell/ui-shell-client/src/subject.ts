@@ -1,5 +1,5 @@
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import type { BugReportSubject } from '@pkgs/feedback-shared-ts/types';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import type { BugReportSubject } from '@product/feedback-shared/types';
 import {
   installContextMenu,
   type SubjectActions,

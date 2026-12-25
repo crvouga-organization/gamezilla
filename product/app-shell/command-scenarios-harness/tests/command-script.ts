@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import { present } from '@platform/assert-shared/present';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import { COMMAND_STEPS } from '../src/actions';
 import type { Reaction } from '../src/moments';
 import { MEMBERS } from '../src/people';

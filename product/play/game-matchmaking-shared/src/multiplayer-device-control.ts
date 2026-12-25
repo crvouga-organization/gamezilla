@@ -1,15 +1,15 @@
+import sql from '@platform/sql-shared/sql';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@platform/sync-engine-shared/mutations-types';
 import {
   decideInMutationSnapshot,
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  type MutationCtx,
-  MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import * as z from 'zod';
 import { multiplayerSpaceScope } from './multiplayer-space-access';
 

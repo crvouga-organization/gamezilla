@@ -1,9 +1,9 @@
+import { t } from '@lingui/core/macro';
 import {
   gamePreferences,
   preferencesGroup,
-} from '@libs/game-menu-client-ts/game-preferences';
-import type { GameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { t } from '@lingui/core/macro';
+} from '@product/game-menu-client/game-preferences';
+import type { GameSettings } from '@product/game-menu-client/game-settings';
 
 const quoridor = gamePreferences('quoridor');
 

@@ -1,13 +1,13 @@
-import { MULTIPLAYER_LINK_ROUTE } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import { ProfileScreenSlotsProvider } from '@libs/profile-client-ts/profile-screen-slots';
-import { SpaceOfferProvider } from '@libs/spaces-client-ts/space-offer-context';
-import { defineSubClient } from '@libs/sub-client-ts/client';
 import {
   deferredComponent,
   deferredModule,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/async-client/deferred-component';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { defineSubClient } from '@product/app-module-client/client';
+import { MULTIPLAYER_LINK_ROUTE } from '@product/game-matchmaking-shared/multiplayer-link';
+import { ProfileScreenSlotsProvider } from '@product/profile-client/profile-screen-slots';
+import { SpaceOfferProvider } from '@product/spaces-client/space-offer-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

@@ -1,4 +1,4 @@
-import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { empty, join } from '@platform/sql-shared/sql';
 import { unleased } from './delivery-claim';
 import type { DrainOutboxDeps } from './drain';
 import {

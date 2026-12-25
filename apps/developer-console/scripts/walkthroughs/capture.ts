@@ -2,8 +2,20 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ensureStackIdpAccounts } from '@libs/harness-ts/stack-idp-accounts';
-import type { Plan } from '@libs/walkthrough-harness-ts/director';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { type Browser, type BrowserContext, chromium } from '@playwright/test';
+import { runKey } from '@product/experience-harness/artifacts';
+import type { Manifest, Scenario } from '@product/experience-harness/contracts';
+import type { InputMark } from '@product/experience-harness/input-contracts';
+import {
+  compose,
+  type Mark,
+  measure,
+  thumbnails,
+} from '@product/experience-harness/media';
+import { ensureStackIdpAccounts } from '@product/test-world-harness/stack-idp-accounts';
+import type { Plan } from '@product/walkthrough-harness/director';
 import {
   barrier,
   calendar,
@@ -13,26 +25,14 @@ import {
   pause,
   redact,
   slate,
-} from '@libs/walkthrough-harness-ts/director';
-import { createPlayer } from '@libs/walkthrough-harness-ts/driver';
-import { watchInputs } from '@libs/walkthrough-harness-ts/inputs';
-import { runKey } from '@pkgs/experience-harness-ts/artifacts';
-import type { Manifest, Scenario } from '@pkgs/experience-harness-ts/contracts';
-import type { InputMark } from '@pkgs/experience-harness-ts/input-contracts';
-import {
-  compose,
-  type Mark,
-  measure,
-  thumbnails,
-} from '@pkgs/experience-harness-ts/media';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { type Browser, type BrowserContext, chromium } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
+import { createPlayer } from '@product/walkthrough-harness/driver';
+import { watchInputs } from '@product/walkthrough-harness/inputs';
 import { isolated, type Stack, storage } from './environment';
 import { saveResult } from './library';
 import { version } from './repository';
 
-export type { Plan } from '@libs/walkthrough-harness-ts/director';
+export type { Plan } from '@product/walkthrough-harness/director';
 export type Options = { pace: number; small: boolean; crf: number };
 function observe(p: Player, d: Director) {
   p.page.on('pageerror', (e) => d.report('exception', p.id, e.message));

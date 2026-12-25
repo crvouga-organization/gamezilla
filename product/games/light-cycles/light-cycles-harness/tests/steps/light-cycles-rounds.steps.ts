@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
-import { Given, Step, Then, When } from '@libs/harness-ts/define';
-import { settingUp } from '@libs/harness-ts/spec-world';
-import type { LightCyclesRiderName } from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+import type { LightCyclesRiderName } from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   arenaShown,
   bannersShown,
   roundWinsShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   crashRiders,
   reachRoundCountdown,
   winRound,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
-import { arrangeRoundWins } from '@libs/light-cycles-harness-ts/light-cycles-round-actions';
-import { onStartingCells } from '@libs/light-cycles-harness-ts/light-cycles-starting-cells';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { arrangeRoundWins } from '@product/light-cycles-harness/light-cycles-round-actions';
+import { onStartingCells } from '@product/light-cycles-harness/light-cycles-starting-cells';
+import { Given, Step, Then, When } from '@product/test-world-harness/define';
+import { settingUp } from '@product/test-world-harness/spec-world';
 
 const RESULT_MS = 2000;
 

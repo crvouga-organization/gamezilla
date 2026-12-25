@@ -1,7 +1,7 @@
 import {
   joinSharedWorker,
   startWorker,
-} from '@pkgs/browser-client-ts/web-tab-workers';
+} from '@platform/browser-client/web-tab-workers';
 import { hear } from './contract-notes';
 import type { SharedWorkerSays } from './contract-shared-worker';
 import type { FileStep } from './file-steps';

@@ -1,4 +1,4 @@
-import { collator as intlCollator } from '@pkgs/intl-format-client-ts/intl-format';
+import { collator as intlCollator } from '@platform/intl-format-client/intl-format';
 import type { JSX } from '@solidjs/web';
 import { spaced } from '../layout-classes';
 

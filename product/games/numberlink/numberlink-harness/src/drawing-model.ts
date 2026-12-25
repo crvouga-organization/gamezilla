@@ -1,8 +1,8 @@
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type {
   NumberlinkDefinition,
   NumberlinkPath,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+} from '@product/numberlink-shared/numberlink-types';
 import {
   numberlinkDefinitionUnchanged,
   numberlinkPathsUnchanged,

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { harnessClientServerFetch } from '@libs/harness-ts/client-server-fetch';
-import { harnessPartitionedError } from '@libs/harness-ts/net';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { harnessClientServerFetch } from '@product/test-world-harness/client-server-fetch';
+import { harnessPartitionedError } from '@product/test-world-harness/net';
 
 test('an offline account request fails as a network error and can resume after health recovers', async () => {
   // regression: harness-offline-account-recovery

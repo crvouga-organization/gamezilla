@@ -1,4 +1,4 @@
-import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import type { PortraitPurpose } from '@platform/ui-semantic-client/semantic-identity';
 import type { JSX } from '@solidjs/web';
 export type SpacePerson = {
   readonly id: string;

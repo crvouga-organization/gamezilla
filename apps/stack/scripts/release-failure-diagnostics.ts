@@ -1,6 +1,6 @@
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 export async function printReleasePairingEvidence(connectionString: string) {
   const { sqlClient: db } = await openPgClient({

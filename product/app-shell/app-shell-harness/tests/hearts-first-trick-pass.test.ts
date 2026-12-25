@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   observeHeartsFirstTrick,
   passThreeHeartsCards,
-} from '@libs/runtime-harness-ts/hearts-trick-journey';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/app-shell-harness/hearts-trick-journey';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 const HAND = '4C JC AC 2D 6D TD QD 6S JS QS 6H 9H AH'.split(' ');

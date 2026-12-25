@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
 import { recordedCatalog } from './catalog-file';
 import { readRegressionCorpus } from './regression-corpus-files';
 import {

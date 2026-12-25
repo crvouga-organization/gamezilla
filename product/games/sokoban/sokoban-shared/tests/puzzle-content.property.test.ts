@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import {
+  assertPuzzleContent,
+  replayPuzzleEvidence,
+} from '@platform/turn-game-shared/puzzle-content';
 import {
   eraseSokobanSquare,
   paintSokobanSquare,
-} from '@libs/sokoban-shared-ts/sokoban-board-edits';
-import { encodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
+} from '@product/sokoban-shared/sokoban-board-edits';
+import { encodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
 import {
   applySokobanMove,
   decodeSokobanPosition,
   encodeSokobanAction,
   encodeSokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import {
-  assertPuzzleContent,
-  replayPuzzleEvidence,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/sokoban-shared/sokoban-position';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 import fc from 'fast-check';
 import {
   definitionBoard,

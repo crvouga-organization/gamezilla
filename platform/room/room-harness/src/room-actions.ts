@@ -1,6 +1,6 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import type { DomainOp } from './actions';
 import type { RoomCrashEvent } from './edge-faults';

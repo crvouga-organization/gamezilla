@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import {

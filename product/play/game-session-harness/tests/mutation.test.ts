@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { sessionCampaign } from './scripted-mutants';
 
 test('live room controls, restart safety and delivery budgets detect scripted regressions', () => {

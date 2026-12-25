@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SQL_BATCH_LIMIT } from '@pkgs/sql-client-root-shared-ts/statements';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { bulk, ident, join } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import { SQL_BATCH_LIMIT } from '@platform/sql-client-shared/statements';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
 
-import { FRAMEWORK_TABLE_NAMES } from '@pkgs/sync-engine-shared-ts/framework-server-ddl';
-import { buildPushAppliedUpsertStatement } from '@pkgs/sync-engine-shared-ts/push-applied';
+import { FRAMEWORK_TABLE_NAMES } from '@platform/sync-engine-shared/framework-server-ddl';
+import { buildPushAppliedUpsertStatement } from '@platform/sync-engine-shared/push-applied';
 import {
   optimisticPeerRowId,
   SYNC_ENGINE_OPTIMISTIC_PEER_ROWS,
-} from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-shared/tables';
 import type {
   MutationBatchResponse,
   MutationVerdict as UploadVerdict,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/v2';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import {
   createAckPeerEmptyProbe,
   markOptimisticPeerRowsPresent,

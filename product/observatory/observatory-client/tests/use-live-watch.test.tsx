@@ -1,6 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useLiveWatch } from '@libs/observatory-client-ts/use-live-watch';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { useLiveWatch } from '@product/observatory-client/use-live-watch';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { scriptedEngine } from './observatory-engine-double';
 

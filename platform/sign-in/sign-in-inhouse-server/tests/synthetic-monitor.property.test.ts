@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { isSyntheticMonitor } from '@pkgs/auth-inhouse-server-ts/synthetic-monitor';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { isSyntheticMonitor } from '@platform/sign-in-inhouse-server/synthetic-monitor';
 import {
   requestSyntheticMonitorSignIn,
   SYNTHETIC_MONITOR_CODE_PATH,
-} from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/sign-in-inhouse-shared/synthetic-monitor';
 import fc from 'fast-check';
 import { sessionUserIdOf, stringFieldOf } from './json-body';
 import {

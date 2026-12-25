@@ -3,9 +3,9 @@ import type { ChildProcess } from 'node:child_process';
 import type { EventEmitter } from 'node:events';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enterDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-entry';
-import { openOwnerRun } from '@pkgs/dev-owner-server-ts/dev-owner-run';
-import { spawnOwned as spawn } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
+import { enterDevOwner } from '@platform/dev-owner-server/dev-owner-entry';
+import { openOwnerRun } from '@platform/dev-owner-server/dev-owner-run';
+import { spawnOwned as spawn } from '@platform/dev-owner-server/dev-owner-spawn';
 
 export function watchLocalVerifyCancellation(
   controller: AbortController,
@@ -27,7 +27,7 @@ export async function launchLocalVerify(
   args: readonly string[]
 ): Promise<number> {
   const root =
-    process.env['DEV_OWNER_ROOT'] ?? join(import.meta.dirname, '../../..');
+    process.env['DEV_OWNER_ROOT'] ?? join(import.meta.dirname, '../../../..');
   const script = fileURLToPath(new URL('./verify-local.ts', import.meta.url));
   await enterDevOwner(root, script, args);
   const run = await openOwnerRun(root);

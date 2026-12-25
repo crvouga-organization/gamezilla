@@ -1,4 +1,4 @@
-import { ACTOR_ATTR } from '@pkgs/ui-root-client-ts/testing/actors';
+import { ACTOR_ATTR } from '@platform/ui-client/testing/actors';
 import { ancestorChain } from './dom-bounds';
 import { isDomVisible } from './dom-visibility';
 

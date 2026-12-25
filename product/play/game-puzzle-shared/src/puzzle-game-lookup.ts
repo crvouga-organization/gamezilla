@@ -1,4 +1,4 @@
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
 import { PuzzlePlayAttr } from './play-attr';
 import type { PuzzleGame } from './puzzle-setup';
 

@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import type { PuzzleGame } from './puzzle-setup';
 import { positionAt } from './puzzle-setup';
 import { lineActions } from './step';

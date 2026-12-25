@@ -1,18 +1,15 @@
-import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import {
-  type Decision,
-  isDecision,
-} from '@pkgs/permissions-shared-ts/decision';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { type Decision, isDecision } from '@platform/policy-shared/decision';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { useLimitDecision } from '@product/permissions-client/use-can';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
 import { useHostingInvite } from './hosting-invite';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 
 const START_SPACE_MUTATION = deferredModule(
-  () => import('@libs/spaces-shared-ts/start-space-mutation')
+  () => import('@product/spaces-shared/start-space-mutation')
 );
 
 export type StartSpaceResult =

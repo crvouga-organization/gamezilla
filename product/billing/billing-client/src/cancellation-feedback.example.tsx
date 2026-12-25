@@ -1,4 +1,4 @@
-import type { CancellationFeedback } from '@libs/billing-shared-ts/cancellation-feedback';
+import type { CancellationFeedback } from '@product/billing-shared/cancellation-feedback';
 import { createSignal } from 'solid-js';
 import {
   CancellationFeedbackForm,

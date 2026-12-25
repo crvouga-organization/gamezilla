@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   hasLinguiMacroImport,
   underCatalogSource,
-} from '@libs/tools-harness-ts/lingui-scope';
+} from '@platform/workspace-cli-harness/lingui-scope';
 
 function importsMacro(file: string): boolean {
   return (

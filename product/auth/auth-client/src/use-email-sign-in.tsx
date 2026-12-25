@@ -1,10 +1,10 @@
 import type { I18n } from '@lingui/core';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import {
   type Operation,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-semantic-client/semantic-action';
 
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';

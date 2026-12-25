@@ -1,6 +1,6 @@
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 export function useBotLevel(props: {

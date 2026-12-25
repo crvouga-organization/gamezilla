@@ -1,6 +1,6 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import type { Accessor } from 'solid-js';
 import type {
   ContentPlace,

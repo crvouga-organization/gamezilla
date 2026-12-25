@@ -1,11 +1,11 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { windowOfPanel } from '@pkgs/ui-devtools-shared-ts/window-layout';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { windowOfPanel } from '@platform/ui-devtools-shared/window-layout';
 import type {
   WindowFrame,
   WindowRect,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-devtools-shared/window-layout-geometry';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show, untrack } from 'solid-js';
 import { useWindowManager } from '../window-manager-context';

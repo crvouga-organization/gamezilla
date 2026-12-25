@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { Result } from './verify-shard-results';
 import {
   formatJunit,
@@ -28,31 +28,33 @@ const JOBS = [
 
 describe('verify verdict', () => {
   test('groups task identities into suites', () => {
-    expect(suiteOf('@apps/product-ts#tc')).toBe('Typecheck');
-    expect(suiteOf('@apps/product-ts#test:contract:render')).toBe(
-      'Contract tests'
-    );
-    expect(suiteOf('@apps/product-ts#test:contract:3')).toBe('Contract tests');
-    expect(suiteOf('@pkgs/matchmaking-root-harness-ts#verify:models:0')).toBe(
+    expect(suiteOf('@apps/stack#tc')).toBe('Typecheck');
+    expect(suiteOf('@apps/stack#test:contract:render')).toBe('Contract tests');
+    expect(suiteOf('@apps/stack#test:contract:3')).toBe('Contract tests');
+    expect(suiteOf('@platform/matchmaking-harness#verify:models:0')).toBe(
       'Quint models'
     );
-    expect(suiteOf('@libs/chess-root-harness-ts#verify:models:7')).toBe(
+    expect(suiteOf('@product/chess-root-harness#verify:models:7')).toBe(
       'Quint models'
     );
-    expect(suiteOf('@libs/profile-harness-ts#verify:models:2:8')).toBe(
+    expect(suiteOf('@product/profile-harness#verify:models:2:8')).toBe(
       'Quint models'
     );
-    expect(suiteOf('@libs/tools-harness-ts#verify:root-lint')).toBe(
+    expect(suiteOf('@platform/workspace-cli-harness#verify:root-lint')).toBe(
       'Lint and boundaries'
     );
-    expect(suiteOf('@apps/product-ts#test:spec:12')).toBe('Gherkin specs');
-    expect(suiteOf('@apps/product-ts#verify:models')).toBe('Quint models');
-    expect(suiteOf('@libs/tools-harness-ts#verify:secrets')).toBe('Security');
-    expect(suiteOf('@libs/tools-harness-ts#ci:audit')).toBe('Security');
-    expect(suiteOf('@libs/runtime-server-ts#verify:schema-evolution')).toBe(
+    expect(suiteOf('@apps/stack#test:spec:12')).toBe('Gherkin specs');
+    expect(suiteOf('@apps/stack#verify:models')).toBe('Quint models');
+    expect(suiteOf('@platform/workspace-cli-harness#verify:secrets')).toBe(
+      'Security'
+    );
+    expect(suiteOf('@platform/workspace-cli-harness#ci:audit')).toBe(
+      'Security'
+    );
+    expect(suiteOf('@product/app-shell-server#verify:schema-evolution')).toBe(
       'Database schema'
     );
-    expect(suiteOf('@libs/tools-harness-ts#ci:syncpack')).toBe(
+    expect(suiteOf('@platform/workspace-cli-harness#ci:syncpack')).toBe(
       'Repository gates'
     );
   });

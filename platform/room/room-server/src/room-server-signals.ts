@@ -1,14 +1,14 @@
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import type { RoomConnection } from '@pkgs/room-root-shared-ts/room-server-types';
-import { rejectedFrame } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomSignalHandler } from '@pkgs/room-root-shared-ts/signals';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import type { RoomConnection } from '@platform/room-shared/room-server-types';
+import { rejectedFrame } from '@platform/room-shared/room-server-types';
+import type { RoomSignalHandler } from '@platform/room-shared/signals';
 import type {
   RoomCommand,
   RoomCommandPayload,
   RoomError,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import {
   hasAuthority,
   readsHistory,

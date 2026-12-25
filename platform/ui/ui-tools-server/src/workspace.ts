@@ -2,9 +2,9 @@ import { escape, type Request } from './operation';
 import { renderSafe } from './report';
 
 const packageField = (required = false) =>
-  '<label>Workspace package<small>Copy the name from the package manifest. Example <code>@pkgs/os-server-ts</code></small><input ' +
+  '<label>Workspace package<small>Copy the name from the package manifest. Example <code>@platform/os-server</code></small><input ' +
   (required ? 'required ' : '') +
-  'name="pkg" pattern="@[a-z0-9\\x2d]+/[a-z0-9\\x2d]+" title="Use the full scoped package name, such as @pkgs/os-server-ts" placeholder="@pkgs/os-server-ts"></label>';
+  'name="pkg" pattern="@[a-z0-9\\x2d]+/[a-z0-9\\x2d]+" title="Use the full scoped package name, such as @platform/os-server" placeholder="@platform/os-server"></label>';
 function filters(subject: Request<'report'>['subject']) {
   switch (subject) {
     case 'cache':

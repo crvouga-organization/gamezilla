@@ -1,9 +1,7 @@
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import { SUBJECT_FEEDBACK } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
   ContextMenuGroup,
   ContextMenuItem,
-} from '@pkgs/ui-root-client-ts/context-menu';
+} from '@platform/ui-client/context-menu';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -21,7 +19,9 @@ import {
   SearchIcon,
   TextCursorInputIcon,
   UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report';
 import type { MenuTarget } from './feedback-subject';
 
 export const CONTEXT_MENU = {

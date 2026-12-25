@@ -1,6 +1,6 @@
-import { TEST_LOCAL_SQL_GLOBAL } from '@libs/app-root-shared-ts/test-local-sql';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { waitUntil } from '@platform/ui-testing-shared/wait';
+import { TEST_LOCAL_SQL_GLOBAL } from '@product/app-root-shared/test-local-sql';
 import type { ActorCheckpointPort } from './client-checkpoint';
 import { isStringRecord } from './json-shapes';
 

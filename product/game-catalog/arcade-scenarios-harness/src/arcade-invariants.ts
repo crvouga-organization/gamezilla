@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type { ArcadeDevice, ArcadeMatch, TickRule } from './arcade-match';
 import { decoded } from './arcade-match';
 
@@ -114,7 +114,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     severity: 'critical',
     evidence: 'the moment that is refused or changed',
     basis:
-      'pkgs/turn-game-shared-ts/src/game-simulation.ts: a simulation stores its state through its codec',
+      'platform/turn-game/turn-game-shared/src/game-simulation.ts: a simulation stores its state through its codec',
     check: (match) => {
       if (match.problems.length === 0) storedAndBack(match);
     },
@@ -128,7 +128,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     severity: 'critical',
     evidence: 'the first tick that differs and both states',
     basis:
-      'pkgs/turn-game-shared-ts/src/simulation.ts: a step is a function of the state, the inputs and the tick',
+      'platform/turn-game/turn-game-shared/src/simulation.ts: a step is a function of the state, the inputs and the tick',
   }),
   arcadeInvariant({
     ...STEP,
@@ -139,7 +139,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'critical',
     evidence: 'the device, the tick and both states',
-    basis: 'libs/game-simulation-shared-ts/src/rollback-timeline.ts',
+    basis: 'product/play/game-simulation-shared/src/rollback-timeline.ts',
     check: (match) => {
       if (match.problems.length === 0)
         for (const device of match.devices) deviceAgrees(match, device);
@@ -154,7 +154,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     severity: 'critical',
     evidence: 'the first result and the later one',
     trust: 'proven',
-    basis: 'specs/play/matched-game-over.feature',
+    basis: 'product/play/specs/matched-game-over.feature',
     check: ({ outcome, simulation, authority }) => {
       if (outcome === null) return;
       const now = JSON.stringify(simulation.result(authority.current()));
@@ -173,7 +173,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'high',
     evidence: 'the input that was accepted',
-    basis: 'pkgs/turn-game-shared-ts/src/simulation.ts',
+    basis: 'platform/turn-game/turn-game-shared/src/simulation.ts',
   }),
   arcadeInvariant({
     ...STEP,
@@ -182,6 +182,6 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'high',
     evidence: 'the input the game does not know',
-    basis: 'pkgs/turn-game-shared-ts/src/game-simulation.ts',
+    basis: 'platform/turn-game/turn-game-shared/src/game-simulation.ts',
   }),
 ];

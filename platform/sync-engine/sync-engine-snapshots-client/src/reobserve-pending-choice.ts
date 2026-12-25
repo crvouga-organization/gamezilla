@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 
 export async function reobserveParsedPendingChoice(args: {
   readonly db: Pick<SqlClient, 'query'>;

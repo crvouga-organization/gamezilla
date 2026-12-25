@@ -1,12 +1,12 @@
-import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
-import type { Subscription } from '@pkgs/billing-root-shared-ts/subscription';
+import { changedAt } from '@platform/payments-shared/changed-at';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import { matchesOfferPriceHandle } from '@platform/payments-shared/regional-pricing';
+import type { Subscription } from '@platform/payments-shared/subscription';
 import {
   STRIPE_CATALOG_PRICE_METADATA_KEY,
   STRIPE_PRICE_VERSION_METADATA_KEY,
-} from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
+} from '@platform/payments-stripe-shared/offer-reconcile';
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 
 export type UnknownRecord = Record<string, unknown>;
 

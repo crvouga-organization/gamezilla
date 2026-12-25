@@ -3,19 +3,19 @@ import type {
   Glossary,
   LanguageInput,
   QuintSpecNames,
-} from '@pkgs/gherkin-shared-ts/glossary';
+} from '@platform/gherkin-shared/glossary';
 import {
   checkLanguage,
   featureProse,
   parseGlossary,
-} from '@pkgs/gherkin-shared-ts/glossary';
+} from '@platform/gherkin-shared/glossary';
 
 const SPECS = 'specs';
 
 function glossary(domain: string | null, data: unknown): Glossary {
   const uri =
     domain === null
-      ? 'specs/ubiquitous-language.yml'
+      ? 'product/shared-kernel/specs/ubiquitous-language.yml'
       : `${SPECS}/${domain}/ubiquitous-language.yml`;
   const parsed = parseGlossary(data, uri, domain);
   expect(parsed.problems).toEqual([]);

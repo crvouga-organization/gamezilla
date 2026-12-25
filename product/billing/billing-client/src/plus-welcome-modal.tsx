@@ -1,8 +1,8 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Milestone } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Milestone } from '@platform/ui-semantic-client/semantic-surface';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 

@@ -1,6 +1,5 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-
-import type { SyncEnginePoolApi } from '@pkgs/sync-engine-client-ts/sync-engine-pool';
+import type { SyncEnginePoolApi } from '@platform/sync-engine-client/sync-engine-pool';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { SyncHarness } from './scenario-system';
 
 type PoolActivation = {

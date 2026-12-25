@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
+import { COLOR_PALETTE } from '@platform/ui-shared/color-palette';
+import { BRAND_ARTIFACTS } from '@product/product-brand-shared/brand-artifacts';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 const FIX =
-  'bun run libs/release-gate-harness-ts/scripts/generate-brand-artifacts.ts';
+  'bun run product/developer-tools/release-gate-harness/scripts/generate-brand-artifacts.ts';
 
 describe('generated brand artifacts', () => {
   for (const artifact of BRAND_ARTIFACTS)

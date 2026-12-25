@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { OfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
+import { createInMemoryNetworkStatePort } from '@platform/device-shared/network-state';
+import type { OfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import {
   offlinePlayStatus,
   prepareOfflinePlay,
-} from '@libs/app-root-client-ts/wall-offline-play';
-import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
+} from '@product/app-root-client/wall-offline-play';
 import { createRoot, flush } from 'solid-js';
 
 const online: OfflineNetworkController = {

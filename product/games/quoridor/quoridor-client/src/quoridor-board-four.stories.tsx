@@ -1,18 +1,18 @@
 import {
+  GAME_SIDES,
+  TWO_PLAYER_SIDES,
+} from '@platform/turn-game-shared/game-rules';
+import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   encodeQuoridor,
   newQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import {
-  GAME_SIDES,
-  TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/quoridor-shared/quoridor';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { QuoridorBoard } from './quoridor-board';
 import {

@@ -1,27 +1,27 @@
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { useOptionalHaptics } from '@platform/device-client/solid';
 import {
   createGatedHaptics,
   type HapticKind,
   type HapticsPort,
-} from '@pkgs/device-shared-ts/haptics';
-import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
-import { semanticWeightFor } from '@pkgs/sounds-shared-ts/semantic-sound';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
-import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
-import {
-  type GameCuePort,
-  GameCuePortProvider,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@platform/device-shared/haptics';
+import { useOptionalSoundEngine } from '@platform/sounds-client/solid';
+import { semanticWeightFor } from '@platform/sounds-shared/semantic-sound';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
+import { type SoundId, sounds } from '@platform/sounds-shared/sounds.generated';
 import type {
   GameAmbienceTheme,
   GameCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import {
   useOptionalColorScheme,
   useOptionalReducedMotion,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/theme-context';
+import {
+  type GameCuePort,
+  GameCuePortProvider,
+} from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { onCleanup, untrack } from 'solid-js';
 import { endingGap, withFinalImpact } from './ending-cues';

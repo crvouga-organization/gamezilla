@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import sql from '@platform/sql-shared/sql';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { Contents, Database, Image } from './database';
 import {
   columnsOf,

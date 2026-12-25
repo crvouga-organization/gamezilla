@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { PERMISSIONS_MUTATIONS } from '@libs/permissions-shared-ts/mutations';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import fc from 'fast-check';
 
 const billingSubscriptionsFixture = defineTable({

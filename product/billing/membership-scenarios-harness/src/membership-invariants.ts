@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type { MembershipRule } from './membership-judge';
 import type { MembershipWorld } from './membership-world';
 
@@ -8,7 +8,7 @@ type Declared = Pick<
   'id' | 'contract' | 'severity' | 'basis' | 'scope' | 'evidence'
 > & { readonly trust?: 'proven' | 'provisional' };
 
-const SPECS = 'specs/billing';
+const SPECS = 'product/billing/specs';
 
 const COMMON = {
   domain: 'persistence',
@@ -153,7 +153,7 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     severity: 'high',
     evidence:
       'what changed with the repeated notice, and the state at the provider',
-    basis: 'pkgs/sync-engine-server-ts/src/external-events.ts',
+    basis: 'platform/sync-engine/sync-engine-server/src/external-events.ts',
     trust: 'provisional',
   }),
   judged('trouble-is-told', {
@@ -163,7 +163,7 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     scope: 'every request made while the provider cannot be reached',
     severity: 'high',
     evidence: 'the request and the person',
-    basis: 'libs/billing-shared-ts/src/billing-operations.ts',
+    basis: 'product/billing/billing-shared/src/billing-operations.ts',
     trust: 'provisional',
   }),
 ];

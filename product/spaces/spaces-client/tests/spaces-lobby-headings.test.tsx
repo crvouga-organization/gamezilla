@@ -1,22 +1,22 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { RecommendedSpacesView } from '@libs/spaces-client-ts/recommended-spaces-section';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
+import { RecommendedSpacesView } from '@product/spaces-client/recommended-spaces-section';
 import {
   preloadSpacesList,
   SpacesScreenView,
-} from '@libs/spaces-client-ts/spaces-screen-view';
+} from '@product/spaces-client/spaces-screen-view';
 import {
   ARCHIVED_SPACES,
   LOBBY_SPACES,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { StoppedSpacesView } from '@libs/spaces-client-ts/stopped-spaces-section';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { StoppedSpacesView } from '@product/spaces-client/stopped-spaces-section';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 

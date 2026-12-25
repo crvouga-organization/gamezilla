@@ -1,11 +1,11 @@
 import type {
   ContentJourneyBoard,
   ContentJourneyDevice,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 import {
   contentInput,
   showContentControl,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 
 const LABEL_READS = 100;
 

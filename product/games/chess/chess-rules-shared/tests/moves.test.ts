@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
+import { parseFen } from '@product/chess-rules-shared/fen';
 import {
   applyUci,
   castlingFromRookInput,
@@ -10,7 +10,7 @@ import {
   positionStatus,
   sanFromUci,
   uciFromSan,
-} from '@pkgs/chess-rules-shared-ts/moves';
+} from '@product/chess-rules-shared/moves';
 import { Chess } from 'chess.js';
 
 function legal(fen: string, uci: string): boolean {

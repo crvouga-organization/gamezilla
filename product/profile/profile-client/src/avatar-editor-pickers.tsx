@@ -1,14 +1,14 @@
-import type { StyleKey } from '@libs/profile-shared-ts/dicebear-styles';
+import {
+  PortraitAttribute,
+  PortraitBackground,
+} from '@platform/ui-semantic-client/semantic-profile';
+import type { StyleKey } from '@product/profile-shared/dicebear-styles';
 import {
   isStyleKey,
   STYLE_KEYS,
   styleLabel,
-} from '@libs/profile-shared-ts/dicebear-styles';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  PortraitAttribute,
-  PortraitBackground,
-} from '@pkgs/ui-semantic-client-ts/semantic-profile';
+} from '@product/profile-shared/dicebear-styles';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import type { AvatarColorField, AvatarEnumField } from './avatar-editor-fields';
 import { avatarStyle, renderAvatarSvg } from './avatar-style';

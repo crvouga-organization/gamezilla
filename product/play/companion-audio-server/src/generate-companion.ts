@@ -1,13 +1,13 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ObjectStorePrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 import {
   ElevenLabsTtsProvider,
   type ElevenLabsTtsProviderOptions,
-} from '@pkgs/tts-elevenlabs-shared-ts/elevenlabs-tts-provider';
-import { synthesizeWithCache } from '@pkgs/tts-root-server-ts/tts-synthesize';
-import { companionRecordings } from '@pkgs/tts-root-shared-ts/companion-script';
-import type { TtsProvider } from '@pkgs/tts-root-shared-ts/tts-provider';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-elevenlabs-shared/elevenlabs-tts-provider';
+import { synthesizeWithCache } from '@platform/tts-server/tts-synthesize';
+import { companionRecordings } from '@platform/tts-shared/companion-script';
+import type { TtsProvider } from '@platform/tts-shared/tts-provider';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 
 export type CompanionAudioNormalizer = (
   bytes: Uint8Array

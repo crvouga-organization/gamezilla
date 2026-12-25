@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { fileReach, fileReachWithin } from './cache-file-reach';
 import { loadReport } from './ci-load';

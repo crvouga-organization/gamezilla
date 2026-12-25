@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { GameHistoryRow } from '@libs/game-session-client-ts/game-history-screen-view';
-import { HistoryTimeTrends } from '@libs/game-session-client-ts/history-time-trends';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { GameHistoryRow } from '@product/game-session-client/game-history-screen-view';
+import { HistoryTimeTrends } from '@product/game-session-client/history-time-trends';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/db-schema-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src"
       ]
     }
   }

@@ -1,24 +1,24 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { Increment } from '@libs/spaces-shared-ts/counter';
-import { SelectGame, ShowGameScreen } from '@libs/spaces-shared-ts/games';
-import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
+import type { Message } from '@platform/message-shared/message';
+import { connected } from '@platform/room-harness/observations';
+import type { RoomState } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action } from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { Increment } from '@product/spaces-shared/counter';
+import { SelectGame, ShowGameScreen } from '@product/spaces-shared/games';
+import { NoteActivity } from '@product/spaces-shared/space-activity';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
+} from '@product/spaces-shared/space-device-control';
 import {
   AnnounceMemberJoined,
   AnnounceRenamed,
-} from '@libs/spaces-shared-ts/space-log-messages';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { connected } from '@pkgs/room-root-harness-ts/observations';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@product/spaces-shared/space-log-messages';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import fc from 'fast-check';
 import { SPACE_GAME } from './space-game';
 import { devicesOf, GUESTS, HOST, personOf } from './space-people';

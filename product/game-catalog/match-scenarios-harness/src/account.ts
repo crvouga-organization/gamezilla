@@ -1,5 +1,5 @@
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 
 export type Ending = { readonly outcome: string; readonly reason: string };
 

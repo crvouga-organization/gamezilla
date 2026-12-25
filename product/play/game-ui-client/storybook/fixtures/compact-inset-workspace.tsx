@@ -1,7 +1,7 @@
-import { GameColumn } from '@pkgs/game-ui-client-ts/game-screen';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { Surface } from '@platform/ui-client/surface';
+import { GameColumn } from '@product/game-ui-client/game-screen';
 import { ScreenExampleStage } from './screen-example-game';
 
 export function Workspace(props: {

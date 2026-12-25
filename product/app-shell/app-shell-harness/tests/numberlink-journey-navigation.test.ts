@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { openNumberlinkSpace } from '@libs/runtime-harness-ts/numberlink-journey-navigation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { openNumberlinkSpace } from '@product/app-shell-harness/numberlink-journey-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 
 type NavigationState = { screen: string };
 

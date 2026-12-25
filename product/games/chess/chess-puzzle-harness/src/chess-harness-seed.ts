@@ -1,6 +1,6 @@
 // @io-wall-ok process
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 function canSeedFromNodeFs(): boolean {
   if (typeof process === 'undefined') return false;

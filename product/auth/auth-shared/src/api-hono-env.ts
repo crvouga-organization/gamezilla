@@ -1,5 +1,5 @@
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 import type { ApiWorkerBindings } from './api-worker-bindings';
 import type { SessionAuth } from './session-middleware';

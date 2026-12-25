@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { replayOutcomeOfStoredRow } from '@pkgs/sync-engine-server-ts/stored-replay-verdict';
+import { replayOutcomeOfStoredRow } from '@platform/sync-engine-server/stored-replay-verdict';
 
 const DECISION = {
   decision: {

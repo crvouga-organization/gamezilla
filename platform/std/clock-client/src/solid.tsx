@@ -1,5 +1,5 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

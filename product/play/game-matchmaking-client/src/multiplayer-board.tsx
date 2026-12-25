@@ -1,21 +1,21 @@
+import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
+import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/game-state';
+import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
-import { Players } from '@pkgs/game-ui-client-ts/participants';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { Playfield } from '@product/game-ui-client/game-activity';
+import { Players } from '@product/game-ui-client/participants';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';

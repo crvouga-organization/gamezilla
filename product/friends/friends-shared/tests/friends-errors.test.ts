@@ -3,7 +3,7 @@ import {
   FriendsError,
   type FriendsErrorCode,
   isFriendsError,
-} from '@libs/friends-shared-ts/friends-errors';
+} from '@product/friends-shared/friends-errors';
 
 test('FriendsError assigns HTTP status for each known error code and rejects empty messages', () => {
   const cases: readonly (readonly [FriendsErrorCode, number])[] = [

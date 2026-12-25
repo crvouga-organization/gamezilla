@@ -1,6 +1,6 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 export type HarnessTestDriver = {
   readonly clock: { now(): number };

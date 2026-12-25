@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import {
   AppRouterProvider,
   useDeviceBack,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@platform/ui-client/app-router';
 import { browserHistory, createRouter } from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';

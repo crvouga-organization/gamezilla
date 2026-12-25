@@ -1,9 +1,9 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { derivePuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { PUZZLE_PLAY_STATUS } from '@libs/game-puzzle-shared-ts/play-attr';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import { derivePuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleOutcomes } from './puzzle-play-queries';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';

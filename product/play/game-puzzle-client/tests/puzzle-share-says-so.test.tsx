@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { usePuzzleShare } from '@libs/game-puzzle-client-ts/use-puzzle-share';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { usePuzzleShare } from '@product/game-puzzle-client/use-puzzle-share';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

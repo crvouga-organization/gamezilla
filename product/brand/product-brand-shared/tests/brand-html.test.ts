@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderBrandHtml } from '@libs/product-brand-shared-ts/brand-html';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
+import { renderBrandHtml } from '@product/product-brand-shared/brand-html';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
 
 test('the opening document draws the brand mark as decoration beside the name', () => {
   const identity = syntheticIdentity();

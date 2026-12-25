@@ -4,8 +4,8 @@ import {
   type DataTableFilter,
   type DataTablePaging,
   type DataTableSearch,
-} from '@pkgs/ui-root-client-ts/data-table';
-import { PauseIcon, PlayIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/data-table';
+import { PauseIcon, PlayIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

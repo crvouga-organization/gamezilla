@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import {
-  playGameSessionChoice,
-  playGameSessionMove,
-} from '@libs/game-session-shared-ts/game-session-play';
-import {
-  type GameSession,
-  LOCAL_GAME_SESSION_SIDE,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  canTakeBack,
-  takeBack,
-} from '@libs/game-session-shared-ts/game-session-takeback';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createTurnGames,
   GAME_SIDES,
   type GameRules,
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  playGameSessionChoice,
+  playGameSessionMove,
+} from '@product/game-session-shared/game-session-play';
+import {
+  type GameSession,
+  LOCAL_GAME_SESSION_SIDE,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import {
+  canTakeBack,
+  takeBack,
+} from '@product/game-session-shared/game-session-takeback';
 import { handDrawRules } from './hand-draw';
 import { continuousRaceGame } from './reference-continuous-game';
 import { rules } from './reference-game';

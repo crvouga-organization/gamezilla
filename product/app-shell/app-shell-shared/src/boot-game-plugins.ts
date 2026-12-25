@@ -1,4 +1,7 @@
-import { type ComposedSubs, composeSubs } from '@libs/sub-shared-ts/compose';
+import {
+  type ComposedSubs,
+  composeSubs,
+} from '@product/app-module-shared/compose';
 import type { LOADED_GAME_PLUGINS } from './game-plugins-loader';
 
 type TurnGames = ComposedSubs['turnGames'];

@@ -142,23 +142,27 @@ function stringLiterals(
 }
 
 const DOMAIN_MODULES: ReadonlyMap<string, string> = new Map([
-  ['@pkgs/sync-engine-shared-ts/define-mutation', 'a mutation'],
-  ['@pkgs/sync-engine-shared-ts/define-query', 'a query'],
-  ['@pkgs/sync-engine-shared-ts/topic-map', 'a topic map'],
-  ['@pkgs/db-schema-root-shared-ts/define-table', 'a table'],
-  ['@pkgs/db-schema-root-shared-ts/define-schema', 'a table'],
-  ['@pkgs/outbox-shared-ts/define-consumer', 'an outbox consumer'],
+  ['@platform/sync-engine-shared/define-mutation', 'a mutation'],
+  ['@platform/sync-engine-shared/define-query', 'a query'],
+  ['@platform/sync-engine-shared/topic-map', 'a topic map'],
+  ['@platform/db-schema-shared/define-table', 'a table'],
+  ['@platform/db-schema-shared/define-schema', 'a table'],
+  ['@platform/outbox-shared/define-consumer', 'an outbox consumer'],
   [
-    '@pkgs/sync-engine-client-ts/mutation-client-context',
+    '@platform/sync-engine-client/mutation-client-context',
     'a client write path',
   ],
-  ['@pkgs/sync-engine-client-ts/create-mutation-client', 'a client write path'],
-  ['@pkgs/sync-engine-client-ts/create-query', 'a client read path'],
-  ['@pkgs/sync-engine-client-ts/sql-watch', 'a client read path'],
+  [
+    '@platform/sync-engine-client/create-mutation-client',
+    'a client write path',
+  ],
+  ['@platform/sync-engine-client/create-query', 'a client read path'],
+  ['@platform/sync-engine-client/sql-watch', 'a client read path'],
 ]);
 
 function domainOperation(specifier: string) {
-  if (packageSpecifier(specifier) === '@libs/sub-shared-ts') return 'a sub';
+  if (packageSpecifier(specifier) === '@product/app-module-shared')
+    return 'a sub';
   if (/^(hono|@hono\/[^/]+)(\/|$)/.test(specifier)) return 'an HTTP route';
   return DOMAIN_MODULES.get(specifier);
 }

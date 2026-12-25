@@ -1,4 +1,4 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
 import { EmptyState } from '../empty-state/index';
 

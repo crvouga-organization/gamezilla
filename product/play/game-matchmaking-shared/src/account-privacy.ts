@@ -1,8 +1,8 @@
-import { changeAvailability } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { changeAvailability } from '@platform/matchmaking-sql-shared/owner-repository';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import { withdrawFromGame } from './game-decisions';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';

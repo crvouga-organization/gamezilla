@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { planFor } from '@pkgs/chess-companion-shared-ts/game-plan';
-import { faultsOf, meritsOf } from '@pkgs/chess-companion-shared-ts/move-facts';
-import { threatTo } from '@pkgs/chess-companion-shared-ts/threats';
+import { planFor } from '@product/chess-companion-shared/game-plan';
+import { faultsOf, meritsOf } from '@product/chess-companion-shared/move-facts';
+import { threatTo } from '@product/chess-companion-shared/threats';
 import { Chess } from 'chess.js';
 
 function merits(before: string, uci: string): readonly string[] {

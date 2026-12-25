@@ -1,14 +1,14 @@
 // @io-wall-ok network environment
 
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
   S3_REGION,
   S3_SECRET_ACCESS_KEY,
   startS3Server,
-} from '@pkgs/s3-server-ts/s3-server';
+} from '@platform/s3-server/s3-server';
 import type { DatabaseLink } from './database-link';
 import { startDatabaseLink } from './database-link';
 import { reservePort } from './free-port';
@@ -41,8 +41,8 @@ export async function startPostgres(args: {
   stop(): Promise<void>;
 }> {
   const [{ startEmulatesPostgres }, { runLocalMigrate }] = await Promise.all([
-    import('@pkgs/postgres-emulates-server-ts/start'),
-    import('@apps/product-api-ts/scripts/run-local-postgres-migrate'),
+    import('@platform/postgres-emulates-server/start'),
+    import('@apps/api/scripts/run-local-postgres-migrate'),
   ]);
   const postgres = await startEmulatesPostgres({
     port: args.port,
@@ -52,7 +52,7 @@ export async function startPostgres(args: {
     await runLocalMigrate(postgres.url);
     if (!args.skipLocalSeed) {
       const { runLocalSeed } = await import(
-        '@apps/product-api-ts/scripts/run-local-postgres-seed'
+        '@apps/api/scripts/run-local-postgres-seed'
       );
       await runLocalSeed(postgres.url);
     }

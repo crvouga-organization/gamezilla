@@ -20,10 +20,10 @@ file($body) where {
         register_diagnostic(span=$attr, message="Do not pass fieldSx= — use fieldClass / fieldStyle.", severity="error")
       },
       $n <: "contentContainerStyle" where {
-        register_diagnostic(span=$attr, message="Do not pass contentContainerStyle= — use contentClass / contentStyle on @pkgs/ui scroll/list hosts.", severity="error")
+        register_diagnostic(span=$attr, message="Do not pass contentContainerStyle= — use contentClass / contentStyle on @platform/ui scroll/list hosts.", severity="error")
       },
       $n <: "columnWrapperStyle" where {
-        register_diagnostic(span=$attr, message="Do not pass columnWrapperStyle= — use @pkgs/ui hosts.", severity="error")
+        register_diagnostic(span=$attr, message="Do not pass columnWrapperStyle= — use @platform/ui hosts.", severity="error")
       }
     }
   }

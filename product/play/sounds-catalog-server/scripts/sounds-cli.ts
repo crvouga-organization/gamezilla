@@ -1,6 +1,6 @@
 // @io-wall-ok environment network process
 import path from 'node:path';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import {
   type ReconcileMode,
   type ReconcileResult,
@@ -162,7 +162,10 @@ function formatTextReport(result: ReconcileResult): string {
 
 async function main(): Promise<void> {
   const parsed = parseCliArgs(process.argv.slice(2));
-  const rootDir = path.resolve(import.meta.dir, '../../sounds-shared-ts');
+  const rootDir = path.resolve(
+    import.meta.dir,
+    '../../../../platform/sounds/sounds-shared'
+  );
   const sfxMint =
     parsed.mode === 'warm' && parsed.scope.offline !== true
       ? createSfxMintProvider({ fetchImpl: (url, init) => fetch(url, init) })

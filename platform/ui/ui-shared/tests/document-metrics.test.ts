@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
-import { withDocumentPalette } from '@pkgs/ui-root-shared-ts/document-palette';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
+import { withDocumentPalette } from '@platform/ui-shared/document-palette';
 
 // regression: startup-metrics-shift
 test('opening typography, radius and materials resolve before the application stylesheet arrives', () => {

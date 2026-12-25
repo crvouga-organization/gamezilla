@@ -1,9 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MessageTag } from '@pkgs/message-shared-ts/message';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MessageTag } from '@platform/message-shared/message';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 
 import type {
   OutboxConsumerCtx,

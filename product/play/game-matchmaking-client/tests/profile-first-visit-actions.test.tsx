@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from 'bun:test';
-import { EmptyMatchActivity } from '@libs/game-matchmaking-client-ts/profile-match-activity.example';
-import { EmptyMatchLeaderboard } from '@libs/game-matchmaking-client-ts/profile-match-leaderboard.example';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { ProfileScreenView } from '@libs/profile-client-ts/profile-screen-view';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { EmptyMatchActivity } from '@product/game-matchmaking-client/profile-match-activity.example';
+import { EmptyMatchLeaderboard } from '@product/game-matchmaking-client/profile-match-leaderboard.example';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import {
   STORY_IDENTITY,
   StoryFriendsActions,
   StoryFriendsCount,
   StoryFriendsPlaying,
   StoryFriendsStats,
-} from '@libs/profile-client-ts/profile-story.example';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/profile-client/profile-story.example';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 

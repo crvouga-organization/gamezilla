@@ -3,7 +3,7 @@ import { validateGoalGate } from '../goal/goal-manifest';
 
 function check(
   body: string,
-  regressionTest = 'pkgs/ui-root-harness-ts/tests/storybook/integration.checks.ts'
+  regressionTest = 'product/developer-tools/storybook-harness/tests/storybook/integration.checks.ts'
 ) {
   return validateGoalGate({
     knownBugs: [

@@ -1,5 +1,5 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import type { Logger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { ClientSlot } from './owner-cleanup';
 import { disconnectSlot } from './owner-cleanup';
 import type { SqlOwner } from './sql-owner';

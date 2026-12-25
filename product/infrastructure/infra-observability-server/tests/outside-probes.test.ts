@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { recordMetricsDocument } from '@libs/observability-server-ts/metric-records';
-import type { ProbePorts } from '@libs/observability-server-ts/outside-probes';
+import { createArchiveMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { metricPointsOf } from '@platform/observability-archive-shared/otlp-metric-points';
+import { recordMetricsDocument } from '@product/infra-observability-server/metric-records';
+import type { ProbePorts } from '@product/infra-observability-server/outside-probes';
 import {
   probeDocument,
   probeTargets,
   runProbe,
-} from '@libs/observability-server-ts/outside-probes';
-import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+} from '@product/infra-observability-server/outside-probes';
+import { metricMeasures } from '@product/infra-observability-server/slo-live';
 import { memoryStore } from './memory-archive';
 
 const NOW = Date.UTC(2026, 11, 20, 12, 0, 30);

@@ -1,10 +1,10 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerSides } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { SetupDecision } from '@product/game-ui-client/game-subject';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent, Show } from 'solid-js';
 import type { MultiplayerPrivateSetup } from './use-multiplayer-private-setup';

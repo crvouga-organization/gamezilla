@@ -1,31 +1,31 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import {
-  MATCH_GAME_KEY,
-  type MatchRoomGame,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { reconcileLiveGames } from '@libs/game-matchmaking-shared-ts/reconcile-live-games';
-import {
-  synchronizeLiveMatchMutation,
-  synchronizeLockedLiveMatch,
-} from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { RoomState } from '@platform/room-shared/types';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import {
+  MATCH_GAME_KEY,
+  type MatchRoomGame,
+} from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { reconcileLiveGames } from '@product/game-matchmaking-shared/reconcile-live-games';
+import {
+  synchronizeLiveMatchMutation,
+  synchronizeLockedLiveMatch,
+} from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const OPEN_RULES: GameRules = {

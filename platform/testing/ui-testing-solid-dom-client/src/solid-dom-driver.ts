@@ -1,18 +1,18 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   readDomErrors,
   readDomInventory,
-} from '@pkgs/ui-testing-root-shared-ts/dom-inventory';
+} from '@platform/ui-testing-shared/dom-inventory';
 import type {
   ActiveFocus,
   Driver,
   DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
-import type { Inventory } from '@pkgs/ui-testing-root-shared-ts/inventory';
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
-import type { RenderedApp } from '@pkgs/ui-testing-root-shared-ts/render-adapter';
+} from '@platform/ui-testing-shared/driver';
+import type { Inventory } from '@platform/ui-testing-shared/inventory';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
+import type { RenderedApp } from '@platform/ui-testing-shared/render-adapter';
 import type { JSX } from '@solidjs/web';
 import type { LayoutProvider } from './dom-layout';
 import type { WaitPump } from './dom-wait';

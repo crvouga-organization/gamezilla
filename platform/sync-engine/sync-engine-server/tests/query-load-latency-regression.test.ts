@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   getRequestReadScope,
   requestReadSharing,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { withFrameworkRunners } from '@pkgs/sync-engine-server-ts/operation-query-runner';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { createExternalReads } from '@platform/sync-engine-server/external-reads';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { withFrameworkRunners } from '@platform/sync-engine-server/operation-query-runner';
 import {
   createSharedQueryCache,
   runQuery,
-} from '@pkgs/sync-engine-server-ts/run-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-server/run-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { openGamesDb } from './result-query-fixture';
 

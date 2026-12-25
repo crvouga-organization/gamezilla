@@ -2,7 +2,7 @@ import { Button } from '@heroui/react';
 import type {
   Manifest,
   Coverage as Row,
-} from '@pkgs/experience-harness-ts/contracts';
+} from '@product/experience-harness/contracts';
 import { Badge } from './controls';
 import type { DashboardState } from './main';
 export function Coverage({ gaps, limit, latest, watch }: DashboardState) {

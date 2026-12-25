@@ -21,4 +21,4 @@ initdb -D "$cluster/data" --no-locale -E UTF8 -U postgres --auth=scram-sha-256 -
 pg_ctl -D "$cluster/data" -o "-h 127.0.0.1 -p $SQL_CONTRACT_PORT -k ''" -w start
 bun test --preload ./tests/live-postgres.ts tests
 
-bun run ../db-schema-postgres-server-ts/tests/native-postgres-drill.ts
+bun run ../../db/db-schema-postgres-server/tests/native-postgres-drill.ts

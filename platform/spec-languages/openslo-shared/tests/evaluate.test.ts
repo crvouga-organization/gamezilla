@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import { evaluateObjective } from '@pkgs/openslo-shared-ts/evaluate';
-import type { Objective, Sli, Slo } from '@pkgs/openslo-shared-ts/model';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import { evaluateObjective } from '@platform/openslo-shared/evaluate';
+import type { Objective, Sli, Slo } from '@platform/openslo-shared/model';
 import {
   events,
   HOUR,

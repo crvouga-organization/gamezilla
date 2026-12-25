@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { RoomClient } from '@platform/room-client/room-client';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 import {
   assertRoomModuleName,
   ROOM_ERROR_TYPE,
@@ -16,8 +16,8 @@ import {
   type RoomEvent,
   type RoomModule,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 
 const SYNC_RETRY_MS = 5_000;
 const TICK_EVENT = { type: asKeyword('test/tick'), payload: null };

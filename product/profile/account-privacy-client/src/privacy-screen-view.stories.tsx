@@ -1,4 +1,4 @@
-import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

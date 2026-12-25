@@ -1,13 +1,13 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import type { Harness } from '@libs/harness-ts/create-harness';
 import type {
   ProductHarnessActor,
   ProductHarnessLogBuffer,
   ProductHarnessRoomNode,
   ProductHarnessSqlNode,
-} from '@pkgs/harness-console-shared-ts/ports';
-import type { createProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/product-harness-log-buffer';
+} from '@platform/test-console-shared/ports';
+import type { createProductHarnessLogBuffer } from '@platform/test-console-shared/product-harness-log-buffer';
+import type { Client } from '@product/app-root-client/create-client';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
+import type { Harness } from '@product/test-world-harness/create-harness';
 import type { BestEffortFailures } from './product-harness-best-effort';
 import { makeProductHarnessRoomNode } from './product-harness-session-nodes';
 

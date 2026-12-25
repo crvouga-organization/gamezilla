@@ -1,4 +1,4 @@
-import { JORDAN } from '@libs/spaces-client-ts/example-people.example';
+import { JORDAN } from '@product/spaces-client/example-people.example';
 import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendUserScreen } from './friend-user-screen';

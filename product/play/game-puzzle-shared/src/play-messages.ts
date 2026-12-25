@@ -1,8 +1,8 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/message-shared/message';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { PuzzlePlayStatus } from './play-attr';
 import {
   isNonEmptyString,

@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type {
   NotificationFault,
   NotificationGate,
   NotificationPolicy,
   NotificationRoute,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
-import { createNotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/test-runtime-shared/notification-policy';
+import { createNotificationGate } from '@platform/test-runtime-shared/notification-policy';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 
 type Arrival = {

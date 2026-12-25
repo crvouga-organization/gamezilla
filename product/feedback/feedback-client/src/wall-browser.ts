@@ -1,8 +1,8 @@
 import type {
   BrowserPort,
   EditCommand,
-} from '@pkgs/feedback-shared-ts/browser';
-import { copyPicture, savePicture } from '@pkgs/ui-shell-client-ts/evidence';
+} from '@product/feedback-shared/browser';
+import { copyPicture, savePicture } from '@product/ui-shell-client/evidence';
 
 const SEARCH = 'https://duckduckgo.com/?q=';
 

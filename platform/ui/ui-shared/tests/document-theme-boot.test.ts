@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import {
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_PREFERENCE_VALUE_ATTR,
-} from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@platform/ui-shared/colors-types';
 import {
   documentThemeBootScript,
   scriptLiteral,
-} from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-shared/document-palette';
 
 test('script literals keep their value without script breakout characters', () => {
   const hostile = '</script><SCRIPT>\u2028\u2029"\'\\\n\u0000';

@@ -1,7 +1,7 @@
-import type { ChessPuzzleTheme } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
-import { ObjectStoreImplNodeFs } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { ObjectStoreImplNodeFs } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { ChessPuzzleTheme } from '@product/chess-puzzle-shared/chess-puzzle-themes';
 import {
   HARNESS_CHESS_FIXTURES_DIR,
   HARNESS_CHESS_PUZZLE_MATE_IN_2,

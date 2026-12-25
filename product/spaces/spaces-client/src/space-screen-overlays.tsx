@@ -1,10 +1,10 @@
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
-import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useClock } from '@platform/clock-client/solid';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
+import { NoteActivity } from '@product/spaces-shared/space-activity';
+import type { SpaceFeedItem } from '@product/spaces-shared/space-feed';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {

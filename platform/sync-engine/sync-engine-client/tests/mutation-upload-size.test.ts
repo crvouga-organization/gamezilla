@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncHttpClient } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { SyncHttpPayloadTooLargeError } from '@pkgs/sync-engine-client-ts/sync-http-payload-too-large-error';
-import { MAX_MUTATIONS_BODY_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import sql from '@platform/sql-shared/sql';
+import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
+import { SyncHttpPayloadTooLargeError } from '@platform/sync-engine-client/sync-http-payload-too-large-error';
+import { MAX_MUTATIONS_BODY_BYTES } from '@platform/sync-engine-shared/v2';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 test('online commands have their own transaction and preserve the surrounding upload order', async () => {

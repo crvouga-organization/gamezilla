@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { processMutationsBatch } from '@pkgs/sync-engine-server-ts/process-mutations-batch';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import {
   AUTH,
   NOW,

@@ -5,9 +5,9 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { createSyncHttpClient } from '@pkgs/sync-engine-client-ts/sync-http-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
 
 afterEach(() => metrics.disable());
 const mutation = {

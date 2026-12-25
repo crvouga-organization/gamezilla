@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { auditTree } from '@pkgs/a11y-shared-ts/audit';
+import { auditTree } from '@platform/a11y-shared/audit';
 import { byId, page } from './dom';
 
 const SQUARE = '<button role="gridcell" aria-label="Square">Square</button>';

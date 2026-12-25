@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { quoridorToolSuffix } from '@libs/quoridor-harness-ts/quoridor-actions';
+import { quoridorToolSuffix } from '@product/quoridor-harness/quoridor-actions';
 
 // regression: quoridor-completed-board-observation
 test('a board remains observable after its tool buttons disappear', async () => {

@@ -1,4 +1,4 @@
-import type { ExplorationBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
+import type { ExplorationBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
 
 export const APP_BOUNDS: ExplorationBounds = {
   seed: 'pull-request',

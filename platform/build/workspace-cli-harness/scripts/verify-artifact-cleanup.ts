@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process clock
 import { lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 export function clearAbandonedPublishes(store: string) {
   for (const entry of readdirSync(store, { withFileTypes: true })) {

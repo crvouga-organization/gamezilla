@@ -1,5 +1,5 @@
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useGameBookmarks } from './game-bookmarks';
 import type { GameHistoryRecord } from './use-game-records';

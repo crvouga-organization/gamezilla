@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import type {
   JourneyGestures,
   JourneyHost,
-} from '@libs/runtime-harness-ts/journey-types';
-import { authorNumberlinkJourney } from '@libs/runtime-harness-ts/numberlink-authoring-journey';
+} from '@product/app-shell-harness/journey-types';
+import { authorNumberlinkJourney } from '@product/app-shell-harness/numberlink-authoring-journey';
 import { cleanupDriver } from './content-cleanup-driver';
 
 // regression: numberlink-publication-cleanup-reloads-library

@@ -1,28 +1,28 @@
-import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
+import { expect } from '@playwright/test';
 import {
   expectAvatarSeed,
   expectNoSearchResults,
   saveAvatar,
   searchPeople,
   signOut,
-} from '@libs/runtime-harness-ts/account-gestures';
-import { expectPlusPrices } from '@libs/runtime-harness-ts/billing-gestures';
+} from '@product/app-shell-harness/account-gestures';
+import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
 import {
   openTab,
   stopActiveSpace,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+} from '@product/app-shell-harness/journey-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { accounts, friends, open, request } from './people';
 import { host, join, pair, presence, queue } from './play';
 

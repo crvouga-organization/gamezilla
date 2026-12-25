@@ -1,15 +1,18 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import {
   ClockProvider,
   useClock,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/clock-client/solid';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import {
+  defineSubClient,
+  type SubClient,
+} from '@product/app-module-client/client';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
 import { memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, Show } from 'solid-js';

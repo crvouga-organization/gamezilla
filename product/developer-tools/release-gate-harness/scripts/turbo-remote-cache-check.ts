@@ -3,12 +3,15 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   artifactUrl,
   retryRateLimited,
-} from '@libs/tools-harness-ts/turbo-preflight';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/turbo-preflight';
+import {
+  TURBO_API,
+  TURBO_TEAM,
+} from '@product/infra-secrets-shared/turbo-token';
 
 export type Check = {
   readonly name: string;
@@ -72,7 +75,7 @@ function pinned(
     detail:
       actual === expected
         ? expected
-        : `${actual ?? 'unset'}, but @libs/secrets-shared-ts/turbo-token pins ${expected}`,
+        : `${actual ?? 'unset'}, but @product/infra-secrets-shared/turbo-token pins ${expected}`,
   };
 }
 
@@ -297,7 +300,7 @@ function remoteCacheOf(turboJson: unknown): RemoteCacheConfig {
 }
 
 async function main(): Promise<number> {
-  const repoRoot = join(import.meta.dirname, '../../..');
+  const repoRoot = join(import.meta.dirname, '../../../..');
   const turboJson: unknown = JSON.parse(
     readFileSync(join(repoRoot, 'turbo.json'), 'utf8')
   );

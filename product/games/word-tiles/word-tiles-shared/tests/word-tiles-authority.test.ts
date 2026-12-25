@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { resolveProposal } from '../src/word-tiles-authority';
 import {
   decodeHidden,

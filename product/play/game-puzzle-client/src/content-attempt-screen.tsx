@@ -1,29 +1,29 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { attemptHistoryActions } from '@libs/game-puzzle-shared-ts/attempt-history';
-import { projectAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { easyDifficulty } from '@product/game-companion-shared/practice-voice';
+import { attemptHistoryActions } from '@product/game-puzzle-shared/attempt-history';
+import { projectAttemptHistory } from '@product/game-puzzle-shared/attempt-library';
 import {
   type AttemptHistory,
   type ContentAttempt,
   decodeAttemptHistory,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
+} from '@product/game-puzzle-shared/attempt-types';
 import type {
   ContentDraft,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/game-puzzle-shared/content-types';
+import { useContentText } from '@product/moderation-client/use-content-text';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
 import {
   useContentGame,
   useContentPlace,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
-import { easyDifficulty } from '@pkgs/game-companion-shared-ts/practice-voice';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
+import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';

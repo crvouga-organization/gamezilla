@@ -1,6 +1,6 @@
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import type { TimeWindow } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import type { TimeWindow } from '@platform/observability-archive-shared/metric-selector';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
 
 type Loaded = {
   readonly window: TimeWindow;

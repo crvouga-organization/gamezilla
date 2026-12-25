@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { assert } from '@platform/assert-shared/singleton';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import type {
   ContentRules,
   Mutation,

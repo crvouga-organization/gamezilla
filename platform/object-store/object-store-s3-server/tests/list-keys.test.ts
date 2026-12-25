@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 function listingStore(keys: readonly string[], holdChildren = false) {

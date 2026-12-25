@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   assertGameSides,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 test.each([
   [['white', 'black']],

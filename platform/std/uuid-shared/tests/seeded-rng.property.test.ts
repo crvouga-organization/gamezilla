@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import fc from 'fast-check';
 
 const arbSeed = fc.oneof(

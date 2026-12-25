@@ -1,13 +1,13 @@
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
-import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
-import { pruneSettledOutbox } from '@pkgs/outbox-shared-ts/prune-settled';
-import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { pruneObservabilityEvents } from '@pkgs/sync-engine-server-ts/prune-observability-events';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
+import { createLogger } from '@platform/logger-shared/logger';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
+import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
+import { pruneSettledOutbox } from '@platform/outbox-shared/prune-settled';
+import { ensureRecurringOutboxEvents } from '@platform/outbox-shared/recurring';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { pruneObservabilityEvents } from '@platform/sync-engine-server/prune-observability-events';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { reconcileConfirmedChanges } from './change-reconciliation';
 import {
   drainAndNotifyOutbox,

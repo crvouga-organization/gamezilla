@@ -1,23 +1,20 @@
 import { expect, test } from 'bun:test';
-import { sokobanGameClient } from '@libs/sokoban-client-ts/sokoban-game-client';
-import { SokobanPlayerView as SokobanPlayer } from '@libs/sokoban-client-ts/sokoban-player';
-import { MAXIMUM_BOARD } from '@libs/sokoban-client-ts/sokoban-player.example';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider, type KvProviderProps } from '@platform/kv-client/solid';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
+import { MAXIMUM_BOARD } from '@product/sokoban-client/sokoban-player.example';
 import {
   holdToRepeat,
   largeBoardView,
   tapToStep,
-} from '@libs/sokoban-client-ts/sokoban-preferences';
-import { sokobanSettings } from '@libs/sokoban-client-ts/sokoban-settings';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import {
-  KvProvider,
-  type KvProviderProps,
-} from '@pkgs/kv-root-client-ts/solid';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/sokoban-client/sokoban-preferences';
+import { sokobanSettings } from '@product/sokoban-client/sokoban-settings';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

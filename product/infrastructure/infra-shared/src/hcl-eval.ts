@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { type Frame, runFrames } from './explicit-frames';
 import type { Accessor, Expr } from './hcl-ast';
 import { callFunction } from './hcl-functions';

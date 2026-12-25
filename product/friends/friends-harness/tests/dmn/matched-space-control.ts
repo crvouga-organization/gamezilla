@@ -1,17 +1,17 @@
-import { MatchSimulationControl } from '@libs/game-session-shared-ts/simulation-match-control';
-import type { ServerOperation } from '@libs/permissions-shared-ts/server';
-import { OperationRefused } from '@libs/permissions-shared-ts/server';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { MatchSimulationControl } from '@product/game-session-shared/simulation-match-control';
+import type { ServerOperation } from '@product/permissions-shared/server';
+import { OperationRefused } from '@product/permissions-shared/server';
 import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-device-shared-ts/space-device-state';
+} from '@product/spaces-device-shared/space-device-state';
 import {
   memberIdOf,
   SPACE_ID,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/spaces-harness/space-decision-world';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 
 export const controlMatchedGame: ServerOperation = async (c) => {
   const id = memberIdOf(c);

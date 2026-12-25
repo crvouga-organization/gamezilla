@@ -1,17 +1,31 @@
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import {
+  type AnyRoomClient,
+  RoomClientsProvider,
+} from '@platform/room-client/room-clients-context';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import {
+  createTurnGames,
+  GAME_SIDES,
+} from '@platform/turn-game-shared/game-rules';
 import {
   type GameSession,
   type GameSessionSide,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   type TournamentRequest,
   TournamentsAttr,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
+} from '@product/game-session-shared/space-tournament';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import {
   AVERY,
   CASEY,
@@ -19,26 +33,9 @@ import {
   MORGAN,
   ROBIN,
   SAM,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import {
-  type AnyRoomClient,
-  RoomClientsProvider,
-} from '@pkgs/room-root-client-ts/room-clients-context';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import {
-  createTurnGames,
-  GAME_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-client/spaces-story.example';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, untrack } from 'solid-js';
 import {

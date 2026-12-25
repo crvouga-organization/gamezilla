@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { notificationIndependenceViolations } from './notification-independence';
 
-const PORT = `import { defineNotificationRoute } from '@pkgs/notification-adapter-shared-ts/notification-route';`;
+const PORT = `import { defineNotificationRoute } from '@platform/notification-adapter-shared/notification-route';`;
 
 function lint(files: Record<string, readonly string[]>): readonly string[] {
   return notificationIndependenceViolations(
@@ -22,7 +22,7 @@ function adapter(...body: readonly string[]): readonly string[] {
   ];
 }
 
-const ADAPTER = 'libs/billing-server-ts/src/shop-webhook-route.ts';
+const ADAPTER = 'product/billing/billing-server/src/shop-webhook-route.ts';
 
 describe('a notification adapter only verifies and hands the hint to its reconcile entry point', () => {
   test('a webhook handler that writes a table is refused', () => {
@@ -42,11 +42,11 @@ describe('a notification adapter only verifies and hands the hint to its reconci
     expect(
       lint({
         [ADAPTER]: adapter(
-          "import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';"
+          "import type { SqlClient } from '@platform/sql-client-shared/interface';"
         ),
       })
     ).toEqual([
-      `${ADAPTER}:2: imports @pkgs/sql-client-root-shared-ts/interface: a notification adapter verifies and reads the hint, and only the reconcile entry point may reach the database, mutations, the outbox or publishers — notifications are hints, never the source of truth (libs/tools-harness-ts/scripts/notification-independence.ts)`,
+      `${ADAPTER}:2: imports @platform/sql-client-shared/interface: a notification adapter verifies and reads the hint, and only the reconcile entry point may reach the database, mutations, the outbox or publishers — notifications are hints, never the source of truth (platform/build/workspace-cli-harness/scripts/notification-independence.ts)`,
     ]);
   });
 
@@ -54,7 +54,7 @@ describe('a notification adapter only verifies and hands the hint to its reconci
     const violations = lint({
       [ADAPTER]: adapter(
         "import { OrderRepository } from './order-repository';",
-        "import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';"
+        "import { defineMutation } from '@platform/sync-engine-shared/define-mutation';"
       ),
     });
     expect(violations.filter((v) => v.includes(': imports '))).toHaveLength(2);
@@ -111,7 +111,7 @@ describe('a provider notification is only received through the port', () => {
   test('a webhook route registered without the port is refused', () => {
     expect(
       lint({
-        'libs/billing-server-ts/src/shop-routes.ts': [
+        'product/billing/billing-server/src/shop-routes.ts': [
           "import { Hono } from 'hono';",
           'export const app = new Hono().post("/shop/webhook", async (c) => {',
           '  return c.json({ ok: true });',
@@ -119,7 +119,7 @@ describe('a provider notification is only received through the port', () => {
         ],
       })
     ).toEqual([
-      "libs/billing-server-ts/src/shop-routes.ts:2: /shop/webhook receives a provider notification outside the port: register it with defineNotificationRoute (whose handler only calls a declared reconcile entry point) or, when a person's browser carries the result, defineInteractiveReturn — notifications are hints, never the source of truth (libs/tools-harness-ts/scripts/notification-independence.ts)",
+      "product/billing/billing-server/src/shop-routes.ts:2: /shop/webhook receives a provider notification outside the port: register it with defineNotificationRoute (whose handler only calls a declared reconcile entry point) or, when a person's browser carries the result, defineInteractiveReturn — notifications are hints, never the source of truth (platform/build/workspace-cli-harness/scripts/notification-independence.ts)",
     ]);
   });
 
@@ -127,9 +127,9 @@ describe('a provider notification is only received through the port', () => {
     expect(
       lint({
         [ADAPTER]: adapter(),
-        'libs/billing-server-ts/src/shop-app.ts': [
+        'product/billing/billing-server/src/shop-app.ts': [
           "import { Hono } from 'hono';",
-          "import { defineInteractiveReturn } from '@pkgs/notification-adapter-shared-ts/notification-route';",
+          "import { defineInteractiveReturn } from '@platform/notification-adapter-shared/notification-route';",
           "import { route } from './shop-webhook-route';",
           'export const app = new Hono()',
           '  .post("/shop/webhook", route())',
@@ -143,7 +143,7 @@ describe('a provider notification is only received through the port', () => {
   test('a factory from a module that is not an adapter does not count', () => {
     expect(
       lint({
-        'libs/billing-server-ts/src/shop-app.ts': [
+        'product/billing/billing-server/src/shop-app.ts': [
           "import { Hono } from 'hono';",
           "import { webhook } from './shop-handlers';",
           'export const app = new Hono().post("/shop/webhook", webhook());',
@@ -159,8 +159,8 @@ describe('a provider notification is only received through the port', () => {
     ];
     expect(
       lint({
-        'libs/billing-server-ts/tests/shop.test.ts': fake,
-        'pkgs/billing-root-harness-ts/src/fake-shop.ts': fake,
+        'product/billing/billing-server/tests/shop.test.ts': fake,
+        'platform/payments/payments-harness/src/fake-shop.ts': fake,
       })
     ).toEqual([]);
   });
@@ -169,7 +169,7 @@ describe('a provider notification is only received through the port', () => {
 describe('a request handler leaves no obligation in memory', () => {
   test('a deferred effect or fire-and-forget promise in a route is refused', () => {
     const violations = lint({
-      'libs/billing-server-ts/src/shop-routes.ts': [
+      'product/billing/billing-server/src/shop-routes.ts': [
         "import { Hono } from 'hono';",
         'export const app = new Hono().post("/shop/order", async (c) => {',
         '  c.executionCtx.waitUntil(sendReceipt());',
@@ -180,16 +180,16 @@ describe('a request handler leaves no obligation in memory', () => {
       ],
     });
     expect(violations.map((v) => v.split(': ')[0])).toEqual([
-      'libs/billing-server-ts/src/shop-routes.ts:3',
-      'libs/billing-server-ts/src/shop-routes.ts:4',
-      'libs/billing-server-ts/src/shop-routes.ts:5',
+      'product/billing/billing-server/src/shop-routes.ts:3',
+      'product/billing/billing-server/src/shop-routes.ts:4',
+      'product/billing/billing-server/src/shop-routes.ts:5',
     ]);
   });
 
   test('a handler taking the request context is a request handler too', () => {
     expect(
       lint({
-        'libs/billing-server-ts/src/shop-handler.ts': [
+        'product/billing/billing-server/src/shop-handler.ts': [
           "import type { Context } from 'hono';",
           'export async function handle(c: Context) {',
           '  void chargeLater();',
@@ -203,7 +203,7 @@ describe('a request handler leaves no obligation in memory', () => {
   test('a timeout guard the handler clears is not an obligation', () => {
     expect(
       lint({
-        'libs/billing-server-ts/src/health.ts': [
+        'product/billing/billing-server/src/health.ts': [
           "import { Hono } from 'hono';",
           'export const app = new Hono().get("/health", async (c) => {',
           '  const timer = timers.setTimeout(() => abort(), 1000);',

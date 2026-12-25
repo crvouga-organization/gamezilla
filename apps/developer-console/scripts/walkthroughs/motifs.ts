@@ -1,14 +1,14 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { journey } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { motifs } from './catalogue';
 import { root } from './environment';
 
@@ -83,7 +83,7 @@ async function rules(d: Director) {
   const csv = readFileSync(
     join(
       root,
-      'libs/chess-puzzle-harness-ts/fixtures/chess-puzzles-motifs.harness.csv'
+      'product/games/chess/chess-puzzle-harness/fixtures/chess-puzzles-motifs.harness.csv'
     ),
     'utf8'
   );

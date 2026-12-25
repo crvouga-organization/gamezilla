@@ -1,14 +1,17 @@
-import { GAME_SESSION_BOARD } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionSeatName } from '@libs/game-session-harness-ts/game-session-reads';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-moves';
+import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
 import {
   type GameSessionScreen,
   readGameSessionScreen,
-} from '@libs/game-session-harness-ts/game-session-screen';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorHtml, bringToFront } from '@libs/harness-ts/observations';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/game-session-screen';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorHtml,
+  bringToFront,
+} from '@product/test-world-harness/observations';
 import {
   type HeartsTableShown,
   heartsTableShownIn,

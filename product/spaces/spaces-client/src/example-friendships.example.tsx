@@ -1,7 +1,7 @@
-import { canonicalUserPair } from '@libs/friends-shared-ts/canonical-pair';
-import { pairId } from '@libs/friends-shared-ts/pair-id';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { canonicalUserPair } from '@product/friends-shared/canonical-pair';
+import { pairId } from '@product/friends-shared/pair-id';
 import { AVERY, type ExamplePerson } from './example-people.example';
 
 const HOUR_MS = 60 * 60 * 1000;

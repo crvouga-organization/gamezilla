@@ -1,28 +1,32 @@
 import { expect } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { type Device, device } from '@product/app-shell-harness/journey-app';
+import type {
+  AppWorld,
+  Path,
+  Transition,
+} from '@product/app-shell-harness/journey-route';
+import { via } from '@product/app-shell-harness/journey-route';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   failCatalogueLoad,
   finishCatalogueLoad,
   joinPuzzleTeam,
-} from '@libs/game-session-harness-ts/catalogue-load';
+} from '@product/game-session-harness/catalogue-load';
 import {
   registeredHarnessGames,
   registerHarnessGames,
-} from '@libs/game-session-harness-ts/harness-game-of';
+} from '@product/game-session-harness/harness-game-of';
 import {
   followPuzzleImport,
   readPuzzleImport,
   startPuzzleLoading,
   untilPuzzleImport,
-} from '@libs/game-session-harness-ts/puzzle-import-ui';
-import { openLoaderPlace } from '@libs/game-session-harness-ts/puzzle-loader-places';
+} from '@product/game-session-harness/puzzle-import-ui';
+import { openLoaderPlace } from '@product/game-session-harness/puzzle-loader-places';
 import {
   savePuzzleFile,
   surveyPuzzleSource,
-} from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { openAccount, openSettings } from '@libs/harness-ts/shell-actions';
+} from '@product/game-session-harness/puzzle-source-ui';
 import {
   onlineNowRow,
   openPersonApp,
@@ -30,16 +34,15 @@ import {
   watchedPlace,
   watchedScreen,
   watchLive,
-} from '@libs/observatory-actions-harness-ts/user-observatory-actions';
-import { ADMINISTRATION_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import { type Device, device } from '@libs/runtime-harness-ts/journey-app';
-import type {
-  AppWorld,
-  Path,
-  Transition,
-} from '@libs/runtime-harness-ts/journey-route';
-import { via } from '@libs/runtime-harness-ts/journey-route';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/observatory-actions-harness/user-observatory-actions';
+import { ADMINISTRATION_PATH } from '@product/observatory-shared/observatory-routes';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import {
+  openAccount,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 
 async function site(d: Device) {
   const actor = d.s.actors.get(d.id);

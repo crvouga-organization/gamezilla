@@ -1,4 +1,4 @@
-import { forEachNode } from '@libs/tools-harness-ts/ts-node-walk';
+import { forEachNode } from '@platform/workspace-cli-harness/ts-node-walk';
 import ts from 'typescript';
 
 function isImportFrom(
@@ -105,12 +105,12 @@ function soundHelperIsUnsound(node: ts.CallExpression): boolean {
 export function boardSoundIssues(file: ts.SourceFile, path: string) {
   const boards = importedNames(
     file,
-    '@pkgs/chess-board-root-client-ts/chess-board',
+    '@product/chess-board-client/chess-board',
     'ChessBoard'
   );
   const helpers = importedNames(
     file,
-    '@pkgs/chess-board-root-client-ts/chess-board-sounds',
+    '@product/chess-board-client/chess-board-sounds',
     'createChessBoardSounds'
   );
   const issues: string[] = [];

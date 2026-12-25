@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   historyMoveIndex,
   historyNotation,
-} from '@libs/game-session-client-ts/history-notation';
+} from '@product/game-session-client/history-notation';
 
 test('numbered chess searches land immediately after the last complete move', () => {
   const find = historyNotation(['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'], true);

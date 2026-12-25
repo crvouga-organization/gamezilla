@@ -1,16 +1,16 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type {
   Scenario,
   ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { DecisionPlan } from '@pkgs/harness-root-shared-ts/decisions';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { checkSeededProperty } from '@pkgs/property-shared-ts/check-property';
+} from '@platform/deterministic-scenario-shared/target';
+import { checkSeededProperty } from '@platform/property-shared/check-property';
+import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 import type { JsonLeaf } from './json-leaves';

@@ -1,16 +1,16 @@
-import { runClient } from '@pkgs/auth-inhouse-harness-ts/actor';
-import { sessionUserOf } from '@pkgs/auth-inhouse-harness-ts/checks';
-import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
-import { grantOf } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
+import { runClient } from '@platform/sign-in-inhouse-harness/actor';
+import { sessionUserOf } from '@platform/sign-in-inhouse-harness/checks';
+import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import { grantOf } from '@platform/sign-in-inhouse-harness/provider-grants';
 import {
   accountAt,
   NO_PROVIDER_FAULTS,
-} from '@pkgs/auth-inhouse-harness-ts/providers';
-import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
-import { setFaultsFlow } from '@pkgs/auth-inhouse-harness-ts/world-flows';
-import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-inhouse-harness/providers';
+import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
+import { setFaultsFlow } from '@platform/sign-in-inhouse-harness/world-flows';
+import { createInMemoryAuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
 import { deliverNotice } from './sign-in-events';
 import type { Method, Snapshot } from './sign-in-record';
 import { createLinkTrouble } from './sign-in-trouble';

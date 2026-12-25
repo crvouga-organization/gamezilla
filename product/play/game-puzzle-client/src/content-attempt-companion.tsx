@@ -1,8 +1,8 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type CompanionPrompt,
   Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/game-companion-client/guidance';
 import type { JSX } from '@solidjs/web';
 
 type AttemptCompanionProps = {

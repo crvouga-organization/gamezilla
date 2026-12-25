@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Topic } from '@platform/pubsub-shared/topic';
 
 export type TopicDecision = 'subscribe' | 'withhold' | 'reauthorize';
 

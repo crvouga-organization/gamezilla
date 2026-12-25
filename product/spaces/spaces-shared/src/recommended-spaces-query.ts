@@ -1,5 +1,5 @@
-import { userWritten } from '@libs/moderation-shared-ts/user-written';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { userWritten } from '@product/moderation-shared/user-written';
 import * as z from 'zod';
 
 const RECOMMENDED_SPACES_LIMIT = 10;

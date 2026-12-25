@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
-import type { OfferPriceSpec } from '@pkgs/billing-root-shared-ts/offer';
+import type { OfferPriceSpec } from '@platform/payments-shared/offer';
 import {
   decidePriceReconcile,
   type LivePriceSnapshot,
   normalizeCurrencyOptions,
   normalizeSnakeCurrencyOptions,
   priceMatchesSpec,
-} from '@pkgs/billing-stripe-shared-ts/offer-price-compare';
+} from '@platform/payments-stripe-shared/offer-price-compare';
 
 const monthlySpec: OfferPriceSpec = {
   key: 'subscription_monthly',

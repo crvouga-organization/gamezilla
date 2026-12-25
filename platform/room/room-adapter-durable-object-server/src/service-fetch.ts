@@ -1,22 +1,22 @@
-import type { RoomServiceReadyContext } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
+import type { RoomServiceReadyContext } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import {
   readRoomSocketAttachment,
   writeRoomSocketAttachment,
-} from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
 import {
   disconnectServiceIdentity,
   handleRoomServiceBody,
   isAuthorityServiceRequest,
   parseRoomServiceRequest,
-} from '@pkgs/room-root-server-ts/handle-room-service';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+} from '@platform/room-server/handle-room-service';
+import type { RoomServer } from '@platform/room-server/room-server';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { WsMeta } from './hibernation-restore';
 
 type RoomServiceFetchDeps<S extends RoomState> = {

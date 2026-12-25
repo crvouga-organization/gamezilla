@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type { SignInRule } from './sign-in-judge';
 import {
   forwardingShownWrongly,
@@ -15,7 +15,7 @@ type Declared = Pick<
   'id' | 'contract' | 'severity' | 'basis' | 'scope' | 'evidence'
 >;
 
-const SPECS = 'specs/auth';
+const SPECS = 'product/auth/specs';
 
 const COMMON = {
   domain: 'auth',
@@ -122,7 +122,7 @@ const ACCESS: readonly SystemInvariant<SignInWorld>[] = [
       scope: 'all stored accounts, sign-in methods and sign-ins',
       severity: 'critical',
       evidence: 'the part that has no account, or the account without a method',
-      basis: `${SPECS}/provider-trouble.feature; specs/profile/account-deletion.feature`,
+      basis: `${SPECS}/provider-trouble.feature; product/profile/specs/account-deletion.feature`,
     }),
     domain: 'persistence',
     guarantee: 'transaction',

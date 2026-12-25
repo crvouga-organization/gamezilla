@@ -1,10 +1,11 @@
 // @io-wall-ok build
+
+import { assert } from '@platform/assert-shared/singleton';
 import {
   DEFAULT_LOCAL_PREVIEW_API_ORIGIN,
   loopbackBrowserOrigin,
-} from '@libs/app-config-shared-ts/local-preview-api-origin';
-import { apiHost } from '@libs/product-identity-shared-ts/brand-hosts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/app-config-shared/local-preview-api-origin';
+import { apiHost } from '@product/product-identity-shared/brand-hosts';
 
 export const PRODUCTION_API_HTTP_HOSTNAMES: readonly string[] = [apiHost()];
 
@@ -74,7 +75,7 @@ function readViteApiUrlOrigin(): string {
   }
   assert.nonEmptyString(
     raw,
-    'VITE_API_URL is required; run `bun run dev` (with secret store) or set apps/product-client-ts/.env.local'
+    'VITE_API_URL is required; run `bun run dev` (with secret store) or set apps/client/.env.local'
   );
   let origin = '';
   assert.notThrows(

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { HARNESS_CHESS_PUZZLES_WEB_CSV } from '@libs/chess-puzzle-harness-ts/chess-puzzles-web-fixture';
+import { HARNESS_CHESS_PUZZLES_WEB_CSV } from '@product/chess-puzzle-harness/chess-puzzles-web-fixture';
 
-import { parseHarnessChessPuzzleCsv } from '@libs/chess-puzzle-harness-ts/seed-harness-chess-puzzles-web';
-import { PuzzleValidationReport } from '@libs/chess-puzzle-server-ts/puzzle-validation-report';
-import { playUci } from '@pkgs/chess-rules-shared-ts/moves';
+import { parseHarnessChessPuzzleCsv } from '@product/chess-puzzle-harness/seed-harness-chess-puzzles-web';
+import { PuzzleValidationReport } from '@product/chess-puzzle-server/puzzle-validation-report';
+import { playUci } from '@product/chess-rules-shared/moves';
 import { Chess, type Move } from 'chess.js';
 
 function parseThemeList(raw: string | undefined): string[] {

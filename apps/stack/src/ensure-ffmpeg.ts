@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { run } from '@pkgs/os-server-ts/command';
+import { run } from '@platform/os-server/command';
 import ffmpeg from 'ffmpeg-static';
 
 export function ensureFfmpeg(): string {

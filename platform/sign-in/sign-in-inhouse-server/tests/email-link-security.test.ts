@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { AUTH_EMAIL_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { AUTH_EMAIL_LINK_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import sql from '@platform/sql-shared/sql';
 import fc from 'fast-check';
 import type { Fabric } from './email-link-fixture';
 import {

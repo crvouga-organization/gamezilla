@@ -3,14 +3,26 @@
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock } from '@platform/clock-shared/wall';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { ok } from '@product/infra-secrets-server/fmt';
+import { REPO_ROOT } from '@product/infra-secrets-server/paths';
+import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
+import {
+  hyperdriveId,
+  workerSecrets,
+} from '@product/infra-secrets-server/worker-secrets';
+import { requireReleaseWorkflow } from '@product/infra-server/release-context';
 import {
   activeEnvFile,
   goLiveAppWorker,
   prepareWorkerConfig,
   uploadAppWorker,
-} from '@libs/infra-server-ts/worker-deploy';
-import { workerState } from '@libs/infra-shared-ts/deployment-worker-state';
+} from '@product/infra-server/worker-deploy';
+import { workerState } from '@product/infra-shared/deployment-worker-state';
 import {
   assertRoomNamespacePreserved,
   assertWorkerRetirable,
@@ -18,20 +30,8 @@ import {
   envDomains,
   retiredWorker,
   roomMigrations,
-} from '@libs/infra-shared-ts/worker-lifecycle';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { ok } from '@libs/secrets-server-ts/fmt';
-import { REPO_ROOT } from '@libs/secrets-server-ts/paths';
-import { runAsync, runCapture } from '@libs/secrets-server-ts/subprocess';
-import {
-  hyperdriveId,
-  workerSecrets,
-} from '@libs/secrets-server-ts/worker-secrets';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+} from '@product/infra-shared/worker-lifecycle';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
 import {

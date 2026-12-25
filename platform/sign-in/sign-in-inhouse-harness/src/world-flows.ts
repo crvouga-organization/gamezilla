@@ -1,5 +1,5 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import sql from '@platform/sql-shared/sql';
 
 import { violate } from './checks';
 import { identitiesOf, identityKey } from './model';

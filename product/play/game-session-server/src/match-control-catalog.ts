@@ -1,12 +1,12 @@
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { present } from '@platform/assert-shared/present';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
 import {
   ADJUSTABLE_CLOCKS,
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
   TIME_CONTROLS,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/time-control';
 
 export type MatchControlEntry = {
   readonly id: string;

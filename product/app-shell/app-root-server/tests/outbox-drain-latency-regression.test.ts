@@ -2,22 +2,22 @@ import { expect, test } from 'bun:test';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
+} from '@platform/message-shared/message';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
 import {
   defineOutboxConsumer,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+} from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import {
   attachPipelinedCommit,
   type SqlClient,
   type SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 
 const Ping = createMessageNamespace('outbox-latency', 'test')(
   'ping',

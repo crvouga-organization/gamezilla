@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { configuredCommandInput } from '@libs/secrets-server-ts/configured-command-input';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { configuredCommandInput } from '@product/infra-secrets-server/configured-command-input';
 import fc from 'fast-check';
 
 test('isolated full verification leaves fixture generation to its private child', () => {
@@ -8,7 +8,7 @@ test('isolated full verification leaves fixture generation to its private child'
   const command = [
     'bun',
     'run',
-    'libs/tools-harness-ts/scripts/verify-local.ts',
+    'platform/build/workspace-cli-harness/scripts/verify-local.ts',
   ];
   expect(
     configuredCommandInput(

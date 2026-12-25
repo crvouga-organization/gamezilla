@@ -2,10 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import {
   createSecureStorageItem,
   SecureStorageStoreProvider,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/secure-storage-client/solid';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';

@@ -1,14 +1,14 @@
-import { useGamesFound } from '@libs/quick-play-client-ts/game-search';
-import { GamesFoundView } from '@libs/quick-play-client-ts/games-found-view';
+import { useGamesFound } from '@product/quick-play-client/game-search';
+import { GamesFoundView } from '@product/quick-play-client/games-found-view';
 import {
   type SearchGames,
   SearchGamesProvider,
-} from '@libs/search-client-ts/search-games';
-import { SearchScreen } from '@libs/search-client-ts/search-screen';
+} from '@product/search-client/search-games';
+import { SearchScreen } from '@product/search-client/search-screen';
 import {
   type QuickPlay,
   useQuickPlay,
-} from '@libs/spaces-client-ts/use-quick-play';
+} from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 

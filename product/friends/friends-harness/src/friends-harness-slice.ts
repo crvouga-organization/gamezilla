@@ -1,7 +1,7 @@
-import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
-import { FRIENDS_SERVER } from '@libs/friends-server-ts/sub-server';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
+import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
+import { FRIENDS_SERVER } from '@product/friends-server/sub-server';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   openDeletedProfile,
   prepareOldDevice,

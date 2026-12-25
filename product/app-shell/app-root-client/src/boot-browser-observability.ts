@@ -1,15 +1,15 @@
+import { deferredModule } from '@platform/async-shared/deferred';
+import { rememberAppUsable } from '@platform/observability-client/experience-launch';
+import { setMutationCorrelationIdentity } from '@platform/sync-engine-shared/interaction-correlation';
 import {
   installBrowserObsHelper,
   setBrowserSessionId,
-} from '@libs/app-env-client-ts/browser-identity';
-import { installEarlyCrashCapture } from '@libs/app-env-client-ts/early-crash-capture';
+} from '@product/app-env-client/browser-identity';
+import { installEarlyCrashCapture } from '@product/app-env-client/early-crash-capture';
 import {
   getCommitHash,
   hasCommitProvenance,
-} from '@libs/app-root-shared-ts/app-metadata';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { rememberAppUsable } from '@pkgs/observability-root-client-ts/experience-launch';
-import { setMutationCorrelationIdentity } from '@pkgs/sync-engine-shared-ts/interaction-correlation';
+} from '@product/app-root-shared/app-metadata';
 import type { BrowserObservabilityArgs } from './browser-observability-args';
 import { lazySingleton } from './lazy-singleton';
 

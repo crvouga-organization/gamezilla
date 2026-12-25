@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { gameRecord } from '@libs/game-matchmaking-client-ts/game-record';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import type {
   GameRecordMetadata,
   GameRules,
   RegisteredTurnGame,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { gameRecord } from '@product/game-matchmaking-client/game-record';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 
 const asked: {
   position: string;

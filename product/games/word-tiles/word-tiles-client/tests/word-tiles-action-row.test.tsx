@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   type MoveChoice,
   MoveChoices,
-} from '@pkgs/game-board-ui-client-ts/letters';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-board-ui-client/letters';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 
 afterEach(cleanup);

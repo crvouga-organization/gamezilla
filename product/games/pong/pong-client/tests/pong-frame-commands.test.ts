@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { pongFrame, pongHeldLine } from '@libs/pong-client-ts/pong-frame';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
+import { pongFrame, pongHeldLine } from '@product/pong-client/pong-frame';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 
 // regression: frame-commands-one-size
 test('Pong offers no draw by agreement among its commands', () => {

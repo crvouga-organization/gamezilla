@@ -6,7 +6,7 @@ import {
   objectOf,
   optional,
   recordOf,
-} from '@libs/tools-harness-ts/checked-shape';
+} from '@platform/workspace-cli-harness/checked-shape';
 
 const TASK_TABLE = recordOf(
   objectOf({

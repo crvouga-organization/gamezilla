@@ -3,7 +3,7 @@ import type {
   SubscriptionConfirmation,
   SubscriptionReading,
   SubscriptionStanding,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
 import {
   governingSubscription,
   readSubscriptionStatus,
@@ -11,7 +11,7 @@ import {
   subscriptionConfirmation,
   subscriptionConfirmationChangesAtMs,
   subscriptionGrantsAccess,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
 
 export type RankColumns = {
   readonly status: string | null;

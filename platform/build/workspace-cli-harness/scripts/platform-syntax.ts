@@ -170,8 +170,8 @@ export function importsMatching(pattern: RegExp) {
 }
 
 const HAPTICS_SHARED_MODULE = new Set([
-  '@pkgs/device-shared-ts/haptics',
-  '@pkgs/device-shared-ts/haptic-policy',
+  '@platform/device-shared/haptics',
+  '@platform/device-shared/haptic-policy',
 ]);
 const HAPTICS_CLIENT_NAMES: ReadonlySet<string> = new Set([
   'useHaptics',
@@ -199,7 +199,7 @@ function importsDirectHaptics(declaration: ts.ImportDeclaration): boolean {
   if (HAPTICS_SHARED_MODULE.has(from)) {
     return !hasOnlyTypeNamedImports(clause);
   }
-  if (!from.startsWith('@pkgs/device-client-ts/')) return false;
+  if (!from.startsWith('@platform/device-client/')) return false;
   const named = clause.namedBindings;
   if (named === undefined || !ts.isNamedImports(named)) return false;
   return named.elements.some(

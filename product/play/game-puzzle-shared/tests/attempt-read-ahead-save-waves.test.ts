@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const billingSubscriptions = defineTable({
   domain: 'billing',

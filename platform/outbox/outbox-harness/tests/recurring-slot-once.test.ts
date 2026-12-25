@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
 import {
   defineRecurringOutboxConsumer,
   ensureRecurringOutboxEvents,
   isOutboxRecurringSlot,
-} from '@pkgs/outbox-shared-ts/recurring';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
+} from '@platform/outbox-shared/recurring';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
 import { openDueWork, Ping } from './due-work-fixture';
 
 const due = createMessageNamespace('outbox', 'recurring-slot')(

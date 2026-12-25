@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import { basename } from 'node:path';
+import { SQL_DATA_DUMP_VERSION } from '@platform/sql-client-shared/types';
+import {
+  HARNESS_SYSTEM_SNAPSHOT_VERSION,
+  type HarnessSystemSnapshot,
+} from '@platform/test-console-shared/system-snapshot';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
 import {
   harnessSnapshotFixtureText,
   parseHarnessSnapshotFixture,
   resolveHarnessSnapshotPath,
-} from '@libs/harness-ts/snapshot-fixture';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
-import {
-  HARNESS_SYSTEM_SNAPSHOT_VERSION,
-  type HarnessSystemSnapshot,
-} from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { SQL_DATA_DUMP_VERSION } from '@pkgs/sql-client-root-shared-ts/types';
+} from '@product/test-world-harness/snapshot-fixture';
 
 test('a snapshot id names one flat fixture file', () => {
   expect(basename(resolveHarnessSnapshotPath('two-friends'))).toBe(

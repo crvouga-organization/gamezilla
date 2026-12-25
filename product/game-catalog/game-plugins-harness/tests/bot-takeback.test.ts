@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

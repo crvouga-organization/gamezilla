@@ -1,7 +1,7 @@
 import type {
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 
 export type SqlCliResult =
   | { kind: 'rows'; rows: readonly Record<string, unknown>[] }

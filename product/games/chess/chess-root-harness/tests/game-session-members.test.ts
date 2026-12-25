@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { openHarness } from './open-chess-harness';
 import { customHumans, customSpace } from './steps/game-session-world';
 

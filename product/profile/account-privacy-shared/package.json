@@ -1,5 +1,5 @@
 {
-  "name": "@libs/account-privacy-shared-ts",
+  "name": "@product/account-privacy-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,18 +10,18 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/permissions-shared-ts": "workspace:*",
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/db-schema-root-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/outbox-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -29,6 +29,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

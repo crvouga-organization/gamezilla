@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/ui-testing-bun-webview-server-ts",
+  "name": "@platform/ui-testing-bun-webview-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,17 +10,17 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/layout-stability-shared-ts": "workspace:*",
-    "@pkgs/os-server-ts": "workspace:*",
-    "@pkgs/ui-testing-bun-webview-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/layout-stability-shared": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/ui-testing-bun-webview-shared": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

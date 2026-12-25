@@ -1,10 +1,10 @@
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import type { StoredIndex } from '@pkgs/db-schema-root-harness-ts/probe-statements';
-import type { ChainVersion } from '@pkgs/db-schema-root-harness-ts/schema-chain';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { StoredIndex } from '@platform/db-schema-harness/probe-statements';
+import type { ChainVersion } from '@platform/db-schema-harness/schema-chain';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 import type { Schedule } from './postgres-cluster';
 import { createPostgresCluster, databaseWith } from './postgres-cluster';
 import { createSqliteDevice } from './sqlite-device';

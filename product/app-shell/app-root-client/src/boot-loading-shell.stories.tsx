@@ -1,4 +1,4 @@
-import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { ExampleContext } from '@platform/ui-semantic-client/testing/examples';
 import {
   createJSXDecorator,
   type Meta,

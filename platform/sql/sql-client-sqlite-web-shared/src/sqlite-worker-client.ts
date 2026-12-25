@@ -2,10 +2,10 @@ import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createSerializedSqliteClient } from '@pkgs/sql-client-sqlite-root-shared-ts/serialized-sqlite-client';
-import { createTransactionChain } from '@pkgs/sql-client-sqlite-root-shared-ts/transaction-chain';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
+import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type {
   SqliteWorkerOp,
   SqliteWorkerOps,

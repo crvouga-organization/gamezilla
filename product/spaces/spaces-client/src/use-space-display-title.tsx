@@ -1,13 +1,13 @@
-import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import {
   spaceTitleText,
   usernameText,
-} from '@libs/moderation-shared-ts/display';
-import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
-import { resolveSpaceFallbackTitleParts } from '@libs/spaces-shared-ts/resolve-space-fallback-title-parts';
-import { resolveSpaceTitleUsername } from '@libs/spaces-shared-ts/resolve-space-title-username';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/moderation-shared/display';
+import { useProfileRow } from '@product/profile-client/public-use-profile-row';
+import { resolveSpaceFallbackTitleParts } from '@product/spaces-shared/resolve-space-fallback-title-parts';
+import { resolveSpaceTitleUsername } from '@product/spaces-shared/resolve-space-title-username';
 import { type Accessor, createMemo } from 'solid-js';
 import { SpaceField, useSpaceColumns } from './use-space-column';
 import { useHostMembership } from './use-space-host-membership-display';

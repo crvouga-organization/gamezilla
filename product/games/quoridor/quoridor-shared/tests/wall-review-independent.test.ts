@@ -3,8 +3,8 @@ import {
   type Quoridor,
   type QuoridorMode,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { collectReview } from '@libs/quoridor-shared-ts/quoridor-review';
+} from '@product/quoridor-shared/quoridor';
+import { collectReview } from '@product/quoridor-shared/quoridor-review';
 
 function recorded(action: string) {
   return { action };

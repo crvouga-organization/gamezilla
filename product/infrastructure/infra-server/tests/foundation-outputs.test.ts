@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 test('foundation outputs keep deployment settings without persisting changing diagnostics', () => {
   const source = readFileSync(
     new URL(
-      '../../infra-shared-ts/tofu/stacks/foundation/outputs.tf',
+      '../../infra-shared/tofu/stacks/foundation/outputs.tf',
       import.meta.url
     ),
     'utf8'

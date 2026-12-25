@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { EMPTY_NOTE } from '@libs/chess-study-client-ts/study-notes';
-import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { START } from '@product/chess-study-client/study-lines';
+import { EMPTY_NOTE } from '@product/chess-study-client/study-notes';
+import { importPgn } from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

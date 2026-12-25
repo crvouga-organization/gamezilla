@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { TtsClient } from '@pkgs/tts-root-client-ts/tts-client';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { TtsClient } from '@platform/tts-client/tts-client';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 
 const request = {
   text: 'Nice find.',

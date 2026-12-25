@@ -4,7 +4,7 @@ import {
   moveQuoridorPawn,
   placeQuoridorWall,
   quoridorView,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
+} from '@product/quoridor-harness/quoridor-actions';
 import { openHarness } from './open-quoridor-harness';
 
 // regression: quoridor-spectator-missing-tools

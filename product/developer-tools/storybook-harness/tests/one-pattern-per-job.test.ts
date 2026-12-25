@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 const SOURCE = /\.tsx?$/;
@@ -19,21 +19,21 @@ type Job = {
   readonly reasonByOwner: Readonly<Record<string, string>>;
 };
 
-const UI_ROOT = '@pkgs/ui-root-client-ts';
+const UI_ROOT = '@platform/ui-client';
 
 const JOBS: readonly Job[] = [
   {
     job: 'switch between views of one place',
     use: /from '@ui-sdk\/(?:solid|core)\/tabs'|(?<!\[)\brole="tab(?:list)?"/,
     reasonByOwner: {
-      'pkgs/ui-root-client-ts/src/tabs/index.tsx': 'the one tab row',
-      'pkgs/ui-devtools-client-ts/src/tab-strip/index.tsx':
+      'platform/ui/ui-client/src/tabs/index.tsx': 'the one tab row',
+      'platform/ui/ui-devtools-client/src/tab-strip/index.tsx':
         'closable document tabs in the developer tools',
-      'pkgs/ui-devtools-client-ts/src/tab-strip-tab/index.tsx':
+      'platform/ui/ui-devtools-client/src/tab-strip-tab/index.tsx':
         'closable document tabs in the developer tools',
-      'pkgs/ui-devtools-client-ts/src/window-manager-window/index.tsx':
+      'platform/ui/ui-devtools-client/src/window-manager-window/index.tsx':
         'closable window tabs in the developer tools',
-      'pkgs/ui-devtools-client-ts/src/window-manager-tab/index.tsx':
+      'platform/ui/ui-devtools-client/src/window-manager-tab/index.tsx':
         'closable window tabs in the developer tools',
     },
   },
@@ -41,7 +41,7 @@ const JOBS: readonly Job[] = [
     job: 'put the tab row on a page or sheet',
     use: new RegExp(`from '${UI_ROOT}/tabs'`),
     reasonByOwner: {
-      'pkgs/ui-semantic-client-ts/src/semantic-section.tsx': 'Topics',
+      'platform/ui/ui-semantic-client/src/semantic-section.tsx': 'Topics',
     },
   },
   {
@@ -50,12 +50,12 @@ const JOBS: readonly Job[] = [
       String.raw`from '(?:${UI_ROOT}|\.\.)/segmented-control(?:/index)?'|from '@ui-sdk/(?:solid|core)/segmented-control'`
     ),
     reasonByOwner: {
-      'pkgs/ui-root-client-ts/src/segmented-control/index.tsx':
+      'platform/ui/ui-client/src/segmented-control/index.tsx':
         'the segmented control',
-      'pkgs/ui-semantic-client-ts/src/semantic-selection.tsx': 'Choice',
-      'pkgs/ui-root-client-ts/src/theme-controls/index.tsx':
+      'platform/ui/ui-semantic-client/src/semantic-selection.tsx': 'Choice',
+      'platform/ui/ui-client/src/theme-controls/index.tsx':
         'the theme preference',
-      'pkgs/ui-root-client-ts/src/paired-panels/index.tsx':
+      'platform/ui/ui-client/src/paired-panels/index.tsx':
         'the toggle a game floats under its board between two boards',
     },
   },

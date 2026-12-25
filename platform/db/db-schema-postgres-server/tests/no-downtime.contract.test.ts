@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { MAX_LOCKED_REWRITE_ROWS } from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
-import { TABLE_PHASE_LOCK_ATTEMPTS } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createRecordingPostgresClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { MAX_LOCKED_REWRITE_ROWS } from '@platform/db-schema-postgres-shared/lock-budget';
+import { TABLE_PHASE_LOCK_ATTEMPTS } from '@platform/db-schema-postgres-shared/locked-table-phase';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createRecordingPostgresClient } from '@platform/db-schema-shared/fake-sql-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { Schema } from '@platform/db-schema-shared/types';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
 
 const CHUNK = 1000;
 

@@ -1,22 +1,22 @@
-import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { puzzleDailyResultsOwned } from '@product/game-puzzle-daily-shared/daily-results-query';
 import {
   puzzleContentAttemptsOwned,
   puzzleContentPositionsOwned,
-} from '@libs/game-puzzle-shared-ts/attempt-query';
-import { puzzleContentDraftCopies } from '@libs/game-puzzle-shared-ts/content-detail-queries';
+} from '@product/game-puzzle-shared/attempt-query';
+import { puzzleContentDraftCopies } from '@product/game-puzzle-shared/content-detail-queries';
 import {
   puzzleContentBuiltInPacks,
   puzzleContentOwned,
   puzzleContentPublished,
-} from '@libs/game-puzzle-shared-ts/content-queries';
-import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { puzzleContentTopic } from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
+import { puzzleContentTopic } from '@product/game-puzzle-shared/content-topic-map';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import {
   exampleReferencedEditions,
   mergeContentSnapshots,

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+import { present } from '@platform/assert-shared/present';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   pongPositionCodec as codec,
   pongGameShared,
-} from '@libs/pong-shared-ts/pong-game';
-import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-game';
+import type { PongSide, PongState } from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 
 const { rules } = pongGameShared.registration;
 const setup = present(rules.configuration, 'configuration');

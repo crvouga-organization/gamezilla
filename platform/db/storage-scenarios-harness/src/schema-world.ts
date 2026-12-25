@@ -1,11 +1,11 @@
 import {
   insertRow,
   selectColumns,
-} from '@pkgs/db-schema-root-harness-ts/probe-statements';
-import type { World } from '@pkgs/db-schema-root-harness-ts/reconcile-world-model';
-import { buildChain } from '@pkgs/db-schema-root-harness-ts/schema-chain';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/db-schema-harness/probe-statements';
+import type { World } from '@platform/db-schema-harness/reconcile-world-model';
+import { buildChain } from '@platform/db-schema-harness/schema-chain';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { Reconcile, SchemaStore } from './catalog-store';
 import { openPostgresSchema, openSqliteSchema } from './catalog-store';
 import type { Schedule } from './postgres-cluster';

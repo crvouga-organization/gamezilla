@@ -1,17 +1,17 @@
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useRandom } from '@platform/uuid-client/solid';
 import {
   GameSessionSetupsAttr,
   ownGameSessionSetup,
-} from '@libs/game-session-shared-ts/game-session-setup';
+} from '@product/game-session-shared/game-session-setup';
 import {
   type GameSession,
   gameSessionAwaitingSetup,
   gameSessionPersonSide,
   gameSessionSetupReadySides,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-session-shared/game-session-state';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 function draftForGame(

@@ -1,27 +1,27 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { SPACE_QUICK_ACTIONS_TEST_ID } from '@libs/spaces-client-ts/space-home-actions';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { VisitSession } from '@product/space-ui-client/testing';
+import type { SpacePerson as SpaceShellPerson } from '@product/space-ui-client/visit';
+import { SPACE_QUICK_ACTIONS_TEST_ID } from '@product/spaces-client/space-home-actions';
 import {
   SpaceHomeScreenView,
   spaceHomePeople,
   spaceLauncherGames,
-} from '@libs/spaces-client-ts/space-home-screen-view';
+} from '@product/spaces-client/space-home-screen-view';
 import {
   type SpaceScreenChromeValue,
   SpaceScreenChromeValueProvider,
-} from '@libs/spaces-client-ts/space-screen-chrome';
-import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
+} from '@product/spaces-client/space-screen-chrome';
+import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import {
   GAMES,
   LAUNCHER_GAMES,
   launcherKey,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
-import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

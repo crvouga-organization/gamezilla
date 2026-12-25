@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
-import { MultiplayerSetupActions } from '@libs/game-matchmaking-client-ts/multiplayer-private-setup';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { MultiplayerSetupActions } from '@product/game-matchmaking-client/multiplayer-private-setup';
 import {
   type OptimisticCommandPort,
   type OptimisticReadPort,
@@ -8,22 +14,16 @@ import {
   runOptimisticNewOpponent,
   runOptimisticStop,
   sendWithGamePatch,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
+} from '@product/game-matchmaking-client/optimistic-commands';
 import {
   applyOptimisticGame,
   applyOptimisticSearch,
   createOptimisticMatchmaking,
   type OptimisticSearchRow,
-} from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
-import type { MultiplayerPrivateSetup } from '@libs/game-matchmaking-client-ts/use-multiplayer-private-setup';
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-client/optimistic-matchmaking';
+import type { MultiplayerPrivateSetup } from '@product/game-matchmaking-client/use-multiplayer-private-setup';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';

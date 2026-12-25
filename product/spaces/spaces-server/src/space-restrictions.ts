@@ -1,21 +1,21 @@
+import type { MessageTag } from '@platform/message-shared/message';
+import {
+  defineOutboxPassOn,
+  type OutboxConsumerRegistry,
+} from '@platform/outbox-shared/define-consumer';
+import type {
+  RoomServicePort,
+  RoomServiceReceipt,
+} from '@platform/room-shared/room-service';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   SpaceMembersRoomAttr,
   spaceRestrictionPairs,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import { ApplySpaceRestrictions } from '@libs/spaces-shared-ts/space-service-command';
-import type { MessageTag } from '@pkgs/message-shared-ts/message';
-import {
-  defineOutboxPassOn,
-  type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import type {
-  RoomServicePort,
-  RoomServiceReceipt,
-} from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-shared/space-members-messages';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
+import { ApplySpaceRestrictions } from '@product/spaces-shared/space-service-command';
 
 export type SpaceBlockRelation = {
   readonly blocks: (

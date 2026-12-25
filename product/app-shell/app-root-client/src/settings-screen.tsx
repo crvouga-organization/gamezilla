@@ -1,12 +1,12 @@
-import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useOptionalTts } from '@platform/tts-client/solid';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { APP_VERSION } from '@product/app-root-shared/app-metadata';
 import {
   bugReportsOf,
   requestBugReport,
-} from '@pkgs/feedback-client-ts/request-bug-report';
-import { useOptionalTts } from '@pkgs/tts-root-client-ts/solid';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/feedback-client/request-bug-report';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { adPrivacy, adPrivacyRefresh } from './ad-privacy';

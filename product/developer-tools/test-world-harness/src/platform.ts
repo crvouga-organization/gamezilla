@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import type { Action, Read } from '@pkgs/harness-root-shared-ts/effect';
-import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import type { Action, Read } from '@platform/test-runtime-shared/effect';
+import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import {
   partition,
   refreshActorConnection,

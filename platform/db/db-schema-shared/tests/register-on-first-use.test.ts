@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   indexFingerprintName,
   indexNameFits,
-} from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+} from '@platform/db-schema-shared/index-fingerprint';
 import {
   registerTables,
   registerTablesOnFirstUse,
-} from '@pkgs/db-schema-root-shared-ts/register-tables';
+} from '@platform/db-schema-shared/register-tables';
 
 const table = (name: string) =>
   defineTable({

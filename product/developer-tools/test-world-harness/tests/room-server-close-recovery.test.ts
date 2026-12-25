@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { ClientTransportHandlers } from '@platform/room-shared/transport';
 import {
   partitionAwareRoomTransport,
   ROOM_HEARTBEAT_MS,
-} from '@libs/harness-ts/partition-aware-room-transport';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { ClientTransportHandlers } from '@pkgs/room-root-shared-ts/transport';
+} from '@product/test-world-harness/partition-aware-room-transport';
 
 test('a server close reconnects and a stale close cannot drop its replacement', async () => {
   const { clock, timers } = createHarnessClock({ startMs: 0 });

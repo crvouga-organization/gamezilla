@@ -1,11 +1,11 @@
-import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
   Membership,
   Selection,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-selection';
 import {
   formatSnapshotAge,
   formatSnapshotBytes,

@@ -5,24 +5,24 @@
     "src": {
       "inputs": ["$TURBO_EXTENDS$", "!src/tsconfig.json"],
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-client-ts#src",
-        "@pkgs/bun-test-solid-client-ts#src",
-        "@pkgs/chess-board-core-shared-ts#src",
-        "@pkgs/chess-board-root-shared-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/game-board-ui-client-ts#src",
-        "@pkgs/game-ui-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/solid-context-client-ts#src",
-        "@pkgs/sounds-client-ts#src",
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/tailwind-shared-ts#src",
-        "@pkgs/turn-game-client-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/tailwind-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/ui-shared#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-board-shared#src",
+        "@product/game-board-ui-client#src",
+        "@product/game-ui-client#src",
+        "@product/turn-game-client#src"
       ]
     }
   }

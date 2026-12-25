@@ -22,55 +22,55 @@ function exception(
 export const P10_EXCEPTIONS: readonly P10Exception[] = [
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'pkgs/dev-owner-server-ts/src/dev-owner-hook.cjs',
+    'platform/build/dev-owner-server/src/dev-owner-hook.cjs',
     1,
     'the owned-command gate wraps the one Node method that spawns a child process, so no spawned process escapes ownership'
   ),
   exception(
     'P10-1-DYNAMIC-CODE',
-    'pkgs/dev-owner-server-ts/tests/dev-owner-worker-fixture.cjs',
+    'platform/build/dev-owner-server/tests/dev-owner-worker-fixture.cjs',
     1,
     'the fixture worker loads the hook under test from the path its parent passes in workerData'
   ),
   exception(
     'P10-7-ANY',
-    'pkgs/sql-client-postgres-shared-ts/src/pg-types.ts',
+    'platform/sql/sql-client-postgres-shared/src/pg-types.ts',
     2,
     'mirrors the overloaded node-postgres query signatures, which the isomorphic package cannot import and no single signature expresses'
   ),
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'libs/game-puzzle-client-ts/tests/puzzle-move-strip-scroll.test.tsx',
+    'product/play/game-puzzle-client/tests/puzzle-move-strip-scroll.test.tsx',
     2,
     DOM_STUB
   ),
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'pkgs/chess-board-root-client-ts/tests/promotion-reveal.test.tsx',
+    'product/games/chess/chess-board-client/tests/promotion-reveal.test.tsx',
     2,
     DOM_STUB
   ),
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'pkgs/game-ui-client-ts/tests/chess-viewport-stage.test.tsx',
+    'product/play/game-ui-client/tests/chess-viewport-stage.test.tsx',
     2,
     DOM_STUB
   ),
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'pkgs/game-ui-client-ts/tests/game-board-stage-actions-fit.test.tsx',
+    'product/play/game-ui-client/tests/game-board-stage-actions-fit.test.tsx',
     4,
     DOM_STUB
   ),
   exception(
     'P10-1-DYNAMIC-CODE',
-    'pkgs/sync-engine-harness-ts/src/scenario-dispose-hook.ts',
+    'platform/sync-engine/sync-engine-harness/src/scenario-dispose-hook.ts',
     1,
     'bun:test exists only under the test runner and a static import would break the browser harness bundle, so the dispose hook loads it when a kit registers'
   ),
   exception(
     'P10-8-PROTOTYPE-MUTATION',
-    'libs/light-cycles-harness-ts/src/light-cycles-resource-probes.ts',
+    'product/games/light-cycles/light-cycles-harness/src/light-cycles-resource-probes.ts',
     1,
     'the resource probe counts live tick subscriptions by wrapping the one method that creates them'
   ),
@@ -87,57 +87,57 @@ const NATIVE_ROLE =
 
 export const LINT_SUPPRESSIONS: readonly LintSuppression[] = [
   {
-    path: 'pkgs/game-board-ui-client-ts/src/trail-arena-input.tsx',
+    path: 'product/play/game-board-ui-client/src/trail-arena-input.tsx',
     rule: 'jsx-a11y/no-noninteractive-element-interactions',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/game-board-ui-client-ts/src/trail-arena-input.tsx',
+    path: 'product/play/game-board-ui-client/src/trail-arena-input.tsx',
     rule: 'jsx-a11y/no-noninteractive-tabindex',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/game-board-ui-client-ts/src/direction-pad/index.tsx',
+    path: 'product/play/game-board-ui-client/src/direction-pad/index.tsx',
     rule: 'solid/reactivity',
     reason: 'the handler reads the prop at event time, not at setup',
   },
   {
-    path: 'pkgs/game-board-ui-client-ts/src/tile-board/index.tsx',
+    path: 'product/play/game-board-ui-client/src/tile-board/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-element-interactions',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/game-board-ui-client-ts/src/tile-board/index.tsx',
+    path: 'product/play/game-board-ui-client/src/tile-board/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-tabindex',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/ui-root-client-ts/src/arrow-key-group/index.tsx',
+    path: 'platform/ui/ui-client/src/arrow-key-group/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-element-interactions',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/ui-root-client-ts/src/arrow-key-group/index.tsx',
+    path: 'platform/ui/ui-client/src/arrow-key-group/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-tabindex',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/chess-board-root-client-ts/src/chess-board-view/index.tsx',
+    path: 'product/games/chess/chess-board-client/src/chess-board-view/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-element-interactions',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/chess-board-root-client-ts/src/chess-board-view/index.tsx',
+    path: 'product/games/chess/chess-board-client/src/chess-board-view/index.tsx',
     rule: 'jsx-a11y/no-noninteractive-tabindex',
     reason: NATIVE_ROLE,
   },
   {
-    path: 'pkgs/feedback-client-ts/src/wall-browser.ts',
+    path: 'product/feedback/feedback-client/src/wall-browser.ts',
     rule: 'typescript/no-deprecated',
     reason: 'reads the one browser API the feedback wall still needs',
   },
   {
-    path: 'pkgs/chess-board-root-harness-ts/src/entry.tsx',
+    path: 'product/games/chess/chess-board-harness/src/entry.tsx',
     rule: 'typescript/consistent-type-definitions',
     reason: 'module augmentation requires an interface',
   },

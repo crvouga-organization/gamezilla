@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createRoomApp } from '@libs/app-root-server-ts/room-route';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createRoomApp } from '@product/app-root-server/room-route';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   ACCOUNT_ID,
   INSTALL_ID,

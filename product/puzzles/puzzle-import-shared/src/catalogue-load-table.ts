@@ -1,5 +1,5 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 
 export const catalogueLoadTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,

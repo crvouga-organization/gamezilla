@@ -1,17 +1,17 @@
-import { friendIdsForMemberIncludingTombstonesSql } from '@libs/spaces-shared-ts/actor-visible-spaces-sql';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { spaceByLink } from '@libs/spaces-shared-ts/space-by-link-query';
-import {
-  type SpaceActor,
-  type SpacePresenceRow,
-  spaceMembershipReaders,
-} from '@libs/spaces-shared-ts/stored-space-presence';
 import {
   getRequestReadScope,
   type RequestReadScope,
   requestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
+import { friendIdsForMemberIncludingTombstonesSql } from '@product/spaces-shared/actor-visible-spaces-sql';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import {
+  type SpaceActor,
+  type SpacePresenceRow,
+  spaceMembershipReaders,
+} from '@product/spaces-shared/stored-space-presence';
 
 type SpaceMembershipSnapshotRow = SpacePresenceRow & {
   readonly space_id: string;

@@ -1,4 +1,4 @@
-import type { ChainVersion } from '@pkgs/db-schema-root-harness-ts/schema-chain';
+import type { ChainVersion } from '@platform/db-schema-harness/schema-chain';
 import type { Findings } from './kept-contracts';
 import { breakRule, noFindings } from './kept-contracts';
 

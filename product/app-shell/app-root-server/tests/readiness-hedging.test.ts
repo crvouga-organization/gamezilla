@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import {
   probePubSub,
   READINESS_HEDGE_AFTER_MS,
   READINESS_PUBSUB_HEDGE_AFTER_MS,
   readinessWithDatabase,
-} from '@libs/app-root-server-ts/readiness';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@product/app-root-server/readiness';
 
 type Handle = { readonly db: SqlClient; readonly release: () => void };
 

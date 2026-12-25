@@ -1,13 +1,12 @@
 // @io-wall-ok process environment
 import { join } from 'node:path';
-
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import {
   assertLiveClientBuildEnv,
   LiveBundleGuard,
   productionClientApiOrigin,
-} from '@libs/app-config-shared-ts/live-client-bundle-guard';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+} from '@product/app-config-shared/live-client-bundle-guard';
 
 const productRoot = join(import.meta.dirname, '..');
 const fs = wallNodeFs();
@@ -18,7 +17,7 @@ const USAGE = `usage: live-bundle-guard-cli.ts <verify-env|verify-dist>
                      Assert VITE_API_URL is the deployed environment's API
                      origin (default: production).
   verify-dist [--expected-origin=<url>]
-                     Assert apps/product-ts/dist inlines that API origin
+                     Assert apps/stack/dist inlines that API origin
                      (default: production).
 `;
 

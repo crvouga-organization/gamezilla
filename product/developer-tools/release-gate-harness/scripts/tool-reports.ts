@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
-import { commandResult } from '@pkgs/os-server-ts/setup-command';
-import { type AgentSpec, SetupError } from '@pkgs/os-server-ts/tool-form';
-import type { ToolContent } from '@pkgs/ui-tools-server-ts/setup';
+import { commandResult } from '@platform/os-server/setup-command';
+import { type AgentSpec, SetupError } from '@platform/os-server/tool-form';
+import type { ToolContent } from '@platform/ui-tools-server/setup';
 import { reportPage } from './tool-output';
 export function report(
   title: string,

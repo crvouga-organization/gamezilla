@@ -1,20 +1,20 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { postgresTransactionClause } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
+import { assert } from '@platform/assert-shared/singleton';
+import { postgresTransactionClause } from '@platform/sql-client-postgres-shared/impl-pg-shared';
 import {
   bigintToJsonSafe,
   normalizePgInt8Rows,
-} from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
-import { sqlBundledWithSearchPath } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
+} from '@platform/sql-client-postgres-shared/normalize-pg-int8';
+import { sqlBundledWithSearchPath } from '@platform/sql-client-postgres-shared/session-schema';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { questionMarkParamsToDollarParams } from '@pkgs/sql-client-root-shared-ts/positional-params';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { questionMarkParamsToDollarParams } from '@platform/sql-client-shared/positional-params';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type { SQL } from 'bun';
 
 export type BunSql = InstanceType<typeof SQL>;

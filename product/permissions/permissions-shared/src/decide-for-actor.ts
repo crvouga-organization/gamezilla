@@ -1,14 +1,14 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { decide, decideLimit } from '@pkgs/permissions-shared-ts/decision';
-import type { FactPredicate, Facts } from '@pkgs/permissions-shared-ts/facts';
-import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
+import type { Decision } from '@platform/policy-shared/decision';
+import { decide, decideLimit } from '@platform/policy-shared/decision';
+import type { FactPredicate, Facts } from '@platform/policy-shared/facts';
+import type { PolicyVersion } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
 import {
   quotasOf,
   resolveRoleClosure,
   resolveSubject,
-} from '@pkgs/permissions-shared-ts/resolve';
-import { createSubject } from '@pkgs/permissions-shared-ts/subject';
+} from '@platform/policy-shared/resolve';
+import { createSubject } from '@platform/policy-shared/subject';
 
 import { resolveAccessFacts } from './access-facts';
 import type { AccessScope } from './access-scope';

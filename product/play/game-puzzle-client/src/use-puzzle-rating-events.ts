@@ -1,12 +1,12 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { puzzleNamespaceCondition } from '@product/game-puzzle-shared/puzzle-namespace';
 import type {
   PuzzleRatingEvent,
   PuzzleRatingEventSqlRow,
-} from '@libs/game-puzzle-shared-ts/rating-event';
-import { ratingEventFromSql } from '@libs/game-puzzle-shared-ts/rating-event';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/game-puzzle-shared/rating-event';
+import { ratingEventFromSql } from '@product/game-puzzle-shared/rating-event';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 

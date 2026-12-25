@@ -1,14 +1,14 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
-import type { ChessBoardProbe } from '@pkgs/chess-board-core-shared-ts/probe';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import type { ChessBoardProbe } from '@product/chess-board-core-shared/probe';
 import {
   chessBoardLayerTestId,
   chessBoardPromotionTestId,
   parseChessBoardPaint,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/probe';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { Chess } from 'chess.js';
 import { checkedSquare, squaresOfUci } from './uci-squares';
 

@@ -1,22 +1,22 @@
-import { createAppBearerTokenStore } from '@libs/app-root-shared-ts/auth-client-storage';
-import {
-  DEVICE_ID_KEY,
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { refreshAuth } from '@libs/auth-shared-ts/refresh-auth-fetch';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import type { Harness } from '@libs/harness-ts/create-harness';
-import { harnessIdpEmail } from '@libs/harness-ts/idp';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import { buildOauthLaunchUrl } from '@pkgs/auth-inhouse-client-ts/auth-client-http';
-import { createNamespacedAuthClientStorage } from '@pkgs/auth-inhouse-client-ts/bearer-token-storage-web';
-import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { buildOauthLaunchUrl } from '@platform/sign-in-inhouse-client/auth-client-http';
+import { createNamespacedAuthClientStorage } from '@platform/sign-in-inhouse-client/bearer-token-storage-web';
+import { createInProcessOpenAuthSession } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
 import {
   type MutationBatchRequest,
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import { createAppBearerTokenStore } from '@product/app-root-shared/auth-client-storage';
+import {
+  DEVICE_ID_KEY,
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { refreshAuth } from '@product/auth-shared/refresh-auth-fetch';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
+import type { Harness } from '@product/test-world-harness/create-harness';
+import { harnessIdpEmail } from '@product/test-world-harness/idp';
 import * as z from 'zod';
 import {
   type Breathe,

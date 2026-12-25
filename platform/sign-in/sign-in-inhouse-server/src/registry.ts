@@ -1,6 +1,6 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import type { AppleProvider, AppleProviderConfig } from './apple-oauth';
 import { createAppleProvider } from './apple-oauth';
 import type { GoogleProviderConfig } from './google-oauth';

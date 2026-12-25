@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   CommitmentAcceptance,
   DealtHandsRules,
@@ -7,8 +7,8 @@ import type {
   GameSide,
   HandsResolution,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { plainWinner } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-rules';
 import {
   replayHearts,
   replayStart,

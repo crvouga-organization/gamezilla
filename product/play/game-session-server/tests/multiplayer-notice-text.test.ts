@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   timeLeftText,
   turnReminderBody,
-} from '@libs/game-session-server-ts/multiplayer-notice-text';
+} from '@product/game-session-server/multiplayer-notice-text';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;

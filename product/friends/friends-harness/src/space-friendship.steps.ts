@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { removeFriend } from '@libs/friends-harness-ts/friends-actions';
-import { friendRowVisible } from '@libs/friends-harness-ts/friends-ui-reads';
-import { returnToTabs } from '@libs/harness-ts/auth-actions';
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+import { removeFriend } from '@product/friends-harness/friends-actions';
+import { friendRowVisible } from '@product/friends-harness/friends-ui-reads';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 Given(
   '{actor} and {actor} are no longer friends',

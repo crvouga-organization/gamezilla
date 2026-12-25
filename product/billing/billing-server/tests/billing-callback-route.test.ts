@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { BillingCallbackRoutes } from '@libs/billing-server-ts/billing-callback-route';
-import { reconcileBillingCallback } from '@libs/billing-server-ts/reconcile-billing-callback';
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   CallbackResult,
   OpenPortalInput,
@@ -16,11 +15,12 @@ import type {
   StartCheckoutInput,
   StartCheckoutResult,
   SubscriptionBilling,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { BillingCallbackRoutes } from '@product/billing-server/billing-callback-route';
+import { reconcileBillingCallback } from '@product/billing-server/reconcile-billing-callback';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import { openBillingDb } from './billing-db';
 
 const NOW = 1_700_000_000_000;

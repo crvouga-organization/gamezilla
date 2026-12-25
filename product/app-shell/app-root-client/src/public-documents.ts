@@ -1,7 +1,7 @@
-import { privacyContact } from '@libs/product-brand-shared-ts/brand-html';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import type { MessageDescriptor } from '@lingui/core';
-import { renderPublicDocuments } from '@pkgs/ui-evidence-shared-ts/documents';
+import { renderPublicDocuments } from '@platform/ui-evidence-shared/documents';
+import { privacyContact } from '@product/product-brand-shared/brand-html';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { PRIVACY_DATE, PRIVACY_POLICY, RETENTION } from './privacy-policy';
 import { TERMS_DATE, TERMS_OF_SERVICE } from './terms-of-service';
 

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { applyMembershipChange } from '@libs/billing-server-ts/apply-membership-change';
-import { refreshMembership } from '@libs/billing-shared-ts/billing-operations';
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
+import { refreshMembership } from '@product/billing-shared/billing-operations';
 import { engineScope, NOW_MS } from './billing-engine';
 import {
   linkCustomer,

@@ -9,11 +9,11 @@ import {
   writeFile,
 } from 'node:fs/promises';
 
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   NodeFs,
   NodeFsStats,
-} from '@pkgs/object-store-node-fs-shared-ts/node-fs';
+} from '@platform/object-store-node-fs-shared/node-fs';
 
 function readFileBytes(path: string): Promise<Uint8Array>;
 function readFileBytes(path: string, encoding: 'utf8'): Promise<string>;

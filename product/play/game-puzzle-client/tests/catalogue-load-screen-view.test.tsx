@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
-import type { CatalogueLoadScreenViewProps } from '@libs/game-puzzle-client-ts/catalogue-load-screen-view';
-import type { CatalogueSourceView } from '@libs/game-puzzle-client-ts/catalogue-load-view';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { CatalogueLoadScreenViewProps } from '@product/game-puzzle-client/catalogue-load-screen-view';
+import type { CatalogueSourceView } from '@product/game-puzzle-client/catalogue-load-view';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

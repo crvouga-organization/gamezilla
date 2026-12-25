@@ -1,16 +1,16 @@
-import { simulationRoomCourt } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import { present } from '@platform/assert-shared/present';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import { simulationRoomCourt } from '@product/game-session-harness/simulation-room-fixture';
 import {
   isLightCyclesSeat,
   type LightCyclesSeat,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesQuadShared } from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesQuadShared } from '@product/light-cycles-shared/light-cycles-game';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
+} from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
 export const LIGHT_CYCLES_RIDERS = {
   white: 'alice',

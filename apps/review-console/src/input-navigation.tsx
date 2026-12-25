@@ -3,7 +3,7 @@ import { Button } from '@heroui/react';
 import {
   type InputMark,
   inputs,
-} from '@pkgs/experience-harness-ts/input-contracts';
+} from '@product/experience-harness/input-contracts';
 import { useEffect, useState } from 'react';
 
 type Props = {

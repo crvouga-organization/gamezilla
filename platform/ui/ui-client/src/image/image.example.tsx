@@ -2,11 +2,11 @@ import type {
   ImageFit,
   ImageRatio,
   ImageSize,
-} from '@pkgs/ui-root-client-ts/image';
-import { Image } from '@pkgs/ui-root-client-ts/image';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-client/image';
+import { Image } from '@platform/ui-client/image';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import { COLOR_PALETTE } from '@platform/ui-shared/color-palette';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

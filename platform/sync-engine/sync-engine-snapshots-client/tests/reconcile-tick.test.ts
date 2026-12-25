@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createReconcileTick,
   FOREGROUND_RECONCILE_FRESH_MS,
   isForegroundSyncFresh,
   RECONCILE_MAX_TICKS_PUSHED,
   RECONCILE_MAX_TICKS_UNPUSHED,
-} from '@pkgs/sync-engine-snapshots-client-ts/reconcile-tick';
+} from '@platform/sync-engine-snapshots-client/reconcile-tick';
 
 test('reconcile-tick caps pushed backoff at 120 ticks (60m), unpushed at 8 ticks (4m), and foreground freshness at 15m', () => {
   expect(RECONCILE_MAX_TICKS_PUSHED).toBe(120);

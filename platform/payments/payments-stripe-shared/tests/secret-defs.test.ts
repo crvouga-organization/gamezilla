@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { SubscriptionProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
-import { billingStripeSecretDefs } from '@pkgs/billing-stripe-shared-ts/secret-defs';
-import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
+import type { SubscriptionProviderFetch } from '@platform/payments-shared/provider-module';
+import { billingStripeSecretDefs } from '@platform/payments-stripe-shared/secret-defs';
+import { StripeSecretKeys } from '@platform/payments-stripe-shared/secret-keys';
 
 async function validate(
   name: string,

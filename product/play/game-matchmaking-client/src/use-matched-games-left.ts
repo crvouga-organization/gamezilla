@@ -1,9 +1,9 @@
-import { useUnlock } from '@libs/permissions-client-ts/unlock';
-import { unlockCtaLabel } from '@libs/permissions-client-ts/unlock-copy';
-import { unlockCtaRoute } from '@libs/permissions-client-ts/unlock-run';
-import { useCanEarnMatchedGames } from '@libs/permissions-client-ts/use-can';
-import type { MatchedGamesLeft } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useUnlock } from '@product/permissions-client/unlock';
+import { unlockCtaLabel } from '@product/permissions-client/unlock-copy';
+import { unlockCtaRoute } from '@product/permissions-client/unlock-run';
+import { useCanEarnMatchedGames } from '@product/permissions-client/use-can';
+import type { MatchedGamesLeft } from '@product/permissions-shared/matched-game-allowance';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';
 
 export function useMatchedGamesLeft(

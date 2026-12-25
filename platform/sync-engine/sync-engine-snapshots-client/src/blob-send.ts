@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { sha256BytesHex } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { sha256BytesHex } from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 import {
   chunkLengthOf,
   UPLOAD_CONCURRENCY,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BlobRefusedError } from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import {
   markChunkSent,
   markStagedReady,

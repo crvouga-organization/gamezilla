@@ -1,9 +1,9 @@
 import type {
   BotDifficulty,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationStep } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationStep } from '@platform/turn-game-shared/simulation';
 import { RollbackTimeline } from './rollback-timeline';
 import { withSimulationBots } from './simulation-bots';
 

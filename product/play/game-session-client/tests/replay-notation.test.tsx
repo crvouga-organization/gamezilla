@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { GameReplayScreenView } from '@libs/game-session-client-ts/game-replay-screen-view';
-import { replayNotation } from '@libs/game-session-client-ts/replay-notation';
-import type { GameHistoryRecord } from '@libs/game-session-client-ts/use-game-records';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createTurnGames,
   type GameRules,
   type HistoryCapability,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { GameReplayScreenView } from '@product/game-session-client/game-replay-screen-view';
+import { replayNotation } from '@product/game-session-client/replay-notation';
+import type { GameHistoryRecord } from '@product/game-session-client/use-game-records';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

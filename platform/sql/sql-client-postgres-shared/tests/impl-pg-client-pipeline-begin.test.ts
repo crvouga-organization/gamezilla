@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplPgClient } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-client';
+import { SqlClientImplPgClient } from '@platform/sql-client-postgres-shared/impl-pg-client';
 import type {
   Client,
   QueryResult,
   QueryResultRow,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-shared/pg-types';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 async function yieldMicrotasks(steps: number): Promise<void> {
   for (let i = 0; i < steps; i += 1) {

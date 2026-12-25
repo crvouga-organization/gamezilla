@@ -1,11 +1,11 @@
+import { deferredModule } from '@platform/async-shared/deferred';
+import { useTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   EMPTY_PERF_SNAPSHOT,
   type PerfListener,
   type PerfSampler,
-} from '@libs/app-root-shared-ts/types';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@product/app-root-shared/types';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import {

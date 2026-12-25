@@ -25,12 +25,12 @@ export function repositoryReadinessViolations(root: string): readonly string[] {
   }
   const checksDir = join(
     root,
-    'libs/infra-shared-ts/tofu/modules/repository/required-checks'
+    'product/infrastructure/infra-shared/tofu/modules/repository/required-checks'
   );
   if (existsSync(checksDir)) {
     for (const name of readdirSync(checksDir)) {
       if (!name.endsWith('.json')) continue;
-      const path = `libs/infra-shared-ts/tofu/modules/repository/required-checks/${name}`;
+      const path = `product/infrastructure/infra-shared/tofu/modules/repository/required-checks/${name}`;
       files[path] = readFileSync(join(checksDir, name), 'utf8');
     }
   }
@@ -54,7 +54,7 @@ function readOptional(root: string, path: string): string | null {
 
 if (import.meta.main) {
   const violations = repositoryReadinessViolations(
-    join(import.meta.dirname, '../../..')
+    join(import.meta.dirname, '../../../..')
   );
   if (violations.length > 0) {
     for (const violation of violations) console.error(violation);

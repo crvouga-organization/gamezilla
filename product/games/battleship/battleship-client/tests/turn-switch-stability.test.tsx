@@ -2,8 +2,8 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   BattleshipBoard,
   LOCK_ON_MS,
-} from '@libs/battleship-client-ts/battleship-board';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-client/battleship-board';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

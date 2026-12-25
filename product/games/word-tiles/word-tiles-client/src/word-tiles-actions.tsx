@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
-import type { MoveChoice } from '@pkgs/game-board-ui-client-ts/letters';
+import type { MoveChoice } from '@product/game-board-ui-client/letters';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/turn-game-client/game-cue-port';
 import {
   candidateProposal,
   recallAll,

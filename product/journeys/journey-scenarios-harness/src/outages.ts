@@ -1,16 +1,16 @@
+import { present } from '@platform/assert-shared/present';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import {
+  cutRoomConnection,
+  restoreRoomConnection,
+} from '@product/spaces-harness/space-unreachable';
 import {
   partition,
   restoreActorConnection,
   restoreNetwork,
-} from '@libs/harness-ts/actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import {
-  cutRoomConnection,
-  restoreRoomConnection,
-} from '@libs/spaces-harness-ts/space-unreachable';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+} from '@product/test-world-harness/actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Device } from './cast';
 import { DEVICES } from './cast';
 import type { JourneyCommand } from './commands';

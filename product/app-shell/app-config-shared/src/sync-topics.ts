@@ -1,4 +1,4 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 
 export function clientConfigTopic(): Topic {
   return 'system:client_config';

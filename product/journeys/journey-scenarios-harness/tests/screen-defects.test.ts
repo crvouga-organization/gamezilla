@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { withoutNames } from '../src/cast';
 import type { Breach } from '../src/journey-invariants';
 import { breachesIn, JOURNEY_INVARIANTS } from '../src/journey-invariants';

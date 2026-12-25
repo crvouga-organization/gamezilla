@@ -1,9 +1,9 @@
-import { seedBuiltInPacks } from '@libs/runtime-server-ts/seed-built-in-packs';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import type {
   DatabaseSeeder,
   DatabaseSeederContext,
-} from '@pkgs/db-migrate-shared-ts/database-seeder';
+} from '@platform/db-seed-shared/database-seeder';
+import { seedBuiltInPacks } from '@product/app-shell-server/seed-built-in-packs';
 
 export class BuiltInPackSeeder implements DatabaseSeeder {
   constructor(private readonly clock: Clock) {}

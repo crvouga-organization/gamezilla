@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test';
-import { LEDGER_QUOTA_ACTIONS } from '@libs/permissions-shared-ts/permission-catalog';
+import { LEDGER_QUOTA_ACTIONS } from '@product/permissions-shared/permission-catalog';
 import {
   bootSaveFastPathServer,
   COLD_GUEST_DEVICE_ID,

@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Button } from '@platform/ui-client/button';
+import { CheckIcon, RotateCcwIcon } from '@platform/ui-client/icons';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   CommandSpace,
   GameActionBar,
   GameCommandBar,
   type SessionFacts,
-} from '@pkgs/game-ui-client-ts/game-action-bar';
-import { SessionDecisions } from '@pkgs/game-ui-client-ts/game-command';
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CheckIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-ui-client/game-action-bar';
+import { SessionDecisions } from '@product/game-ui-client/game-command';
+import { GameActions } from '@product/game-ui-client/game-section';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { Show } from 'solid-js';
 

@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
-import { SelectGame } from '@libs/spaces-shared-ts/games';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { SelectedGameId } from '@product/spaces-shared/games';
+import { SelectGame } from '@product/spaces-shared/games';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { useSpaceRoomSessionId } from './space-room-context';
 import {

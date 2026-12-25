@@ -1,12 +1,12 @@
 import type {
   Competitor,
   Evidence,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/knowledge-model';
 import {
   AWAITING,
   imagePath,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
-import { byId } from '@libs/competitive-intelligence-shared-ts/ordering';
+} from '@product/competitive-intelligence-shared/knowledge-publication';
+import { byId } from '@product/competitive-intelligence-shared/ordering';
 import * as z from 'zod';
 
 const lookupSchema = z.object({

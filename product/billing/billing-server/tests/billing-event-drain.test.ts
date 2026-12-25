@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import sql from '@platform/sql-shared/sql';
 import {
   processExternalEvents,
   recordExternalEvent,
-} from '@pkgs/sync-engine-server-ts/external-events';
+} from '@platform/sync-engine-server/external-events';
 import { billingEventHandler } from '../src/billing-event-handler';
 import { dbScope } from './billing-db';
 import {

@@ -1,4 +1,4 @@
-import type { NotificationProvider } from '@libs/notifications-shared-ts/notification-provider';
+import type { NotificationProvider } from '@product/notifications-shared/notification-provider';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
 

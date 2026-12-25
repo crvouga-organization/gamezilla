@@ -1,7 +1,7 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { type AvatarSizeName, avatarSizePx } from '../avatar/index';

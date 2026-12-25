@@ -1,17 +1,17 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
-import { stepRegistrationGlobs } from '@libs/tools-harness-ts/step-registration-globs';
 import {
   type SpecFolder,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import type { PackageSpecs } from '@pkgs/gherkin-shared-ts/check';
-import type { ExtractedStep } from '@pkgs/gherkin-shared-ts/extract';
-import { extractStepImports } from '@pkgs/gherkin-shared-ts/extract';
-import type { SpecFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/conformance-server/spec-locations';
+import type { PackageSpecs } from '@platform/gherkin-shared/check';
+import type { ExtractedStep } from '@platform/gherkin-shared/extract';
+import { extractStepImports } from '@platform/gherkin-shared/extract';
+import type { SpecFeature } from '@platform/gherkin-shared/parse';
+import { parseFeature } from '@platform/gherkin-shared/parse';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { stepRegistrationGlobs } from '@platform/workspace-cli-harness/step-registration-globs';
 import { campaignOwnershipProblems, specCampaigns } from './spec-campaigns';
 import { REPO_ROOT } from './spec-constants';
 import {
@@ -46,8 +46,9 @@ import {
 import { type ModelSplit, modelTaskProblems } from './spec-model-tasks';
 import { specPartInputProblems, specPartProblems } from './spec-part-problems';
 
-export const SHARED_STEPS_DIR = 'libs/harness-ts/src';
-const SHARED_STEPS_IMPORT = '@libs/harness-ts/platform';
+export const SHARED_STEPS_DIR =
+  'product/developer-tools/test-world-harness/src';
+const SHARED_STEPS_IMPORT = '@product/test-world-harness/platform';
 
 export type SpecPackage = PackageSpecs & {
   readonly dir: string;

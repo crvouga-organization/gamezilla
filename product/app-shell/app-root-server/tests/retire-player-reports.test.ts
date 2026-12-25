@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { retirePlayerReports } from '@libs/app-root-server-ts/scheduled-outbox-round';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { retirePlayerReports } from '@product/app-root-server/scheduled-outbox-round';
 
 test('unreviewed reports expire independently of blocks and recent restrictions', async () => {
   const db = SqlClientImplBunSqlite.openMemory();

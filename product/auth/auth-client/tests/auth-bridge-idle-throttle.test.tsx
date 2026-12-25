@@ -1,19 +1,33 @@
 import { afterEach, expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppLifecycleProvider } from '@platform/device-client/solid';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { IdProvider } from '@platform/uuid-client/solid';
 import {
   AuthBridge,
   FOREGROUND_REFRESH_THROTTLE_MS,
   SESSION_REVALIDATE_MS,
   triggerImmediateSessionRevalidation,
   WARM_BOOT_REFRESH_TTL_MS,
-} from '@libs/auth-client-ts/auth-bridge';
+} from '@product/auth-client/auth-bridge';
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
   resolveWarmBootRefreshedAt,
   shouldSkipForegroundRefresh,
-} from '@libs/auth-client-ts/auth-bridge-refresh';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
+} from '@product/auth-client/auth-bridge-refresh';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
@@ -22,21 +36,7 @@ import {
   SESSION_REFRESHED_AT_KEY,
   SESSION_TOKEN_KEY,
   SIGNED_OUT_NOTICE_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppLifecycleProvider } from '@pkgs/device-client-ts/solid';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/auth-shared/auth-storage-keys';
 import { cleanup, render } from '@solidjs/testing-library';
 import { authClientPortDouble } from './auth-client-port-double';
 

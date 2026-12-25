@@ -289,7 +289,7 @@ function parseWithBunYaml(
 
 export function parseStrictYaml(
   text: string,
-  filePath = 'pkgs/sounds-shared-ts/sounds.yaml'
+  filePath = 'platform/sounds/sounds-shared/sounds.yaml'
 ): ParsedStrictYaml {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const scanned = scanMappings(lines, filePath);

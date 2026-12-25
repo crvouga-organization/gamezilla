@@ -1,21 +1,21 @@
+import { present } from '@platform/assert-shared/present';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import type { RoomNetEffect } from '@platform/room-harness/network';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
   simulationRoomFixture,
   simulationRoomGame,
   simulationRoomResult,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { connectSimulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-presentation';
+} from '@product/game-session-harness/simulation-room-fixture';
+import { connectSimulationRoomFixture } from '@product/game-session-harness/simulation-room-presentation';
 import {
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesQuadShared } from '@libs/light-cycles-shared-ts/light-cycles-game';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
-import type { RoomNetEffect } from '@pkgs/room-root-harness-ts/network';
+} from '@product/game-simulation-shared/simulation-messages';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesQuadShared } from '@product/light-cycles-shared/light-cycles-game';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import {
   type OrderedNetwork,
   type OrderedNetworkTap,

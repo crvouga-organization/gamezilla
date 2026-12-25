@@ -1,7 +1,7 @@
-import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { PuzzleStats } from '@product/game-puzzle-shared/stats';
+import { Summary } from '@product/ui-records-client/summary';
 
 import type { JSX } from '@solidjs/web';
 

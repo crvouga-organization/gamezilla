@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   LocalSimulationRecovery,
   savedLocalSimulationRecovery,
-} from '@libs/game-session-shared-ts/simulation-local-recovery';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { RecoverSimulation } from '@libs/game-session-shared-ts/simulation-recovery';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/simulation-local-recovery';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
+import { RecoverSimulation } from '@product/game-session-shared/simulation-recovery';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 

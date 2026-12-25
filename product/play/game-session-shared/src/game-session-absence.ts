@@ -1,7 +1,7 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { RoomState } from '@platform/room-shared/types';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import * as z from 'zod';
 import { type GameSession, GameSessionsAttr } from './game-session-state';
 

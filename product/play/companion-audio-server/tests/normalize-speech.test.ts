@@ -10,8 +10,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
-import { normalizeCompanionSpeech } from '@pkgs/tts-elevenlabs-server-ts/normalize-speech';
+import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
+import { normalizeCompanionSpeech } from '@product/companion-audio-server/normalize-speech';
 
 function readLoggedCalls(argsFile: string): string[][] {
   return readFileSync(argsFile, 'utf8')

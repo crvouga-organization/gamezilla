@@ -1,4 +1,4 @@
 {
   "summary": "Starting an uploaded puzzle CSV was rejected as undeclared_action because start and stop were absent from the central mutation permission registry.",
-  "regressionTest": "libs/game-session-harness-ts/tests/catalogue-load.contract.test.ts"
+  "regressionTest": "product/play/game-session-harness/tests/catalogue-load.contract.test.ts"
 }

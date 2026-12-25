@@ -1,10 +1,10 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
+import { Assert } from '@platform/assert-shared/assert';
 import type {
   TtsProvider,
   TtsSynthesizeInput,
   TtsSynthesizeOutput,
-} from '@pkgs/tts-root-shared-ts/tts-provider';
-import { TtsProviderError } from '@pkgs/tts-root-shared-ts/tts-provider';
+} from '@platform/tts-shared/tts-provider';
+import { TtsProviderError } from '@platform/tts-shared/tts-provider';
 
 const ELEVEN_LABS_BASE_URL = 'https://api.elevenlabs.io/v1';
 

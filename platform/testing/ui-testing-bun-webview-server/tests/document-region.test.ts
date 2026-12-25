@@ -1,11 +1,11 @@
 import { expect, mock, test } from 'bun:test';
-import { createBrowserRequestHandler } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
+import { createBrowserRequestHandler } from '@platform/ui-testing-bun-webview-server/browser-process-server';
 import {
   chromeExposedControl,
   documentMarker,
   visibleDocumentRegion,
-} from '@pkgs/ui-testing-bun-webview-server-ts/document-region';
-import { documentControls } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
+} from '@platform/ui-testing-bun-webview-server/document-region';
+import { documentControls } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
 import {
   fakeDriver,
   fakeNode,

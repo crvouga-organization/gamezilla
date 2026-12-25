@@ -1,4 +1,4 @@
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 const unclaimed = new WeakMap<Session, Set<string>>();
 export function omitSignupName(session: Session, id: string) {

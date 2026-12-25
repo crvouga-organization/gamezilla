@@ -1,31 +1,31 @@
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
   DELIVERY_WINDOW,
   type NetworkWindow,
-} from '@libs/game-session-harness-ts/delivery-window';
-import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
+} from '@product/game-session-harness/delivery-window';
+import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
 import {
   simulationRoomCourt,
   simulationRoomFixture,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { connectSimulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-presentation';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+} from '@product/game-session-harness/simulation-room-fixture';
+import { connectSimulationRoomFixture } from '@product/game-session-harness/simulation-room-presentation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
+} from '@product/game-simulation-shared/simulation-messages';
 import {
   pongGameShared,
   pongPositionCodec,
-} from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
+} from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 import { PONG_NETWORK_INVARIANTS } from './pong-network-invariants';
 
 function rallyPosition(seed: string): string {
@@ -280,10 +280,10 @@ export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
   title: 'Pong delivery, disconnects and recovery in a shared room',
   domain: 'multiplayer',
   sources: [
-    'libs/game-simulation-shared-ts',
-    'libs/game-session-client-ts',
-    'libs/pong-shared-ts',
-    'pkgs/room-root-server-ts',
+    'product/play/game-simulation-shared',
+    'product/play/game-session-client',
+    'product/games/pong/pong-shared',
+    'platform/room/room-server',
   ],
   mechanisms: ['invariant', 'fault-injection'],
   simulation:

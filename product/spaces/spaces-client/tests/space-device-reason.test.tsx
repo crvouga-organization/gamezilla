@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpaceControlSession } from '@libs/spaces-client-ts/space-device-control-bar';
-import { useConfirmedHostAbsence } from '@libs/spaces-client-ts/use-confirmed-host-absence';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { GameVisit } from '@pkgs/space-ui-client-ts/testing';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { GameVisit } from '@product/space-ui-client/testing';
+import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
+import { useConfirmedHostAbsence } from '@product/spaces-client/use-confirmed-host-absence';
 import { cleanup, screen } from '@solidjs/testing-library';
 
 import { createSignal, flush } from 'solid-js';

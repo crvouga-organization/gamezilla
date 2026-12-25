@@ -1,26 +1,26 @@
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import {
-  extractBoardWords,
-  unseenTiles,
-} from '@libs/word-tiles-shared-ts/word-tiles-tracker';
 import { t } from '@lingui/core/macro';
+import type { GameFrameBoardSession } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Destination,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import {
   BlankChoice,
   type LetterCell,
   MoveChoices,
   TileBagDrawer,
   WordPlay,
-} from '@pkgs/game-board-ui-client-ts/letters';
-import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@product/game-board-ui-client/letters';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
-  Destination,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+  extractBoardWords,
+  unseenTiles,
+} from '@product/word-tiles-shared/word-tiles-tracker';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';

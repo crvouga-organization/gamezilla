@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import type { Mutant } from '../src/mutant';
 import { DEFECT_KINDS } from '../src/mutant';
 import { placeMutants, shareOf } from '../src/mutant-places';
@@ -70,10 +70,10 @@ test('a defect whose text is missing, repeated, unchanged or listed twice is a p
 });
 
 test('a list of scripted defects that cannot be read is a problem', () => {
-  const path = 'libs/pong-shared-ts/tests/scripted-mutants.ts';
+  const path = 'product/games/pong/pong-shared/tests/scripted-mutants.ts';
   const readable = {
     id: 'spends-nothing',
-    file: 'libs/pong-shared-ts/src/pong-state.ts',
+    file: 'product/games/pong/pong-shared/src/pong-state.ts',
     find: 'have - cost',
     replace: 'have',
     test: 'tests/purse.test.ts',
@@ -89,7 +89,8 @@ test('a list of scripted defects that cannot be read is a problem', () => {
   expect(mutants).toMatchObject([
     {
       id: 'pong-shared-ts/spends-nothing',
-      breaks: 'libs/pong-shared-ts/tests/purse.test.ts: spending takes money',
+      breaks:
+        'product/games/pong/pong-shared/tests/purse.test.ts: spending takes money',
     },
   ]);
   expect(problems).toHaveLength(1);
@@ -159,7 +160,7 @@ test('a relocated scripted pool keeps the identifier in recorded evidence', () =
     mutants: [
       {
         id: 'spends-nothing',
-        file: 'libs/pong-shared-ts/src/pong-state.ts',
+        file: 'product/games/pong/pong-shared/src/pong-state.ts',
         find: 'have - cost',
         replace: 'have',
         test: 'tests/pong-state.test.ts',

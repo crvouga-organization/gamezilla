@@ -1,13 +1,13 @@
-import { choosePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/choose-content-draft-mutation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { choosePuzzleContentDraftMutation } from '@product/game-puzzle-shared/choose-content-draft-mutation';
 import type {
   ContentDocument,
   ContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-puzzle-shared/content-types';
+import { useContentText } from '@product/moderation-client/use-content-text';
 import { createSignal } from 'solid-js';
 import { useContentLibraryState } from './library-context';
 

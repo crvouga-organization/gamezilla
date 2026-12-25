@@ -1,15 +1,15 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   CollectionContext,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
+import { Transfer } from '@platform/ui-semantic-client/semantic-field';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';

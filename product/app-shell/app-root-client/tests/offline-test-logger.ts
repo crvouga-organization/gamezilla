@@ -1,4 +1,4 @@
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
 
 export const silentOfflineLogger: Logger = createLogger({
   name: 'offline-network',

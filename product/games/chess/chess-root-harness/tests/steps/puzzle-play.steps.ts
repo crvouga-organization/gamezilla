@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   castlePuzzleKing,
   choosePuzzlePromotion,
@@ -6,26 +7,26 @@ import {
   playPuzzleMove,
   playUntilSolved,
   playWrongPuzzleMove,
-} from '@libs/chess-puzzle-harness-ts/chess-actions';
+} from '@product/chess-puzzle-harness/chess-actions';
 import {
   readPuzzleBoardDestinations,
   readPuzzleBoardPieceAt,
   readPuzzleBoardProbe,
-} from '@libs/chess-puzzle-harness-ts/chess-puzzle-solve-ui';
-import { NAMED_PUZZLES } from '@libs/chess-puzzle-harness-ts/puzzle-fixtures';
-import { squareOf } from '@libs/chess-root-harness-ts/chess-board-input';
+} from '@product/chess-puzzle-harness/chess-puzzle-solve-ui';
+import { NAMED_PUZZLES } from '@product/chess-puzzle-harness/puzzle-fixtures';
+import { squareOf } from '@product/chess-root-harness/chess-board-input';
 import {
   readShownChessBoard,
   readShownChessPromotion,
-} from '@libs/chess-root-harness-ts/chess-board-reads';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
+} from '@product/chess-root-harness/chess-board-reads';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   isPuzzleSolved,
   readPuzzleHelp,
   readPuzzleProbe,
   readPuzzleState,
   readPuzzleWatch,
-} from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-session-harness/puzzle-probe';
 import {
   leavePuzzleForGameChoices,
   moveOnToNextPuzzle,
@@ -34,14 +35,13 @@ import {
   showPuzzleSolution,
   skipGamePuzzle,
   takePuzzleHint,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { readPuzzlePrompt } from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember } from '@libs/harness-ts/spec-world';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/game-session-harness/puzzle-screen';
+import { readPuzzlePrompt } from '@product/game-session-harness/puzzle-screen-observations';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { remember } from '@product/test-world-harness/spec-world';
 import { markPuzzleSoundBoundary } from './puzzle-sound-evidence';
 import {
   boardBefore,

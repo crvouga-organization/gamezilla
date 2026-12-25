@@ -1,9 +1,9 @@
+import { predicateCheck } from '@platform/text-safety-shared/check';
+import { normalizeForMatch } from '@platform/word-filter-shared/match';
 import {
   NAMESPACE,
   PRODUCT,
-} from '@libs/product-identity-shared-ts/product-identity';
-import { predicateCheck } from '@pkgs/moderation-shared-ts/check';
-import { normalizeForMatch } from '@pkgs/word-filter-shared-ts/match';
+} from '@product/product-identity-shared/product-identity';
 
 const TEAM_WORDS: readonly string[] = [
   'admin',

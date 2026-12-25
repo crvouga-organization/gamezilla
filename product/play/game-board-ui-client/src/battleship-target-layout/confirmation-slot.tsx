@@ -1,5 +1,5 @@
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import styles from './battleship-target-layout.module.css';
 

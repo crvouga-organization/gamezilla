@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
-import { createAppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import { AppProvidersOuter } from '@libs/app-root-client-ts/app-providers';
-import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
-import { LocalIdentityProvider } from '@libs/app-root-client-ts/identity-context';
-import ReadyEngineTree from '@libs/app-root-client-ts/sync-engine-ready-tree';
-import { SyncStatusRoot } from '@libs/app-root-client-ts/sync-status-context';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
 import { i18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
+import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import { defineSubClient } from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { AppProvidersOuter } from '@product/app-root-client/app-providers';
+import { AppCompositionProvider } from '@product/app-root-client/app-subs-context';
+import { LocalIdentityProvider } from '@product/app-root-client/identity-context';
+import ReadyEngineTree from '@product/app-root-client/sync-engine-ready-tree';
+import { SyncStatusRoot } from '@product/app-root-client/sync-status-context';
 import {
   BrowserOpening,
   OpeningContent,
   OpeningStage,
   OpeningStep,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

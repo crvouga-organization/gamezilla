@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { Timers } from '@platform/clock-shared/types';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
 
 const ENDING_GAPS: Readonly<Partial<Record<GameCue, number>>> = {
   land: 330,

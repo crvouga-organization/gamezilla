@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import { CHESS_BOARD_EVENTS } from '@pkgs/sounds-shared-ts/sound-evidence';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import { CHESS_BOARD_EVENTS } from '@platform/sounds-shared/sound-evidence';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { createSignal, flush, Show } from 'solid-js';
 import { ChessBoard } from '../src/chess-board';
 

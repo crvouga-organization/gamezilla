@@ -1,4 +1,4 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   describeLayoutShift,
   isLayoutShiftViolation,
@@ -6,11 +6,11 @@ import {
   LAYOUT_STABILITY_BINDING,
   LayoutStabilityError,
   layoutStabilityProblems,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import {
   layoutStabilityScript,
   READ_LAYOUT_STABILITY_SCRIPT,
-} from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+} from '@platform/layout-stability-shared/layout-stability-monitor';
 
 const READ_LIMIT_MS = 5_000;
 

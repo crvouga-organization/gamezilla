@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { SIGN_IN_PENDING_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { SIGN_IN_PENDING_KEY } from '@product/auth-shared/auth-storage-keys';
 import {
   parseSignInPending,
   readSignInPendingSync,
@@ -8,10 +11,7 @@ import {
   SignInPendingStore,
   sanitizeSignInReturnHref,
   signInReturnHrefFromPending,
-} from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@product/auth-shared/sign-in-pending-parse';
 import fc from 'fast-check';
 
 test('return paths preserve local routes and avoid repeated authentication', () => {

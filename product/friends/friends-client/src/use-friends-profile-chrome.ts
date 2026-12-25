@@ -1,8 +1,8 @@
-import { useUnlockRun } from '@libs/permissions-client-ts/unlock-run';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useUnlockRun } from '@product/permissions-client/unlock-run';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 import type { FriendsProfileRouteValue } from './friends-profile-routes';
 import { friendsProfilePath } from './friends-profile-routes';

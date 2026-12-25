@@ -1,9 +1,9 @@
+import type { Logger } from '@platform/logger-shared/logger';
+import { createHttpMetrics } from '@platform/observability-shared/http-metrics';
 import {
   ROUTE_GROUPS,
   requestGroupOf,
-} from '@libs/observability-shared-ts/route-groups';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createHttpMetrics } from '@pkgs/observability-root-shared-ts/http-metrics';
+} from '@product/infra-observability-shared/route-groups';
 
 const topLevelHttpMetrics: {
   record?: ReturnType<typeof createHttpMetrics<(typeof ROUTE_GROUPS)[number]>>;

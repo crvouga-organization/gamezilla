@@ -1,6 +1,6 @@
-import type { MatchmakingImplSqlOptions } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { MatchmakingImplSqlOptions } from '@platform/matchmaking-sql-server/matchmaking';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 export type MatchedRow = {
   readonly id: string;

@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { playPuzzleMove } from '@libs/chess-puzzle-harness-ts/chess-actions';
-import { isPuzzleBoardInteractive } from '@libs/chess-puzzle-harness-ts/chess-puzzle-solve-ui';
+import { playPuzzleMove } from '@product/chess-puzzle-harness/chess-actions';
+import { isPuzzleBoardInteractive } from '@product/chess-puzzle-harness/chess-puzzle-solve-ui';
 import {
   failAssistantAudio,
   mutePuzzleAssistant,
@@ -11,16 +11,16 @@ import {
   readPuzzleAssistant,
   readReducedMotionApplied,
   unmutePuzzleAssistant,
-} from '@libs/chess-puzzle-harness-ts/puzzle-assistant-ui';
-import { readPuzzleHelp } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/chess-puzzle-harness/puzzle-assistant-ui';
+import { readPuzzleHelp } from '@product/game-session-harness/puzzle-probe';
 import {
   askPuzzleIdea,
   stepThroughPuzzleLine,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-screen';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { remember } from '@product/test-world-harness/spec-world';
 import { ASSISTANT_PUZZLES } from './assistant-fixtures';
 import {
   activePuzzle,

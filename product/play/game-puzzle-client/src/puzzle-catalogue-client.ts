@@ -1,12 +1,12 @@
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-shared/deferred';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { defineSubClient } from '@product/app-module-client/client';
 import {
   type CatalogueSourceOffer,
   catalogueSources,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/puzzle-import-shared/catalogue-load';
 import { createComponent } from 'solid-js';
 import type { CatalogueLoadCopy } from './catalogue-load-client';
 import type { GamePuzzlesClient } from './puzzle-client';

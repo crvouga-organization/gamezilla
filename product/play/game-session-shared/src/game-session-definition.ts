@@ -1,5 +1,5 @@
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import { createGameSessionAvailabilityChange } from './game-session-availability';
 import { gameSessionCmdNs, gameSessionEvtNs } from './game-session-commands';
 import { gameSessionCommitmentAudience } from './game-session-commitments';

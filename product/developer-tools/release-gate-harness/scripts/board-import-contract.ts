@@ -1,6 +1,6 @@
 const PUBLIC_BOARD = new Set([
-  '@pkgs/chess-board-root-client-ts/position',
-  '@pkgs/chess-board-root-client-ts/match',
+  '@product/chess-board-client/position',
+  '@product/chess-board-client/match',
 ]);
 
 export function permittedBoardImport(
@@ -8,8 +8,8 @@ export function permittedBoardImport(
   typeOnly: boolean,
   name: string
 ): boolean {
-  if (name === '@pkgs/chess-board-core-shared-ts/types') return typeOnly;
-  if (name === '@pkgs/chess-board-root-client-ts/testing')
+  if (name === '@product/chess-board-core-shared/types') return typeOnly;
+  if (name === '@product/chess-board-client/testing')
     return /\.(example|stories)\.tsx$/.test(path);
   return PUBLIC_BOARD.has(name);
 }

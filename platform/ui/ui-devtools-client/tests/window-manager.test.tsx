@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   createWindowLayout,
   type WindowLayout,
   type WindowLayoutCommand,
   type WindowLayoutSpec,
   windowGroups,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import { parseWindowLayout } from '@pkgs/ui-devtools-shared-ts/window-layout-codec';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-devtools-shared/window-layout';
+import { parseWindowLayout } from '@platform/ui-devtools-shared/window-layout-codec';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';

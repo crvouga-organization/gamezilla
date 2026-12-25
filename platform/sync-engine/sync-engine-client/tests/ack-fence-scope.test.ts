@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import {
   defineQuery,
   resolveQueryHydrates,
-} from '@pkgs/sync-engine-shared-ts/define-query';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/define-query';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 const schema = registerTables(
   ['fence_notes', 'fence_labels'].map((name) =>

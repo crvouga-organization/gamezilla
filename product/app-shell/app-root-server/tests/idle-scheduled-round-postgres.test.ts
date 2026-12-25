@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import { openScheduledOutbox } from './scheduled-outbox-fixture';
 
 const IDLE_ROUND_STATEMENTS = 13;

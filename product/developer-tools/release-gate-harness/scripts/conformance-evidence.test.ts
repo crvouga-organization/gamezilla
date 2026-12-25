@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { closureProblems } from '@pkgs/conformance-shared-ts/closure';
+import { closureProblems } from '@platform/conformance-shared/closure';
 import { EVIDENCE_MAP } from '../conformance/evidence-map';
 import { readConformanceWorld } from '../conformance/world';
 
@@ -11,7 +11,10 @@ test('semantic decisions remain bound without inventing an access capability', (
     world.decisions.some((decision) => decision.id === 'assistant-observation')
   ).toBe(false);
   expect(
-    specs.find((spec) => spec.path === 'specs/chess/assistant-observation.dmn')
+    specs.find(
+      (spec) =>
+        spec.path === 'product/games/chess/specs/assistant-observation.dmn'
+    )
   ).toMatchObject({
     kind: 'decisions',
     bound: true,
@@ -39,6 +42,8 @@ test('Pong retains gated specification coverage', () => {
   expect(closureProblems(world)).toEqual([]);
   expect(world.specDirectories).toContain('pong');
   expect(
-    specs.find((spec) => spec.path === 'specs/pong/pong-local-play.feature')
+    specs.find(
+      (spec) => spec.path === 'product/games/pong/specs/pong-local-play.feature'
+    )
   ).toMatchObject({ kind: 'behavior', bound: true, harness: true });
 });

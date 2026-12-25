@@ -1,9 +1,9 @@
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import type { BugReportSubject } from '@pkgs/feedback-shared-ts/types';
 import type {
   ContextMenuGroup,
   ContextMenuPoint,
-} from '@pkgs/ui-root-client-ts/context-menu';
+} from '@platform/ui-client/context-menu';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import type { BugReportSubject } from '@product/feedback-shared/types';
 import { contextMenuGroups } from './context-menu-items';
 import { describeSubject, readMenuTarget } from './feedback-subject';
 

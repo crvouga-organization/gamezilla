@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { SCHEMA_EPOCH } from '@pkgs/sync-engine-client-ts/local-schema';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { unsafe } from '@platform/sql-shared/sql';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
+import { setNote } from '@platform/sync-engine-harness/mutations';
 import {
   authorLeaderboard,
   notesPage,
   notesTotal,
-} from '@pkgs/sync-engine-harness-ts/result-queries';
-import type { ResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import { openResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import type { PagedFeed } from '@pkgs/sync-engine-results-shared-ts/result-pages';
-import { appendPage } from '@pkgs/sync-engine-results-shared-ts/result-pages';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-harness/result-queries';
+import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
+import { openResultWorld } from '@platform/sync-engine-harness/result-world';
+import type { PagedFeed } from '@platform/sync-engine-results-shared/result-pages';
+import { appendPage } from '@platform/sync-engine-results-shared/result-pages';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 
 const openedWorlds: ResultWorld[] = [];
 

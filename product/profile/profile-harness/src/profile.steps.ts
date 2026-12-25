@@ -2,13 +2,16 @@ import { expect } from 'bun:test';
 import {
   returnToTabs,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { runTag } from '@libs/harness-ts/run-scope';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { type HarnessWorld, remember } from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { runTag } from '@product/test-world-harness/run-scope';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import {
+  type HarnessWorld,
+  remember,
+} from '@product/test-world-harness/spec-world';
 import { ageUsername } from './age-username';
 import {
   cancelAvatarEdits,

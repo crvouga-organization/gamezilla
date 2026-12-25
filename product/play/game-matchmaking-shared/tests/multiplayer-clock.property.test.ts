@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
   pauseMultiplayerClock,
   resumeMultiplayerClock,
   settleMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { TIME_CONTROLS } from '@libs/game-matchmaking-shared-ts/time-control';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { TIME_CONTROLS } from '@product/game-matchmaking-shared/time-control';
 import fc from 'fast-check';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 

@@ -1,4 +1,4 @@
-import { Move, StartMatch } from '@pkgs/room-root-harness-ts/game-room';
+import { Move, StartMatch } from '@platform/room-harness/game-room';
 import { interruptedRoomChange } from '../interrupted-room-change';
 import { openRoom } from './room.steps';
 import { Given } from './world';

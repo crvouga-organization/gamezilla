@@ -1,4 +1,4 @@
-import { EMPTY_PERF_SNAPSHOT } from '@libs/app-root-shared-ts/types';
+import { EMPTY_PERF_SNAPSHOT } from '@product/app-root-shared/types';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PerformanceSettingsScreenView } from './performance-screen-view';

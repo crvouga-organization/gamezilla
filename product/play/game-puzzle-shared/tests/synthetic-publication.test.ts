@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   SYNTHETIC_PUBLICATION_LIFETIME_MS,
   syntheticPublicationExpiry,
   withdrawExpiredSyntheticPublication,
-} from '@libs/game-puzzle-shared-ts/content-publication';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/content-publication';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import fc from 'fast-check';
 import {
   type ContentFixture,

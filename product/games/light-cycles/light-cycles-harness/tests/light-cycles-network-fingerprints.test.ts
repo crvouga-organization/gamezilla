@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { describeFailure } from '@platform/deterministic-scenario-shared/failure';
+import { roomVirtual } from '@platform/room-harness/boot';
 import {
   absentRiders,
   devicesStayValid,
-} from '@libs/light-cycles-harness-ts/light-cycles-network-properties';
+} from '@product/light-cycles-harness/light-cycles-network-properties';
 import {
   checkDevicesConverge,
   LIGHT_CYCLES_NETWORK_TARGET,
-} from '@libs/light-cycles-harness-ts/light-cycles-network-system';
+} from '@product/light-cycles-harness/light-cycles-network-system';
 import {
   createLightCyclesWorld,
   type LightCyclesWorld,
-} from '@libs/light-cycles-harness-ts/light-cycles-network-world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { describeFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import { roomVirtual } from '@pkgs/room-root-harness-ts/boot';
+} from '@product/light-cycles-harness/light-cycles-network-world';
 
 const CHECK_SITE = {
   phase: 'steps',

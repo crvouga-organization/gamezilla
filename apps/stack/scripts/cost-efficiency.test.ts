@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
-import { judgeMeasuredCost } from '@libs/infra-cost-shared-ts/infra-cost-usage';
+import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
+import { judgeMeasuredCost } from '@product/infra-cost-shared/infra-cost-usage';
 import {
   lastCompleteDays,
   r2OperationClass,

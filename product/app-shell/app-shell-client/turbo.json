@@ -4,26 +4,26 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/account-privacy-client-ts#src",
-        "@libs/app-env-client-ts#src",
-        "@libs/app-root-client-ts#src",
-        "@libs/billing-client-ts#src",
-        "@libs/friends-client-ts#src",
-        "@libs/game-matchmaking-client-ts#src",
-        "@libs/game-puzzle-client-ts#src",
-        "@libs/games-client-ts#src",
-        "@libs/notifications-client-ts#src",
-        "@libs/observatory-client-ts#src",
-        "@libs/observatory-shared-ts#src",
-        "@libs/permissions-client-ts#src",
-        "@libs/profile-client-ts#src",
-        "@libs/quick-play-client-ts#src",
-        "@libs/search-client-ts#src",
-        "@libs/spaces-client-ts#src",
-        "@libs/sub-client-ts#src",
-        "@pkgs/async-root-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-shell-client-ts#src"
+        "@platform/async-client#src",
+        "@platform/lingui-solid-client#src",
+        "@product/account-privacy-client#src",
+        "@product/app-env-client#src",
+        "@product/app-module-client#src",
+        "@product/app-root-client#src",
+        "@product/billing-client#src",
+        "@product/friends-client#src",
+        "@product/game-matchmaking-client#src",
+        "@product/game-plugins-client#src",
+        "@product/game-puzzle-client#src",
+        "@product/notifications-client#src",
+        "@product/observatory-client#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-client#src",
+        "@product/profile-client#src",
+        "@product/quick-play-client#src",
+        "@product/search-client#src",
+        "@product/spaces-client#src",
+        "@product/ui-shell-client#src"
       ]
     }
   }

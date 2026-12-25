@@ -1,8 +1,8 @@
-import { EXAMPLE_ACCOUNT_ID } from '@libs/app-root-client-ts/app-session.example';
-import { seedAccount } from '@libs/auth-client-ts/example-accounts.example';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { EXAMPLE_ACCOUNT_ID } from '@product/app-root-client/app-session.example';
+import { seedAccount } from '@product/auth-client/example-accounts.example';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 
 export type ExamplePerson = { readonly id: string; readonly username: string };
 

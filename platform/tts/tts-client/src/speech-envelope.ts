@@ -1,5 +1,5 @@
 // @io-wall-ok platform
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 type ChannelBuffer = {
   readonly sampleRate: number;

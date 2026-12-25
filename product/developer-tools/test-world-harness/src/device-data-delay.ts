@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   PreparedStatement,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createTransactionChain } from '@pkgs/sql-client-sqlite-root-shared-ts/transaction-chain';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
+import type { Sql } from '@platform/sql-shared/sql';
 
 type Device = {
   delayMs: number;

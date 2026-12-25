@@ -1,17 +1,17 @@
-import type {
-  GameSession,
-  GameSessions,
-} from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { createTimedValue } from '@platform/clock-client/solid';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import type {
+  GameSession,
+  GameSessions,
+} from '@product/game-session-shared/game-session-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';

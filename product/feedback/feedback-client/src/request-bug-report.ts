@@ -1,5 +1,5 @@
-import type { BugReportSubject } from '@pkgs/feedback-shared-ts/types';
-import type { SearchableTask } from '@pkgs/ui-shell-client-ts/tasks';
+import type { BugReportSubject } from '@product/feedback-shared/types';
+import type { SearchableTask } from '@product/ui-shell-client/tasks';
 import type { BugReportController } from './controller';
 import { isBugReportSubject } from './stored-guards';
 

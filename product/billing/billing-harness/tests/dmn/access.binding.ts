@@ -1,13 +1,13 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { accessApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { accessClientLayer } from '@libs/permissions-harness-ts/client-layers';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { accessApplicationLayer } from '@product/permissions-harness/application';
+import { accessClientLayer } from '@product/permissions-harness/client-layers';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   queryGuardOperation,
   routeGuardOperation,
-} from '@libs/permissions-shared-ts/server';
-import { accessServerLayer } from '@libs/permissions-shared-ts/server-layers';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+} from '@product/permissions-shared/server';
+import { accessServerLayer } from '@product/permissions-shared/server-layers';
 import {
   BILLING_ROUTE_TABLES,
   openBillingPortal,

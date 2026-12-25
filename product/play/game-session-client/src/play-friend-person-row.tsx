@@ -1,4 +1,4 @@
-import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { EntryOperation } from '@platform/ui-semantic-client/semantic-collection';
 
 import type { JSX } from '@solidjs/web';
 import { FrameChoiceRow, type FrameChoices } from './game-frame-choice';

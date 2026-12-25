@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
-} from '@pkgs/billing-root-shared-ts/contract-fixtures';
+} from '@platform/payments-shared/contract-fixtures';
 
 const CUSTOMER = 'ctm_1';
 const OPEN_CHECKOUT = {

@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { hostedSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   type PrivateSetupCheckpoint,
   privateSetupCheckpoint,
   privateSetupWireFromCheckpoint,
-} from '@libs/game-session-harness-ts/private-setup-checkpoint';
+} from '@product/game-session-harness/private-setup-checkpoint';
 import {
   deviceRowsOf,
   roomHistorySentTo,
-} from '@libs/game-session-harness-ts/private-setup-observation';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { SpaceAwayChanged } from '@libs/spaces-shared-ts/space-members-messages';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+} from '@product/game-session-harness/private-setup-observation';
+import { SpaceAwayChanged } from '@product/spaces-shared/space-members-messages';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryTurnGame } from '../game-suite';
 

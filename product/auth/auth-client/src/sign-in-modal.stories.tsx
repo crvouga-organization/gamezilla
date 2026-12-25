@@ -1,9 +1,9 @@
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';

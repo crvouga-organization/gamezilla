@@ -2,7 +2,7 @@ import {
   type MoveGrade,
   type MoveVerdict,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import type { ReviewReportSide } from '../../src/review-report/index';
 
 const PLAYED: readonly (readonly [

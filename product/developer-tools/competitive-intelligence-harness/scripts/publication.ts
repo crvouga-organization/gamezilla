@@ -4,16 +4,16 @@ import { join } from 'node:path';
 import {
   manifestProblems,
   orphanedCaptures,
-} from '@libs/competitive-intelligence-shared-ts/exploration-manifest';
-import { knowledgeProblems } from '@libs/competitive-intelligence-shared-ts/knowledge-checks';
-import type { Knowledge } from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/exploration-manifest';
+import { knowledgeProblems } from '@product/competitive-intelligence-shared/knowledge-checks';
+import type { Knowledge } from '@product/competitive-intelligence-shared/knowledge-model';
 import {
   brokenLinks,
   DOCS,
   type Page,
-} from '@libs/competitive-intelligence-shared-ts/markdown-text';
-import { overviewPages } from '@libs/competitive-intelligence-shared-ts/overview-pages';
-import { recordPages } from '@libs/competitive-intelligence-shared-ts/record-pages';
+} from '@product/competitive-intelligence-shared/markdown-text';
+import { overviewPages } from '@product/competitive-intelligence-shared/overview-pages';
+import { recordPages } from '@product/competitive-intelligence-shared/record-pages';
 import { loadManifests, uncanonicalFiles } from '../src/knowledge-store';
 import {
   filesIn,

@@ -1,22 +1,22 @@
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { createRecordingClipboard } from '@platform/device-shared/clipboard';
+import { createRecordingHaptics } from '@platform/device-shared/haptics';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
+import { createInMemoryNetworkStatePort } from '@platform/device-shared/network-state';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-playback-port';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import type {
   AnimationFramePort,
   ClientEnv,
-} from '@libs/app-env-client-ts/client-env';
-import type { DevMenuItem, DevMenuPort } from '@libs/app-root-shared-ts/ports';
+} from '@product/app-env-client/client-env';
+import type { DevMenuItem, DevMenuPort } from '@product/app-root-shared/ports';
 import {
   createAlwaysOwnerSyncLease,
   createInMemorySyncLeasePort,
-} from '@libs/app-root-shared-ts/sync-lease-port';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { createRecordingClipboard } from '@pkgs/device-shared-ts/clipboard';
-import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
-import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
-import { alwaysOnLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+} from '@product/app-root-shared/sync-lease-port';
 
 const DEFAULT_FRAME_MS = 16;
 

@@ -1,12 +1,12 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { configuredGameSession } from '@libs/game-session-shared-ts/game-session-options';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { configuredGameSession } from '@product/game-session-shared/game-session-options';
 import {
   gameSessionPersonSide,
   gameSessionTerminal,
   newGameSession,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/game-session-shared/game-session-state';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
 import type { FriendSettings } from './use-game-session-choices';
 import type { GameSessionScreenModel } from './use-game-session-screen';

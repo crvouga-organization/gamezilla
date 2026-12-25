@@ -1,37 +1,37 @@
 import { expect, test } from 'bun:test';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { notesAllWithColorQuery } from '@pkgs/sync-engine-harness-ts/hardening-fixtures';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { notesAllWithColorQuery } from '@platform/sync-engine-harness/hardening-fixtures';
 import {
   createSpace,
   endSpace,
   joinSpace,
   leaveSpace,
-} from '@pkgs/sync-engine-harness-ts/membership-mutations';
-import { SPACE_MEMBERSHIP_SESSION } from '@pkgs/sync-engine-harness-ts/membership-query';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { colourNote } from '@pkgs/sync-engine-harness-ts/note-details';
+} from '@platform/sync-engine-harness/membership-mutations';
+import { SPACE_MEMBERSHIP_SESSION } from '@platform/sync-engine-harness/membership-query';
+import { setNote } from '@platform/sync-engine-harness/mutations';
+import { colourNote } from '@platform/sync-engine-harness/note-details';
 import {
   hasTopic,
   lacksTopic,
   liveNote,
   noteColor,
-} from '@pkgs/sync-engine-harness-ts/reads';
+} from '@platform/sync-engine-harness/reads';
 import {
   addClient,
   mutate,
   subscribe,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/regression-actions';
 import {
   netSet,
   restartWithSchema,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
 import {
   connection,
   lastError,
   liveReconnects,
   subscribedTopics,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { roomTopic } from '@pkgs/sync-engine-harness-ts/topics';
+} from '@platform/sync-engine-harness/sync-observations';
+import { roomTopic } from '@platform/sync-engine-harness/topics';
 
 const SETTLE_MS = 20_000;
 

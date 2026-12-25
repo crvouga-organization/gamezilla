@@ -1,18 +1,18 @@
 import { expect } from 'bun:test';
-import { ownerOf } from '@libs/game-matchmaking-harness-ts/matched-game-world';
+import { ownerOf } from '@product/game-matchmaking-harness/matched-game-world';
 import {
   shownMultiplayerLineup,
   shownMultiplayerSearch,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-presentation';
+} from '@product/game-matchmaking-harness/multiplayer-presentation';
 import {
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import { Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { timeControlOf } from '@product/game-matchmaking-shared/time-control';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { clockShown, daily } from './finding-an-opponent-world';
 import { gameOf } from './game-world';

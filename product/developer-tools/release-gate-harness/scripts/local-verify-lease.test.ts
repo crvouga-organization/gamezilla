@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import fixture from '@libs/product-identity/fixtures/verification-identity.json' with {
-  type: 'json',
-};
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { openLocalVerifyLease } from '@libs/tools-harness-ts/local-verify-lease';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { openLocalVerifyLease } from '@platform/workspace-cli-harness/local-verify-lease';
 import {
   localVerifyLeasePath,
   verificationNamespace,
-} from '@libs/tools-harness-ts/local-verify-path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/local-verify-path';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
+import fixture from '@product/product-identity-shared-neutral/fixtures/verification-identity.json' with {
+  type: 'json',
+};
 
 test('independent connections share admission and closing an owner recovers its lock', () => {
   const home = mkdtempSync(join(tmpdir(), 'local-verify-lease-'));
@@ -51,7 +51,7 @@ test('the lease location depends on the user home, not checkout or TMPDIR', () =
 test('the verification lease uses the fixture only until an identity is configured', () => {
   const root = mkdtempSync(join(tmpdir(), 'lease-namespace-'));
   try {
-    const dir = join(root, 'libs/product-identity');
+    const dir = join(root, 'product/brand/product-identity-shared-neutral');
     mkdirSync(join(dir, 'fixtures'), { recursive: true });
     writeFileSync(
       join(dir, 'fixtures/verification-identity.json'),

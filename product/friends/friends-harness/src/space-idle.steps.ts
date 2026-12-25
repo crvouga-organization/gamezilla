@@ -1,35 +1,41 @@
 import { expect } from 'bun:test';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import {
-  returnToTabs,
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { type HarnessWorld, remember } from '@libs/harness-ts/spec-world';
-import { profileIdOf } from '@libs/profile-harness-ts/profile-ui-reads';
+import { profileIdOf } from '@product/profile-harness/profile-ui-reads';
 import {
   joinViaLink,
   returnToLobby,
   startSpace,
   startSpaceForOutcome,
-} from '@libs/spaces-harness-ts/space-actions';
-import { stayIdle } from '@libs/spaces-harness-ts/space-idle-actions';
+} from '@product/spaces-harness/space-actions';
+import { stayIdle } from '@product/spaces-harness/space-idle-actions';
 import {
   ownActivityAt,
   personIdleShown,
   personPresenceCount,
-} from '@libs/spaces-harness-ts/space-idle-reads';
-import { spaceScreenOf } from '@libs/spaces-harness-ts/space-screen-read';
+} from '@product/spaces-harness/space-idle-reads';
+import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
 import {
   activeSpaceVisible,
   readSpaceLink,
   spaceEndedShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import {
+  returnToTabs,
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import {
+  type HarnessWorld,
+  remember,
+} from '@product/test-world-harness/spec-world';
 import { rememberedSpaceLink } from './spaces.steps';
 
 async function memberOf(w: HarnessWorld, actor: Actor): Promise<string> {

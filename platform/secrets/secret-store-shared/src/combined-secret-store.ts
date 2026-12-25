@@ -1,4 +1,4 @@
-import type { SecretString } from '@pkgs/secret-string-shared-ts/secret-string';
+import type { SecretString } from '@platform/secret-string-shared/secret-string';
 import type {
   SecretStore,
   SecretStoreGetInit,

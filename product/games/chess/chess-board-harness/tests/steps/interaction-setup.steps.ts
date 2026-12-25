@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { setupOfferedWhiteMove } from '@pkgs/chess-board-root-harness-ts/authority-actions';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { setupOfferedWhiteMove } from '@product/chess-board-harness/authority-actions';
 import {
   reduceMotion,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import type { PieceName } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/chess-board';
+import type { PieceName } from '@product/chess-board-harness/interaction-fixtures';
 import {
   CHECKMATED,
   MATE_IN_ONE,
@@ -16,8 +16,8 @@ import {
   STALEMATE_IN_ONE,
   STALEMATED,
   VERIFY_IN_ONE,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
-import { readPiece } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-fixtures';
+import { readPiece } from '@product/chess-board-harness/interaction-reads';
 
 import { Given } from './world';
 

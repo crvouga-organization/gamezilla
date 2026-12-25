@@ -7,13 +7,13 @@ import {
   solveDailyPuzzle,
   solveDailyPuzzleAgain,
   startDailyPuzzle,
-} from '@libs/game-puzzle-harness-ts/daily-puzzle-actions';
+} from '@product/game-puzzle-harness/daily-puzzle-actions';
 import {
   dailyPuzzleSeen,
   dailyScoreSeen,
   dailyStreakSeen,
-} from '@libs/game-puzzle-harness-ts/daily-puzzle-observations';
-import { reopenContentDevice } from '@libs/game-puzzle-harness-ts/offline-actions';
+} from '@product/game-puzzle-harness/daily-puzzle-observations';
+import { reopenContentDevice } from '@product/game-puzzle-harness/offline-actions';
 import { Given, Then, When } from './world';
 
 const PHONE = 'bob:phone';

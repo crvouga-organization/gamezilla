@@ -1,9 +1,9 @@
-import { Increment } from '@libs/spaces-shared-ts/counter';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
+} from '@platform/test-runtime-shared/effect';
+import { Increment } from '@product/spaces-shared/counter';
 import { oneOf } from './one-of';
 import { undeliveredSaves } from './space-look';
 import { GUESTS, HOST, PEOPLE } from './space-people';

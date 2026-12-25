@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   advanceAttemptHistory,
   currentAttemptState,
-} from '@libs/game-puzzle-shared-ts/attempt-history';
+} from '@product/game-puzzle-shared/attempt-history';
 import {
   type AttemptHistory,
   decodeAttemptHistory,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-puzzle-shared/attempt-types';
 import fc from 'fast-check';
 import { pileContent } from './pile-game';
 

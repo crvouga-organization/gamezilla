@@ -1,7 +1,7 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { legalMoves } from '@pkgs/chess-rules-shared-ts/moves';
+import { present } from '@platform/assert-shared/present';
+import { legalMoves } from '@product/chess-rules-shared/moves';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   pickUpPuzzlePieceAt,
   readPuzzleBoardFen,

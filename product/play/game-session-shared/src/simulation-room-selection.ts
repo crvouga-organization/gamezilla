@@ -1,7 +1,10 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { GameSide, TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import type { RoomState } from '@platform/room-shared/types';
+import type {
+  GameSide,
+  TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import { gameSessionCreatorCan } from './game-session-creator-permission';
 import { soloGameSession } from './game-session-local';

@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { accountPrivacyGuard } from './account-privacy-guard';
 import { ownAccountPrivacy } from './account-privacy-query';
 import { deletionReceipts } from './deletion-receipts-query';

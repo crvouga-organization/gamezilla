@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
+import { quintImportPaths } from '@platform/quint-shared/imports';
 
 test('only real import declarations contribute source dependencies', () => {
   expect(

@@ -1,12 +1,12 @@
 import {
   assertHarnessGame,
   sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import {
   quoridorFourGameClient,
   quoridorGameClient,
   quoridorHillGameClient,
-} from '@libs/quoridor-client-ts/quoridor-game-client';
+} from '@product/quoridor-client/quoridor-game-client';
 import { QUORIDOR_ACTIONS } from './quoridor-actions';
 import {
   establishQuoridorBotVictory,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
+import { puzzleCommentary } from '@product/chess-puzzle-shared/puzzle-commentary';
 
 // regression: puzzle-assistant-theme-fiction
 test('a theme label cannot make a solved non-mating board checkmate', () => {

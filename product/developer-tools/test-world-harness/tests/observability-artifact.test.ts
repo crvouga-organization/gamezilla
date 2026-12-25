@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const ROOT = mkdtempSync(join(tmpdir(), 'harness-observability-'));
 
@@ -16,7 +16,7 @@ test('an ordinary failing spec is queryable by its exact test name', () => {
   const runner = join(import.meta.dir, '../scripts/test-spec.ts');
   const obsCli = join(
     import.meta.dir,
-    '../../../pkgs/observability-cli-server-ts/src/cli-io.ts'
+    '../../../infrastructure/observability-cli-server/src/cli-io.ts'
   );
   writeFileSync(
     fixture,

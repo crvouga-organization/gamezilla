@@ -5,11 +5,11 @@ import {
   confirmLeavingAddingPuzzles,
   prepareChoosingPuzzleFileDeparture,
   readPuzzleFileDeparture,
-} from '@libs/game-session-harness-ts/puzzle-file-departure';
-import { followPuzzleImport } from '@libs/game-session-harness-ts/puzzle-import-ui';
-import { inspectPuzzleSource } from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-file-departure';
+import { followPuzzleImport } from '@product/game-session-harness/puzzle-import-ui';
+import { inspectPuzzleSource } from '@product/game-session-harness/puzzle-source-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   '{actor} is choosing whether to leave while saving a puzzle file',

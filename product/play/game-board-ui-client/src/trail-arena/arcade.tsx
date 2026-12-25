@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { TRAIL_PALETTE } from '@product/game-ui-client/game-tile/puzzle-art';
 import { createMemo, For, Show } from 'solid-js';
 import { trailShapes } from './geometry';
 import styles from './trail-arena.module.css';

@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { expectMatchingPlayingCards } from '@pkgs/game-ui-client-ts/testing';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { expectMatchingPlayingCards } from '@product/game-ui-client/testing';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsFrame } from '@product/hearts-client/hearts-frame';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { byTestId, renderBoard } from './render';

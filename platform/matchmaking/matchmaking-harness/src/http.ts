@@ -1,11 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { serializeFormula } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
-import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type {
-  JoinInput,
-  JoinResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { serializeFormula } from '@platform/matchmaking-shared/formula-wire';
+import type { Matchmaking } from '@platform/matchmaking-shared/matchmaking';
+import type { JoinInput, JoinResult } from '@platform/matchmaking-shared/types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { MiddlewareHandler } from 'hono';
 import { noteBegin } from './matchmaking-ledger';
 import type { MatchmakingWorld } from './matchmaking-world';

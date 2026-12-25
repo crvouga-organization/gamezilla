@@ -1,15 +1,15 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import {
   mutationUploadQuery,
   uploadFromRow,
-} from '@pkgs/sync-engine-snapshots-client-ts/blob-progress';
-import type { OperationObserverDeps } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import { createOperationObserver } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
+} from '@platform/sync-engine-snapshots-client/blob-progress';
+import type { OperationObserverDeps } from '@platform/sync-engine-snapshots-client/operation-observer';
+import { createOperationObserver } from '@platform/sync-engine-snapshots-client/operation-observer';
+import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import type { MutationRegistrySource } from './framework-options';
 import {
   listUnackedWriteRejections,

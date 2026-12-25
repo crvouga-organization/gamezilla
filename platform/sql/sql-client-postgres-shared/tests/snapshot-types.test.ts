@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   encodeEmulatesPostgresSnapshotEnvelope,
   parseEmulatesPostgresSnapshotEnvelope,
-} from '@pkgs/sql-client-postgres-shared-ts/emulates-postgres-snapshot';
-import { repairEmulatesPostgresPgmmBigintSlots } from '@pkgs/sql-client-postgres-shared-ts/repair-pgmm-bigint-slots';
+} from '@platform/sql-client-postgres-shared/emulates-postgres-snapshot';
+import { repairEmulatesPostgresPgmmBigintSlots } from '@platform/sql-client-postgres-shared/repair-pgmm-bigint-slots';
 
 const encoder = new TextEncoder();
 test('snapshot envelope preserves binary bytes, not UTF-8 substitutes', () => {

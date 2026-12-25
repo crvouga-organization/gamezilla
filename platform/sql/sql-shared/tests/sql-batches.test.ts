@@ -4,7 +4,7 @@ import {
   querySqlChunks,
   retrySqlBounded,
   runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/sql-shared/sql-batches';
 
 function doubleValue(n: number): number {
   return n * 2;

@@ -1,31 +1,31 @@
 import { expect } from 'bun:test';
-import { joinSpaceFromLink } from '@libs/friends-harness-ts/spaces.steps';
-import { suggestMoveToHost } from '@libs/game-session-harness-ts/puzzle-moves';
-import type { PuzzleWatchProbe } from '@libs/game-session-harness-ts/puzzle-probe';
+import { joinSpaceFromLink } from '@product/friends-harness/spaces.steps';
+import { suggestMoveToHost } from '@product/game-session-harness/puzzle-moves';
+import type { PuzzleWatchProbe } from '@product/game-session-harness/puzzle-probe';
 import {
   isPuzzleSolved,
   readPuzzleOnBoard,
   readPuzzlePickState,
   readPuzzleProbe,
   readPuzzleWatch,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import type { HostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
-import { attemptHostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
+} from '@product/game-session-harness/puzzle-probe';
+import type { HostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
+import { attemptHostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
 import {
   askForNextPuzzle,
   leavePuzzleForGameChoices,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   isEmptyFeedShown,
   readPuzzleBoardPair,
   readPuzzleControls,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { isGameLogEmpty } from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { isGameLogEmpty } from '@product/game-session-harness/puzzle-stats-records';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   focusPuzzle,
   focusStats,

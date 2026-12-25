@@ -1,27 +1,27 @@
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-view';
-import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
-import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { setupI18n } from '@lingui/core';
 import {
   type ClockContextValue,
   ClockProvider,
-} from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { SpeakingAvatarSpeaker } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+} from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
+import type { SpeakingAvatarSpeaker } from '@platform/ui-client/speaking-avatar';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { GameHomeScreenView } from '@product/game-menu-client/game-home-screen-view';
+import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
+import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
+import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
 import { createSignal } from 'solid-js';
 
 function LessonMenu(props: {

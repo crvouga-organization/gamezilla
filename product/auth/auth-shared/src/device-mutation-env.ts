@@ -1,7 +1,7 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { DEVICE_ID_KEY, SESSION_TOKEN_KEY } from './auth-storage-keys';
 
 export function deviceMutationEnv(

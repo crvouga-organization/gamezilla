@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { formFactorForWidth } from '@pkgs/ui-quality-shared-ts/presets';
+import { assert } from '@platform/assert-shared/singleton';
+import { formFactorForWidth } from '@product/ui-quality-shared/presets';
 import {
   partitionBalanced,
   type ScreenScenarioSpec,

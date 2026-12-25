@@ -1,5 +1,5 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

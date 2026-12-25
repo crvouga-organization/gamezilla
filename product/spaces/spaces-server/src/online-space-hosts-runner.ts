@@ -1,18 +1,18 @@
+import type { PolicyVersion } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type {
   AppLimit,
   AppPolicyKey,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { isRestrictedInScope } from '@libs/permissions-shared-ts/resource-roles';
-import { onlineSpaceHosts } from '@libs/spaces-shared-ts/queries';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+} from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { isRestrictedInScope } from '@product/permissions-shared/resource-roles';
+import { onlineSpaceHosts } from '@product/spaces-shared/queries';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 type RunnerDb = {
   readonly query: (

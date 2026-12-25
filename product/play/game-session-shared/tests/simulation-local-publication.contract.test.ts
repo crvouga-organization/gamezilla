@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   type GameSession,
   GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import { continuousRaceGame } from './reference-continuous-game';
 import { hybridRaceGame, timedRaceCodec } from './reference-hybrid-race';
 import { liveSessionRoom } from './reference-live-session-room';

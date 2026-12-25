@@ -1,11 +1,11 @@
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { setSpaceNote } from '@pkgs/sync-engine-harness-ts/membership-mutations';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { setSpaceNote } from '@platform/sync-engine-harness/membership-mutations';
 import {
   deleteNote,
   requiresOnlineNote,
   setNote,
-} from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
+} from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
 import type { Device, SyncWorld } from './world';
 import { ensureDevice } from './world';
 

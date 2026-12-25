@@ -10,8 +10,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { compareText } from '@libs/competitive-intelligence-shared-ts/ordering';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { compareText } from '@product/competitive-intelligence-shared/ordering';
 import { canonicalJson } from './canonical-json';
 
 type RepositoryFile = { readonly path: string; readonly bytes: number };

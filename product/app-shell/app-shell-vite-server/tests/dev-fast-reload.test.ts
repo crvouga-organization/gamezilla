@@ -5,7 +5,7 @@ import {
   readWorkspaces,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   applyStaleDevCacheRecovery,
   type DevResponseTarget,
@@ -148,13 +148,13 @@ test('strips dev sourcemaps only from node_modules and framework workspaces', ()
   expect(shouldStripDevSourceMap('/node_modules/.vite/deps/zod.js')).toBe(true);
   expect(
     shouldStripDevSourceMap(
-      '/@fs' + root + '/pkgs/ui-root-client-ts/src/index.ts',
+      '/@fs' + root + '/platform/ui/ui-client/src/index.ts',
       isFrameworkFile
     )
   ).toBe(true);
   expect(
     shouldStripDevSourceMap(
-      '/@fs' + root + '/libs/spaces-client-ts/src/spaces.tsx',
+      '/@fs' + root + '/product/spaces/spaces-client/src/spaces.tsx',
       isFrameworkFile
     )
   ).toBe(false);

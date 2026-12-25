@@ -7,13 +7,13 @@
       "domain": "persistence",
       "system": "services/membership",
       "sources": [
-        "libs/billing-server-ts",
-        "libs/billing-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/billing-root-shared-ts",
-        "pkgs/billing-stripe-server-ts",
-        "pkgs/billing-stripe-shared-ts",
-        "pkgs/outbox-shared-ts"
+        "product/billing/billing-server",
+        "product/billing/billing-shared",
+        "product/permissions/permissions-shared",
+        "platform/payments/payments-shared",
+        "platform/payments/payments-stripe-server",
+        "platform/payments/payments-stripe-shared",
+        "platform/outbox/outbox-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -83,7 +83,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the state at the provider and the kept state",
-      "basis": "specs/billing/membership-renewal.feature",
+      "basis": "product/billing/specs/membership-renewal.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -95,7 +95,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the person, their access and whether they paid",
-      "basis": "specs/billing/membership-cancellation.feature",
+      "basis": "product/billing/specs/membership-cancellation.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -107,7 +107,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the credit at the provider and the kept credit",
-      "basis": "specs/billing/plus-credit.feature",
+      "basis": "product/billing/specs/plus-credit.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -119,7 +119,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the person and the answer they got",
-      "basis": "specs/billing/membership-cancellation.feature",
+      "basis": "product/billing/specs/membership-cancellation.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -131,7 +131,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the paid membership",
-      "basis": "specs/billing/unreachable-payment-provider.feature; specs/billing/grace-ends.feature",
+      "basis": "product/billing/specs/unreachable-payment-provider.feature; product/billing/specs/grace-ends.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -143,7 +143,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the state at the provider and the kept state",
-      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "basis": "product/billing/specs/unreachable-payment-provider.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -155,7 +155,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the second membership",
-      "basis": "specs/billing/ubiquitous-language.yml",
+      "basis": "product/billing/specs/ubiquitous-language.yml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -167,7 +167,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and their open checkouts",
-      "basis": "specs/billing/subscribe.feature",
+      "basis": "product/billing/specs/subscribe.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -179,7 +179,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and how long ago their last paid time ended",
-      "basis": "specs/billing/grace-ends.feature",
+      "basis": "product/billing/specs/grace-ends.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -191,7 +191,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the state at the provider and the kept state",
-      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "basis": "product/billing/specs/unreachable-payment-provider.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -203,7 +203,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the kept payment and the charge",
-      "basis": "specs/billing/deleted-account-payments.feature",
+      "basis": "product/billing/specs/deleted-account-payments.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -215,7 +215,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the person and the refunded membership",
-      "basis": "specs/billing/refunds.feature",
+      "basis": "product/billing/specs/refunds.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -227,7 +227,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "what changed with the repeated notice, and the state at the provider",
-      "basis": "pkgs/sync-engine-server-ts/src/external-events.ts",
+      "basis": "platform/sync-engine/sync-engine-server/src/external-events.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -239,7 +239,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "what is shown and what is granted",
-      "basis": "specs/billing/billing-plans.feature",
+      "basis": "product/billing/specs/billing-plans.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -251,7 +251,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the membership or customer and the two accounts",
-      "basis": "specs/billing/billing-access-per-person.feature",
+      "basis": "product/billing/specs/billing-access-per-person.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -263,7 +263,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the request and the person",
-      "basis": "libs/billing-shared-ts/src/billing-operations.ts",
+      "basis": "product/billing/billing-shared/src/billing-operations.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     }

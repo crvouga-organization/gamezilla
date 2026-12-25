@@ -1,4 +1,4 @@
-import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
 import { expect, userEvent, within } from 'storybook/test';
 import { LOCK_ON_MS } from './battleship-board';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/chess-root-client-ts",
+  "name": "@product/chess-root-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,30 +10,30 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@libs/chess-game-shared-ts": "workspace:*",
-    "@libs/chess-puzzle-client-ts": "workspace:*",
-    "@libs/chess-study-client-ts": "workspace:*",
-    "@libs/game-menu-client-ts": "workspace:*",
-    "@libs/how-to-play-client-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/chess-board-root-client-ts": "workspace:*",
-    "@pkgs/chess-companion-shared-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/chess-board-client": "workspace:*",
+    "@product/chess-companion-shared": "workspace:*",
+    "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-client": "workspace:*",
+    "@product/chess-study-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@libs/game-session-client-ts": "workspace:*",
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/sounds-client-ts": "workspace:*",
-    "@pkgs/sounds-shared-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

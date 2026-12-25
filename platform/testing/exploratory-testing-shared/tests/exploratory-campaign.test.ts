@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import type { ExploratoryCampaignRequest } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
-import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
-import { auditDeterminism } from '@pkgs/exploratory-testing-shared-ts/investigate';
-import { EXPLORATION_STRATEGIES } from '@pkgs/exploratory-testing-shared-ts/strategies';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import type { ExploratoryCampaignRequest } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { runExploratoryCampaign } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { auditDeterminism } from '@platform/exploratory-testing-shared/investigate';
+import { EXPLORATION_STRATEGIES } from '@platform/exploratory-testing-shared/strategies';
 import { auctionTarget, BID_WHILE_CLOSING } from './auction-fixture';
 import { tallyTarget } from './shared-tally-target';
 

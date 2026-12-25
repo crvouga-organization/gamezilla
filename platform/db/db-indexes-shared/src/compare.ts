@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export function compareNames(a: string, b: string): number {
   assert.ok(typeof a === 'string', 'compareNames: a must be string');

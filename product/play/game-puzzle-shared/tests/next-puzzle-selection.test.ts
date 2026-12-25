@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-} from '@libs/game-puzzle-shared-ts/feed-config';
+} from '@product/game-puzzle-shared/feed-config';
 import {
   buildPuzzleCandidatesSql,
   buildPuzzleMatchedCountSql,
@@ -11,7 +11,7 @@ import {
   pickNextPuzzle,
   pickPuzzleIdFromPool,
   selectPuzzleCandidates,
-} from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+} from '@product/game-puzzle-shared/next-puzzle-selection';
 import { sqliteBindings } from './query-rows';
 
 describe('buildPuzzleCandidatesSql', () => {

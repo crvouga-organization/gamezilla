@@ -1,4 +1,4 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import {
   choosePuzzleFile,
   controlPuzzleFileCheck,

@@ -1,4 +1,4 @@
-import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
+import type { RoomFaultProfile } from '@platform/room-harness/network';
 import fc from 'fast-check';
 
 export type NetworkWindow = {

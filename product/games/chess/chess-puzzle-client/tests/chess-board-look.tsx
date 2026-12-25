@@ -1,15 +1,15 @@
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { BoardMotionProvider } from '@product/chess-board-client/testing';
 import {
   chessBoardLayerTestId,
   parseChessBoardPaint,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/testing';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/chess-board-core-shared/probe';
 
 import { waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

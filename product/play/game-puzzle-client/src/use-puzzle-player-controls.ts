@@ -1,9 +1,9 @@
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import { hintStageFromRoom } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { puzzleNavFromState } from '@libs/game-puzzle-shared-ts/puzzle-nav';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { Decision } from '@platform/policy-shared/decision';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import { hintStageFromRoom } from '@product/game-puzzle-shared/hint-stage';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { puzzleNavFromState } from '@product/game-puzzle-shared/puzzle-nav';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzleIdea } from './use-puzzle-idea';

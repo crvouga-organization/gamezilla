@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-import { assertNonProdDatabaseUrl as assertNonProdDatabaseUrlWith } from '@pkgs/database-url-policy-shared-ts/database-url-policy';
+import { assertNonProdDatabaseUrl as assertNonProdDatabaseUrlWith } from '@platform/database-url-policy-shared/database-url-policy';
 
 import { PRODUCT_CONFIG } from './product-config';
 

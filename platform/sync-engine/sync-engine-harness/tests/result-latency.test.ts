@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { notesTotal } from '@pkgs/sync-engine-harness-ts/result-queries';
-import type { ResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
-import { openResultWorld } from '@pkgs/sync-engine-harness-ts/result-world';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { notesTotal } from '@platform/sync-engine-harness/result-queries';
+import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
+import { openResultWorld } from '@platform/sync-engine-harness/result-world';
 
 const LOCAL_READ_TURN_BOUND = 40;
 const LIVE_UPDATE_TURN_BOUND = 200;

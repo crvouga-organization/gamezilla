@@ -5,7 +5,7 @@ import {
   COLUMN_TYPES,
   type ColumnType,
   type Snapshot,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 
 export type SchemaSnapshotFile = {
   readonly release: number;
@@ -18,7 +18,8 @@ export const SNAPSHOT_PATH = resolve(
   'schema-snapshot.json'
 );
 
-const SNAPSHOT_REPO_PATH = 'libs/runtime-server-ts/schema-snapshot.json';
+const SNAPSHOT_REPO_PATH =
+  'product/app-shell/app-shell-server/schema-snapshot.json';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

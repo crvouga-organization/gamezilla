@@ -1,6 +1,6 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Decision } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import type { AccessScope } from './access-scope';
 import { decideGrant } from './decide-for-actor';
 import { requireGrantDecision } from './mutation-permission';

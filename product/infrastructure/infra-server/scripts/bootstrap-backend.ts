@@ -1,14 +1,14 @@
 // @io-wall-ok timers filesystem
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fieldOf } from '@libs/infra-server-ts/wire-shape';
-import type { Target, TofuPaths } from '@libs/infra-shared-ts/tofu-command';
+import { fieldOf } from '@product/infra-server/wire-shape';
+import type { Target, TofuPaths } from '@product/infra-shared/tofu-command';
 import {
   localBackendOverride,
   migrateStateArgs,
   outputArgs,
   stackDir,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofu } from './tofu-process';
 

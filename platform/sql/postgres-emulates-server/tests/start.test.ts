@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import { SQL } from 'bun';
 
 // regression: native-postgres-missing-icu

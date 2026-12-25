@@ -1,7 +1,7 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
 import { assertPgSessionSchema } from './session-schema';
 
 export async function ensurePostgresSchema(

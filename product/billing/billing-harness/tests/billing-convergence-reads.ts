@@ -1,8 +1,8 @@
+import sql from '@platform/sql-shared/sql';
 import {
   governingRow,
   rowGrantsMembership,
-} from '@libs/billing-shared-ts/governing-row';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/governing-row';
 import { providerSubscriptionsOf } from './billing-convergence-steps';
 import { type BillingWorld, MEMBER_ACCOUNT } from './billing-world';
 

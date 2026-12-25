@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   canonicalJson,
   hashResultSnapshot,
   resultScopeQualifier,
   scopeHash,
-} from '@pkgs/sync-engine-shared-ts/canonical';
+} from '@platform/sync-engine-shared/canonical';
 import fc from 'fast-check';
 
 const arbJson = fc.jsonValue({ maxDepth: 3 });

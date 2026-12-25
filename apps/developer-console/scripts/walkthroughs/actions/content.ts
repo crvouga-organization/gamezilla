@@ -1,27 +1,27 @@
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
+import { expect } from '@playwright/test';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
 import {
   type JourneyHost,
   spaceLinkFromLocation,
-} from '@libs/runtime-harness-ts/journey-types';
+} from '@product/app-shell-harness/journey-types';
 import {
   observeEarlierNumberlink,
   reviseNumberlinkJourney,
-} from '@libs/runtime-harness-ts/numberlink-revision-journey';
+} from '@product/app-shell-harness/numberlink-revision-journey';
 import {
   keepSokobanWorkOffline,
   observePublicationWaiting,
   observeReconnectedSokoban,
   publishSokobanWhileOffline,
   reconnectSokobanPeople,
-} from '@libs/runtime-harness-ts/sokoban-offline-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/sokoban-offline-journey';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { open } from './people';
 import { hosting } from './variants';
 

@@ -1,19 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LOCK_ON_MS } from '@libs/battleship-client-ts/battleship-board';
-import { battleshipGameClient } from '@libs/battleship-client-ts/battleship-game-client';
-import { battleshipAutomation } from '@libs/battleship-shared-ts/battleship-automation';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { battleshipRules } from '@libs/battleship-shared-ts/battleship-rules';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createSolidDomDriver,
   type SolidDomDriver,
-} from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+} from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { LOCK_ON_MS } from '@product/battleship-client/battleship-board';
+import { battleshipGameClient } from '@product/battleship-client/battleship-game-client';
+import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
+import { battleshipRules } from '@product/battleship-shared/battleship-rules';
 
 const session: { driver: SolidDomDriver | undefined } = { driver: undefined };
 afterEach(async () => {

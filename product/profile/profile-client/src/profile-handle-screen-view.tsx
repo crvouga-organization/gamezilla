@@ -1,14 +1,14 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Edit, Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import {
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
   validateUsername,
-} from '@libs/profile-shared-ts/username';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Edit, Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/profile-shared/username';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId } from 'solid-js';

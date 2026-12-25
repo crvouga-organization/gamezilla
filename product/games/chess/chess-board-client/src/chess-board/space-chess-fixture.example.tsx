@@ -1,19 +1,19 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   spaceExampleChessSetup,
   spaceExampleChessSide,
   spaceExampleChessSideLook,
-} from '@pkgs/space-ui-client-ts/fixtures/space-example-chess';
-import type { SpaceStorySeat } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+} from '@product/space-ui-client/fixtures/space-example-chess';
+import type { SpaceStorySeat } from '@product/space-ui-client/fixtures/space-story-viewpoint';
 import type {
   SpaceGame,
   SpaceGameAction,
   SpaceGamePlay,
   SpaceGameSeat,
   SpacePerson,
-} from '@pkgs/space-ui-client-ts/space-types';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import { BoardMotionProvider } from '../board-motion-context';
 import { ChessBoard } from './index';

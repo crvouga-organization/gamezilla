@@ -1,17 +1,17 @@
-import { operateGameSessionControls } from '@libs/game-session-harness-ts/game-session-controls';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import type { ChessBoardProbe } from '@product/chess-board-core-shared/probe';
+import { chessBoardPromotionTestId } from '@product/chess-board-core-shared/probe';
+import { operateGameSessionControls } from '@product/game-session-harness/game-session-controls';
 import {
   GAME_SESSION_BOARD,
   gameSessionBoardTakes,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import type { GameSessionAction } from '@libs/game-session-harness-ts/game-session-screen';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
-import type { ChessBoardProbe } from '@pkgs/chess-board-core-shared-ts/probe';
-import { chessBoardPromotionTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/game-session-harness/game-session-moves';
+import type { GameSessionAction } from '@product/game-session-harness/game-session-screen';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { promotionChoiceOf, squareOf } from './chess-board-input';
 
 type MoveInput = Extract<GameSessionAction, { operation: 'move' }>;

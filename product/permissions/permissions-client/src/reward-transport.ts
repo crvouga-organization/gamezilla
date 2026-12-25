@@ -1,10 +1,10 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useClientRequestAuth } from '@libs/auth-client-ts/use-client-request-auth';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
-import { clientAuthHeaders } from '@libs/auth-shared-ts/client-request-auth';
-import { useRewardProvider } from '@pkgs/device-client-ts/solid';
-import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
+import { useRewardProvider } from '@platform/device-client/solid';
+import { useHttpClient } from '@platform/http-context-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useClientRequestAuth } from '@product/auth-client/use-client-request-auth';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
+import { clientAuthHeaders } from '@product/auth-shared/client-request-auth';
 
 export type RewardOffer = {
   readonly owner: string;

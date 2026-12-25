@@ -1,11 +1,11 @@
-import { setBrowserLocalIdentity } from '@libs/app-env-client-ts/browser-identity';
-import { useBugReportAccount } from '@libs/auth-client-ts/bug-report-account';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import { setBrowserLocalIdentity } from '@product/app-env-client/browser-identity';
+import { useBugReportAccount } from '@product/auth-client/bug-report-account';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
+} from '@product/auth-shared/auth-storage-keys';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

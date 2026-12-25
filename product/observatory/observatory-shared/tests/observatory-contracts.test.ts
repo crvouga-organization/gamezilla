@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { OBSERVATORY_PRIVACY } from '@libs/observatory-shared-ts/account-privacy';
-import { liveSessionResultSchema } from '@libs/observatory-shared-ts/live-session-query';
+import { OBSERVATORY_PRIVACY } from '@product/observatory-shared/account-privacy';
+import { liveSessionResultSchema } from '@product/observatory-shared/live-session-query';
 import {
   OBSERVATORY_OPERATIONS,
   watchLiveSession,
-} from '@libs/observatory-shared-ts/observatory-operations';
+} from '@product/observatory-shared/observatory-operations';
 import {
   ONLINE_NOW_LIMIT,
   onlineNow,
   onlineNowEntrySchema,
   onlineNowResultSchema,
-} from '@libs/observatory-shared-ts/online-now-query';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
+} from '@product/observatory-shared/online-now-query';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
 
 const SESSION = '5b0e7c2a-0000-4000-8000-0000000000a1';
 

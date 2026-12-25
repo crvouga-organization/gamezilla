@@ -1,8 +1,8 @@
 // @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 
 const BROWSER_WAITS_MS = 30_000;
 

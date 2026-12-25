@@ -1,4 +1,4 @@
-import { EXPERIENCE_TARGETS } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { EXPERIENCE_TARGETS } from '@platform/observability-shared/experience-metrics';
 
 export type BundleFile = {
   readonly path: string;

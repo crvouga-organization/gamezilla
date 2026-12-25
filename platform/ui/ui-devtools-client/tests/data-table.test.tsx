@@ -1,18 +1,18 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
+import { createMemoryPageLoader } from '@platform/ui-devtools-shared/create-memory-page-loader';
 import {
   pageCacheKey,
   resolveColumnLayout,
-} from '@pkgs/ui-devtools-shared-ts/data-table-metrics';
+} from '@platform/ui-devtools-shared/data-table-metrics';
 import {
   pageSelectionState,
   setPageKeysSelected,
   toggleSelectedKey,
-} from '@pkgs/ui-devtools-shared-ts/data-table-selection';
+} from '@platform/ui-devtools-shared/data-table-selection';
 import type {
   DataTableColumn,
   DataTableLoadPage,
-} from '@pkgs/ui-devtools-shared-ts/data-table-types';
+} from '@platform/ui-devtools-shared/data-table-types';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { DataTable } from '../src/data-table/index';

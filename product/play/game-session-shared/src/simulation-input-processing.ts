@@ -1,4 +1,4 @@
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
 
 type InputIdentity = Pick<
   SimulationInput<unknown>,

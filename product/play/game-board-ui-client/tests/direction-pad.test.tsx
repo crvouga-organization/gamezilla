@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DirectionPad } from '@pkgs/game-board-ui-client-ts/direction-pad';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { DirectionPad } from '@product/game-board-ui-client/direction-pad';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

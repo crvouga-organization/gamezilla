@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { NOTIFICATIONS_QUERIES } from '@libs/notifications-shared-ts/notifications-active-query';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import sql from '@platform/sql-shared/sql';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notifications-active-query';
 import { openNotificationsEngine } from './notifications-engine';
 import { notificationIdOf, seedNotification } from './seed-notifications';
 

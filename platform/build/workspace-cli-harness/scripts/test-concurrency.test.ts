@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { testConcurrency } from '@pkgs/os-server-ts/test-concurrency';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { testConcurrency } from '@platform/os-server/test-concurrency';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import { $ } from 'bun';
 import fc from 'fast-check';
 import { asRecord, asStringMap, requiredField } from './json-checks';
@@ -19,7 +19,7 @@ function scriptsOf(manifestPath: string): Readonly<Record<string, string>> {
 // regression: local-verify-product-contract-concurrency
 test('product unit shards respect local test concurrency', async () => {
   const scripts = scriptsOf(
-    join(import.meta.dirname, '../../../apps/product-ts/package.json')
+    join(import.meta.dirname, '../../../../apps/stack/package.json')
   );
   // regression: retired-model-tasks-in-coverage
   const shards = Object.entries(scripts).filter(
@@ -28,11 +28,11 @@ test('product unit shards respect local test concurrency', async () => {
   expect(shards.some(([name]) => name === 'test')).toBe(true);
   for (const [, command] of shards)
     expect(command).toContain(
-      '--max-concurrency=$(bun ../../pkgs/os-server-ts/src/test-concurrency.ts)'
+      '--max-concurrency=$(bun ../../platform/system/os-server/src/test-concurrency.ts)'
     );
   const cli = join(
     import.meta.dirname,
-    '../../../pkgs/os-server-ts/src/test-concurrency.ts'
+    '../../../system/os-server/src/test-concurrency.ts'
   );
   const local = await $`printf %s $(bun ${cli} 2)`
     .env(localVerifyEnv({}))
@@ -40,9 +40,9 @@ test('product unit shards respect local test concurrency', async () => {
   expect(local.stdout.toString()).toBe('1');
   expect(testConcurrency({}, 2)).toBe(2);
   expect(testConcurrency({ CI: 'true' }, 2)).toBe(2);
-  for (const path of ['apps/product-ts', 'pkgs/quint-server-ts']) {
+  for (const path of ['apps/stack', 'platform/spec-languages/quint-server']) {
     const packageScripts = scriptsOf(
-      join(import.meta.dirname, '../../..', path, 'package.json')
+      join(import.meta.dirname, '../../../..', path, 'package.json')
     );
     expect(packageScripts['test']).toContain('test-concurrency.ts)');
   }

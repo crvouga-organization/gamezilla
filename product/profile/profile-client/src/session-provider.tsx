@@ -1,5 +1,5 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

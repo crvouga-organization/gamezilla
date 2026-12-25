@@ -1,9 +1,9 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { catalogueSources } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import type { SubServer } from '@libs/sub-shared-ts/server';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
-import { getOperationObjects } from '@pkgs/sync-engine-server-ts/operation-objects';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { getOperationObjects } from '@platform/sync-engine-server/operation-objects';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { SubServer } from '@product/app-module-shared/server';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import { catalogueSources } from '@product/puzzle-import-shared/catalogue-load';
 import { createCatalogueLoadConsumer } from './catalogue-load-consumer';
 import {
   catalogueSourceRunner,

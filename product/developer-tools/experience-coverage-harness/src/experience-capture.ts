@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem clock
 
 import { join } from 'node:path';
-import type { ScreenReport } from '@pkgs/experience-harness-ts/screen-report';
 import type { Browser } from '@playwright/test';
+import type { ScreenReport } from '@product/experience-harness/screen-report';
 import {
   captureStoryFrame,
   closeWorkerPage,

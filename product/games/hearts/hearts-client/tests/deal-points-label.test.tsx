@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
 import { byTestId, renderBoard } from './render';
 
 // regression: hearts-taken-score-unit-ambiguous

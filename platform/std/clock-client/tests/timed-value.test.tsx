@@ -1,8 +1,8 @@
 // regression: grace-end-never-reached-open-screen
 import { describe, expect, test } from 'bun:test';
-import { ClockProvider, createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { ClockProvider, createTimedValue } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { render } from '@solidjs/testing-library';
 import type { Accessor } from 'solid-js';
 

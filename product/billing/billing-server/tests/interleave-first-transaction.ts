@@ -1,4 +1,4 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export function interleaveFirstTransaction(
   db: SqlClient,

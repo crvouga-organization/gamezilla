@@ -1,7 +1,7 @@
-import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 
 const registry = await APP.mutations();
 

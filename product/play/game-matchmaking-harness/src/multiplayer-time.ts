@@ -1,7 +1,7 @@
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export async function runScheduledSweep(s: ProductHarness): Promise<void> {
   await drainAndNotifyOutbox({

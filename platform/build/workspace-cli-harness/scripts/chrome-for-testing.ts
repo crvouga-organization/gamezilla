@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
+} from '@platform/ui-testing-bun-webview-server/chrome-for-testing';
 
 function main(): void {
   const where = spawnSync('mise', ['where', CHROME_FOR_TESTING_TOOL], {

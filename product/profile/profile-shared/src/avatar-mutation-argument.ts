@@ -1,7 +1,7 @@
 import {
   type ContentRules,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { parseAvatarConfig, serializeAvatarConfig } from './avatar-config';
 import { approvedChoicesForStyle } from './avatar-style-choices';

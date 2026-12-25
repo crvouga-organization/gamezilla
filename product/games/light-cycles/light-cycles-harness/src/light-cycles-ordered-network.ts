@@ -4,9 +4,9 @@ import type {
   FlowKey,
   Network,
   NetworkFaults,
-} from '@pkgs/harness-root-shared-ts/network-state';
-import { RELIABLE_NETWORK } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@platform/test-runtime-shared/network-state';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 type Random = ReturnType<Session['ports']['rng']['fork']>;
 type SendOptions = Parameters<Network['send']>[3];

@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import type { Value } from '@platform/sql-shared/sql';
 import type { SqlDumpValue } from './types';
 
 const MAX_CELL_NODES = 1_000_000;

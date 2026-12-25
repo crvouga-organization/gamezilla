@@ -1,25 +1,25 @@
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { recordAudioFailure } from '@pkgs/sounds-shared-ts/audio-failure';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { recordAudioFailure } from '@platform/sounds-shared/audio-failure';
 import type {
   PlayableAudioPlayer,
   PlayFromStartHandle,
-} from '@pkgs/sounds-shared-ts/play-from-start';
-import { createPlayFromStart } from '@pkgs/sounds-shared-ts/play-from-start';
+} from '@platform/sounds-shared/play-from-start';
+import { createPlayFromStart } from '@platform/sounds-shared/play-from-start';
 import type {
   AudioPlayerHandle,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
+} from '@platform/sounds-shared/ports';
 import type {
   PlaySoundOptions,
   SoundEngine,
-} from '@pkgs/sounds-shared-ts/sound-engine';
-import { createSoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-engine';
+import { createSoundEngine } from '@platform/sounds-shared/sound-engine';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import {
   type FeedbackEventId,
   type SoundId,
   sounds,
-} from '@pkgs/sounds-shared-ts/sounds.generated';
+} from '@platform/sounds-shared/sounds.generated';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

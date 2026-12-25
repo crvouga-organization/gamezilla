@@ -1,32 +1,32 @@
 import { expect, test } from 'bun:test';
-import {
-  type OptimisticCommandPort,
-  type OptimisticReadPort,
-  runOptimisticMove,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
-import {
-  applyOptimisticGame,
-  createOptimisticMatchmaking,
-} from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
-import type { MatchRoomMovePort } from '@libs/game-matchmaking-client-ts/optimistic-search-requests';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  MATCH_GAME_KEY,
-  type MatchRoomGame,
-  SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import type {
   CommandReceipt,
   CommandResult,
   RoomStatus,
-} from '@pkgs/room-root-client-ts/room-client';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-client/room-client';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  type OptimisticCommandPort,
+  type OptimisticReadPort,
+  runOptimisticMove,
+} from '@product/game-matchmaking-client/optimistic-commands';
+import {
+  applyOptimisticGame,
+  createOptimisticMatchmaking,
+} from '@product/game-matchmaking-client/optimistic-matchmaking';
+import type { MatchRoomMovePort } from '@product/game-matchmaking-client/optimistic-search-requests';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  MATCH_GAME_KEY,
+  type MatchRoomGame,
+  SubmitMatchMove,
+} from '@product/game-matchmaking-shared/match-room';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {

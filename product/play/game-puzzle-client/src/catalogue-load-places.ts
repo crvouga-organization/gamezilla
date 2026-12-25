@@ -1,4 +1,4 @@
-import { defineScreenPlaces } from '@pkgs/turn-game-client-ts/screen-places';
+import { defineScreenPlaces } from '@product/turn-game-client/screen-places';
 
 export type CatalogueLoadJobStatus =
   | 'adding'

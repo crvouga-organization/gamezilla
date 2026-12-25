@@ -2,11 +2,11 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   changePlan,
   startCheckout,
-} from '@pkgs/sync-engine-harness-ts/operation-contracts';
+} from '@platform/sync-engine-harness/operation-contracts';
 import {
   claimDueOperations,
   finishOperation,
-} from '@pkgs/sync-engine-server-ts/operation-store';
+} from '@platform/sync-engine-server/operation-store';
 import { present } from './operation-world-fixture';
 import {
   open,

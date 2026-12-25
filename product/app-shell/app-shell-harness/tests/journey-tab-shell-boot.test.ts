@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { confirmSignedIn } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { confirmSignedIn } from '@product/app-shell-harness/journey-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 
 // regression: journey-tab-shell-tapped-under-boot-overlay
 test('a relaunched device is not tapped until its boot overlay is gone', async () => {

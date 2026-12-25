@@ -1,11 +1,11 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { PuzzleContentFrame } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
-import { sokobanCues } from '@libs/sokoban-shared-ts/sokoban-cues';
-import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
+import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
+import { sokobanCues } from '@product/sokoban-shared/sokoban-cues';
+import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
 import { sokobanLesson } from './sokoban-lesson';
 import { preloadRoomPuzzles, useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';

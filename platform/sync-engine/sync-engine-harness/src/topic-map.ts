@@ -1,7 +1,7 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
 import { NOTES_ALL_TOPIC, roomTopic, userTopic } from './topics';
 
 async function ownerFriendTopics(

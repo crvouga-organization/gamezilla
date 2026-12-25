@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { inMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { joinMultiplayerSpace } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { sharedSpecificationNeeds } from '@libs/games-harness-ts/game-conformance';
-import { Given, Then } from '@libs/harness-ts/define';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+import { inMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
+import { joinMultiplayerSpace } from '@product/game-matchmaking-harness/multiplayer-board';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { sharedSpecificationNeeds } from '@product/game-plugins-harness/game-conformance';
+import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { Given, Then } from '@product/test-world-harness/define';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import {
   chosen,
   current,

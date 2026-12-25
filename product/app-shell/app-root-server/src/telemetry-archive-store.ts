@@ -1,7 +1,7 @@
-import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { S3SecretName } from '@pkgs/object-store-s3-shared-ts/s3-config';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { S3SecretName } from '@platform/object-store-s3-shared/s3-config';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { appObjectStoreRootPrefix } from '@product/infra-storage-shared/scope';
 import { lazyS3ObjectStore } from './lazy-object-store';
 
 export type TelemetryArchiveEnv = Readonly<Record<string, string | undefined>>;

@@ -1,15 +1,15 @@
-import styles from '@pkgs/game-ui-client-ts/game-menu-screen/game-menu-screen.module.css';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import type { MainMenuItem } from '@pkgs/ui-root-client-ts/main-menu-item-row';
-import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { ChevronRightIcon } from '@platform/ui-client/icons';
+import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
+import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import {
   type StateSubject,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.module.css';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, createMemo, For, Show } from 'solid-js';

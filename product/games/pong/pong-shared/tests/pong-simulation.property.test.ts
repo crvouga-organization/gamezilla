@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { pongBot } from '@libs/pong-shared-ts/pong-bot';
-import { pongCodec } from '@libs/pong-shared-ts/pong-codec';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { pongBot } from '@product/pong-shared/pong-bot';
+import { pongCodec } from '@product/pong-shared/pong-codec';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   initialPongState,
   type PongInput,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 import fc from 'fast-check';
 import { pongSimulation } from './pong-fixture';
 

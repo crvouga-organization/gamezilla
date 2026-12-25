@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
-import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, join } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 import {
   compareCheckpoint,
   isContiguousNext,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/push-applied';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 
 const NAMES_PER_READ = 200;
 const NAMES_PER_WRITE = 100;

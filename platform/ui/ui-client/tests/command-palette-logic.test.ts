@@ -5,33 +5,33 @@ import {
   groupPaletteRows,
   RECENT_SECTION_TITLE,
   selectableRows,
-} from '@pkgs/ui-root-client-ts/command-palette-filter';
+} from '@platform/ui-client/command-palette-filter';
 import {
   formatShortcutToken,
   shortcutTokens,
-} from '@pkgs/ui-root-client-ts/command-palette-kbd';
+} from '@platform/ui-client/command-palette-kbd';
 import {
   findCommandForShortcut,
   matchOpenShortcut,
-} from '@pkgs/ui-root-client-ts/command-registry-shortcuts';
+} from '@platform/ui-client/command-registry-shortcuts';
 import {
   highlightSegments,
   rangesOfMatch,
-} from '@pkgs/ui-root-client-ts/highlighted-text';
-import type { RegisteredCommand } from '@pkgs/ui-root-client-ts/types';
+} from '@platform/ui-client/highlighted-text';
+import type { RegisteredCommand } from '@platform/ui-client/types';
 import {
   commandSearchText,
   isCommandEnabled,
   isCommandVisible,
   normalizeShortcut,
-} from '@pkgs/ui-root-client-ts/types';
+} from '@platform/ui-client/types';
 import {
   clampPaletteSelection,
   nextPaletteSelection,
-} from '@pkgs/ui-root-shared-ts/command-palette-keyboard';
-import { fuzzyMatch, mergeRanges } from '@pkgs/ui-root-shared-ts/fuzzy-match';
-import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
-import { isMacPlatform } from '@pkgs/ui-root-shared-ts/match';
+} from '@platform/ui-shared/command-palette-keyboard';
+import { fuzzyMatch, mergeRanges } from '@platform/ui-shared/fuzzy-match';
+import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
+import { isMacPlatform } from '@platform/ui-shared/match';
 
 function cmd(
   id: string,

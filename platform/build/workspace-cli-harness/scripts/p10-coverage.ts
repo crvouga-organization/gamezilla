@@ -40,7 +40,8 @@ export type CoverageReport = {
   readonly rules: CoverageSource['rules'];
 };
 
-export const COVERAGE_FILE = 'libs/tools-harness-ts/p10-coverage.json';
+export const COVERAGE_FILE =
+  'platform/build/workspace-cli-harness/p10-coverage.json';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

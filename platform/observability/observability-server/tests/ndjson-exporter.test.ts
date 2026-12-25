@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
-import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+} from '@platform/object-store-shared/interface';
 import {
   NdjsonSpanExporter,
   segmentKey,
-} from '@pkgs/observability-runtime-shared-ts/ndjson-exporter';
+} from '@platform/observability-runtime-shared/ndjson-exporter';
+import { createNodeTelemetry } from '@platform/observability-server/node-node';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 function memoryStore(): ObjectStore {
   const values = new Map<string, Uint8Array>();

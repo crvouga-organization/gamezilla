@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Logger } from '@platform/logger-shared/logger';
 import type { PubSub, PubSubStatus } from './interface';
 import { decodePayload, encodePayload } from './payload';
 import { PubSubClosedError } from './pubsub-closed-error';

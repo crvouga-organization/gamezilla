@@ -1,11 +1,11 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   GameBots,
   GameRecordMetadata,
   GameRules,
   GameSide,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   configureQuoridor,
   decodeQuoridor,

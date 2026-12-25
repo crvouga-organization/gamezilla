@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { xyToSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { cellAt, squareAt } from '@pkgs/chess-board-root-shared-ts/board-box';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { xyToSquare } from '@product/chess-board-core-shared/geometry';
+import { cellAt, squareAt } from '@product/chess-board-shared/board-box';
 import {
   avatarTransform,
   createHoverSquare,
@@ -9,8 +10,7 @@ import {
   handoverTransform,
   TOUCH_BASE_ANCHOR,
   TOUCH_ZOOM,
-} from '@pkgs/chess-board-root-shared-ts/piece-drag';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/chess-board-shared/piece-drag';
 import fc from 'fast-check';
 
 function styleWrites(el: HTMLElement, run: () => void): number {

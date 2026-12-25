@@ -1,20 +1,19 @@
 import { expect, test } from 'bun:test';
-
-import { battleshipGameShared } from '@libs/battleship-shared-ts/battleship-game';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   resolveBattleshipShot,
   battleshipRules as rules,
-} from '@libs/battleship-shared-ts/battleship-rules';
-import { rematchGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
-import { configuredGameSession } from '@libs/game-session-shared-ts/game-session-options';
-import { playGameSessionMove } from '@libs/game-session-shared-ts/game-session-play';
+} from '@product/battleship-shared/battleship-rules';
+import { rematchGameSession } from '@product/game-session-shared/game-session-configuration';
+import { configuredGameSession } from '@product/game-session-shared/game-session-options';
+import { playGameSessionMove } from '@product/game-session-shared/game-session-play';
 import {
   assertGameSessionPosition,
   gameSessionPositionAt,
-} from '@libs/game-session-shared-ts/game-session-position';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-position';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 
 const fleets = {
   white:

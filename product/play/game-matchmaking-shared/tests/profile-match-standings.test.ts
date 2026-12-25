@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   boardOf,
   finishedMatchOf,
@@ -6,8 +7,7 @@ import {
   matchGameIdOf,
   matchResultFor,
   matchSpeedOf,
-} from '@libs/game-matchmaking-shared-ts/profile-match-standings';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-shared/profile-match-standings';
 import fc from 'fast-check';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 

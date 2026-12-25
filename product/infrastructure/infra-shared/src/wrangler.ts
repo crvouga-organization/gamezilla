@@ -1,4 +1,4 @@
-import { resolveIdentityPlaceholders } from '@libs/product-identity-shared-ts/identity-placeholders';
+import { resolveIdentityPlaceholders } from '@product/product-identity-shared/identity-placeholders';
 import * as z from 'zod';
 import type { EnvFile } from './env-file';
 import { apiWorkerVars } from './env-file';
@@ -75,7 +75,7 @@ export function databasePlacement(databaseRegion: string): {
   const region = DATABASE_CLOUD_REGION[databaseRegion];
   if (region === undefined) {
     throw new Error(
-      `No cloud region is known for the database region '${databaseRegion}'; add it to DATABASE_CLOUD_REGION in libs/infra-shared-ts/src/wrangler.ts`
+      `No cloud region is known for the database region '${databaseRegion}'; add it to DATABASE_CLOUD_REGION in product/infrastructure/infra-shared/src/wrangler.ts`
     );
   }
   return { region };
@@ -90,12 +90,12 @@ function assertEnvAgnostic(base: WranglerConfig): void {
   }
   if ('placement' in base) {
     throw new Error(
-      'wrangler.toml must not set placement: it is derived from the database region in libs/infra-shared-ts/tofu/global.tfvars.json.'
+      'wrangler.toml must not set placement: it is derived from the database region in product/infrastructure/infra-shared/tofu/global.tfvars.json.'
     );
   }
   if ('env' in base || 'routes' in base || 'route' in base) {
     throw new Error(
-      'wrangler.toml must stay env-agnostic: no [env.*], routes or route (hostnames belong to libs/infra-shared-ts/tofu).'
+      'wrangler.toml must stay env-agnostic: no [env.*], routes or route (hostnames belong to product/infrastructure/infra-shared/tofu).'
     );
   }
 }

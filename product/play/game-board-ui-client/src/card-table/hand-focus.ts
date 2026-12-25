@@ -1,4 +1,4 @@
-import { moveFocus } from '@pkgs/ui-root-client-ts/move-focus';
+import { moveFocus } from '@platform/ui-client/move-focus';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, untrack } from 'solid-js';
 

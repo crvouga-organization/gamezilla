@@ -1,5 +1,5 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import type { Keyword } from '@platform/keyword-shared/keyword';
 
 export type KvRecord = AttributeState;
 

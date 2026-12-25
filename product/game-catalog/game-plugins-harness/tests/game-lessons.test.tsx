@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { SpeakingAvatarSpeaker } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
+import type { SpeakingAvatarSpeaker } from '@platform/ui-client/speaking-avatar';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { practiceControls, previewWallWithKeyboard } from './lesson-controls';
 import { mountMenu } from './lesson-menu';
 import { memoryProgress } from './lesson-progress-fixture';

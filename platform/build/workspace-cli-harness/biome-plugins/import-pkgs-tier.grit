@@ -2,7 +2,6 @@ language js
 
 file($body) where {
   $body <: or {
-    includes "libs/",
     includes "product/",
     includes "apps/"
   },
@@ -11,7 +10,7 @@ file($body) where {
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"](?:@(?:libs|product|apps)/|(?:\.\./)+(?:libs|product|apps)/)[^'\"]*['\"]$",
-    register_diagnostic(span=$src, message="pkgs/ must not import libs/ or apps/ (tier boundary). Platform packages depend only on platform packages.", severity="error")
+    $src <: r"^['\"](?:@(?:product|apps)/|(?:\.\./)+(?:product|apps)/)[^'\"]*['\"]$",
+    register_diagnostic(span=$src, message="platform/ must not import product/ or apps/ (tier boundary). Platform packages depend only on platform packages.", severity="error")
   }
 }

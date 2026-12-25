@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { Button } from '@platform/ui-client/button';
+import { explainedError } from '@platform/ui-client/mutation-outcome-unknown-error';
+import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { renderUi } from './render';

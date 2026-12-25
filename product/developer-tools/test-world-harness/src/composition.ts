@@ -1,26 +1,29 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { SubClient } from '@libs/sub-client-ts/client';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import type { RoomGrantsCtx, SubServer } from '@libs/sub-shared-ts/server';
-import type { EnvTime } from '@libs/sub-shared-ts/sync';
-import type { InhouseAuthProviderOptions } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
-import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  CatalogAction,
-  CatalogProperty,
-} from '@pkgs/harness-root-shared-ts/effect';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   RoomStorageTopicReplace,
   RoomStorageTopicSnapshot,
-} from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomActor, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { RoomActor, RoomState } from '@platform/room-shared/types';
+import type { InhouseAuthProviderOptions } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-module';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { ExternalReads } from '@platform/sync-engine-server/external-reads';
+import type {
+  CatalogAction,
+  CatalogProperty,
+} from '@platform/test-runtime-shared/effect';
+import type { Random } from '@platform/uuid-shared/create-id';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { SubClient } from '@product/app-module-client/client';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type {
+  RoomGrantsCtx,
+  SubServer,
+} from '@product/app-module-shared/server';
+import type { EnvTime } from '@product/app-module-shared/sync';
 
 import type { ProductHarness } from './harness';
 

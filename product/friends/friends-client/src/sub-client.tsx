@@ -1,5 +1,5 @@
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { defineSubClient } from '@product/app-module-client/client';
 import SessionProvider from './session-provider';
 
 const ProfileFriendsScreen = deferredComponent(

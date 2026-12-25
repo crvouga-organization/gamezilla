@@ -1,16 +1,19 @@
 import {
+  markSpaceQuiet,
+  spaceClientIsQuiet,
+} from '@product/spaces-client/space-quiet-registry';
+import { SpaceQuietRoomAttr } from '@product/spaces-shared/space-quiet';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
   actorUi,
   ensureActor,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import { minimizeSpace, spaceBarShown } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/test-world-harness/actor-ui';
 import {
-  markSpaceQuiet,
-  spaceClientIsQuiet,
-} from '@libs/spaces-client-ts/space-quiet-registry';
-import { SpaceQuietRoomAttr } from '@libs/spaces-shared-ts/space-quiet';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+  minimizeSpace,
+  spaceBarShown,
+} from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   addPersonToSpace,
   openSpacePersonPicker,

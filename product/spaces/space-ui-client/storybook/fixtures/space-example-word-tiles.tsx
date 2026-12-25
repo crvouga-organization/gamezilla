@@ -1,22 +1,22 @@
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import { P } from '@platform/ui-client/text';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   TileRack,
   type TileRackTile,
-} from '@pkgs/game-board-ui-client-ts/tile-rack';
+} from '@product/game-board-ui-client/tile-rack';
 import {
   WordTileBoard,
   type WordTileBoardCell,
   type WordTileSquare,
-} from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { WordTileWorkspace } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
+} from '@product/game-board-ui-client/word-tile-board';
+import { WordTileWorkspace } from '@product/game-board-ui-client/word-tile-workbench';
 import type {
   SpaceGame,
   SpaceGameAction,
   SpaceGameSeat,
   SpacePerson,
-} from '@pkgs/space-ui-client-ts/space-types';
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 

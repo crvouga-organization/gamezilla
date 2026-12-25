@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { HandleFriendsNotificationsActionUseCase } from '@libs/friends-server-ts/handle-friends-notifications-action-use-case';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { HandleFriendsNotificationsActionUseCase } from '@product/friends-server/handle-friends-notifications-action-use-case';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const STAMP = '2026-10-01T00:00:00.000Z';
 

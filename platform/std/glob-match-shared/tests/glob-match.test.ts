@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import glob from '@pkgs/glob-match-shared-ts';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import glob from '@platform/glob-match-shared';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 test('catalog locales are captured and source exclusions match braces and globstars', () => {

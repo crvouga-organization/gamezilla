@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
-import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
+import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomEntry,
   useSpaceOpenRooms,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/spaces-client/space-open-rooms-store';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';

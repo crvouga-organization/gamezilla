@@ -1,4 +1,4 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
 import type { SubscriptionOffer } from './offer';
 import type { SubscriptionBilling } from './subscription';
 

@@ -4,9 +4,9 @@ import { join, resolve } from 'node:path';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
+} from '@platform/conformance-server/spec-locations';
+import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
 import {
   FEATURE_SUFFIX,
   PACKAGE_DIR,
@@ -151,20 +151,20 @@ export function allSpecs(): readonly string[] {
 }
 
 export const RELEASE_JOURNEYS: readonly string[] = [
-  'specs/journeys/first-opening.feature',
-  'specs/journeys/reopening.feature',
-  'specs/journeys/critical-journeys.feature',
+  'product/journeys/specs/first-opening.feature',
+  'product/journeys/specs/reopening.feature',
+  'product/journeys/specs/critical-journeys.feature',
 ];
 
 const RELEASE_PROBES = [
-  'specs/auth/sign-in.feature',
-  'specs/billing/payments.feature',
-  'specs/app-shell/connected-services.feature',
-  'specs/app-shell/reaching-the-app.feature',
-  'specs/app-shell/serving-people.feature',
-  'specs/app-shell/stored-files.feature',
-  'specs/spaces/live-updates.feature',
-  'specs/spaces/spaces.feature',
+  'product/auth/specs/sign-in.feature',
+  'product/billing/specs/payments.feature',
+  'product/app-shell/specs/connected-services.feature',
+  'product/app-shell/specs/reaching-the-app.feature',
+  'product/app-shell/specs/serving-people.feature',
+  'product/app-shell/specs/stored-files.feature',
+  'product/spaces/specs/live-updates.feature',
+  'product/spaces/specs/spaces.feature',
 ];
 
 export function scopedSpecs(cli: Cli): readonly string[] {

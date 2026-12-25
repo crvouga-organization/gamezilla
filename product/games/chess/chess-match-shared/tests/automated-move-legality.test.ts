@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { chooseChessMove } from '@libs/chess-rules-shared-ts/automated-move';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { chooseChessMove } from '@product/chess-match-shared/automated-move';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 

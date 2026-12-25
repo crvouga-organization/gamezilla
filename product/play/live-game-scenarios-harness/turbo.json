@@ -4,18 +4,18 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-session-harness-ts#src",
-        "@libs/game-session-shared-ts#src",
-        "@libs/game-simulation-shared-ts#src",
-        "@libs/realtime-scenarios-harness-ts#src",
-        "@libs/spaces-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/room-root-harness-ts#src",
-        "@pkgs/room-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-harness#src",
+        "@platform/room-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@product/game-session-harness#src",
+        "@product/game-session-shared#src",
+        "@product/game-simulation-shared#src",
+        "@product/space-realtime-scenarios-harness#src",
+        "@product/spaces-shared#src"
       ]
     }
   }

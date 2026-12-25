@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/auth-root-harness-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src"
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/sign-in-harness#src"
       ]
     }
   }

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { puzzleRectangle } from '@libs/chess-puzzle-client-ts/puzzle-rectangle.example';
+import { puzzleRectangle } from '@product/chess-puzzle-client/puzzle-rectangle.example';
 
 function fixture() {
   const outer = document.createElement('div');

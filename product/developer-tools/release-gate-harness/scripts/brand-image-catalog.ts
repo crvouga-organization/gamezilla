@@ -8,8 +8,8 @@ import {
   objectOf,
   optional,
   parseChecked,
-} from '@libs/tools-harness-ts/checked-shape';
-import type { BrandImageArtifact } from '@libs/ui-identity-harness-ts/artwork';
+} from '@platform/workspace-cli-harness/checked-shape';
+import type { BrandImageArtifact } from '@product/ui-identity-harness/artwork';
 
 const directory = join(import.meta.dirname, '../brand/web-image-artifacts');
 

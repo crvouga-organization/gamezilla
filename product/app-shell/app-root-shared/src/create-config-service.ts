@@ -1,4 +1,4 @@
-import type { ConfigService } from '@libs/auth-shared-ts/config-service-types';
+import type { ConfigService } from '@product/auth-shared/config-service-types';
 
 import { getServerBaseUrl } from './api-servers';
 

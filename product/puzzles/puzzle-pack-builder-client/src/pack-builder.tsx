@@ -1,24 +1,24 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type ContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
+} from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import {
   type ContentText,
   useContentText,
-} from '@libs/moderation-client-ts/use-content-text';
-import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
-import { useContentPlace } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+} from '@product/moderation-client/use-content-text';
+import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
+import { useContentPlace } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import {
   type BuilderInput,
   useContentAuthorWorkspace,
-} from '@libs/puzzle-draft-client-ts/use-content-author-workspace';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { useContentAuthorPublication } from '@libs/puzzle-publication-client-ts/author-publication';
-import type { PackGap } from '@libs/puzzle-publication-client-ts/content-publication-steps';
-import { BuilderWorkspace } from '@libs/puzzle-workspace-client-ts/builder-workspace';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/puzzle-draft-client/use-content-author-workspace';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
+import { useContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
+import type { PackGap } from '@product/puzzle-publication-client/content-publication-steps';
+import { BuilderWorkspace } from '@product/puzzle-workspace-client/builder-workspace';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { ContentPackEditor } from './content-pack-editor';
 import { ContentPackRemoval } from './content-pack-items';

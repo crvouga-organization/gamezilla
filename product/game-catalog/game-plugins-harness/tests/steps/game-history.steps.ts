@@ -3,13 +3,13 @@ import {
   gameHistoryStatistics,
   openGameHistory,
   reviewGameSessionMove,
-} from '@libs/game-session-harness-ts/game-history-actions';
-import { switchSpaceGame } from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/game-session-harness/game-history-actions';
+import { switchSpaceGame } from '@product/game-session-harness/game-navigation';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/game-session-lineup';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { inSpace } from './game-session-set-up-world';
 import {
   anotherTurnGame,

@@ -1,7 +1,7 @@
 // @io-wall-ok process locale
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 
 const ansi = {
   reset: '\x1b[0m',

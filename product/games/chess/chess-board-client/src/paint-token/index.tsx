@@ -1,6 +1,6 @@
-import type { ChessBoardPaintKind } from '@pkgs/chess-board-core-shared-ts/probe';
-import { chessBoardPaintToken } from '@pkgs/chess-board-core-shared-ts/probe';
-import { COMPONENT_IDS_ENABLED } from '@pkgs/ui-root-shared-ts/component-id';
+import { COMPONENT_IDS_ENABLED } from '@platform/ui-shared/component-id';
+import type { ChessBoardPaintKind } from '@product/chess-board-core-shared/probe';
+import { chessBoardPaintToken } from '@product/chess-board-core-shared/probe';
 import type { JSX } from '@solidjs/web';
 
 import styles from '../chess-board/chess-board.module.css';

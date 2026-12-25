@@ -1,9 +1,9 @@
+import { t } from '@lingui/core/macro';
+import type { MoveFact } from '@product/chess-companion-shared/move-facts';
 import {
   forkedNames,
   pieceName,
-} from '@libs/chess-study-client-ts/chess-move-words';
-import { t } from '@lingui/core/macro';
-import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+} from '@product/chess-study-client/chess-move-words';
 import type { Lines } from './chess-companion-names';
 
 type Told = { readonly topic: string; readonly lines: Lines };

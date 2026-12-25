@@ -1,6 +1,4 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   followTrail,
   lookForTrail,
@@ -13,7 +11,9 @@ import {
   trailKind,
   trailPreservation,
   trailRead,
-} from '@libs/runtime-harness-ts/privacy-retention';
+} from '@product/app-shell-harness/privacy-retention';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   "a recovery copy has {actor}'s active account and personal data",

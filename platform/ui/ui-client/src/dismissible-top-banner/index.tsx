@@ -1,7 +1,7 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { iconSize } from '@platform/ui-shared/sizes';
 import { type JSX, Portal } from '@solidjs/web';
 import { createEffect, dynamicComponent, Show, useContext } from 'solid-js';
 import { Button } from '../button/index';

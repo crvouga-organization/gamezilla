@@ -1,25 +1,25 @@
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { gameSessionCreatorCan } from '@libs/game-session-shared-ts/game-session-creator-permission';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  type SpaceOpenRoomEntry,
-  useSpaceOpenRoomEntry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   useClock,
   useOptionalFramePort,
   useOptionalVisibilityPort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useTurnRules } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { useCreateId } from '@platform/uuid-client/solid';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { gameSessionCreatorCan } from '@product/game-session-shared/game-session-creator-permission';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  type SpaceOpenRoomEntry,
+  useSpaceOpenRoomEntry,
+} from '@product/spaces-client/space-open-rooms-store';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useTurnRules } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

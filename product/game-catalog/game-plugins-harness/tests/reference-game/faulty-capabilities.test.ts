@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import type {
-  ReadGameRecord,
-  TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import type {
   GameRecordMetadata,
   HistoryCapability,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type {
+  ReadGameRecord,
+  TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
 import { present } from '../present-value';
 import {
   COUNTING_RACE_CLIENT,

@@ -1,6 +1,6 @@
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
 
 const SEALED_RESULT_FILE = 'result.sealed';
 

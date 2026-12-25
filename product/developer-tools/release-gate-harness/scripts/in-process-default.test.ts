@@ -1,12 +1,15 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { harnessHost, resolveHarnessMode } from '@libs/harness-ts/mode';
-import { jsonRecordField } from '@libs/tools-harness-ts/json-fields';
-import { GATE_TEST_SCRIPTS } from '@libs/tools-harness-ts/test-scripts';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
+import { jsonRecordField } from '@platform/workspace-cli-harness/json-fields';
+import { GATE_TEST_SCRIPTS } from '@platform/workspace-cli-harness/test-scripts';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
+import {
+  harnessHost,
+  resolveHarnessMode,
+} from '@product/test-world-harness/mode';
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 
 test('the product harness defaults to the in-process host', () => {
   for (const env of [

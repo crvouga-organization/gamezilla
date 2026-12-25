@@ -1,6 +1,6 @@
-import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import { resolveSpaceHostProfileId } from '@libs/spaces-shared-ts/resolve-space-host-profile-id';
+import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { resolveSpaceHostProfileId } from '@product/spaces-shared/resolve-space-host-profile-id';
 import { type Accessor, createMemo } from 'solid-js';
 import { SpaceField, useSpaceColumns } from './use-space-column';
 

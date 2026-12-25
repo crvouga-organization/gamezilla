@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+import { present } from '@platform/assert-shared/present';
+import type { Random } from '@platform/uuid-shared/create-id';
 
 export const DEFAULT_AVATAR_STYLE = 'funEmoji';
 

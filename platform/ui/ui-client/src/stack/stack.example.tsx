@@ -3,15 +3,15 @@ import type {
   Justify,
   MinHeight,
   SelfAlign,
-} from '@pkgs/ui-root-client-ts/layout-props';
+} from '@platform/ui-client/layout-props';
 import {
   Stack,
   StackHorizontal,
   StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { SPACE_TOKENS } from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { Text } from '@platform/ui-client/text';
+import { SPACE_TOKENS } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

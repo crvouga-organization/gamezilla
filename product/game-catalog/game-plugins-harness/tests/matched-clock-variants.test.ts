@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  decodeTurnTimes,
-  encodeTurnTime,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import {
-  isTurnHarnessGame,
-  type TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import {
   createTurnGames,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  decodeTurnTimes,
+  encodeTurnTime,
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  isTurnHarnessGame,
+  type TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
 import { present } from './present-value';
 
 const games = createTurnGames(HARNESS_GAMES.map((g) => g.shared.registration));

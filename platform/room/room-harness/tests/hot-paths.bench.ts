@@ -1,18 +1,18 @@
 // @io-wall-ok clock
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
+import type { Message } from '@platform/message-shared/message';
+import { RoomClient } from '@platform/room-client/room-client';
 import {
   AddOne,
   gameRoomModule,
   TallyChanged,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+} from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
 import {
   canonicalRoomJson,
   hashRoomState,
-} from '@pkgs/room-root-shared-ts/hash-room-state';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/hash-room-state';
+import type { RoomState } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import { FakeTransport } from './fake-transport';
 import { MemoryRoomStorage } from './memory-room-storage';
 import { CountingClientStorage } from './memory-storage';

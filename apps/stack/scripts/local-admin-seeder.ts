@@ -1,13 +1,13 @@
-import { AccountProvisioningService } from '@libs/auth-shared-ts/account-provisioning';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import type {
   DatabaseSeeder,
   DatabaseSeederContext,
-} from '@pkgs/db-migrate-shared-ts/database-seeder';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/db-seed-shared/database-seeder';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
+import { AccountProvisioningService } from '@product/auth-shared/account-provisioning';
 import type { LocalAdminIdentity } from './local-admin-accounts';
 
 export class LocalAdminSeeder implements DatabaseSeeder {

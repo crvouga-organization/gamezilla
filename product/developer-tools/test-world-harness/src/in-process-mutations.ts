@@ -1,11 +1,11 @@
-import type { TestMutationVerdict } from '@libs/app-root-shared-ts/test-mutations';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { awaitMutationVerdict } from '@platform/sync-engine-client/mutation-status';
+import type { TestMutationVerdict } from '@product/app-root-shared/test-mutations';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { deviceMutationEnv } from '@libs/auth-shared-ts/device-mutation-env';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { awaitMutationVerdict } from '@pkgs/sync-engine-client-ts/mutation-status';
+} from '@product/auth-shared/auth-storage-keys';
+import { deviceMutationEnv } from '@product/auth-shared/device-mutation-env';
 import type { Harness } from './create-harness';
 import type { DeviceMutations } from './webview-mutations';
 

@@ -1,7 +1,7 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
 
 export const SPACE_ROOM_COMPOSER = deferredModule(
-  () => import('@libs/spaces-shared-ts/load-game-plugins')
+  () => import('@product/spaces-shared/load-game-plugins')
 );
 
 export const preloadSpaceRoomComposer = SPACE_ROOM_COMPOSER.load;

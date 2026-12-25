@@ -1,6 +1,6 @@
-import { uploadCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import type { useMutationOutcome } from '@pkgs/sync-engine-client-ts/create-query';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import type { useMutationOutcome } from '@platform/sync-engine-client/create-query';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 
 export type SourceUploadOutcome = NonNullable<
   ReturnType<

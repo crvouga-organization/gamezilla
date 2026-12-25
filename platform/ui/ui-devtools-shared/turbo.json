@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/assert-root-shared-ts#src"]
+      "dependsOn": ["@platform/assert-shared#src"]
     }
   }
 }

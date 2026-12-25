@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FriendProfileHeader } from '@libs/friends-client-ts/friend-profile-header';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FriendProfileHeader } from '@product/friends-client/friend-profile-header';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 

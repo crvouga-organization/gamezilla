@@ -1,14 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type {
   SpaceJoinLocalRow,
   SpaceJoinSnapshot,
-} from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
-import { resolveSpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/resolve-space-join-snapshot';
+import { resolveSpaceJoinSnapshot } from '@product/spaces-shared/resolve-space-join-snapshot';
 import { type Accessor, createMemo, createUniqueId } from 'solid-js';
 import { useSpacePresence } from './public-use-space-presence';
 import { useIsFriendOfHostLocal } from './use-is-friend-of-host-local';

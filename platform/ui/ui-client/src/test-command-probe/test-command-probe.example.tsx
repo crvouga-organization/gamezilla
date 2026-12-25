@@ -1,5 +1,5 @@
-import { TestCommandProbe } from '@pkgs/ui-root-client-ts/test-command-probe';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { TestCommandProbe } from '@platform/ui-client/test-command-probe';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

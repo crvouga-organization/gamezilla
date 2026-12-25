@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleNavIntent } from '@libs/game-puzzle-shared-ts/puzzle-nav';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PuzzleNavIntent } from '@product/game-puzzle-shared/puzzle-nav';
 import {
   PUZZLE_NAV_INTENT,
   puzzleProgression,
   resolvePuzzleNavTarget,
-} from '@libs/game-puzzle-shared-ts/puzzle-nav';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-puzzle-shared/puzzle-nav';
 import fc from 'fast-check';
 
 const SEED = 20260919;

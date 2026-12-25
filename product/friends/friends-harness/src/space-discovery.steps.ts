@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   lookForSpaces,
   turnSpaceDiscovery,
-} from '@libs/spaces-harness-ts/space-actions';
-import { spaceDiscoverable } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/space-actions';
+import { spaceDiscoverable } from '@product/spaces-harness/spaces-ui-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { spaceLinkForHost } from './spaces.steps';
 
 const SECOND_MS = 1_000;

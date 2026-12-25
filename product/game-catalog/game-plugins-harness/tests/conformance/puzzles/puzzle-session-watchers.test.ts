@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import {
   ClearPuzzlePlay,
   ClearPuzzleRecommendation,
@@ -11,9 +12,8 @@ import {
   SkipPuzzlePlay,
   StepBackPuzzlePlay,
   StepForwardPuzzlePlay,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { PUZZLE_MAX_RECOMMENDATIONS } from '@libs/game-puzzle-shared-ts/recommendations';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/play-messages';
+import { PUZZLE_MAX_RECOMMENDATIONS } from '@product/game-puzzle-shared/recommendations';
 import { forEveryTurnGame } from '../game-suite';
 import { apply, GUEST, idleSession, send, started } from './puzzle-room';
 import {

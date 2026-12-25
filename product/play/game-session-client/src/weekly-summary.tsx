@@ -1,6 +1,6 @@
-import { RESULT_POINTS } from '@libs/game-session-shared-ts/competition-results';
-import { Plural } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Plural } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { RESULT_POINTS } from '@product/game-session-shared/competition-results';
 import { createMemo } from 'solid-js';
 import type { standings } from './weekly-standings';
 

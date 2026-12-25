@@ -1,15 +1,15 @@
 // @io-wall-ok clock random
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   AmbientAccessError,
   trapAmbientAccess,
   withoutAmbientAccess,
-} from '@pkgs/harness-root-shared-ts/ambient-guard';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { createRngInternal } from '@pkgs/harness-root-shared-ts/rng';
-import { createVirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler-api';
-import { createTraceRecorder } from '@pkgs/harness-root-shared-ts/trace';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/test-runtime-shared/ambient-guard';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { createRngInternal } from '@platform/test-runtime-shared/rng';
+import { createVirtualScheduler } from '@platform/test-runtime-shared/scheduler-api';
+import { createTraceRecorder } from '@platform/test-runtime-shared/trace';
 import fc from 'fast-check';
 
 async function tieOrder(seed: number, tasks: number): Promise<number[]> {

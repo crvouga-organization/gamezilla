@@ -1,4 +1,4 @@
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 
 export function contentEditionAvailable(
   library: ContentLibrary,

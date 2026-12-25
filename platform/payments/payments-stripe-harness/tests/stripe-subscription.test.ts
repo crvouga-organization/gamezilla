@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 
 const offer: SubscriptionOffer = {
   product: {

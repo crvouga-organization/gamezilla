@@ -2,25 +2,25 @@ import { expect, test } from 'bun:test';
 import {
   gameHistoryStatistics,
   openGameHistory,
-} from '@libs/game-session-harness-ts/game-history-actions';
+} from '@product/game-session-harness/game-history-actions';
 import {
   gameHistoryReviewPosition,
   openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/game-history-review';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   finishingSimulationExample,
   restoreSharedSimulationAt,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
-import { pongHistoryResult } from '@libs/pong-harness-ts/pong-controls-view';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/simulation-fixtures';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@product/light-cycles-harness/light-cycles-harness-game';
+import { pongHistoryResult } from '@product/pong-harness/pong-controls-view';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 
 async function finishSharedSession(

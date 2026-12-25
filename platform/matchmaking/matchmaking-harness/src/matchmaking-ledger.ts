@@ -3,7 +3,7 @@ import type {
   JoinResult,
   LeaveResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
+} from '@platform/matchmaking-shared/types';
 import type { Wait, Wish } from './matchmaking-people';
 
 export type MatchmakingRule =

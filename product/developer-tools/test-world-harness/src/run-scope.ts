@@ -1,4 +1,4 @@
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';
 import { ACTOR_IDS } from './parameter-types';

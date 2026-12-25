@@ -1,5 +1,5 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { raw } from '@platform/sql-shared/sql';
 import {
   describeStorage,
   evaluateHotSeqScans,

@@ -1,4 +1,7 @@
-import type { GameRules, GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  GameRules,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
 
 export type HintedTurn = {
   readonly what: string;

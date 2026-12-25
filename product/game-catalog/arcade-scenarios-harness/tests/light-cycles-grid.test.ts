@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesStart } from '@libs/light-cycles-shared-ts/light-cycles-position';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesStart } from '@product/light-cycles-shared/light-cycles-position';
 import type {
   LightCyclesRider,
   LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { afterOneTick, gridOf } from '../src/light-cycles-grid';
 
 const step = createLightCyclesStep(lightCyclesConfig());

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { registerPrivacyConsumers } from '@libs/account-privacy-server-ts/privacy-consumers';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
 
 const roomsNotUsed = async (): Promise<never> => {
   throw new Error('this test never reaches a room');

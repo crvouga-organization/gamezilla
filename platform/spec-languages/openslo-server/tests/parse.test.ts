@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
 
 const FIXTURE = join(import.meta.dir, 'fixtures/note-delivery.openslo.yaml');
 

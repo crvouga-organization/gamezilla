@@ -1,5 +1,7 @@
 import { expect } from 'bun:test';
-import { givenMatchedStanding } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { givenMatchedStanding } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   computerHolds,
   everyoneHoldsTheirSeat,
@@ -7,7 +9,7 @@ import {
   ratingChanges,
   seatOf,
   seeksOpponent,
-} from '@libs/game-matchmaking-harness-ts/matched-game-seats';
+} from '@product/game-matchmaking-harness/matched-game-seats';
 import {
   command,
   gameCommand,
@@ -16,20 +18,18 @@ import {
   matchedGameOf,
   move,
   ownerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { givenGameSpace } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { givenGameSpace } from '@product/game-matchmaking-harness/opponent-seeking';
+import { heartsGameShared } from '@product/hearts-shared/hearts-game';
 import {
   decodeHearts,
   encodeHearts,
   HEARTS_SIDES,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/hearts-shared/hearts-position';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 const LEFT = 'hearts-matched:left';

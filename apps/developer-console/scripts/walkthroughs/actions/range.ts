@@ -1,8 +1,8 @@
-import { tapFindOpponent } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { rangeFixture } from '@libs/runtime-harness-ts/range-journey';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
 import { expect } from '@playwright/test';
+import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey';
+import { rangeFixture } from '@product/app-shell-harness/range-journey';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { accounts } from './people';
 import { queue } from './play';
 import { hosting } from './variants';

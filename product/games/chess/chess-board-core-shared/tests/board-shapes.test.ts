@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { BoardShape } from '@pkgs/chess-board-core-shared-ts/board-shapes';
+import type { BoardShape } from '@product/chess-board-core-shared/board-shapes';
 import {
   brushFromModifiers,
   toggleShape,
-} from '@pkgs/chess-board-core-shared-ts/board-shapes';
+} from '@product/chess-board-core-shared/board-shapes';
 
 describe('brushFromModifiers', () => {
   test('maps shift/alt/ctrl to brushes', () => {

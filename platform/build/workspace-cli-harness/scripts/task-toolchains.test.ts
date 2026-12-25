@@ -7,20 +7,20 @@ import {
   toolchainsFor,
 } from './task-toolchains';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test('a task that needs a pinned toolchain is paired with it, and nothing else is', () => {
   expect(toolchainsFor(['@product/x#test'])).toEqual([]);
   expect(
-    toolchainsFor(['@pkgs/db-schema-root-harness-ts#test']).map(
+    toolchainsFor(['@platform/db-schema-harness#test']).map((e) => e.directory)
+  ).toEqual(['platform/db/db-schema-harness']);
+  expect(
+    toolchainsFor(['@platform/room-formal-harness#test']).map(
       (e) => e.directory
     )
-  ).toEqual(['pkgs/db-schema-root-harness-ts']);
+  ).toEqual(['platform/room/room-formal-harness']);
   expect(
-    toolchainsFor(['@pkgs/room-formal-harness-ts#test']).map((e) => e.directory)
-  ).toEqual(['pkgs/room-formal-harness-ts']);
-  expect(
-    toolchainsFor(['@pkgs/room-formal-harness-ts#formal-nightly']).map(
+    toolchainsFor(['@platform/room-formal-harness#formal-nightly']).map(
       (e) => e.tools
     )
   ).toEqual([['http:apalache', 'java']]);
@@ -32,23 +32,26 @@ test('every toolchain directory pins its tools', () => {
 });
 
 test.each([
-  ['@pkgs/experience-coverage-harness-ts#test', ['http:chrome-for-testing']],
-  ['@pkgs/sync-engine-harness-ts#test', ['http:lean', 'http:apalache', 'java']],
-  ['@pkgs/sync-engine-harness-ts#formal-nightly', ['http:apalache', 'java']],
-  ['@pkgs/quint-server-ts#test', ['http:apalache', 'java']],
+  ['@product/experience-coverage-harness#test', ['http:chrome-for-testing']],
+  [
+    '@platform/sync-engine-harness#test',
+    ['http:lean', 'http:apalache', 'java'],
+  ],
+  ['@platform/sync-engine-harness#formal-nightly', ['http:apalache', 'java']],
+  ['@platform/quint-server#test', ['http:apalache', 'java']],
   ['//#task:verify:coverage', ['http:lean', 'http:apalache', 'java']],
 ])('%s installs its required tools from the root pins', (taskId, tools) => {
   expect(toolchainsFor([taskId])).toEqual([{ taskId, directory: '.', tools }]);
 });
 
 test('the Alloy launcher unit test uses fake Java paths', () => {
-  expect(toolchainsFor(['@pkgs/alloy-server-ts#test'])).toEqual([]);
+  expect(toolchainsFor(['@platform/alloy-server#test'])).toEqual([]);
 });
 
 test('infra tests install root tools on their executing shard and remain eligible for PRs', () => {
-  const taskId = '@libs/infra-server-ts#test';
+  const taskId = '@product/infra-server#test';
   expect(toolchainsFor([taskId])).toEqual([]);
-  expect(executionToolchainsFor(['@libs/infra-report-shared-ts#test'])).toEqual(
+  expect(executionToolchainsFor(['@product/infra-report-shared#test'])).toEqual(
     []
   );
   expect(executionToolchainsFor([taskId])).toEqual([

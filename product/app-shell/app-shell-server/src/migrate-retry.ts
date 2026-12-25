@@ -1,11 +1,11 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { IndexTimeoutResetError } from '@platform/db-indexes-postgres-shared/index-timeout';
+import type { Logger } from '@platform/logger-shared/logger';
 import {
   isPostgresTransientMigrateError,
   transientMigrateRetryReason,
-} from '@libs/db-server-ts/migrate-transient-errors';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+} from '@product/infra-database-server/migrate-transient-errors';
 import { remainingMigrationMs } from './index-deadline';
 
 const MIGRATE_RETRY_DELAYS_MS = [

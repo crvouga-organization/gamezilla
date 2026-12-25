@@ -1,16 +1,16 @@
-import { resolveProposal } from '@libs/word-tiles-shared-ts/word-tiles-authority';
+import { resolveProposal } from '@product/word-tiles-shared/word-tiles-authority';
 import {
   decodeHidden,
   encodeHidden,
-} from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import { playEncoded } from '@libs/word-tiles-shared-ts/word-tiles-play';
+} from '@product/word-tiles-shared/word-tiles-hidden';
+import { playEncoded } from '@product/word-tiles-shared/word-tiles-play';
 import {
   decodePosition,
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { WordTilesSeatCount } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { TILES } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+} from '@product/word-tiles-shared/word-tiles-position';
+import type { WordTilesSeatCount } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { TILES } from '@product/word-tiles-shared/word-tiles-tiles';
 import { createSignal, merge } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import type { WordTilesBoardViewProps } from './word-tiles-board-view';

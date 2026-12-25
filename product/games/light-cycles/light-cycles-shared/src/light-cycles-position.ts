@@ -1,4 +1,4 @@
-import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
 import { lightCyclesCodec } from './light-cycles-codec';
 import {
   LIGHT_CYCLES_SEATS,

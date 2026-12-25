@@ -1,11 +1,11 @@
-import type { Config } from '@pkgs/db-indexes-root-shared-ts/config';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import type { Config } from '@platform/db-indexes-shared/config';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
 import type {
   IndexInfo,
   OwnedMeta,
   WorkloadManifest,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 import type { HarnessDbOptions } from './db';
 import { HARNESS_STATS_EPOCH } from './db';
 

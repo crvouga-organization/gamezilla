@@ -1,10 +1,9 @@
 import { expect } from 'bun:test';
-
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { renameSpace } from '@libs/spaces-harness-ts/space-actions';
-import { cancelRenameSpace } from '@libs/spaces-harness-ts/space-name-rule-actions';
-import { spaceNameRefusalShown } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { renameSpace } from '@product/spaces-harness/space-actions';
+import { cancelRenameSpace } from '@product/spaces-harness/space-name-rule-actions';
+import { spaceNameRefusalShown } from '@product/spaces-harness/spaces-ui-reads';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   '{actor} has tried to rename the space to {string} and been told it is not allowed',

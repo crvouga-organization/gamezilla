@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   openGameSessions,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { selectedSetupMode } from '@libs/harness-ts/game-tiles';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/game-navigation';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { selectedSetupMode } from '@product/test-world-harness/game-tiles';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

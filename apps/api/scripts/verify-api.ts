@@ -37,11 +37,12 @@ async function probeApiHealth(): Promise<boolean> {
 
 function runIntegrationTests() {
   return ownGroup(
-    spawn(
-      'bun',
-      ['run', '--filter', '@apps/product-api-ts', 'test:integration'],
-      { cwd: REPO_ROOT, stdio: 'inherit', env: process.env, detached: true }
-    )
+    spawn('bun', ['run', '--filter', '@apps/api', 'test:integration'], {
+      cwd: REPO_ROOT,
+      stdio: 'inherit',
+      env: process.env,
+      detached: true,
+    })
   );
 }
 

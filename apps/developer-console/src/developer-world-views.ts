@@ -1,11 +1,14 @@
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   harnessPanelId,
   harnessPanels,
   resolveHarnessView,
   shownHarnessClient,
-} from '@pkgs/harness-console-shared-ts/harness-windows';
+} from '@platform/test-console-shared/harness-windows';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   applyConsoleNavPatch,
   buildConsoleSearch,

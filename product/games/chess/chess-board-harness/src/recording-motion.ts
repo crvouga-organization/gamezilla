@@ -1,10 +1,10 @@
-import { xyToSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { BoardOrientation } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   AnimateTransform,
   BoardMotionEnvironment,
-} from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+} from '@product/chess-board-client/testing/evidence';
+import { xyToSquare } from '@product/chess-board-core-shared/geometry';
+import type { BoardOrientation } from '@product/chess-board-core-shared/types';
 import { type Accessor, createSignal, untrack } from 'solid-js';
 
 const CELL = /^translate\((-?[\d.]+)cqw, (-?[\d.]+)cqw\)$/;

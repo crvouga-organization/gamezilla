@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { FrameStatusView } from '@libs/game-session-client-ts/game-frame-status-view';
-import type { FrameStatus } from '@libs/game-session-client-ts/game-frame-view-types';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FrameStatusView } from '@product/game-session-client/game-frame-status-view';
+import type { FrameStatus } from '@product/game-session-client/game-frame-view-types';
 
 import { screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

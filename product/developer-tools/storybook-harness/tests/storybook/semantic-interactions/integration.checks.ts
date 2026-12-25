@@ -1,4 +1,4 @@
-import { getBreakpoint } from '@pkgs/ui-root-shared-ts/breakpoints';
+import { getBreakpoint } from '@platform/ui-shared/breakpoints';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { expectUsableGeometry } from '../geometry-check';

@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import type {
   TopicMap,
   TopicMapCtx,
   TopicMapEntry,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   defineTopicMap,
   subscribeTables,
   topicsFromHeldRows,
   topicsFromWriteCapture,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import fc from 'fast-check';
 
 type Capture = Parameters<typeof topicsFromWriteCapture>[0]['capture'];

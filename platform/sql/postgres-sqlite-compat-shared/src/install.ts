@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { unsafe } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import { SQLITE_JSON_INSTALL_STATEMENTS } from './json-functions-sql';
 
 export type PostgresSqliteCompatSqlClient = {

@@ -1,48 +1,48 @@
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { liveSessionRunner } from '@libs/observatory-server-ts/live-session-runner';
-import { onlineNowRunner } from '@libs/observatory-server-ts/online-now-runner';
-import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
-import { watchLiveSessionExecutor } from '@libs/observatory-server-ts/watch-live-executor';
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { watchLiveSession } from '@libs/observatory-shared-ts/observatory-operations';
-import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
-import { OBSERVATORY_TABLES } from '@libs/observatory-shared-ts/tables';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import {
-  type AppPermission,
-  ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  DEFAULT_PERMISSION_POLICY,
-  permissionPolicyForAdmins,
-} from '@libs/permissions-shared-ts/permission-policy';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { mutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { mutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
 import {
   operationWireSchema,
   outcomeFromWire,
   validateSync,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
-import { withFrameworkRunners } from '@pkgs/sync-engine-server-ts/operation-query-runner';
-import { createOperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
-import { processMutationsBatch } from '@pkgs/sync-engine-server-ts/process-mutations-batch';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
+import { withFrameworkRunners } from '@platform/sync-engine-server/operation-query-runner';
+import { createOperationWorker } from '@platform/sync-engine-server/operation-worker';
+import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { liveSessionRunner } from '@product/observatory-server/live-session-runner';
+import { onlineNowRunner } from '@product/observatory-server/online-now-runner';
+import { UserObservatory } from '@product/observatory-server/user-observatory';
+import { watchLiveSessionExecutor } from '@product/observatory-server/watch-live-executor';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { watchLiveSession } from '@product/observatory-shared/observatory-operations';
+import { onlineNow } from '@product/observatory-shared/online-now-query';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
+import { OBSERVATORY_TABLES } from '@product/observatory-shared/tables';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import {
+  type AppPermission,
+  ROLE,
+} from '@product/permissions-shared/permission-catalog';
+import {
+  DEFAULT_PERMISSION_POLICY,
+  permissionPolicyForAdmins,
+} from '@product/permissions-shared/permission-policy';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const NOW_MS = Date.UTC(2026, 0, 1);
 const OPERATOR = 'operator-1';

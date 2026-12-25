@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alerts, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Alerts, Failure } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

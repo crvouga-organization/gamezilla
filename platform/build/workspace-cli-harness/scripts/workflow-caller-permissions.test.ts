@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isJsonRecord, jsonField } from './json-fields';
 
-const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
+const WORKFLOWS = join(import.meta.dirname, '../../../../.github/workflows');
 const LOCAL_PREFIX = './.github/workflows/';
 const RANK: Record<string, number> = { none: 0, read: 1, write: 2 };
 

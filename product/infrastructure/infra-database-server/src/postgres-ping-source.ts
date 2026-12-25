@@ -1,9 +1,10 @@
 // @io-wall-ok environment
-import { cliClock } from '@libs/db-shared-ts/cli-io';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplBunPostgres as SqlClientImplPostgresTcp } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import { raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';
+
+import { createLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplBunPostgres as SqlClientImplPostgresTcp } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { raw, unsafe } from '@platform/sql-shared/sql';
+import { cliClock } from '@product/infra-storage-shared/cli-io';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { fetchSecret } from './secret-io';
 
 export interface DatabasePingResult {

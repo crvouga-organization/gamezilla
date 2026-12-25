@@ -3,10 +3,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   ModerationProvider,
   useModeration,
-} from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import { moderationRulesOver } from '@libs/moderation-shared-ts/moderation-rules';
-import type { TeamRule } from '@libs/moderation-shared-ts/policy';
+} from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import { moderationRulesOver } from '@product/moderation-shared/moderation-rules';
+import type { TeamRule } from '@product/moderation-shared/policy';
 import { children, createRenderEffect, createRoot, flush } from 'solid-js';
 
 type RuleSource = ReturnType<typeof moderationRulesOver>;

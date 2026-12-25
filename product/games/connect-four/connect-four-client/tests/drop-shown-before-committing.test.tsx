@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ConnectFourBoard } from '@libs/connect-four-client-ts/connect-four-board';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ConnectFourBoard } from '@product/connect-four-client/connect-four-board';
 import {
   encodeConnectFour,
   newConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/connect-four-shared/connect-four';
 import { createSignal, flush } from 'solid-js';
 import { renderOnDevice, settled } from './render';
 

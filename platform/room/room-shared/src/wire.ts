@@ -1,5 +1,5 @@
-import { isNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
+import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
+import { isMessageEnvelope } from '@platform/message-shared/message';
 import type {
   LogEntry,
   RoomActor,

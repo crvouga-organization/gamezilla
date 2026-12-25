@@ -1,4 +1,4 @@
-import { identifyColors } from '@pkgs/chess-board-root-client-ts/testing/evidence';
+import { identifyColors } from '@product/chess-board-client/testing/evidence';
 import type { BoardWorld } from './board-world';
 import { readOptions } from './options-reads';
 import {

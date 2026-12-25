@@ -2,8 +2,8 @@
 import { chmodSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { command } from '@platform/os-server/setup-command';
+import { SetupError } from '@platform/os-server/tool-form';
 import {
   parseMobileIdentityJson,
   MOBILE_RELEASE_SPEC as spec,

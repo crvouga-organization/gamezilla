@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { bindSaveWaveSeal } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { bindSaveWaveSeal } from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const ACTOR = 'user_1';
 const LATER_CREATED_AT = '2026-06-01T14:00:00.000Z';

@@ -1,13 +1,13 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { RecommendedSpacesView } from '@libs/spaces-client-ts/recommended-spaces-section';
-import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { RecommendedSpacesView } from '@product/spaces-client/recommended-spaces-section';
+import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

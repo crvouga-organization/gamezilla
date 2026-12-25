@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { playReplays } from '@libs/scenario-player-harness-ts/play-replays';
+import { playReplays } from '@product/scenario-player-harness/play-replays';
 import type { Detection } from './detection-request';
 import type { Mutant } from './mutant';
 import { fileNameOf } from './mutant';

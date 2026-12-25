@@ -5,9 +5,9 @@ import {
   isActionRequired,
   mutationExecutorRegistry,
   requireAction,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { idParams, numberSchema } from './schema-fixture';
 
 function serverContract(name: string) {

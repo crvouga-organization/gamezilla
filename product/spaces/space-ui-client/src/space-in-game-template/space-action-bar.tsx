@@ -1,12 +1,12 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
 import {
   Maximize2Icon,
   Minimize2Icon,
   RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/icons';
+import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,

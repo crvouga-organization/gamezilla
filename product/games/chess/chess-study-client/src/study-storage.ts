@@ -1,10 +1,7 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import {
-  type KvStateSetter,
-  useKvOptional,
-} from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { KvStateCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { type KvStateSetter, useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { KvStateCodec } from '@platform/kv-shared/kv-state-codec';
 import { createSignal, onCleanup } from 'solid-js';
 import type { Entry } from './study-book';
 

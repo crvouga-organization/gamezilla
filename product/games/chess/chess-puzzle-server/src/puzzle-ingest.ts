@@ -1,7 +1,7 @@
-import { validatePuzzleRecord } from '@libs/chess-puzzle-shared-ts/puzzle-records';
-import type { PuzzleRejectionReason } from '@libs/chess-puzzle-shared-ts/puzzle-validation';
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { validatePuzzleRecord } from '@product/chess-puzzle-shared/puzzle-records';
+import type { PuzzleRejectionReason } from '@product/chess-puzzle-shared/puzzle-validation';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { puzzleTableRowOf } from './row';
 
 const PUZZLE_DUPLICATE_REASONS = ['duplicateId', 'duplicatePosition'] as const;

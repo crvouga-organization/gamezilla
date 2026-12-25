@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readCopiedText } from '@libs/game-session-harness-ts/puzzle-link';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { readCopiedText } from '@product/game-session-harness/puzzle-link';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

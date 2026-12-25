@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
+import { present } from '@platform/assert-shared/present';
+import { pongConfig } from '@product/pong-shared/pong-config';
 import {
   pongGameShared,
   pongPositionCodec,
-} from '@libs/pong-shared-ts/pong-game';
+} from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-state';
 
 const driver = present(
   pongGameShared.automation?.continuous,

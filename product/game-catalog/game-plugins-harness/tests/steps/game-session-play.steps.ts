@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { firstLegalMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { readGameSessionMoveList } from '@libs/game-session-harness-ts/game-session-reads';
-import { recordedMove } from '@libs/game-session-harness-ts/played-rules';
-import { Given, Then } from '@libs/harness-ts/define';
+import { firstLegalMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { readGameSessionMoveList } from '@product/game-session-harness/game-session-reads';
+import { recordedMove } from '@product/game-session-harness/played-rules';
+import { Given, Then } from '@product/test-world-harness/define';
 import { present } from '../present-value';
 import { chosen, current, toldOf } from './game-session-set-up-world';
 import {

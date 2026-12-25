@@ -1,8 +1,8 @@
-import type { Link } from '@libs/infra-shared-ts/infra-kinds';
+import type { Link } from '@product/infra-shared/infra-kinds';
 import type {
   NodeModel,
   StackModel,
-} from '@libs/infra-shared-ts/infra-model-types';
+} from '@product/infra-shared/infra-model-types';
 import { logoTile } from './infra-render-logo';
 import { esc, plural, resourceAnchor } from './infra-render-text';
 

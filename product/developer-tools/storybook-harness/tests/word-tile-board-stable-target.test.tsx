@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
-import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
+import { TileRack } from '@product/game-board-ui-client/tile-rack';
+import { WordTileBoard } from '@product/game-board-ui-client/word-tile-board';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush, untrack } from 'solid-js';
 import { renderUi as render } from './render';

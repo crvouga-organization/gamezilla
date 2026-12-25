@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { formatNotationCell } from './numberlink-notation-records';
 import { readNumberlinkInput } from './numberlink-puzzle-content';
 import { numberlinkComplete } from './numberlink-state';

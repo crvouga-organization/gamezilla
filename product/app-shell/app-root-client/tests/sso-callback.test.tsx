@@ -1,14 +1,13 @@
 import { expect, test } from 'bun:test';
-import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
-import { createAppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import SsoCallbackRoute from '@libs/app-root-client-ts/sso-callback';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { SIGN_IN_PENDING_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { i18n } from '@lingui/core';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { hrefToPath, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { hrefToPath, TaskSession } from '@platform/ui-semantic-client/testing';
+import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
+import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import SsoCallbackRoute from '@product/app-root-client/sso-callback';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { SIGN_IN_PENDING_KEY } from '@product/auth-shared/auth-storage-keys';
 import { authClientPortDouble } from './auth-client-port-double';
 import { clientEnvDouble } from './client-env-double';
 import { renderChrome } from './render-chrome';

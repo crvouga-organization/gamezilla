@@ -5,9 +5,9 @@ import {
   GAME_SESSION_CONTENT,
   lookTowardsFindingAnOpponent,
   tapWayIn,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { present } from '@libs/game-matchmaking-harness-ts/present-value';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { present } from '@product/game-matchmaking-harness/present-value';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const GAME = 'any-game';
 

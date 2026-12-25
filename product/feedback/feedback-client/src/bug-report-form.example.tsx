@@ -1,8 +1,8 @@
+import { screenCapture } from '@platform/ui-semantic-client/testing/examples';
 import type {
   BugReportAnnotation,
   FeedbackCategory,
-} from '@pkgs/feedback-shared-ts/types';
-import { screenCapture } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@product/feedback-shared/types';
 import { createSignal, untrack } from 'solid-js';
 import {
   BugReportFormView,

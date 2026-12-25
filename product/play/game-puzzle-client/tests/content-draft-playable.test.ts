@@ -3,7 +3,7 @@ import {
   contentDraftPlayable,
   contentDraftPreviewable,
   type DraftPlayableClient,
-} from '@libs/puzzle-builder-client-ts/content-draft-playable';
+} from '@product/puzzle-builder-client/content-draft-playable';
 
 const game: DraftPlayableClient = {
   authoring: { readable: (definition: string) => definition === 'board' },

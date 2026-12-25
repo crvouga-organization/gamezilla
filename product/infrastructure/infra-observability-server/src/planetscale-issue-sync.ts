@@ -1,5 +1,5 @@
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { planetScaleTarget } from '@pkgs/observability-cli-server-ts/production-diagnostics';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { planetScaleTarget } from '@product/observability-cli-server/production-diagnostics';
 import { isRecord } from './json-shape';
 import {
   type AgentFailure,

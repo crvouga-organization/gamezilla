@@ -1,4 +1,4 @@
-import { PerformanceMonitor } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { PerformanceMonitor } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { usePerfHudPreference } from './perf-hud-preference';
 import { createPerfSnapshot } from './perf-sampler-context';

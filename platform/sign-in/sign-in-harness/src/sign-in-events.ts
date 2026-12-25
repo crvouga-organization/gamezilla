@@ -1,14 +1,14 @@
-import { signInMethodsOffered } from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
-import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
-import { migrateAuthSchema } from '@pkgs/auth-inhouse-harness-ts/nodes';
-import { grantOf } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
-import type { ProviderFaults } from '@pkgs/auth-inhouse-harness-ts/providers';
+import { signInMethodsOffered } from '@platform/sign-in-inhouse-harness/email-link-reads';
+import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import { migrateAuthSchema } from '@platform/sign-in-inhouse-harness/nodes';
+import { grantOf } from '@platform/sign-in-inhouse-harness/provider-grants';
+import type { ProviderFaults } from '@platform/sign-in-inhouse-harness/providers';
 import {
   accountAt,
   NO_PROVIDER_FAULTS,
-} from '@pkgs/auth-inhouse-harness-ts/providers';
-import type { AuthSurface } from '@pkgs/auth-inhouse-harness-ts/types';
-import { requireActor } from '@pkgs/auth-inhouse-harness-ts/types';
+} from '@platform/sign-in-inhouse-harness/providers';
+import type { AuthSurface } from '@platform/sign-in-inhouse-harness/types';
+import { requireActor } from '@platform/sign-in-inhouse-harness/types';
 import {
   appleAccountDeletedFlow,
   appleConsentRevokedFlow,
@@ -16,12 +16,12 @@ import {
   googleEmailChangedFlow,
   rotateKeysFlow,
   setFaultsFlow,
-} from '@pkgs/auth-inhouse-harness-ts/world-flows';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+} from '@platform/sign-in-inhouse-harness/world-flows';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action } from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import {
   appleIsUsed,

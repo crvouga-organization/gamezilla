@@ -3,7 +3,7 @@ import {
   parseDraft,
   placeInDraft,
   previewPlacement,
-} from '@libs/battleship-client-ts/battleship-draft';
+} from '@product/battleship-client/battleship-draft';
 
 test('drag preview and drop agree on diagonal spacing and moving the same hull', () => {
   const draft = parseDraft('fleet:carrier@a1h', 'bs:3:notouch:');

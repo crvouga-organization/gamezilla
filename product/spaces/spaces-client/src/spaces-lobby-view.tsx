@@ -1,18 +1,18 @@
-import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-cards';
-import type {
-  SpaceCardData,
-  SpaceCardQuickActions,
-} from '@pkgs/collab-ui-client-ts/space-directory';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
 import {
   Section,
   type Topic,
   Topics,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-section';
+import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useSpaceCardsComplete } from '@product/collab-ui-client/space-cards';
+import type {
+  SpaceCardData,
+  SpaceCardQuickActions,
+} from '@product/collab-ui-client/space-directory';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

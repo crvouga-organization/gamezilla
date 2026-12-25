@@ -7,7 +7,7 @@ import { readRetirements } from './coverage-ratchet';
 import type { Participation } from './participation';
 import { readParticipation } from './participation';
 
-const HOME = 'libs/scenario-catalog-harness-ts';
+const HOME = 'product/developer-tools/scenario-catalog-harness';
 export const RETIREMENTS_FILE = `${HOME}/retired.json`;
 const PARTICIPATION_FILE = `${HOME}/participation.json`;
 

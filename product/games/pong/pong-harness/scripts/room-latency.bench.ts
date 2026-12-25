@@ -1,31 +1,32 @@
 // @io-wall-ok random process
-import { simulationDeviceCommand } from '@libs/game-session-harness-ts/simulation-device-room';
-import { simulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-fixture';
+
+import { present } from '@platform/assert-shared/present';
+import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import {
+  isMessageEnvelope,
+  isPlainRecord,
+  type Message,
+} from '@platform/message-shared/message';
+import { processLifecycle } from '@platform/os-server/process-lifecycle';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { LiveRoomRuntime } from '@platform/room-shared/runtime';
+import type { RoomState } from '@platform/room-shared/types';
+import {
+  encodeServerFrame,
+  ROOM_WIRE_KIND,
+  WIRE_VERSION,
+} from '@platform/room-shared/wire';
+import { simulationDeviceCommand } from '@product/game-session-harness/simulation-device-room';
+import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
 import {
   RequestSimulationSnapshot,
   SimulationInputRelayed,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import {
-  isMessageEnvelope,
-  isPlainRecord,
-  type Message,
-} from '@pkgs/message-shared-ts/message';
-import { processLifecycle } from '@pkgs/os-server-ts/process-lifecycle';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { LiveRoomRuntime } from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import {
-  encodeServerFrame,
-  ROOM_WIRE_KIND,
-  WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@product/game-simulation-shared/simulation-messages';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 
 const processPorts = processLifecycle();
 const WINDOW_MS = Number(processPorts.env['ROOM_LATENCY_WINDOW_MS'] ?? 3000);

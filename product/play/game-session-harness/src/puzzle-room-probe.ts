@@ -1,25 +1,28 @@
-import {
-  DEVICE_ID_KEY,
-  SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { asControllingDevice } from '@libs/spaces-harness-ts/room-command-probe';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { newCommandId } from '@pkgs/room-root-shared-ts/ids';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import { newCommandId } from '@platform/room-shared/ids';
 import type {
   RoomCommandPayload,
   RoomError,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import {
+  DEVICE_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { asControllingDevice } from '@product/spaces-harness/room-command-probe';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { awaitDeviceDroppedByProbe } from './probe-dropped-device';
 import { readPuzzleProbe } from './puzzle-probe';
 import {

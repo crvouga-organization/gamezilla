@@ -1,7 +1,7 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { contentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import type { PackEdit } from '@libs/game-puzzle-shared-ts/pack-edit';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { contentBody } from '@product/game-puzzle-shared/content-types';
+import type { PackEdit } from '@product/game-puzzle-shared/pack-edit';
 import {
   contentClient,
   currentContentEditor,

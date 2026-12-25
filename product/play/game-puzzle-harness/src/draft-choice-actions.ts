@@ -1,7 +1,7 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { contentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { contentBody } from '@product/game-puzzle-shared/content-types';
+import { storedText } from '@product/moderation-shared/user-written';
 import {
   contentClient,
   createDraftFor,

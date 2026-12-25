@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   assertLogicalObjectKey,
   assertRemoteObjectKey,
-} from '@pkgs/object-store-root-shared-ts/namespace-guard';
-import { normalizeObjectStoreRootPrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
+} from '@platform/object-store-shared/namespace-guard';
+import { normalizeObjectStoreRootPrefix } from '@platform/object-store-shared/prefixes';
 
 const ROOT = normalizeObjectStoreRootPrefix('acme');
 

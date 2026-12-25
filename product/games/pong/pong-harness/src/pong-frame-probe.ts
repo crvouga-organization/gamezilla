@@ -1,23 +1,23 @@
-import { simulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
 import {
   browserTimers,
   connectSimulationRoomFixture,
   displayFrames,
   type RealtimeDeviceProfile,
   slowLiveStorage,
-} from '@libs/game-session-harness-ts/simulation-room-presentation';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
+} from '@product/game-session-harness/simulation-room-presentation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import {
   pongGameShared,
   pongPositionCodec,
-} from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
+} from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 import {
   type FrameSample,
   frameEvidence,

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { chessPuzzles } from '@libs/chess-puzzle-shared-ts/chess-puzzles';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
+import { present } from '@platform/assert-shared/present';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 import {
   derivePuzzleCompletion,
   type PuzzleCompletionInput,
-} from '@libs/game-puzzle-shared-ts/completion';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-puzzle-shared/completion';
 
 const position = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const line = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];

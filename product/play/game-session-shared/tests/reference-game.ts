@@ -1,4 +1,7 @@
-import type { GameBots, GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  GameBots,
+  GameRules,
+} from '@platform/turn-game-shared/game-rules';
 
 export const rules: GameRules = {
   id: 'counting-race',

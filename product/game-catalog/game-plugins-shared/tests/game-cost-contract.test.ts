@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceTier,
+} from '@platform/fs-server/workspaces';
 import {
   assertCompleteCostExceptions,
   assertGameCostContracts,
@@ -11,14 +16,9 @@ import {
   type GameCostException,
   HIDDEN_INFORMATION_COST_EXCEPTIONS,
   hasHiddenGameState,
-} from '@libs/games-shared-ts/game-cost-contract';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import {
-  findWorkspaceRoot,
-  readWorkspaces,
-  workspaceCategory,
-  workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@product/game-plugins-shared/game-cost-contract';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import ts from 'typescript';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
@@ -182,7 +182,7 @@ function scanManifestViolations(
     for (const dep of Object.keys(section ?? {})) {
       const matched = matchesForbiddenImport(dep);
       if (matched === null) continue;
-      if (matched === '@pkgs/http-client-shared-ts' && hasOfflineScripts)
+      if (matched === '@platform/http-client-shared' && hasOfflineScripts)
         continue;
       violations.push(
         `${manifest.name}/package.json: forbidden dependency "${dep}" (${matched})`

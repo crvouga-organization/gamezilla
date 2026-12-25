@@ -1,11 +1,11 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { OperationWorld } from '@pkgs/sync-engine-harness-ts/operation-world';
-import type { WorldClient } from '@pkgs/sync-engine-harness-ts/result-world';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import sql from '@platform/sql-shared/sql';
+import type { OperationWorld } from '@platform/sync-engine-harness/operation-world';
+import type { WorldClient } from '@platform/sync-engine-harness/result-world';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
 import type {
   AnyServerMutation,
   MutationResult,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import { createWorldTracker } from './operation-world-fixture';
 
 export const worlds = createWorldTracker();

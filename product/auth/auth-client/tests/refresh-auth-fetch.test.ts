@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 import {
   isUnauthorizedRefreshError,
   RefreshAuthError,
   refreshAuth,
-} from '@libs/auth-shared-ts/refresh-auth-fetch';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+} from '@product/auth-shared/refresh-auth-fetch';
 
 function expectRefreshStatus(error: unknown, status: number): void {
   expect(error instanceof RefreshAuthError ? error.status : null).toBe(status);

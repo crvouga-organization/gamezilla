@@ -1,17 +1,17 @@
-import '@libs/runtime-harness-ts/game-journey.steps';
-import '@libs/runtime-harness-ts/pong-journey.steps';
-import '@libs/runtime-harness-ts/quoridor-journey.steps';
-import '@libs/account-privacy-harness-ts/privacy.steps';
+import '@product/app-shell-harness/game-journey.steps';
+import '@product/app-shell-harness/pong-journey.steps';
+import '@product/app-shell-harness/quoridor-journey.steps';
+import '@product/account-privacy-harness/privacy.steps';
 
-import '@libs/harness-ts/platform';
-import '@libs/friends-harness-ts/friends.steps';
-import '@libs/profile-harness-ts/profile.steps';
-import '@libs/runtime-harness-ts/journeys.steps';
+import '@product/test-world-harness/platform';
+import '@product/friends-harness/friends.steps';
+import '@product/profile-harness/profile.steps';
+import '@product/app-shell-harness/journeys.steps';
 
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
-import { APP_SYSTEM } from '@libs/runtime-harness-ts/app-composition';
-import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
+import { APP_SYSTEM } from '@product/app-shell-harness/app-composition';
+import { harnessJourneyHost } from '@product/app-shell-harness/journey-harness-host';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
 for (const file of [...modules].sort()) await import(`./${file}`);

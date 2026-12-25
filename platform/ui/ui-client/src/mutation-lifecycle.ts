@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import { assert } from '@platform/assert-shared/singleton';
+import { useTimers } from '@platform/clock-client/solid';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
 import { MutationOutcomeUnknownError } from './mutation-outcome-unknown-error';
 import { usePendingOperation } from './pending-navigation';

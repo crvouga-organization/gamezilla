@@ -1,5 +1,5 @@
-import { LIVE_DELIVERY_TARGET } from '@libs/game-session-harness-ts/live-network-system';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { LIVE_DELIVERY_TARGET } from '@product/game-session-harness/live-network-system';
 import { LIVE_GAMES_TARGET } from './race-target';
 
 export const LIVE_GAME_TARGETS: readonly ScenarioTarget[] = [

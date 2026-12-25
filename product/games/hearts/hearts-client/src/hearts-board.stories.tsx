@@ -1,14 +1,18 @@
 import {
+  GAME_SIDES,
+  type GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   type Card,
   cardLabel,
   writeCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
-import { twoOfClubsSeat } from '@libs/hearts-shared-ts/hearts-hidden';
+} from '@product/hearts-shared/hearts-cards';
+import { twoOfClubsSeat } from '@product/hearts-shared/hearts-hidden';
 import {
   encodeHearts,
   type HeartsPosition,
@@ -16,12 +20,8 @@ import {
   seatAfter,
   seatOfSide,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { legalCards, seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
-import {
-  GAME_SIDES,
-  type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-position';
+import { legalCards, seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

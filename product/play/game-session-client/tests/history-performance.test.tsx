@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import type {
   GameHistoryPlayer,
   GameHistoryRow,
-} from '@libs/game-session-client-ts/game-history-screen-view';
-import { performanceGroups } from '@libs/game-session-client-ts/history-performance';
+} from '@product/game-session-client/game-history-screen-view';
+import { performanceGroups } from '@product/game-session-client/history-performance';
 
 function player(person: string, rating: string | null): GameHistoryPlayer {
   return { person, plainName: person, rating, local: false, bot: false };

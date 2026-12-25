@@ -1,5 +1,5 @@
-import { UserSearchResultRow } from '@libs/user-search-client-ts/user-search-result-row';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
+import { UserSearchResultRow } from '@product/user-search-client/user-search-result-row';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

@@ -1,5 +1,7 @@
 // @io-wall-ok build dynamic
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+
+import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import {
   APP_VERSION,
   getCommitDate,
@@ -7,9 +9,8 @@ import {
   getShortCommitHash,
   hasCommitProvenance,
   SECURITY_CONTACT,
-} from '@libs/app-root-shared-ts/app-metadata';
-import { writeClipboardText } from '@libs/app-root-shared-ts/write-clipboard-text';
-import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
+} from '@product/app-root-shared/app-metadata';
+import { writeClipboardText } from '@product/app-root-shared/write-clipboard-text';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { AboutScreenView, type CommitProvenance } from './about-screen-view';

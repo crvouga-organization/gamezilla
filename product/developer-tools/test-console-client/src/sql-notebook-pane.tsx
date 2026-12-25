@@ -1,11 +1,11 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import type { QueryInsert as CellInsertApi } from '@pkgs/ui-devtools-client-ts/notebook';
-import { Notebook } from '@pkgs/ui-devtools-client-ts/notebook';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { useClock } from '@platform/clock-client/solid';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { executeSqlStatements } from '@platform/sql-client-shared/statements';
+import type { QueryInsert as CellInsertApi } from '@platform/ui-devtools-client/notebook';
+import { Notebook } from '@platform/ui-devtools-client/notebook';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useCreateId } from '@platform/uuid-client/solid';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

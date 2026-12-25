@@ -1,5 +1,5 @@
-import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
+import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import {
   endingArrival,

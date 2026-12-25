@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { unsafe } from '@platform/sql-shared/sql';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import { appSchema } from '@product/app-shell-shared/app-schema';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 function declaredIntegerColumns(): { table: string; column: string }[] {
   const snapshot = appSchema.snapshot();

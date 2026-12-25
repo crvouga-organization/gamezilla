@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { traceBrowserStartup } from '@libs/app-env-client-ts/browser-boundaries';
-import { installBrowserObsHelper } from '@libs/app-env-client-ts/browser-identity';
+import { traceBrowserStartup } from '@product/app-env-client/browser-boundaries';
+import { installBrowserObsHelper } from '@product/app-env-client/browser-identity';
 
 function observability(): string {
   const read: unknown = Reflect.get(window, '__obs');

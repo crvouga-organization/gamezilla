@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
-import { seekGameOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
+import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   goBackInGame,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+} from '@product/game-session-harness/game-navigation';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   closeSpaceScreen,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { returnToRetainedSpace } from '@libs/spaces-harness-ts/space-retained-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { returnToRetainedSpace } from '@product/spaces-harness/space-retained-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 
 const tap = scenarioAction({

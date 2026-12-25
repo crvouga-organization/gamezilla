@@ -1,5 +1,5 @@
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 
 export function simulationAwaitsAbsence(
   execution: SimulationExecution | undefined

@@ -1,5 +1,5 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { Participant } from '@pkgs/game-ui-client-ts/participants';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import type { Participant } from '@product/game-ui-client/participants';
 
 type MultiplayerMoveShown = {
   readonly ply: number;

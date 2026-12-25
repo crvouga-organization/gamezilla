@@ -1,5 +1,5 @@
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 
 export type SearchResultSlots = {

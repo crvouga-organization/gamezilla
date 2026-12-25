@@ -1,4 +1,4 @@
-import checker from '@pkgs/game-board-ui-client-ts/checker-plane.module.css';
+import checker from '@product/game-board-ui-client/checker-plane.module.css';
 import type { JSX } from '@solidjs/web';
 
 import styles from '../chess-board/chess-board.module.css';

@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   pathColor,
   pathX,
   pathY,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 
 type Link = readonly [number, number];
 export type PathWrap = 'x' | 'y' | 'xy';

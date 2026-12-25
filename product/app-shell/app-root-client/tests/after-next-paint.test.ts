@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { AnimationFramePort } from '@libs/app-env-client-ts/client-env';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AnimationFramePort } from '@product/app-env-client/client-env';
 import {
   afterNextPaint,
   createSerializedPaintYield,
-} from '@libs/app-root-client-ts/turn-gap';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { afterFirstRender } from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/app-root-client/turn-gap';
+import { afterFirstRender } from '@product/ui-shell-client/opening';
 
 function heldFrames(): AnimationFramePort & { paint: () => void } {
   const waiting: Array<(timestampMs: number) => void> = [];

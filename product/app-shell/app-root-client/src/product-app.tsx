@@ -1,34 +1,34 @@
-import {
-  reportAppPrefetched,
-  reportAppUsable,
-} from '@libs/app-env-client-ts/browser-boundaries';
-import {
-  useClientEnv,
-  useSyncEnginePool,
-} from '@libs/app-env-client-ts/client-env-context';
-import { GlobalMenuIdentityRoot } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
-import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
+import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
+import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
 import {
   normalizePath,
   usePathname,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
 import {
   Application,
   Journey,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  reportAppPrefetched,
+  reportAppUsable,
+} from '@product/app-env-client/browser-boundaries';
+import {
+  useClientEnv,
+  useSyncEnginePool,
+} from '@product/app-env-client/client-env-context';
+import { GlobalMenuIdentityRoot } from '@product/app-env-client/global-menu-identity-context';
 import {
   AfterReveal,
   OpeningContent,
   OpeningStage,
   OpeningStep,
   useOpening,
-} from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/ui-shell-client/opening';
 import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Loading, onCleanup, onSettled, Show } from 'solid-js';
@@ -70,7 +70,7 @@ const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
 const CREATE_MUTATION_CLIENT = deferredModule(
-  () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
+  () => import('@platform/sync-engine-client/create-mutation-client')
 );
 
 function AppStatus(): JSX.Element {

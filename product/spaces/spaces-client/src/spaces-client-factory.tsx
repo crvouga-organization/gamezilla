@@ -1,8 +1,8 @@
-import type { SubClient } from '@libs/sub-client-ts/client';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { SubClient } from '@product/app-module-client/client';
+import { defineSubClient } from '@product/app-module-client/client';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 import { prefetchHostingInviteModal } from './hosting-invite';

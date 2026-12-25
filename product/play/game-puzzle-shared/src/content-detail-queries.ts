@@ -1,9 +1,9 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { assert } from '@platform/assert-shared/singleton';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
 import { isBundledContent } from './bundled-content';
 import { compareCodeUnit } from './code-unit-compare';

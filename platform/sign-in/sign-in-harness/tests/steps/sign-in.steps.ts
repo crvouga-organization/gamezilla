@@ -1,13 +1,5 @@
 import { expect } from 'bun:test';
 import {
-  accountsOnRecord,
-  awaitingProof,
-  identitiesOf,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-inhouse-harness-ts/reads';
-import { movedGoogleEmail } from '@pkgs/auth-inhouse-harness-ts/world-flows';
-import {
   confirmPendingLink,
   declinePendingLink,
   linkProvider,
@@ -17,7 +9,7 @@ import {
   signOutEverywhere,
   stealBearer,
   unlinkProvider,
-} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+} from '@platform/sign-in-harness/sign-in-actions';
 import {
   appleAccountDeleted,
   appleConsentRevoked,
@@ -26,9 +18,17 @@ import {
   googleEmailChanged,
   setOnline,
   setProviderFault,
-} from '@pkgs/auth-root-harness-ts/sign-in-events';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-harness/sign-in-events';
+import {
+  accountsOnRecord,
+  awaitingProof,
+  identitiesOf,
+  lastOutcome,
+  signedInUser,
+} from '@platform/sign-in-inhouse-harness/reads';
+import { movedGoogleEmail } from '@platform/sign-in-inhouse-harness/world-flows';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import type { SignInSteps } from './world';
 import {
   accountOf,

@@ -1,4 +1,4 @@
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 
 export async function loadStoryCode(): Promise<void> {
   await prefetchDeferred();

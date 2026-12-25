@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
+} from '@product/auth-shared/auth-storage-keys';
 import { cleanup } from '@solidjs/testing-library';
 import { GUEST_ID, signOutFixture } from './sign-out-fixture';
 

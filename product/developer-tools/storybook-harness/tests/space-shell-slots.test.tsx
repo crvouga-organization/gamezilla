@@ -1,28 +1,28 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   SpaceActionBar,
   SpaceInGameTemplate,
   spaceActionBarSplit,
-} from '@pkgs/space-ui-client-ts/space-in-game-template';
-import { SpacePeopleRow } from '@pkgs/space-ui-client-ts/space-people-row';
-import { SPACE_PERSON_CAPABILITIES } from '@pkgs/space-ui-client-ts/space-person-actions';
-import { SpacePeople } from '@pkgs/space-ui-client-ts/space-person-menu/space-people';
-import { SpaceSetupTemplate } from '@pkgs/space-ui-client-ts/space-setup-template';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { SpaceStageTemplate } from '@pkgs/space-ui-client-ts/space-stage-template';
+} from '@product/space-ui-client/space-in-game-template';
+import { SpacePeopleRow } from '@product/space-ui-client/space-people-row';
+import { SPACE_PERSON_CAPABILITIES } from '@product/space-ui-client/space-person-actions';
+import { SpacePeople } from '@product/space-ui-client/space-person-menu/space-people';
+import { SpaceSetupTemplate } from '@product/space-ui-client/space-setup-template';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
+import { SpaceStageTemplate } from '@product/space-ui-client/space-stage-template';
 import type {
   SpaceGame,
   SpaceGameAction,
   SpaceGamePlay,
   SpacePerson,
   SpaceViewerCan,
-} from '@pkgs/space-ui-client-ts/space-types';
+} from '@product/space-ui-client/space-types';
 import {
   Gather,
   SpaceHomeDeck,
   SpaceVisit,
-} from '@pkgs/space-ui-client-ts/visit';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@product/space-ui-client/visit';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, flush, Loading, Show } from 'solid-js';

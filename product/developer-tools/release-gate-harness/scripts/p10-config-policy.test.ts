@@ -11,11 +11,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   governanceInvariantViolations,
   reviewedFiles,
-} from '@libs/tools-harness-ts/governance-violations';
-import { isRecord } from '@libs/tools-harness-ts/json-narrow';
+} from '@platform/workspace-cli-harness/governance-violations';
+import { isRecord } from '@platform/workspace-cli-harness/json-narrow';
 import {
   BLOCKING_WORKFLOWS,
   biomeViolations,
@@ -26,21 +27,20 @@ import {
   tsconfigViolations,
   wiringViolations,
   workflowViolations,
-} from '@libs/tools-harness-ts/p10-config-policy';
+} from '@platform/workspace-cli-harness/p10-config-policy';
 import {
   LINT_SUPPRESSIONS,
   P10_EXCEPTIONS,
-} from '@libs/tools-harness-ts/p10-policy';
-import { trackedPaths } from '@libs/tools-harness-ts/sync-agent-commands';
+} from '@platform/workspace-cli-harness/p10-policy';
+import { trackedPaths } from '@platform/workspace-cli-harness/sync-agent-commands';
 import {
   sourceOwner,
   workspaceSource,
-} from '@libs/tools-harness-ts/workspace-model';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/workspace-model';
 import ts from 'typescript';
 import { impactReport } from './verify-pr-preflight';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
 const files = trackedPaths(ROOT);
 if (!files?.length) throw new Error('Could not inventory repository sources');
@@ -253,7 +253,9 @@ test('the blocking workflows contain no way for a failing step to pass', () => {
 
 test('every package lint and the root lint run the Power of 10, Design by Contract, and source comment checks', () => {
   expect(
-    wiringViolations(read('libs/tools-harness-ts/scripts/lint-package.ts'))
+    wiringViolations(
+      read('platform/build/workspace-cli-harness/scripts/lint-package.ts')
+    )
   ).toEqual([]);
   expect(wiringViolations('export {};').length).toBe(4);
 });
@@ -267,7 +269,7 @@ test('every Power of 10 implementation file is listed as enforcement', () => {
   const implementation = files
     .filter(
       (path) =>
-        path.startsWith('libs/tools-harness-ts/scripts/p10-') &&
+        path.startsWith('platform/build/workspace-cli-harness/scripts/p10-') &&
         path.endsWith('.ts')
     )
     .filter((path) => !path.endsWith('.test.ts'))
@@ -401,12 +403,12 @@ test('nonliteral loading is confined to owned harness globs and two browser load
     source.flatMap((path) => dynamicLoads(path, read(path))).sort()
   ).toEqual(
     [
-      'libs/exploratory-self-test-harness-ts/src/mutant-pool.ts import(join(REPOSITORY, path))',
-      'libs/harness-ts/src/spec-parameter-types.ts import(`./${file}`)',
-      'libs/runtime-harness-ts/src/journeys.steps.ts import(`./${file}`)',
-      'libs/scenario-catalog-harness-ts/src/load-targets.ts import(join(REPOSITORY, path))',
-      'pkgs/sql-client-sqlite-root-client-ts/src/impl-sqlite-wasm.ts import(href)',
-      'pkgs/ui-recovery-client-ts/src/opening.ts import(/* @vite-ignore */ url)',
+      'product/developer-tools/exploratory-self-test-harness/src/mutant-pool.ts import(join(REPOSITORY, path))',
+      'product/developer-tools/test-world-harness/src/spec-parameter-types.ts import(`./${file}`)',
+      'product/app-shell/app-shell-harness/src/journeys.steps.ts import(`./${file}`)',
+      'product/developer-tools/scenario-catalog-harness/src/load-targets.ts import(join(REPOSITORY, path))',
+      'platform/sql/sql-client-sqlite-client/src/impl-sqlite-wasm.ts import(href)',
+      'platform/ui/ui-recovery-client/src/opening.ts import(/* @vite-ignore */ url)',
     ].sort()
   );
   const scan = (source: string) => dynamicLoads('file.ts', source);
@@ -438,10 +440,10 @@ test('reviewed source exceptions expire and cannot be duplicated or moved', () =
     ({ path, rule }) => path + ' // oxlint-disable-next-line ' + rule
   );
   expected.push(
-    'pkgs/bun-test-solid-client-ts/src/jest-dom.d.ts /* oxlint-disable typescript/consistent-type-definitions, typescript/no-empty-object-type */'
+    'platform/testing/bun-test-solid-client/src/jest-dom.d.ts /* oxlint-disable typescript/consistent-type-definitions, typescript/no-empty-object-type */'
   );
   expected.push(
-    'pkgs/sql-client-postgres-shared-ts/src/pg-types.ts // biome-ignore lint/suspicious/noExplicitAny'
+    'platform/sql/sql-client-postgres-shared/src/pg-types.ts // biome-ignore lint/suspicious/noExplicitAny'
   );
   const actual = files
     .filter((path) => /\.[cm]?[jt]sx?$/.test(path))

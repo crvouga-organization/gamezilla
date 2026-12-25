@@ -4,20 +4,20 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/battleship-shared-ts#src",
-        "@libs/chess-rules-shared-ts#src",
-        "@libs/connect-four-shared-ts#src",
-        "@libs/game-matchmaking-shared-ts#src",
-        "@libs/game-scenarios-harness-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/hearts-shared-ts#src",
-        "@libs/quoridor-shared-ts#src",
-        "@libs/word-tiles-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/battleship-shared#src",
+        "@product/chess-match-shared#src",
+        "@product/connect-four-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-scenarios-harness#src",
+        "@product/game-session-harness#src",
+        "@product/hearts-shared#src",
+        "@product/quoridor-shared#src",
+        "@product/word-tiles-shared#src"
       ]
     }
   }

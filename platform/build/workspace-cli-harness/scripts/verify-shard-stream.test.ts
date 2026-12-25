@@ -3,8 +3,8 @@ import { redactSecrets, taskStream } from './verify-shard-stream';
 import type { VerifyTask } from './verify-shards';
 
 const TASK: VerifyTask = {
-  taskId: '@libs/tools-harness-ts#tc',
-  directory: 'libs/tools-harness-ts',
+  taskId: '@platform/workspace-cli-harness#tc',
+  directory: 'platform/build/workspace-cli-harness',
   command:
     'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json',
   hash: '0123456789abcdef',
@@ -20,9 +20,13 @@ test.each([
   [
     'command exit',
     'error',
-    'command (/home/runner/work/repo/repo/libs/tools-harness-ts) /home/runner/bun run tc exited (2)',
+    'command (/home/runner/work/repo/repo/platform/build/workspace-cli-harness) /home/runner/bun run tc exited (2)',
   ],
-  ['final failure summary', 'info', 'Failed:    @libs/tools-harness-ts#tc'],
+  [
+    'final failure summary',
+    'info',
+    'Failed:    @platform/workspace-cli-harness#tc',
+  ],
 ])(
   'Turbo %s exposes ordinary compiler output and retires the failed task',
   (_name, level, text) => {
@@ -66,7 +70,7 @@ test.each([
     expect(logs.join('\n')).not.toContain('error TS2322');
     now = 8197;
     send('turbo', level, text);
-    send('turbo', 'info', 'Failed:    @libs/tools-harness-ts#tc');
+    send('turbo', 'info', 'Failed:    @platform/workspace-cli-harness#tc');
     expect(logs.join('\n')).toContain('error TS2322');
     expect(logs.join('\n')).toContain('compiler stderr context [REDACTED]');
     expect(logs.join('\n')).not.toContain('compiler-secret');
@@ -87,14 +91,14 @@ test('an uncached task is complete once a task depending on it starts', () => {
   const logs: string[] = [];
   const coverage: VerifyTask = {
     ...TASK,
-    taskId: '@pkgs/ui-root-harness-ts#storybook:coverage',
-    directory: 'pkgs/ui-root-harness-ts',
+    taskId: '@product/storybook-harness#storybook:coverage',
+    directory: 'product/developer-tools/storybook-harness',
     command: 'bun scripts/storybook-coverage.ts',
     cacheable: false,
   };
   const storybook: VerifyTask = {
     ...coverage,
-    taskId: '@pkgs/ui-root-harness-ts#ci:storybook',
+    taskId: '@product/storybook-harness#ci:storybook',
     command: 'playwright test -c storybook/playwright.config.ts',
     cacheable: true,
     dependencies: [coverage.taskId],
@@ -119,9 +123,9 @@ test('an uncached task is complete once a task depending on it starts', () => {
 });
 
 test('the hosted shard retains named production-browser passes on success', () => {
-  const taskId = '@apps/product-ts#test:release-journeys:1';
+  const taskId = '@apps/stack#test:release-journeys:1';
   const text =
-    'production-browser PASS abc123 specs/app-shell/reopen-sokoban-position.feature scenario:Alice saves her refused step';
+    'production-browser PASS abc123 product/app-shell/specs/reopen-sokoban-position.feature scenario:Alice saves her refused step';
   const logs: string[] = [];
   const stream = taskStream([{ ...TASK, taskId }], (line) => logs.push(line), {
     now: () => 0,

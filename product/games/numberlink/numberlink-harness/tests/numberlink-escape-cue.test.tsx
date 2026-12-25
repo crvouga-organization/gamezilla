@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
-import {
-  type UiCue,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
+import { type UiCue, UiCueProvider } from '@platform/ui-client/theme-context';
+import { initialNumberlinkDefinition } from '@product/numberlink-client/numberlink-editor-actions';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';

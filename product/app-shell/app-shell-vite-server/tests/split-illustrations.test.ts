@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { splitIllustrationSource } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
+import { splitIllustrationSource } from '@product/app-shell-vite-server/split-illustrations';
 
 const ILLUSTRATION_PATH = resolve(
   import.meta.dir,
-  '../../ui-root-client-ts/src/illustration/index.tsx'
+  '../../../../platform/ui/ui-client/src/illustration/index.tsx'
 );
 
 describe('splitIllustrations', () => {

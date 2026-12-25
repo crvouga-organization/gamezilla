@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const encoder = new TextEncoder();
 const MAX_ONNX_BUFFER_BYTES = 512 * 1024 * 1024;

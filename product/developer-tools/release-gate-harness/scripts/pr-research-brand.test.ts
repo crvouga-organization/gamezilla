@@ -2,22 +2,22 @@ import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   jsonArrayField,
   jsonField,
   jsonRecordField,
   jsonString,
-} from '@libs/tools-harness-ts/json-fields';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/json-fields';
 import { nonDocsErrors, readChangedFiles } from './verify-pr-preflight';
 
-const root = join(import.meta.dir, '../../..');
+const root = join(import.meta.dir, '../../../..');
 
 const RESEARCH_FILE =
-  'libs/game-puzzle-client-ts/docs/puzzle-packs/MARKET_RESEARCH.md';
-const README_FILE = 'pkgs/ui-root-client-ts/README.md';
-const SOURCE_FILE = 'pkgs/ui-root-client-ts/src/board/index.tsx';
+  'product/play/game-puzzle-client/docs/puzzle-packs/MARKET_RESEARCH.md';
+const README_FILE = 'platform/ui/ui-client/README.md';
+const SOURCE_FILE = 'platform/ui/ui-client/src/board/index.tsx';
 
 function preflightStep(): {
   readonly command: string;
@@ -65,7 +65,7 @@ function writeChangedFiles(cwd: string): void {
 test('the PR gate sends every changed workspace path and deployment identity to the brand checker', async () => {
   const step = preflightStep();
   expect(step.command).toBe(
-    'bun libs/release-gate-harness-ts/scripts/verify-pr-preflight.ts'
+    'bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts'
   );
   expect(step.env['PRODUCT_IDENTITY_JSON']).toBe(
     '${{ vars.PRODUCT_IDENTITY_JSON }}'

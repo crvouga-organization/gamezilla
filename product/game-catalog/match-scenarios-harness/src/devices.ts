@@ -1,15 +1,15 @@
+import { present } from '@platform/assert-shared/present';
 import type {
   Command,
   Reply,
-} from '@libs/command-server-harness-ts/command-server';
-import type { ServerWithRooms } from '@libs/command-server-harness-ts/server-with-rooms';
+} from '@product/command-server-harness/command-server';
+import type { ServerWithRooms } from '@product/command-server-harness/server-with-rooms';
 import {
   matchRoomGame,
   matchRoomTopic,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { matchRoomAdmits } from '@libs/permissions-shared-ts/space-roles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-matchmaking-shared/match-room';
+import { matchRoomAdmits } from '@product/permissions-shared/space-roles';
 import type { Ask, MatchLedger, Wish } from './ledger';
 import type { MatchServices } from './parts';
 import type { Device } from './people';

@@ -1,9 +1,9 @@
-import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { plural, t } from '@lingui/core/macro';
 import type {
   PuzzleContent,
   PuzzleRules,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentFrame } from '@product/puzzle-draft-client/puzzle-content-client';
 import type { AttemptFigure } from './puzzle-pack-stage-screen-view';
 
 export type FigureSource = {

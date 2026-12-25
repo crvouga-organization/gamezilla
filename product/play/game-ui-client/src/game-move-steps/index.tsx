@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   useOptionalTimers,
   useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+} from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -13,12 +13,12 @@ import {
   FlagIcon,
   PauseIcon,
   PlayIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { useKeyMapShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-client/icons';
+import { useSurfaceStackOptional } from '@platform/ui-client/surface-stack';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { useKeyMapShortcuts } from '@platform/ui-client/use-document-shortcuts';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import {

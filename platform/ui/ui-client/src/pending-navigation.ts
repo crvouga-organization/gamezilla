@@ -1,4 +1,4 @@
-import { askBeforeLeaving } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { askBeforeLeaving } from '@platform/browser-client/web-page-lifecycle';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

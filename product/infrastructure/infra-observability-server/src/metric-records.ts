@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import type { TelemetryStore } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { assert } from '@platform/assert-shared/singleton';
+import { metricPointsOf } from '@platform/observability-archive-shared/otlp-metric-points';
+import type { TelemetryStore } from '@platform/observability-archive-shared/telemetry-archive';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 const ID_HEX_CHARS = 32;
 const SHA256_BYTES = 32;

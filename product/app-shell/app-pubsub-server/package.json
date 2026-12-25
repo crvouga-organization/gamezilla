@@ -1,5 +1,5 @@
 {
-  "name": "@libs/pubsub-server-ts",
+  "name": "@product/app-pubsub-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,14 +10,14 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/app-config-shared-ts": "workspace:*",
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/pubsub-root-shared-ts": "workspace:*"
+    "@platform/pubsub-shared": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

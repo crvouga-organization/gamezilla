@@ -1,6 +1,6 @@
-import { chessPositionDraw } from '@libs/chess-rules-shared-ts/chess-rules';
-import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { chessPositionDraw } from '@product/chess-match-shared/chess-rules';
+import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Men, Step } from './chess-men';
 import {
   cannotMate,

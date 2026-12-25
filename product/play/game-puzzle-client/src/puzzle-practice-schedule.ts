@@ -1,5 +1,5 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { createTimedValue } from '@platform/clock-client/solid';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 import { type Accessor, createMemo } from 'solid-js';
 
 const INTERVAL_DAYS = [1, 3, 7] as const;

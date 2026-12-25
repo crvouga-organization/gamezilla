@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { parseCards } from '@libs/hearts-shared-ts/hearts-cards';
-import { practiceEnding } from '@libs/hearts-shared-ts/hearts-ending';
+import { present } from '@platform/assert-shared/present';
+import { parseCards } from '@product/hearts-shared/hearts-cards';
+import { practiceEnding } from '@product/hearts-shared/hearts-ending';
 import {
   type HeartsPosition,
   SEATS,
   type Seat,
   seatAfter,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   dealScores,
   legalCards,
   playedBy,
   seatToPlay,
   takenPoints,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-shared/hearts-tricks';
+import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 
 const start =
   '2CAC3C4CKC5C6C7CQC8C9CTCJC2D3D4DAD5D6D7DKD8D9DTDQDJD2S3SAS4S5S6SKS7S8S9SQSTSJS2H';

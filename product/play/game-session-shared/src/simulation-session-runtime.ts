@@ -1,21 +1,21 @@
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationFailure } from '@libs/game-simulation-shared-ts/simulation-failure';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
 import type {
   LiveRoomPorts,
   LiveRoomRuntime,
-} from '@pkgs/room-root-shared-ts/runtime';
+} from '@platform/room-shared/runtime';
 import {
   ROOM_ERROR_TYPE,
   type RoomActor,
   type RoomCommand,
   type RoomError,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+} from '@platform/room-shared/types';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationFailure } from '@product/game-simulation-shared/simulation-failure';
 import { SimulationAuthority } from './simulation-authority';
 import { rebaseSimulationCommand } from './simulation-command-state';
 import {

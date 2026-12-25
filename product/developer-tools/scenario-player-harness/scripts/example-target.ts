@@ -1,15 +1,15 @@
 // @io-wall-ok dynamic filesystem
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { registeredFeatureTarget } from '@libs/harness-ts/feature-targets';
-import { packageSpecs } from '@libs/harness-ts/spec-sources';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
-import { featureExamples } from '@pkgs/gherkin-server-ts/bun-test';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { present } from '@platform/assert-shared/present';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
+import { featureExamples } from '@platform/gherkin-server/bun-test';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
+import { registeredFeatureTarget } from '@product/test-world-harness/feature-targets';
+import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { ENTRY, exampleGroupOf } from '../src/example-group';
 import type { RequestedReplay } from '../src/replay-request';
 

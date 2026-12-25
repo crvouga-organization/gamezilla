@@ -1,7 +1,7 @@
-import { CHESS_HARNESS_ACTIONS } from '@libs/chess-puzzle-harness-ts/chess-actions';
-import { seedChessPuzzlesForHarness } from '@libs/chess-puzzle-harness-ts/chess-harness-seed';
-import { nextPuzzleDifferent } from '@libs/chess-puzzle-harness-ts/chess-properties';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
+import { CHESS_HARNESS_ACTIONS } from '@product/chess-puzzle-harness/chess-actions';
+import { seedChessPuzzlesForHarness } from '@product/chess-puzzle-harness/chess-harness-seed';
+import { nextPuzzleDifferent } from '@product/chess-puzzle-harness/chess-properties';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import { changeGameSession } from './chess-game-session-board';
 import { CHESS_MULTIPLAYER_BOARD_ACTIONS } from './chess-multiplayer-board';
 import { focusChessScreen } from './chess-screen-reads';

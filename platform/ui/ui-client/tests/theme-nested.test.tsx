@@ -1,23 +1,23 @@
 import { afterEach, expect, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   ThemeProvider,
   useTheme,
   useThemePreference,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-client/theme-context';
+import { ThemePreferenceRow } from '@platform/ui-client/theme-controls';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 import {
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_PREFERENCE_VALUE_ATTR,
-} from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-shared/document-palette';
 import { cleanup, fireEvent, render, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

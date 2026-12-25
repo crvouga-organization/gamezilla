@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
+import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import { loopbackHub } from './loopback-hub';
 
 async function settle(): Promise<void> {

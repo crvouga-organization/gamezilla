@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-simulation-protocol-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/observability-root-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/message-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/game-simulation-protocol-shared#src"
       ]
     }
   }

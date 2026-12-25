@@ -1,20 +1,20 @@
-import type { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { useSignInState } from '@libs/auth-client-ts/access-facts';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { createTimedValue } from '@platform/clock-client/solid';
+import type { Facts } from '@platform/policy-shared/facts';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { useClientConfig } from '@product/app-config-client/use-client-config';
+import { useSignInState } from '@product/auth-client/access-facts';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   AccessInputs,
   SubscriptionRow,
-} from '@libs/permissions-shared-ts/access-facts';
+} from '@product/permissions-shared/access-facts';
 import {
   accessFactsChangeAtMs,
   governingSubscription,
   resolveAccessFacts,
-} from '@libs/permissions-shared-ts/access-facts';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/permissions-shared/access-facts';
 import { createMemo } from 'solid-js';
 
 function sameFacts(a: Facts, b: Facts): boolean {

@@ -3,7 +3,7 @@ import type {
   UxState,
   UxStructure,
   UxText,
-} from '@pkgs/ui-quality-shared-ts/ux-structure';
+} from '@product/ui-quality-shared/ux-structure';
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';

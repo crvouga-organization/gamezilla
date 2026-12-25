@@ -4,7 +4,7 @@ import type {
   ReadableLogRecord,
   ReadWriteLogRecord,
 } from '@opentelemetry/sdk-logs';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { FlushExportQueue } from './flush-export-queue';
 
 export class FlushLogProcessor implements LogRecordProcessor {

@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { COLUMN_TYPES } from '@pkgs/db-schema-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { COLUMN_TYPES } from '@platform/db-schema-shared/types';
 import type {
   ColJson,
   ExprJson,

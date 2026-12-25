@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { createTestMutations } from '@libs/app-root-shared-ts/test-mutations';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { present } from '@platform/assert-shared/present';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutateResult,
   Mutation,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { createTestMutations } from '@product/app-root-shared/test-mutations';
 
 const offer = defineMutation({
   name: 'offerDraw',

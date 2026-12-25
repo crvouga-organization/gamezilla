@@ -1,12 +1,12 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
-import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { PlayIcon } from '@platform/ui-client/icons';
+import { P } from '@platform/ui-client/text';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

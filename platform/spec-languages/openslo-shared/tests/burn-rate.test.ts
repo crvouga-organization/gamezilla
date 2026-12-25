@@ -5,8 +5,8 @@ import {
   burnRate,
   errorBudget,
   maxBurnRate,
-} from '@pkgs/openslo-shared-ts/burn-rate';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/openslo-shared/burn-rate';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const arbTarget = fc.integer({ min: 50, max: 9999 }).map((n) => n / 10_000);

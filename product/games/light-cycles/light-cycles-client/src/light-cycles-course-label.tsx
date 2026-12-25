@@ -1,6 +1,6 @@
-import type { CourseLayoutName } from '@libs/light-cycles-shared-ts/light-cycles-course';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
+import type { CourseLayoutName } from '@product/light-cycles-shared/light-cycles-course';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
 export const LAYOUT_LABEL: Readonly<Record<CourseLayoutName, () => string>> = {
   islands: () => t`Islands`,

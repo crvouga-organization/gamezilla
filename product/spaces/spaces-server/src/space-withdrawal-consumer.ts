@@ -1,16 +1,16 @@
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
+import {
+  defineOutboxPassOn,
+  type OutboxConsumerRegistry,
+} from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import {
   spaceRoomFounded,
   spaceRoomJoined,
   spaceRoomMembershipChanged,
-} from '@libs/spaces-shared-ts/space-withdrawal';
-import {
-  defineOutboxPassOn,
-  type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/spaces-shared/space-withdrawal';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { refreshSpaceRestrictions } from './space-restrictions';
 import { membershipNow } from './space-seat-revision';

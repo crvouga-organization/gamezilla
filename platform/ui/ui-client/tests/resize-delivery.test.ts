@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { attachElement } from '@pkgs/ui-root-client-ts/element-handle';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
+import { attachElement } from '@platform/ui-client/element-handle';
+import { createMeasure } from '@platform/ui-client/measure';
 import { createRoot, flush } from 'solid-js';
 
 // regression: resize-observer-synchronous-layout-write

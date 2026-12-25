@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { changeRange } from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+import { present } from '@platform/assert-shared/present';
+import { changeRange } from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   pairAllowed,
   participantIds,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/observations';
 import { standing, waitsForMatch } from './matchmaking.steps';
 import type { MatchmakingSteps } from './world';
 import { Given, Then } from './world';

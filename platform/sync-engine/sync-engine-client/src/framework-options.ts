@@ -1,6 +1,6 @@
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { withFrameworkMutations } from '@pkgs/sync-engine-shared-ts/with-framework-mutations';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
 import type { CreateLocalSyncEngineOptions } from './sync-engine-port';
 
 export type MutationRegistrySource =

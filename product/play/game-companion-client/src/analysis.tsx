@@ -1,14 +1,14 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type MoveGrade,
   type MoveVerdict,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Progress } from '@platform/ui-semantic-client/semantic-session';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { assessmentPlan } from './companion-policy';

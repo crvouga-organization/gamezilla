@@ -1,12 +1,13 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   confirmDeletion,
   privacyTimePasses,
   proveAccount,
   runPrivacyJobs,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
+} from '@product/account-privacy-harness/privacy-actions';
 import {
   agePaymentRetention,
   makeMembershipPayment,
@@ -14,30 +15,32 @@ import {
   pauseCancellation,
   paymentAfterDeletion,
   resumeCancellation,
-} from '@libs/billing-harness-ts/account-privacy';
+} from '@product/billing-harness/account-privacy';
 import {
   holdPaymentConfirmations,
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { BILLING_WAIT_MS } from '@libs/billing-harness-ts/billing-gestures';
+} from '@product/billing-harness/billing-actions';
+import { BILLING_WAIT_MS } from '@product/billing-harness/billing-gestures';
 import {
   billingProviders,
   driveProvider,
-} from '@libs/billing-harness-ts/billing-provider-driver';
-import { present } from '@libs/billing-harness-ts/present-value';
+} from '@product/billing-harness/billing-provider-driver';
+import { present } from '@product/billing-harness/present-value';
 import {
   paymentEraseBy,
   paymentRetentionEnded,
-} from '@libs/billing-shared-ts/payment-evidence';
-import { paymentReconciledEvent } from '@libs/billing-shared-ts/telemetry';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { renewalChargedMs } from '@libs/harness-ts/billing';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/payment-evidence';
+import { paymentReconciledEvent } from '@product/billing-shared/telemetry';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { renewalChargedMs } from '@product/test-world-harness/billing';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import Stripe from 'stripe';
 import { openHarness } from './open-billing-harness';
 

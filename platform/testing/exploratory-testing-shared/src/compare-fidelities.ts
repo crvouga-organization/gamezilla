@@ -1,18 +1,18 @@
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
+import type { ScenarioResult } from '@platform/deterministic-scenario-shared/fidelity-gaps';
 import {
   doubtAbout,
   missingAt,
   unseenAt,
-} from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/target';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 import type { Judgement } from './classify';
 import type { ExploratoryFinding } from './exploratory-finding';
 import { invariantOf } from './exploratory-finding';

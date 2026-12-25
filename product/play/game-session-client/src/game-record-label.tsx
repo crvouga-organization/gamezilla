@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { rulesDrawDetail } from './draw-detail';
 import { sideNames } from './side-names';
 import type { GameHistoryRecord } from './use-game-records';

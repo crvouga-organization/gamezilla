@@ -1,21 +1,21 @@
-import { readEmbeddedHref } from '@libs/app-root-shared-ts/embedded-href';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { isLayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
+import { createLogger } from '@platform/logger-shared/logger';
+import {
+  executeSqlStatements,
+  type SqlStatement,
+} from '@platform/sql-client-shared/statements';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
+import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { isLayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import {
-  executeSqlStatements,
-  type SqlStatement,
-} from '@pkgs/sql-client-root-shared-ts/statements';
-import { isMainThreadFreezeError } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import type { MultiAppSolidDomSession } from '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+} from '@product/auth-shared/auth-storage-keys';
 import { type MemoryHistoryAdapter, memoryHistory } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 import type { ActorBrowserStorage } from './actor-browser-storage';

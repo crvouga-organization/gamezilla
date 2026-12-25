@@ -3,18 +3,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  contextSpecPaths,
+  specFolder,
+} from '@platform/conformance-server/spec-locations';
+import {
   arrayOf,
   isRecord,
   isString,
   optional,
   parseJson,
   recordOf,
-} from '@libs/tools-harness-ts/json-narrow';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
-import {
-  contextSpecPaths,
-  specFolder,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/workspace-cli-harness/json-narrow';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 
 export type SpecCampaign = {
   readonly dir: string;

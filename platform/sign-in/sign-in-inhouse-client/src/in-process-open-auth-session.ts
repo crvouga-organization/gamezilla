@@ -1,5 +1,5 @@
-import { oauthNavigation } from '@pkgs/auth-inhouse-shared-ts/oauth-navigation';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
 
 import { AUTH_SSO_POPUP_BLOCKED_ERROR } from './auth-client-http';
 import type {

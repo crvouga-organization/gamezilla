@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   multiplayerCommandReply,
   sendMultiplayerCommand,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { opponentSearchView } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { deviceRowsOf } from '@libs/game-session-harness-ts/private-setup-observation';
+} from '@product/game-matchmaking-harness/multiplayer-commands';
+import { opponentSearchView } from '@product/game-matchmaking-harness/opponent-seeking';
+import { deviceRowsOf } from '@product/game-session-harness/private-setup-observation';
 import { openConformanceHarness } from '../../conformance-world';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';

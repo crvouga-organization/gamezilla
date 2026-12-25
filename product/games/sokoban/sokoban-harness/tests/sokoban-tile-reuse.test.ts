@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { useSokobanWords } from '@libs/sokoban-client-ts/use-sokoban-words';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createSokobanTiles } from '@pkgs/sokoban-board-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createSokobanTiles } from '@product/sokoban-board-client/testing';
+import { useSokobanWords } from '@product/sokoban-client/use-sokoban-words';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 
 test('a move keeps every unchanged tile and replaces only the changed ones', () => {
   const decoded = decodeSokobanBoard(

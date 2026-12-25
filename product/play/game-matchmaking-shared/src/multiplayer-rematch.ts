@@ -1,20 +1,20 @@
-import {
-  otherPersonHasMatchedGameLeft,
-  requireMatchedGameAllowanceInMutation,
-} from '@libs/permissions-shared-ts/matched-game-allowance';
-import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { present } from '@platform/assert-shared/present';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   gameSides,
   requireTurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  otherPersonHasMatchedGameLeft,
+  requireMatchedGameAllowanceInMutation,
+} from '@product/permissions-shared/matched-game-allowance';
+import { requireInMutation } from '@product/permissions-shared/mutation-permission';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { rematchIdForGame } from './durable-names';
 import { gameCommandArgs } from './game-command';
 import { createMultiplayerGame } from './game-creation';

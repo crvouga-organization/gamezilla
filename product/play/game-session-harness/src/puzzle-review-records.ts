@@ -1,7 +1,11 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   moveChipText,
   readPuzzleHighlightedMove,

@@ -1,5 +1,5 @@
 import type { S3ClientConfig } from '@aws-sdk/client-s3';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 
 type S3RequestHandler = Extract<
   NonNullable<S3ClientConfig['requestHandler']>,

@@ -1,13 +1,13 @@
 // @io-wall-ok process
 
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import {
   POSTGRES_DATABASE,
   POSTGRES_PASSWORD,
   POSTGRES_PORT,
   POSTGRES_USER,
-} from '@pkgs/postgres-local-shared-ts/ports';
+} from '@platform/postgres-local-shared/ports';
 
 export async function queryLocal(sql: string) {
   if (

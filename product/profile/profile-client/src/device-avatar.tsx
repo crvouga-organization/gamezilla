@@ -1,8 +1,8 @@
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import {
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';

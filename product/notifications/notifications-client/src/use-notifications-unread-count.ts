@@ -1,7 +1,7 @@
-import { inboxUnreadCountSql } from '@libs/notifications-shared-ts/notifications-queries';
-import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { inboxUnreadCountSql } from '@product/notifications-shared/notifications-queries';
+import { useDecisionRead } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { type Accessor, createMemo } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 

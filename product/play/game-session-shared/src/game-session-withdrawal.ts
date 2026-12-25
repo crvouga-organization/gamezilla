@@ -1,10 +1,10 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import * as z from 'zod';
 import { withArenaResignation } from './arena-fixture';
 import type { GameSessionOperation } from './game-session-choice';

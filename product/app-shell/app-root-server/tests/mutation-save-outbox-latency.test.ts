@@ -1,29 +1,26 @@
 import { expect, test } from 'bun:test';
 import {
-  drainCommittedMutationOutbox,
-  scopeMutationOutbox,
-} from '@libs/app-root-server-ts/mutation-outbox';
-import { requestOutboxRegistry } from '@libs/app-root-server-ts/outbox-drain';
-import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   getRequestReadScope,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import {
+  drainCommittedMutationOutbox,
+  scopeMutationOutbox,
+} from '@product/app-root-server/mutation-outbox';
+import { requestOutboxRegistry } from '@product/app-root-server/outbox-drain';
 
 const ns = createMessageNamespace('save-outbox-latency');
 const valid = (value: unknown): value is { readonly n: number } =>

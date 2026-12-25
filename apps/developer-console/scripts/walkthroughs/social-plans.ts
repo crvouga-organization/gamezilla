@@ -1,10 +1,10 @@
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import type { Scenario } from '@pkgs/experience-harness-ts/contracts';
+} from '@product/experience-harness/catalog';
+import type { Scenario } from '@product/experience-harness/contracts';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import {
   accounts,
   friends,

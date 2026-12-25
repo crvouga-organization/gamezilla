@@ -1,22 +1,22 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
-import { Chip } from '@pkgs/ui-root-client-ts/chip';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { Checkbox } from '@platform/ui-client/checkbox';
+import { Chip } from '@platform/ui-client/chip';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { CheckIcon } from '@platform/ui-client/icons';
+import { Pressable } from '@platform/ui-client/pressable';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { Select } from '@platform/ui-client/select';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import {
   ProgressionList,
   type ProgressionListItem,
-} from '@pkgs/ui-root-client-ts/step-track';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/step-track';
+import { P } from '@platform/ui-client/text';
 import type {
   SelectOption,
   SelectRenderOption,
   SelectValue,
-} from '@pkgs/ui-root-shared-ts/select-types';
+} from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -276,12 +276,9 @@ export function Selection<K extends SelectValue>(
   );
 }
 
-import {
-  LiveActivityHost,
-  LiveSpacePill,
-} from '@pkgs/ui-root-client-ts/app-bar';
-import { List } from '@pkgs/ui-root-client-ts/list';
-import { Popover } from '@pkgs/ui-root-client-ts/popover';
+import { LiveActivityHost, LiveSpacePill } from '@platform/ui-client/app-bar';
+import { List } from '@platform/ui-client/list';
+import { Popover } from '@platform/ui-client/popover';
 import { createSignal } from 'solid-js';
 import { Region, Section } from './semantic-section';
 import { Surface } from './semantic-surface';

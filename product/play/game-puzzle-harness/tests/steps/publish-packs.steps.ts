@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
-import { withdrawContent } from '@libs/game-puzzle-harness-ts/content-publication-actions';
-import { contentIssue } from '@libs/game-puzzle-harness-ts/content-publication-observations';
+import { withdrawContent } from '@product/game-puzzle-harness/content-publication-actions';
+import { contentIssue } from '@product/game-puzzle-harness/content-publication-observations';
 import {
   arrangeNamedPack,
   arrangeUnpublishedPack,
   saveNamedPackOrder,
-} from '@libs/game-puzzle-harness-ts/named-pack-actions';
-import { publishPackDraft } from '@libs/game-puzzle-harness-ts/pack-actions';
+} from '@product/game-puzzle-harness/named-pack-actions';
+import { publishPackDraft } from '@product/game-puzzle-harness/pack-actions';
 import {
   packEditionOrders,
   publishedPackOrder,
-} from '@libs/game-puzzle-harness-ts/pack-observations';
+} from '@product/game-puzzle-harness/pack-observations';
 import { Given, Then, When } from './world';
 
 Given(

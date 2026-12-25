@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { isSpaceHostActor } from '@libs/spaces-shared-ts/space-participation-policy';
+import { isSpaceHostActor } from '@product/spaces-shared/space-participation-policy';
 
 describe('host identity drift', () => {
   test('host account owns the space after its member id drifted to a device id', () => {

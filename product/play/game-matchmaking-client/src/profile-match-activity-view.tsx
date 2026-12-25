@@ -1,18 +1,18 @@
-import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   drawRegion,
   type QueryRegion,
-} from '@pkgs/sync-engine-client-ts/query-region';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
+} from '@platform/sync-engine-client/query-region';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { GameReference } from '@product/collab-ui-client/space-directory';
+import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import { MatchResultsNotDownloaded } from './match-results-not-downloaded';

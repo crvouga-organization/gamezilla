@@ -1,20 +1,23 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
+import sql, { idents } from '@platform/sql-shared/sql';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MULTIPLAYER_GAME_COLUMNS } from '@product/game-matchmaking-shared/game-state';
 import {
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import type { ClockSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import { gameSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { HarnessActor, ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/game-matchmaking-shared/match-room';
+import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+import { gameSpeed } from '@product/game-matchmaking-shared/time-control';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type {
+  HarnessActor,
+  ProductHarness,
+} from '@product/test-world-harness/harness';
 import {
   actorLocalSql,
   localAccountIdOf,
   playerIdOf,
-} from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import {
   multiplayerPlaceHolding,
   onMultiplayerPlace,

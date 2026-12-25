@@ -1,6 +1,6 @@
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Ports } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import type { Ports } from '@platform/test-runtime-shared/runtime-types';
 import {
   type Account,
   type BehaviorInput,

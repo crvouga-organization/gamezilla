@@ -1,5 +1,5 @@
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 export function commandWire(args: {
   readonly id: string;
   readonly ts: number;

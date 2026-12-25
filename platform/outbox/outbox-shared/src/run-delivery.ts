@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   type SqlTx,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import { raw } from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { withOutboxCausation } from './causation';
 import {
   type OutboxConsumerRegistry,

@@ -3,7 +3,7 @@ import {
   MODAL_WIDTH_PX,
   resolveModalLayoutMaxHeight,
   resolveModalLayoutWidth,
-} from '@pkgs/ui-root-shared-ts/modal-size';
+} from '@platform/ui-shared/modal-size';
 
 describe('resolveModalLayoutWidth', () => {
   const margin = 16;

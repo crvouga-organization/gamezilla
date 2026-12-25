@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   type Option,
   Options,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

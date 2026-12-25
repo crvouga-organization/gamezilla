@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { GameCompanion } from '@pkgs/turn-game-shared-ts/game-companion';
+import type { GameCompanion } from '@platform/turn-game-shared/game-companion';
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import {

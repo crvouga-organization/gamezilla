@@ -1,9 +1,9 @@
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   type AppWorld,
   finish,
   start,
-} from '@libs/runtime-harness-ts/journey-route';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-route';
 import { maintenance, notes, room } from './model-examples';
 
 const { When, Then } = stepsFor<AppWorld>();

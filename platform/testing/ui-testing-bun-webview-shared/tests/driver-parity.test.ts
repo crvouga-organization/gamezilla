@@ -1,9 +1,9 @@
 // @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
 import { Window } from 'happy-dom';
 
 function createWindowDriver(options?: {

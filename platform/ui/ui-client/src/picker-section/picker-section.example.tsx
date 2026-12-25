@@ -1,5 +1,5 @@
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { PickerSection } from '@pkgs/ui-root-client-ts/picker-section';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { PickerSection } from '@platform/ui-client/picker-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

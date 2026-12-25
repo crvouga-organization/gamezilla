@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
 import {
   SPACE_WAIT_MS,
   waitActiveSpace,
   waitSpaceOutcome,
-} from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 function linkOpening(loadingPolls: number) {

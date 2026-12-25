@@ -1,5 +1,5 @@
-import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import { lazySingleton } from './lazy-singleton';
 import {
   createOfflineNetworkController,

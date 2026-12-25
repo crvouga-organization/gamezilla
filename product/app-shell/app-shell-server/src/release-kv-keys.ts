@@ -1,4 +1,4 @@
-import type { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
+import type { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 
 export type ReleaseKvKey = Parameters<KvImplPostgres['get']>[0];
 

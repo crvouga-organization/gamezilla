@@ -1,4 +1,4 @@
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 
 const EXPORT_READY_WITHIN_MS = 24 * 3_600_000;
 export const EXPORT_DOWNLOADABLE_MS = 7 * 86_400_000;

@@ -1,22 +1,22 @@
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   matchmakingActivePartitions,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/matchmaking-sql-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 export const billing = defineTable({

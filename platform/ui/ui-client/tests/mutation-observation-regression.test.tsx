@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { present } from '@platform/assert-shared/present';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   type UseMutationLifecycleResult,
   useMutationLifecycle,
-} from '@pkgs/ui-root-client-ts/mutation-lifecycle';
+} from '@platform/ui-client/mutation-lifecycle';
 import { render } from '@solidjs/testing-library';
 
 // regression: mutation-observation-never-settles

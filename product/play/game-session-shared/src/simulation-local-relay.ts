@@ -1,26 +1,26 @@
-import {
-  RequestSimulationSnapshot,
-  type SimulationSnapshotPayload,
-  SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  type SpaceDeviceControl,
-  SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import {
   ROOM_ERROR_TYPE,
   type RoomActor,
   type RoomCommand,
   type RoomError,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import {
+  RequestSimulationSnapshot,
+  type SimulationSnapshotPayload,
+  SimulationStateChanged,
+} from '@product/game-simulation-shared/simulation-messages';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  type SpaceDeviceControl,
+  SpaceDeviceControlAttr,
+} from '@product/spaces-shared/space-device-control';
 import { gameSessionCreatorCan } from './game-session-creator-permission';
 import { soloGameSession } from './game-session-local';
 import { type GameSession, GameSessionsAttr } from './game-session-state';

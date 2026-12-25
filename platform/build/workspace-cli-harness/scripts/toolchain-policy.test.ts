@@ -132,7 +132,7 @@ test('lockfiles and competing configuration are rejected, the Solid test transfo
       'platform/db/x/.prettierrc.json',
       'product/play/y/vitest.config.ts',
       '.husky/pre-commit',
-      'pkgs/bun-test-solid-client-ts/src/babel.config.cjs',
+      'platform/testing/bun-test-solid-client/src/babel.config.cjs',
       '.agents/skills/z/.eslintrc.json',
       'bun.lock',
     ])

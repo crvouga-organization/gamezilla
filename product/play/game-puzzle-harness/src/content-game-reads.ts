@@ -1,20 +1,20 @@
-import { currentAttemptState } from '@libs/game-puzzle-shared-ts/attempt-history';
+import { currentAttemptState } from '@product/game-puzzle-shared/attempt-history';
 import {
   type AttemptLibrary,
   readAttemptLibrary,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import { decodeAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { isBundledContent } from '@libs/game-puzzle-shared-ts/bundled-content';
+} from '@product/game-puzzle-shared/attempt-library';
+import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
+import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
 import {
   type ContentLibrary,
   discoverContent,
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 

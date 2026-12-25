@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { healOptimisticPeerOrphans } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
+import { healOptimisticPeerOrphans } from '@platform/sync-engine-client/optimistic-peer-rows';
 import { fakeSqlClient } from './fake-sql-client';
 
 // regression: sync-peer-healing-repeated-pending-scan

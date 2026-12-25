@@ -1,11 +1,11 @@
-import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { Trash2Icon } from '@platform/ui-client/icons';
+import { createMemoryPageLoader } from '@platform/ui-devtools-shared/create-memory-page-loader';
 import type {
   DataTableColumn,
   DataTableOrderDir,
-} from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { Trash2Icon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-devtools-shared/data-table-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { DataTable } from './index';

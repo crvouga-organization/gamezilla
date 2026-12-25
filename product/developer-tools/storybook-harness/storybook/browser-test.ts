@@ -1,4 +1,4 @@
-import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
+import { LayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
 import { test as base, type TestInfo } from '@playwright/test';
 import {
   BrowserConsoleError,

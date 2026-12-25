@@ -1,8 +1,8 @@
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import {
   type ComponentDataSet,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent } from 'solid-js';

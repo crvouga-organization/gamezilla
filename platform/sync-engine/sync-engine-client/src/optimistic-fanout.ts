@@ -1,21 +1,21 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withFrameworkTopicMap } from '@pkgs/sync-engine-shared-ts/framework-topic-map';
-import { warnPush } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import type {
   Mutation,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
-import { fanoutRowsWithinCap } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/mutations-types';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
+import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import {
   topicMapCtxFromEnv,
   topicsFromWriteCapture,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/topic-map';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 
 const MAX_OUTBOUND_LIVE = 256;
 

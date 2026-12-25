@@ -1,4 +1,4 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled, Show } from 'solid-js';
 import { useSignOutIntent } from './sign-out-intent';

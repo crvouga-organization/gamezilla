@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import { decide } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
 import {
   CAPABILITY_KEYS,
   capabilityKey,
   catalogKeys,
-} from '@libs/permissions-shared-ts/capabilities';
-import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
-import { DMN_INPUT } from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-shared/capabilities';
+import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
+import { DMN_INPUT } from '@product/permissions-shared/people';
 import {
   PERMISSION,
   QUOTA_ACTIONS,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import type { ManifestCapability } from './specs';
 import { allDecisions, manifestCapabilities } from './specs';
 

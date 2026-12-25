@@ -2,17 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { recordedCatalog } from '@pkgs/regression-testing-harness-ts/catalog-file';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import { scenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { recordedCatalog } from '@platform/regression-testing-harness/catalog-file';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
 import {
   catalogConflicts,
   catalogedRegressions,
   scenarioCatalog,
-} from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@platform/regression-testing-harness/scenario-catalog';
 import { OVERDRAWN, tillTarget } from './till-fixture';
 
 const TILL = tillTarget('sound');

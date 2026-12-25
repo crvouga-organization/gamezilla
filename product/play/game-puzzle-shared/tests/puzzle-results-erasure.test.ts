@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { PUZZLE_PRIVACY } from '@libs/game-puzzle-shared-ts/puzzle-account-privacy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import sql from '@platform/sql-shared/sql';
+import { FIRST_DAILY_DAY } from '@platform/turn-game-shared/daily-puzzles';
+import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
 import { dailyWorld, envAt, PERFECT, runStamped, time } from './daily-world';
 
 const { db, solve, results } = dailyWorld();

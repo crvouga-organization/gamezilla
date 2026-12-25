@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { squareFromIndex } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { ChessBoardProbeInteraction } from '@pkgs/chess-board-core-shared-ts/probe';
+import { squareFromIndex } from '@product/chess-board-core-shared/geometry';
+import type { ChessBoardProbeInteraction } from '@product/chess-board-core-shared/probe';
 import {
   buildChessBoardProbe,
   chessBoardPaintToken,
@@ -10,7 +10,7 @@ import {
   parseChessBoardPaint,
   parseChessBoardProbe,
   probeForBoardPosition,
-} from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/probe';
 
 const IDLE: ChessBoardProbeInteraction = {
   interactive: true,

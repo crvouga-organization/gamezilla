@@ -1,23 +1,23 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type {
+  FormedParticipant,
+  MatchFormation,
+} from '@platform/matchmaking-sql-shared/match-pass';
+import { formMatches } from '@platform/matchmaking-sql-shared/match-pass';
+import { waitingPartitions } from '@platform/matchmaking-sql-shared/waiting-partitions';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import {
+  gameSides,
+  type TurnGames,
+} from '@platform/turn-game-shared/game-rules';
 import {
   OPPONENT_SEARCH_RADIUS,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPoolSignature,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type {
-  FormedParticipant,
-  MatchFormation,
-} from '@pkgs/matchmaking-sql-shared-ts/match-pass';
-import { formMatches } from '@pkgs/matchmaking-sql-shared-ts/match-pass';
-import { waitingPartitions } from '@pkgs/matchmaking-sql-shared-ts/waiting-partitions';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  gameSides,
-  type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-search-shared/search-config';
 import { matchIdForSearch } from './durable-names';
 import { createMultiplayerGame, readShownRatings } from './game-creation';
 import {

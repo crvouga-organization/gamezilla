@@ -1,23 +1,23 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { SimulationAuthority } from '@libs/game-session-shared-ts/simulation-authority';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import {
+  assertRoomModuleName,
+  type RoomState,
+} from '@platform/room-shared/types';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { SimulationAuthority } from '@product/game-session-shared/simulation-authority';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import {
-  assertRoomModuleName,
-  type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-simulation-shared/simulation-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import * as z from 'zod';
 import { bots, rules } from './reference-game';
 import { type RaceState, raceSimulation } from './reference-simulation';

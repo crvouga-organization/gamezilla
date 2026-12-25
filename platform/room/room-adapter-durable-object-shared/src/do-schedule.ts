@@ -1,29 +1,26 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
 import {
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { RoomEffectHandler } from '@pkgs/room-root-shared-ts/handler';
+} from '@platform/room-shared/builtin';
+import type { RoomEffectHandler } from '@platform/room-shared/handler';
 import type {
   PendingSchedule,
   ScheduleWakePort,
-} from '@pkgs/room-root-shared-ts/schedule-runtime';
+} from '@platform/room-shared/schedule-runtime';
 import {
   createScheduleEffectHandler,
   fireDueSchedules,
   ScheduleRuntime,
-} from '@pkgs/room-root-shared-ts/schedule-runtime';
-import type {
-  RoomEffect,
-  RoomModuleName,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/schedule-runtime';
+import type { RoomEffect, RoomModuleName } from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { roomDoKeyNs, scheduleKey } from './storage-keys';
 import type { DurableObjectKvStorage } from './types';
 

@@ -1,6 +1,6 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { StoredObject } from '@pkgs/object-store-root-shared-ts/interface';
+import { readBytes } from '@platform/object-store-shared/helpers';
+import type { StoredObject } from '@platform/object-store-shared/interface';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import type { ObjectRule, ObjectWorld, Version } from './object-world';
 import { NAMES, nameAt, placeOf, use, userAt } from './object-world';
 import type { Breach, Interval } from './register-history';

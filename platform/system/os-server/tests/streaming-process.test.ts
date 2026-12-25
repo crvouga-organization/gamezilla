@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { startProcess } from '@pkgs/os-server-ts/streaming-process';
+import { startProcess } from '@platform/os-server/streaming-process';
 
 test('process requests preserve environment, working directory and graceful termination', async () => {
   const child = startProcess({

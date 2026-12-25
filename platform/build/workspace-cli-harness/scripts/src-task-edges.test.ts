@@ -87,7 +87,7 @@ test('every package lists the src edges its dependencies call for', () => {
   const drift = srcEdgeDrift();
   expect(
     drift,
-    'run `bun run libs/tools-harness-ts/scripts/src-task-edges.ts`'
+    'run `bun run platform/build/workspace-cli-harness/scripts/src-task-edges.ts`'
   ).toEqual([]);
 });
 
@@ -99,5 +99,5 @@ test('colocated previews do not enter the production source hash', () => {
     'src/button/button.example.tsx',
     'storybook/fixtures/frame.tsx',
   ])
-    expect(isProductionSource(`pkgs/ui-root-client-ts/${file}`)).toBe(false);
+    expect(isProductionSource(`platform/ui/ui-client/${file}`)).toBe(false);
 });

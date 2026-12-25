@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { gameSessionCancelRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
+import { present } from '@platform/assert-shared/present';
+import { gameSessionCancelRefusal } from '@product/game-session-shared/game-session-refusal';
 import {
   GameSessionsAttr,
   gameSessionStartable,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-shared/game-session-state';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
 
 // regression: four-seat-noncreator-cancel

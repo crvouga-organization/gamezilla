@@ -10,7 +10,7 @@ import {
   testingEntrypoint,
 } from '../scripts/storybook-graph';
 
-const directory = 'pkgs/ui-root-client-ts/src/';
+const directory = 'platform/ui/ui-client/src/';
 const parse = (text: string) =>
   ts.createSourceFile(
     'source.tsx',
@@ -36,7 +36,7 @@ test('stories reach shared examples and cyclic dependencies by path, never by ba
 });
 
 test('PR coverage includes transitive consumers and falls back for unknown or shared changes', () => {
-  const source = 'libs/game-menu-client-ts/src/menu.tsx';
+  const source = 'product/play/game-menu-client/src/menu.tsx';
   const story = directory + 'panel.stories.tsx';
   const reached = new Map([
     [moduleId(source), [story]],
@@ -45,7 +45,7 @@ test('PR coverage includes transitive consumers and falls back for unknown or sh
   expect(affectedStories([source, story], reached)).toEqual([story]);
   expect(
     affectedStories(
-      [source, 'libs/game-menu-client-ts/src/deleted.tsx'],
+      [source, 'product/play/game-menu-client/src/deleted.tsx'],
       reached
     )
   ).toEqual([]);
@@ -55,7 +55,7 @@ test('PR coverage includes transitive consumers and falls back for unknown or sh
 });
 
 test('renamed entrypoints and forwarded exports resolve only the imported value', () => {
-  const name = '@pkgs/ui-root-client-ts/board';
+  const name = '@platform/ui-client/board';
   const resolve = publicBindings(
     [
       {
@@ -68,11 +68,11 @@ test('renamed entrypoints and forwarded exports resolve only the imported value'
     new Map([[name, directory + 'public.ts']])
   );
   expect(resolve('test.ts', { module: name, name: 'Turn' })).toEqual({
-    module: '@pkgs/ui-root-client-ts/play',
+    module: '@platform/ui-client/play',
     name: 'Play',
   });
   expect(resolve('test.ts', { module: name, name: 'Layout' }).module).toBe(
-    '@pkgs/ui-root-client-ts/public'
+    '@platform/ui-client/public'
   );
 });
 
@@ -85,13 +85,13 @@ test('lazy imports require a literal module target', () => {
 });
 
 test('test-only entrypoints require a declared test target and a harness consumer', () => {
-  const name = '@pkgs/ui-root-client-ts/testing/actors';
-  const targets = new Map([[name, 'pkgs/ui-root-client-ts/tests/actors.ts']]);
-  const testFile = 'pkgs/ui-root-harness-ts/src/play.ts';
+  const name = '@platform/ui-client/testing/actors';
+  const targets = new Map([[name, 'platform/ui/ui-client/tests/actors.ts']]);
+  const testFile = 'product/developer-tools/storybook-harness/src/play.ts';
   expect(testingEntrypoint(testFile, name, targets)).toBe(true);
   expect(
     testingEntrypoint(
-      'pkgs/ui-testing-solid-dom-client-ts/src/dom-query.ts',
+      'platform/testing/ui-testing-solid-dom-client/src/dom-query.ts',
       name,
       targets
     )

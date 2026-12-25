@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
-import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { present } from '@platform/assert-shared/present';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
+import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';

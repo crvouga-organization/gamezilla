@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { reopenSpaceLink } from '@libs/spaces-harness-ts/space-actions';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { reopenSpaceLink } from '@product/spaces-harness/space-actions';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openConformanceHarness } from './conformance-world';
 import { expectLeader, playArenaGame } from './tournament-chess';
 import { openTournament, restartEntrant } from './tournament-ui';

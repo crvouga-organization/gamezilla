@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { geometryViolations } from '@pkgs/a11y-shared-ts/geometry-audit';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { geometryViolations } from '@platform/a11y-shared/geometry-audit';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { clipper, node, PHONE, rect, snapshot } from './geometry-fixtures';
 

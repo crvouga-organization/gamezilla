@@ -4,21 +4,21 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/friends-harness-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/games-harness-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/notifications-harness-ts#src",
-        "@libs/runtime-harness-ts#src",
-        "@libs/search-harness-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/feedback-harness-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/ui-testing-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@product/app-shell-harness#src",
+        "@product/feedback-harness#src",
+        "@product/friends-harness#src",
+        "@product/game-plugins-harness#src",
+        "@product/game-session-harness#src",
+        "@product/notifications-harness#src",
+        "@product/search-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

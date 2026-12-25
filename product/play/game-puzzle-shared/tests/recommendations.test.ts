@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleRecommendationMap } from '@libs/game-puzzle-shared-ts/recommendations';
+import type { PuzzleRecommendationMap } from '@product/game-puzzle-shared/recommendations';
 import {
   clearRecommendation,
   PUZZLE_MAX_RECOMMENDATIONS,
   parseRecommendations,
   recommendMove,
   sortedRecommendations,
-} from '@libs/game-puzzle-shared-ts/recommendations';
+} from '@product/game-puzzle-shared/recommendations';
 
 describe('puzzle recommendations', () => {
   test('inserts, replaces, sorts, and clears by member', () => {

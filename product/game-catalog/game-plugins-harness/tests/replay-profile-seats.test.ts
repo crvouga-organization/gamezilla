@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/auth-actions';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { actorUsername } from '@product/test-world-harness/run-scope';
 import { openConformanceHarness } from './conformance-world';
 import { openReplay, openReplayRecord } from './open-replay';
 

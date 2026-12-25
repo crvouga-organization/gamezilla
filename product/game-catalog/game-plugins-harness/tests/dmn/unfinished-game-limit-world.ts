@@ -1,19 +1,19 @@
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { matchmakingSchema } from '@platform/matchmaking-sql-shared/tables';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
 import {
   BOT_GAME_SESSION_SIDE,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { countInput } from '@libs/permissions-shared-ts/people';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-session-shared/game-session-state';
+import { countInput } from '@product/permissions-shared/people';
+import type { ServerCase } from '@product/permissions-shared/server';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 export const MULTIPLAYER_LIMIT_TABLES = [
   ...BILLING_TABLES,

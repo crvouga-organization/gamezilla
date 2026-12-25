@@ -1,10 +1,10 @@
-import styles from '@pkgs/game-ui-client-ts/game-search-stage/game-search-stage.module.css';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Avatar } from '@platform/ui-client/avatar';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { Spinner } from '@platform/ui-client/spinner';
+import { SwapText } from '@platform/ui-client/text';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import styles from '@product/game-ui-client/game-search-stage/game-search-stage.module.css';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { GameStat } from '../game-stat/index';

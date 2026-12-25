@@ -1,4 +1,4 @@
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import type { RoomHarness } from './harness';
 import { LIBRARY_ACTIONS, serverKill } from './room-actions';
 

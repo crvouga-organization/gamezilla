@@ -1,6 +1,9 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { HarnessActor, ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type {
+  HarnessActor,
+  ProductHarness,
+} from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { onMultiplayerPlace } from './multiplayer-places';
 
 const SEAT_IDS = ['multiplayer-seat-near', 'multiplayer-seat-far'] as const;

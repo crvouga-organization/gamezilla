@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
 import fc from 'fast-check';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';

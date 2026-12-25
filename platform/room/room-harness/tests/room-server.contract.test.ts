@@ -3,11 +3,11 @@ import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import {
   isEntriesFrame,
   isErrorFrame,

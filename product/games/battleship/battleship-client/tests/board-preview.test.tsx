@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
-import { CELLS } from '@libs/battleship-shared-ts/battleship-board';
-import { BATTLESHIP_PREFIX } from '@libs/battleship-shared-ts/battleship-position';
-import { LobbyExample } from '@pkgs/game-ui-client-ts/testing';
+import { BattleshipBoard } from '@product/battleship-client/battleship-board';
+import { CELLS } from '@product/battleship-shared/battleship-board';
+import { BATTLESHIP_PREFIX } from '@product/battleship-shared/battleship-position';
+import { LobbyExample } from '@product/game-ui-client/testing';
 import { byTestId, renderBoard } from './render';
 
 // regression: battleship-lobby-picture-collapses

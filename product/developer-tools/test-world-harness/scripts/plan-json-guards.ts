@@ -1,7 +1,7 @@
 import type {
   ReplayDrawPlan,
   ReplayPlan,
-} from '@pkgs/quint-server-ts/trace-runs';
+} from '@platform/quint-server/trace-runs';
 import { isJsonRecord } from '../src/json-shapes';
 import type { PlannedModel } from './spec-parts';
 

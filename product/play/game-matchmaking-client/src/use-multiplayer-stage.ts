@@ -1,8 +1,8 @@
-import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerSides } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { MultiplayerFindChoice } from './matchmaking-home-view';
 import type { MultiplayerConfirm } from './multiplayer-game-view';

@@ -11,7 +11,7 @@ import {
   readShowsWhereToDrop,
   readTeamBugReport,
   removeAttachment,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import { Given, Then, When } from './world';
 
 const PICTURE = { contentType: 'image/png' } as const;

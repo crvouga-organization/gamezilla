@@ -1,4 +1,4 @@
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
+import { ErrorState } from '@platform/ui-client/error-state';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

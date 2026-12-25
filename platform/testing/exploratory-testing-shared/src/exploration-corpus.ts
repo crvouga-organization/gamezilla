@@ -1,6 +1,6 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
 
 const EXPLORATION_CORPUS_VERSION = 1;
 

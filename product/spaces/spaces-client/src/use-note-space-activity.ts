@@ -1,10 +1,10 @@
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   NoteActivity,
   SpaceActivityAttr,
-} from '@libs/spaces-shared-ts/space-activity';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/space-activity';
 import { createEffect, createSignal } from 'solid-js';
 import { useSpaceRoomClientId } from './space-room-context';
 import {

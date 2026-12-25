@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-runners';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type ComputedResult,
   isComputedResult,
-} from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/result-query';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { userActivityFeedRunner } from '@product/friends-server/social-activity-runners';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { storedText } from '@product/moderation-shared/user-written';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const spaces = defineTable({
   domain: 'spaces',

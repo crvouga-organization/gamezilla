@@ -1,7 +1,7 @@
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+import type { GameFrameBoardSession } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { useRandom } from '@platform/uuid-client/solid';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import type { JSX } from '@solidjs/web';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import {

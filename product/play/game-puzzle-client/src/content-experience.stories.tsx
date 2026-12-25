@@ -1,11 +1,11 @@
-import type { WatchedContentAttempt } from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import type { ContentSection } from '@libs/puzzle-draft-client-ts/content-places';
+import type { WatchedContentAttempt } from '@product/game-puzzle-shared/content-trail-selection';
+import type { ContentSection } from '@product/puzzle-draft-client/content-places';
 import type {
   PuzzleContentClient,
   RoomPuzzlePack,
-} from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
+} from '@product/puzzle-draft-client/puzzle-content-client';
+import { StoryCountingPreview } from '@product/puzzle-workspace-client/content-story.example';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { Show, untrack } from 'solid-js';
 import { expect, fn, within } from 'storybook/test';

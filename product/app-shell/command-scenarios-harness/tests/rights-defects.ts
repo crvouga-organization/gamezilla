@@ -1,4 +1,4 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { rightsTarget } from '../src/targets';
 import type { Rights } from './broken-rights';
 import { withBrokenRights } from './broken-rights';

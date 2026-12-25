@@ -1,9 +1,9 @@
-import { bundledDocumentId } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import {
   dailyPuzzleIdOf,
   utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import { bundledDocumentId } from '@product/game-puzzle-shared/bundled-content';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 

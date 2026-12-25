@@ -1,12 +1,12 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type {
   QueryContract,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import {
   ensureEntitySnapshot,
   parseStoredSources,
@@ -15,7 +15,7 @@ import {
   SNAPSHOT_COLUMNS,
   type SnapshotRow,
   storedResultIsIntact,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+} from '@platform/sync-engine-snapshots-client/query-snapshots';
 import { computeLocalScopeHash } from './local-scope-hash';
 import type { MergeApplierDeps } from './merge';
 

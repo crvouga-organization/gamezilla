@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { changeAttemptFor, startAttemptFor } from './attempt-actions';
 import { currentAttemptView } from './attempt-observations';
 import type { ContentHarness } from './content-system';

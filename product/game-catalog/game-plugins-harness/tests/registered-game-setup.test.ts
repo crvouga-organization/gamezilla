@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   goBackInGame,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/game-session-harness/game-navigation';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { setUpGameMode } from '@libs/harness-ts/game-tiles';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/game-system';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { setUpGameMode } from '@product/test-world-harness/game-tiles';
 import { present } from './present-value';
 
 const system = gameSystem('registered-game-setup', HARNESS_GAMES, {

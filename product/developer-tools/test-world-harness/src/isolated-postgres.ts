@@ -1,6 +1,6 @@
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { parseEmulatesPostgresSnapshotEnvelope } from '@pkgs/sql-client-postgres-shared-ts/emulates-postgres-snapshot';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { parseEmulatesPostgresSnapshotEnvelope } from '@platform/sql-client-postgres-shared/emulates-postgres-snapshot';
 import { ensureHarnessEmulatesPostgresSeed } from './boot-harness-emulates-postgres';
 import { bootHarnessPostgres } from './boot-harness-postgres';
 import type { HarnessComposition } from './composition';

@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import type { Timers } from '@platform/clock-shared/types';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { SyncHttpServerError } from './sync-http-server-error';
 
 function transient(error: unknown): boolean {

@@ -2,12 +2,12 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
-import { reclassify } from '@libs/exploratory-findings-server-ts/reclassify';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { currentCommit } from '@libs/scenario-player-harness-ts/checkout';
-import type { FindingKind } from '@pkgs/exploratory-testing-shared-ts/classify';
-import { FINDING_KINDS } from '@pkgs/exploratory-testing-shared-ts/classify';
+import type { FindingKind } from '@platform/exploratory-testing-shared/classify';
+import { FINDING_KINDS } from '@platform/exploratory-testing-shared/classify';
+import { githubIssueTracker } from '@product/exploratory-findings-server/github-issue-tracker';
+import { reclassify } from '@product/exploratory-findings-server/reclassify';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
+import { currentCommit } from '@product/scenario-player-harness/checkout';
 import type { Command } from './command';
 import { required } from './command';
 import { readFinding } from './tracked-findings';

@@ -3,7 +3,7 @@ import {
   stageFullRuntime,
   stageTabImports,
   yieldMacrotask,
-} from '@libs/app-root-client-ts/turn-gap';
+} from '@product/app-root-client/turn-gap';
 
 test('a macrotask yield is not a microtask', async () => {
   let ran = false;

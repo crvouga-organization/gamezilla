@@ -1,6 +1,6 @@
-import type { Attributes } from '@pkgs/observability-root-shared-ts/attributes';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { startSpan } from '@pkgs/observability-root-shared-ts/span';
+import type { Attributes } from '@platform/observability-shared/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { startSpan } from '@platform/observability-shared/span';
 
 export const RECORDED_INTERACTION_TYPES = [
   'click',

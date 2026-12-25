@@ -1,5 +1,5 @@
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 
 type WorkflowIdentity = {
   readonly campaign: string;

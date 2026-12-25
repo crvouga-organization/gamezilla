@@ -7,8 +7,8 @@ import {
   judge,
   SERVICE_TARGET_METRIC,
   SERVICE_TARGETS,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { SERIES_BUDGET } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/experience-metrics';
+import { SERIES_BUDGET } from '@platform/observability-shared/metric-contract';
 
 type Count = Readonly<Record<string, string>>;
 

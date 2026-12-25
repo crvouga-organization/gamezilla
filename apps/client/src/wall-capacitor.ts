@@ -1,12 +1,12 @@
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import { createCapacitorPlatform } from '@platform/device-capacitor-client/wall-capacitor';
 import {
   registerAdPrivacyRefresh,
   setAdPrivacy,
-} from '@libs/app-root-client-ts/ad-privacy';
-import type { PlatformPorts } from '@libs/app-root-client-ts/wall-client-env';
-import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
-import { createCapacitorPlatform } from '@pkgs/device-capacitor-client-ts/wall-capacitor';
-import { createMobilePlatform } from '@pkgs/ui-shell-client-ts/browser-entry';
+} from '@product/app-root-client/ad-privacy';
+import type { PlatformPorts } from '@product/app-root-client/wall-client-env';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
+import { createMobilePlatform } from '@product/ui-shell-client/browser-entry';
 import { localLink } from './mobile-links';
 
 export async function createPlatformPorts(): Promise<

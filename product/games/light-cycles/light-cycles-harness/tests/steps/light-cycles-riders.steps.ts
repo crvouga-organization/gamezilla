@@ -1,19 +1,18 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
 import type {
   LightCyclesDirection,
   LightCyclesRiderName,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   type LightCyclesStage,
   stageShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-game-actions';
+} from '@product/light-cycles-harness/light-cycles-game-actions';
 import {
   establishEveryRiderReady,
   establishLightCyclesGame,
   joinLightCycles,
   type LightCyclesCount,
-} from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   arenaShown,
   gamesSeenBy,
@@ -21,14 +20,15 @@ import {
   riderShown,
   seatShown,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   crashRiders,
   endCountdown,
   reachRoundRiding,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
-import { arrangeRoundWins } from '@libs/light-cycles-harness-ts/light-cycles-round-actions';
-import { endRoundDrawn } from '@libs/light-cycles-harness-ts/light-cycles-round-over';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { arrangeRoundWins } from '@product/light-cycles-harness/light-cycles-round-actions';
+import { endRoundDrawn } from '@product/light-cycles-harness/light-cycles-round-over';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 const COUNTDOWN_MS = 3000;
 const CAUGHT_UP_MS = 5000;

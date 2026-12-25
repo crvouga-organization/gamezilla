@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   resolveHasAuthSession,
   SessionCapabilityStore,
-} from '@libs/auth-shared-ts/session-capability';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@product/auth-shared/session-capability';
 
 class InMemorySecureStorage implements SecureStorage {
   private readonly map = new Map<string, string>();

@@ -1,25 +1,25 @@
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { choosePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/choose-content-draft-mutation';
-import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
-import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
-import { editPuzzlePackMutation } from '@libs/game-puzzle-shared-ts/edit-pack-mutation';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { withdrawPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
+import sql from '@platform/sql-shared/sql';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { choosePuzzleContentDraftMutation } from '@product/game-puzzle-shared/choose-content-draft-mutation';
+import { puzzleContentOwned } from '@product/game-puzzle-shared/content-queries';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { editPuzzlePackMutation } from '@product/game-puzzle-shared/edit-pack-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { withdrawPuzzleContentMutation } from '@product/game-puzzle-shared/withdraw-content-mutation';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
 import {
   type CaseInput,
   capabilityOf,
-} from '@libs/permissions-shared-ts/people';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   allOperations,
   queryGuardOperation,
   replayOperation,
   type ServerOperation,
-} from '@libs/permissions-shared-ts/server';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/server';
 import { exampleContentCatalog } from './example-app';
 import {
   DECISION_ATTEMPT,

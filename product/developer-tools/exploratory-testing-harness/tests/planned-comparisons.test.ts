@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { RunsAtFidelities } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import type { RunsAtFidelities } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import { scenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import type {
   ComparisonChoices,

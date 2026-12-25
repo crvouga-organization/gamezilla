@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { useFrameResult } from '@libs/game-session-client-ts/game-frame-result';
-import type { FrameResult } from '@libs/game-session-client-ts/game-frame-view-types';
-import type { TournamentAward } from '@libs/game-session-client-ts/tournament-award';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import type { GameSessionEarlyEnd } from '@libs/game-session-shared-ts/game-session-withdrawal';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { useFrameResult } from '@product/game-session-client/game-frame-result';
+import type { FrameResult } from '@product/game-session-client/game-frame-view-types';
+import type { TournamentAward } from '@product/game-session-client/tournament-award';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import type { GameSessionEarlyEnd } from '@product/game-session-shared/game-session-withdrawal';
 import {
   pendingFrameModel,
   renderPendingFrame,

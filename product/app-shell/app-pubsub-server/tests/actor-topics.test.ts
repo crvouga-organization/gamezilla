@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { pubsubTopicsForActor } from '@libs/pubsub-server-ts/actor-topics';
+import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
 
 test('an actor hears their own rows, the runtime config and what the subs granted', () => {
   expect(pubsubTopicsForActor('actor1', ['room:space_a'])).toEqual([

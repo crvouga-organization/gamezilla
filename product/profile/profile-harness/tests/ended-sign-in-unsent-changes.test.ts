@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import '@libs/harness-ts/platform';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import '@libs/profile-harness-ts/profile.steps';
-import { readUsernameSaveFace } from '@libs/profile-harness-ts/profile-ui-reads';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import '@product/test-world-harness/platform';
+import { ageUsername } from '@product/profile-harness/age-username';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import '@product/profile-harness/profile.steps';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import sql from '@platform/sql-shared/sql';
+import { readUsernameSaveFace } from '@product/profile-harness/profile-ui-reads';
 import { openHarness } from './open-profile-harness';
 import './steps/sessions.steps';
 

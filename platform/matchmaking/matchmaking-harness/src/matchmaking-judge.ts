@@ -1,5 +1,5 @@
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
-import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
+import type { StatusResult } from '@platform/matchmaking-shared/types';
 import type { Known, Ledger } from './matchmaking-ledger';
 import { isAvailable, openWaits, report, waitsOf } from './matchmaking-ledger';
 import { acceptEachOther, pairOf, sameKindOfMatch } from './matchmaking-people';

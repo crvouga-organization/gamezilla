@@ -1,9 +1,9 @@
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import type {
   HarnessGame,
   TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+} from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import type { Side } from './cast';
 
 export type GameOperation =

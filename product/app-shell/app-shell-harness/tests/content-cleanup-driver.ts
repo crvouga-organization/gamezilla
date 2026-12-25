@@ -1,7 +1,4 @@
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 
 const SCREENS: Readonly<Record<string, readonly string[]>> = {
   library: ['content-library', 'content-play-packs'],

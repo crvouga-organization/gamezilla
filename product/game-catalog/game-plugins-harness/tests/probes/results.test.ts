@@ -1,20 +1,20 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import {
-  gameSystem,
-  openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import {
-  gameSessionOutcome,
-  gameSessionWinners,
-} from '@libs/game-session-shared-ts/game-session-outcome';
 import {
   type GameRecordMetadata,
   type PlayedPosition,
   plainWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import {
+  gameSystem,
+  openGameHarness,
+} from '@product/game-session-harness/game-system';
+import {
+  gameSessionOutcome,
+  gameSessionWinners,
+} from '@product/game-session-shared/game-session-outcome';
 import { refusals } from '../reference-game/faulty-game';
 import { MISERE_TALLY_GAME } from './misere-tally-game';
 

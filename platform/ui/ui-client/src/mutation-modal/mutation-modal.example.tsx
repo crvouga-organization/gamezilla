@@ -1,8 +1,8 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { useTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { MutationModal } from '@platform/ui-client/mutation-modal';
+import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

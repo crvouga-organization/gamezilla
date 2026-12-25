@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { emptySuiteProblems } from '@libs/games-harness-ts/game-conformance';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { emptySuiteProblems } from '@product/game-plugins-harness/game-conformance';
 import { planCodeSuites } from './conformance/game-suite';
 
 // regression: game-conformance-unregistered-suite

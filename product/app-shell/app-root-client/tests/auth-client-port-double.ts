@@ -1,8 +1,8 @@
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import {
   AUTH_SESSION_INITIAL,
   type AuthSessionStore,
-} from '@pkgs/auth-root-shared-ts/auth-session-state';
+} from '@platform/sign-in-shared/auth-session-state';
 
 function inertAuthSession(): AuthSessionStore {
   return {

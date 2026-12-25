@@ -1,8 +1,8 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useKv } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { useClock } from '@platform/clock-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { useKv } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 import {
   type Accessor,
   createEffect,

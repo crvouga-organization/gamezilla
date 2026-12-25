@@ -7,14 +7,14 @@ test('puzzle board composition and deterministic story motion use public contrac
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/position'
+      '@product/chess-board-client/position'
     )
   ).toBe(true);
   expect(
     permittedBoardImport(
       'chess-puzzle-story.example.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/testing'
+      '@product/chess-board-client/testing'
     )
   ).toBe(true);
 });
@@ -24,7 +24,7 @@ test('internal board modules and production motion overrides stay forbidden', ()
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       true,
-      '@pkgs/chess-board-root-shared-ts/chess-board-types'
+      '@product/chess-board-shared/chess-board-types'
     )
   ).toBe(false);
   for (const part of [
@@ -37,7 +37,7 @@ test('internal board modules and production motion overrides stay forbidden', ()
       permittedBoardImport(
         'chess-puzzle-board.tsx',
         false,
-        '@pkgs/chess-board-root-client-ts/' + part
+        '@product/chess-board-client/' + part
       )
     ).toBe(false);
   }
@@ -45,28 +45,28 @@ test('internal board modules and production motion overrides stay forbidden', ()
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/testing'
+      '@product/chess-board-client/testing'
     )
   ).toBe(false);
   expect(
     permittedBoardImport(
       'chess-puzzle-story.example.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/chess-board-pointer'
+      '@product/chess-board-client/chess-board-pointer'
     )
   ).toBe(false);
   expect(
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       false,
-      '@pkgs/chess-board-core-shared-ts/types'
+      '@product/chess-board-core-shared/types'
     )
   ).toBe(false);
   expect(
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       true,
-      '@pkgs/chess-board-core-shared-ts/types'
+      '@product/chess-board-core-shared/types'
     )
   ).toBe(true);
 });

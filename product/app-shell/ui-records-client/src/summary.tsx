@@ -1,5 +1,5 @@
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
+import { MetricStrip } from '@platform/ui-client/metric-strip';
+import { PendingActivity } from '@platform/ui-client/spinner';
 import type { JSX } from '@solidjs/web';
 
 export type Fact = {

@@ -1,8 +1,8 @@
-import { SHARED_DATA_SECRET_NAMES } from '@libs/app-root-shared-ts/secret-names';
-import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import { SHARED_DATA_SECRET_NAMES } from '@product/app-root-shared/secret-names';
+import { appObjectStoreRootPrefix } from '@product/infra-storage-shared/scope';
 import { lazyS3ObjectStore } from './lazy-object-store';
 
 export async function createSharedDataStore(

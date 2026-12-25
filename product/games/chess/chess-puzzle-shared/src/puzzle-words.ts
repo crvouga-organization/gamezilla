@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
+import { assert } from '@platform/assert-shared/singleton';
+import type { CompanionMood } from '@platform/turn-game-shared/game-companion';
 import type { ObservationKind } from './observation-policy';
 
 export type PuzzleObservation =

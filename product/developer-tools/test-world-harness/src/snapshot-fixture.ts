@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem process
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveIdentityPlaceholders } from '@libs/product-identity-shared-ts/identity-placeholders';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { parseHarnessSystemSnapshotJson } from '@pkgs/harness-console-shared-ts/system-snapshot-schema';
+import { present } from '@platform/assert-shared/present';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
+import { parseHarnessSystemSnapshotJson } from '@platform/test-console-shared/system-snapshot-schema';
+import { resolveIdentityPlaceholders } from '@product/product-identity-shared/identity-placeholders';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 
 const FIXTURES_DIR = join(process.cwd(), 'fixtures/snapshots');
 

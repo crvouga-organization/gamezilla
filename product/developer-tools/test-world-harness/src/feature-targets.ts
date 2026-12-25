@@ -1,15 +1,15 @@
-import { digestJson } from '@pkgs/deterministic-scenario-shared-ts/digest';
+import { digestJson } from '@platform/deterministic-scenario-shared/digest';
 import type {
   Scenario,
   ScenarioSetup,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type {
   ScenarioContext,
   WorldLifecycle,
   WorldStep,
-} from '@pkgs/gherkin-shared-ts/registry';
-import { worldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
+import { worldLifecycle } from '@platform/gherkin-shared/registry';
 
 export const EXAMPLE_SETUP: ScenarioSetup = {
   seed: 1,

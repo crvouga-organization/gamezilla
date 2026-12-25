@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 const google = 'http://google.test';

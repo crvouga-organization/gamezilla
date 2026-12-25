@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig } from '@libs/infra-shared-ts/hcl-parse';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig } from '@product/infra-shared/hcl-parse';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 
 // regression: migration-role-owns-drill-table
 test('standard teardown reassigns tables owned by the migration role', async () => {

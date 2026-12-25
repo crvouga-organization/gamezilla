@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src",
-        "@pkgs/logger-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/logger-shared#src"
       ]
     }
   }

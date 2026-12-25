@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import {
   MIGRATE_RECONCILE_CONFIG,
   resolveConfig,
-} from '@pkgs/db-indexes-root-shared-ts/config';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import type { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
+} from '@platform/db-indexes-shared/config';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import type { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { releaseKvKey } from './release-kv-keys';
 
 export const INDEX_RECONCILE_MAX_AGE_MS = 24 * 60 * 60 * 1000;

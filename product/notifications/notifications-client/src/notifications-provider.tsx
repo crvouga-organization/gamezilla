@@ -1,8 +1,8 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useNotificationSources } from './notification-sources';

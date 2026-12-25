@@ -1,14 +1,14 @@
-import { seedChessPuzzlesForHarness } from '@libs/chess-puzzle-harness-ts/chess-harness-seed';
+import { seedChessPuzzlesForHarness } from '@product/chess-puzzle-harness/chess-harness-seed';
 import {
   HARNESS_CHESS_FEED_POOL_KEY,
   seedHarnessChessPuzzles,
-} from '@libs/chess-puzzle-harness-ts/seed-harness-chess-puzzles';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
-import { CHESS_HARNESS_SLICE } from '@libs/chess-root-harness-ts/chess-harness-slice';
-import { gameSystem } from '@libs/game-session-harness-ts/game-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness as openSystemHarness } from '@libs/harness-ts/open-harness';
+} from '@product/chess-puzzle-harness/seed-harness-chess-puzzles';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
+import { CHESS_HARNESS_SLICE } from '@product/chess-root-harness/chess-harness-slice';
+import { gameSystem } from '@product/game-session-harness/game-system';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness as openSystemHarness } from '@product/test-world-harness/open-harness';
 
 const CHESS_SYSTEM = gameSystem('chess', [CHESS_HARNESS_GAME]);
 

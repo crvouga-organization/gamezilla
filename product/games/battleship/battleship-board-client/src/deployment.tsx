@@ -1,18 +1,18 @@
 import { t } from '@lingui/core/macro';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   type BattleshipDockShip,
   BattleshipShipDock,
-} from '@pkgs/game-board-ui-client-ts/battleship-ship-dock';
-import { BattleshipWholeBoard } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-board-ui-client/battleship-ship-dock';
+import { BattleshipWholeBoard } from '@product/game-board-ui-client/battleship-target-layout';
+import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
+import { GameActions } from '@product/game-ui-client/game-section';
 
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show, untrack } from 'solid-js';

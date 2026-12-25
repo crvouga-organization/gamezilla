@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Begun } from './belief';
 import { MOST_UNDER_WAY } from './belief';
 import type { Device, Member } from './cast';

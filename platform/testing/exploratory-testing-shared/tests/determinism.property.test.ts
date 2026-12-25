@@ -3,20 +3,20 @@ import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { minimize } from '@pkgs/exploratory-testing-shared-ts/minimize';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { withoutAmbientAccess } from '@pkgs/harness-root-shared-ts/ambient-guard';
+} from '@platform/deterministic-scenario-shared/replay';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { minimize } from '@platform/exploratory-testing-shared/minimize';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { withoutAmbientAccess } from '@platform/test-runtime-shared/ambient-guard';
 import {
   type Transition,
   transitionCoverage,
-} from '@pkgs/harness-root-shared-ts/checkpoint';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/test-runtime-shared/checkpoint';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import fc from 'fast-check';
 import { counterTarget, dec, type ExampleApp, inc } from './example-app';
 

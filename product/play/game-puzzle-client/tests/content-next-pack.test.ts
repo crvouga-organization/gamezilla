@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import {
   nextPackAfter,
   shippedPacks,
-} from '@libs/game-puzzle-client-ts/content-packs';
-import type { ContentCompletion } from '@libs/game-puzzle-shared-ts/attempt-types';
+} from '@product/game-puzzle-client/content-packs';
+import type { ContentCompletion } from '@product/game-puzzle-shared/attempt-types';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
   builtInEditions,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-shared/bundled-content';
+import { storedText } from '@product/moderation-shared/user-written';
 
 const GAME = 'counting';
 

@@ -1,9 +1,9 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { resolveEffectivePuzzleRating } from '@libs/game-puzzle-shared-ts/feed-config';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { resolveEffectivePuzzleRating } from '@product/game-puzzle-shared/feed-config';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
+import { Handles } from '@product/test-ids-shared/handles';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleFeedState } from './puzzle-feed-context';
 import { usePuzzleGame } from './puzzle-game-context';

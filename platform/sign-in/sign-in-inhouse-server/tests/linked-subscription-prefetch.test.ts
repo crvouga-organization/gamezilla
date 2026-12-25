@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
 import {
   skipLinkedSubscriptionPrefetch,
   takeLinkedSubscriptionRead,
-} from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-shared/linked-subscription-prefetch';
+import type { Sql } from '@platform/sql-shared/sql';
 
 test('verifying a session on the save transaction also starts the subscription read', async () => {
   const queries: string[] = [];

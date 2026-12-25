@@ -1,22 +1,22 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { AVATAR_SIZES, Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { AvatarHero } from '@pkgs/ui-root-client-ts/avatar-hero';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { AutomationArt } from '@pkgs/ui-root-client-ts/illustration';
-import { List, ListItem } from '@pkgs/ui-root-client-ts/list';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { PaginationControls } from '@pkgs/ui-root-client-ts/pagination-controls';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { SoundIndicator } from '@pkgs/ui-root-client-ts/sound-indicator';
+import { AVATAR_SIZES, Avatar } from '@platform/ui-client/avatar';
+import { AvatarGroup } from '@platform/ui-client/avatar-group';
+import { AvatarHero } from '@platform/ui-client/avatar-hero';
+import { Badge } from '@platform/ui-client/badge';
+import { AutomationArt } from '@platform/ui-client/illustration';
+import { List, ListItem } from '@platform/ui-client/list';
+import { MenuList } from '@platform/ui-client/menu-list';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { PaginationControls } from '@platform/ui-client/pagination-controls';
+import { useRelativeTimeLabel } from '@platform/ui-client/relative-time';
+import { SoundIndicator } from '@platform/ui-client/sound-indicator';
 import {
   SpeakingAvatar,
   type SpeakingAvatarSpeechArgs,
-} from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/speaking-avatar';
+import { StatusDot } from '@platform/ui-client/status-dot';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { type Accessor, createSignal, flush } from 'solid-js';
 import { cssOf, renderUi } from './render';

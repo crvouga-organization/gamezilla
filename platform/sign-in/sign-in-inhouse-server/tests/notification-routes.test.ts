@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { auditNotificationRoutes } from '@pkgs/notification-adapter-shared-ts/notification-route';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { auditNotificationRoutes } from '@platform/notification-adapter-shared/notification-route';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 function mountedAuthRoutes() {
   const { clock } = createHarnessClock();

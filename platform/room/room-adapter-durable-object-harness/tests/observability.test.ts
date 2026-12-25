@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { context, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import type { WorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
-import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
-import { observeRoomLiveError } from '@pkgs/room-adapter-durable-object-server-ts/observability';
-import { roomDoKeyNs } from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
+import type { WorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
+import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
+import { observeRoomLiveError } from '@platform/room-adapter-durable-object-server/observability';
+import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import { gameRoomModule } from '@platform/room-harness/game-room';
 import { fakeHibernatableSocket, type SocketClose } from './fake-socket';
 import { MemoryKv } from './memory-kv';
 

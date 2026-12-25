@@ -1,7 +1,7 @@
 import type {
   MatchTurnLimit,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
 import {
   MULTIPLAYER_SIDES,

@@ -1,17 +1,17 @@
+import sql, { idents } from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import type {
+  MutationCtx,
+  MutationDb,
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   decideInMutationSnapshot,
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type {
-  MutationCtx,
-  MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import { MULTIPLAYER_GAME_COLUMNS, type MultiplayerGame } from './game-state';
 
 const QUALIFIED_GAME_COLUMNS = idents(

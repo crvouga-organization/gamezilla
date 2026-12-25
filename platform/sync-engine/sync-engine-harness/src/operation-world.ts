@@ -1,16 +1,16 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   processExternalEvents,
   recordExternalEvent,
-} from '@pkgs/sync-engine-server-ts/external-events';
-import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import type { OperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
-import { createOperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
-import { pruneBlobs } from '@pkgs/sync-engine-server-ts/prune-blobs';
-import { SYNC_ENGINE_OPERATIONS } from '@pkgs/sync-engine-shared-ts/tables';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/sync-engine-server/external-events';
+import { createExternalReads } from '@platform/sync-engine-server/external-reads';
+import type { OperationWorker } from '@platform/sync-engine-server/operation-worker';
+import { createOperationWorker } from '@platform/sync-engine-server/operation-worker';
+import { pruneBlobs } from '@platform/sync-engine-server/prune-blobs';
+import { SYNC_ENGINE_OPERATIONS } from '@platform/sync-engine-shared/tables';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import * as z from 'zod';
 import type { FakeBlobStore } from './fake-blob-store';
 import { createFakeBlobStore } from './fake-blob-store';

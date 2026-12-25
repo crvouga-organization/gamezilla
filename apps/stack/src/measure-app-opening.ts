@@ -1,9 +1,10 @@
 // @io-wall-ok timers
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import type { OpeningResult } from '@libs/runtime-harness-ts/journey-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { monotonicClock } from '@pkgs/clock-shared-ts/wall';
-import { processLifecycle } from '@pkgs/os-server-ts/process-lifecycle';
+
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { processLifecycle } from '@platform/os-server/process-lifecycle';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import type { OpeningResult } from '@product/app-shell-harness/journey-types';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { Device } from './live-browser';
 import { openDevice } from './live-browser';
 import type { LiveDevices } from './live-journey-devices';

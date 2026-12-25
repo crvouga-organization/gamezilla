@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { ComposedDatabaseSeeder } from '@pkgs/db-migrate-shared-ts/composed-database-seeder';
+import { ComposedDatabaseSeeder } from '@platform/db-seed-shared/composed-database-seeder';
 import type {
   DatabaseSeeder,
   DatabaseSeederContext,
-} from '@pkgs/db-migrate-shared-ts/database-seeder';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/db-seed-shared/database-seeder';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 const unusedSqlClient: SqlClient = {
   connect: () => Promise.reject(new Error('no connection expected')),

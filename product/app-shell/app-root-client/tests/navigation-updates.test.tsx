@@ -1,13 +1,13 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { renderBar } from '@libs/app-root-client-ts/app-bar-story.example';
-import { AppBarView } from '@libs/app-root-client-ts/app-bar-view';
-import { AppTabBarView } from '@libs/app-root-client-ts/app-tab-bar-view';
+import { DesignSystemProvider } from '@platform/design-system-client/testing';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
+import { renderBar } from '@product/app-root-client/app-bar-story.example';
+import { AppBarView } from '@product/app-root-client/app-bar-view';
+import { AppTabBarView } from '@product/app-root-client/app-tab-bar-view';
 import {
   STORY_APP_TABS,
   STORY_LONG_APP_TABS,
-} from '@libs/app-root-client-ts/app-tabs-story.example';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/testing';
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@product/app-root-client/app-tabs-story.example';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';

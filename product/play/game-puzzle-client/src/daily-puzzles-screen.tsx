@@ -1,11 +1,11 @@
-import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
+import { dailyPuzzleIdOf } from '@platform/turn-game-shared/daily-puzzles';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
 import {
   dailyStanding,
   dailyStreak,
   NO_DAILY_STREAK,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { dailyPuzzleIdOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/game-puzzle-daily-shared/daily-results';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

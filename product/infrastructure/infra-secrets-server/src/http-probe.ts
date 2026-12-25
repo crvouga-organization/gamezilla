@@ -2,7 +2,7 @@
 import * as dns from 'node:dns/promises';
 import * as http from 'node:http';
 import * as https from 'node:https';
-import { cliClock } from '@libs/secrets-shared-ts/cli-io';
+import { cliClock } from '@product/infra-secrets-shared/cli-io';
 
 export type HealthResult = {
   ok: boolean;

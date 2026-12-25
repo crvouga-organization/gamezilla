@@ -1,10 +1,10 @@
-import { moveUci } from '@pkgs/chess-companion-shared-ts/engine-move-code';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { moveUci } from '@product/chess-companion-shared/engine-move-code';
 import {
   type EngineRun,
   EngineSearch,
   isMateScore,
-} from '@pkgs/chess-companion-shared-ts/engine-search';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-companion-shared/engine-search';
 import { chooseChessMove } from './automated-move';
 import { readChessPosition } from './chess-position';
 

@@ -1,5 +1,5 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
 
 const FINISH = 4;
 const STEP = 'advance-token';

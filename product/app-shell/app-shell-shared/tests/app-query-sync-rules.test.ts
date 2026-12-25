@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_QUERIES } from '@libs/runtime-shared-ts/app-queries';
 import {
   type ClassifiedStatement,
   classify,
-} from '@pkgs/sync-engine-shared-ts/classify';
-import { extractWorkload } from '@pkgs/sync-engine-shared-ts/extract-workload';
+} from '@platform/sync-engine-shared/classify';
+import { extractWorkload } from '@platform/sync-engine-shared/extract-workload';
+import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 
 function entitySyncViolations(
   queryName: string,

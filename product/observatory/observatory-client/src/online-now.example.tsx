@@ -1,4 +1,4 @@
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
 import { fn } from 'storybook/test';
 import type { OnlineNowScreenViewProps } from './online-now-screen-view';
 

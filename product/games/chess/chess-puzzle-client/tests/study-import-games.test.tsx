@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { LIMIT } from '@libs/chess-study-client-ts/study-book';
-import { START } from '@libs/chess-study-client-ts/study-lines';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { LIMIT } from '@product/chess-study-client/study-book';
+import { START } from '@product/chess-study-client/study-lines';
 import {
   exportStudy,
   exportVariations,
   importPgn,
   MAX_MOVES,
   PGN_LIMIT,
-} from '@libs/chess-study-client-ts/study-pgn';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+} from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

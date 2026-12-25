@@ -1,6 +1,6 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import type { Message } from '@platform/message-shared/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 import * as z from 'zod';
 import {
   type SimulationCheckpoint,

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { Assert } from '@platform/assert-shared/assert';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
 const testCrashHandler = { dispose: (): void => undefined };
 beforeAll(() => {

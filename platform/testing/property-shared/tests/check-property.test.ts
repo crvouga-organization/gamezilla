@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { checkSeededProperty } from '@pkgs/property-shared-ts/check-property';
+import { checkSeededProperty } from '@platform/property-shared/check-property';
 import fc from 'fast-check';
 
 function belowTen(seen: number[]): fc.IAsyncProperty<[number]> {

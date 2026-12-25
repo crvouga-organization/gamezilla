@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { puzzleContentEditions } from '@libs/game-puzzle-shared-ts/content-detail-queries';
-import { puzzleContentDocumentsById } from '@libs/game-puzzle-shared-ts/content-document-query';
-import { puzzleContentPublished } from '@libs/game-puzzle-shared-ts/content-queries';
-import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import {
-  CONTENT_TOPIC_MAP,
-  puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import {
   topicMapCtxFromEnv,
   topicsFromWriteCapture,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/topic-map';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { puzzleContentEditions } from '@product/game-puzzle-shared/content-detail-queries';
+import { puzzleContentDocumentsById } from '@product/game-puzzle-shared/content-document-query';
+import { puzzleContentPublished } from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
+import {
+  CONTENT_TOPIC_MAP,
+  puzzleContentTopic,
+} from '@product/game-puzzle-shared/content-topic-map';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
 import {
   CONTENT_BODY,
   type ContentFixture,

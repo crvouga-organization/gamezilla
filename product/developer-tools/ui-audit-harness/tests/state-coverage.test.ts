@@ -4,7 +4,7 @@ import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
 
 const path = 'product/play/demo-client/src/screen.tsx';
-const source = `import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+const source = `import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { helper } from './helper';
 export function Screen() {
   return helper() ? <Empty scope="page" /> : <Local />;
@@ -75,7 +75,7 @@ test('an exclusion can name one component and leave the rest of its file counted
   });
 });
 
-const translated = `import { Hint } from '@pkgs/ui-semantic-client-ts/semantic-state';
+const translated = `import { Hint } from '@platform/ui-semantic-client/semantic-state';
 export function Screen() {
   return ready() ? <Trans>Go <b><Hint>now</Hint></b></Trans> : <p>{() => <Hint />}</p>;
 }

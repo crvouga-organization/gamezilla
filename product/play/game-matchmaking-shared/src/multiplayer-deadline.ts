@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/message-shared/message';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import type { MultiplayerGame } from './game-state';
 import { clockRunning, multiplayerDeadlineMs } from './multiplayer-clock';

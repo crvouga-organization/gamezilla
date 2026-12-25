@@ -1,4 +1,4 @@
 {
   "summary": "Legal spades followed unavailable diamonds below the phone viewport.",
-  "regressionTest": "libs/hearts-client-ts/tests/turn-guidance.test.ts"
+  "regressionTest": "product/games/hearts/hearts-client/tests/turn-guidance.test.ts"
 }

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PaddleCourt } from '@pkgs/game-board-ui-client-ts/paddle-court';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { PaddleCourt } from '@product/game-board-ui-client/paddle-court';
+import { GameTile } from '@product/game-ui-client/game-tile';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

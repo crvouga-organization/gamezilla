@@ -2,12 +2,12 @@
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   CATALOG_FILE,
   recordedCatalog,
-} from '@pkgs/regression-testing-harness-ts/catalog-file';
-import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@platform/regression-testing-harness/catalog-file';
+import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import { readCatalog } from './catalog-format';
 import type { ScenarioGroup } from './scenario-groups';
 import { SCENARIO_GROUPS } from './scenario-groups';

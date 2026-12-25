@@ -1,8 +1,8 @@
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Icon } from '@platform/ui-client/icon';
+import { ChevronRightIcon } from '@platform/ui-client/icons';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 
 import type { JSX } from '@solidjs/web';
 import {

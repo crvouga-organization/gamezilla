@@ -1,12 +1,12 @@
 import {
-  accessAfterPayment,
-  paymentAccessDue,
-} from '@libs/billing-shared-ts/payment-access';
-import {
   createServiceRecorder,
   type ServiceRecorder,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+} from '@platform/observability-shared/experience-metrics';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import {
+  accessAfterPayment,
+  paymentAccessDue,
+} from '@product/billing-shared/payment-access';
 
 export function registerPaymentAccessCheck(
   registry: OutboxConsumerRegistry,

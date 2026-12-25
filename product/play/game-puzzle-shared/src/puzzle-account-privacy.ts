@@ -1,6 +1,6 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+import sql, { ident } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { CONTENT_TABLES } from './content-tables';
 
 const PERSONAL_TABLES = [

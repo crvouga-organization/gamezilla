@@ -1,4 +1,4 @@
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
 import { decodeBattleshipPosition, roundLabel } from './battleship-position';
 
 export function battleshipRecord(

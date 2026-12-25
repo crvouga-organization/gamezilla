@@ -1,9 +1,9 @@
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock } from '@platform/clock-shared/types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 
 type Preservation = {
   readonly accountId: string;

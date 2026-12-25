@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { sprintMove } from '@libs/game-puzzle-client-ts/puzzle-sprint';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { sprintMove } from '@product/game-puzzle-client/puzzle-sprint';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mountSetup } from './puzzle-play-view-fixture';

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { letTimePass, partition } from '@libs/harness-ts/actions';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
-import type { Capability } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
+import type { Capability } from '@platform/test-runtime-shared/runtime-types';
+import { letTimePass, partition } from '@product/test-world-harness/actions';
+import { cutConnection } from '@product/test-world-harness/platform';
 
 type Applied = { readonly name: string; readonly args: readonly unknown[] };
 type ConnectionRun = Parameters<typeof cutConnection>[0]['s'];

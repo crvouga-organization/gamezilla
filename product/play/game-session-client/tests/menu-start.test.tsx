@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createRoot } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';

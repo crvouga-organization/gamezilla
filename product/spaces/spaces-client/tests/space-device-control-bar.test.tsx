@@ -1,18 +1,21 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpaceControlSession } from '@libs/spaces-client-ts/space-device-control-bar';
-import { disconnectedGuests } from '@libs/spaces-client-ts/use-space-device-control';
 import { setupI18n } from '@lingui/core';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { GameVisit, VisitSession } from '@pkgs/space-ui-client-ts/testing';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   LaunchContext,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/ui-semantic-client/testing';
+import { GameVisit, VisitSession } from '@product/space-ui-client/testing';
+import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
+import { disconnectedGuests } from '@product/spaces-client/use-space-device-control';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';

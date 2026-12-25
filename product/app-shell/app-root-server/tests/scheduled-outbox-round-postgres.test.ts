@@ -1,24 +1,21 @@
 import { expect, test } from 'bun:test';
-import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
-import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@pkgs/outbox-shared-ts/ensure-deliveries';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@platform/outbox-shared/ensure-deliveries';
+import { Outbox } from '@platform/outbox-shared/outbox';
 import {
   defineRecurringOutboxConsumer,
   ensureRecurringOutboxEvents,
   isOutboxRecurringSlot,
-} from '@pkgs/outbox-shared-ts/recurring';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { raw, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/recurring';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { raw, type Sql } from '@platform/sql-shared/sql';
+import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
+import { createServerHosts } from '@product/app-root-server/server-hosts';
 import {
   openScheduledOutbox,
   Ping,

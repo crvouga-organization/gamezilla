@@ -3,7 +3,7 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type fc from 'fast-check';
 
 import type { DomainOp } from './actions';

@@ -1,6 +1,6 @@
-import type { RawValue } from '@pkgs/sql-root-shared-ts/sql';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { RawValue } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { MutationEnv } from './mutations-types';
 
 const MANAGED_INSERT = ['id', 'created_at', 'updated_at'] as const;

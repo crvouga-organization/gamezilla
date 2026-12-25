@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { TrailHeading } from './types';
 
 export type TrailShape = { readonly d: string; readonly count: number };

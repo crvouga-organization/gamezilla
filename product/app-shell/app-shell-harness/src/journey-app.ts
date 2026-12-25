@@ -1,13 +1,16 @@
 import { expect } from 'bun:test';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { deviceMemberIdOf, signedInAccountOf } from '@libs/harness-ts/identity';
 import {
   expectVisible,
   JOURNEY_WAIT_MS,
   openTab,
   tap,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/journey-gestures';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import {
+  deviceMemberIdOf,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
 import type { AppWorld, Transition } from './journey-route';
 import { via } from './journey-route';
 

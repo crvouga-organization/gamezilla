@@ -1,5 +1,5 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { PuzzlePlayContext } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import type { PuzzlePlayContext } from '@product/puzzle-draft-client/puzzle-content-client';
 
 export function puzzlePlayContext(
   attempt: Pick<ContentAttempt, 'mode' | 'pack_revision_id'>

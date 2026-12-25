@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem
 import { unlinkSync } from 'node:fs';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 
 export type SqlOwnerCleanupLog = {
   readonly warn: (msg: string, context?: Record<string, unknown>) => void;

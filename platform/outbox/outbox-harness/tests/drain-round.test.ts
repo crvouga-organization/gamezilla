@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   OUTBOX_DRAIN_ROUND_LEASE_MS,
   runOutboxDrainRound,
-} from '@pkgs/outbox-shared-ts/drain-round';
+} from '@platform/outbox-shared/drain-round';
 import { openDueWork } from './due-work-fixture';
 import { interceptClient } from './intercept-client';
 

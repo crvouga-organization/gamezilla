@@ -1,25 +1,25 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import type { RoomGrantsCtx } from '@product/app-module-shared/server';
 import {
   createRoomApp,
   ROOM_ACTOR_GRANTS_HEADER,
   ROOM_ACTOR_ID_HEADER,
-} from '@libs/app-root-server-ts/room-route';
-import type { ApiRequestAsyncStore } from '@libs/app-root-shared-ts/request-scope';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { AnonUserService } from '@libs/auth-shared-ts/anon-user-service';
+} from '@product/app-root-server/room-route';
+import type { ApiRequestAsyncStore } from '@product/app-root-shared/request-scope';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { AnonUserService } from '@product/auth-shared/anon-user-service';
 import {
   ANON_ID_HEADER,
   SessionAuth,
-} from '@libs/auth-shared-ts/session-middleware';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/auth-shared/session-middleware';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 import {
   ACCOUNT_ID,
   INSTALL_ID,

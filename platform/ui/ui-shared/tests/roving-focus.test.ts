@@ -4,7 +4,7 @@ import {
   lastEnabledIndex,
   nextRovingIndex,
   rovingTabStop,
-} from '@pkgs/ui-root-shared-ts/roving-focus';
+} from '@platform/ui-shared/roving-focus';
 
 const NONE = [false, false, false, false];
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { present } from '@platform/assert-shared/present';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { BROWSER_DATABASE_TARGETS } from '../src/targets';
 
 test('settleBrowser waits for tabs to converge on a successor shared worker started after a busy worker timeout', async () => {

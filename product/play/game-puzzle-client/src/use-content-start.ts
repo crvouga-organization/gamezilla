@@ -1,7 +1,7 @@
-import type { ContentSubject } from '@libs/puzzle-draft-client-ts/content-places';
-import type { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { ContentSubject } from '@product/puzzle-draft-client/content-places';
+import type { useContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import { type Accessor, createMemo } from 'solid-js';
 import { dailyPackChoice } from './content-daily-puzzle';
 import {

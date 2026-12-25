@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ContentPlayPacksView,
   packToContinue,
-} from '@libs/game-puzzle-client-ts/content-library-hub-view';
-import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-screen';
-import { packPractice } from '@libs/game-puzzle-client-ts/content-pack-practice';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/content-library-hub-view';
+import { useLibraryLists } from '@product/game-puzzle-client/content-library-screen';
+import { packPractice } from '@product/game-puzzle-client/content-pack-practice';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import { indexPacks } from '@product/game-puzzle-shared/pack-progress';
+import { storedText } from '@product/moderation-shared/user-written';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createRoot, flush } from 'solid-js';
 import { VIEW } from './content-library-fixtures';

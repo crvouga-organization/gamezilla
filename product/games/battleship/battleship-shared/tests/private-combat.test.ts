@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { replayBattleship } from '@libs/battleship-shared-ts/battleship-position';
+import { replayBattleship } from '@product/battleship-shared/battleship-position';
 import { rules, setupRules } from './battleship-oracle';
 
 const rows =

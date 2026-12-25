@@ -1,5 +1,5 @@
-import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
 
 export const HARNESS_NOTIFICATION_CHANNELS = {
   billingWebhook: 'billing-webhook',

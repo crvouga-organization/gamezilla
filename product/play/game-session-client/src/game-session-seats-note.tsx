@@ -1,22 +1,22 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  type GameSessions,
-  GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   gameSessionSeatedPeople,
   gameSessionSeatsNote,
   type NoteGameSessionSeats,
   noteGameSessionSeatsMutation,
-} from '@libs/game-session-sub-shared-ts/game-session-seats';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
+} from '@product/game-session-app-module-shared/game-session-seats';
+import {
+  type GameSessions,
+  GameSessionsAttr,
+} from '@product/game-session-shared/game-session-state';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-client/use-space-room-selector';
 import { createEffect, createMemo } from 'solid-js';
 
 type DueNote = {

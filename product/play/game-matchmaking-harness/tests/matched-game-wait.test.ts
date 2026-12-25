@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { timeLeftInWait } from '@libs/game-matchmaking-harness-ts/matched-game-wait';
-import { FIRST_MOVE_MS } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
+import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { timeLeftInWait } from '@product/game-matchmaking-harness/matched-game-wait';
+import { FIRST_MOVE_MS } from '@product/game-matchmaking-shared/multiplayer-clock';
 
 const STARTED_AT = 1_795_908_187_519;
 const OPENED_AT = STARTED_AT + 13_321;

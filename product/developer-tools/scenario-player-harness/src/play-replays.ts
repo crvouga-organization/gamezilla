@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { committedGroupOf } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { present } from '@platform/assert-shared/present';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import { committedGroupOf } from '@product/scenario-catalog-harness/catalog-files';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { EXAMPLES, exampleGroupOf } from './example-group';
 import { whyNoStack } from './plain-environment';
 import { startPlayer } from './player-process';

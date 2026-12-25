@@ -1,16 +1,16 @@
+import { present } from '@platform/assert-shared/present';
 import {
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import type { HeartsPosition } from '@libs/hearts-shared-ts/hearts-position';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { heartsHands } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/game-scenarios-harness/draws';
+import type { HeartsPosition } from '@product/hearts-shared/hearts-position';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
+import { heartsHands } from '@product/hearts-shared/hearts-rules';
 import {
   penaltyPointsTaken,
   takenPoints,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-shared/hearts-tricks';
 import { cardsIn, DECK, isPoint, rank, suit } from './cards';
 import type { HeartsTable, HouseRules, Points } from './hearts-table';
 import {

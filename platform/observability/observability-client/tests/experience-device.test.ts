@@ -2,16 +2,16 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   installDeviceExperience,
   personDeviceOs,
-} from '@pkgs/observability-root-client-ts/experience-device';
-import type { BrowserWindow } from '@pkgs/observability-root-client-ts/experience-frames';
+} from '@platform/observability-client/experience-device';
+import type { BrowserWindow } from '@platform/observability-client/experience-frames';
 import {
   markAppUsable,
   rememberAppUsable,
-} from '@pkgs/observability-root-client-ts/experience-launch';
+} from '@platform/observability-client/experience-launch';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 
 type Listener = (event: { readonly timeStamp: number }) => void;
 

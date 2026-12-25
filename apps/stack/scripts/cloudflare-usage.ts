@@ -1,11 +1,11 @@
-import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
+import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
+import { present } from '@platform/assert-shared/present';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 import {
   type CpuPerInvocation,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
-} from '@libs/infra-cost-shared-ts/infra-cost-usage';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+} from '@product/infra-cost-shared/infra-cost-usage';
 import * as z from 'zod';
 
 const DAY_MS = 86_400_000;

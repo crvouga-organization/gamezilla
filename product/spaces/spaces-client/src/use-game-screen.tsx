@@ -1,14 +1,14 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   GAME_HOME_SCREEN,
   GamesRoomAttr,
   SelectGame,
   ShowGameScreen,
-} from '@libs/spaces-shared-ts/games';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-shared/games';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import {

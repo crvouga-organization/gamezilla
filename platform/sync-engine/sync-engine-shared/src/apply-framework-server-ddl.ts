@@ -1,4 +1,4 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 import { reconcileSyncEnginePostgres } from './reconcile-sync-engine-postgres';
 

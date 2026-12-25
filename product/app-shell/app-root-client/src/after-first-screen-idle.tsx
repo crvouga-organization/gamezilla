@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { AfterReveal } from '@pkgs/ui-shell-client-ts/opening';
+import type { Timers } from '@platform/clock-shared/types';
+import { AfterReveal } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 
 const FIRST_SCREEN_IDLE_MS = 5_500;

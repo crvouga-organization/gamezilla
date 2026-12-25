@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { FRIENDS_PRIVACY } from './account-privacy';
 import { FRIENDS_MUTATIONS } from './mutations';
 import { FRIENDS_QUERIES } from './queries';

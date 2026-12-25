@@ -1,6 +1,6 @@
-import { ChromeBreadcrumb } from '@pkgs/ui-root-client-ts/chrome-breadcrumb';
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { ChromeBreadcrumb } from '@platform/ui-client/chrome-breadcrumb';
+import { MonogramTile } from '@platform/ui-client/monogram-tile';
+import { Surface } from '@platform/ui-client/surface';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

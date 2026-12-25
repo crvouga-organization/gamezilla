@@ -54,7 +54,7 @@ async function numbersReadBy(file: string): Promise<readonly unknown[]> {
 test('the SQL parser in the worker reads numbers as its package does', async () => {
   const packaged = Bun.resolveSync(
     'node-sql-parser/build/postgresql',
-    join(REPO_ROOT, 'pkgs/sync-engine-shared-ts')
+    join(REPO_ROOT, 'platform/sync-engine/sync-engine-shared')
   );
   const metafile = await splitWorkerModules({
     entry: packaged,

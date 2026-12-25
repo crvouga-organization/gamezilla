@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { assertKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { LogEntry } from '@platform/room-shared/types';
 import type { RoomDoKeyNs } from './storage-keys';
 import { DO_KV_MULTI_KEY_LIMIT, dedupKey, eventKey } from './storage-keys';
 import type {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { connectFourCues } from '@libs/connect-four-shared-ts/connect-four-cues';
-import type { GameCueMover } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { GameCueMover } from '@platform/turn-game-shared/game-cue';
+import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

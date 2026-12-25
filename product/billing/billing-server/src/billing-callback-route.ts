@@ -1,18 +1,18 @@
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { subscriptionSource } from '@pkgs/billing-root-shared-ts/subscription-source';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { readableSource } from '@pkgs/notification-adapter-shared-ts/authoritative-source';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import { readableSource } from '@platform/notification-adapter-shared/authoritative-source';
 import type {
   NotificationReading,
   NotificationReceipt,
   NotificationReply,
-} from '@pkgs/notification-adapter-shared-ts/notification-route';
-import { defineNotificationRoute } from '@pkgs/notification-adapter-shared-ts/notification-route';
-import type { BillingCallbackOutcome } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { BILLING_CALLBACKS_METRIC } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/notification-adapter-shared/notification-route';
+import { defineNotificationRoute } from '@platform/notification-adapter-shared/notification-route';
+import type { BillingCallbackOutcome } from '@platform/observability-shared/billing-metrics';
+import { BILLING_CALLBACKS_METRIC } from '@platform/observability-shared/billing-metrics';
+import { createServiceRecorder } from '@platform/observability-shared/experience-metrics';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import { subscriptionSource } from '@platform/payments-shared/subscription-source';
 import { Hono } from 'hono';
 import type {
   BillingCallbackHint,

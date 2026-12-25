@@ -3,21 +3,21 @@ import {
   createFaultController,
   type Fault,
   faulty,
-} from '@pkgs/matchmaking-formal-harness-ts/fault-client';
+} from '@platform/matchmaking-formal-harness/fault-client';
 import {
   ENGINES,
   joinInput,
   type Lobby,
   openLobby,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby';
+} from '@platform/matchmaking-formal-harness/lobby';
 import {
   gameRows,
   matchedRows,
   recordGame,
   truthy,
   waitingRows,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby-rows';
-import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
+} from '@platform/matchmaking-formal-harness/lobby-rows';
+import type { MatchmakingHarnessBackend } from '@platform/matchmaking-harness/api';
 
 type Controller = ReturnType<typeof createFaultController>;
 

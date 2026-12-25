@@ -1,26 +1,26 @@
-import {
-  CONTENT,
-  CONTENT_TARGET,
-} from '@libs/game-puzzle-harness-ts/content-system';
-import {
-  NUMBERLINK,
-  NUMBERLINK_TARGET,
-} from '@libs/numberlink-harness-ts/numberlink-system';
-import { screensOf } from '@libs/sokoban-harness-ts/sokoban-screen';
-import {
-  SOKOBAN,
-  SOKOBAN_TARGET,
-} from '@libs/sokoban-harness-ts/sokoban-system';
-import {
-  WORD_TILES_TABLE,
-  WORD_TILES_TABLE_TARGET,
-} from '@libs/word-tiles-harness-ts/word-tiles-system';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+} from '@platform/deterministic-scenario-shared/system-target';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import {
+  CONTENT,
+  CONTENT_TARGET,
+} from '@product/game-puzzle-harness/content-system';
+import {
+  NUMBERLINK,
+  NUMBERLINK_TARGET,
+} from '@product/numberlink-harness/numberlink-system';
+import { screensOf } from '@product/sokoban-harness/sokoban-screen';
+import {
+  SOKOBAN,
+  SOKOBAN_TARGET,
+} from '@product/sokoban-harness/sokoban-system';
+import {
+  WORD_TILES_TABLE,
+  WORD_TILES_TABLE_TARGET,
+} from '@product/word-tiles-harness/word-tiles-system';
 
 function defect<S>(
   definition: SystemDefinition<S>,

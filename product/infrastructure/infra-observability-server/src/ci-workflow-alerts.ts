@@ -1,4 +1,4 @@
-import { lastOf } from '@pkgs/observability-archive-shared-ts/metric-query';
+import { lastOf } from '@platform/observability-archive-shared/metric-query';
 import type { AlertRule } from './alert-rule';
 import {
   CI_WORKFLOW_DIMENSION,
@@ -20,7 +20,7 @@ export function ciWorkflowAlerts(): readonly AlertRule[] {
       covers: [],
       summary:
         'The latest Health or Verify Nightly run on main failed (the firing label names the workflow). Its GitHub issue "<Workflow> is failing on main" links the run; fix the root cause on one pull request and confirm the next run on main is green.',
-      runbook: `${REPOSITORY_URL}/libs/observability-server-ts/src/ci-workflow-alerts.ts`,
+      runbook: `${REPOSITORY_URL}/product/infrastructure/infra-observability-server/src/ci-workflow-alerts.ts`,
       investigate: 'bun obs errors --since 26h --source prod',
       productionOnly: false,
       metrics: [CI_WORKFLOW_METRIC.name],

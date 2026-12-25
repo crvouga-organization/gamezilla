@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   DECK,
   isCard,
   parseCards,
   sortCards,
   writeCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   type HeartsHidden,
   readHidden,
   writeHidden,
-} from '@libs/hearts-shared-ts/hearts-hidden';
+} from '@product/hearts-shared/hearts-hidden';
 import {
   decodeHearts,
   encodeHearts,
@@ -18,20 +20,18 @@ import {
   INITIAL_HEARTS,
   type Seat,
   seatAfter,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   MAX_REMEMBERED_READS,
   RememberedReads,
-} from '@libs/hearts-shared-ts/hearts-read-cache';
+} from '@product/hearts-shared/hearts-read-cache';
 import {
   currentTrick,
   seatToPlay,
   type Trick,
   tricksOf,
   trickWinner,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/hearts-shared/hearts-tricks';
 import { dealtTable, finished, playBots } from './hearts-table';
 
 describe('cards read and written by their place in the deck', () => {

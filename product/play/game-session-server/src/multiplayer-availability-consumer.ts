@@ -1,9 +1,9 @@
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   changeMultiplayerAvailability,
   MultiplayerAvailability,
-} from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
 
 export function createMultiplayerAvailabilityConsumer(rules: TurnGames) {
   return defineOutboxConsumer({

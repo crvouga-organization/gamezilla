@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
-import { usePuzzleEntity } from '@libs/game-puzzle-client-ts/puzzle-play-queries';
-import { useContentPackChoiceReady } from '@libs/game-puzzle-client-ts/use-content-pack-choice-ready';
-import { usePuzzleProfileRatings } from '@libs/game-puzzle-client-ts/use-puzzle-profile-ratings';
-import { puzzleOwnerKey } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { usePuzzleEntity } from '@product/game-puzzle-client/puzzle-play-queries';
+import { useContentPackChoiceReady } from '@product/game-puzzle-client/use-content-pack-choice-ready';
+import { usePuzzleProfileRatings } from '@product/game-puzzle-client/use-puzzle-profile-ratings';
+import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { PUZZLE_NAMESPACE, PUZZLE_TURN_GAMES } from './puzzle-turn-games';
 import { slowLocalEngine } from './slow-local-engine';

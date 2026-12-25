@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { classifyDelta } from '@pkgs/db-schema-root-shared-ts/compatibility';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { SQLITE_CAPS } from '@pkgs/db-schema-root-shared-ts/dialect-caps';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { present } from '@platform/assert-shared/present';
+import { classifyDelta } from '@platform/db-schema-shared/compatibility';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { SQLITE_CAPS } from '@platform/db-schema-shared/dialect-caps';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
 import { addedColumns, catalog, declared, table } from './planner-fixtures';
 
 describe('planClient — fresh create and additive columns', () => {

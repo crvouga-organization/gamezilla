@@ -1,13 +1,13 @@
 // @io-wall-ok clock timers
 
 import { expect } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
+import { appSchema } from '@product/app-shell-shared/app-schema';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { Then } from './define';
 import { requireSecret } from './live-world';
 

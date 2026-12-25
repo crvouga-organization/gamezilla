@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { LinkedSessionAccount } from '@platform/sign-in-shared/verified-session';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
   invalidateBearerAccountCache,
-} from '@libs/auth-shared-ts/bearer-resolve';
-import { ensureDeviceMutation } from '@libs/auth-shared-ts/ensure-device-mutation';
+} from '@product/auth-shared/bearer-resolve';
+import { ensureDeviceMutation } from '@product/auth-shared/ensure-device-mutation';
 import {
   authDevices,
   authExternalAccounts,
   authUsers,
-} from '@libs/auth-shared-ts/tables';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { LinkedSessionAccount } from '@pkgs/auth-root-shared-ts/verified-session';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/auth-shared/tables';
 
 const DEVICE_ID = '00000000-0000-4000-8000-000000000001';
 

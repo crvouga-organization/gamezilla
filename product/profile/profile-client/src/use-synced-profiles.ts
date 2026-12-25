@@ -1,7 +1,7 @@
-import { PROFILES_BY_IDS_QUERY_NAME } from '@libs/profile-shared-ts/profiles-by-ids-name';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { assert } from '@platform/assert-shared/singleton';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { PROFILES_BY_IDS_QUERY_NAME } from '@product/profile-shared/profiles-by-ids-name';
 import {
   type Accessor,
   createEffect,

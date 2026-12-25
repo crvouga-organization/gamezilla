@@ -1,7 +1,7 @@
-import { PROD_SQL_STATEMENT_TIMEOUT_MS } from '@pkgs/sql-cli-prod-shared-ts/protocol';
-import type { OpenedSession } from '@pkgs/sql-cli-prod-shared-ts/runner';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { PROD_SQL_STATEMENT_TIMEOUT_MS } from '@platform/sql-cli-prod-shared/protocol';
+import type { OpenedSession } from '@platform/sql-cli-prod-shared/runner';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 type PgResult = {
   readonly fields?: readonly { readonly name: string }[];

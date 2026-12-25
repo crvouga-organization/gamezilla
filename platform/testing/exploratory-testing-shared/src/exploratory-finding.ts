@@ -1,9 +1,9 @@
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import type {
   InvariantSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/target';
 import type { Classification } from './classify';
 import type { Confirmation } from './confirm';
 import type { ExplorationStrategy } from './strategies';

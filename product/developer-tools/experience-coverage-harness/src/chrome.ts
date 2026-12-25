@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeArchivePath,
-} from '@pkgs/ui-testing-bun-webview-shared-ts/chrome-for-testing';
+} from '@platform/ui-testing-bun-webview-shared/chrome-for-testing';
 
 export function resolveChromeBinary(overridePath?: string): string | undefined {
   if (overridePath) return overridePath;

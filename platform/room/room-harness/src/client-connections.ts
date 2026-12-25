@@ -3,8 +3,8 @@ import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { watchConnection } from './connection-watch';
 import { HarnessLoopbackRoomTransport } from './loopback-transport';
 import type { RoomKernel } from './room-kernel';

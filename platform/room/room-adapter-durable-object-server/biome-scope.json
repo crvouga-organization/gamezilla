@@ -1,13 +1,13 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/room-adapter-durable-object-server-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/room/room-adapter-durable-object-server/src/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
-    "!**/pkgs/room-adapter-durable-object-server-ts/src/adapter-base.ts",
-    "!**/pkgs/room-adapter-durable-object-server-ts/src/observability.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/room/room-adapter-durable-object-server/src/adapter-base.ts",
+    "!**/platform/room/room-adapter-durable-object-server/src/observability.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-no-worker-runtime.grit": [
-    "!**/pkgs/room-adapter-durable-object-server-ts/src/adapter-base.ts",
-    "!**/pkgs/room-adapter-durable-object-server-ts/src/observability.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/platform/room/room-adapter-durable-object-server/src/adapter-base.ts",
+    "!**/platform/room/room-adapter-durable-object-server/src/observability.ts"
   ]
 }

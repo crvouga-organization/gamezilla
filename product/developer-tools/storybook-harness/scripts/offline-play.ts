@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { chromium, expect, type Page } from '@playwright/test';
 import {
   rejectBrokenUpdate,
@@ -11,8 +11,8 @@ import {
   waitForInstallation,
 } from './offline-play-updates.ts';
 
-const root = resolve(import.meta.dirname, '../../..');
-const dist = join(root, 'apps/product-ts/dist');
+const root = resolve(import.meta.dirname, '../../../..');
+const dist = join(root, 'apps/stack/dist');
 const out = join(root, '.cache/offline-play');
 mkdirSync(out, { recursive: true });
 const mime: Record<string, string> = {

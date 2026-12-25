@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
 import { commitPgSession, rollbackPgSession } from './transaction-outcome';
 
 export interface PgQueryable {

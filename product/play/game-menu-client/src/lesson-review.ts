@@ -1,8 +1,8 @@
-import type { SkillResult } from '@libs/how-to-play-client-ts/classroom';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import type { SkillResult } from '@product/how-to-play-client/classroom';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 type Review = { owner: string; game: string; id: string; status: SkillResult };

@@ -1,14 +1,14 @@
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   leaveAccount,
   returnToProfile,
-} from '@libs/runtime-harness-ts/journey-account';
-import { firstPuzzle, search } from '@libs/runtime-harness-ts/journey-play';
+} from '@product/app-shell-harness/journey-account';
+import { firstPuzzle, search } from '@product/app-shell-harness/journey-play';
 import {
   type AppWorld,
   finish,
   start,
-} from '@libs/runtime-harness-ts/journey-route';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-route';
 
 const { When, Then } = stepsFor<AppWorld>();
 When(

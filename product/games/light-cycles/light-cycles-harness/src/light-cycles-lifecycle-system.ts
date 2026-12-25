@@ -1,28 +1,28 @@
-import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import type { RoomHarnessClient } from '@platform/room-harness/handles';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
 import {
   type SimulationRoomOperation,
   simulationRoomChoice,
   simulationRoomFixture,
   simulationRoomGame,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { connectSimulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-presentation';
+} from '@product/game-session-harness/simulation-room-fixture';
+import { connectSimulationRoomFixture } from '@product/game-session-harness/simulation-room-presentation';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-shared/light-cycles-game';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
-import type { RoomHarnessClient } from '@pkgs/room-root-harness-ts/handles';
+} from '@product/light-cycles-shared/light-cycles-position';
 import { ROOM_RESOURCES } from './light-cycles-lifecycle-invariant';
 import { orderedNetwork } from './light-cycles-ordered-network';
 import {
@@ -261,9 +261,9 @@ export const LIGHT_CYCLES_LIFECYCLE_TARGET = systemTarget<LifecycleWorld>({
   title: 'Light Cycles room resources across rematches and disposal',
   domain: 'resources',
   sources: [
-    'libs/game-session-client-ts',
-    'libs/game-simulation-shared-ts',
-    'libs/light-cycles-shared-ts',
+    'product/play/game-session-client',
+    'product/play/game-simulation-shared',
+    'product/games/light-cycles/light-cycles-shared',
   ],
   mechanisms: ['invariant', 'property-based'],
   simulation:

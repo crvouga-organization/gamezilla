@@ -1,28 +1,28 @@
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { RoomGrantsCtx } from '@product/app-module-shared/server';
+import { defineSubServer } from '@product/app-module-shared/server';
 import {
   readWaitingSearches,
   scheduleFormationRetry,
   scheduleFormationRetryFor,
-} from '@libs/game-matchmaking-shared-ts/formation-retry';
-import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
+} from '@product/game-matchmaking-shared/formation-retry';
+import { formGameMatches } from '@product/game-matchmaking-shared/match-handoff';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
   OpponentRequested,
   OpponentRetryDue,
-} from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
+} from '@product/game-matchmaking-shared/opponent-requested';
+import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetry';
 import {
   prepareSettleDueGame,
   settleDueGame,
-} from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
-import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
-import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-upkeep-shared/settle-due-game';
+import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
+import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import { gameSessionSeatsGuard } from './game-session-seats-guard';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';

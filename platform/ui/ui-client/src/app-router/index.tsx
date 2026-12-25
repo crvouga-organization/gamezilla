@@ -3,10 +3,10 @@ import {
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Href, HrefObject } from '@pkgs/ui-root-shared-ts/href';
-import { hrefToPath, normalizePath } from '@pkgs/ui-root-shared-ts/href';
+} from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Href, HrefObject } from '@platform/ui-shared/href';
+import { hrefToPath, normalizePath } from '@platform/ui-shared/href';
 import type { BeforeLeaveEventArgs } from '@solidjs/router';
 import {
   useBeforeLeave,

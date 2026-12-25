@@ -1,5 +1,5 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { useTimers } from '@platform/clock-client/solid';
+import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { advanceStoryTime, outlastLoadingDelay } from '../story-time';

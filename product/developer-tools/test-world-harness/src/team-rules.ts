@@ -1,11 +1,11 @@
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { moderationRulesOver } from '@libs/moderation-shared-ts/moderation-rules';
-import type { ContentKind, TeamRule } from '@libs/moderation-shared-ts/policy';
+import type { Clock } from '@platform/clock-shared/types';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
+import { moderationRulesOver } from '@product/moderation-shared/moderation-rules';
+import type { ContentKind, TeamRule } from '@product/moderation-shared/policy';
 import {
   SHIPPED_TEAM_RULES,
   teamRuleKey,
-} from '@libs/moderation-shared-ts/policy';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+} from '@product/moderation-shared/policy';
 import { deviceTeamRules } from './device-team-rules';
 
 export type HarnessTeamRules = {

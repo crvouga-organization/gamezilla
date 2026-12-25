@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { blobRefusal, isBlobRefusalCode } from './failures';
 import type { MutationFailure } from './mutations-types';

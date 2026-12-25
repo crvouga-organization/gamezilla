@@ -1,7 +1,7 @@
-import { chessHistoryBoard } from '@libs/chess-rules-shared-ts/chess-harness';
-import { copiedMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { chessHistoryBoard } from '@product/chess-match-shared/chess-harness';
+import { copiedMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-game-record';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const DAY_SECONDS = 86_400;

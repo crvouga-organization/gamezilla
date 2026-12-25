@@ -1,5 +1,5 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { useContentGame } from './game-context';

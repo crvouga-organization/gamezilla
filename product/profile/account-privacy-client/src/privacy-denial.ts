@@ -1,8 +1,5 @@
-import {
-  type Decision,
-  isDecision,
-} from '@pkgs/permissions-shared-ts/decision';
-import type { MutationFailure } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { type Decision, isDecision } from '@platform/policy-shared/decision';
+import type { MutationFailure } from '@platform/sync-engine-shared/mutations-types';
 
 export function privacyDenial(
   failure: MutationFailure | undefined,

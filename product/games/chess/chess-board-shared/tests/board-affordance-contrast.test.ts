@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { compositeOver, contrastRatio } from '@platform/ui-shared/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@platform/ui-shared/css-color';
+import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import {
   boardThemeToCssVars,
   defaultBoardTheme,
   mergeBoardTheme,
   resolveBoardColor,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { compositeOver, contrastRatio } from '@pkgs/ui-root-shared-ts/contrast';
-import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
-import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@product/chess-board-shared/board-theme';
 
 function paintedContrast(ink: string, surface: string): number {
   const foreground = parseCssColor(resolveBoardColor(ink));

@@ -1,9 +1,9 @@
 import {
   hasWorkers,
   startWorker,
-} from '@pkgs/browser-client-ts/web-tab-workers';
-import type { SqliteWorkerHandle } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
-import { SQLITE_WORKER_URL } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
+} from '@platform/browser-client/web-tab-workers';
+import type { SqliteWorkerHandle } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import { SQLITE_WORKER_URL } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
 import type { WarmFailure } from './sqlite-worker-slot';
 import { createSqliteWorkerSlot } from './sqlite-worker-slot';
 

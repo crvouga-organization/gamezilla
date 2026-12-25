@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { SpaceOpenRoomsPending } from '@libs/spaces-shared-ts/space-open-rooms-pending';
-import { createSpaceOpenRoomsPending } from '@libs/spaces-shared-ts/space-open-rooms-pending';
 import {
   acceptUnknownPayload,
   createMessageNamespace,
-} from '@pkgs/message-shared-ts/message';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
+import type { SpaceOpenRoomsPending } from '@product/spaces-shared/space-open-rooms-pending';
+import { createSpaceOpenRoomsPending } from '@product/spaces-shared/space-open-rooms-pending';
 import fc from 'fast-check';
 
 type Model = { readonly queues: Map<string, number[]> };

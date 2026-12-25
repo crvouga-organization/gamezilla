@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/ui-catalog-client-ts",
+  "name": "@platform/ui-catalog-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,16 +7,16 @@
     "./catalog": "./src/catalog-detail/index.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
     "@lingui/core": "catalog:",
-    "@pkgs/i18n-shared-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"

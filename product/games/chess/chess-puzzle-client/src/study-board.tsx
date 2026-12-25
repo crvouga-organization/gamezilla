@@ -1,39 +1,39 @@
+import { t } from '@lingui/core/macro';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { useRandom } from '@platform/uuid-client/solid';
+import {
+  ChessPosition,
+  type StudyMark,
+} from '@product/chess-board-client/position';
+import { isSquare } from '@product/chess-rules-shared/squares';
+import { formatUci } from '@product/chess-rules-shared/uci';
 import {
   MAX_PLIES,
   type StudyBook,
   type TrainingSide,
-} from '@libs/chess-study-client-ts/study-book';
+} from '@product/chess-study-client/study-book';
 import {
   type ComputerGame,
   useStudyComputer,
-} from '@libs/chess-study-client-ts/study-computer';
+} from '@product/chess-study-client/study-computer';
 import {
   branchNotes,
   EMPTY_NOTE,
   MARK_LIMIT,
-} from '@libs/chess-study-client-ts/study-notes';
+} from '@product/chess-study-client/study-notes';
 import {
   type StudyState,
   squares,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import {
-  ChessPosition,
-  type StudyMark,
-} from '@pkgs/chess-board-root-client-ts/position';
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
-import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
+} from '@product/chess-study-client/study-session';
 import {
   GameActivity,
   GuidedPlay,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';

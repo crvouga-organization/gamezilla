@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
-import type { Candidate, Stmt } from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
+import type { Candidate, Stmt } from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import { createStubClient } from './pg-fixture';
 
 const FIXED_CLOCK = { now: () => 1_700_000_000_000 };

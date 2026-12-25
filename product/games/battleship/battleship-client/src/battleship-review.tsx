@@ -1,22 +1,22 @@
-import { cellLabel } from '@libs/battleship-shared-ts/battleship-board';
+import { plural, t } from '@lingui/core/macro';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { cellLabel } from '@product/battleship-shared/battleship-board';
 import type {
   BattleshipPosition,
   BattleshipSide,
   Shot,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   lastRound,
   shotBreakdown,
-} from '@libs/battleship-shared-ts/battleship-review';
-import { plural, t } from '@lingui/core/macro';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/battleship-shared/battleship-review';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { shipName, sideName } from './battleship-copy';
 import { roundName } from './battleship-target-grid';

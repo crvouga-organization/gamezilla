@@ -1,7 +1,6 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { unsafe } from '@platform/sql-shared/sql';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { prepareClientsForInSync, resetClockSkews } from './pool-support';
 import { pumpInSync } from './pump';
 import type { PostRows } from './regression-support';

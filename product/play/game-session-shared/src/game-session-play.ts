@@ -1,7 +1,7 @@
 import {
   pendingCommitments,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { GameSessionChoice } from './game-session-choice';
 import { gameSessionOutcome } from './game-session-outcome';
 import {

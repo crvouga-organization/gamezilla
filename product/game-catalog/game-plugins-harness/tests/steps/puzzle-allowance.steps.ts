@@ -3,22 +3,22 @@ import {
   readLocalPuzzleStartLedger,
   sleepUntilNextUtcDay,
   useUpPuzzleStartsToday,
-} from '@libs/game-session-harness-ts/puzzle-allowance';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-session-harness/puzzle-allowance';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import {
   moveOnToNextPuzzle,
   moveOnWithoutWaiting,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleLimitShown,
   isPuzzleLimitSignInOffered,
   readPuzzleStartsLeft,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   enterUnnamedPuzzle,
   focusPuzzle,

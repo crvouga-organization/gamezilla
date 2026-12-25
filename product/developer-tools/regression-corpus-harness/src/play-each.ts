@@ -1,9 +1,9 @@
-import { playReplays } from '@libs/scenario-player-harness-ts/play-replays';
+import { playReplays } from '@product/scenario-player-harness/play-replays';
 import type {
   Replayed,
   RequestedReplay,
-} from '@libs/scenario-player-harness-ts/replay-request';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
+} from '@product/scenario-player-harness/replay-request';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 
 export type Play<T> = RequestedReplay & { readonly subject: T };
 

@@ -1,4 +1,4 @@
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type {
   GameSessionChoice,
   GameSessionOperation,

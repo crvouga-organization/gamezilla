@@ -1,23 +1,23 @@
 import { afterEach, expect, test } from 'bun:test';
-import { GameFrameOptions } from '@libs/game-session-client-ts/game-frame-options';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { GameFrameOptions } from '@product/game-session-client/game-frame-options';
 import {
   frameStartLine,
   frameViewerNotice,
-} from '@libs/game-session-client-ts/game-frame-setup-copy';
-import { frameStartReason } from '@libs/game-session-client-ts/game-frame-start-reason';
+} from '@product/game-session-client/game-frame-setup-copy';
+import { frameStartReason } from '@product/game-session-client/game-frame-start-reason';
 import {
   frameOpenSides,
   frameViewerRole,
-} from '@libs/game-session-client-ts/game-frame-viewer';
+} from '@product/game-session-client/game-frame-viewer';
 import {
   type GameSession,
   type GameSessionParticipant,
   gameSessionStartable,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 

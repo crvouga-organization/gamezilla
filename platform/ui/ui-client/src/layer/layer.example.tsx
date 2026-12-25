@@ -1,6 +1,6 @@
-import { Layer } from '@pkgs/ui-root-client-ts/layer';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Layer } from '@platform/ui-client/layer';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import {

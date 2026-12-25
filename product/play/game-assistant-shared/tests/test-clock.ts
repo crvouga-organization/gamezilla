@@ -1,4 +1,4 @@
-import type { AssistantClock } from '@pkgs/assistant-shared-ts/clock';
+import type { AssistantClock } from '@product/game-assistant-shared/clock';
 
 export function createTestClock(now: () => number): AssistantClock {
   return {

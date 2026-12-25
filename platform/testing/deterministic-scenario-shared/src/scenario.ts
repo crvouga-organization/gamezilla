@@ -1,7 +1,7 @@
-import type { DecisionPlan } from '@pkgs/harness-root-shared-ts/decisions';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
+import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
 import { digestJson } from './digest';
 import type { Fidelity } from './taxonomy';
 import { FIDELITIES } from './taxonomy';

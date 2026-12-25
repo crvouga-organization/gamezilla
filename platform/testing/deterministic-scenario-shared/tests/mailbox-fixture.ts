@@ -1,22 +1,22 @@
 import type {
   SystemDefinition,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+} from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FidelityGaps,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { createRuntime } from '@pkgs/harness-root-shared-ts/create-runtime';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+} from '@platform/deterministic-scenario-shared/target';
+import { createRuntime } from '@platform/test-runtime-shared/create-runtime';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type {
   Capability,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 export type Trouble =
   | 'cannot-open'
@@ -175,7 +175,7 @@ export function mailboxDefinition(
     id: `test/mailbox@${trouble ?? 'sound'}`,
     title: 'A mailbox',
     domain: 'realtime',
-    sources: ['pkgs/deterministic-scenario-shared-ts/tests'],
+    sources: ['platform/testing/deterministic-scenario-shared/tests'],
     mechanisms: ['model-based'],
     simulation: 'Nothing outside this fixture exists.',
     system: mailboxSystem(trouble),

@@ -4,13 +4,13 @@ import { join, resolve } from 'node:path';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import type { SpecFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { SYNTHETIC_TAG } from '@pkgs/gherkin-shared-ts/tags';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
+} from '@platform/conformance-server/spec-locations';
+import type { SpecFeature } from '@platform/gherkin-shared/parse';
+import { parseFeature } from '@platform/gherkin-shared/parse';
+import { SYNTHETIC_TAG } from '@platform/gherkin-shared/tags';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 function filesEnding(suffix: string): readonly string[] {
   return specFolders(REPO_ROOT).flatMap(({ context }) =>

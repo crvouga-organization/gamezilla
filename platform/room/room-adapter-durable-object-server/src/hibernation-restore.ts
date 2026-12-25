@@ -1,15 +1,15 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
-import type { RoomSocketAttachment } from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
-import { readRoomSocketAttachment } from '@pkgs/room-adapter-durable-object-shared-ts/socket-attachment';
-import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import { Assert } from '@platform/assert-shared/assert';
+import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
+import type { RoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import { readRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import type { RoomServer } from '@platform/room-server/room-server';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 

@@ -4,26 +4,26 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/app-root-server-ts#src",
-        "@libs/auth-shared-ts#src",
-        "@libs/game-matchmaking-search-shared-ts#src",
-        "@libs/game-matchmaking-shared-ts#src",
-        "@libs/game-matchmaking-upkeep-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/notifications-harness-ts#src",
-        "@libs/notifications-shared-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@libs/spaces-harness-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/gherkin-shared-ts#src",
-        "@pkgs/matchmaking-sql-shared-ts#src",
-        "@pkgs/permissions-shared-ts#src",
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-server-ts#src",
-        "@pkgs/sync-engine-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/gherkin-shared#src",
+        "@platform/matchmaking-sql-shared#src",
+        "@platform/policy-shared#src",
+        "@platform/sounds-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@product/app-root-server#src",
+        "@product/auth-shared#src",
+        "@product/game-matchmaking-search-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-matchmaking-upkeep-shared#src",
+        "@product/notifications-harness#src",
+        "@product/notifications-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

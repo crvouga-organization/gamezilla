@@ -1,9 +1,9 @@
 // @io-wall-ok network
 import { afterEach, describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
+import { present } from '@platform/assert-shared/present';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
 import { installDebugRecording, troubleText } from '../src/debug-recording';
 
 const teardown: { stop: () => void } = { stop: () => undefined };

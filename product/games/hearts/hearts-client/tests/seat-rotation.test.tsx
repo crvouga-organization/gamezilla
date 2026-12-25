@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import {
-  TableParticipant,
-  TableParticipants,
-} from '@pkgs/game-ui-client-ts/participants';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  TableParticipant,
+  TableParticipants,
+} from '@product/game-ui-client/participants';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, gameSideOf, renderBoard } from './render';

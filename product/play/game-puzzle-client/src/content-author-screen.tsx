@@ -2,22 +2,22 @@ import type {
   ContentBody,
   ContentDocument,
   ContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { PuzzleBuilder } from '@libs/puzzle-builder-client-ts/puzzle-builder';
-import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/game-puzzle-shared/content-types';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { PuzzleBuilder } from '@product/puzzle-builder-client/puzzle-builder';
+import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
 import {
   useContentGame,
   useContentPlace,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { PackBuilder } from '@libs/puzzle-pack-builder-client-ts/pack-builder';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
+import { PackBuilder } from '@product/puzzle-pack-builder-client/pack-builder';
 import {
   ContentAuthorScreenView,
   type ContentAuthorScreenViewProps,
-} from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
+} from '@product/puzzle-workspace-client/content-author-screen-view';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, dynamicComponent, Show } from 'solid-js';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
 
 test('a server close notifies the client and permits a fresh registration', async () => {
   const connections = new Set<string>();

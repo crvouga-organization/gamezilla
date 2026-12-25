@@ -1,16 +1,17 @@
 // @io-wall-ok clock
+
+import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
+import sql from '@platform/sql-shared/sql';
 import {
   OPPONENT_SEARCH_FORMULAS,
   OPPONENT_SEARCH_SCHEMA,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { NEW_MULTIPLAYER_RATING } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
+} from '@product/game-matchmaking-search-shared/search-config';
+import { NEW_MULTIPLAYER_RATING } from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
 import {
   type LocalFixtureStack,
   withFixtureDatabase,
-} from '@libs/harness-ts/stack-fixtures';
-import { SearchCommands } from '@pkgs/matchmaking-sql-shared-ts/search-commands';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/test-world-harness/stack-fixtures';
 
 type Wait = {
   owner_id: string;

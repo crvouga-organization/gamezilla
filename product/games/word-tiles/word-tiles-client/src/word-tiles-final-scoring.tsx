@@ -1,9 +1,9 @@
-import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { t } from '@lingui/core/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { finalScoring } from '@product/word-tiles-shared/word-tiles-play';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
+import { seatOf } from '@product/word-tiles-shared/word-tiles-ruleset';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { WordTilesDraft } from './word-tiles-draft';

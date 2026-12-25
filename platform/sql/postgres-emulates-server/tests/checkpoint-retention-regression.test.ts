@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { openEmulatesDatabase } from '@pkgs/postgres-emulates-server-ts/start';
+import { openEmulatesDatabase } from '@platform/postgres-emulates-server/start';
 import { SQL } from 'bun';
 import { serve } from 'emulates/postgres/wire';
 

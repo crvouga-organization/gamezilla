@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   TtsProvider,
   TtsSynthesizeInput,
   TtsSynthesizeOutput,
-} from '@pkgs/tts-root-shared-ts/tts-provider';
+} from '@platform/tts-shared/tts-provider';
 
 const SILENT_PCM_SAMPLE = 0x80;
 

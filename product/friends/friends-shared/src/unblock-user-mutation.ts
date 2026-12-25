@@ -1,8 +1,8 @@
-import { readMutationPermissionSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { lockOwners } from '@platform/matchmaking-sql-shared/owner-repository';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { readMutationPermissionSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import * as z from 'zod';
 import { requireFriendsUseInSnapshot } from './friends-actor';
 import { FRIENDS_SELF } from './friends-mutation-codes';

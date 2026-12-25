@@ -1,13 +1,16 @@
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { otherDevice } from '@libs/harness-ts/other-device';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
 import {
   deviceControlStatus,
   useThisDevice,
-} from '@libs/spaces-harness-ts/space-device-control-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/space-device-control-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { otherDevice } from '@product/test-world-harness/other-device';
 import { lightCyclesBoardId } from './light-cycles-board-view';
 import {
   lightCyclesGameId,

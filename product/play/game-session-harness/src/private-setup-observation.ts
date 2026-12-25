@@ -1,14 +1,14 @@
-import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { ensureActor, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/room-shared/wire';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
+import { ensureActor, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
 import { readGameSessionIdentity } from './game-session-identity';
 
 export async function roomHistorySentTo(

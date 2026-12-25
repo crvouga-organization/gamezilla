@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import {
   parseModuleSpecDemands,
   parsePureBarrelReexports,
-} from '@pkgs/vite-workspace-resolver-server-ts/opening-chunk-demands';
+} from '@product/app-shell-vite-server/opening-chunk-demands';
 import {
   openingChunkModules,
   openingChunks,
   staticModuleClosure,
-} from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
+} from '@product/app-shell-vite-server/opening-chunks';
 
 const GRAPH: Readonly<Record<string, readonly string[]>> = {
   '/src/root.ts': ['/feedback.ts', '/env.ts'],

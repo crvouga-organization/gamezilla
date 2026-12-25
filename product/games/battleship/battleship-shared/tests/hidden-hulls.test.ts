@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   decodeBattleshipPosition,
   replayBattleship,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import { rules } from './battleship-oracle';
 
 function transcript(shots: string[], mode: string) {

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { Parser } from 'node-sql-parser';
 import { assertWithinLimit, LIMITS } from './limits';
 import type {

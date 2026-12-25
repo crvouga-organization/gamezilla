@@ -1,22 +1,22 @@
+import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   indexFromSquare,
   squareFromIndex,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
-import { pieceCode } from '@pkgs/chess-board-core-shared-ts/piece-code';
+} from '@product/chess-board-core-shared/geometry';
+import { pieceCode } from '@product/chess-board-core-shared/piece-code';
 import {
   chessBoardLiveRegionTestId,
   DEFAULT_CHESS_BOARD_TEST_ID,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import { speakMove } from '@pkgs/chess-board-core-shared-ts/speak-move';
+} from '@product/chess-board-core-shared/probe';
+import { speakMove } from '@product/chess-board-core-shared/speak-move';
 import type {
   Move,
   Position,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import { boardThemeToCssVars } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/chess-board-core-shared/types';
+import { boardThemeToCssVars } from '@product/chess-board-shared/board-theme';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

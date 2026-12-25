@@ -1,31 +1,31 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
-import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { serializeTraceContext } from '@platform/observability-shared/correlation';
+import { observeSync, withSpan } from '@platform/observability-shared/span';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   isMutationError,
   mutationErrorToFailure,
-} from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-shared/failures';
 import {
   mutationCorrelationIdentity,
   mutationOriginTraceparent,
-} from '@pkgs/sync-engine-shared-ts/interaction-correlation';
+} from '@platform/sync-engine-shared/interaction-correlation';
 import type {
   MutateResult,
   Mutation,
   MutationEnv,
   MutationError,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import {
   parseStandardSchema,
   schemaIssuesToFailures,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
-import { isStorageFullError } from '@pkgs/sync-engine-shared-ts/storage-full-error';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import { reobserveParsedPendingChoice } from '@pkgs/sync-engine-snapshots-client-ts/reobserve-pending-choice';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/standard-schema';
+import { isStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import { reobserveParsedPendingChoice } from '@platform/sync-engine-snapshots-client/reobserve-pending-choice';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   nextUniqueMutationId,
   type QueuedMutationOutcome,
@@ -38,10 +38,10 @@ import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
 export const LOCAL_WRITE_CAPTURE = deferredModule(
-  () => import('@pkgs/sync-engine-shared-ts/write-capture')
+  () => import('@platform/sync-engine-shared/write-capture')
 );
 export const AST_MUTATION_SQL = deferredModule(
-  () => import('@pkgs/sync-engine-shared-ts/wrap-mutation-db')
+  () => import('@platform/sync-engine-shared/wrap-mutation-db')
 );
 
 export async function prefetchMutationCapture(): Promise<void> {

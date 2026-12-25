@@ -1,12 +1,12 @@
-import { liveSessionIdSchema } from '@libs/observatory-shared-ts/live-session';
-import { ONLINE_NOW_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { liveSessionIdSchema } from '@product/observatory-shared/live-session';
+import { ONLINE_NOW_PATH } from '@product/observatory-shared/observatory-routes';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { LiveWatchScreenView } from './live-watch-screen-view';

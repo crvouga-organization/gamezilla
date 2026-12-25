@@ -1,7 +1,7 @@
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { P } from '@platform/ui-client/text';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameSensoryProvider } from './game-sound-theme';
 

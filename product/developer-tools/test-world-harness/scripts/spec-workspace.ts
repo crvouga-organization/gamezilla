@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 type Scope = {
   readonly part: { readonly index: number } | undefined;

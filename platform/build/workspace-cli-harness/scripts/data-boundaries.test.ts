@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   DATA_TRANSPORT_CATEGORIES,
   DATA_TRANSPORT_REGISTRY,
@@ -58,11 +58,11 @@ describe('a network call is recognized however it is spelled', () => {
     ['new EventSource(url)', ['socket']],
     ['navigator.sendBeacon(url, body)', ['socket']],
     [
-      "import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';",
+      "import { WebSocketRoomTransport } from '@platform/room-adapter-web-shared/websocket-transport';",
       ['socket'],
     ],
     [
-      "import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';",
+      "import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';",
       ['socket'],
     ],
   ])('%s', (text, rules) => {
@@ -91,22 +91,22 @@ describe('a network call is recognized however it is spelled', () => {
 
 describe('the http-client packages count only when they hand out a client', () => {
   test.each([
-    "import { useHttpClient } from '@pkgs/http-client-client-ts/solid';",
-    "import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';",
-    "import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';",
-    "import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';",
-    "export * from '@pkgs/http-client-shared-ts/origin-aware-fetch';",
-    "const load = () => import('@pkgs/http-client-shared-ts/scoped-http-client');",
+    "import { useHttpClient } from '@platform/http-context-client/solid';",
+    "import { HttpClientProvider } from '@platform/http-context-client/solid';",
+    "import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';",
+    "import { globalHttpFetch } from '@platform/http-client-shared/global';",
+    "export * from '@platform/http-client-shared/origin-aware-fetch';",
+    "const load = () => import('@platform/http-client-shared/scoped-http-client');",
   ])('%s', (text) => {
     expect(rulesOf(text)).toEqual(['http-client']);
   });
 
   test.each([
-    "import type { HttpClient } from '@pkgs/http-client-shared-ts/types';",
-    "import { type HttpClient } from '@pkgs/http-client-shared-ts/types';",
-    "import { useOriginAvailability } from '@pkgs/http-client-client-ts/solid';",
-    "import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';",
-    "import { isHttpAbortError } from '@pkgs/http-client-shared-ts/errors';",
+    "import type { HttpClient } from '@platform/http-client-shared/types';",
+    "import { type HttpClient } from '@platform/http-client-shared/types';",
+    "import { useOriginAvailability } from '@platform/http-context-client/solid';",
+    "import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';",
+    "import { isHttpAbortError } from '@platform/http-client-shared/errors';",
   ])('%s', (text) => {
     expect(rulesOf(text)).toEqual([]);
   });
@@ -117,8 +117,8 @@ describe('provider SDKs and vendor packages', () => {
     "import Stripe from 'stripe';",
     "import { loadStripe } from '@stripe/stripe-js';",
     "import { Paddle } from '@paddle/paddle-js';",
-    "import { stripeProvider } from '@pkgs/billing-stripe-server-ts/provider';",
-    "import { paddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';",
+    "import { stripeProvider } from '@platform/payments-stripe-server/provider';",
+    "import { paddleApi } from '@platform/payments-paddle-shared/paddle-api';",
     "import { google } from 'googleapis';",
     "import { OAuth2Client } from 'google-auth-library';",
     "import { Stripe } from 'emulates/stripe';",
@@ -129,12 +129,12 @@ describe('provider SDKs and vendor packages', () => {
   test('the billing port and the auth port are not vendors', () => {
     expect(
       rulesOf(
-        "import { useSubscription } from '@pkgs/billing-root-shared-ts/subscription';"
+        "import { useSubscription } from '@platform/payments-shared/subscription';"
       )
     ).toEqual([]);
     expect(
       rulesOf(
-        "import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/port';"
+        "import type { AuthClientPort } from '@platform/sign-in-shared/port';"
       )
     ).toEqual([]);
   });
@@ -163,7 +163,7 @@ describe('the diagnostic says what to do', () => {
       'defineMutation',
       'implementMutation',
       'useMutationOutcome',
-      'libs/tools-harness-ts/scripts/data-boundaries.ts',
+      'platform/build/workspace-cli-harness/scripts/data-boundaries.ts',
     ])
       expect(message).toContain(phrase);
   });
@@ -184,16 +184,16 @@ describe('the diagnostic says what to do', () => {
 
 describe('which packages and files are inspected', () => {
   test.each([
-    ['libs/friends-client-ts', true],
-    ['libs/auth-shared-ts', true],
-    ['apps/product-client-ts', true],
-    ['apps/product-ts', true],
-    ['pkgs/feedback-client-ts', true],
-    ['libs/billing-server-ts', false],
-    ['libs/runtime-harness-ts', false],
-    ['apps/product-api-ts', false],
-    ['pkgs/http-client-shared-ts', false],
-    ['pkgs/auth-inhouse-server-ts', false],
+    ['product/friends/friends-client', true],
+    ['product/auth/auth-shared', true],
+    ['apps/client', true],
+    ['apps/stack', true],
+    ['product/feedback/feedback-client', true],
+    ['product/billing/billing-server', false],
+    ['product/app-shell/app-shell-harness', false],
+    ['apps/api', false],
+    ['platform/system/http-client-shared', false],
+    ['platform/sign-in/sign-in-inhouse-server', false],
   ])('%s governed: %p', (pkg, governed) => {
     expect(isDataGoverned(pkg)).toBe(governed);
   });
@@ -216,13 +216,15 @@ describe('which packages and files are inspected', () => {
   test('a transport package is the transport, so it is not inspected', () => {
     expect(
       dataBoundaryViolations({
-        pkgDir: 'pkgs/sync-engine-client-ts',
+        pkgDir: 'platform/sync-engine/sync-engine-client',
         files: [{ path: 'src/sync-http-client.ts', text: FETCHING }],
         owners: [],
-        transportPackages: ['pkgs/sync-engine-client-ts'],
+        transportPackages: ['platform/sync-engine/sync-engine-client'],
       })
     ).toEqual([]);
-    expect(DATA_TRANSPORT_PACKAGES).toContain('pkgs/sync-engine-client-ts');
+    expect(DATA_TRANSPORT_PACKAGES).toContain(
+      'platform/sync-engine/sync-engine-client'
+    );
   });
 });
 
@@ -353,7 +355,7 @@ describe('the registry is well formed', () => {
 
 describe('package lint runs the check', () => {
   const lint = readFileSync(
-    join(ROOT, 'libs/tools-harness-ts/scripts/lint-package.ts'),
+    join(ROOT, 'platform/build/workspace-cli-harness/scripts/lint-package.ts'),
     'utf8'
   );
 
@@ -362,7 +364,7 @@ describe('package lint runs the check', () => {
   test('a refusal says where an unavoidable exception is recorded', () => {
     expect(lint).toContain('${DATA_TRANSPORT_REGISTRY}');
     expect(DATA_TRANSPORT_REGISTRY).toBe(
-      'libs/tools-harness-ts/scripts/data-transport-owners.ts'
+      'platform/build/workspace-cli-harness/scripts/data-transport-owners.ts'
     );
   });
 

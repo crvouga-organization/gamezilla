@@ -1,8 +1,8 @@
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
+import { planClient } from '@platform/db-schema-shared/plan-client';
 import type {
   IntrospectedCatalog,
   Schema,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 import { emitClientOperation } from './emit';
 
 export function emitSqliteCreateStatements(schema: Schema): readonly string[] {

@@ -3,8 +3,8 @@ import {
   boundedAttempts,
   boundedAttemptsAsync,
   boundedWalk,
-} from '@pkgs/async-root-shared-ts/bounded-iteration';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/async-shared/bounded-iteration';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 type Tree = { readonly id: number; readonly kids: readonly Tree[] };

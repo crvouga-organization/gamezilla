@@ -1,13 +1,13 @@
 import {
   seedFriends,
   seedRequest,
-} from '@libs/spaces-client-ts/example-friendships.example';
+} from '@product/spaces-client/example-friendships.example';
 import {
   AVERY,
   CASEY,
   JORDAN,
   seedPeople,
-} from '@libs/spaces-client-ts/example-people.example';
+} from '@product/spaces-client/example-people.example';
 import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { friendsApp } from './friends-app-story.example';

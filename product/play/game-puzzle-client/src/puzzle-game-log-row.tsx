@@ -1,8 +1,8 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { useEventTime } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

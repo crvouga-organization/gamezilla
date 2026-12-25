@@ -1,4 +1,4 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
+import { Assert } from '@platform/assert-shared/assert';
 
 export function registerTestCrashHandler(): () => void {
   return Assert.registerCrashHandler({

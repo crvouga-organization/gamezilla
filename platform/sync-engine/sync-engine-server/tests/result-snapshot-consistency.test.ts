@@ -2,18 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import {
   retryingConflicts,
   timerBackoff,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+} from '@platform/sql-client-shared/conflict-retry';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import * as z from 'zod';
 import {
   insertGame,

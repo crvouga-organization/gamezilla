@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-session-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-testing-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@product/game-session-shared#src"
       ]
     }
   }

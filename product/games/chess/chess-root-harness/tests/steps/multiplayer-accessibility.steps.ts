@@ -1,10 +1,10 @@
-import { moveMultiplayerPieceWithKeyboard } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
+import { moveMultiplayerPieceWithKeyboard } from '@product/chess-root-harness/chess-multiplayer-board';
 import {
   bothBoards,
   matchedGameOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { multiplayerPeople } from './multiplayer-people';
 import { givenBegunGame } from './multiplayer-world';
 

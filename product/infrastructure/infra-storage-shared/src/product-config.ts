@@ -1,4 +1,4 @@
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 
 export const PRODUCT_CONFIG = {
   postgres: {

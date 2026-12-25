@@ -1,19 +1,19 @@
-import '@pkgs/ui-root-client-ts/fonts';
-import '@pkgs/ui-root-client-ts/application.css';
+import '@platform/ui-client/fonts';
+import '@platform/ui-client/application.css';
 
 export {
   registerUiAgentTools,
   renderApplication,
-} from '@pkgs/ui-root-client-ts/render-application';
+} from '@platform/ui-client/render-application';
 export { ApplicationRewards } from './opening';
 
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import {
   DOCUMENT_THEME_ATTRIBUTE,
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_PREFERENCE_VALUE_ATTR,
-} from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-shared/document-palette';
 
 type SystemBarsPort = (
   scheme: 'light' | 'dark',

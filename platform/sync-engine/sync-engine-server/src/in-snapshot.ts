@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 
 export type SnapshotDb = Pick<SqlClient, 'query'> &
   Partial<Pick<SqlClient, 'transaction'>>;

@@ -1,9 +1,9 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   BunWebView,
   BunWebViewClick,
-} from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
-import { passClick } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+} from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { passClick } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 
 type OperationName = string | (() => string);
 type View = BunWebView & Pick<Bun.WebView, 'url' | 'loading'>;
@@ -25,7 +25,7 @@ const SLOW_CALL_MS = 5_000;
 
 function driverLocations(stack: Error): string {
   const frames = (stack.stack ?? '').matchAll(
-    /[/\\]ui-testing-bun-webview-shared-ts[/\\]src[/\\]([a-z-]+\.ts:\d+):\d+/g
+    /[/\\]ui-testing-bun-webview-shared[/\\]src[/\\]([a-z-]+\.ts:\d+):\d+/g
   );
   const location = Array.from(frames, (frame) => frame[1])
     .slice(0, 3)

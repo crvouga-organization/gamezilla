@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
 import { spaceMembershipTarget } from '../src/space-membership-target';
 import { PRODUCTION_PARTS } from '../src/space-world';
 

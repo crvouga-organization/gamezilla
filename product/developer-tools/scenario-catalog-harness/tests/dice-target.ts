@@ -1,11 +1,11 @@
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
 import type {
   InvariantSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/target';
 import fc from 'fast-check';
 
-export const DICE_SOURCE = 'libs/scenario-catalog-harness-ts';
+export const DICE_SOURCE = 'product/developer-tools/scenario-catalog-harness';
 
 const IN_RANGE: InvariantSpec = {
   id: 'dice.in-range',

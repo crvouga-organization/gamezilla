@@ -9,12 +9,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { productSpecFile } from '@pkgs/conformance-server-ts/spec-locations';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
+import { present } from '@platform/assert-shared/present';
+import { productSpecFile } from '@platform/conformance-server/spec-locations';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { quintImportPaths } from '@platform/quint-shared/imports';
 import { isJsonRecord } from '../src/json-shapes';
 import {
   offlineWorkerSource,
@@ -154,5 +154,5 @@ function writeChanged(path: string, value: string): void {
 
 if (import.meta.main) {
   const root = process.argv[2] === '--root' ? process.argv[3] : undefined;
-  writeSpecInputs(root ?? resolve(import.meta.dirname, '../../..'));
+  writeSpecInputs(root ?? resolve(import.meta.dirname, '../../../..'));
 }

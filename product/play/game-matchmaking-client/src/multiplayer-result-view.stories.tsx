@@ -1,5 +1,5 @@
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';

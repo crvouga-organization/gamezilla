@@ -53,7 +53,7 @@ describe('taskBudgetSeconds', () => {
   });
 
   test('listed tasks get their own budget', () => {
-    const listed = '@apps/product-ts#health';
+    const listed = '@apps/stack#health';
     expect(taskBudgetSeconds(listed, false, {})).toBe(
       TASK_BUDGET_SECONDS[listed] ?? Number.NaN
     );
@@ -65,13 +65,13 @@ describe('listed and regressed task budgets', () => {
   test('the 492-second combined game suite exceeds the unchanged budget of every contract part', () => {
     expect(
       findBudgetOverruns(
-        { tasks: [task('@libs/games-harness-ts#test', 492)] },
+        { tasks: [task('@product/game-plugins-harness#test', 492)] },
         false,
         {}
       )
     ).toEqual([
       {
-        taskId: '@libs/games-harness-ts#test',
+        taskId: '@product/game-plugins-harness#test',
         seconds: 492,
         budgetSeconds: 300,
       },
@@ -79,7 +79,7 @@ describe('listed and regressed task budgets', () => {
     for (let part = 0; part < 5; part += 1)
       expect(
         taskBudgetSeconds(
-          `@libs/games-harness-ts#test:contract:${part}`,
+          `@product/game-plugins-harness#test:contract:${part}`,
           false,
           {}
         )
@@ -88,7 +88,7 @@ describe('listed and regressed task budgets', () => {
 
   // regression: games-spec-part-two-exceeds-task-budget
   test('the hashed game-session-away part keeps its measured allowance', () => {
-    const taskId = '@libs/games-harness-ts#test:spec:2';
+    const taskId = '@product/game-plugins-harness#test:spec:2';
     expect(taskBudgetSeconds(taskId, false, {})).toBe(420);
     expect(taskBudgetSeconds(taskId, true, {})).toBe(840);
     expect(
@@ -156,7 +156,7 @@ describe('resolveRunDeadlineSeconds', () => {
     'the CI deadline fires before the %s step timeout',
     (file, name, deadline) => {
       const workflow = readFileSync(
-        join(import.meta.dirname, '../../../.github/workflows', file),
+        join(import.meta.dirname, '../../../../.github/workflows', file),
         'utf8'
       );
       const step = new RegExp(
@@ -176,7 +176,7 @@ describe('Health and Chrome CI gates', () => {
       HEALTH_RUN_DEADLINE_SECONDS
     );
     expect(HEALTH_RUN_DEADLINE_SECONDS).toBeGreaterThan(
-      taskBudgetSeconds('@apps/product-ts#health', true, {})
+      taskBudgetSeconds('@apps/stack#health', true, {})
     );
   });
 
@@ -185,7 +185,7 @@ describe('Health and Chrome CI gates', () => {
       readFileSync(
         join(
           import.meta.dirname,
-          '../../../.github/workflows/verify-nightly.yml'
+          '../../../../.github/workflows/verify-nightly.yml'
         ),
         'utf8'
       )
@@ -196,7 +196,7 @@ describe('Health and Chrome CI gates', () => {
     const renderer = readFileSync(
       join(
         import.meta.dirname,
-        '../../../.github/actions/visual-renderer/action.yml'
+        '../../../../.github/actions/visual-renderer/action.yml'
       ),
       'utf8'
     );

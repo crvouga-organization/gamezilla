@@ -1,5 +1,5 @@
-import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { formatPuzzleRating } from '@product/game-puzzle-shared/rating';
 import type { JSX } from '@solidjs/web';
 
 type Rating = {

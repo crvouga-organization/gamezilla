@@ -1,11 +1,11 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type Percentiles,
   percentiles,
-} from '@libs/game-session-harness-ts/simulation-room-presentation';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/game-session-harness/simulation-room-presentation';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import type { PongState } from '@product/pong-shared/pong-state';
 
 const config = pongConfig();
 const FACE = config.paddleInset + config.paddleWidth / 2 + config.ballRadius;

@@ -1,9 +1,9 @@
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useCreateId } from '@platform/uuid-client/solid';
 import {
   blockUserMutation,
   type ReportReason,
-} from '@libs/friends-shared-ts/block-user-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/friends-shared/block-user-mutation';
 
 export function useBlockUser() {
   const mutationClient = useMutationClient();

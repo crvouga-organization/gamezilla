@@ -2,13 +2,13 @@
 // @io-wall-ok process environment
 
 import { spawnSync } from 'node:child_process';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { indexHygieneQuery } from '@pkgs/observability-cli-shared-ts/db-hygiene';
-import { isRetiringIndex } from '@pkgs/observability-cli-shared-ts/db-physical-hygiene';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { indexHygieneQuery } from '@platform/observability-cli-shared/db-hygiene';
+import { isRetiringIndex } from '@platform/observability-cli-shared/db-physical-hygiene';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   type Env,
   required,

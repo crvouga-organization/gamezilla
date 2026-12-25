@@ -1,4 +1,4 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { ingestChessPuzzleCsv } from './chess-puzzle-data';
 import { POSITION_BANK_CSV } from './puzzle-fixtures';
 

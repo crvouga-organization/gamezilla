@@ -1,6 +1,6 @@
-import { changeGameSession } from '@libs/chess-root-harness-ts/chess-game-session-board';
-import { Given, When } from '@libs/harness-ts/define';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
+import { Given, When } from '@product/test-world-harness/define';
 import { customSpace } from './game-session-world';
 
 export function customSide(name: string): GameSide {

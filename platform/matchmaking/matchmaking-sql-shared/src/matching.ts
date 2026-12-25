@@ -1,6 +1,6 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import type { RadiusOptions } from '@pkgs/matchmaking-root-shared-ts/types';
-import { DEFAULT_RADIUS_OPTIONS } from '@pkgs/matchmaking-root-shared-ts/types';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import type { RadiusOptions } from '@platform/matchmaking-shared/types';
+import { DEFAULT_RADIUS_OPTIONS } from '@platform/matchmaking-shared/types';
 export function resolveGlobalRadius(
   radius: RadiusOptions | undefined
 ): RadiusOptions {

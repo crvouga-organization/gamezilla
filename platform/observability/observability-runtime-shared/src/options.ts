@@ -7,16 +7,16 @@ import type {
   SpanExporter,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
-import type { Attributes } from '@pkgs/observability-root-shared-ts/attributes';
-import type { TelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { ExperienceOsFamily } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { IdentitySource } from '@pkgs/observability-root-shared-ts/identity';
+import type { Attributes } from '@platform/observability-shared/attributes';
+import type { TelemetryEnvironment } from '@platform/observability-shared/deployment-environment';
+import type { EventContract } from '@platform/observability-shared/event-contract';
+import type { ExperienceOsFamily } from '@platform/observability-shared/experience-metrics';
+import type { IdentitySource } from '@platform/observability-shared/identity';
 import type {
   MeasurementTimers,
   SyncCohort,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { AttributeRedactor } from '@pkgs/observability-root-shared-ts/redaction';
+} from '@platform/observability-shared/metric-contract';
+import type { AttributeRedactor } from '@platform/observability-shared/redaction';
 
 export type TelemetryOptions = {
   readonly monotonicNow?: () => number;

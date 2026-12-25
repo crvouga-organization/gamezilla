@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { puzzleContentPackProgress } from '@libs/game-puzzle-shared-ts/attempt-query';
-import { ATTEMPT_TABLES } from '@libs/game-puzzle-shared-ts/attempt-tables';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { puzzleContentPackProgress } from '@product/game-puzzle-shared/attempt-query';
+import { ATTEMPT_TABLES } from '@product/game-puzzle-shared/attempt-tables';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
 import type { ContentFixture } from './content-fixture';
 import {
   contentQueryRunner,

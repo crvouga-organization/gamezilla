@@ -1,21 +1,21 @@
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import {
   anyPick,
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import {
-  type SystemTarget,
-  systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@product/game-scenarios-harness/draws';
+import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
 import { arcadeOptions, MATCH_INPUTS, matchChoice } from './arcade-words';
 import type {
   OnlineDevice,
@@ -162,7 +162,7 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
     severity: 'high',
     evidence: 'the turn that did not count and the one that took its place',
     basis:
-      'specs/light-cycles/light-cycles-riding.feature: two quick turns take effect one step after the other',
+      'product/games/light-cycles/specs/light-cycles-riding.feature: two quick turns take effect one step after the other',
     trust: 'proven',
   }),
   onlineInvariant('predictions-come-true', {
@@ -170,7 +170,7 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
       'A device that is told what everybody steers computes the same game as the server. It corrects itself only for an input of its own that came too late or was refused, and after coming back.',
     severity: 'medium',
     evidence: 'the device and the moment',
-    basis: 'libs/game-simulation-shared-ts/src/simulation-replica.ts',
+    basis: 'product/play/game-simulation-shared/src/simulation-replica.ts',
     trust: 'provisional',
   }),
   onlineInvariant('time-on-screen-never-runs-back', {
@@ -178,7 +178,8 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
       'The match on a screen only moves forward, whatever the network does and after coming back.',
     severity: 'medium',
     evidence: 'the two moments the screen showed',
-    basis: 'libs/game-session-harness-ts/tests/live-network-regression.test.ts',
+    basis:
+      'product/play/game-session-harness/tests/live-network-regression.test.ts',
     trust: 'provisional',
   }),
   {
@@ -191,7 +192,7 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
     timing: 'settled',
     severity: 'high',
     evidence: 'the device and what it holds',
-    basis: 'specs/pong/pong-shared-control.feature',
+    basis: 'product/games/pong/specs/pong-shared-control.feature',
     needs: [],
     trust: 'proven',
     check: ({ surface }) => {
@@ -243,8 +244,8 @@ export function onlineTarget(
     title: `${game.label}: one match between devices over changing networks`,
     domain: 'multiplayer',
     sources: [
-      'libs/game-simulation-shared-ts',
-      'libs/game-session-shared-ts',
+      'product/play/game-simulation-shared',
+      'product/play/game-session-shared',
       ...rulesPackages(registration.rules),
     ],
     mechanisms: ['invariant', 'differential', 'fault-injection'],

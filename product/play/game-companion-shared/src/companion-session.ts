@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type CompanionRemark,
   type CompanionWords,
   isRegretted,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import type {
   BotDifficulty,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   type CompanionMemory,
   NEW_CONVERSATION,

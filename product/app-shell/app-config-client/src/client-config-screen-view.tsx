@@ -1,20 +1,20 @@
-import type {
-  ClientConfigDbRow,
-  ClientRuntimeConfig,
-} from '@libs/app-config-shared-ts/parse-client-config';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   CollectionContext,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Diagnostic,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import type {
+  ClientConfigDbRow,
+  ClientRuntimeConfig,
+} from '@product/app-config-shared/parse-client-config';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

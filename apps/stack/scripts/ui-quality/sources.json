@@ -1,95 +1,95 @@
 [
   {
-    "package": "@apps/product-ts",
-    "directory": "apps/product-ts",
+    "package": "@apps/stack",
+    "directory": "apps/stack",
     "parts": 1
   },
   {
-    "package": "@libs/battleship-harness-ts",
-    "directory": "libs/battleship-harness-ts",
+    "package": "@product/battleship-harness",
+    "directory": "product/games/battleship/battleship-harness",
     "parts": 10
   },
   {
-    "package": "@libs/billing-harness-ts",
-    "directory": "libs/billing-harness-ts",
+    "package": "@product/billing-harness",
+    "directory": "product/billing/billing-harness",
     "parts": 24
   },
   {
-    "package": "@libs/chess-root-harness-ts",
-    "directory": "libs/chess-root-harness-ts",
+    "package": "@product/chess-root-harness",
+    "directory": "product/games/chess/chess-root-harness",
     "parts": 13
   },
   {
-    "package": "@libs/connect-four-harness-ts",
-    "directory": "libs/connect-four-harness-ts",
+    "package": "@product/connect-four-harness",
+    "directory": "product/games/connect-four/connect-four-harness",
     "parts": 3
   },
   {
-    "package": "@libs/friends-harness-ts",
-    "directory": "libs/friends-harness-ts",
+    "package": "@product/friends-harness",
+    "directory": "product/friends/friends-harness",
     "parts": 64
   },
   {
-    "package": "@libs/game-puzzle-harness-ts",
-    "directory": "libs/game-puzzle-harness-ts",
+    "package": "@product/game-puzzle-harness",
+    "directory": "product/play/game-puzzle-harness",
     "parts": 4
   },
   {
-    "package": "@libs/games-harness-ts",
-    "directory": "libs/games-harness-ts",
+    "package": "@product/game-plugins-harness",
+    "directory": "product/game-catalog/game-plugins-harness",
     "parts": 190
   },
   {
-    "package": "@libs/hearts-harness-ts",
-    "directory": "libs/hearts-harness-ts",
+    "package": "@product/hearts-harness",
+    "directory": "product/games/hearts/hearts-harness",
     "parts": 4
   },
   {
-    "package": "@libs/light-cycles-harness-ts",
-    "directory": "libs/light-cycles-harness-ts",
+    "package": "@product/light-cycles-harness",
+    "directory": "product/games/light-cycles/light-cycles-harness",
     "parts": 1
   },
   {
-    "package": "@libs/numberlink-harness-ts",
-    "directory": "libs/numberlink-harness-ts",
+    "package": "@product/numberlink-harness",
+    "directory": "product/games/numberlink/numberlink-harness",
     "parts": 1
   },
   {
-    "package": "@libs/observatory-harness-ts",
-    "directory": "libs/observatory-harness-ts",
+    "package": "@product/observatory-harness",
+    "directory": "product/observatory/observatory-harness",
     "parts": 1
   },
   {
-    "package": "@libs/pong-harness-ts",
-    "directory": "libs/pong-harness-ts",
+    "package": "@product/pong-harness",
+    "directory": "product/games/pong/pong-harness",
     "parts": 1
   },
   {
-    "package": "@libs/profile-harness-ts",
-    "directory": "libs/profile-harness-ts",
+    "package": "@product/profile-harness",
+    "directory": "product/profile/profile-harness",
     "parts": 22
   },
   {
-    "package": "@libs/quoridor-harness-ts",
-    "directory": "libs/quoridor-harness-ts",
+    "package": "@product/quoridor-harness",
+    "directory": "product/games/quoridor/quoridor-harness",
     "parts": 3
   },
   {
-    "package": "@libs/runtime-harness-ts",
-    "directory": "libs/runtime-harness-ts",
+    "package": "@product/app-shell-harness",
+    "directory": "product/app-shell/app-shell-harness",
     "parts": 15
   },
   {
-    "package": "@libs/sokoban-harness-ts",
-    "directory": "libs/sokoban-harness-ts",
+    "package": "@product/sokoban-harness",
+    "directory": "product/games/sokoban/sokoban-harness",
     "parts": 1
   },
   {
     "parts": 1
   },
   {
-    "package": "@libs/word-tiles-harness-ts",
-    "directory": "libs/word-tiles-harness-ts",
+    "package": "@product/word-tiles-harness",
+    "directory": "product/games/word-tiles/word-tiles-harness",
     "parts": 1
   }
 ]

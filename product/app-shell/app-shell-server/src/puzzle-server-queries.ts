@@ -1,18 +1,18 @@
+import sql from '@platform/sql-shared/sql';
 import {
   PACK_PROGRESS_LIMIT,
   puzzleContentAttemptsOwned,
   puzzleContentPackProgress,
-} from '@libs/game-puzzle-shared-ts/attempt-query';
-import { bundledIdPattern } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { compareCodeUnit } from '@libs/game-puzzle-shared-ts/code-unit-compare';
-import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
+} from '@product/game-puzzle-shared/attempt-query';
+import { bundledIdPattern } from '@product/game-puzzle-shared/bundled-content';
+import { compareCodeUnit } from '@product/game-puzzle-shared/code-unit-compare';
+import { puzzleContentOwned } from '@product/game-puzzle-shared/content-queries';
 import {
   CONTENT_PAGE_SIZE,
   contentIds,
   contentPageCondition,
-} from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { savedStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/content-query-scope';
+import { savedStars } from '@product/game-puzzle-shared/puzzle-stars';
 import {
   type AttemptBundle,
   type AttemptRow,

@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { assert } from '@platform/assert-shared/singleton';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import type {
   CommandDedupOutcome,
   RoomStorage,
-} from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry, RoomError } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/server-core-storage';
+import type { LogEntry, RoomError } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 export type StorageCapabilities = {
   readonly multiTopic: boolean;

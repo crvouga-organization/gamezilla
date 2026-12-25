@@ -2,8 +2,8 @@ import { afterEach, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { generateCommitMessage } from './git-sync-commit-message';
 import { packageBoundaryViolations } from './package-boundaries';
 import { packageNameViolations } from './package-names';
@@ -340,34 +340,4 @@ test.each([
   ['product/play/session-client/src/view.ts', 'chore(play)'],
 ])('classifies changed path %s', (path, heading) => {
   expect(generateCommitMessage([path])).toStartWith(heading);
-});
-
-test('flat discovery uses workspace globs, aliases shared and ignores nonmembers', () => {
-  const { root, add } = fixture([
-    'apps/*',
-    'libs/*',
-    'pkgs/*',
-    '!libs/ignored',
-  ]);
-  add('libs/ignored', '@libs/ignored', 'server');
-  add('libs/track-shared-ts', '@libs/track-shared-ts', 'shared', {
-    game: 'race',
-  });
-  add('pkgs/time-shared-ts', '@pkgs/time-shared-ts', 'isomorphic');
-  add('apps/viewer-ts', '@apps/viewer-ts', 'client');
-  const model = readWorkspaceModel(root);
-  expect(model.modern).toBe(false);
-  expect(model.matchesSource('libs/ignored/src/entry.ts')).toBe(false);
-  expect(model.matchesSource('libs/track-shared-ts/src/entry.ts')).toBe(true);
-  expect(model.packages.map((pkg) => pkg.tier)).toEqual([
-    'apps',
-    'product',
-    'platform',
-  ]);
-  expect(model.packages.every((pkg) => pkg.context === undefined)).toBe(true);
-  expect(model.byName.get('@pkgs/time-shared-ts')?.layer).toBe('shared');
-  expect(model.related('race', 'shared').map((pkg) => pkg.dir)).toEqual([
-    'libs/track-shared-ts',
-  ]);
-  expect(workspaceLayoutViolations(model)).toEqual([]);
 });

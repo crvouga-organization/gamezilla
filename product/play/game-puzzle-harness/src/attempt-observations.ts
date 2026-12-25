@@ -1,12 +1,12 @@
-import { currentAttemptState } from '@libs/game-puzzle-shared-ts/attempt-history';
+import { currentAttemptState } from '@product/game-puzzle-shared/attempt-history';
 import {
   attemptContinuations,
   projectAttemptPosition,
   readAttemptLibrary,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import { decodeAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-shared/attempt-library';
+import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 import { exampleContentCatalog } from './example-app';

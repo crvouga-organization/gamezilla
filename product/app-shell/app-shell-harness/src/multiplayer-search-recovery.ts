@@ -1,4 +1,4 @@
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import { attemptSucceeds } from './journey-attempt';
 import { JOURNEY_WAIT_MS, stopActiveSpace, tap } from './journey-gestures';
 

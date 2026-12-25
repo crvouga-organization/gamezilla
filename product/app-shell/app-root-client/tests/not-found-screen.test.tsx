@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { RouteStubScreenView } from '@libs/app-root-client-ts/route-stub-screen-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { RouteStubScreenView } from '@product/app-root-client/route-stub-screen-view';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

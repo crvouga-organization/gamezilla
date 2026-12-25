@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 
-import { managedUpdatedAtIso } from '@pkgs/sync-engine-shared-ts/managed-columns';
-import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
+import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
+import { topicRowId } from '@platform/sync-engine-shared/tables';
 
 export async function allocateTopicPushSeq(
   db: SqlClient,

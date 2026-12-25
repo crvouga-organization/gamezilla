@@ -3,7 +3,7 @@ import { afterAll } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 declare const __coverage__: unknown;
 

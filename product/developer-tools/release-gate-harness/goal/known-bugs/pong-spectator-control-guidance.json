@@ -1,4 +1,4 @@
 {
   "summary": "Pong spectators were instructed to drag a paddle despite having no controlled side.",
-  "regressionTest": "libs/pong-client-ts/tests/pong-board.test.tsx"
+  "regressionTest": "product/games/pong/pong-client/tests/pong-board.test.tsx"
 }

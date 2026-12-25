@@ -1,4 +1,4 @@
-import { parseChessBoardPaint } from '@pkgs/chess-board-core-shared-ts/probe';
+import { parseChessBoardPaint } from '@product/chess-board-core-shared/probe';
 
 export function readAnnotationDom(host: HTMLElement) {
   const arrows = [

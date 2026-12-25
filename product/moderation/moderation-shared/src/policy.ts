@@ -1,15 +1,15 @@
-import type { StaticModerationCheck } from '@pkgs/moderation-shared-ts/check';
+import type { StaticModerationCheck } from '@platform/text-safety-shared/check';
 import {
   defineStaticCheck,
   predicateCheck,
-} from '@pkgs/moderation-shared-ts/check';
-import { linkCheck } from '@pkgs/moderation-shared-ts/link-check';
-import type { Moderator } from '@pkgs/moderation-shared-ts/moderator';
-import { createModerator } from '@pkgs/moderation-shared-ts/moderator';
-import { obscenityCheck } from '@pkgs/moderation-shared-ts/obscenity-check';
-import { defineModerationPolicy } from '@pkgs/moderation-shared-ts/policy';
-import { unicodeSafetyCheck } from '@pkgs/moderation-shared-ts/unicode-safety-check';
-import { containsBlockedTerm } from '@pkgs/word-filter-shared-ts/match';
+} from '@platform/text-safety-shared/check';
+import { linkCheck } from '@platform/text-safety-shared/link-check';
+import type { Moderator } from '@platform/text-safety-shared/moderator';
+import { createModerator } from '@platform/text-safety-shared/moderator';
+import { obscenityCheck } from '@platform/text-safety-shared/obscenity-check';
+import { defineModerationPolicy } from '@platform/text-safety-shared/policy';
+import { unicodeSafetyCheck } from '@platform/text-safety-shared/unicode-safety-check';
+import { containsBlockedTerm } from '@platform/word-filter-shared/match';
 
 import { moderationAlias } from './alias';
 import {

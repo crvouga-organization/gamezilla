@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
@@ -8,19 +8,19 @@ import {
   fitCanvasSize,
   type NormalizedPoint,
   strokePixelRect,
-} from '@pkgs/feedback-shared-ts/annotation';
+} from '@product/feedback-shared/annotation';
 import type {
   ImageNormalizationInput,
   ImageNormalizationOptions,
   ImageNormalizationPort,
-} from '@pkgs/feedback-shared-ts/evidence';
+} from '@product/feedback-shared/evidence';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   FeedbackCategory,
   ScreenBox,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 import { browserScreenshotPort } from './private-screenshot';
 import { browserVideoCompressionPort } from './private-video';
 

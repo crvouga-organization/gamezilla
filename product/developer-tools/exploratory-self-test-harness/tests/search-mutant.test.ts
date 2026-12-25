@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { MutantResult } from '../src/detection-report';
 import type { Detection } from '../src/detection-request';
 import { judgeMutant } from '../src/judge-mutant';
@@ -19,7 +19,7 @@ const PLACED: PlacedMutant = {
   mutant: {
     id: 'purse/spends-nothing',
     kind: 'wrong rule',
-    file: 'libs/pong-shared-ts/src/pong-state.ts',
+    file: 'product/games/pong/pong-shared/src/pong-state.ts',
     find: 'money - price',
     replace: 'money',
     breaks: 'specs/purse.feature: spending takes money',

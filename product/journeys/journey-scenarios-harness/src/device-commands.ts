@@ -1,16 +1,19 @@
+import { present } from '@platform/assert-shared/present';
 import {
   moveOnToNextPuzzle,
   openGamePuzzles,
   skipGamePuzzle,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { closeApp as closeAppOn } from '@libs/harness-ts/actions';
-import { ensureActor } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
-import { openInbox } from '@libs/notifications-harness-ts/notifications-actions';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/puzzle-screen';
+import { openInbox } from '@product/notifications-harness/notifications-actions';
+import { searchUsername } from '@product/search-harness/search-actions';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { closeApp as closeAppOn } from '@product/test-world-harness/actions';
+import { ensureActor } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  backToTabs,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 import type { Device, Person } from './cast';
 import { DEVICES, PEOPLE } from './cast';
 import { defineCommand, is, perform } from './commands';

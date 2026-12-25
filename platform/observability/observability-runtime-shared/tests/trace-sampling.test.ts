@@ -4,8 +4,8 @@ import {
   BasicTracerProvider,
   InMemorySpanExporter,
 } from '@opentelemetry/sdk-trace-base';
-import { MAX_HELD_SPANS } from '@pkgs/observability-runtime-shared-ts/flush-span-processor';
-import { createProviderConfig } from '@pkgs/observability-runtime-shared-ts/provider-options';
+import { MAX_HELD_SPANS } from '@platform/observability-runtime-shared/flush-span-processor';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
 
 function workerTracing() {
   const exporter = new InMemorySpanExporter();

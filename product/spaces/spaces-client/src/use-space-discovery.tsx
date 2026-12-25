@@ -1,9 +1,9 @@
-import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
 import { type Accessor, createMemo } from 'solid-js';
 
 type DiscoverableRow = { readonly discoverable: boolean | number | null };

@@ -1,9 +1,9 @@
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+import { createMetric } from '@platform/observability-shared/metric-contract';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-shared/outbox-metrics';
 
 export function countExhaustedOutboxDeliveries(count: number): void {
   if (count <= 0) return;

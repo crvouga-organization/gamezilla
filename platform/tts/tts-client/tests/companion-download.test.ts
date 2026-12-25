@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   type CompanionDownload,
   createCompanionDownload,
-} from '@pkgs/tts-root-client-ts/companion-download';
-import { TTS_AUDIO_CACHE_LIMITS } from '@pkgs/tts-root-client-ts/tts-audio-cache';
-import { TtsClient } from '@pkgs/tts-root-client-ts/tts-client';
-import { companionRecordings } from '@pkgs/tts-root-shared-ts/companion-script';
+} from '@platform/tts-client/companion-download';
+import { TTS_AUDIO_CACHE_LIMITS } from '@platform/tts-client/tts-audio-cache';
+import { TtsClient } from '@platform/tts-client/tts-client';
+import { companionRecordings } from '@platform/tts-shared/companion-script';
 
 test('the whole companion catalogue fits in the audio cache with room to spare', () => {
   expect(companionRecordings().size * 1.5).toBeLessThan(

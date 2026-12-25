@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   decodeConnectFour,
   encodeConnectFour,
   newConnectFour,
   playStep,
   winningDrops,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { connectFourNoticeText } from '@libs/connect-four-shared-ts/connect-four-notice-text';
-import { connectFourRules as rules } from '@libs/connect-four-shared-ts/connect-four-rules';
-import { legalSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/connect-four-shared/connect-four';
+import { connectFourNoticeText } from '@product/connect-four-shared/connect-four-notice-text';
+import { connectFourRules as rules } from '@product/connect-four-shared/connect-four-rules';
+import { legalSteps } from '@product/connect-four-shared/connect-four-variants';
 import { type Frame, match, reasonFor, variants } from './match-oracle';
 
 test('replay refuses invalid ply offsets instead of clamping or rounding them', () => {

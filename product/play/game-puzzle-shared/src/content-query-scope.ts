@@ -1,4 +1,4 @@
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import * as z from 'zod';
 import { contentId } from './content-types';
 

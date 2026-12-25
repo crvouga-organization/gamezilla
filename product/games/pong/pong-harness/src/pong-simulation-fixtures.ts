@@ -1,6 +1,6 @@
-import type { SimulationHarnessFixtures } from '@libs/game-session-harness-ts/simulation-fixtures';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
+import type { SimulationHarnessFixtures } from '@product/game-session-harness/simulation-fixtures';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 
 const opening: PongState = {
   targetScore: 1,

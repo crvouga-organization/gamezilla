@@ -1,8 +1,8 @@
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { runPubSubContractTests } from '@pkgs/pubsub-contract-harness-ts/contract';
-import { readHubPublish } from '@pkgs/pubsub-websocket-server-ts/hub-http';
-import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { runPubSubContractTests } from '@platform/pubsub-contract-harness/contract';
+import { readHubPublish } from '@platform/pubsub-websocket-server/hub-http';
+import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
+import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import { loopbackHub } from './loopback-hub';
 import { selfAdvancingClock } from './self-advancing-clock';
 

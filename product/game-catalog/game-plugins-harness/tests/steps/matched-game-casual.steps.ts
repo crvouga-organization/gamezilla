@@ -1,18 +1,18 @@
 import { expect } from 'bun:test';
-import { pairOf } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { givenMultiplayerRating } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { tapMultiplayerControl } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
-import { shownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { pairOf } from '@product/game-matchmaking-harness/matched-game-world';
+import { givenMultiplayerRating } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { tapMultiplayerControl } from '@product/game-matchmaking-harness/multiplayer-places';
+import { shownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   matchChoiceOf,
   PLAY_STAKES,
   type PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-shared/match-choice';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { gameOf } from './game-world';
 import {

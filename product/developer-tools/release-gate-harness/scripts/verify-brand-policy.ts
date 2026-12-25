@@ -3,16 +3,16 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
-import { identityInput } from '@libs/product-brand-shared-ts/identity-input';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import {
   asArrayOf,
   asRecord,
   asString,
   type Checked,
   requiredField,
-} from '@libs/tools-harness-ts/json-checks';
+} from '@platform/workspace-cli-harness/json-checks';
+import { BRAND_ARTIFACTS } from '@product/product-brand-shared/brand-artifacts';
+import { identityInput } from '@product/product-brand-shared/identity-input';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import {
   brandTokens,
   brandViolations,
@@ -23,7 +23,7 @@ import {
   verifiedArtifacts,
 } from './brand-policy';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const generatedArtifactOf: Checked<GeneratedArtifact> = (value, what) => {
   const artifact = asRecord(value, what);
@@ -71,7 +71,10 @@ function registeredArtifacts(): readonly GeneratedArtifact[] {
   const registry = asRecord(
     JSON.parse(
       readFileSync(
-        join(ROOT, 'libs/product-identity/generated-artifacts.json'),
+        join(
+          ROOT,
+          'product/brand/product-identity-shared-neutral/generated-artifacts.json'
+        ),
         'utf8'
       )
     ),
@@ -92,9 +95,9 @@ export function collectBrandPolicyErrors(
     (artifact) => ({
       path: artifact.path,
       generator:
-        'bun run libs/release-gate-harness-ts/scripts/generate-brand-artifacts.ts',
+        'bun run product/developer-tools/release-gate-harness/scripts/generate-brand-artifacts.ts',
       freshnessTest:
-        'libs/release-gate-harness-ts/scripts/brand-artifacts.test.ts',
+        'product/developer-tools/release-gate-harness/scripts/brand-artifacts.test.ts',
     })
   );
   const { exempt, problems } = verifiedArtifacts(
@@ -118,13 +121,13 @@ export function collectBrandPolicyErrors(
     fileCount: files.length,
     exemptCount: exempt.size,
     errors: [
-      `brand policy (libs/release-gate-harness-ts/scripts/brand-policy.ts): ${String(violations.length)} spelling(s) outside @libs/product-identity`,
+      `brand policy (product/developer-tools/release-gate-harness/scripts/brand-policy.ts): ${String(violations.length)} spelling(s) outside @product/product-identity-shared-neutral`,
       ...problems.map((problem) => `  registry: ${problem}`),
       ...violations.slice(0, shownLimit).map((v) => `  ${renderViolation(v)}`),
       violations.length > shownLimit
         ? `  … and ${String(violations.length - shownLimit)} more (name path prefixes to see them all)`
         : '',
-      'Read the value from @libs/product-identity-shared-ts (brand, NAMESPACE, external ids), use a {namespace} / {domain} / {brand} placeholder where code cannot import, or register a generated artifact with a freshness test.',
+      'Read the value from @product/product-identity-shared (brand, NAMESPACE, external ids), use a {namespace} / {domain} / {brand} placeholder where code cannot import, or register a generated artifact with a freshness test.',
     ].filter((line) => line !== ''),
   };
 }
@@ -146,6 +149,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   process.stdout.write(
-    `brand policy: ${String(summary.fileCount)} files, none spells the brand outside @libs/product-identity (${String(summary.exemptCount)} verified generated artifacts)\n`
+    `brand policy: ${String(summary.fileCount)} files, none spells the brand outside @product/product-identity-shared-neutral (${String(summary.exemptCount)} verified generated artifacts)\n`
   );
 }

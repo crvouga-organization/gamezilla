@@ -1,5 +1,5 @@
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { HarnessClient } from './client';
 import type { InvariantViolation } from './invariant-tracker';
 import type { HarnessNet } from './net-effect';

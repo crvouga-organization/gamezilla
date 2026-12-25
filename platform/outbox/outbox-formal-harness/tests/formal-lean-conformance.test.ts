@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
 import {
   field,
   items,
   maybeNatural,
   naturals,
-} from '@pkgs/outbox-formal-harness-ts/formal-json';
-import { buildLean, leanVectors } from '@pkgs/outbox-formal-harness-ts/lean';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { groupMissingFromRows } from '@pkgs/outbox-shared-ts/ensure-deliveries';
-import { recurringSlotOf } from '@pkgs/outbox-shared-ts/recurring';
-import { planSubscriptionSync } from '@pkgs/outbox-shared-ts/subscriptions';
+} from '@platform/outbox-formal-harness/formal-json';
+import { buildLean, leanVectors } from '@platform/outbox-formal-harness/lean';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { groupMissingFromRows } from '@platform/outbox-shared/ensure-deliveries';
+import { recurringSlotOf } from '@platform/outbox-shared/recurring';
+import { planSubscriptionSync } from '@platform/outbox-shared/subscriptions';
 
 const REGISTRY: Readonly<Record<string, readonly number[]>> = {
   '0': [10, 11],

@@ -9,8 +9,8 @@ import {
   type ResourceMetrics,
 } from '@opentelemetry/sdk-metrics';
 import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import { HttpOtlpExporter } from './http-otlp-exporter';
 import type { TelemetryOptions } from './options';
 import { TeeSpanExporter } from './tee-span-exporter';

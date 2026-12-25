@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
 
 describe('isLiveObjectiveSource', () => {
   test('the first non-empty line is exactly # live', () => {

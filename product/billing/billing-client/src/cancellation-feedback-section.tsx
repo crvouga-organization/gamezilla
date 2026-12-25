@@ -1,18 +1,18 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   CancellationFeedback,
   CancellationReason,
-} from '@libs/billing-shared-ts/cancellation-feedback';
-import { governingRow } from '@libs/billing-shared-ts/governing-row';
-import { shareCancellationFeedbackMutation } from '@libs/billing-shared-ts/share-cancellation-feedback-mutation';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/billing-shared/cancellation-feedback';
+import { governingRow } from '@product/billing-shared/governing-row';
+import { shareCancellationFeedbackMutation } from '@product/billing-shared/share-cancellation-feedback-mutation';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { CancellationFeedbackForm } from './cancellation-feedback-form';

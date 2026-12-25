@@ -1,23 +1,23 @@
 import { plural, t } from '@lingui/core/macro';
-import { MoveAnalysis } from '@pkgs/game-companion-client-ts/analysis';
-import {
-  type AssessedMove,
-  type CompanionPrompt,
-  Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   type CompanionWords,
   isNotable,
   keyMoments,
   type MoveGrade,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { MoveAnalysis } from '@product/game-companion-client/analysis';
+import {
+  type AssessedMove,
+  type CompanionPrompt,
+  Guidance,
+} from '@product/game-companion-client/guidance';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';

@@ -1,26 +1,26 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { alreadyTracked } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { knownTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import type { ExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import { explorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import type { ProfileName } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
-import type { PlannedComparison } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import type { KeptScenario } from '@libs/exploratory-testing-harness-ts/planned-comparisons';
-import { plannedComparisons } from '@libs/exploratory-testing-harness-ts/planned-comparisons';
-import { regressionsHome } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { assert } from '@platform/assert-shared/singleton';
+import { SEVERITIES } from '@platform/deterministic-scenario-shared/taxonomy';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import { activeRegressions } from '@platform/regression-testing-harness/regression-replay';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import { alreadyTracked } from '@product/exploratory-findings-server/tracked-finding';
+import { knownTargets } from '@product/exploratory-testing-harness/catalog-targets';
+import type { ExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
+import { explorationInput } from '@product/exploratory-testing-harness/exploration-input';
+import type { ProfileName } from '@product/exploratory-testing-harness/exploration-profiles';
+import type { PlannedComparison } from '@product/exploratory-testing-harness/fidelity-comparisons';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import type { KeptScenario } from '@product/exploratory-testing-harness/planned-comparisons';
+import { plannedComparisons } from '@product/exploratory-testing-harness/planned-comparisons';
+import { regressionsHome } from '@product/scenario-catalog-harness/catalog-files';
+import { SCENARIO_GROUPS } from '@product/scenario-catalog-harness/scenario-groups';
 import {
   changedBetween,
   currentCommit,
-} from '@libs/scenario-player-harness-ts/checkout';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { SEVERITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import { activeRegressions } from '@pkgs/regression-testing-harness-ts/regression-replay';
+} from '@product/scenario-player-harness/checkout';
 import { emphasisFor } from './changed-emphasis';
 import type { Command, CommandSurroundings } from './command';
 import { required, wholeNumber } from './command';

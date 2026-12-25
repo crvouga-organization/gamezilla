@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 export function sideNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';

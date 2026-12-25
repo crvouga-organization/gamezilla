@@ -1,10 +1,10 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { createExampleApp } from './example-app';
 import { createExamplePerson } from './example-person';
 import type { ConfigureRecords } from './example-team';
@@ -48,7 +48,7 @@ const INVARIANTS: readonly SystemInvariant<FeedbackReportingWorld>[] = [
     severity: 'high',
     scope: 'all issues received by the team',
     contract: ONCE,
-    basis: 'specs/feedback/delivery.feature',
+    basis: 'product/feedback/specs/delivery.feature',
     evidence: 'the repeated report ID',
     needs: [],
     trust: 'proven',
@@ -90,10 +90,10 @@ export function feedbackTarget(configure?: ConfigureRecords) {
     simulation:
       'The reporting UI sends requests to the real handler with in-memory storage and an emulated issue tracker.',
     sources: [
-      'pkgs/feedback-harness-ts',
-      'pkgs/feedback-client-ts',
-      'pkgs/feedback-server-ts',
-      'pkgs/feedback-shared-ts',
+      'product/feedback/feedback-harness',
+      'product/feedback/feedback-client',
+      'product/feedback/feedback-server',
+      'product/feedback/feedback-shared',
     ],
     mechanisms: ['fault-injection', 'invariant'],
     maxSteps: 10,

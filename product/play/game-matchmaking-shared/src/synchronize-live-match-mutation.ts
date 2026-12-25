@@ -1,5 +1,5 @@
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';

@@ -1,5 +1,5 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { unsafe } from '@platform/sql-shared/sql';
 import { checkAllClientsConverged } from './converge';
 import type { HarnessDomainPack } from './harness-domain-pack';
 import { exampleLocalSchema } from './local-schema';

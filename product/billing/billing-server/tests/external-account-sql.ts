@@ -2,9 +2,9 @@ import { Database } from 'bun:sqlite';
 import type {
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
 
 export type ExternalAccountSeed = {
   readonly userId: string;

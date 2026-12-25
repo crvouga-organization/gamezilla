@@ -1,7 +1,7 @@
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
-import type { PuzzleRecommendationEntry } from '@libs/game-puzzle-shared-ts/recommendations';
-import { sortedRecommendations } from '@libs/game-puzzle-shared-ts/recommendations';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
+import type { PuzzleRecommendationEntry } from '@product/game-puzzle-shared/recommendations';
+import { sortedRecommendations } from '@product/game-puzzle-shared/recommendations';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 import type { PuzzleSuggestion } from './puzzle-client';
 

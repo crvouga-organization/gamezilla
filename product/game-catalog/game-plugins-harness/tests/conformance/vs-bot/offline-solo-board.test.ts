@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { GAME_SESSION_BOARD } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { recordedMove } from '@libs/game-session-harness-ts/played-rules';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { cutConnection } from '@libs/harness-ts/platform';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { recordedMove } from '@product/game-session-harness/played-rules';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openConformanceHarness } from '../../conformance-world';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';

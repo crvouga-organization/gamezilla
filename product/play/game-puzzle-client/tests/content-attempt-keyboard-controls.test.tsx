@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentAttemptControls } from '@libs/game-puzzle-client-ts/content-attempt-controls';
-import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import {
-  type ContentGame,
-  ContentGameProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type {
   PuzzleContent,
   PuzzleRules,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ContentAttemptControls } from '@product/game-puzzle-client/content-attempt-controls';
+import { PuzzlePackStageScreenView } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
+import {
+  type ContentGame,
+  ContentGameProvider,
+} from '@product/puzzle-draft-client/game-context';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush, type SourceAccessor } from 'solid-js';

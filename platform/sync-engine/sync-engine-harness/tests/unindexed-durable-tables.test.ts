@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { fingerprintForIndexDef } from '@platform/db-schema-shared/index-fingerprint';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { unsafe } from '@platform/sql-shared/sql';
 import {
   getLocalSchemaTargetVersion,
   migrateLocalSchema,
-} from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+} from '@platform/sync-engine-client/local-schema-migrate';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 
 const DELIVERIES_INDEX = fingerprintForIndexDef(
   ['outbox_deliveries', 'event_id', 'consumer_id'],

@@ -1,17 +1,18 @@
 // @io-wall-ok platform
-import { solveChessPuzzleByHint } from '@libs/runtime-harness-ts/puzzle-gestures';
+
+import { expect } from '@playwright/test';
+import { solveChessPuzzleByHint } from '@product/app-shell-harness/puzzle-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
-} from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/space-gestures';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { accounts, open } from './actions/people';
 import { hosting } from './actions/variants';
 

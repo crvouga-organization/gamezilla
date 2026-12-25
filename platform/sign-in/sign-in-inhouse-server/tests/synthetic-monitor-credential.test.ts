@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { TOKEN } from './synthetic-monitor-fixture';
 
 function adapter(token: string | null) {

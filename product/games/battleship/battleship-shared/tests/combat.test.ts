@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { GameSetups } from '@platform/turn-game-shared/game-rules';
+import { decodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { occupancy, rules, setupRules } from './battleship-oracle';
 
 const ROWS =

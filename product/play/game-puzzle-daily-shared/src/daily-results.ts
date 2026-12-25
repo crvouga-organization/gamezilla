@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   dailyNumberOf,
   UTC_DAY_MS,
   utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 
 export type DailyResultRow = {
   readonly id: string;

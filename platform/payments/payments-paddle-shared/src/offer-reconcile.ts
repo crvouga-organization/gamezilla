@@ -1,8 +1,8 @@
+import type { Logger } from '@platform/logger-shared/logger';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-shared/offer';
 
 import { PADDLE_CALLBACK_EVENTS } from './callback-events';
 import { PADDLE_CURRENCY_COUNTRIES } from './currency-countries';

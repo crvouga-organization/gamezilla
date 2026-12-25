@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { restoreSpaceConnection } from '@libs/spaces-harness-ts/space-idle-actions';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { restoreSpaceConnection } from '@product/spaces-harness/space-idle-actions';
 import { fakeProductHarness } from './fake-product-harness';
 
 function reconnectRig(previousAt: number, deliveryMs: number) {

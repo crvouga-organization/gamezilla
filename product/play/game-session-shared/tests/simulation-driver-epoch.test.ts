@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { driveSimulation } from '@libs/game-simulation-shared-ts/simulation-driver';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { driveSimulation } from '@product/game-simulation-shared/simulation-driver';
 import { raceSimulation } from './reference-simulation';
 
 const EPOCH_MS = 1_700_000_000_000;

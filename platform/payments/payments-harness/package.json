@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/billing-root-harness-ts",
+  "name": "@platform/payments-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,12 +10,12 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/billing-root-shared-ts": "workspace:*",
-    "@pkgs/notification-adapter-shared-ts": "workspace:*"
+    "@platform/notification-adapter-shared": "workspace:*",
+    "@platform/payments-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

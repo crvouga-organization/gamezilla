@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'bun:test';
-import type { PackageSpecs } from '@pkgs/gherkin-shared-ts/check';
-import { checkSpecs } from '@pkgs/gherkin-shared-ts/check';
+import type { PackageSpecs } from '@platform/gherkin-shared/check';
+import { checkSpecs } from '@platform/gherkin-shared/check';
 import {
   extractStepImports,
   extractSteps,
-} from '@pkgs/gherkin-shared-ts/extract';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
+} from '@platform/gherkin-shared/extract';
+import { parseFeature } from '@platform/gherkin-shared/parse';
 import {
   matchStep,
   parameterTypeRegistryFrom,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
 import {
   nearDuplicates,
   normalizeStepText,
   sameBehavior,
-} from '@pkgs/gherkin-shared-ts/similarity';
-import { specSmells } from '@pkgs/gherkin-shared-ts/smells';
-import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
+} from '@platform/gherkin-shared/similarity';
+import { specSmells } from '@platform/gherkin-shared/smells';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
 import {
   domainOf,
   isSyntheticFeatureSource,
   tagFilter,
-} from '@pkgs/gherkin-shared-ts/tags';
+} from '@platform/gherkin-shared/tags';
 
 describe('feature parsing', () => {
   test('folds feature tags and Background steps into outline examples', () => {
@@ -42,7 +42,7 @@ Feature: Requests
       | Bob    |
       | Carol  |
 `,
-      'specs/friends/requests.feature'
+      'product/friends/specs/requests.feature'
     );
 
     expect(feature.name).toBe('Requests');
@@ -75,7 +75,7 @@ Feature: Signing in
   Scenario: Behavior
     Then people are offered Google sign-in and not Apple sign-in
 `,
-      'specs/auth/sign-in.feature'
+      'product/auth/specs/sign-in.feature'
     );
     const { steps } = extractSteps(
       `
@@ -90,7 +90,7 @@ Then('people are offered Google sign-in and not Apple sign-in', () => undefined)
     const errors = checkSpecs({
       packages: [
         {
-          name: '@apps/product-ts',
+          name: '@apps/stack',
           domains: ['auth'],
           features: [feature],
           definitions: steps,
@@ -102,9 +102,9 @@ Then('people are offered Google sign-in and not Apple sign-in', () => undefined)
     });
 
     expect(errors).toEqual([
-      'specs/auth/sign-in.feature:4: step "Alice clicks the sign-in button" describes UI mechanics ("clicks"); say the intent instead',
-      'specs/auth/sign-in.feature:5: step "the API redirects to Google with the OAuth callback" names implementation ("API"); say the product behavior instead',
-      'specs/auth/sign-in.feature:6: step "the Postgres schema has every column" names implementation ("Postgres"); say the product behavior instead',
+      'product/auth/specs/sign-in.feature:4: step "Alice clicks the sign-in button" describes UI mechanics ("clicks"); say the intent instead',
+      'product/auth/specs/sign-in.feature:5: step "the API redirects to Google with the OAuth callback" names implementation ("API"); say the product behavior instead',
+      'product/auth/specs/sign-in.feature:6: step "the Postgres schema has every column" names implementation ("Postgres"); say the product behavior instead',
     ]);
   });
 });
@@ -151,18 +151,18 @@ Feature: Maintenance
 `;
   const allowed = new Map([['friends', ['database']]]);
   expect(
-    checkOne(source, 'specs/friends/maintenance.feature', allowed)
+    checkOne(source, 'product/friends/specs/maintenance.feature', allowed)
   ).toEqual([]);
   expect(
     checkOne(
       source,
-      'specs/friends/maintenance.feature',
+      'product/friends/specs/maintenance.feature',
       new Map([['other', ['database']]])
     )
   ).toHaveLength(1);
   const unlisted = checkOne(
     source.replace('database', 'database schema'),
-    'specs/friends/maintenance.feature',
+    'product/friends/specs/maintenance.feature',
     allowed
   );
   expect(unlisted[0]).toContain('names implementation ("schema")');
@@ -171,7 +171,7 @@ Feature: Maintenance
       'Then the database is unchanged',
       'When Alice clicks a button'
     ),
-    'specs/friends/maintenance.feature',
+    'product/friends/specs/maintenance.feature',
     allowed
   );
   expect(badShape).toEqual(
@@ -202,13 +202,13 @@ Feature: Requests
     Given Bob is signed in
     Then Bob sees a request
 `,
-        'specs/friends/requests.feature'
+        'product/friends/specs/requests.feature'
       )
     ).toEqual([
-      'specs/friends/requests.feature:4: step "I am signed in" is narrated ("I"); name the person (Alice, a guest) instead',
-      'specs/friends/requests.feature:5: step "the user asks Bob" is narrated ("the user"); name the person (Alice, a guest) instead',
-      'specs/friends/requests.feature:8: scenario "No outcome" has no Then; every scenario states an outcome',
-      'specs/friends/requests.feature:14: Given "Bob is signed in" comes after the scenario acted; context goes first (or split the scenario)',
+      'product/friends/specs/requests.feature:4: step "I am signed in" is narrated ("I"); name the person (Alice, a guest) instead',
+      'product/friends/specs/requests.feature:5: step "the user asks Bob" is narrated ("the user"); name the person (Alice, a guest) instead',
+      'product/friends/specs/requests.feature:8: scenario "No outcome" has no Then; every scenario states an outcome',
+      'product/friends/specs/requests.feature:14: Given "Bob is signed in" comes after the scenario acted; context goes first (or split the scenario)',
     ]);
   });
 });
@@ -232,14 +232,14 @@ Feature: Requests
     When Bob accepts
     Then the server holds a friendship
 `,
-      'specs/friends/requests.feature'
+      'product/friends/specs/requests.feature'
     );
     expect(specSmells([feature], opts)).toEqual([
-      'specs/friends/requests.feature: feature "Requests" has no description; say why the capability matters',
-      'specs/friends/requests.feature:3: scenario "Script" has 5 steps (over 4); lift the steps to intent or split it',
-      'specs/friends/requests.feature:3: scenario "Script" has 2 When steps (over 1); one event per scenario',
-      'specs/friends/requests.feature:3: scenario "Script" acts again after a Then; that is usually one scenario per rule',
-      'specs/friends/requests.feature:8: step "the server holds a friendship" mentions "server"; say what a person observes instead',
+      'product/friends/specs/requests.feature: feature "Requests" has no description; say why the capability matters',
+      'product/friends/specs/requests.feature:3: scenario "Script" has 5 steps (over 4); lift the steps to intent or split it',
+      'product/friends/specs/requests.feature:3: scenario "Script" has 2 When steps (over 1); one event per scenario',
+      'product/friends/specs/requests.feature:3: scenario "Script" acts again after a Then; that is usually one scenario per rule',
+      'product/friends/specs/requests.feature:8: step "the server holds a friendship" mentions "server"; say what a person observes instead',
     ]);
   });
 
@@ -255,7 +255,7 @@ Feature: Journeys
     When Alice stops the space
     Then the space has stopped
 `,
-      'specs/journeys/journeys.feature'
+      'product/journeys/specs/journeys.feature'
     );
     expect(specSmells([feature], { ...opts, maxActions: 2 })).toEqual([]);
   });
@@ -267,17 +267,17 @@ describe('step definitions', () => {
       extractStepImports(`
 import './numberlink-journey.steps';
 import './journey-helpers';
-import '@libs/runtime-harness-ts/journeys.steps';
+import '@product/app-shell-harness/journeys.steps';
 `)
     ).toEqual([
       './numberlink-journey.steps',
-      '@libs/runtime-harness-ts/journeys.steps',
+      '@product/app-shell-harness/journeys.steps',
     ]);
   });
 
   test('extracts literal definitions, pending bodies, and package imports', () => {
     const source = `
-import '@libs/harness-ts/spec/steps/platform';
+import '@product/test-world-harness/spec/steps/platform';
 import { helper } from '@product/profile/steps/profile.steps';
 Given('a literal', () => helper());
 Then("a pending result", pending('later'));
@@ -294,7 +294,7 @@ When(expression, () => undefined);
     expect(extracted.problems).toHaveLength(1);
     expect(extractStepImports(source)).toEqual([
       '@product/profile/steps/profile.steps',
-      '@libs/harness-ts/spec/steps/platform',
+      '@product/test-world-harness/spec/steps/platform',
     ]);
   });
 
@@ -364,38 +364,40 @@ describe('test stubs', () => {
       'spaces-live-presence.feature.test.ts'
     );
     const source = stubSource({
-      bridge: '/repo/pkgs/gherkin-server-ts/src/bun-test.ts',
-      featurePath: '/repo/specs/friends/remove.feature',
-      featureUri: 'specs/friends/remove.feature',
+      bridge: '/repo/platform/spec-languages/gherkin-server/src/bun-test.ts',
+      featurePath: '/repo/product/friends/specs/remove.feature',
+      featureUri: 'product/friends/specs/remove.feature',
       packageName: '@product/friends',
-      stepsEntry: '/repo/libs/friends-harness-ts/tests/steps/friends.ts',
+      stepsEntry:
+        '/repo/product/friends/friends-harness/tests/steps/friends.ts',
     });
     expect(source).toContain('import { runFeature }');
-    expect(source).toContain('specs/friends/remove.feature');
+    expect(source).toContain('product/friends/specs/remove.feature');
     expect(source).not.toContain('skip');
     expect(
       stubSource({
-        bridge: '/repo/pkgs/gherkin-server-ts/src/bun-test.ts',
-        featurePath: '/repo/specs/friends/remove.feature',
-        featureUri: 'specs/friends/remove.feature',
+        bridge: '/repo/platform/spec-languages/gherkin-server/src/bun-test.ts',
+        featurePath: '/repo/product/friends/specs/remove.feature',
+        featureUri: 'product/friends/specs/remove.feature',
         packageName: '@product/friends',
-        stepsEntry: '/repo/libs/friends-harness-ts/tests/steps/friends.ts',
+        stepsEntry:
+          '/repo/product/friends/friends-harness/tests/steps/friends.ts',
         skip: ['Alice removes Bob'],
       })
     ).toContain('skip: ["Alice removes Bob"]');
     expect(source).not.toContain('reportDir');
     expect(
       stubSource({
-        bridge: '/repo/pkgs/gherkin-server-ts/src/bun-test.ts',
-        featurePath: '/repo/specs/auth/sign-in.feature',
-        featureUri: 'specs/auth/sign-in.feature',
-        packageName: '@apps/product-ts',
-        stepsEntry: '/repo/apps/product-ts/tests/steps/product.ts',
-        reportDir: '/repo/apps/product-ts/.cache/health-report',
+        bridge: '/repo/platform/spec-languages/gherkin-server/src/bun-test.ts',
+        featurePath: '/repo/product/auth/specs/sign-in.feature',
+        featureUri: 'product/auth/specs/sign-in.feature',
+        packageName: '@apps/stack',
+        stepsEntry: '/repo/apps/stack/tests/steps/product.ts',
+        reportDir: '/repo/apps/stack/.cache/health-report',
         layer: 'release',
       })
     ).toContain(
-      'reportDir: "/repo/apps/product-ts/.cache/health-report", layer: "release"'
+      'reportDir: "/repo/apps/stack/.cache/health-report", layer: "release"'
     );
   });
 });

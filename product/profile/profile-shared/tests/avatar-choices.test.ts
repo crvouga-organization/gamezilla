@@ -3,16 +3,16 @@ import * as loaders from '@dicebear/collection/async';
 import {
   allowedChoicesForLoadedStyle,
   approvedChoices,
-} from '@libs/profile-shared-ts/avatar-choices';
+} from '@product/profile-shared/avatar-choices';
 import {
   AVATAR_STYLE_CHOICES,
   approvedChoicesForStyle,
-} from '@libs/profile-shared-ts/avatar-style-choices';
+} from '@product/profile-shared/avatar-style-choices';
 import {
   type AvatarStyle,
   STYLE_KEYS,
   type StyleKey,
-} from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-styles';
 
 function isAvatarStyle(value: unknown): value is AvatarStyle {
   return (

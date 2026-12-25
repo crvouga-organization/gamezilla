@@ -1,4 +1,4 @@
-import { wallWebUserAgent } from '@pkgs/device-client-ts/wall-web-device';
+import { wallWebUserAgent } from '@platform/device-client/wall-web-device';
 
 function put(
   attrs: Record<string, string>,

@@ -1,15 +1,15 @@
 import { describe, test } from 'bun:test';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { expectInSync } from '@pkgs/sync-engine-harness-ts/expect-in-sync';
-import { deleteNote, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { expectInSync } from '@platform/sync-engine-harness/expect-in-sync';
+import { deleteNote, setNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
   addClient,
   connect,
   disconnect,
   mutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
-import { untilExample } from '@pkgs/sync-engine-harness-ts/until';
+} from '@platform/sync-engine-harness/regression-actions';
+import { untilExample } from '@platform/sync-engine-harness/until';
 
 describe('framework invariant check sees only committed verdicts', () => {
   // regression: invariant-dirty-read

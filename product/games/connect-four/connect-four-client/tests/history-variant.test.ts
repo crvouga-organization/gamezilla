@@ -3,7 +3,7 @@ import {
   dropDisc,
   encodeConnectFour,
   newConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
+} from '@product/connect-four-shared/connect-four';
 import { connectFourPresentation } from '../src/connect-four-presentation';
 
 function variant(start: ReturnType<typeof newConnectFour>) {

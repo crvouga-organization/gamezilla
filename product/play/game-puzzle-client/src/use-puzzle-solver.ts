@@ -1,17 +1,17 @@
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
-import { SubmitPuzzleMove } from '@libs/game-puzzle-shared-ts/play-messages';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
+import { SubmitPuzzleMove } from '@product/game-puzzle-shared/play-messages';
 import {
   nextSolutionAction,
   projectBoardPosition,
   projectSolveStatus,
-} from '@libs/game-puzzle-shared-ts/solve-projection';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import { lineLength } from '@libs/game-puzzle-shared-ts/step';
+} from '@product/game-puzzle-shared/solve-projection';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
+import { lineLength } from '@product/game-puzzle-shared/step';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';

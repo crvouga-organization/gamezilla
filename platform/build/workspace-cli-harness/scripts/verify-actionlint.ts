@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { jsonField } from './json-fields';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const workflows = readdirSync(join(REPO_ROOT, '.github/workflows'))
   .filter((file) => /\.ya?ml$/.test(file))

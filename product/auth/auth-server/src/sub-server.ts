@@ -1,5 +1,5 @@
-import { AUTH_TELEMETRY } from '@libs/auth-shared-ts/telemetry';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { AUTH_TELEMETRY } from '@product/auth-shared/telemetry';
 
 export const AUTH_SERVER = defineSubServer({
   name: 'auth',

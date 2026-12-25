@@ -1,9 +1,9 @@
-import { friendRequestCardText } from '@libs/friends-harness-ts/friends-ui-reads';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { recall } from '@libs/harness-ts/spec-world';
-import { standInNameOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { rememberedUsername } from '@libs/profile-harness-ts/remembered-username';
+import { friendRequestCardText } from '@product/friends-harness/friends-ui-reads';
+import { standInNameOf } from '@product/profile-harness/profile-ui-reads';
+import { rememberedUsername } from '@product/profile-harness/remembered-username';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { recall } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1_000;
 const ASKER = 'moderation:asker';

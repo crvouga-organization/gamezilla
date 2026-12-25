@@ -4,7 +4,7 @@ import {
   assertSqliteDbHeader,
   coerceSqliteDbBytes,
   isNotADatabaseError,
-} from '@pkgs/sql-client-sqlite-root-shared-ts/sqlite-db-bytes';
+} from '@platform/sql-client-sqlite-shared/sqlite-db-bytes';
 
 function fakeSqliteBytes(size = 128): Uint8Array {
   const bytes = new Uint8Array(size);

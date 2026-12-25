@@ -4,18 +4,18 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/auth-inhouse-shared-ts#src",
-        "@pkgs/auth-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/db-schema-postgres-shared-ts#src",
-        "@pkgs/db-schema-sqlite-shared-ts#src",
-        "@pkgs/http-client-shared-ts#src",
-        "@pkgs/notification-adapter-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/ui-tools-server-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-postgres-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/notification-adapter-shared#src",
+        "@platform/sign-in-inhouse-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/ui-tools-server#src",
+        "@platform/uuid-shared#src"
       ]
     }
   }

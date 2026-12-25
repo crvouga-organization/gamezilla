@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { knownPuzzleLinePoint } from '@libs/game-session-harness-ts/puzzle-line-layout';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
+import { knownPuzzleLinePoint } from '@product/game-session-harness/puzzle-line-layout';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
 import {
   isPuzzleRetiredOnDevice,
   retireCataloguePuzzle,
-} from '@libs/game-session-harness-ts/puzzle-records';
-import type { ReviewControl } from '@libs/game-session-harness-ts/puzzle-review-records';
+} from '@product/game-session-harness/puzzle-records';
+import type { ReviewControl } from '@product/game-session-harness/puzzle-review-records';
 import {
   chooseReviewMove,
   flickReview,
@@ -16,11 +16,14 @@ import {
   readPuzzleReviewMoves,
   readPuzzleReviewPosition,
   useReviewControl,
-} from '@libs/game-session-harness-ts/puzzle-review-records';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor, PuzzleLinePoint } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-review-records';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type {
+  Actor,
+  PuzzleLinePoint,
+} from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   currentPuzzle,

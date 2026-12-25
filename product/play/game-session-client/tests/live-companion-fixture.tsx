@@ -1,29 +1,29 @@
-import { useLiveCompanion } from '@libs/game-session-client-ts/use-live-companion';
-import {
-  type GameSession,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type {
   CompanionRemark,
   CompanionSuggestion,
   GameCompanion,
   MoveGrade,
   ReviewRequest,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import { boardOnly, fixedPlayers } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-companion';
+import { boardOnly, fixedPlayers } from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { useLiveCompanion } from '@product/game-session-client/use-live-companion';
+import {
+  type GameSession,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 

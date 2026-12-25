@@ -1,24 +1,24 @@
+import { present } from '@platform/assert-shared/present';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   loadLexicon,
   requireLexicon,
   SHORT_LEXICON,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   encodePosition,
   newPosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { rackTileIds } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+} from '@product/word-tiles-shared/word-tiles-position';
+import { rackTileIds } from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   WORD_TILES_RULES,
   wordTilesHands,
-} from '@libs/word-tiles-shared-ts/word-tiles-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-rules';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

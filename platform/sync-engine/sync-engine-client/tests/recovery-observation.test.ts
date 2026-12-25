@@ -5,10 +5,10 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createRecoveryObservation } from '@pkgs/sync-engine-client-ts/recovery-observation';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createRecoveryObservation } from '@platform/sync-engine-client/recovery-observation';
 import { emptySql } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 

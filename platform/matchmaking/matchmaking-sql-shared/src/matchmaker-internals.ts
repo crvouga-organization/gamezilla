@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import type { FormulaWire } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
-import type { MatchedParticipant } from '@pkgs/matchmaking-root-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
+import type { MatchedParticipant } from '@platform/matchmaking-shared/types';
 export type ParticipantRow = {
   readonly id: string;
   readonly joined_at: number | string;

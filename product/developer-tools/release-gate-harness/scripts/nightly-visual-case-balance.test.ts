@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   requireNumberArray,
   requireRecord,
   requireString,
-} from '@libs/tools-harness-ts/checked-json';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/checked-json';
 
-const root = join(import.meta.dirname, '../../..');
-const ui = join(root, 'pkgs/ui-root-harness-ts');
+const root = join(import.meta.dirname, '../../../..');
+const ui = join(root, 'product/developer-tools/storybook-harness');
 type VisualJob = {
   readonly env: { readonly PWTEST_SHARD_WEIGHTS: string };
   readonly strategy: { readonly matrix: { readonly shard: readonly number[] } };

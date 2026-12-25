@@ -36,7 +36,7 @@ describe('secretLookingPaths', () => {
   test('flags env files, keys, and the local secrets cache', () => {
     expect(
       secretLookingPaths([
-        'apps/product-client-ts/.env.local',
+        'apps/client/.env.local',
         '.env',
         'certs/server.pem',
         '.cache/secrets/dev.json',
@@ -49,7 +49,7 @@ describe('secretLookingPaths', () => {
     expect(
       secretLookingPaths([
         '.env.example',
-        'libs/secrets-server-ts/src/registry.ts',
+        'product/infrastructure/infra-secrets-server/src/registry.ts',
         'platform/db/ui/src/components/key/key.tsx',
       ])
     ).toEqual([]);
@@ -114,15 +114,15 @@ describe('worktreeForBranch', () => {
 describe('generateCommitMessage', () => {
   test('names the package and passes the commit rules', () => {
     const message = generateCommitMessage([
-      'libs/friends-harness-ts/src/a.ts',
-      'libs/friends-harness-ts/src/b.ts',
+      'product/friends/friends-harness/src/a.ts',
+      'product/friends/friends-harness/src/b.ts',
     ]);
-    expect(message).toBe('chore(friends-harness-ts): update 2 files');
+    expect(message).toBe('chore(friends): update 2 files');
     expect(validateCommitMessage(message)).toEqual([]);
   });
 
   test('picks spec, docs, test and ci types from the paths', () => {
-    expect(generateCommitMessage(['specs/sync-engine/a.qnt'])).toBe(
+    expect(generateCommitMessage(['platform/sync-engine/specs/a.qnt'])).toBe(
       'spec(sync-engine): update a.qnt'
     );
     expect(generateCommitMessage(['docs/A.md', 'docs/B.md'])).toBe(

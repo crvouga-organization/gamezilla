@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { regressionSuite } from '@pkgs/regression-testing-harness-ts/regression-suite';
+import { present } from '@platform/assert-shared/present';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { regressionSuite } from '@platform/regression-testing-harness/regression-suite';
 import { findChessOpponent, timePasses } from '../src/actions';
 import { CHOICES, USUAL_OPENING } from '../src/choices';
 import { INVARIANT } from '../src/doubts';

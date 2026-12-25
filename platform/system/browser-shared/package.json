@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/browser-root-shared-ts",
+  "name": "@platform/browser-shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -16,7 +16,7 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
-  "language": "typescript"
+  "category": "shared",
+  "language": "typescript",
+  "scenarioBoundary": true
 }

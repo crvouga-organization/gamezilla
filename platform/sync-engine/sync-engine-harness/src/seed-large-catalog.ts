@@ -1,5 +1,5 @@
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { HarnessServer } from './server';
 import { NOTES_ALL_TOPIC } from './topics';

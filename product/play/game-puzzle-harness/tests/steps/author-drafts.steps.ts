@@ -7,7 +7,7 @@ import {
   openContentDraft,
   renameContentDraft,
   renameOtherContentDraft,
-} from '@libs/game-puzzle-harness-ts/content-actions';
+} from '@product/game-puzzle-harness/content-actions';
 import {
   conflictingContentCopies,
   contentDetailsOpen,
@@ -17,9 +17,9 @@ import {
   contentNotice,
   currentSavedContentDraft,
   savedContentCopyTitles,
-} from '@libs/game-puzzle-harness-ts/content-observations';
-import { createContentThroughScreen } from '@libs/game-puzzle-harness-ts/content-screen-actions';
-import { saveMetadataThroughScreen } from '@libs/game-puzzle-harness-ts/metadata-screen-actions';
+} from '@product/game-puzzle-harness/content-observations';
+import { createContentThroughScreen } from '@product/game-puzzle-harness/content-screen-actions';
+import { saveMetadataThroughScreen } from '@product/game-puzzle-harness/metadata-screen-actions';
 import { Given, Then, When } from './world';
 
 Given('Alice has chosen a game offering puzzle creation', async (w) => {

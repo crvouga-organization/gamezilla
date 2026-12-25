@@ -1,11 +1,11 @@
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import { defineSub } from '@libs/sub-shared-ts/manifest';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import {
   createPuzzleContentCatalog,
   type PuzzleContentCatalog,
-} from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { SubManifest } from '@product/app-module-shared/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import { appendPuzzleInteractionMutation } from './append-puzzle-interaction-mutation';
 import { chessPuzzleById } from './by-id-query';
 import { createContentMutations } from './content-mutations';

@@ -1,4 +1,4 @@
-import { parseHubFrame } from '@pkgs/pubsub-websocket-shared-ts/wire';
+import { parseHubFrame } from '@platform/pubsub-websocket-shared/wire';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -1,15 +1,15 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { useTimers } from '@platform/clock-client/solid';
+import { Button } from '@platform/ui-client/button';
 import type {
   ButtonIntent,
   ButtonVariant,
-} from '@pkgs/ui-root-client-ts/button-face';
+} from '@platform/ui-client/button-face';
 import {
   ChevronRightIcon,
   PlusIcon,
   Trash2Icon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+} from '@platform/ui-client/icons';
+import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

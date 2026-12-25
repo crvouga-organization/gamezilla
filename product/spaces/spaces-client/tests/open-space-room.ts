@@ -1,12 +1,12 @@
-import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { RoomClient } from '@platform/room-client/room-client';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 
 function offlineTransport(): ClientTransport {
   return {

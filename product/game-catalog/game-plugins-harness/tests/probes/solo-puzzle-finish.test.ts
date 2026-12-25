@@ -1,48 +1,48 @@
 import { expect, test } from 'bun:test';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
+} from '@product/game-session-harness/game-system';
 import {
   finishGamePuzzleAsAppCloses,
   solveGamePuzzlesDaily,
-} from '@libs/game-session-harness-ts/puzzle-finishes';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
+} from '@product/game-session-harness/puzzle-finishes';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
 import {
   countDevicePuzzles,
   stockMorePuzzles,
   writeKnownPuzzlePool,
-} from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-pool';
 import {
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { reopenPuzzleApp } from '@libs/game-session-harness-ts/puzzle-result-recovery';
+} from '@product/game-session-harness/puzzle-probe';
+import { reopenPuzzleApp } from '@product/game-session-harness/puzzle-result-recovery';
 import {
   moveOnToNextPuzzle,
   openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
   readGameLogTitle,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { MarkQuiet } from '@product/spaces-shared/space-quiet';
 import {
   partition,
   refreshActorConnection,
   refreshActorQueries,
-} from '@libs/harness-ts/actions';
+} from '@product/test-world-harness/actions';
 import {
   returnToTabs,
   signInWithGoogle,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { MarkQuiet } from '@libs/spaces-shared-ts/space-quiet';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
+} from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 
 const SYSTEM = gameSystem('solo-finish', [SOLO_COUNT_GAME], {

@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   type ScreenReport,
   screenReport,
-} from '@pkgs/experience-harness-ts/contracts';
+} from '@product/experience-harness/contracts';
 import {
   filterScreens,
   indexScreens,

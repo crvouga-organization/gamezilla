@@ -1,19 +1,4 @@
 import { expect } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
-import { GAME_SESSION_MATERIAL } from '@libs/chess-root-harness-ts/game-session-histories';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { playHistory } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import {
-  attemptGameSession,
-  configureGameSessionChoice,
-} from '@libs/game-session-harness-ts/game-session-ui';
-import {
-  registeredHarnessGames,
-  registerHarnessGames,
-} from '@libs/game-session-harness-ts/harness-game-of';
-import { gameSessionTimeLeft } from '@libs/game-session-shared-ts/game-session-state';
-import { partition } from '@libs/harness-ts/actions';
 import {
   acceptBlack,
   becomeReady,
@@ -28,13 +13,28 @@ import {
   readWhiteName,
   resignGameSession,
   startReadyGame,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
+} from '@product/app-shell-harness/game-session-journey';
+import { joinFromLink } from '@product/app-shell-harness/space-gestures';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
+import { GAME_SESSION_MATERIAL } from '@product/chess-root-harness/game-session-histories';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { playHistory } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import {
+  attemptGameSession,
+  configureGameSessionChoice,
+} from '@product/game-session-harness/game-session-ui';
+import {
+  registeredHarnessGames,
+  registerHarnessGames,
+} from '@product/game-session-harness/harness-game-of';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
 import {
   closeSpaceScreen,
   returnToOwnSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { partition } from '@product/test-world-harness/actions';
 import { chess, type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';

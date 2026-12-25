@@ -1,5 +1,5 @@
-import type { SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlFragment } from '@platform/sql-shared/sql';
+import sql, { ident } from '@platform/sql-shared/sql';
 
 const NAMESPACE = /^(?:[a-z][a-z0-9-]{0,31}\/)?$/;
 

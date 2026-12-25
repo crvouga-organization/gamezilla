@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { recordClipboard } from '@pkgs/device-shared-ts/clipboard';
+import { recordClipboard } from '@platform/device-shared/clipboard';
 
 // regression: clipboard-observed-on-wrong-device
 test('clipboard observations retain only completed device writes', async () => {

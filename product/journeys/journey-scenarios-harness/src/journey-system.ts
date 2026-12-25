@@ -1,26 +1,30 @@
 // @io-wall-ok storage
-import { registerHarnessGames } from '@libs/game-session-harness-ts/harness-game-of';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { clientIdGenerator } from '@libs/harness-ts/client-env';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { prepareOpenHarness } from '@libs/harness-ts/open-harness';
-import { productInvariants } from '@libs/harness-ts/product-invariants';
-import {
-  APP_COMPOSITION,
-  APP_SYSTEM,
-} from '@libs/runtime-harness-ts/app-composition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { SystemCore } from '@pkgs/harness-root-shared-ts/registry';
+
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { SystemCore } from '@platform/test-runtime-shared/registry';
 import {
   attachSystemRegistry,
   getSystemRegistry,
-} from '@pkgs/harness-root-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+} from '@platform/test-runtime-shared/registry';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import {
+  APP_COMPOSITION,
+  APP_SYSTEM,
+} from '@product/app-shell-harness/app-composition';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { registerHarnessGames } from '@product/game-session-harness/harness-game-of';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { clientIdGenerator } from '@product/test-world-harness/client-env';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
+import { prepareOpenHarness } from '@product/test-world-harness/open-harness';
+import { productInvariants } from '@product/test-world-harness/product-invariants';
 import fc from 'fast-check';
 import { signInOn } from './account-commands';
 import { DEVICES, withoutNames } from './cast';
@@ -176,7 +180,7 @@ export const STEP_INVARIANTS: readonly SystemInvariant<ProductHarness>[] = [
     scope: 'every gesture on an undisturbed device that nobody interferes with',
     severity: 'high',
     evidence: 'the device, what the person was doing and where it stopped',
-    basis: 'specs/journeys/critical-journeys.feature',
+    basis: 'product/journeys/specs/critical-journeys.feature',
     check: ({ surface }) => {
       const [trouble] = worldOf(surface).trouble;
       if (trouble !== undefined)

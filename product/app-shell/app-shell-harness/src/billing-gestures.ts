@@ -1,8 +1,8 @@
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import {
   atTabShell,
   expectVisible,

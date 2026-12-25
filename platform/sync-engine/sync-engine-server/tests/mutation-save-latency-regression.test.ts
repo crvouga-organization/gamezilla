@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import { prepareMutationPush } from '@pkgs/sync-engine-server-ts/prepare-mutation-push';
-import { processMutationsBatch } from '@pkgs/sync-engine-server-ts/process-mutations-batch';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
+import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 async function yieldMicrotasks(steps: number): Promise<void> {
@@ -431,7 +431,7 @@ function openSingleMutationHarness(trackerDb: SqlClient, now: () => number) {
       );
       if (args.fail) {
         const { MutationError } = await import(
-          '@pkgs/sync-engine-shared-ts/mutations-types'
+          '@platform/sync-engine-shared/mutations-types'
         );
         throw new MutationError('REJECTED_AFTER_WRITE', 'not allowed');
       }

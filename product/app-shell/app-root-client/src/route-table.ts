@@ -1,6 +1,6 @@
-import type { SubRoute } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { SubRoute } from '@product/app-module-client/client';
 import { type Component, createComponent, onSettled } from 'solid-js';
 import {
   AccountDeviceLoading,

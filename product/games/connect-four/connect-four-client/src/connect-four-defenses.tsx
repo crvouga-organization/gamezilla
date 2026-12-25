@@ -1,20 +1,20 @@
+import { t } from '@lingui/core/macro';
 import {
   type ConnectFour,
   decodeConnectFour,
   encodeConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { defenseTrial } from '@libs/connect-four-shared-ts/connect-four-practice';
+} from '@product/connect-four-shared/connect-four';
+import { defenseTrial } from '@product/connect-four-shared/connect-four-practice';
 import {
   type ConnectFourStep,
   formatRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
-import { legalSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
+} from '@product/connect-four-shared/connect-four-steps';
+import { legalSteps } from '@product/connect-four-shared/connect-four-variants';
+import { TurnActions } from '@product/game-ui-client/game-command';
 import {
   type LessonStep,
   practiceBoard,
-} from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
-import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
+} from '@product/how-to-play-client/lesson';
 import { merge, Show } from 'solid-js';
 import { extraDefenses } from './connect-four-defense-bank';
 import { connectFourFrame } from './connect-four-frame';

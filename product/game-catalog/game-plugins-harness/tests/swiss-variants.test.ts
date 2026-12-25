@@ -1,24 +1,29 @@
 import { expect, test } from 'bun:test';
 import {
+  createTurnGames,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
   competitiveGame,
   tournamentResults,
-} from '@libs/game-session-client-ts/weekly-standings';
+} from '@product/game-session-client/weekly-standings';
 import {
   type HarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { gameSessionOutcome } from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-harness/harness-game';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { gameSessionOutcome } from '@product/game-session-shared/game-session-outcome';
 import {
   finishGameSession,
   playGameSessionChoice,
   playGameSessionMove,
-} from '@libs/game-session-shared-ts/game-session-play';
+} from '@product/game-session-shared/game-session-play';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   handleTournament,
   type Tournament,
@@ -28,13 +33,8 @@ import {
   tournamentForPairing,
   tournamentRevision,
   tournamentStart,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/space-tournament';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { present } from './present-value';
 
 const games = createTurnGames(HARNESS_GAMES.map((g) => g.shared.registration));

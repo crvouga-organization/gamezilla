@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
+import { GameOptionField } from '@product/game-ui-client/game-option-field';
 import {
   GameSessionHeader,
   GameSessionLayout,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameWatchingFooter } from '@pkgs/game-ui-client-ts/game-watching';
+} from '@product/game-ui-client/game-session-layout';
+import { GameWatchingFooter } from '@product/game-ui-client/game-watching';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, Show } from 'solid-js';
 import { mustQuery, renderUi } from './render';

@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
 import type { GameSessionChoice } from './game-session-choice';
 import { ChangeLocalGameSession } from './game-session-commands';
 import { GameSessionNoticeAttr } from './game-session-router';

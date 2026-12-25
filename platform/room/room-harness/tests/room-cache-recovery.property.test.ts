@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { AddOne, TakeOne } from '@pkgs/room-root-harness-ts/game-room';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { AddOne, TakeOne } from '@platform/room-harness/game-room';
 import fc from 'fast-check';
 import type { RecoveryModel, RecoveryReal } from './cache-recovery-model';
 import {

@@ -1,4 +1,4 @@
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 
 export type UntilPredicate = () => boolean | Promise<boolean>;
 

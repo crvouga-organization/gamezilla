@@ -1,7 +1,7 @@
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
-import { countInput, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { utcMidnightOf } from '@libs/permissions-shared-ts/puzzle-ledger';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import type { CaseInput } from '@product/permissions-shared/people';
+import { countInput, DMN_INPUT } from '@product/permissions-shared/people';
+import { utcMidnightOf } from '@product/permissions-shared/puzzle-ledger';
 
 const MAX_MATCHED_GAMES = 10_000;
 

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/game-companion-client-ts",
+  "name": "@product/game-companion-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -17,25 +17,25 @@
     "./review-report": "./src/review-report/index.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/game-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

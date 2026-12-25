@@ -1,5 +1,5 @@
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import sql, { join } from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import * as z from 'zod';
 import { PROFILES_BY_IDS_QUERY_NAME } from './profiles-by-ids-name';
 

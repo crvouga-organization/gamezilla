@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
 import type {
   CommandFrame,
   RoomConnection,
-} from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { RoomActor, RoomCommand } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { RoomActor, RoomCommand } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { processRoomCommand } from '../src/room-server-command';
 import { changedPresence } from '../src/room-server-connections';
 import { RoomPresenceSync } from '../src/room-server-presence';

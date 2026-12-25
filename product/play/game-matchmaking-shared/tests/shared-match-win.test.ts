@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  matchDrawn,
-  matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
-import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import {
-  boardOf,
-  finishedMatchOf,
-  matchResultFor,
-} from '@libs/game-matchmaking-shared-ts/profile-match-standings';
-import { rateFinishedGame } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   createTurnGames,
   type GameRules,
   type GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@product/game-matchmaking-shared/match-winners';
+import { multiplayerNotices } from '@product/game-matchmaking-shared/multiplayer-notices';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import {
+  boardOf,
+  finishedMatchOf,
+  matchResultFor,
+} from '@product/game-matchmaking-shared/profile-match-standings';
+import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished-game';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { MULTISEAT_RULES, multiseatGame } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 

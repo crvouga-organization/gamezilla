@@ -3,7 +3,7 @@ import {
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
   MAX_SCREENSHOTS,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import { RETRY_MS, SCREENSHOT_DEADLINE_MS } from '../src/controller';
 import { chosen, chosenVideo, createDevice, PNG, settle } from './support';
 

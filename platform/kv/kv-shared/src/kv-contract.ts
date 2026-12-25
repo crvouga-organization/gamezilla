@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { asKeyword, asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
+import { present } from '@platform/assert-shared/present';
+import { asKeyword, asKeywordRecord } from '@platform/keyword-shared/keyword';
 
 import type { Kv, KvRecord } from './interface';
 

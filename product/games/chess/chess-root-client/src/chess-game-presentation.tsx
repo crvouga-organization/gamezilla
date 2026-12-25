@@ -1,32 +1,32 @@
+import { t } from '@lingui/core/macro';
+import {
+  boardOnly,
+  fixedPlayers,
+  standingsFromWinner,
+} from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import {
+  type GameSide,
+  requireTwoPlayerSide,
+  TWO_PLAYER_SIDES,
+} from '@platform/turn-game-shared/game-rules';
+import {
+  MatchPosition,
+  preloadMatchPosition,
+} from '@product/chess-board-client/match';
 import {
   capturedPiecesText,
   chessPositionDraw,
   chessPositionInCheck,
   materialAdvantageLabel,
   materialBalance,
-} from '@libs/chess-game-shared-ts/chess-game';
+} from '@product/chess-game-shared/chess-game';
 import {
   CLASSROOM_LOOK,
   useChessBoardLook,
-} from '@libs/chess-puzzle-client-ts/chess-board-preferences';
-import { ChessStudy } from '@libs/chess-puzzle-client-ts/chess-puzzles-client';
-import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
-import { t } from '@lingui/core/macro';
-import {
-  MatchPosition,
-  preloadMatchPosition,
-} from '@pkgs/chess-board-root-client-ts/match';
-import {
-  boardOnly,
-  fixedPlayers,
-  standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  type GameSide,
-  requireTwoPlayerSide,
-  TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-puzzle-client/chess-board-preferences';
+import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzles-client';
+import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
 

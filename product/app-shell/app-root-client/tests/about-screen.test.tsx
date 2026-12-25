@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AboutScreen } from '@libs/app-root-client-ts/about-screen';
-import { AboutScreenView } from '@libs/app-root-client-ts/about-screen-view';
+import { AboutScreen } from '@product/app-root-client/about-screen';
+import { AboutScreenView } from '@product/app-root-client/about-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

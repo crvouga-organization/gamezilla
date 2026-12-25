@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { createHarnessNet } from '@libs/harness-ts/net';
-import {
-  PUBSUB_HEARTBEAT_MS,
-  partitionAwarePubSub,
-} from '@libs/harness-ts/partition-aware-pubsub';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   createInMemoryBus,
   createInMemoryPubSub,
-} from '@pkgs/pubsub-root-shared-ts/in-memory';
+} from '@platform/pubsub-shared/in-memory';
+import { createHarnessNet } from '@product/test-world-harness/net';
+import {
+  PUBSUB_HEARTBEAT_MS,
+  partitionAwarePubSub,
+} from '@product/test-world-harness/partition-aware-pubsub';
 
 test('a connection restored before the heartbeat still signals recovery', () => {
   // regression: harness-pubsub-misses-short-disconnect

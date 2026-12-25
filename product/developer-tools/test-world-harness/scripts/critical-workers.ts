@@ -2,13 +2,13 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
+import { memoryBudget } from '@platform/os-server/memory-budget';
 import {
   memoryWorkerCeiling,
   testConcurrency,
-} from '@pkgs/os-server-ts/test-concurrency';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/os-server/test-concurrency';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 
 type Request = {
   root: string;
@@ -158,7 +158,7 @@ async function runShard(
       '--reporter=junit',
       '--reporter-outfile=' + report,
       '--preload',
-      './libs/harness-ts/scripts/critical-preload.ts',
+      './product/developer-tools/test-world-harness/scripts/critical-preload.ts',
       ...packages.map((name) => './' + name + '/tests/'),
     ],
     {
@@ -191,20 +191,20 @@ async function runShard(
 }
 
 const CRITICAL_WEIGHTS: Readonly<Record<string, number>> = {
-  'libs/connect-four-shared-ts': 180,
-  'libs/chess-rules-shared-ts': 170,
-  'libs/numberlink-shared-ts': 155,
-  'libs/game-puzzle-shared-ts': 140,
-  'libs/quoridor-shared-ts': 100,
-  'libs/sokoban-shared-ts': 80,
-  'libs/game-session-shared-ts': 80,
-  'libs/battleship-shared-ts': 55,
-  'libs/light-cycles-shared-ts': 50,
-  'libs/game-matchmaking-shared-ts': 50,
-  'libs/hearts-shared-ts': 45,
-  'libs/permissions-shared-ts': 45,
-  'libs/word-tiles-shared-ts': 45,
-  'libs/pong-shared-ts': 40,
+  'product/games/connect-four/connect-four-shared': 180,
+  'product/games/chess/chess-match-shared': 170,
+  'product/games/numberlink/numberlink-shared': 155,
+  'product/play/game-puzzle-shared': 140,
+  'product/games/quoridor/quoridor-shared': 100,
+  'product/games/sokoban/sokoban-shared': 80,
+  'product/play/game-session-shared': 80,
+  'product/games/battleship/battleship-shared': 55,
+  'product/games/light-cycles/light-cycles-shared': 50,
+  'product/play/game-matchmaking-shared': 50,
+  'product/games/hearts/hearts-shared': 45,
+  'product/permissions/permissions-shared': 45,
+  'product/games/word-tiles/word-tiles-shared': 45,
+  'product/games/pong/pong-shared': 40,
 };
 
 export async function measureShards(request: Request) {

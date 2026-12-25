@@ -1,7 +1,7 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionContext } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { CollectionContext } from '@platform/ui-semantic-client/semantic-collection';
+import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
+import { Transfer } from '@platform/ui-semantic-client/semantic-field';
 
 import type { JSX } from '@solidjs/web';
 

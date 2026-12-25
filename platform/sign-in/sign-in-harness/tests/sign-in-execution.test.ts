@@ -1,46 +1,46 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { fetchAuth } from '@pkgs/auth-root-harness-ts/sign-in-events';
-import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
+import {
+  readReplay,
+  replayScenario,
+  scenarioReplay,
+} from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
+import { fetchAuth } from '@platform/sign-in-harness/sign-in-events';
+import type { SignInWorld } from '@platform/sign-in-harness/sign-in-world';
 import {
   SIGN_IN,
   SIGN_IN_TARGET,
   signInDefinition,
   signInSetup,
-} from '@pkgs/auth-root-harness-ts/system';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import {
-  readReplay,
-  replayScenario,
-  scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-harness/system';
+import sql from '@platform/sql-shared/sql';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import './steps/index';
 import type { SignInSteps } from './steps/world';
 import { signInLifecycle, useSignInWorld } from './steps/world';
 
-const FEATURE = 'specs/auth/sign-in-ends.feature';
+const FEATURE = 'product/auth/specs/sign-in-ends.feature';
 const STORY = 'A sign-in lasts 29 days';
 function storyIn(source: string) {
   const cases = new Map<string, () => Promise<void>>();
   runFeature(
     source,
     {
-      packageName: '@pkgs/auth-root-harness-ts',
+      packageName: '@platform/sign-in-harness',
       featureUri: FEATURE,
       tags: '',
     },
@@ -50,7 +50,7 @@ function storyIn(source: string) {
 }
 
 const source = await Bun.file(
-  new URL(`../../../${FEATURE}`, import.meta.url)
+  new URL(`../../../../${FEATURE}`, import.meta.url)
 ).text();
 const story = storyIn(source);
 const pastExpiry = storyIn(

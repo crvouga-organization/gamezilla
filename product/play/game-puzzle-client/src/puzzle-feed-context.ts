@@ -1,5 +1,5 @@
-import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
 import type { Accessor } from 'solid-js';
 
 export type PuzzleFeedConfigSetter = (

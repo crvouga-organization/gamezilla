@@ -1,4 +1,4 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import {
@@ -6,18 +6,18 @@ import {
   openPrivacy,
   privacyTimePasses,
   proveAccount,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
-import { privacyText } from '@libs/account-privacy-harness-ts/privacy-reads';
+} from '@product/account-privacy-harness/privacy-actions';
+import { privacyText } from '@product/account-privacy-harness/privacy-reads';
 import {
   makeMembershipPayment,
   pauseCancellation,
-} from '@libs/billing-harness-ts/account-privacy';
+} from '@product/billing-harness/account-privacy';
 import {
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+} from '@product/billing-harness/billing-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-billing-harness';
 
 // regression: privacy-receipt-waits-for-deletion-permission

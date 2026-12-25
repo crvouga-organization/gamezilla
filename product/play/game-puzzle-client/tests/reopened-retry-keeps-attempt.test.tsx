@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { usePuzzleInteractionRecorder } from '@libs/game-puzzle-client-ts/use-puzzle-interaction-recorder';
-import type {
-  PuzzleInteractionKind,
-  PuzzleInteractionRow,
-} from '@libs/game-puzzle-shared-ts/interaction-entities';
 import {
   LoggerProvider,
   type LoggerProviderProps,
-} from '@pkgs/logger-client-ts/solid';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/logger-client/solid';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { usePuzzleInteractionRecorder } from '@product/game-puzzle-client/use-puzzle-interaction-recorder';
+import type {
+  PuzzleInteractionKind,
+  PuzzleInteractionRow,
+} from '@product/game-puzzle-shared/interaction-entities';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

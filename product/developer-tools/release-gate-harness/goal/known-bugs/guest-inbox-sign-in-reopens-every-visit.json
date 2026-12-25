@@ -1,4 +1,4 @@
 {
   "summary": "A guest was shown a sign-in dialog over the Notifications tab just for opening it (and again on later visits), although the screen behind it already offers to sign in; dialogs should open from an action, not from navigation.",
-  "regressionTest": "libs/friends-harness-ts/tests/guest-inbox-never-opens-sign-in.test.ts"
+  "regressionTest": "product/friends/friends-harness/tests/guest-inbox-never-opens-sign-in.test.ts"
 }

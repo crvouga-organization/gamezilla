@@ -1,12 +1,12 @@
 // @io-wall-ok filesystem process
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RepositoryFacts } from '@libs/competitive-intelligence-shared-ts/knowledge-checks';
-import type { Evidence } from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+import type { RepositoryFacts } from '@product/competitive-intelligence-shared/knowledge-checks';
+import type { Evidence } from '@product/competitive-intelligence-shared/knowledge-model';
 import { sha256Of } from '../src/image-fingerprint';
 import { filesIn, writeAtomically } from '../src/repository-files';
 
-export const REPO = join(import.meta.dirname, '../../..');
+export const REPO = join(import.meta.dirname, '../../../..');
 export const KNOWLEDGE = join(import.meta.dirname, '../knowledge');
 export const CACHE = join(import.meta.dirname, '../.cache');
 const IMAGES = 'docs/competitive-intelligence/images';

@@ -1,5 +1,5 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 

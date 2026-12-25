@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
 import {
   FIRST_MOVE_MS,
   multiplayerDeadlineMs,
   SETUP_MS,
   settleMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { chooseSetup } from '@libs/game-matchmaking-shared-ts/multiplayer-setup';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { chooseSetup } from '@product/game-matchmaking-shared/multiplayer-setup';
 
 const hidden: GameRules = {
   id: 'hidden',

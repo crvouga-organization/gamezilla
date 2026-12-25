@@ -1,5 +1,5 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { ACTIVITY_REVOLUTION_MS } from '@pkgs/ui-root-shared-ts/activity-indicator';
+import { useClock } from '@platform/clock-client/solid';
+import { ACTIVITY_REVOLUTION_MS } from '@platform/ui-shared/activity-indicator';
 import type { JSX } from '@solidjs/web';
 import { createContext, useContext } from 'solid-js';
 

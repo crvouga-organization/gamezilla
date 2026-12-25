@@ -1,4 +1,4 @@
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 
 const repo = PRODUCT.external.sourceRepository;
 const actionsUrl = 'https://github.com/' + repo + '/actions';

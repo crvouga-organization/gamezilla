@@ -1,14 +1,14 @@
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
 import {
   expectShellShown,
   leaveStoppedSpace,
   minimizeSpace,
   spaceBarShown,
-} from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorHtml } from '@libs/harness-ts/observations';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorHtml } from '@product/test-world-harness/observations';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { tapSpaceBarControl } from './space-bar-gestures';
 
 export const SPACE_WAIT_MS = 10_000;

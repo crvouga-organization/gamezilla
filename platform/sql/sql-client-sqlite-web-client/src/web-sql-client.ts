@@ -1,31 +1,31 @@
 // @io-wall-ok random
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { webTabChannels } from '@platform/browser-client/web-tab-channels';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import type { TabChannel } from '@platform/browser-shared/tab-channels';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 import {
   attachPipelinedCommit,
   type PreparedStatement,
   type RunResult,
   type SqlClient,
   type SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,
-} from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import type { WebSqlTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
-import { createSharedWorkerTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
-import type { DbChangedNotify } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import type { DbChangedNotify } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   createRpcIdFactory,
   serializeSql,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import {
   type ConnectionGate,
   createConnectionGate,

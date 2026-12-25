@@ -14,7 +14,7 @@ import {
   MAX_VIDEO_SOURCE_BYTES,
   pictureType,
   readBugReportSubmission,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 
 const VALID = {
   schema: 'bug-report/v1',

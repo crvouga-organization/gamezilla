@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import fc from 'fast-check';
 import { isJsonRecord, stringsOf } from './json-shape';
 import { preparedConfiguredReleaseEnv } from './release';
@@ -28,8 +28,8 @@ test('preparing part 1/3 preserves part 0/3 game-session and sokoban stubs', () 
     writeReleaseStubs(
       packageDir,
       [
-        join(REPO_ROOT, 'specs/journeys/game-session.feature'),
-        join(REPO_ROOT, 'specs/journeys/sokoban-packs.feature'),
+        join(REPO_ROOT, 'product/journeys/specs/game-session.feature'),
+        join(REPO_ROOT, 'product/journeys/specs/sokoban-packs.feature'),
       ],
       first
     );
@@ -40,7 +40,7 @@ test('preparing part 1/3 preserves part 0/3 game-session and sokoban stubs', () 
     const before = files.map((file) => readFileSync(file, 'utf8'));
     writeReleaseStubs(
       packageDir,
-      [join(REPO_ROOT, 'specs/journeys/numberlink-packs.feature')],
+      [join(REPO_ROOT, 'product/journeys/specs/numberlink-packs.feature')],
       second
     );
     expect(files.map((file) => readFileSync(file, 'utf8'))).toEqual(before);
@@ -86,7 +86,7 @@ test('every partition preserves sibling bundles, reports, assets and evidence du
         prepareReleasePublic(packageDir, finishing);
         writeReleaseStubs(
           packageDir,
-          [join(REPO_ROOT, 'specs/journeys/game-session.feature')],
+          [join(REPO_ROOT, 'product/journeys/specs/game-session.feature')],
           finishing
         );
         removeReleaseArtifacts(finishing, false);

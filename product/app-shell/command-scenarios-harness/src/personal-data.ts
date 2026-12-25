@@ -1,5 +1,5 @@
-import { mutationEnvFor } from '@libs/permissions-shared-ts/world';
-import { APP_ACCOUNT_PRIVACY } from '@libs/runtime-server-ts/app-sub-servers-core';
+import { APP_ACCOUNT_PRIVACY } from '@product/app-shell-server/app-sub-servers-core';
+import { mutationEnvFor } from '@product/permissions-shared/world';
 import type { Breach } from './cases';
 import type { Contents, Trace } from './database';
 import { connectionTo, contentsOf, NO_TROUBLE, plain } from './database';

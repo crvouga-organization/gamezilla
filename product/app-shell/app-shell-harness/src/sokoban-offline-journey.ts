@@ -1,19 +1,19 @@
-import { createJourneyDraft } from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { createJourneyDraft } from '@product/game-puzzle-harness/content-journey-authoring';
 import {
   contentAttribute,
   contentTap,
   leaveContentStage,
   openContentPlace,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { discoverJourneyContent } from '@libs/game-puzzle-harness-ts/content-journey-discovery';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
 import {
   expectJourneyCompletion,
   startJourneyAttempt,
-} from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { withdrawJourneyPublications } from '@libs/game-puzzle-harness-ts/content-journey-withdraw';
-import { SOKOBAN_JOURNEY_BOARD } from '@libs/sokoban-harness-ts/sokoban-journey-board';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/game-puzzle-harness/content-journey-playing';
+import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
+import { SOKOBAN_JOURNEY_BOARD } from '@product/sokoban-harness/sokoban-journey-board';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,

@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { expect, userEvent, within } from 'storybook/test';
 
 async function swipe(arena: HTMLElement, fraction: number) {

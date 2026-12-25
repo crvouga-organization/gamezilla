@@ -1,6 +1,7 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import { drawing } from '@libs/puzzle-models-harness-ts/warehouse-boards';
-import type { Men, Step } from '@libs/turn-game-scenarios-harness-ts/chess-men';
+import { present } from '@platform/assert-shared/present';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import { drawing } from '@product/puzzle-models-harness/warehouse-boards';
+import type { Men, Step } from '@product/turn-game-scenarios-harness/chess-men';
 import {
   cannotMate,
   identityOf,
@@ -10,10 +11,9 @@ import {
   moved,
   squareName,
   written,
-} from '@libs/turn-game-scenarios-harness-ts/chess-men';
-import { CHESS_REFEREE } from '@libs/turn-game-scenarios-harness-ts/chess-referee';
-import { numbersBelow } from '@libs/turn-game-scenarios-harness-ts/counting';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/turn-game-scenarios-harness/chess-men';
+import { CHESS_REFEREE } from '@product/turn-game-scenarios-harness/chess-referee';
+import { numbersBelow } from '@product/turn-game-scenarios-harness/counting';
 
 export type LinePuzzle = {
   readonly id: string;

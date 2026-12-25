@@ -1,4 +1,4 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Separator } from '@ui-sdk/solid/separator';
 

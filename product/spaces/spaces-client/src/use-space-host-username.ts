@@ -1,9 +1,9 @@
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   type UserWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/stored-text';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/moderation-shared/stored-text';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type SpaceHostUsername = {

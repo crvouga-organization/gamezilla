@@ -3,9 +3,9 @@ import {
   pushFrameEvidence,
   syncRequestEvidence,
   syncResponseEvidence,
-} from '@apps/product-ts/browser-sync-evidence';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { encodeFrame } from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@apps/stack/browser-sync-evidence';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { encodeFrame } from '@platform/pubsub-websocket-shared/wire';
 import fc from 'fast-check';
 
 function pushFrame(secret: string): string {

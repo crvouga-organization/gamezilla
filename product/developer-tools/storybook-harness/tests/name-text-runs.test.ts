@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nameBreakRuns } from '@pkgs/ui-root-client-ts/name-text';
+import { nameBreakRuns } from '@platform/ui-client/name-text';
 
 const texts = (name: string) => nameBreakRuns(name).map((run) => run.text);
 

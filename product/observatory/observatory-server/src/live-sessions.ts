@@ -1,6 +1,6 @@
-import type { LiveHeartbeat } from '@libs/observatory-shared-ts/live-session';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { LiveHeartbeat } from '@product/observatory-shared/live-session';
 import { onlineCutoff } from './live-session-reads';
 import { isoAt, type ObservatoryPorts } from './ports';
 

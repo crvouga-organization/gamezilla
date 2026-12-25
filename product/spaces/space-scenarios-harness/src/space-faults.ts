@@ -1,10 +1,10 @@
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
+} from '@platform/test-runtime-shared/effect';
 import { oneOf } from './one-of';
 import type { CallTrouble } from './room-calls';
 import { SPACE_TOPIC } from './space-people';

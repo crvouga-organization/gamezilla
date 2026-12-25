@@ -1,12 +1,12 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import type { Clock } from '@platform/clock-shared/types';
+import { wallClock } from '@platform/clock-shared/wall';
 import type {
   Ports,
   Runtime,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { MultiAppSolidDomSession } from '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session';
+} from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
 import { createSignal } from 'solid-js';
 import type { HarnessComposition } from './composition';
 import { loadSolidDomSessionFactory } from './in-process-dom';

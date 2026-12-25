@@ -1,14 +1,14 @@
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
 import {
   createSpace,
   endSpace,
   joinSpace,
   leaveSpace,
-} from '@pkgs/sync-engine-harness-ts/membership-mutations';
-import { notesDeniedQuery } from '@pkgs/sync-engine-harness-ts/queries';
-import { hasTopic, lacksTopic } from '@pkgs/sync-engine-harness-ts/reads';
-import { subscribedTopics } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { roomTopic } from '@pkgs/sync-engine-harness-ts/topics';
+} from '@platform/sync-engine-harness/membership-mutations';
+import { notesDeniedQuery } from '@platform/sync-engine-harness/queries';
+import { hasTopic, lacksTopic } from '@platform/sync-engine-harness/reads';
+import { subscribedTopics } from '@platform/sync-engine-harness/sync-observations';
+import { roomTopic } from '@platform/sync-engine-harness/topics';
 import { SETTLE_MS } from './note-writes';
 import type { SyncWorld } from './world';
 import { app, ensureDevice, Given, When } from './world';

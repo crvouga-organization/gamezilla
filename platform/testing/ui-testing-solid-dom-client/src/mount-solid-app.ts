@@ -1,9 +1,9 @@
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 import {
   mountSolidRoot,
   type SolidMount,
-} from '@pkgs/ui-root-client-ts/testing/actors';
-import type { RenderedApp } from '@pkgs/ui-testing-root-shared-ts/render-adapter';
+} from '@platform/ui-client/testing/actors';
+import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
+import type { RenderedApp } from '@platform/ui-testing-shared/render-adapter';
 import type { JSX } from '@solidjs/web';
 import type { LayoutProvider } from './dom-layout';
 import type { UserEvent } from './renderer-solid-dom';

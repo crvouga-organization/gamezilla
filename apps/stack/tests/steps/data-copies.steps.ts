@@ -1,13 +1,13 @@
 // @io-wall-ok clock timers
 
 import { expect } from 'bun:test';
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   databaseOf,
   FRESH_BACKUP_WINDOW_MS,
   freshBackup,
   recentBackups,
-} from '@libs/infra-shared-ts/planetscale-backups';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+} from '@product/infra-shared/planetscale-backups';
 import { Then } from './define';
 import { liveSecret } from './live-secrets';
 

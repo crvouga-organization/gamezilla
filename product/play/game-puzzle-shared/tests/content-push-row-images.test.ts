@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import {
-  SYNTHETIC_PUBLICATION_LIFETIME_MS,
-  withdrawExpiredSyntheticPublication,
-} from '@libs/game-puzzle-shared-ts/content-publication';
-import {
-  CONTENT_TOPIC_MAP,
-  puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { withdrawPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { prepareMutationPush } from '@pkgs/sync-engine-server-ts/prepare-mutation-push';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { topicMapCtxFromEnv } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { topicMapCtxFromEnv } from '@platform/sync-engine-shared/topic-map';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import {
+  SYNTHETIC_PUBLICATION_LIFETIME_MS,
+  withdrawExpiredSyntheticPublication,
+} from '@product/game-puzzle-shared/content-publication';
+import {
+  CONTENT_TOPIC_MAP,
+  puzzleContentTopic,
+} from '@product/game-puzzle-shared/content-topic-map';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { withdrawPuzzleContentMutation } from '@product/game-puzzle-shared/withdraw-content-mutation';
 import {
   CONTENT_BODY,
   type ContentFixture,

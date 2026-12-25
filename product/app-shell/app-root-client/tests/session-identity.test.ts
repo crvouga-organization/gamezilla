@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import { wallSessionIdentity } from '@libs/app-root-client-ts/wall-session-identity';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
+import { wallSessionIdentity } from '@product/app-root-client/wall-session-identity';
 
 test('native identity recovery obeys the secure-storage key contract', async () => {
   const storage = createSecureStorageStore(createInMemorySecureStorage());

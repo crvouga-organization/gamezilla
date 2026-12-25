@@ -1,15 +1,15 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   type LessonStep,
   puzzleLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { reviewSokobanDeadlock } from '@libs/sokoban-shared-ts/sokoban-cues';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { decodeSokobanPosition } from '@libs/sokoban-shared-ts/sokoban-position';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/how-to-play-client/lesson';
+import { reviewSokobanDeadlock } from '@product/sokoban-shared/sokoban-cues';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { decodeSokobanPosition } from '@product/sokoban-shared/sokoban-position';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const SokobanPlayerView = deferredComponent(
   () => import('./sokoban-player'),

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { Socket, websocketRig } from './reference-websocket';
 
 test('the existing foreground heartbeat measures one round trip on the injected client clock', async () => {

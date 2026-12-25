@@ -1,5 +1,5 @@
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { gameSessionSeatName } from './game-session-reads';
 
 export async function readGameSessionName(

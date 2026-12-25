@@ -1,13 +1,13 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
-import { collectDiagnostics } from '@pkgs/feedback-shared-ts/diagnostics';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { DebugBuffer } from '@product/feedback-shared/debug-buffer';
+import { collectDiagnostics } from '@product/feedback-shared/diagnostics';
 import type {
   ImageNormalizationPort,
   ScreenshotAnnotationMark,
   ScreenshotPort,
   VideoCompressionPort,
-} from '@pkgs/feedback-shared-ts/evidence';
+} from '@product/feedback-shared/evidence';
 import type {
   BugReportAnnotation,
   BugReportSubject,
@@ -15,7 +15,7 @@ import type {
   DiagnosticProvider,
   FeedbackCategory,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
 import type { ConnectionPort } from './ports';
 import type { SendBugReport, SendOutcome } from './sender';

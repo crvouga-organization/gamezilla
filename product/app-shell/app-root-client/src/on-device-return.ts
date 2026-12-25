@@ -1,4 +1,4 @@
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 
 export function onDeviceReturn(
   lifecycle: AppLifecycle

@@ -1,9 +1,9 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { Preparation } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';

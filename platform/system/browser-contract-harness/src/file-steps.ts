@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
+import { assert } from '@platform/assert-shared/singleton';
+import { webPrivateFiles } from '@platform/browser-client/web-private-files';
 
 type Folder = FileSystemDirectoryHandle;
 

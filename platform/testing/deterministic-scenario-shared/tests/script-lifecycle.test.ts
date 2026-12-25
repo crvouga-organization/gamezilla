@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
+} from '@platform/deterministic-scenario-shared/replay';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { mailboxDefinition, post } from './mailbox-fixture';
 
 test('a failed Then retains the replay even if cleanup finds another broken rule', async () => {

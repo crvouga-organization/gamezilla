@@ -1,21 +1,4 @@
 import { expect, test } from 'bun:test';
-import { friendsBlocks } from '@libs/friends-shared-ts/tables';
-import {
-  OPPONENT_POOL_KEY,
-  OPPONENT_RATING_KEY,
-  OPPONENT_SEARCH_FORMULAS,
-  OPPONENT_TIME_CONTROL_KEY,
-  opponentPool,
-  opponentPoolSignature,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
-import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
-import {
-  acceptGameMatch,
-  formGameMatches,
-} from '@libs/game-matchmaking-shared-ts/match-handoff';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   matchmakingActivePartitions,
   matchmakingMatched,
@@ -23,18 +6,32 @@ import {
   matchmakingRequests,
   matchmakingRestrictions,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { waitingPartitions } from '@pkgs/matchmaking-sql-shared-ts/waiting-partitions';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-sql-shared/tables';
+import { waitingPartitions } from '@platform/matchmaking-sql-shared/waiting-partitions';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   createTurnGames,
   type RegisteredTurnGame,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { friendsBlocks } from '@product/friends-shared/tables';
+import {
+  OPPONENT_POOL_KEY,
+  OPPONENT_RATING_KEY,
+  OPPONENT_SEARCH_FORMULAS,
+  OPPONENT_TIME_CONTROL_KEY,
+  opponentPool,
+  opponentPoolSignature,
+} from '@product/game-matchmaking-search-shared/search-config';
+import { scheduleFormationRetry } from '@product/game-matchmaking-shared/formation-retry';
+import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
+import {
+  acceptGameMatch,
+  formGameMatches,
+} from '@product/game-matchmaking-shared/match-handoff';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { countingRules } from './counting-rules';
 
 function game(id: string, unprefixed: boolean): RegisteredTurnGame {

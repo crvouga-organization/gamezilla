@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { JourneyHost } from '@product/app-shell-harness/journey-types';
 import {
   expectSharedMultiplayerGame,
   prepareUnfinishedMultiplayerGame,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/app-shell-harness/multiplayer-journey';
 import {
   loadingScreen,
   unfinishedSetupHost,

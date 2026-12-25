@@ -1,11 +1,11 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+import { isPlainRecord } from '@platform/message-shared/message';
 import {
   PING_FRAME_TEXT,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 
 export type HeartbeatState = {
   interval: unknown | null;

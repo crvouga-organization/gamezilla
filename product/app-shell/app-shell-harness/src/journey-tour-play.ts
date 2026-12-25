@@ -1,19 +1,5 @@
 import { expect } from 'bun:test';
-import {
-  openPuzzleFeedSettings,
-  raisePuzzleFeedOffset,
-  readFeedOffsetValue,
-  savePuzzleFeedSettings,
-} from '@libs/game-session-harness-ts/puzzle-feed';
-import {
-  isPuzzleAttemptRated,
-  readPuzzleOnBoard,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { leavePuzzleForGameChoices } from '@libs/game-session-harness-ts/puzzle-screen';
-import { leaveGamePuzzleStats } from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { pressBackUntilVisible } from '@libs/harness-ts/driver-gestures';
-import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import {
   expectMultiplayerLoss,
   expectMultiplayerWin,
@@ -21,10 +7,27 @@ import {
   joinMultiplayerSearch,
   openWithE4AndE5,
   resignMultiplayerJourney,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
-import { takeSpaceControlIfNeeded } from '@libs/runtime-harness-ts/space-gestures';
-import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/multiplayer-journey';
+import { takeSpaceControlIfNeeded } from '@product/app-shell-harness/space-gestures';
+import {
+  openPuzzleFeedSettings,
+  raisePuzzleFeedOffset,
+  readFeedOffsetValue,
+  savePuzzleFeedSettings,
+} from '@product/game-session-harness/puzzle-feed';
+import {
+  isPuzzleAttemptRated,
+  readPuzzleOnBoard,
+} from '@product/game-session-harness/puzzle-probe';
+import { leavePuzzleForGameChoices } from '@product/game-session-harness/puzzle-screen';
+import { leaveGamePuzzleStats } from '@product/game-session-harness/puzzle-stats-records';
+import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
+import {
+  backToTabs,
+  openSettings,
+} from '@product/test-world-harness/shell-actions';
 import {
   expectBlackWinsByResignation,
   resignGameSession,

@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { wallStopwatch } from '@pkgs/quint-shared-ts/wall';
+import { wallStopwatch } from '@platform/quint-shared/wall';
 import { APALACHE_VERSION } from './apalache';
 import { quintModuleName } from './model-source';
 import { runQuint } from './run-quint';

@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { offeredCapabilities } from '@platform/turn-game-shared/game-rules';
 import {
   CONFORMANCE_AREAS,
   type ConformanceArea,
   offersAll,
   specificationGames,
-} from '@libs/games-harness-ts/game-conformance';
-import { offeredCapabilities } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-plugins-harness/game-conformance';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { planCodeSuites } from '../conformance/game-suite';
 import { sharedSpecifications } from '../conformance-world';
 

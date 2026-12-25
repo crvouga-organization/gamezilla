@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { cuesHeardSinceBoundary } from '@libs/harness-ts/sounds-preference';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { cuesHeardSinceBoundary } from '@product/test-world-harness/sounds-preference';
 
 export type HeardCue = Awaited<
   ReturnType<typeof cuesHeardSinceBoundary>

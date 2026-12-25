@@ -1,7 +1,7 @@
 import type {
   Inventory,
   InventoryItem,
-} from '@pkgs/ui-testing-root-shared-ts/inventory';
+} from '@platform/ui-testing-shared/inventory';
 
 function isObject(value: unknown): value is object {
   return typeof value === 'object' && value !== null;

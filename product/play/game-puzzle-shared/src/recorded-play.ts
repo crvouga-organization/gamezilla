@@ -1,10 +1,10 @@
-import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { recordDailyResult } from '@product/game-puzzle-daily-shared/record-daily-result';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf } from './puzzle-namespace';
 import { solveStars } from './puzzle-stars';

@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { pressAboutAfterSettingsSettles } from '@product/app-shell-harness/app-settings';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
   configureSounds,
   soundsPlayedSinceBoundary,
-} from '@libs/harness-ts/sounds-preference';
-import { pressAboutAfterSettingsSettles } from '@libs/runtime-harness-ts/app-settings';
+} from '@product/test-world-harness/sounds-preference';
 
 const SETTLE_MS = 1000;
 

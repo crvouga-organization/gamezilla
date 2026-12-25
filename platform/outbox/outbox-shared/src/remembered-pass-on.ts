@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import type { createLogger } from '@platform/logger-shared/logger';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
 import type { ClaimRow, PendingEventRow } from './delivery-claim';
 import type { DrainOutboxDeps } from './drain';
 import {

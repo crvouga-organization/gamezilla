@@ -1,23 +1,10 @@
 import {
-  partition,
-  restartApp,
-  restoreActorConnection,
-  spawnActor,
-} from '@libs/harness-ts/actions';
-import {
-  actorUi,
-  ensureActor,
-  scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { expectShellShown } from '@libs/harness-ts/driver-gestures';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { appScreenPaths } from '@libs/runtime-harness-ts/app-screen-paths';
-import { harnessJourneyBrowser } from '@libs/runtime-harness-ts/harness-journey-browser';
-import { confirmSignedIn } from '@libs/runtime-harness-ts/journey-gestures';
+  HARNESS_IDP_URL,
+  HARNESS_SERVER_URL,
+} from '@product/app-module-shared/harness-constants';
+import { appScreenPaths } from '@product/app-shell-harness/app-screen-paths';
+import { harnessJourneyBrowser } from '@product/app-shell-harness/harness-journey-browser';
+import { confirmSignedIn } from '@product/app-shell-harness/journey-gestures';
 import type {
   JourneyAccess,
   JourneyBrowser,
@@ -26,13 +13,29 @@ import type {
   OpeningResult,
   ScreensOpening,
   SimulatedScreenOpening,
-} from '@libs/runtime-harness-ts/journey-types';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
+} from '@product/app-shell-harness/journey-types';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
-  HARNESS_IDP_URL,
-  HARNESS_SERVER_URL,
-} from '@libs/sub-shared-ts/harness-constants';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+  partition,
+  restartApp,
+  restoreActorConnection,
+  spawnActor,
+} from '@product/test-world-harness/actions';
+import {
+  actorUi,
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { expectShellShown } from '@product/test-world-harness/driver-gestures';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import { openSettings } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { harnessJourneyPeerDevice } from './journey-peer-device';
 
 const HOST = 'alice';

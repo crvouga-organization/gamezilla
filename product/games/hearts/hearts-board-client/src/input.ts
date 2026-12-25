@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { assert } from '@platform/assert-shared/singleton';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { onSettled } from 'solid-js';
 import './board.css';
 import './compact.css';

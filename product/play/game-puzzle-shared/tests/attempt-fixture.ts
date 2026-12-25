@@ -1,6 +1,6 @@
-import { readContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-store';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
+import { readContentAttempt } from '@product/game-puzzle-shared/attempt-store';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
 import { type ContentFixture, createContentFixture } from './content-fixture';
 
 const FIRST_MOVE = {

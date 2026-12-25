@@ -1,10 +1,10 @@
 // @io-wall-ok clock process platform
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createSqlWatchRegistry } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { openPerformanceFixture } from '@pkgs/sync-engine-harness-ts/sync-performance-fixture';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { openPerformanceFixture } from '@platform/sync-engine-harness/sync-performance-fixture';
 
 async function measure(name: string, run: () => unknown) {
   for (let i = 0; i < 10; i++) await run();

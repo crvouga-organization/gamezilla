@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { useCheckConnection } from '@libs/spaces-client-ts/use-check-connection';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
+import { ClockProvider } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   createHealthOriginAvailability,
   type OriginAvailability,
-} from '@pkgs/http-client-shared-ts/origin-availability';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+} from '@platform/http-client-shared/origin-availability';
+import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { useCheckConnection } from '@product/spaces-client/use-check-connection';
 import { render } from '@solidjs/testing-library';
 import { syncEngineDouble } from './sync-engine-double';
 

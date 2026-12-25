@@ -1,14 +1,14 @@
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { stopActiveSpace } from '@libs/runtime-harness-ts/journey-gestures';
+import { expect } from '@playwright/test';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
+import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
-} from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/app-shell-harness/space-gestures';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { grantAccess, selectAccount } from './actions/account-actions';
 import { host } from './actions/play';
 import { hosting } from './actions/variants';

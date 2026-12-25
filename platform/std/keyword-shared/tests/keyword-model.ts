@@ -3,7 +3,7 @@ import {
   KEYWORD_NAMESPACE_MAX_SEGMENTS,
   KEYWORD_SEGMENT_MAX_LENGTH,
   KEYWORD_SEGMENT_MIN_LENGTH,
-} from '@pkgs/keyword-shared-ts/keyword';
+} from '@platform/keyword-shared/keyword';
 
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
 const DIGITS = '0123456789';

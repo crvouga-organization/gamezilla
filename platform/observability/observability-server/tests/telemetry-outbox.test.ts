@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { TelemetryOutbox } from '@pkgs/observability-runtime-shared-ts/telemetry-outbox';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
 
 function setup() {
   const time = createHarnessClock();

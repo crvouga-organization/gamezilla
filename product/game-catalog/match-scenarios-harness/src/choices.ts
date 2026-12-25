@@ -1,21 +1,21 @@
-import {
-  matchChoiceOf,
-  offeredMatchChoices,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { MultiplayerRatingPool } from '@libs/game-matchmaking-shared-ts/time-control';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   GamePositionRules,
   GameRules,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   createTurnGames,
   gameSides,
   isTurnRules,
   prepareTurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { APP } from '@product/app-shell-shared/app-subs';
+import {
+  matchChoiceOf,
+  offeredMatchChoices,
+} from '@product/game-matchmaking-shared/match-choice';
+import type { MultiplayerRatingPool } from '@product/game-matchmaking-shared/time-control';
 
 export type Clock =
   | { readonly kind: 'none' }

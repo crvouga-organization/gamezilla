@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { specTreeFiles } from '@pkgs/conformance-server-ts/spec-locations';
+import { specTreeFiles } from '@platform/conformance-server/spec-locations';
 import {
   BLOCKING_WORKFLOWS,
   biomeViolations,
@@ -10,7 +10,7 @@ import {
   workflowViolations,
 } from '../scripts/p10-config-policy';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const FORBIDDEN_AI_SDKS = [
   'ai',
@@ -115,7 +115,7 @@ function jobScriptText(workflow: unknown, jobId: string): string {
 test('holdout: repository bans metered AI SDK dependencies', () => {
   const deps = [
     ...packageDepNames('package.json'),
-    ...packageDepNames('libs/tools-harness-ts/package.json'),
+    ...packageDepNames('platform/build/workspace-cli-harness/package.json'),
   ];
   for (const sdk of FORBIDDEN_AI_SDKS) expect(deps).not.toContain(sdk);
 });
@@ -168,11 +168,11 @@ test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter 
   }
   expect(totalSlos).toBeGreaterThan(0);
 
-  const wrangler = readRootText('apps/product-ts/wrangler.toml');
+  const wrangler = readRootText('apps/stack/wrangler.toml');
   expect(wrangler).toContain('main = ".cache/worker-modules/worker.js"');
   expect(wrangler).toContain('no_bundle = true');
   expect(wrangler).toContain('command = "bun scripts/split-worker.ts"');
-  expect(readRootText('apps/product-ts/scripts/split-worker.ts')).toContain(
+  expect(readRootText('apps/stack/scripts/split-worker.ts')).toContain(
     "join(packageDir, 'src/worker.ts')"
   );
   expect(wrangler).toContain('class_name = "RoomServer"');
@@ -201,26 +201,28 @@ test('holdout: release safety keeps readiness probing, canary rollout, sparse ch
   );
   for (const job of ['release-promote', 'release-recover', 'deploy-rollback']) {
     expect(jobSparseCheckout(deploy, job), job).toContain(
-      'libs/infra-server-ts/src/canary.ts'
+      'product/infrastructure/infra-server/src/canary.ts'
     );
   }
   for (const scriptPath of [
-    'libs/infra-server-ts/scripts/rollback.ts',
-    'libs/infra-server-ts/scripts/worker-deploy.ts',
+    'product/infrastructure/infra-server/scripts/rollback.ts',
+    'product/infrastructure/infra-server/scripts/worker-deploy.ts',
   ]) {
     const source = readRootText(scriptPath);
     expect(source, scriptPath).toContain('/api/health/ready');
     expect(source, scriptPath).toContain('isReadinessBody');
     expect(source, scriptPath).not.toMatch(/['"`]\/api\/health['"`]/);
   }
-  const promoteSource = readRootText('libs/infra-server-ts/scripts/promote.ts');
+  const promoteSource = readRootText(
+    'product/infrastructure/infra-server/scripts/promote.ts'
+  );
   const canaryIdx = promoteSource.indexOf('await maybeRunCanary(');
   const fullIdx = promoteSource.indexOf('return promoteToFull(');
   expect(canaryIdx).toBeGreaterThan(-1);
   expect(fullIdx).toBeGreaterThan(canaryIdx);
 
   const flagsSource = readRootText(
-    'libs/app-config-shared-ts/src/feature-flags.ts'
+    'product/app-shell/app-config-shared/src/feature-flags.ts'
   );
   expect(flagsSource).toContain('defaultEnabled: false');
   expect(flagsSource).toContain('rolloutPercentage: 0');
@@ -252,9 +254,14 @@ test('holdout: factory-scope rejects CI-skip directives and judges every author'
     'merge_group',
     'allow-governance-change',
     '.github/',
-    'libs/infra-',
-    'libs/secrets-',
-    'libs/tools-harness-ts/',
+    'product/infrastructure/infra-cost-',
+    'product/infrastructure/infra-report-',
+    'product/infrastructure/infra-secrets-',
+    'product/infrastructure/infra-server/',
+    'product/infrastructure/infra-shared/',
+    'platform/secrets/secret-',
+    'platform/secrets/secrets-',
+    'platform/build/workspace-cli-harness/',
     '.tf',
     'turbo-ci-run.ts verify:ci',
     'release-integrity',

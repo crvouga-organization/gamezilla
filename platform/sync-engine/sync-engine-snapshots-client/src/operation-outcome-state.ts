@@ -2,9 +2,9 @@ import type {
   OperationOutcome,
   OperationUpload,
   OperationWire,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { outcomeFromWire } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { AnyServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { outcomeFromWire } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { AnyServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryState } from './query-state';
 
 export type LocalVerdict =

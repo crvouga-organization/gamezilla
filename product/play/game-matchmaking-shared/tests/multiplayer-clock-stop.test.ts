@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { resignGame } from '@libs/game-matchmaking-shared-ts/game-decisions';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { resignGame } from '@product/game-matchmaking-shared/game-decisions';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   clockLeftMs,
   settleMultiplayerClock,
   spendMultiplayerClock,
   stopMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { startingMs } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { startingMs } from '@product/game-matchmaking-shared/time-control';
 
 const NO_GAMES = createTurnGames([]);
 

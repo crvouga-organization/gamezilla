@@ -15,7 +15,7 @@ file($body) where {
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"](?:(?:@pkgs/auth|@platform/sign-in)-(?:inhouse(?:-[a-z]+)*|harness)|@clerk/[^'\"]+|firebase|firebase-admin|@workos-inc/[^'\"]+|amazon-cognito-identity-js|@aws-sdk/client-cognito-identity-provider|aws-amplify|@aws-amplify/[^'\"]+|better-auth)(?:/[^'\"]*)?['\"]$",
-    register_diagnostic(span=$src, message="Product code knows auth only through the @pkgs/auth port. Build the auth service's adapter in a composition root (libs/runtime-server-ts/src/app-auth-provider.ts, a wall or harness ClientEnv, a script) and inject it as an AuthProviderModule / AuthClientPort.", severity="error")
+    $src <: r"^['\"](?:@platform/sign-in-(?:inhouse(?:-[a-z]+)*|harness)|@clerk/[^'\"]+|firebase|firebase-admin|@workos-inc/[^'\"]+|amazon-cognito-identity-js|@aws-sdk/client-cognito-identity-provider|aws-amplify|@aws-amplify/[^'\"]+|better-auth)(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="Product code knows auth only through the @platform/sign-in port. Build the auth service's adapter in a composition root (product/app-shell/app-shell-server/src/app-auth-provider.ts, a wall or harness ClientEnv, a script) and inject it as an AuthProviderModule / AuthClientPort.", severity="error")
   }
 }

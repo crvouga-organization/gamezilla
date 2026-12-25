@@ -1,6 +1,6 @@
 // @io-wall-ok process
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { captureTurboDryRun } from './turbo-dry-run';
 import { planFromDryRun } from './turbo-preflight';
 import {
@@ -37,7 +37,7 @@ export function groupedVerifyTasks(
   const names = configureBatches(slots, env);
   const raw = captureTurboDryRun(
     ['run', ...names, '--framework-inference=false', '--cache=local:rw'],
-    join(import.meta.dirname, '../../..'),
+    join(import.meta.dirname, '../../../..'),
     env
   );
   const definitions = new Map(raw.tasks.map((task) => [task.taskId, task]));

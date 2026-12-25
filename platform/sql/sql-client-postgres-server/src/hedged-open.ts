@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
 
 export type HedgedOpenTimers = Pick<Timers, 'setTimeout' | 'clearTimeout'>;
 type HedgedOpenRole = 'primary' | 'read-lane';

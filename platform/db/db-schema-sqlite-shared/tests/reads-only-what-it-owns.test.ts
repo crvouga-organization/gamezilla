@@ -1,17 +1,17 @@
 import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
+import { assert } from '@platform/assert-shared/singleton';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createRecordingSqlClient } from '@platform/db-schema-shared/fake-sql-client';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { readSqliteCatalog } from '@platform/db-schema-sqlite-shared/catalog';
 import {
   installEmptySqliteSchemas,
   restoreSqliteUniqueIndexes,
-} from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-sqlite-shared/driver';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 
 function toBinding(value: Value): SQLQueryBindings {
   if (value === undefined || value === null) return null;

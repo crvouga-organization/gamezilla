@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import { createIsolatedBrowserProcess } from '@pkgs/ui-testing-bun-webview-server-ts/wall-io';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
+import { createIsolatedBrowserProcess } from '@platform/ui-testing-bun-webview-server/wall-io';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
 import { asError, messageField } from './browser-driver.fixture';
 
 function worker() {

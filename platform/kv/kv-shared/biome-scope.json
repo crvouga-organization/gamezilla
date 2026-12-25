@@ -1,6 +1,6 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/kv-root-shared-ts/src/interface.ts",
-    "**/pkgs/kv-root-shared-ts/src/kv-state-codec.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/kv/kv-shared/src/interface.ts",
+    "**/platform/kv/kv-shared/src/kv-state-codec.ts"
   ]
 }

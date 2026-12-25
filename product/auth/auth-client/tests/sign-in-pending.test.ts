@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import {
   parseSignInPending,
   SIGN_IN_RETURN_FALLBACK_HREF,
   sanitizeSignInReturnHref,
   signInReturnHrefFromPending,
-} from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/auth-shared/sign-in-pending-parse';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

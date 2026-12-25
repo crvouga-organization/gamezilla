@@ -8,17 +8,17 @@ import {
   SECOND_PAYMENT_PROVIDER,
   subscribeToPlus,
   switchPaymentProvider,
-} from '@libs/billing-harness-ts/billing-actions';
+} from '@product/billing-harness/billing-actions';
 import {
   checkoutProvider,
   membershipShown,
   providerPageShown,
-} from '@libs/billing-harness-ts/billing-reads';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-reads';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SHOWN_WAIT = { maxMs: 60_000, stepMs: 1_000 } as const;
 

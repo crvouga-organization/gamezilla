@@ -1,11 +1,11 @@
-import { comeToRest } from '@libs/command-server-harness-ts/server-with-rooms';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { comeToRest } from '@product/command-server-harness/server-with-rooms';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@product/game-matchmaking-shared/match-room';
 import type { Account, Aspect } from './account';
 import { accountOf, differencesBetween } from './account';
 import { choiceNamed } from './choices';

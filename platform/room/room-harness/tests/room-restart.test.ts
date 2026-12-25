@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { serverKill } from '@pkgs/room-root-harness-ts/effective-actions';
-import { expectInSync } from '@pkgs/room-root-harness-ts/expect-in-sync';
+import { serverKill } from '@platform/room-harness/effective-actions';
+import { expectInSync } from '@platform/room-harness/expect-in-sync';
 import {
   AddOne,
   readMatchStatus,
   readTally,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { inSync, serverCrashed } from '@pkgs/room-root-harness-ts/observations';
-import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
+} from '@platform/room-harness/game-room';
+import { inSync, serverCrashed } from '@platform/room-harness/observations';
+import { readClient, readServer } from '@platform/room-harness/read-state';
 import {
   addClient,
   crash,
   dispatch,
   serverCrash,
   serverRestart,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
+} from '@platform/room-harness/room-actions';
+import { ROOM_TARGET, roomSetup } from '@platform/room-harness/system';
 
 describe('room restart fault', () => {
   test('a stopped room cannot run its match timer while every app is closed', async () => {

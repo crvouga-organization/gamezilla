@@ -1,18 +1,18 @@
-import { restoreActorConnection } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { remember } from '@libs/harness-ts/spec-world';
 import {
   joinViaLink,
   leaveSpace,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   ownSpaceFixtureLink,
   ownSpaceShown,
   prepareOwnSpace,
-} from '@libs/spaces-harness-ts/space-own-continuity';
+} from '@product/spaces-harness/space-own-continuity';
+import { restoreActorConnection } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import { remember } from '@product/test-world-harness/spec-world';
 import { recalledText } from './recalled-values';
 import { rememberedSpaceLink } from './spaces.steps';
 

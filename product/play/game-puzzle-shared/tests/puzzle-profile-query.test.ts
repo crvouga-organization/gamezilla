@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { chessPuzzleFeedSettings } from '@libs/game-puzzle-shared-ts/feed-settings-query';
-import { chessPuzzleProfile } from '@libs/game-puzzle-shared-ts/profile-query';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  attachRequestReadScope,
+  requestReadSharing,
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { chessPuzzleFeedSettings } from '@product/game-puzzle-shared/feed-settings-query';
+import { chessPuzzleProfile } from '@product/game-puzzle-shared/profile-query';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   chessPuzzlePlayerMoves,
   ratePuzzleAttemptMutation,
-} from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
+} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
   applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   PUZZLE_SCORE_PERMILLE,
-} from '@libs/game-puzzle-shared-ts/rating';
-import { PUZZLE_QUERIES } from '@libs/game-puzzle-shared-ts/sub';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import {
-  attachRequestReadScope,
-  requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-shared/rating';
+import { PUZZLE_QUERIES } from '@product/game-puzzle-shared/sub';
+import { uniqueTables } from '@product/permissions-shared/world';
 import { rowQuery } from './query-rows';
 
 const OWNER = 'user_1';

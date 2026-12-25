@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
-import { MIGRATE_RECONCILE_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import type { IndexDefinition } from '@pkgs/db-indexes-root-shared-ts/types';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { HarnessDb } from '@platform/db-indexes-harness/db';
+import { MIGRATE_RECONCILE_CONFIG } from '@platform/db-indexes-shared/config';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import type { IndexDefinition } from '@platform/db-indexes-shared/types';
 
 const sql = `SELECT p.*
 FROM profile_deletion_receipts p

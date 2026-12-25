@@ -1,7 +1,7 @@
-import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
+import { Avatar } from '@platform/ui-client/avatar';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { ResumeGame } from '@product/game-ui-client/return-to-game';
 import type { JSX } from '@solidjs/web';
 
 export default function ResumeGameExample(): JSX.Element {

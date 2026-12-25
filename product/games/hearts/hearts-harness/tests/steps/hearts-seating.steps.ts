@@ -1,25 +1,25 @@
 import { expect } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   goBackInGame,
   offeredGameChoices,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/game-session-harness/game-navigation';
 import {
   agreeToRematch,
   operateGameSession,
-} from '@libs/game-session-harness-ts/game-session-controls';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-session-harness/game-session-controls';
 import {
   playHeartsUntilLastCard,
   playLastHeartsCard,
-} from '@libs/hearts-harness-ts/hearts-actions';
-import { southVictory } from '@libs/hearts-harness-ts/hearts-later-deals';
-import { DEAL_POINTS } from '@libs/hearts-shared-ts/hearts-cards';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-actions';
+import { southVictory } from '@product/hearts-harness/hearts-later-deals';
+import { DEAL_POINTS } from '@product/hearts-shared/hearts-cards';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   cardsHeldBy,
   held,

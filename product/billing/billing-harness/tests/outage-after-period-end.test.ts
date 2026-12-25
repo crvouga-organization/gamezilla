@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SUPPRESS_EVERY_NOTIFICATION } from '@pkgs/harness-root-shared-ts/notification-policy';
+import { SUPPRESS_EVERY_NOTIFICATION } from '@platform/test-runtime-shared/notification-policy';
 import { entitled, localMemberships } from './billing-convergence-reads';
 import {
   appReconciles,

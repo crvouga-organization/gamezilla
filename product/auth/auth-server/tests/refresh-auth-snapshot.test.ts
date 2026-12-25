@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { AuthSnapshotRefresher } from '@libs/auth-server-ts/refresh-auth-snapshot';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { AuthUser } from '@platform/sign-in-shared/auth-user';
+import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AuthSnapshotRefresher } from '@product/auth-server/refresh-auth-snapshot';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/observability-root-server-ts",
+  "name": "@platform/observability-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,7 +10,7 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests",
     "verify:collector-configs": "bun run scripts/validate-collector-configs.ts"
@@ -24,18 +24,18 @@
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@opentelemetry/sdk-trace-node": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*",
-    "@pkgs/observability-runtime-shared-ts": "workspace:*",
-    "@pkgs/outbox-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-runtime-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/os-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

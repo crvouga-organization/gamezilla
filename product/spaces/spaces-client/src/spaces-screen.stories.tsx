@@ -1,6 +1,6 @@
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { markWritten } from '@product/moderation-shared/user-written';
+import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { seedFriends } from './example-friendships.example';

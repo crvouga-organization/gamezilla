@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomServer } from '@platform/room-server/room-server';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND } from '@platform/room-shared/wire';
 import type { RoomEdgeFaultController } from './edge-faults';
 import type { HarnessRoomNetwork } from './network';
 import type { SerialQueue } from './serial-queue';

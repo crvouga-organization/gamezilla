@@ -1,4 +1,4 @@
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import { liveNotes } from './reads';
 import type { SyncHarness } from './scenario-system';
 import { clientIds, queuedEdits } from './sync-observations';

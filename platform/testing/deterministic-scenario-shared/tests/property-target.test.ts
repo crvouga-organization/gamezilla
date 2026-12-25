@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
 import {
   IncompatibleReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
 
 const COMMON = {
@@ -29,7 +29,7 @@ const target = propertyTarget({
   id: 'test/sorting',
   title: 'Sorting',
   domain: 'gameplay',
-  sources: ['pkgs/deterministic-scenario-shared-ts/tests'],
+  sources: ['platform/testing/deterministic-scenario-shared/tests'],
   mechanisms: ['property-based'],
   input: fc.array(fc.nat()),
   isInput: isNumbers,

@@ -1,4 +1,4 @@
-import type { RoomAuthorityIndex } from '@libs/room-app-shared-ts/create-room-service';
+import type { RoomAuthorityIndex } from '@product/room-app-shared/create-room-service';
 import {
   ROOM_AUTHORITY_HUB_NAME,
   ROOM_AUTHORITY_QUERY_PATH,

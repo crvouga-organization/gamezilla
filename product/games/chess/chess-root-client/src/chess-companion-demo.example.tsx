@@ -1,7 +1,7 @@
 import {
   CHESS_TURN_GAMES,
   chessTurnGame,
-} from '@libs/chess-game-shared-ts/chess-game';
+} from '@product/chess-game-shared/chess-game';
 import {
   type AccompaniedGameStoryArgs,
   type CompanionReviewStoryArgs,
@@ -10,7 +10,7 @@ import {
   renderAccompaniedResult,
   renderCompanionReview,
   renderLiveAccompaniedGame,
-} from '@libs/game-session-client-ts/companion-review-story.example';
+} from '@product/game-session-client/companion-review-story.example';
 import type { JSX } from '@solidjs/web';
 import { chessCompanion } from './chess-companion';
 import { ChessGameBoard, chessPresentation } from './chess-game-presentation';

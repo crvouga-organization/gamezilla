@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomState } from '@platform/room-shared/types';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { SubmitMatchSimulationInput } from '../src/simulation-match-input';
 import { heldCodec, heldGame } from './reference-held-simulation';
 import { liveSessionRoom } from './reference-live-session-room';

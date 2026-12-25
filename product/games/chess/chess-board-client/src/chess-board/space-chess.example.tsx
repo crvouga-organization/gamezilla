@@ -2,9 +2,9 @@ import {
   SpaceExampleFrame,
   type SpaceExampleSpies,
   spaceExampleChrome,
-} from '@pkgs/space-ui-client-ts/fixtures/space-example-frame';
-import type { SpaceStoryViewpoint } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
-import { SpaceInGameTemplate } from '@pkgs/space-ui-client-ts/space-in-game-template';
+} from '@product/space-ui-client/fixtures/space-example-frame';
+import type { SpaceStoryViewpoint } from '@product/space-ui-client/fixtures/space-story-viewpoint';
+import { SpaceInGameTemplate } from '@product/space-ui-client/space-in-game-template';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

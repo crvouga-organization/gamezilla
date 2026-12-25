@@ -1,17 +1,17 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+import { useTimers } from '@platform/clock-client/solid';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useOpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import {
   confirmCheckoutReturn,
   openBillingPortal,
   refreshMembership,
   startCheckout,
-} from '@libs/billing-shared-ts/billing-operations';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useOpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/billing-shared/billing-operations';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { billingReturnOrigin } from './manage-membership';
 import type { BillingOperationDeps } from './run-billing-operation';
 import { runConfirmation, runProviderHandoff } from './run-billing-operation';

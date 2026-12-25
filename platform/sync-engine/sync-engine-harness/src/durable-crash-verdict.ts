@@ -1,4 +1,4 @@
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import { appendedTokens } from './append-note-mutation';
 import {
   clientAlive,

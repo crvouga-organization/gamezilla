@@ -1,6 +1,6 @@
-import { withChessBoardContext } from '@libs/chess-root-client-ts/chess-board-story.example';
-import { StoryGameCatalog } from '@libs/game-menu-client-ts/game-menu-catalog.example';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { withChessBoardContext } from '@product/chess-root-client/chess-board-story.example';
+import { StoryGameCatalog } from '@product/game-menu-client/game-menu-catalog.example';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   createJSXDecorator,
   type Loader,

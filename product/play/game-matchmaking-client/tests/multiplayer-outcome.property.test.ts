@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { matchVerdict } from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
-import { timeControlWords } from '@libs/game-matchmaking-client-ts/time-control-name';
-import type { MultiplayerOutcome } from '@libs/game-matchmaking-shared-ts/game-state';
-import { TIME_CONTROLS } from '@libs/game-matchmaking-shared-ts/time-control';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { matchVerdict } from '@product/game-matchmaking-client/multiplayer-outcome';
+import { timeControlWords } from '@product/game-matchmaking-client/time-control-name';
+import type { MultiplayerOutcome } from '@product/game-matchmaking-shared/game-state';
+import { TIME_CONTROLS } from '@product/game-matchmaking-shared/time-control';
 import fc from 'fast-check';
 
 const SIDES = ['white', 'black', 'red', 'blue'] as const;

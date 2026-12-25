@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   createWebAppLifecycle,
   onAppResume,
-} from '@pkgs/device-shared-ts/web-app-lifecycle';
-import type { AppLifecycleEvent } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/device-shared/web-app-lifecycle';
+import type { AppLifecycleEvent } from '@platform/sync-engine-shared/app-lifecycle';
 
 type Handler = () => void;
 

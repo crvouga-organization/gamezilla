@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   accessibleName,
   normalizeName,
-} from '@pkgs/a11y-shared-ts/accessible-name';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/a11y-shared/accessible-name';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { page } from './dom';
 

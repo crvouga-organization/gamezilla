@@ -1,28 +1,28 @@
-import { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useCurrentUser } from '@libs/auth-client-ts/use-current-user';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { useUnlock } from '@libs/permissions-client-ts/unlock';
-import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useHostingInvite } from '@libs/spaces-client-ts/hosting-invite';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import {
   CHECKOUT_RETURN_PARAM,
   isPaidCheckoutReturn,
-} from '@pkgs/billing-root-shared-ts/checkout-return';
-import type { StoreBillingPort } from '@pkgs/billing-root-shared-ts/store-billing-port';
-import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@platform/payments-shared/checkout-return';
+import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
   useOpenExternalUrl,
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { useClientConfig } from '@product/app-config-client/use-client-config';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useCurrentUser } from '@product/auth-client/use-current-user';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { useUnlock } from '@product/permissions-client/unlock';
+import { useCan, useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useHostingInvite } from '@product/spaces-client/hosting-invite';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

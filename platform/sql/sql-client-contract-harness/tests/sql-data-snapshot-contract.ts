@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { dumpData, loadData } from '@pkgs/sql-client-root-shared-ts/port';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { dumpData, loadData } from '@platform/sql-client-shared/port';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { disconnectQuietly } from './harness-helpers';
 
 function isPostgresSqlClient(client: SqlClient): client is PostgresSqlClient {

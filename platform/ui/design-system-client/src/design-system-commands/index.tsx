@@ -1,8 +1,8 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MonitorIcon, MoonIcon, SunIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
-import { useThemePreference } from '@pkgs/ui-root-client-ts/theme-context';
-import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { MonitorIcon, MoonIcon, SunIcon } from '@platform/ui-client/icons';
+import { useRegisterCommands } from '@platform/ui-client/register-command';
+import { useThemePreference } from '@platform/ui-client/theme-context';
+import type { Option } from '@platform/ui-semantic-client/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { useHapticsControlState } from '../haptics-preference';

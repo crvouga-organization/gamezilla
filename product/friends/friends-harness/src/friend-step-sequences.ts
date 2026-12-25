@@ -1,11 +1,14 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { rememberedUsername } from '@libs/profile-harness-ts/remembered-username';
-import { closeSpaceScreen } from '@libs/spaces-harness-ts/space-actions';
-import { activeSpaceVisible } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { rememberedUsername } from '@product/profile-harness/remembered-username';
+import { closeSpaceScreen } from '@product/spaces-harness/space-actions';
+import { activeSpaceVisible } from '@product/spaces-harness/spaces-ui-reads';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { openFriendsList } from './friends-actions';
 import { friendLiveBadgeVisible } from './friends-ui-reads';
 import { blockPerson, openPersonFromSearch } from './person-actions';

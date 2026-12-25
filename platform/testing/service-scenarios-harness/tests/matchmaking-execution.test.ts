@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { wait } from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import { delegating } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { wait } from '@platform/matchmaking-harness/matchmaking-actions';
+import { delegating } from '@platform/matchmaking-harness/matchmaking-world';
 import {
   MATCHMAKING,
   MATCHMAKING_TARGET,
   matchmakingDefinition,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 import {
   matchmakingLifecycle,
   useMatchmakingWorld,
-} from '@pkgs/matchmaking-root-harness-ts/testing/steps';
+} from '@platform/matchmaking-harness/testing/steps';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import {
   expectFailedThen,
   expectRegression,
@@ -25,13 +25,9 @@ import {
   recordFeature,
 } from './record-feature';
 
-const FEATURE = 'specs/matchmaking/rating-ranges.feature';
+const FEATURE = 'platform/matchmaking/specs/rating-ranges.feature';
 const STORY = 'Two waits accept a 60 point difference after one second';
-const run = await loadStory(
-  '@pkgs/matchmaking-root-harness-ts',
-  FEATURE,
-  STORY
-);
+const run = await loadStory('@platform/matchmaking-harness', FEATURE, STORY);
 const authored = (target: typeof MATCHMAKING_TARGET) =>
   recordFeature({
     run,
@@ -113,7 +109,7 @@ test('a group of four requires four mutually compatible waits to trigger the rec
 });
 
 const tooSoon = await loadStory(
-  '@pkgs/matchmaking-root-harness-ts',
+  '@platform/matchmaking-harness',
   FEATURE,
   STORY,
   (source) => source.replace('When 1 second passes', 'When 0 seconds pass')

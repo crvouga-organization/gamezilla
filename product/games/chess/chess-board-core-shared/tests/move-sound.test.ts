@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import type { ChessMoveSoundPlayer } from '@pkgs/chess-board-core-shared-ts/move-sound';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { ChessMoveSoundPlayer } from '@product/chess-board-core-shared/move-sound';
 import {
   CHECK_AFTER_PRIMARY_MS,
   createMoveSoundScheduler,
   GAME_END_AFTER_CHECK_MS,
   PROMOTE_AFTER_CAPTURE_MS,
   planMoveSounds,
-} from '@pkgs/chess-board-core-shared-ts/move-sound';
-import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/chess-board-core-shared/move-sound';
+import type { Move } from '@product/chess-board-core-shared/types';
 
 const QUIET: Move = { from: 'e2', to: 'e4' };
 const CAPTURE: Move = { from: 'e4', to: 'd5', captured: 'p' };

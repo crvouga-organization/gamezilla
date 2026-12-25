@@ -1,10 +1,10 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { Message } from '@platform/message-shared/message';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 
 type Note = { readonly to: string; readonly text: string };
 

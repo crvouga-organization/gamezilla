@@ -1,14 +1,14 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type {
-  NotificationAction,
-  NotificationCardActions,
-} from '@libs/notifications-shared-ts/notification-action';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-semantic-client/semantic-action';
+import type { Notification } from '@product/notifications-shared/notification';
+import type {
+  NotificationAction,
+  NotificationCardActions,
+} from '@product/notifications-shared/notification-action';
 
 import type { JSX } from '@solidjs/web';
 import { inboxChoiceFailure } from './inbox-choice-failure';

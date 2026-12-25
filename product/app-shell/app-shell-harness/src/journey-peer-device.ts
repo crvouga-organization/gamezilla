@@ -1,18 +1,18 @@
+import { confirmSignedIn } from '@product/app-shell-harness/journey-gestures';
+import type {
+  JourneyHost,
+  JourneyPeerDevice,
+} from '@product/app-shell-harness/journey-types';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import {
   closeApp,
   partition,
   restartApp,
   restoreActorConnection,
-} from '@libs/harness-ts/actions';
-import { signInWithGoogleAsAccount } from '@libs/harness-ts/auth-actions';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { confirmSignedIn } from '@libs/runtime-harness-ts/journey-gestures';
-import type {
-  JourneyHost,
-  JourneyPeerDevice,
-} from '@libs/runtime-harness-ts/journey-types';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
+} from '@product/test-world-harness/actions';
+import { signInWithGoogleAsAccount } from '@product/test-world-harness/auth-actions';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export function harnessJourneyPeerDevice(
   w: Pick<HarnessWorld, 's'>,

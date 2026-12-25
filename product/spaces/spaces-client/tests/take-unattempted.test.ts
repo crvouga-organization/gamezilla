@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { takeUnattempted } from '@libs/spaces-client-ts/take-unattempted';
+import { takeUnattempted } from '@product/spaces-client/take-unattempted';
 
 // regression: automatic-space-ending-refusal-reappears-after-dismiss
 test('a space the app already tried to end is not tried again', () => {

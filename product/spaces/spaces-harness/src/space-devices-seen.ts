@@ -1,6 +1,9 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorHtml, bringToFront } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorHtml,
+  bringToFront,
+} from '@product/test-world-harness/observations';
 
 export type ShownSpaceDevices = {
   readonly counted: ReadonlySet<string>;

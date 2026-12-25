@@ -1,31 +1,31 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { registerTestCrashHandler } from '@platform/matchmaking-harness/crash-handler';
 import {
   changeRange,
   pairUp,
   ready,
   stop,
   wait,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import type { MatchmakingWorld } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+} from '@platform/matchmaking-harness/matchmaking-actions';
+import type { MatchmakingWorld } from '@platform/matchmaking-harness/matchmaking-world';
 import {
   lastLeave,
   lastUpdate,
   participantIds,
   replicaIds,
   statusAcrossReplicas,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/observations';
 import {
   expectLeave,
   expectStatusRecord,
   expectUpdate,
-} from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/result-guards';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
-import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
+} from '@platform/matchmaking-harness/system';
+import type { StatusResult } from '@platform/matchmaking-shared/types';
 
 type Harness = SystemScript<MatchmakingWorld>;
 

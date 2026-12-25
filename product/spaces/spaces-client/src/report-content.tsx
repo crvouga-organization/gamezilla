@@ -1,12 +1,12 @@
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import type { ReportTarget } from '@libs/friends-shared-ts/report-target';
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import type { ReportTarget } from '@product/friends-shared/report-target';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createSignal, Show } from 'solid-js';
 
 function useReportSubmission() {

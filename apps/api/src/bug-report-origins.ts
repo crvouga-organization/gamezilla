@@ -1,7 +1,7 @@
-import { MOBILE_APP_ORIGINS } from '@libs/app-root-shared-ts/cors';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { workerEnvToSecretRecord } from '@libs/app-root-shared-ts/env';
-import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
+import { MOBILE_APP_ORIGINS } from '@product/app-root-shared/cors';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { workerEnvToSecretRecord } from '@product/app-root-shared/env';
+import { resolveWebClientOrigin } from '@product/app-root-shared/web-client-origin';
 
 export function bugReportOrigins(
   env: ApiWorkerEnv,

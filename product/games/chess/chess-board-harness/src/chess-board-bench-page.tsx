@@ -1,12 +1,12 @@
-import { ChessSample } from '@pkgs/chess-board-root-client-ts/testing';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { Experiment } from '@platform/ui-semantic-client/semantic-session';
+import { ChessSample } from '@product/chess-board-client/testing';
 import {
   BOARD_PERF_BUDGETS,
   generatePlyFens,
   measureSync,
-} from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { Experiment } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/chess-board-client/testing/evidence';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';

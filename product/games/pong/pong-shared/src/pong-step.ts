@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SimulationContext,
   SimulationInput,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 import {
   aimHeld,
   fitPaddles,

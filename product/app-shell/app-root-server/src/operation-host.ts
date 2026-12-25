@@ -1,17 +1,17 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { createObjectStoreBlobStore } from '@pkgs/sync-engine-server-ts/object-store-blob-store';
-import { withOperationObjects } from '@pkgs/sync-engine-server-ts/operation-objects';
-import { operationNotifier } from '@pkgs/sync-engine-server-ts/operation-query-runner';
-import { createOperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { createObjectStoreBlobStore } from '@platform/sync-engine-server/object-store-blob-store';
+import { withOperationObjects } from '@platform/sync-engine-server/operation-objects';
+import { operationNotifier } from '@platform/sync-engine-server/operation-query-runner';
+import { createOperationWorker } from '@platform/sync-engine-server/operation-worker';
 import type {
   MutationAuthorize,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 const INLINE_OPERATION_BUDGET_MS = 2_000;
 

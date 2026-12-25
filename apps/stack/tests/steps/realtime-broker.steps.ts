@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
 import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { eventually, Then, WARMUP_MS } from './define';
 import type { LiveWorld } from './live-world';

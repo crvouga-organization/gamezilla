@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import sql, { join } from '@platform/sql-shared/sql';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { contentClient, currentContentEditor } from './content-actions';
 import { openContentSection } from './content-screen-places';
 import { contentWait, waitForContent } from './content-sync';

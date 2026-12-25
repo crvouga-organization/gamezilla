@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 const BOARD_SIZE = 10;
 const COLUMN_LETTERS = 'abcdefghijkl';

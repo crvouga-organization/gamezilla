@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { FloatingMenuContent } from '@pkgs/ui-root-client-ts/floating-menu-content';
-import { estimateFloatingMenuHeight } from '@pkgs/ui-root-client-ts/floating-menu-estimate-height';
+import type { FloatingMenuContent } from '@platform/ui-client/floating-menu-content';
+import { estimateFloatingMenuHeight } from '@platform/ui-client/floating-menu-estimate-height';
 import {
   computeFloatingMenuPosition,
   floatingMenuBounds,
-} from '@pkgs/ui-root-client-ts/floating-menu-position';
-import { SettingsIcon } from '@pkgs/ui-root-client-ts/icons';
-import { nextMenuItemIndex } from '@pkgs/ui-root-shared-ts/floating-menu-keyboard';
+} from '@platform/ui-client/floating-menu-position';
+import { SettingsIcon } from '@platform/ui-client/icons';
+import { nextMenuItemIndex } from '@platform/ui-shared/floating-menu-keyboard';
 
 const viewport = { width: 1000, height: 800 };
 const insets = { top: 0, bottom: 0 };

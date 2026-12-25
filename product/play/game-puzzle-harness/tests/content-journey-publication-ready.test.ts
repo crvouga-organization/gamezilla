@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { publishJourneyDraft } from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+import { publishJourneyDraft } from '@product/game-puzzle-harness/content-journey-authoring';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const PUBLISH = [

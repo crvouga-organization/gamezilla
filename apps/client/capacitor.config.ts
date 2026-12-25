@@ -3,9 +3,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
 import {
   brandOrigin,
   webOrigin,
-} from '@libs/product-identity-shared-ts/brand-hosts';
-import { androidApplicationId } from '@libs/product-identity-shared-ts/mobile-identity';
-import { PRODUCT as identity } from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/product-identity-shared/brand-hosts';
+import { androidApplicationId } from '@product/product-identity-shared/mobile-identity';
+import { PRODUCT as identity } from '@product/product-identity-shared/product-identity';
 import { version } from './package.json';
 
 const commit = process.env['VITE_COMMIT_HASH'];

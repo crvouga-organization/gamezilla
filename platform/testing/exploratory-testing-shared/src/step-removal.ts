@@ -1,17 +1,17 @@
 import type {
   ScenarioOutcome,
   TimelineEntry,
-} from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/outcome';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import {
   commandsOf,
   TOGETHER,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type {
   DecisionPlan,
   NetworkPick,
   SchedulePick,
-} from '@pkgs/harness-root-shared-ts/decisions';
+} from '@platform/test-runtime-shared/decisions';
 
 type Removed = {
   readonly sent: readonly string[];

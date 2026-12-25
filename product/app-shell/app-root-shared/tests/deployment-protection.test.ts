@@ -3,7 +3,7 @@ import {
   ConfigurationError,
   DEPLOYMENT_PROTECTION_BINDING,
   readDeploymentProtection,
-} from '@libs/app-root-shared-ts/env';
+} from '@product/app-root-shared/env';
 
 describe('readDeploymentProtection', () => {
   test('a Worker with no rendered protection is standard (local runs)', () => {

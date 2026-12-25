@@ -1,10 +1,10 @@
-import { narrate } from '@pkgs/observability-root-shared-ts/narrate';
+import { narrate } from '@platform/observability-shared/narrate';
 import type {
   TimeRange,
   Trace,
   TraceRef,
   TraceStore,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 import { formatRange } from './time';
 
 export const FORMAT_HEADER = 'obs/v1';

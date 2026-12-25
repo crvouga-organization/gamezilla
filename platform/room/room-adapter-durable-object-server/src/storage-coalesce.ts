@@ -1,14 +1,14 @@
 import {
   type FlushableRoomStorage,
   isFlushableRoomStorage,
-} from '@pkgs/room-adapter-durable-object-shared-ts/storage';
-import { roomDoKeyNs } from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
+} from '@platform/room-adapter-durable-object-shared/storage';
+import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type {
   DurableObjectInstanceState,
   DurableObjectKvStorage,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { RoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { RoomModuleName } from '@platform/room-shared/types';
 
 export class StorageFlushTracker {
   private readonly storages = new Map<RoomModuleName, FlushableRoomStorage>();

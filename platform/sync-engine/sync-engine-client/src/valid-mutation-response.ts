@@ -3,7 +3,7 @@ import {
   type MutationRequestItem,
   type MutationVerdict,
   PAYLOAD_TOO_LARGE,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import type {
   MutationUploadResult,
   MutationUploadRow,

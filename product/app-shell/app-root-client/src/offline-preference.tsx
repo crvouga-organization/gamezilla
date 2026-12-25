@@ -1,4 +1,4 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import type { OfflineNetworkController } from './offline-network-controller';

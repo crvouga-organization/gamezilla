@@ -1,8 +1,8 @@
 import {
   INHOUSE_AUTH_PROVIDER,
   inhouseAuthProviderWith,
-} from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
-import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
+} from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-module';
 import type { HarnessComposition } from './composition';
 
 export function harnessAuthProvider(

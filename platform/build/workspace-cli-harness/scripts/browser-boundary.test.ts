@@ -50,7 +50,9 @@ test.each(READS)('%s fails without and with a marker', (text, capability) => {
   expect(undeclared.join('\n')).toContain(`the ${capability} capability`);
   const declared = `// @io-wall-ok ${capability}\nvoid (${text});`;
   expect(check(declared)).toHaveLength(1);
-  expect(check(declared, { pkg: 'pkgs/browser-client-ts' })).toEqual([]);
+  expect(check(declared, { pkg: 'platform/system/browser-client' })).toEqual(
+    []
+  );
   expect(check(declared, { category: 'server' })).toEqual([]);
 });
 

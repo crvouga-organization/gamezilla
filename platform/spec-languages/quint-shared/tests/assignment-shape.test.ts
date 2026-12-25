@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
 
 const model = (value: string) => `module assignment_shape {
   var _unchanged: bool

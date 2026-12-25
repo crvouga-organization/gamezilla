@@ -1,4 +1,4 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Textarea as SdkTextarea } from '@ui-sdk/solid/textarea';
 import { createEffect, createUniqueId, Show } from 'solid-js';

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   pongRoomProfile,
   primePongProfile,
   readPongRoomProfile,
   samplePongRoom,
-} from '@libs/pong-harness-ts/pong-room-profile';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-harness/pong-room-profile';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 
 test('the room profile measures real input processing and snapshot fanout over one stable virtual window', async () => {
   const samples: NonNullable<

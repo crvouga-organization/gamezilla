@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { context, propagation, trace } from '@opentelemetry/api';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { recordStructuredLog } from '@platform/observability-shared/log';
+import { spansFromDocument } from '@platform/observability-shared/normalize';
+import type { SimulationStep } from '@platform/turn-game-shared/simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   SimulationFailure,
   type SimulationReproduction,
-} from '@libs/game-simulation-shared-ts/simulation-failure';
-import { context, propagation, trace } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { recordStructuredLog } from '@pkgs/observability-root-shared-ts/log';
-import { spansFromDocument } from '@pkgs/observability-root-shared-ts/normalize';
-import type { SimulationStep } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@product/game-simulation-shared/simulation-failure';
 import { type RaceState, simulationOptions } from './reference-simulation';
 import { parseSavedReproduction } from './saved-simulation-reproduction';
 

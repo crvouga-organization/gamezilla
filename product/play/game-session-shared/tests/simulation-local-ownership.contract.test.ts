@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-device-control';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestLocalState } from './reference-local-persistence';

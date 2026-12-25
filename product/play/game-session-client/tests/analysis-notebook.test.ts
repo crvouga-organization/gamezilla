@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createComponent, flush } from 'solid-js';
 import { notebookKey, useAnalysisNotebook } from '../src/analysis-notebook';

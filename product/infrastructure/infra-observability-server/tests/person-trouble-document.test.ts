@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { personTroubleDocument } from '@libs/observability-server-ts/person-trouble-document';
+import { personTroubleDocument } from '@product/infra-observability-server/person-trouble-document';
 
 const NOW_MS = Date.parse('2026-09-29T02:00:00.000Z');
 

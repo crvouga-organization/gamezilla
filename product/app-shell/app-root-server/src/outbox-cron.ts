@@ -1,26 +1,26 @@
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { ConflictBackoff } from '@platform/sql-client-shared/conflict-retry';
+import { retryingConflicts } from '@platform/sql-client-shared/conflict-retry';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
   assertSecretsEnvBinding,
   postgresConnectionString,
   readDeploymentProtection,
   readOptionalDatabaseUrlOverride,
   workerEnvToSecretRecord,
-} from '@libs/app-root-shared-ts/env';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
+} from '@product/app-root-shared/env';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
+import { createApiSecretStore } from '@product/app-root-shared/secret-store';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import {
   observeDbOpen,
   wrapSqlClientForObservability,
-} from '@libs/app-root-shared-ts/wrap-sql-client';
-import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { ConflictBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+} from '@product/app-root-shared/wrap-sql-client';
+import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { lazyObjectStore } from './lazy-object-store';
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
@@ -57,7 +57,7 @@ export async function openRoundDb(
   onStatement: () => void
 ) {
   const opened = await observeDbOpen(
-    'libs/app-root-server-ts/src/outbox-cron.ts',
+    'product/app-shell/app-root-server/src/outbox-cron.ts',
     'openRoundDb',
     () =>
       openRequestDb(connectionString, appPostgresDbScope(), {

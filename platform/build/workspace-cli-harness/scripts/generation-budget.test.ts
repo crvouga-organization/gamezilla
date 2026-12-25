@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   addPackageScripts,
   dry,
@@ -64,15 +64,21 @@ test('spec root input sets budget zero unrelated misses and one direct miss per 
       previous = next;
     }
     edit('README.md', []);
-    edit('libs/pong-harness-ts/src/sample.steps.ts', ['catalog']);
-    edit('libs/tools-harness-ts/scripts/step-registration-globs.ts', [
-      'catalog',
-    ]);
-    edit('libs/pong-harness-ts/tests/quint/replays.json', ['inputs']);
-    edit('pkgs/vite-workspace-resolver-server-ts/src/offline-worker.js', [
+    edit('product/games/pong/pong-harness/src/sample.steps.ts', ['catalog']);
+    edit(
+      'platform/build/workspace-cli-harness/scripts/step-registration-globs.ts',
+      ['catalog']
+    );
+    edit('product/games/pong/pong-harness/tests/quint/replays.json', [
       'inputs',
     ]);
-    edit('libs/harness-ts/scripts/plan-json-guards.ts', ['inputs']);
+    edit('product/app-shell/app-shell-vite-server/src/offline-worker.js', [
+      'inputs',
+    ]);
+    edit(
+      'product/developer-tools/test-world-harness/scripts/plan-json-guards.ts',
+      ['inputs']
+    );
   } finally {
     removeTree(root);
   }

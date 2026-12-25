@@ -1,5 +1,5 @@
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 export type MalformedMessageInjectKind =
   | 'malformed'
   | 'unknownKind'

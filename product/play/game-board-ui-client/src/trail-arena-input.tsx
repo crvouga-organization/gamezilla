@@ -1,4 +1,4 @@
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createEffect, onCleanup } from 'solid-js';

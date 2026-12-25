@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useFriendUserProfile } from '@libs/friends-client-ts/use-friend-user-profile';
-import {
-  markWritten,
-  storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@pkgs/sync-engine-client-ts/sync-status';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/sync-engine-client/sync-status';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { useFriendUserProfile } from '@product/friends-client/use-friend-user-profile';
+import {
+  markWritten,
+  storedText,
+} from '@product/moderation-shared/user-written';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

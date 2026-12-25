@@ -1,11 +1,11 @@
-import type { ServerWithRooms } from '@libs/command-server-harness-ts/server-with-rooms';
+import { present } from '@platform/assert-shared/present';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { ServerWithRooms } from '@product/command-server-harness/server-with-rooms';
 import {
   comeToRest,
   openServerWithRooms,
-} from '@libs/command-server-harness-ts/server-with-rooms';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/command-server-harness/server-with-rooms';
 import type { Choice, Opening } from './choices';
 import { choiceNamed, gamesOpenedAt } from './choices';
 import type { Devices } from './devices';

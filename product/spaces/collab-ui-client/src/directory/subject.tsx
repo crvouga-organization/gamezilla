@@ -1,4 +1,4 @@
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { MonogramTile } from '@platform/ui-client/monogram-tile';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useGamePicture } from '../game-picture';

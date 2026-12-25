@@ -1,5 +1,5 @@
 {
-  "name": "@libs/games-shared-ts",
+  "name": "@product/game-plugins-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,35 +10,35 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/battleship-shared-ts": "workspace:*",
-    "@libs/chess-game-shared-ts": "workspace:*",
-    "@libs/connect-four-shared-ts": "workspace:*",
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@libs/hearts-shared-ts": "workspace:*",
-    "@libs/light-cycles-shared-ts": "workspace:*",
-    "@libs/numberlink-shared-ts": "workspace:*",
-    "@libs/pong-shared-ts": "workspace:*",
-    "@libs/quoridor-shared-ts": "workspace:*",
-    "@libs/sokoban-shared-ts": "workspace:*",
-    "@libs/spaces-shared-ts": "workspace:*",
-    "@libs/word-tiles-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/battleship-shared": "workspace:*",
+    "@product/chess-game-shared": "workspace:*",
+    "@product/connect-four-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/hearts-shared": "workspace:*",
+    "@product/light-cycles-shared": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
+    "@product/pong-shared": "workspace:*",
+    "@product/quoridor-shared": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*"
   },
   "devDependencies": {
-    "@libs/game-simulation-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "gameApi": [],
   "gamePlugins": true,
   "gameRegistry": true,

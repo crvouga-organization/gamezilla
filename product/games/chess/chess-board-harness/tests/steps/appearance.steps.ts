@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 import type {
   ArrowAppearance,
   FeedbackAppearance,
-} from '@pkgs/chess-board-root-harness-ts/annotation-appearance';
+} from '@product/chess-board-harness/annotation-appearance';
 import {
   chooseActivityArrow,
   readArrowAt,
   readPersonalArrowReport,
   supplyFeedbackMarks,
-} from '@pkgs/chess-board-root-harness-ts/annotation-appearance';
-import { readFeedbackAt } from '@pkgs/chess-board-root-harness-ts/feedback-dom';
+} from '@product/chess-board-harness/annotation-appearance';
+import { readFeedbackAt } from '@product/chess-board-harness/feedback-dom';
 
 import { Given, Then, When } from './world';
 

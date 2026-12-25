@@ -3,8 +3,8 @@ import type {
   NdjsonErrorFrame,
   NdjsonFrame,
   NdjsonResultFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
-import { arbJsonObject, arbJsonValue } from '@pkgs/property-shared-ts/json';
+} from '@platform/ndjson-shared/frames';
+import { arbJsonObject, arbJsonValue } from '@platform/property-shared/json';
 import fc from 'fast-check';
 
 const arbIndex = (maxIndex: number): fc.Arbitrary<number> =>

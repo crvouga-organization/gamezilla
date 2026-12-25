@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { mutationVerdict } from '@pkgs/sync-engine-client-ts/mutation-status';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { mutationVerdict } from '@platform/sync-engine-client/mutation-status';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import {
   requiresOnlineNote,
   setNote,
-} from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleMutationRegistry } from '@pkgs/sync-engine-harness-ts/registries';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@platform/sync-engine-harness/mutations';
+import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

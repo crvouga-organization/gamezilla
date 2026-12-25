@@ -3,7 +3,7 @@ import { unwindBounded, walkSyntax } from './bounded-walk';
 import { unwrap } from './determinism-path-resolver';
 
 export const INTL_FORMATTER_HELPER =
-  'pkgs/intl-format-client-ts/src/intl-format.ts';
+  'platform/i18n/intl-format-client/src/intl-format.ts';
 
 const FORMATTERS: ReadonlySet<string> = new Set([
   'Collator',
@@ -24,17 +24,17 @@ export type IntlFormatterException = {
 
 export const INTL_FORMATTER_EXCEPTIONS: readonly IntlFormatterException[] = [
   {
-    path: 'libs/profile-client-ts/src/social-activity-timeline.ts',
+    path: 'product/profile/profile-client/src/social-activity-timeline.ts',
     reason:
       'keeps its own bounded per-locale cache; move it onto the helper when the timeline is next changed',
   },
   {
-    path: 'libs/runtime-harness-ts/src/billing-gestures.ts',
+    path: 'product/app-shell/app-shell-harness/src/billing-gestures.ts',
     reason:
       'test harness that formats a price once per journey step; it has no client UI dependency to reach the helper',
   },
   {
-    path: 'pkgs/permissions-shared-ts/src/quota-window.ts',
+    path: 'platform/policy/policy-shared/src/quota-window.ts',
     reason:
       'zero-dependency isomorphic package; it already keeps one formatter per time zone',
   },
@@ -96,7 +96,7 @@ function constructionsInFunctions(
 }
 
 function message(path: string, line: number, name: string): string {
-  return `${path}:${line}: constructs Intl.${name} inside a function — each call builds a new formatter (locale data, then garbage), and per render or per row that stalls the main thread. Use the cached helpers in @pkgs/intl-format-client-ts/intl-format (dateTimeFormat, numberFormat, pluralRules, collator, relativeTimeFormat, listFormat), which reuse one formatter per locale and options, or hoist a fixed-locale formatter to module scope`;
+  return `${path}:${line}: constructs Intl.${name} inside a function — each call builds a new formatter (locale data, then garbage), and per render or per row that stalls the main thread. Use the cached helpers in @platform/intl-format-client/intl-format (dateTimeFormat, numberFormat, pluralRules, collator, relativeTimeFormat, listFormat), which reuse one formatter per locale and options, or hoist a fixed-locale formatter to module scope`;
 }
 
 export function intlFormatterViolations(
@@ -111,7 +111,7 @@ export function intlFormatterViolations(
     const excepted = exceptions.some((entry) => entry.path === file.path);
     if (excepted && found.length === 0)
       out.push(
-        `${file.path}: stale Intl formatter exception — the file no longer constructs a formatter in a function; remove it from INTL_FORMATTER_EXCEPTIONS in libs/tools-harness-ts/scripts/intl-formatters.ts`
+        `${file.path}: stale Intl formatter exception — the file no longer constructs a formatter in a function; remove it from INTL_FORMATTER_EXCEPTIONS in platform/build/workspace-cli-harness/scripts/intl-formatters.ts`
       );
     if (excepted) continue;
     for (const { line, name } of found)

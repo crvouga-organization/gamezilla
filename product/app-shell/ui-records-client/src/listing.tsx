@@ -1,6 +1,6 @@
-import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
-import { List } from '@pkgs/ui-root-client-ts/list';
-import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
+import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
+import { List } from '@platform/ui-client/list';
+import { ScreenBodyVirtualList } from '@platform/ui-client/screen-body-virtual-list';
 import type { JSX } from '@solidjs/web';
 import { For, Show, untrack } from 'solid-js';
 import { membershipAt, recordEstimate } from './listing-policy';
@@ -78,7 +78,7 @@ export function Entries<T>(props: EntriesProps<T>): JSX.Element {
   });
 }
 
-import { ListEndLoader } from '@pkgs/ui-root-client-ts/list-end-loader';
+import { ListEndLoader } from '@platform/ui-client/list-end-loader';
 /** Request the next set of records when more are available. */
 export function Continuation(props: {
   readonly page: { hasMore: () => boolean; more: () => void };

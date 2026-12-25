@@ -1,23 +1,23 @@
+import { t } from '@lingui/core/macro';
+import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
+import {
+  type HintSquare,
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@platform/turn-game-shared/hint-area';
+import {
+  type ChessSuggestion,
+  suggestChessMove,
+} from '@product/chess-companion-shared/companion-suggestion';
+import { threatTo } from '@product/chess-companion-shared/threats';
 import {
   firstTold,
   pieceName,
   purposeOf,
   quietIdea,
   tacticIdea,
-} from '@libs/chess-study-client-ts/chess-move-words';
-import { t } from '@lingui/core/macro';
-import {
-  type ChessSuggestion,
-  suggestChessMove,
-} from '@pkgs/chess-companion-shared-ts/companion-suggestion';
-import { threatTo } from '@pkgs/chess-companion-shared-ts/threats';
-import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
-import {
-  type HintSquare,
-  type HintStep,
-  hintArea,
-  hintSpan,
-} from '@pkgs/turn-game-shared-ts/hint-area';
+} from '@product/chess-study-client/chess-move-words';
 
 function threatIdea(position: string): string | null {
   const threat = threatTo(position);

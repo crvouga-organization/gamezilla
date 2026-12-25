@@ -1,7 +1,7 @@
 import type {
   GameClientDefinition,
   GameDefinition,
-} from '@libs/spaces-shared-ts/game';
+} from '@product/spaces-shared/game';
 import { createContext, useContext } from 'solid-js';
 
 export const EnsureGamesLoadedContext = createContext<() => void>(

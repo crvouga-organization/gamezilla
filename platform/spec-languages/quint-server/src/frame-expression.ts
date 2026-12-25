@@ -5,7 +5,7 @@ import {
   type QuintLet,
   type QuintModule,
 } from '@informalsystems/quint';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { type Procedure, runProcedure } from './procedure-driver';
 
 type Scope = ReadonlyMap<string, QuintEx>;

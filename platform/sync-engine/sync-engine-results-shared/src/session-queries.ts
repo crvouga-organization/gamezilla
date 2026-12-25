@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type {
   PrewarmIdentity,
   ResultQueryDef,
-} from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/result-query';
 
 export type SessionQuerySpec = {
   readonly name: string;

@@ -1,14 +1,17 @@
 import type {
   GameSessionChoice,
   GameSessionInput,
-} from '@libs/game-session-shared-ts/game-session-choice';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront, partitioned } from '@libs/harness-ts/observations';
+} from '@product/game-session-shared/game-session-choice';
 import {
   deviceControlExplanation,
   deviceControlStatus,
-} from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/spaces-harness/space-device-control-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  bringToFront,
+  partitioned,
+} from '@product/test-world-harness/observations';
 import { readGameSessionProbe } from './game-session-probe';
 import { harnessGameAt, knownSetupAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';

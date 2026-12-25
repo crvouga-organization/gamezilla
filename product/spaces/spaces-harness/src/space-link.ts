@@ -1,11 +1,11 @@
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   waitForActorRestart,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { describeSpaceLinkOpening } from './space-link-diagnosis';
 import { SPACE_LINK_RECOVERY, SPACE_WAIT_MS } from './space-ui';
 

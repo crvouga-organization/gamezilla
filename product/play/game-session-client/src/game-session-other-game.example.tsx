@@ -2,8 +2,8 @@ import {
   type GameSession,
   newGameSession,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GameChoicesName } from '@libs/spaces-client-ts/spaces-nav-context';
+} from '@product/game-session-shared/game-session-state';
+import { GameChoicesName } from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import { PEOPLE } from './game-frame-story.example';

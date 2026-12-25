@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   lockedProviders,
   retiredProviderAddresses,
   retiredStateRemoveArgs,
-} from '@libs/infra-shared-ts/retired-provider-state';
+} from '@product/infra-shared/retired-provider-state';
 import {
   stackDir,
   type Target,
   varFileArgs,
-} from '@libs/infra-shared-ts/tofu-command';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@product/infra-shared/tofu-command';
 import { snapshotLockedProviders } from '../scripts/retired-provider-state';
 import { pinnedTool } from '../scripts/tofu-process';
 

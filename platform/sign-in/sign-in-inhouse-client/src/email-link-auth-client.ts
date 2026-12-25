@@ -1,6 +1,6 @@
-import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { EmailLinkRefusedError } from '@pkgs/auth-root-client-ts/email-link-refused-error';
-import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
+import { EmailLinkRefusedError } from '@platform/sign-in-client/email-link-refused-error';
+import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import { apiUrl, postJson } from './auth-client-http';
 import type { SignInCtx } from './auth-client-oauth';
 import { persistSessionFromResponse } from './auth-client-oauth';

@@ -3,9 +3,9 @@
 import { randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import {
   MOBILE_RELEASE_SPEC as spec,
   MOBILE_VALIDATORS as validate,
@@ -21,7 +21,7 @@ import { checkGoogleProject } from './google-project';
 import type { Draft } from './progress';
 
 const root = findWorkspaceRoot(import.meta.dirname);
-const client = join(root, 'apps/product-client-ts');
+const client = join(root, 'apps/client');
 export function androidForm(p: Project, draft: Draft = {}) {
   const backup = existsSync(join(p.vault, 'android-upload.jks'));
   return {

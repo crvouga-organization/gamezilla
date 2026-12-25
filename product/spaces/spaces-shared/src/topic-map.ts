@@ -1,13 +1,13 @@
-import type { ForeignTopicMap } from '@libs/sub-shared-ts/manifest';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import type {
   HeldRows,
   TopicMap,
   TopicMapCtx,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { ForeignTopicMap } from '@product/app-module-shared/manifest';
 import { isSpaceRowStopped } from './space-participation-policy';
 
 function hostTopics(row: Record<string, unknown>): Topic[] {

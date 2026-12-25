@@ -5,7 +5,7 @@ export type Group<T> = {
   readonly clusters: readonly T[];
 };
 
-import type { TimelinePlace } from '@pkgs/ui-root-client-ts/list';
+import type { TimelinePlace } from '@platform/ui-client/list';
 
 type Day = {
   readonly kind: 'day';

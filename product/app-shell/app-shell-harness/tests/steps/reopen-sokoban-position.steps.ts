@@ -1,7 +1,7 @@
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import type { JourneyWorld } from '@libs/runtime-harness-ts/journey-types';
-import { registerSokobanRecovery } from '@libs/runtime-harness-ts/sokoban-recovery.steps';
+import type { JourneyWorld } from '@product/app-shell-harness/journey-types';
+import { registerSokobanRecovery } from '@product/app-shell-harness/sokoban-recovery.steps';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 registerSokobanRecovery<HarnessWorld & JourneyWorld>((w) =>
   w.s.read((s) => {

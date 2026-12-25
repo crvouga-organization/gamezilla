@@ -1,10 +1,10 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
-    "!**/pkgs/observability-cli-shared-ts/src/**",
-    "!**/pkgs/observability-cli-shared-ts/tests/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability/observability-cli-shared/src/**",
+    "!**/platform/observability/observability-cli-shared/tests/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-no-node-runtime.grit": [
-    "!**/pkgs/observability-cli-shared-ts/src/**",
-    "!**/pkgs/observability-cli-shared-ts/tests/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability/observability-cli-shared/src/**",
+    "!**/platform/observability/observability-cli-shared/tests/**"
   ]
 }

@@ -1,10 +1,10 @@
+import { present } from '@platform/assert-shared/present';
 import {
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { decodeQuoridor } from '@libs/quoridor-shared-ts/quoridor';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-scenarios-harness/draws';
+import { decodeQuoridor } from '@product/quoridor-shared/quoridor';
 import { columnOf, numbersBelow, rowOf, seatAfter } from './counting';
 import type { Referee, Verdict } from './referee';
 

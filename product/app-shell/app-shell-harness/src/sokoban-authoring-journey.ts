@@ -1,17 +1,17 @@
-import { authorJourneyPuzzle } from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+import { authorJourneyPuzzle } from '@product/game-puzzle-harness/content-journey-authoring';
 import {
   type ContentJourneySection,
   leaveContentStage,
   type PublishedJourneyContent,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { discoverJourneyContent } from '@libs/game-puzzle-harness-ts/content-journey-discovery';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
 import {
   authorJourneyPack,
   observeJourneyPack,
   type PublishedJourneyPack,
-} from '@libs/game-puzzle-harness-ts/content-journey-pack';
-import { withdrawJourneyPublications } from '@libs/game-puzzle-harness-ts/content-journey-withdraw';
-import { SOKOBAN_JOURNEY_BOARD } from '@libs/sokoban-harness-ts/sokoban-journey-board';
+} from '@product/game-puzzle-harness/content-journey-pack';
+import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
+import { SOKOBAN_JOURNEY_BOARD } from '@product/sokoban-harness/sokoban-journey-board';
 import { openContentLibrary } from './content-library-navigation';
 import {
   hostSpace,

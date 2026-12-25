@@ -1,16 +1,16 @@
-import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
-import { numberlinkCatalogPacks } from '@libs/numberlink-shared-ts/numberlink-catalog';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { sokobanWarehousePacks } from '@libs/sokoban-shared-ts/sokoban-catalog';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { assert } from '@platform/assert-shared/singleton';
+import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
+import { numberlinkCatalogPacks } from '@product/numberlink-shared/numberlink-catalog';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   applySokobanMove,
   decodeSokobanAction,
   initialSokobanPosition,
   sokobanComplete,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import type { Validation } from '@libs/sokoban-shared-ts/sokoban-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/sokoban-shared/sokoban-position';
+import type { Validation } from '@product/sokoban-shared/sokoban-types';
 export const videoPuzzles = numberlinkCatalogPacks
   .filter((pack) =>
     ['numberlink-garden-plots', 'numberlink-slow-turns'].includes(pack.id)

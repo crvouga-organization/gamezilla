@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   queryRegion,
   queryRegionPair,
-} from '@pkgs/sync-engine-client-ts/query-region';
+} from '@platform/sync-engine-client/query-region';
 import type {
   QueryState,
   SyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-snapshots-client/query-state';
 
 const synced: SyncState = { kind: 'synced' };
 

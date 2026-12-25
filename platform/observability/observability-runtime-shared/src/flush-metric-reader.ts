@@ -2,7 +2,7 @@ import {
   MetricReader,
   type PushMetricExporter,
 } from '@opentelemetry/sdk-metrics';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export class FlushMetricReader extends MetricReader {
   readonly #exporter: PushMetricExporter;

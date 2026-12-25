@@ -1,5 +1,5 @@
 import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
-import type { OpenAuthSessionResult } from '@pkgs/auth-root-shared-ts/open-auth-session';
+import type { OpenAuthSessionResult } from '@platform/sign-in-shared/open-auth-session';
 import {
   createAuthNavigationHandlers,
   createAuthSessionOpener,

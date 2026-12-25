@@ -1,16 +1,16 @@
-import type { ShipId } from '@libs/battleship-shared-ts/battleship-board';
-import type { Orientation } from '@libs/battleship-shared-ts/battleship-fleet';
-import {
-  otherSide,
-  type Shot,
-} from '@libs/battleship-shared-ts/battleship-position';
-import type { Power } from '@libs/battleship-shared-ts/battleship-rounds';
 import { t } from '@lingui/core/macro';
-import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
 import {
   type GameSide,
   requireTwoPlayerSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { ShipId } from '@product/battleship-shared/battleship-board';
+import type { Orientation } from '@product/battleship-shared/battleship-fleet';
+import {
+  otherSide,
+  type Shot,
+} from '@product/battleship-shared/battleship-position';
+import type { Power } from '@product/battleship-shared/battleship-rounds';
 import type { PlacementRefusal } from './battleship-draft';
 
 export function shipName(ship: ShipId): string {

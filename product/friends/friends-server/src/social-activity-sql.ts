@@ -1,7 +1,7 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { wireInstant } from '@platform/sync-engine-results-shared/result-values';
+import { writtenText } from '@product/moderation-shared/user-written';
+import type { ActivityFeedItem } from '@product/profile-shared/social-result-queries';
 import { spaceActivityCtes } from './space-activity-sql';
 
 function strOrNull(v: unknown): string | null {

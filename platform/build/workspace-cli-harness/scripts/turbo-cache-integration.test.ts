@@ -9,9 +9,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   arrayOf,
   isRecord,
@@ -67,7 +67,7 @@ function isTaskPlan(value: unknown): value is {
 function emitSource(name: string): string {
   return `
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 if (process.env.BUILD_FAIL === 'yes') process.exit(7);
 mkdirSync('dist', { recursive: true });
 mkdirSync('.cache/harness-report/part-0/evidence', {recursive: true});

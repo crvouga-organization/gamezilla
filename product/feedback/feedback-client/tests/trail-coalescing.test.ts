@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { BugReportStorage } from '@pkgs/feedback-client-ts/storage';
-import type { DebugEvent } from '@pkgs/feedback-shared-ts/types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { BugReportStorage } from '@product/feedback-client/storage';
+import type { DebugEvent } from '@product/feedback-shared/types';
 
 class CountingStore extends ObjectStoreImplInMemory {
   writes = 0;

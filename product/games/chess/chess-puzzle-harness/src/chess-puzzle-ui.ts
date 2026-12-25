@@ -1,14 +1,14 @@
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   isPuzzleSolved,
   readPuzzleBoardPosition,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { waitPuzzleState } from '@libs/game-session-harness-ts/puzzle-screen';
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/game-session-harness/puzzle-probe';
+import { waitPuzzleState } from '@product/game-session-harness/puzzle-screen';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { Chess } from 'chess.js';
 import { squaresOfUci } from './uci-squares';
 

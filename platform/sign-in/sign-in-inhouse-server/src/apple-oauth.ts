@@ -1,11 +1,11 @@
-import type { AppleOauthEndpoints } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { AppleOauthEndpoints } from '@platform/sign-in-inhouse-shared/auth-constants';
 import {
   APPLE_CLIENT_SECRET_AUDIENCE,
   IDP_PROVIDER_APPLE,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { ProviderTokenRevocation } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { ProviderTokenRevocation } from '@platform/sign-in-shared/auth-provider-module';
 import { importJWK, type JWK, SignJWT } from 'jose';
 import { fieldOf, isRecordLike } from './json-record';
 import type { JwksVerifier } from './jwks-verifier';

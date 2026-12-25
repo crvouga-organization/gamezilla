@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { reviveBrowserError } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-channel';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import { NotImplementedError } from '@pkgs/ui-testing-root-shared-ts/not-implemented-error';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+import { reviveBrowserError } from '@platform/ui-testing-bun-webview-server/browser-process-channel';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { NotImplementedError } from '@platform/ui-testing-shared/not-implemented-error';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 
 for (const original of [
   new TimeoutError('Timed out waiting for the account screen', 15000),

@@ -1,7 +1,7 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import { corruptUnknownPayload } from './corruption-faults';
 import type { EdgeFaultController } from './edge-faults';
 import type { SyncNetwork } from './network';

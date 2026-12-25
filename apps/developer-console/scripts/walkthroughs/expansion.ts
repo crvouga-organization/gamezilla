@@ -1,9 +1,9 @@
-import { providerOutage } from '@libs/billing-harness-ts/billing-provider-driver';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, socialRoutes } from '@pkgs/experience-harness-ts/catalog';
 import { expect } from '@playwright/test';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
+import { providerOutage } from '@product/billing-harness/billing-provider-driver';
+import { journey, socialRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { blockContact, fromSpaces } from './actions/account-actions';
 import { accounts, friends, open, search } from './actions/people';
 import { ranges } from './actions/range';

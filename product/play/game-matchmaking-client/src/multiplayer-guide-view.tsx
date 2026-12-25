@@ -1,9 +1,9 @@
-import { SearchGuide } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { SearchGuide } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 

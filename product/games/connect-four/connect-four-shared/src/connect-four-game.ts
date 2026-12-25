@@ -1,4 +1,4 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { connectFourAutomation } from './connect-four-automation';
 import { connectFourNoticeText } from './connect-four-notice-text';
 import {

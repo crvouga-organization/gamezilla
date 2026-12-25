@@ -1,9 +1,9 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { createSqlitePort } from '@pkgs/db-indexes-sqlite-shared-ts/create-sqlite-port';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import { createSqlitePort } from '@platform/db-indexes-sqlite-shared/create-sqlite-port';
 
 const NOTES_BY_USER = 'SELECT id, title FROM notes WHERE user_id = ?';
 

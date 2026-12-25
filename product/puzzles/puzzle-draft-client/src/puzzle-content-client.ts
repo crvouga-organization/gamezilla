@@ -1,8 +1,8 @@
-import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { RoomPuzzlePack } from '@platform/ui-semantic-client/semantic-session';
 
 export type { RoomPuzzlePack };
 
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type { Component } from 'solid-js';
 import { useContentGame } from './game-context';
 

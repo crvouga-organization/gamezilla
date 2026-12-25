@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { swipeBackdropOpacity } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import { ModalDismissContext } from '../modal-title-id/index';
 import { useSwipeDismiss } from '../presence';

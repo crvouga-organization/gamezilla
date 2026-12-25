@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
-import type { FramePlay } from '@libs/game-session-client-ts/game-frame-view-types';
-import { useFramePlay } from '@libs/game-session-client-ts/use-frame-play';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { FrameBoard } from '@product/game-session-client/game-frame-play';
+import type { FramePlay } from '@product/game-session-client/game-frame-view-types';
+import { useFramePlay } from '@product/game-session-client/use-frame-play';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { Accessor } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';

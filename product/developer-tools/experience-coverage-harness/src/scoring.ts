@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const UICLIP_LOGIT_SCALE = 100;
 const POSITIVE_PREFIX = 'ui screenshot. well-designed. ';

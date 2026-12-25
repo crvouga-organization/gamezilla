@@ -1,9 +1,9 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import { AvatarRefusedChangeNotice } from './avatar-refused-change-notice';

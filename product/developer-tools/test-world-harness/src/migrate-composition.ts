@@ -1,12 +1,12 @@
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { reconcileEntityStoreSqlite } from '@pkgs/entity-store-shared-ts/reconcile-sqlite';
-import { reconcileKvSqlite } from '@pkgs/kv-root-shared-ts/reconcile-sqlite';
-import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { reconcileEntityStoreSqlite } from '@platform/entity-store-shared/reconcile-sqlite';
+import { reconcileKvSqlite } from '@platform/kv-shared/reconcile-sqlite';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 import type { HarnessComposition, MigrateHarnessPostgres } from './composition';
 import { harnessPostgresSchemas } from './postgres-schemas';

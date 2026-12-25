@@ -1,6 +1,6 @@
-import type { EndpointPair } from '@libs/numberlink-shared-ts/numberlink-types';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { EndpointPair } from '@product/numberlink-shared/numberlink-types';
 
 /** Say where the chosen endpoint stands; the board marks the same cell. */
 export function NumberlinkPlacementTarget(props: {

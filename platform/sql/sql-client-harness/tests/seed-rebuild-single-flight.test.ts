@@ -1,10 +1,10 @@
 // @io-wall-ok timers
 import { expect, test } from 'bun:test';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   clearHarnessEmulatesPostgresSeedProcessCache,
   ensureHarnessEmulatesPostgresSeedBuffer,
-} from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
+} from '@platform/sql-client-harness/boot-harness-emulates-postgres';
 
 function memoryStore(): ObjectStore {
   const files = new Map<string, Uint8Array>();

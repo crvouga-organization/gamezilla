@@ -1,13 +1,13 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
 import { createServer, type Socket } from 'node:net';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
 import {
   connectPostgresProbe,
   isTransientPingError,
-} from '@pkgs/sql-client-postgres-server-ts/ping';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-server/ping';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 // regression: release-schema-probe-connection-reset
 test('a reset during open yields a fresh session for the schema check', async () => {

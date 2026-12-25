@@ -10,11 +10,11 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import type { ItfTrace } from '@pkgs/quint-shared-ts/itf';
-import { decodeItfTrace, renderQuint } from '@pkgs/quint-shared-ts/itf';
-import type { ModelParameters } from '@pkgs/quint-shared-ts/registry';
-import { quintSeed } from '@pkgs/quint-shared-ts/wall';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import type { ItfTrace } from '@platform/quint-shared/itf';
+import { decodeItfTrace, renderQuint } from '@platform/quint-shared/itf';
+import type { ModelParameters } from '@platform/quint-shared/registry';
+import { quintSeed } from '@platform/quint-shared/wall';
 import { cachedQuintDir } from './draw-cache';
 import { instantiatedModelInput } from './model-input';
 import { instantiateModel, modelParameterId } from './model-parameters';

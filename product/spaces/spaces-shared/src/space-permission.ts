@@ -1,19 +1,19 @@
+import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   decideInMutationSnapshot,
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
+} from '@product/permissions-shared/mutation-permission-snapshot';
 import type {
   AppPermission,
   SpacePresenceRole,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type {
-  MutationDb,
-  MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/permission-catalog';
 import { spaceUserEntityId } from './participation-ids';
 import { memberId } from './space-mutation-helpers';
 import { isSpaceHostActor } from './space-participation-policy';

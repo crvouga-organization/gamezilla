@@ -1,5 +1,5 @@
-import { FreshLandingShell } from '@libs/app-root-client-ts/fresh-landing-shell';
-import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
+import { FreshLandingShell } from '@product/app-root-client/fresh-landing-shell';
+import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import type { JSX } from '@solidjs/web';
 import { APP_SUB_CLIENTS } from './app-sub-clients';
 

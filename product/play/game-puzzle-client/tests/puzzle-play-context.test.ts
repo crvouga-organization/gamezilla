@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { puzzlePlayContext } from '@libs/game-puzzle-client-ts/puzzle-play-context';
+import { puzzlePlayContext } from '@product/game-puzzle-client/puzzle-play-context';
 
 // regression: puzzle-player-repeats-shell-way-on
 test('a player is told where it is played and whether the screen offers a way on', () => {

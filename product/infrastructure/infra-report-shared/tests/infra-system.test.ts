@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { drainWorklist } from '@libs/infra-shared-ts/bounded-worklist';
-import {
-  cronText,
-  deliveryActions,
-  deliveryOf,
-} from '@libs/infra-shared-ts/infra-delivery';
-import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
-import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { drainWorklist } from '@product/infra-shared/bounded-worklist';
+import {
+  cronText,
+  deliveryActions,
+  deliveryOf,
+} from '@product/infra-shared/infra-delivery';
+import { buildInfraModel } from '@product/infra-shared/infra-model';
+import { workerAppOf } from '@product/infra-shared/infra-worker-app';
 import * as z from 'zod';
 import { renderInfraMap } from '../src/infra-render';
 import {
@@ -29,7 +29,7 @@ import {
 
 const PKG = workspaceByName(
   readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
-  '@libs/infra-shared-ts'
+  '@product/infra-shared'
 ).directory;
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 
@@ -79,7 +79,7 @@ describe('delivery', () => {
       [
         {
           file: 'x.yml',
-          doc: job('bunx turbo run @libs/infra-server-ts#apply:bootstrap', {
+          doc: job('bunx turbo run @product/infra-server#apply:bootstrap', {
             env: { SECRETS_ENV: 'prd' },
           }),
         },
@@ -125,7 +125,7 @@ describe('delivery workflows', () => {
   test('every infra task a workflow runs resolves to a stack', () => {
     for (const [file, text] of WORKFLOW_TEXTS) {
       for (const m of text.matchAll(
-        new RegExp('@libs/infra-server-ts' + '#((?:apply|drift):[\\w-]+)', 'g')
+        new RegExp('@product/infra-server' + '#((?:apply|drift):[\\w-]+)', 'g')
       )) {
         const task = present(m[1], 'infra task name');
         expect(

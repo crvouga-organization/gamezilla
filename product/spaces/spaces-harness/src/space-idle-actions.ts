@@ -1,7 +1,13 @@
-import { letTimePass, restoreActorConnection } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { IDLE_AFTER_MS } from '@libs/spaces-shared-ts/space-activity';
+import { IDLE_AFTER_MS } from '@product/spaces-shared/space-activity';
+import {
+  letTimePass,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { closeSpaceMembers, openSpaceMembers } from './space-actions';
 import { ownActivityAt } from './space-idle-reads';
 import { activeSpaceVisible } from './spaces-ui-reads';

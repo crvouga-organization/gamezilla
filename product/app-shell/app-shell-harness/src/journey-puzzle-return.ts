@@ -1,16 +1,17 @@
 import { expect } from 'bun:test';
+import { takeSpaceControlIfNeeded } from '@product/app-shell-harness/space-gestures';
 import {
   playNextSolutionMove,
   playWrongPuzzleMove,
-} from '@libs/chess-puzzle-harness-ts/chess-actions';
+} from '@product/chess-puzzle-harness/chess-actions';
 import {
   PUZZLE_MODEL_POOL_IDS,
   preparePuzzleModelPool,
-} from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
+} from '@product/chess-puzzle-harness/puzzle-model-pool';
 import {
   readLocalPuzzleStartLedger,
   useUpPuzzleStartsToday,
-} from '@libs/game-session-harness-ts/puzzle-allowance';
+} from '@product/game-session-harness/puzzle-allowance';
 import {
   isFeedStepperRefused,
   lowerPuzzleFeedOffset,
@@ -18,45 +19,47 @@ import {
   raisePuzzleFeedOffset,
   readFeedOffsetValue,
   savePuzzleFeedSettings,
-} from '@libs/game-session-harness-ts/puzzle-feed';
+} from '@product/game-session-harness/puzzle-feed';
 import {
   isPuzzleAttemptRated,
   readPuzzleBoardPosition,
   readPuzzleHelp,
   readPuzzleOnBoard,
   readPuzzleState,
-} from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-session-harness/puzzle-probe';
 import {
   openPuzzleReviewFromLog,
   readPuzzleReview,
   readPuzzleReviewPosition,
   useReviewControl,
-} from '@libs/game-session-harness-ts/puzzle-review-records';
+} from '@product/game-session-harness/puzzle-review-records';
 import {
   retryGamePuzzle,
   takePuzzleHint,
   takeSecondPuzzleHint,
   waitSolverMayMove,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
   readGameLogRow,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import {
-  dismissSignedIn,
-  signedInToastShown,
-  signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
-import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
-import { takeSpaceControlIfNeeded } from '@libs/runtime-harness-ts/space-gestures';
+} from '@product/game-session-harness/puzzle-stats-records';
 import {
   closeSpaceScreen,
   returnToOwnSpace,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import {
+  dismissSignedIn,
+  signedInToastShown,
+  signInWithGoogle,
+} from '@product/test-world-harness/auth-actions';
+import {
+  actorEmail,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
+import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
 import { existing } from './journey-account';
 import { chess, type Device, device, newSpace } from './journey-app';
 import { openPuzzles, solve, solving } from './journey-play';

@@ -9,15 +9,16 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
-      - 'libs/*-client-ts/src/**'
-      - 'pkgs/*-client-ts/src/**'
-      - 'pkgs/*-client-ts/*.css'
-      - 'apps/*-client-ts/src/**'
-      - 'pkgs/ui-root-harness-ts/storybook/**'
-      - 'pkgs/ui-root-harness-ts/scripts/storybook-*.ts'
-      - 'pkgs/ui-quality-shared-ts/**'
-      - 'pkgs/ui-root-shared-ts/src/**'
-      - 'pkgs/ui-quality-harness-ts/**'
+      - 'product/*/*-client/src/**'
+      - 'product/games/*/*-client/src/**'
+      - 'platform/*/*-client/src/**'
+      - 'platform/*/*-client/*.css'
+      - 'apps/client/src/**'
+      - 'product/developer-tools/storybook-harness/storybook/**'
+      - 'product/developer-tools/storybook-harness/scripts/storybook-*.ts'
+      - 'product/developer-tools/ui-quality-shared/**'
+      - 'platform/ui/ui-shared/src/**'
+      - 'product/developer-tools/ui-quality-harness/**'
       - '.github/workflows/ui-quality.yml'
   merge_group:
     types: [checks_requested]
@@ -158,13 +159,13 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/vision
       - name: Restore cached UIClip text ONNX
         id: text-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/text
       - name: Build static Storybook
         run: bun run storybook:build
       - name: Verify Storybook coverage
@@ -175,34 +176,34 @@ jobs:
             git diff --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/ui-changes"
             args+=(--changed-list "$RUNNER_TEMP/ui-changes")
           fi
-          bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts "${args[@]}"
+          bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts "${args[@]}"
       - name: Precompute UIClip prompt embeddings and manifest
         run: |
           args=(--scope "$UICLIP_SCOPE")
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            args+=(--changed-list pkgs/ui-root-harness-ts/.cache/affected-stories.nul)
+            args+=(--changed-list product/developer-tools/storybook-harness/.cache/affected-stories.nul)
           fi
           if [[ -n "$UICLIP_PATTERN" ]]; then
             args+=(--pattern "$UICLIP_PATTERN")
           fi
-          bun run pkgs/ui-quality-harness-ts/scripts/prepare.ts "${args[@]}"
+          bun run product/developer-tools/ui-quality-harness/scripts/prepare.ts "${args[@]}"
       - name: Save cached UIClip vision ONNX
         if: steps.vision-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/vision
       - name: Save cached UIClip text ONNX
         if: steps.text-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/text
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/text
       - name: Size parallel shard matrix from runner headroom
         id: size
         run: >-
-          bun run pkgs/ui-quality-harness-ts/scripts/ci-size.ts
-          --manifest pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+          bun run product/developer-tools/ui-quality-harness/scripts/ci-size.ts
+          --manifest product/developer-tools/ui-quality-harness/.cache/uiclip/manifest.json
           --max-shards "$UICLIP_MAX_SHARDS"
           --run-snapshot "$RUNNER_TEMP/ui-runs.json"
           --run-id "$GITHUB_RUN_ID"
@@ -210,8 +211,8 @@ jobs:
       - name: Pack Storybook bundle and manifest for shards
         run: >-
           tar -cf -
-          pkgs/ui-root-harness-ts/.cache/storybook
-          pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json
+          product/developer-tools/storybook-harness/.cache/storybook
+          product/developer-tools/ui-quality-harness/.cache/uiclip/manifest.json
           | gzip -1 > "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
       - name: Upload shard input bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -255,7 +256,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/models/vision
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/vision
       - name: Download shard input bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -265,19 +266,19 @@ jobs:
         run: tar -xzf "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
       - name: Capture screenshots and score with UIClip ONNX
         run: >-
-          bun run pkgs/ui-quality-harness-ts/scripts/shard.ts
+          bun run product/developer-tools/ui-quality-harness/scripts/shard.ts
           --shard "$UICLIP_SHARD"
           --concurrency "$UICLIP_PAGE_CONCURRENCY"
           --batch-size 24
           --thumbnails 16
-          --save-screenshots pkgs/ui-quality-harness-ts/.cache/uiclip/shards/screens
+          --save-screenshots product/developer-tools/ui-quality-harness/.cache/uiclip/shards/screens
       - name: Upload shard scores and worst thumbnails
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           compression-level: 0
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/shards
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/shards
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -307,22 +308,22 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-*
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/shards-in
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
       - name: Restore main branch UIClip baseline
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
           restore-keys: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/baseline
       - name: Merge shards and publish UI quality summary
         env:
           INVENTORY: ${{ needs.ui-quality-prepare.outputs.inventory }}
         run: >-
-          bun run pkgs/ui-quality-harness-ts/scripts/report-cli.ts
+          bun run product/developer-tools/ui-quality-harness/scripts/report-cli.ts
           --expected-inventory "$INVENTORY"
-          --shards-dir pkgs/ui-quality-harness-ts/.cache/uiclip/shards-in
-          --out-dir pkgs/ui-quality-harness-ts/.cache/uiclip/report
-          --baseline pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
+          --shards-dir product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
+          --out-dir product/developer-tools/ui-quality-harness/.cache/uiclip/report
+          --baseline product/developer-tools/ui-quality-harness/.cache/uiclip/baseline/baseline.json
           --sha "$GITHUB_SHA"
           --summary-file "$GITHUB_STEP_SUMMARY"
       - name: Require all UI shards and the complete report
@@ -334,7 +335,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PREPARE" == success && "$SHARDS" == success ]]
-          test -s pkgs/ui-quality-harness-ts/.cache/uiclip/report/baseline.json
+          test -s product/developer-tools/ui-quality-harness/.cache/uiclip/report/baseline.json
       - name: Verify all stories for ${{ github.event_name }} at ${{ github.sha }}
         if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         env:
@@ -345,7 +346,7 @@ jobs:
           [[ "$UICLIP_SCOPE" == all && -z "$UICLIP_PATTERN" ]]
           [[ "$SCENARIOS" =~ ^[1-9][0-9]*$ && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           total=$(jq -er 'select(type=="array" and length>0 and length<=18 and .==[range(1;length+1)]) | length' <<< "$EXPECTED")
-          cd pkgs/ui-quality-harness-ts/.cache/uiclip/shards-in
+          cd product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
           for ((i=1; i<=total; i++)); do
             test -s "ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json"
           done
@@ -353,7 +354,7 @@ jobs:
         env:
           EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}
         run: |
-          report=pkgs/ui-quality-harness-ts/.cache/uiclip/report/report.json
+          report=product/developer-tools/ui-quality-harness/.cache/uiclip/report/report.json
           jq '{totalScreens, errorCount, totalViolations, totalFixtureWarnings,
             unique: ([.results[].key] | unique | length),
             violations: ([.results[] | .key as $key | .violations[] | {key: $key, rule, detail}]
@@ -365,22 +366,22 @@ jobs:
       - name: Update main baseline cache
         if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         run: |
-          cache=pkgs/ui-quality-harness-ts/.cache/uiclip
+          cache=product/developer-tools/ui-quality-harness/.cache/uiclip
           mkdir -p "$cache/baseline/screens"
           find "$cache/shards-in" -type f -path '*/screens/*.png' -exec cp -t "$cache/baseline/screens" {} +
-          cp pkgs/ui-quality-harness-ts/.cache/uiclip/report/baseline.json pkgs/ui-quality-harness-ts/.cache/uiclip/baseline/baseline.json
+          cp product/developer-tools/ui-quality-harness/.cache/uiclip/report/baseline.json product/developer-tools/ui-quality-harness/.cache/uiclip/baseline/baseline.json
       - name: Save updated main baseline
         if: success() && github.ref == 'refs/heads/main' && env.UICLIP_PATTERN == '' && needs.ui-quality-shard.result == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/baseline
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/baseline
       - name: Retain UI quality report and thumbnails
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: pkgs/ui-quality-harness-ts/.cache/uiclip/report
+          path: product/developer-tools/ui-quality-harness/.cache/uiclip/report
           retention-days: 3
           overwrite: true
           include-hidden-files: true

@@ -1,9 +1,9 @@
-import type { SchemaField } from '@libs/profile-shared-ts/dicebear-schema';
+import type { SchemaField } from '@product/profile-shared/dicebear-schema';
 import {
   getDefaultOptionsFromSchema,
   getFieldsForStyle,
-} from '@libs/profile-shared-ts/dicebear-schema';
-import type { AvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-schema';
+import type { AvatarStyle } from '@product/profile-shared/dicebear-styles';
 
 export function buildThumbnailEnumOptions(
   style: AvatarStyle,

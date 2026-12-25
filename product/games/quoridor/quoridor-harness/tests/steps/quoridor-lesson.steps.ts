@@ -2,16 +2,16 @@ import { expect } from 'bun:test';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-navigation';
 import {
   movePracticePawn,
   openFirstPracticeLesson,
   practiceMoveFinished,
   practiceOpening,
-} from '@libs/quoridor-harness-ts/quoridor-lesson-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/quoridor-harness/quoridor-lesson-actions';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function chooseClassic(w: HarnessWorld, actor: string) {
   await w.s.apply(startSpace, actor);

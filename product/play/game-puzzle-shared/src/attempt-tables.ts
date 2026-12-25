@@ -1,4 +1,4 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 
 const puzzleContentAttempts = defineTable({
   domain: 'puzzle_content',

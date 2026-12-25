@@ -6,13 +6,13 @@ import { parseArgs } from 'node:util';
 import {
   FINDINGS_SCHEMA,
   FINDINGS_VERSION,
-} from '@libs/exploratory-findings-server-ts/findings-file';
+} from '@product/exploratory-findings-server/findings-file';
 import {
   knownTargets,
   selected,
-} from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { currentCommit } from '@libs/scenario-player-harness-ts/checkout';
+} from '@product/exploratory-testing-harness/catalog-targets';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { currentCommit } from '@product/scenario-player-harness/checkout';
 import * as z from 'zod';
 import type { DetectionReport } from './detection-report';
 import { isWholeAndSound, plantedDefect } from './detection-report';

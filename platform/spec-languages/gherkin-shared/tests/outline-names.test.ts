@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { checkSpecs } from '@pkgs/gherkin-shared-ts/check';
-import { extractSteps } from '@pkgs/gherkin-shared-ts/extract';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { parameterTypeRegistryFrom } from '@pkgs/gherkin-shared-ts/registry';
+import { checkSpecs } from '@platform/gherkin-shared/check';
+import { extractSteps } from '@platform/gherkin-shared/extract';
+import { parseFeature } from '@platform/gherkin-shared/parse';
+import { parameterTypeRegistryFrom } from '@platform/gherkin-shared/registry';
 
 const SOURCE = `@domain:release
 Feature: Release

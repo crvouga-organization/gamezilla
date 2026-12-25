@@ -1,11 +1,11 @@
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CrownIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { CrownIcon } from '@platform/ui-client/icons';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { useSurfaceStackOptional } from '@platform/ui-client/surface-stack';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

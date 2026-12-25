@@ -9,7 +9,7 @@ import {
   literal,
   objectOf,
   parseChecked,
-} from '@libs/tools-harness-ts/checked-shape';
+} from '@platform/workspace-cli-harness/checked-shape';
 
 export type CommitRecord = {
   readonly sha: string;

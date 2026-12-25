@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { isNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
+import type { Message } from '@platform/message-shared/message';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 import {
   AddOne,
   ClaimRoom,
@@ -13,11 +13,11 @@ import {
   StartMatch,
   TakeOne,
   TurnAway,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { SealNote } from '@pkgs/room-root-harness-ts/game-room-notes';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import type { LogEntry, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-harness/game-room';
+import { SealNote } from '@platform/room-harness/game-room-notes';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import type { LogEntry, RoomState } from '@platform/room-shared/types';
 import { FORMAL_DIR } from './formal-tools';
 import {
   anything,

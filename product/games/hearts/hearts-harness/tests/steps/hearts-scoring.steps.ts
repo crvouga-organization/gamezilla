@@ -1,21 +1,21 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { playDealsLastCard } from '@libs/hearts-harness-ts/hearts-actions';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { playDealsLastCard } from '@product/hearts-harness/hearts-actions';
 import {
   fiveDealsScored,
   sixthDealButLastCard,
-} from '@libs/hearts-harness-ts/hearts-five-deals';
+} from '@product/hearts-harness/hearts-five-deals';
 import {
   southVictory,
   thirdDealLastCard,
-} from '@libs/hearts-harness-ts/hearts-later-deals';
+} from '@product/hearts-harness/hearts-later-deals';
 import {
   NORTH_MOON_TABLE,
   NORTH_TWENTY_FIVE_TABLE,
   SOUTH_SIXTEEN_TABLE,
-} from '@libs/hearts-harness-ts/hearts-tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-tables';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   cardsHeldBy,
   deciding,

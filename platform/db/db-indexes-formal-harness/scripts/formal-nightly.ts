@@ -2,11 +2,11 @@
 import {
   checkHolds,
   TLA_CHECKS,
-} from '@pkgs/db-indexes-formal-harness-ts/tla-checks';
+} from '@platform/db-indexes-formal-harness/tla-checks';
 import {
   NIGHTLY_TLC_TIMEOUT_MS,
   runTlc,
-} from '@pkgs/db-indexes-formal-harness-ts/tlc';
+} from '@platform/db-indexes-formal-harness/tlc';
 
 function runCheck(check: (typeof TLA_CHECKS)[number]): boolean {
   const run = runTlc(check.config, NIGHTLY_TLC_TIMEOUT_MS);

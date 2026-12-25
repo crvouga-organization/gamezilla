@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { canSubscribeToTopic, userTopic } from '@libs/sub-shared-ts/sync';
+import {
+  canSubscribeToTopic,
+  userTopic,
+} from '@product/app-module-shared/sync';
 
 const bob = { actorId: 'bob' };
 

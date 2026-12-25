@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { installDebugRecording } from '@pkgs/feedback-client-ts/debug-recording';
-import { BugReportStorage } from '@pkgs/feedback-client-ts/storage';
-import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { installDebugRecording } from '@product/feedback-client/debug-recording';
+import { BugReportStorage } from '@product/feedback-client/storage';
+import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
 
 test('startup reference reaches durable feedback trail without telemetry', async () => {
   const { clock, timers } = createHarnessClock();

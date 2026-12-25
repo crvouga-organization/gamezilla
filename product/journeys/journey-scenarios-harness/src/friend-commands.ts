@@ -4,15 +4,15 @@ import {
   declineFriendRequest,
   removeFriend,
   unblockFriend,
-} from '@libs/friends-harness-ts/friends-actions';
-import { showKnownPerson } from '@libs/friends-harness-ts/known-person-view';
+} from '@product/friends-harness/friends-actions';
+import { showKnownPerson } from '@product/friends-harness/known-person-view';
 import {
   blockPerson,
   openPersonFromSearch,
   sendRequestFromProfile,
-} from '@libs/friends-harness-ts/person-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@product/friends-harness/person-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import type { Begun } from './belief';
 import { begun } from './belief';
 import type { Device, Person } from './cast';

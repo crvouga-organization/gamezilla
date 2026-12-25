@@ -1,15 +1,15 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { simulationExecutionSchema } from '@libs/game-matchmaking-shared-ts/simulation-execution';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   assertGameSides,
   type BotDifficulty,
   GAME_SIDES,
   type GameSide,
   requireTwoPlayerSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import { simulationExecutionSchema } from '@product/game-matchmaking-shared/simulation-execution';
 import * as z from 'zod';
 
 export const GAME_SESSION_SIDES = GAME_SIDES;

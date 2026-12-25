@@ -1,17 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { PADDLE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
-import type {
-  SubscriptionProviderEnv,
-  SubscriptionProviderModule,
-} from '@pkgs/billing-root-shared-ts/provider-module';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   APPLE_SUBSCRIPTION_PROVIDER,
   GOOGLE_SUBSCRIPTION_PROVIDER,
-} from '@pkgs/billing-store-server-ts/provider-modules';
-import { STRIPE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+} from '@platform/payments-app-stores-server/provider-modules';
+import { PADDLE_SUBSCRIPTION_PROVIDER } from '@platform/payments-paddle-shared/provider-module';
+import type {
+  SubscriptionProviderEnv,
+  SubscriptionProviderModule,
+} from '@platform/payments-shared/provider-module';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import { STRIPE_SUBSCRIPTION_PROVIDER } from '@platform/payments-stripe-server/provider-module';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
 
 export const SUBSCRIPTION_PROVIDER_MODULES: readonly SubscriptionProviderModule[] =
   [

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
 import { applyMutation, openFriendsDb } from './friendship-harness';
 
 async function setup() {

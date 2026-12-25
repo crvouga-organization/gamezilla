@@ -4,24 +4,24 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/billing-shared-ts#src",
-        "@libs/friends-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@libs/spaces-client-ts#src",
-        "@libs/spaces-device-shared-ts#src",
-        "@libs/spaces-server-ts#src",
-        "@libs/spaces-shared-ts#src",
-        "@libs/sub-shared-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src",
-        "@pkgs/room-adapter-memory-shared-ts#src",
-        "@pkgs/room-root-server-ts#src",
-        "@pkgs/room-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src"
+        "@platform/clock-shared#src",
+        "@platform/message-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-adapter-memory-shared#src",
+        "@platform/room-server#src",
+        "@platform/room-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@product/app-module-shared#src",
+        "@product/billing-shared#src",
+        "@product/friends-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-client#src",
+        "@product/spaces-device-shared#src",
+        "@product/spaces-server#src",
+        "@product/spaces-shared#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

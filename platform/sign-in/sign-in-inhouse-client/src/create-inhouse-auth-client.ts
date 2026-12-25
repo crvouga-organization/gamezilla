@@ -1,16 +1,16 @@
-import type { BearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { IDP_PROVIDER_LABEL } from '@pkgs/auth-inhouse-shared-ts/provider-label';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
 import type {
   AuthClientPort,
   GetFreshTokenOptions,
-} from '@pkgs/auth-root-shared-ts/auth-client-port';
+} from '@platform/sign-in-shared/auth-client-port';
 import type {
   AuthSessionState,
   AuthSessionStore,
-} from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { AUTH_SESSION_INITIAL } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+} from '@platform/sign-in-shared/auth-session-state';
+import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
 import { apiUrl, sessionBodyOf, toVerified } from './auth-client-http';
 import { createLinkingOps } from './auth-client-linking';
 import type { AuthClientAdapterConfig, SignInCtx } from './auth-client-oauth';

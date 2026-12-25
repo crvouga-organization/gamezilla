@@ -1,14 +1,14 @@
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   type AppendPuzzleInteractionInput,
   appendPuzzleInteractionMutation,
-} from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
+} from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import {
   PUZZLE_INTERACTION_KIND,
   type PuzzleOutcomeKind,
-} from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/game-puzzle-shared/interaction-entities';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 
 import type { AcceptedMove } from './recover-puzzle-moves';
 

@@ -1,12 +1,12 @@
-import { userTopic } from '@libs/sub-shared-ts/sync';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   type TopicMap,
   type TopicMapCtx,
   topicsFromWriteCapture,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/topic-map';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import { userTopic } from '@product/app-module-shared/sync';
 
 export async function outboxNotificationTopics(args: {
   topicMap: TopicMap | undefined;

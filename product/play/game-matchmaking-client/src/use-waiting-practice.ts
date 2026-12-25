@@ -1,6 +1,6 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
+import { useRandom } from '@platform/uuid-client/solid';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

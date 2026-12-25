@@ -1,15 +1,15 @@
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import type {
-  HarnessBillingProvider,
-  HarnessBillingProviders,
-} from '@libs/harness-ts/billing';
-import { openHarnessBillingProviders } from '@libs/harness-ts/billing';
+import { openMemorySqliteStorage } from '@platform/sync-engine-harness/memory-sqlite-storage';
 import {
   createNotificationGate,
   SUPPRESS_EVERY_NOTIFICATION,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { openMemorySqliteStorage } from '@pkgs/sync-engine-harness-ts/memory-sqlite-storage';
+} from '@platform/test-runtime-shared/notification-policy';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import type {
+  HarnessBillingProvider,
+  HarnessBillingProviders,
+} from '@product/test-world-harness/billing';
+import { openHarnessBillingProviders } from '@product/test-world-harness/billing';
 
 export const PROVIDER_IDS = ['stripe', 'stripe-second'] as const;
 

@@ -1,24 +1,24 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
-    "!**/apps/product-api-ts/src/product-server.ts",
-    "!**/apps/product-api-ts/src/pubsub-hub.ts",
-    "!**/apps/product-api-ts/src/worker-telemetry.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
-    "!**/apps/product-api-ts/src/product-server.ts",
-    "!**/apps/product-api-ts/src/pubsub-hub.ts",
-    "!**/apps/product-api-ts/src/worker-telemetry.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-billing-vendor.grit": [
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
-    "!**/apps/product-api-ts/src/room.ts",
-    "!**/apps/product-api-ts/src/pubsub-hub.ts",
-    "!**/apps/product-api-ts/src/product-server.ts",
-    "!**/apps/product-api-ts/src/worker-telemetry.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/apps/api/src/room.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-no-worker-runtime.grit": [
-    "!**/apps/product-api-ts/src/room.ts",
-    "!**/apps/product-api-ts/src/pubsub-hub.ts",
-    "!**/apps/product-api-ts/src/product-server.ts",
-    "!**/apps/product-api-ts/src/worker-telemetry.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/apps/api/src/room.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
   ]
 }

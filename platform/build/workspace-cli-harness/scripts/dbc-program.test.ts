@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import ts from 'typescript';
 import { analyzePackageTypes } from './dbc-program';
 import { asksForTypes } from './dbc-type-check';

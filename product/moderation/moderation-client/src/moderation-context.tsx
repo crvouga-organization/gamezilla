@@ -1,5 +1,5 @@
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
+import type { AppModeration } from '@product/moderation-shared/policy';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

@@ -1,15 +1,12 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { ChevronLeftIcon, ChevronRightIcon } from '@platform/ui-client/icons';
 import {
   GameMoveList,
   type GameMoveListEntry,
-} from '@pkgs/game-ui-client-ts/game-move-list';
-import { MoveStrip } from '@pkgs/game-ui-client-ts/move-strip';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@product/game-ui-client/game-move-list';
+import { MoveStrip } from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

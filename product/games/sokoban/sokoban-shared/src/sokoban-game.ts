@@ -1,4 +1,4 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { relayRoom } from './relay-room';
 import { sokobanPuzzleContent } from './sokoban-puzzle-content';
 

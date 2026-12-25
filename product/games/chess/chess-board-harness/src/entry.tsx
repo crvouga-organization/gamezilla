@@ -1,19 +1,19 @@
 // @io-wall-ok clock timers
 import { setupI18n } from '@lingui/core';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
 import {
   BoardScenario,
   createWallMotionEnvironment,
-} from '@pkgs/chess-board-root-client-ts/testing';
+} from '@product/chess-board-client/testing';
 import {
   mountBoardSubject,
   openBoardDocument,
-} from '@pkgs/chess-board-root-client-ts/testing/browser';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
+} from '@product/chess-board-client/testing/browser';
+import type { ChessBoardProps } from '@product/chess-board-client/testing/evidence';
+import type { Square } from '@product/chess-board-core-shared/types';
 import { createRoot, createSignal, Show } from 'solid-js';
 import { ChessBoardBenchPage } from './chess-board-bench-page';
 import { INITIAL } from './positions';

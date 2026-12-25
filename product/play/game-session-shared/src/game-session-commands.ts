@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   type Message,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import * as z from 'zod';
 import { gameSessionAbsenceSchema } from './game-session-absence';
 import type { GameSessionChoice } from './game-session-choice';

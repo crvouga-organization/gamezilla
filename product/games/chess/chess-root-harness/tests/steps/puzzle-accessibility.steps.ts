@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
-import type { PuzzleHeard } from '@libs/chess-puzzle-harness-ts/puzzle-keyboard';
+import type { PuzzleHeard } from '@product/chess-puzzle-harness/puzzle-keyboard';
 import {
   listenToTheApp,
   playPuzzleMoveWithKeyboard,
   readPuzzleHeard,
-} from '@libs/chess-puzzle-harness-ts/puzzle-keyboard';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/chess-puzzle-harness/puzzle-keyboard';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { SETTLE_MS, uciOf, waitSolverToMove } from './puzzle-world';
 
 async function hears(

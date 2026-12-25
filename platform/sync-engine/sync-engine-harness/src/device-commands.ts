@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { isDbOpen } from './invariants';
 import { SPACE_MEMBERSHIP_SESSION } from './membership-query';
 import { colourNote, tagNote } from './note-details';

@@ -4,7 +4,7 @@ import {
   type HarnessIdp,
   harnessAppleClientKeys,
   harnessIdpAccountId,
-} from '@libs/harness-ts/idp';
+} from '@product/test-world-harness/idp';
 
 async function providers() {
   return createHarnessIdps({

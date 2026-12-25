@@ -1,8 +1,8 @@
-import { PropertyViolation } from '@pkgs/harness-root-shared-ts/checkpoint';
-import type { DecisionPlan } from '@pkgs/harness-root-shared-ts/decisions';
-import { NO_DECISIONS } from '@pkgs/harness-root-shared-ts/decisions';
-import type { RunEvidence } from '@pkgs/harness-root-shared-ts/evidence';
-import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
+import { PropertyViolation } from '@platform/test-runtime-shared/checkpoint';
+import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
+import { NO_DECISIONS } from '@platform/test-runtime-shared/decisions';
+import type { RunEvidence } from '@platform/test-runtime-shared/evidence';
+import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import type { FailureSite, ScenarioFailure, Verdict } from './failure';
 import { describeFailure, JudgedError } from './failure';
 import { decisionFeatures, faultFeatures } from './features';

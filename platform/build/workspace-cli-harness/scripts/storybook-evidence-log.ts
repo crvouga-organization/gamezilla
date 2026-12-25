@@ -4,7 +4,7 @@ import { jsonField } from './json-fields';
 import { decodeBaselineLog, encodeBaselineLog } from './storybook-baseline-log';
 
 export const STORYBOOK_RESULTS =
-  'pkgs/ui-root-harness-ts/.cache/storybook-test-results/';
+  'product/developer-tools/storybook-harness/.cache/storybook-test-results/';
 export const EVIDENCE_MANIFEST = `${STORYBOOK_RESULTS}relay-manifest.json`;
 
 const FILE_LIMIT = 20 * 1024 * 1024;

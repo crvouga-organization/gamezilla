@@ -1,24 +1,24 @@
-import { StartPuzzlePlay } from '@libs/game-puzzle-shared-ts/play-messages';
-import {
-  PUZZLE_SESSIONS,
-  puzzleSessionCommandPermission,
-} from '@libs/game-puzzle-shared-ts/puzzle-sessions';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { rulesTrail } from '@libs/game-session-harness-ts/game-puzzle-trails';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { mergeGameRouterEntries } from '@libs/spaces-shared-ts/game';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { createComposedMessageRouter } from '@pkgs/message-shared-ts/router';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { createComposedMessageRouter } from '@platform/message-shared/router';
 import type {
   HandleResult,
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { StartPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
+import {
+  PUZZLE_SESSIONS,
+  puzzleSessionCommandPermission,
+} from '@product/game-puzzle-shared/puzzle-sessions';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
+import { rulesTrail } from '@product/game-session-harness/game-puzzle-trails';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { mergeGameRouterEntries } from '@product/spaces-shared/game';
 import { CONFORMANCE_GAMES } from '../../conformance-world';
 
 const session = PUZZLE_SESSIONS.bind(

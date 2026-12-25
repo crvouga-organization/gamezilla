@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import { createSqliteDevice } from '../src/sqlite-device';
 
 const NAMES = sql<{ name: string }>`SELECT name FROM notes ORDER BY name`;

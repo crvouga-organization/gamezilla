@@ -1,7 +1,7 @@
 import type {
   CatalogueLoadRow,
   CatalogueSourceOffer,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
+} from '@product/puzzle-import-shared/catalogue-load';
 import { createMemo } from 'solid-js';
 import type {
   CatalogueLoad,

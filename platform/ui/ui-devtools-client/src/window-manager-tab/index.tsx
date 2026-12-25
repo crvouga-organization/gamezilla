@@ -1,13 +1,13 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { windowPanels } from '@pkgs/ui-devtools-shared-ts/window-layout';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { iconPixels } from '@platform/ui-client/create-icon';
+import { XIcon } from '@platform/ui-client/icons';
+import { windowPanels } from '@platform/ui-devtools-shared/window-layout';
 import {
   WINDOW_TAB_KEYSHORTCUTS,
   windowFlatTabKeyCommand,
   windowTabKeyCommand,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-keyboard';
-import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-devtools-shared/window-layout-keyboard';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createEffect, dynamicComponent, Show, untrack } from 'solid-js';

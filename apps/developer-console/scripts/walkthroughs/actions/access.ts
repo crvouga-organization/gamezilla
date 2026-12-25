@@ -1,21 +1,21 @@
+import { expect } from '@playwright/test';
 import {
   openTab,
   stopActiveSpace,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
-import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+} from '@product/app-shell-harness/journey-gestures';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { accounts, authenticate, open } from './people';
 import { host, join, presence } from './play';
 import { hosting } from './variants';

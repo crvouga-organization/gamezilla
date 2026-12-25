@@ -1,17 +1,17 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary.grit": [
-    "!**/libs/billing-server-ts/src/**",
-    "!**/libs/billing-server-ts/tests/**",
-    "!**/libs/billing-server-ts/scripts/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing/billing-server/src/**",
+    "!**/product/billing/billing-server/tests/**",
+    "!**/product/billing/billing-server/scripts/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary-string.grit": [
-    "!**/libs/billing-server-ts/src/**",
-    "!**/libs/billing-server-ts/tests/**",
-    "!**/libs/billing-server-ts/scripts/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing/billing-server/src/**",
+    "!**/product/billing/billing-server/tests/**",
+    "!**/product/billing/billing-server/scripts/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
-    "!**/libs/billing-server-ts/src/**",
-    "!**/libs/billing-server-ts/tests/**",
-    "!**/libs/billing-server-ts/scripts/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing/billing-server/src/**",
+    "!**/product/billing/billing-server/tests/**",
+    "!**/product/billing/billing-server/scripts/**"
   ]
 }

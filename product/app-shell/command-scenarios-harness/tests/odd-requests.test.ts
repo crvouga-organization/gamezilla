@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import { present } from '@platform/assert-shared/present';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
 import { COMMANDS, commandNamed, fieldsIn } from '../src/commands';

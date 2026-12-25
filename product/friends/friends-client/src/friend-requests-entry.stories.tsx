@@ -1,8 +1,8 @@
-import { seedFriends } from '@libs/spaces-client-ts/example-friendships.example';
+import { seedFriends } from '@product/spaces-client/example-friendships.example';
 import {
   JORDAN,
   seedPeople,
-} from '@libs/spaces-client-ts/example-people.example';
+} from '@product/spaces-client/example-people.example';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendRequestsEntry } from './friend-requests-entry';

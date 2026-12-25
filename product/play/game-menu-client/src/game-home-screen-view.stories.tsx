@@ -1,5 +1,5 @@
-import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { ResumeGame } from '@product/game-ui-client/return-to-game';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, within } from 'storybook/test';

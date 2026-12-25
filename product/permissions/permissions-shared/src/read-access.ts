@@ -1,17 +1,17 @@
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import type { ClientConfigDbRow } from '@libs/app-config-shared-ts/parse-client-config';
-import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
+import type { Facts } from '@platform/policy-shared/facts';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
 import {
   getRequestReadScope,
   type RequestReadScope,
   requestReadSharing,
   requestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import type { ClientConfigDbRow } from '@product/app-config-shared/parse-client-config';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
 import type { SubscriptionRow } from './access-facts';
 import { governingSubscription, resolveAccessFacts } from './access-facts';
 import { parsePermissionPolicy } from './parse-permission-policy';

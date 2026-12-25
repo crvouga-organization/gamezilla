@@ -1,5 +1,5 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 export const BILLING_TOPIC_MAP = {
   billing_cancellation_feedback: {

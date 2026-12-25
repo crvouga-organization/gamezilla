@@ -2,9 +2,9 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import { testContext } from './critical-test-context';
 import { count, flag, fraction, list, record, text } from './factory-samples';
 

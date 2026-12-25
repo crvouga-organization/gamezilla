@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ColdSpacesShell } from '@libs/app-root-client-ts/cold-spaces-shell';
-import { createTimerAnimationFramePort } from '@libs/app-root-client-ts/in-memory-client-ports';
-import { FreshLandingHome } from '@libs/runtime-client-ts/fresh-landing-home';
-import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ColdSpacesShell } from '@product/app-root-client/cold-spaces-shell';
+import { createTimerAnimationFramePort } from '@product/app-root-client/in-memory-client-ports';
+import { FreshLandingHome } from '@product/app-shell-client/fresh-landing-home';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

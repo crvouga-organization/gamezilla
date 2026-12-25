@@ -1,10 +1,10 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import type { KvStateCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { useClock } from '@platform/clock-client/solid';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { KvStateCodec } from '@platform/kv-shared/kv-state-codec';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createLogger } from '@platform/logger-shared/logger';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

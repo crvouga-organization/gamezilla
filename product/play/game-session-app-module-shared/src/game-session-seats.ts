@@ -1,15 +1,15 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import sql, { join } from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import type {
   GameSession,
   GameSessions,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionUnderWay } from '@libs/game-session-shared-ts/game-session-state';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@product/game-session-shared/game-session-state';
+import { gameSessionUnderWay } from '@product/game-session-shared/game-session-state';
 import * as z from 'zod';
 
 const gameSessionSeats = defineTable({

@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { GameFeedback } from '@pkgs/game-sensory-client-ts/feedback';
-import { SoundEngineContext } from '@pkgs/sounds-client-ts/contexts';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { createSoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SoundEngineContext } from '@platform/sounds-client/contexts';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import { createSoundEngine } from '@platform/sounds-shared/sound-engine';
+import { GameFeedback } from '@product/game-sensory-client/feedback';
 import {
   useGameAmbience,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/turn-game-client/game-cue-port';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

@@ -1,20 +1,20 @@
-import {
-  type MatchmakingStatsResult,
-  matchmakingStats,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { t } from '@lingui/core/macro';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
-} from '@pkgs/sync-engine-client-ts/query-region';
+} from '@platform/sync-engine-client/query-region';
+import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import {
+  type MatchmakingStatsResult,
+  matchmakingStats,
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

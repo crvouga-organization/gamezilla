@@ -1,34 +1,34 @@
+import { t } from '@lingui/core/macro';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import { useParticipant } from '@product/game-ui-client/participants';
+import {
+  type DealAction,
+  HeartsDeal,
+  type Passing,
+} from '@product/hearts-board-client/deal';
 import {
   type Card,
   isCard,
   parseCards,
   writeCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
-import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
+} from '@product/hearts-shared/hearts-cards';
+import { cardsPerPass } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
   passDirection,
   positionRules,
   seatOfSide,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   canClaimRemainingTricks,
   legalCards,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { t } from '@lingui/core/macro';
-import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
-import {
-  type DealAction,
-  HeartsDeal,
-  type Passing,
-} from '@pkgs/hearts-board-client-ts/deal';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  GAME_SIDES,
-  type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-tricks';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import {

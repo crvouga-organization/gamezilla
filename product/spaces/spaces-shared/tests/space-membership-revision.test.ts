@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { MemberLeft } from '@libs/spaces-shared-ts/space-log-messages';
-import { spaceSeatMemberIds } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { MemberLeft } from '@product/spaces-shared/space-log-messages';
+import { spaceSeatMemberIds } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 
 type Change = Parameters<typeof ApplySpaceMembership>[0];
 

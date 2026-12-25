@@ -1,5 +1,5 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { SYNC_TARGET } from '@pkgs/sync-engine-harness-ts/system';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { SYNC_TARGET } from '@platform/sync-engine-harness/system';
 
 exploratorySuite([SYNC_TARGET], {
   seed: 'pull-request',

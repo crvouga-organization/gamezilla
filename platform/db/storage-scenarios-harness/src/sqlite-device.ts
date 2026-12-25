@@ -1,7 +1,7 @@
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { Schedule } from './postgres-cluster';
 
 export const LOCKED =

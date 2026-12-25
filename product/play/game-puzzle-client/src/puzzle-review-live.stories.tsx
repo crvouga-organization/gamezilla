@@ -1,8 +1,8 @@
-import { PuzzleReviewAttr } from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { PuzzleReviewAttr } from '@product/game-puzzle-shared/puzzle-review-selection';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';

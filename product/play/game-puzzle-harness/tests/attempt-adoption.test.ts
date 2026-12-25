@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { observeAttemptAdoption } from '@libs/game-puzzle-harness-ts/attempt-adoption-actions';
-import { arrangePersonalAttempt } from '@libs/game-puzzle-harness-ts/attempt-fixtures';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { observeAttemptAdoption } from '@product/game-puzzle-harness/attempt-adoption-actions';
+import { arrangePersonalAttempt } from '@product/game-puzzle-harness/attempt-fixtures';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 
 // regression: puzzle-position-saved-before-head-adopted
 test('a move played before its saved head is displayed continues from that head', async () => {

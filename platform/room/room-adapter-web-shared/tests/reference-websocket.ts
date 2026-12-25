@@ -1,8 +1,8 @@
 // @io-wall-ok network
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock } from '@platform/clock-shared/types';
+import { WebSocketRoomTransport } from '@platform/room-adapter-web-shared/websocket-transport';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 
 export class Socket {
   static readonly OPEN = 1;

@@ -1,11 +1,11 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   DealtHandsRules,
   GameBots,
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import * as z from 'zod';
 
 const SIDES = ['white', 'black', 'red', 'blue'] as const;

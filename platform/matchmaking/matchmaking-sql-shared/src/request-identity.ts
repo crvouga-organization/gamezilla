@@ -1,6 +1,6 @@
-import type { OwnerRequest } from '@pkgs/matchmaking-root-shared-ts/identity';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { OwnerRequest } from '@platform/matchmaking-shared/identity';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { isRecord } from './wire-values';
 
 export async function isRequestIdReused(

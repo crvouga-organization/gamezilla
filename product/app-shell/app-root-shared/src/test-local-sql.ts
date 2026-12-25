@@ -1,13 +1,13 @@
 // @io-wall-ok build dynamic
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { dumpData, loadData } from '@pkgs/sql-client-root-shared-ts/port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { dumpData, loadData } from '@platform/sql-client-shared/port';
 import {
   executeSqlStatements,
   type SqlStatement,
-} from '@pkgs/sql-client-root-shared-ts/statements';
-import type { SqlDataDump } from '@pkgs/sql-client-root-shared-ts/types';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statements';
+import type { SqlDataDump } from '@platform/sql-client-shared/types';
+import type { Value } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
 
 export const TEST_LOCAL_SQL_GLOBAL = '__testLocalSql';
 

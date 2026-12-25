@@ -1,15 +1,16 @@
 // @io-wall-ok environment
+
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import {
+  dismissGameResult,
+  tapSpaceBarControl,
+} from '@product/spaces-harness/space-bar-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   chooseGlobalMenuItem,
   expectShellShown,
   pressBackUntilVisible,
-} from '@libs/harness-ts/driver-gestures';
-import {
-  dismissGameResult,
-  tapSpaceBarControl,
-} from '@libs/spaces-harness-ts/space-bar-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/test-world-harness/driver-gestures';
 
 const LOCAL_JOURNEY_WAIT_MS = 20_000;
 const LIVE_JOURNEY_WAIT_MS = 40_000;

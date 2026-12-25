@@ -1,23 +1,23 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { appendCompanionFanoutRows } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import { filterPublishableImages } from '@pkgs/sync-engine-shared-ts/row-image-guard';
+import { present } from '@platform/assert-shared/present';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { appendCompanionFanoutRows } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import {
   fanoutRowsForCapture,
   fanoutRowsWithinCap,
   mergeAffectedRows,
-} from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
+} from '@platform/sync-engine-shared/select-fanout-rows';
 import type {
   TopicMap,
   TopicMapCtx,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   resolveTopicsByRow,
   topicMapCtxFromEnv,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
 import { prefetchedTopicsForRows, stagedTopicPushSeqs } from './save-wave';
 

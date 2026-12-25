@@ -1,11 +1,11 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { MAX_PENDING_OUTBOUND_COMMANDS } from '@pkgs/room-root-shared-ts/bounds';
-import type { ClientRoomStorage } from '@pkgs/room-root-shared-ts/core-storage';
-import { newCommandId } from '@pkgs/room-root-shared-ts/ids';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { MAX_PENDING_OUTBOUND_COMMANDS } from '@platform/room-shared/bounds';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
+import { newCommandId } from '@platform/room-shared/ids';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomActor,
   RoomCommand,
@@ -13,15 +13,15 @@ import type {
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/wire';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { RoomClientConfig } from './room-client-config';
 import type { ClientCore } from './room-client-core';
 import {

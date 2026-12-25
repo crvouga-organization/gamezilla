@@ -2,8 +2,8 @@ import { expect } from 'bun:test';
 import {
   type BattleshipBotDifficulty,
   establishBattleshipBots,
-} from '@libs/battleship-harness-ts/battleship-bots';
-import { Given, Then } from '@libs/harness-ts/define';
+} from '@product/battleship-harness/battleship-bots';
+import { Given, Then } from '@product/test-world-harness/define';
 import { sees } from './battleship-world';
 
 function difficultyNamed(text: string): BattleshipBotDifficulty {

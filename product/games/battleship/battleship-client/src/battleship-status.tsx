@@ -1,3 +1,13 @@
+import { t } from '@lingui/core/macro';
+import {
+  createTimedValue,
+  useClock,
+  useTimers,
+} from '@platform/clock-client/solid';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { BoardView } from '@product/battleship-board-client/encounter';
 import {
   type BattleshipPosition,
   type BattleshipSide,
@@ -5,8 +15,8 @@ import {
   encodeBattleshipPosition,
   type Shot,
   strongestShot,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { revealedFleets } from '@libs/battleship-shared-ts/battleship-reveal';
+} from '@product/battleship-shared/battleship-position';
+import { revealedFleets } from '@product/battleship-shared/battleship-reveal';
 import {
   type Launch,
   lastRound,
@@ -14,17 +24,7 @@ import {
   shotStats,
   shotsThrough,
   shotTimeline,
-} from '@libs/battleship-shared-ts/battleship-review';
-import { t } from '@lingui/core/macro';
-import type { BoardView } from '@pkgs/battleship-board-client-ts/encounter';
-import {
-  createTimedValue,
-  useClock,
-  useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/battleship-shared/battleship-review';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

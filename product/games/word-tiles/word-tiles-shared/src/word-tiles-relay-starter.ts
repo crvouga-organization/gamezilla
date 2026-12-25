@@ -1,7 +1,7 @@
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 import { DEFAULT_LEXICON_KEY } from './word-tiles-lexicon';
 import { EMPTY_BOARD } from './word-tiles-position';
 import { encodePuzzle } from './word-tiles-puzzle';

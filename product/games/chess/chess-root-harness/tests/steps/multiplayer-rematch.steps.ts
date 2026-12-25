@@ -3,9 +3,9 @@ import {
   bothBoards,
   gameCommand,
   ownerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { givenOverGame } from './multiplayer-world';
 
 Given(

@@ -1,6 +1,6 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { withdrawArena } from './arena-membership';
 import type { GameSessionOperation } from './game-session-choice';
 import type { GameSession } from './game-session-state';

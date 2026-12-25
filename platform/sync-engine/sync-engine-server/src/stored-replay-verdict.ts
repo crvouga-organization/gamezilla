@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { mutationAppliedId } from '@pkgs/sync-engine-shared-ts/tables';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
 import type { ReplayOutcome } from './replay-mutation';
 
 export type StoredVerdictRow = {

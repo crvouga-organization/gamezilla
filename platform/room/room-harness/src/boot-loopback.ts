@@ -1,18 +1,18 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { scheduledCommandSink, scheduledDispatchSink } from './command-views';
 
 export type LoopbackRoomSystem<

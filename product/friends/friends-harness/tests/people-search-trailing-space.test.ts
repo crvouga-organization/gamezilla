@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { prepareNamedFriend } from '@libs/friends-harness-ts/setup-friend-request';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { USER_SEARCH_DEBOUNCE_MS } from '@libs/user-search-shared-ts/user-search-types';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { searchUsername } from '@product/search-harness/search-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
 import { openHarness } from './open-friends-harness';
 
 const typeSpaceAfterName = scenarioAction({

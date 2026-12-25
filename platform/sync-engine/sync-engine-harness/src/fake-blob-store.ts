@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { StoredObject } from '@pkgs/object-store-root-shared-ts/interface';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { createObjectStoreBlobStore } from '@pkgs/sync-engine-server-ts/object-store-blob-store';
+import { assert } from '@platform/assert-shared/singleton';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { StoredObject } from '@platform/object-store-shared/interface';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
+import { createObjectStoreBlobStore } from '@platform/sync-engine-server/object-store-blob-store';
 
 export type FakeBlobStore = BlobStore & {
   readonly blobIds: () => Promise<readonly string[]>;

@@ -1,9 +1,9 @@
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   attemptContinuations,
   readAttemptLibrary,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@product/game-puzzle-shared/attempt-library';
 import { fireEvent } from '@solidjs/testing-library';
 import { selectedPlay } from './attempt-actions';
 import { contentClient } from './content-actions';

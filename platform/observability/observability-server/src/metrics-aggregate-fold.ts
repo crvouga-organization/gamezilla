@@ -1,4 +1,4 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 export const MAX_AGGREGATE_SERIES = 4_096;
 export const AGGREGATE_INSTANCE_ID = 'aggregate';

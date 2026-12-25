@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { MenuRow } from '@platform/ui-client/menu-row';
 import {
   MenuSection,
   MenuSectionLayoutProvider,
-} from '@pkgs/ui-root-client-ts/menu-section';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/menu-section';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, untrack } from 'solid-js';

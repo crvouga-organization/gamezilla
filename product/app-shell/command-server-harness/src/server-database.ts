@@ -1,13 +1,13 @@
-import { DECLARED_SCHEMAS } from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   dumpSqliteData,
   loadSqliteData,
-} from '@pkgs/sql-client-root-shared-ts/sqlite';
-import type { SqlDataDump } from '@pkgs/sql-client-root-shared-ts/types';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@platform/sql-client-shared/sqlite';
+import type { SqlDataDump } from '@platform/sql-client-shared/types';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { DECLARED_SCHEMAS } from '@product/app-shell-server/reconcile-declared-schemas';
 
 export type ServerDatabases = {
   readonly open: (session: Session) => Promise<SqlClient>;

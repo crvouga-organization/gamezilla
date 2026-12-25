@@ -1,12 +1,12 @@
 import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { createRecordingSqlClient } from '@platform/db-schema-shared/fake-sql-client';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { type Sql, type Value } from '@platform/sql-shared/sql';
 
 import {
   type MigrationFixture,

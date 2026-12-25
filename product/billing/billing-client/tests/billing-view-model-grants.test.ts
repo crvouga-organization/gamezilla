@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { BillingViewInput } from '@libs/billing-client-ts/billing-view-model';
-import { buildBillingView } from '@libs/billing-client-ts/billing-view-model';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { BillingViewInput } from '@product/billing-client/billing-view-model';
+import { buildBillingView } from '@product/billing-client/billing-view-model';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 import fc from 'fast-check';
 import { DAY, NOW, UNLOCK_LABEL } from './billing-matrix';
 

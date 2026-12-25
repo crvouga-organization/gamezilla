@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { openLoopbackRoom } from '@pkgs/room-root-harness-ts/boot-loopback';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { openLoopbackRoom } from '@platform/room-harness/boot-loopback';
 import {
   AddOne,
   gameRoomModule,
   readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/room-harness/game-room';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 
 const SETTLE_STEPS = 200;
 

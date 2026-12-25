@@ -1,13 +1,13 @@
-import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { StackVertical } from '@platform/ui-client/stack';
+import { GameOptionField } from '@product/game-ui-client/game-option-field';
 import {
   GAME_PLAYER_AVATAR_SIZE,
   GamePlayerBar,
-} from '@pkgs/game-ui-client-ts/game-player-bar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-ui-client/game-player-bar';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {

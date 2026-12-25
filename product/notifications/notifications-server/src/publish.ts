@@ -1,15 +1,15 @@
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import { buildNotificationId } from '@libs/notifications-shared-ts/notification-id';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { Notification } from '@product/notifications-shared/notification';
+import { buildNotificationId } from '@product/notifications-shared/notification-id';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
 import type {
   DeactivateNotificationInput,
   PublishNotificationInput,
-} from '@libs/notifications-shared-ts/publish-types';
-import { rowToNotification } from '@libs/notifications-shared-ts/row-mapper';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { managedUpdatedAtIso } from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/notifications-shared/publish-types';
+import { rowToNotification } from '@product/notifications-shared/row-mapper';
 import {
   findById,
   findBySource,

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import { chessBoardSoundNameForUrl } from '@platform/sounds-shared/sound-evidence';
 import { createSignal, flush } from 'solid-js';
 import { createChessBoardSounds } from '../src/chess-board-sounds';
 import { noopAudio } from './board-fixture';

@@ -1,5 +1,5 @@
-import { anyPick, nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { anyPick, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Attempt } from './attempt';
 import {
   followHints,

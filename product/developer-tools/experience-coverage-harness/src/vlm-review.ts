@@ -2,7 +2,7 @@
 import type {
   PixelBox,
   VlmCritiqueIssue,
-} from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/types';
 
 export type ExperienceFinding = {
   category: string;

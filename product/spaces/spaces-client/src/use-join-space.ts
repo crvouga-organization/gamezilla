@@ -1,5 +1,5 @@
-import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 
 export function useJoinSpace() {

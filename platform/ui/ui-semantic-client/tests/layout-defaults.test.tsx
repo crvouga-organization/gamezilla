@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { flush } from 'solid-js';
 import { Related } from '../src/semantic-section';
 import { relatedPlan, sectionPlan } from '../src/structure-policy';

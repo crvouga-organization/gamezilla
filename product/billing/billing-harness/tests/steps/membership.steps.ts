@@ -8,24 +8,24 @@ import {
   providerEvent,
   resumePlus,
   switchPlusInterval,
-} from '@libs/billing-harness-ts/billing-actions';
-import type { BillingObserveKind } from '@libs/billing-harness-ts/billing-provider-driver';
-import type { MembershipShown } from '@libs/billing-harness-ts/billing-reads';
+} from '@product/billing-harness/billing-actions';
+import type { BillingObserveKind } from '@product/billing-harness/billing-provider-driver';
+import type { MembershipShown } from '@product/billing-harness/billing-reads';
 import {
   currentPlan,
   membershipShown,
   serverMembershipRow,
-} from '@libs/billing-harness-ts/billing-reads';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { Given, Step, Then, When } from '@libs/harness-ts/define';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { nodeText } from '@libs/harness-ts/observations';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { recall, remember } from '@libs/harness-ts/spec-world';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/billing-harness/billing-reads';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { Handles } from '@product/test-ids-shared/handles';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { Given, Step, Then, When } from '@product/test-world-harness/define';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { nodeText } from '@product/test-world-harness/observations';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';

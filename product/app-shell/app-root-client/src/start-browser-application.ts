@@ -1,5 +1,5 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
-import { reportLaunch } from '@pkgs/ui-recovery-client-ts/opening';
+import { reportLaunch } from '@platform/ui-recovery-client/opening';
+import { PRODUCT_NAME } from '@product/product-identity-shared/identity-values';
 
 export type BrowserApplicationStarter = {
   readonly load: () => Promise<unknown>;

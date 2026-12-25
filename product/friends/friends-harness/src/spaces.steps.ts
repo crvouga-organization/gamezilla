@@ -3,19 +3,11 @@ import { expect } from 'bun:test';
 import {
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { letTimePass, restartApp } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/billing-actions';
 import {
   nameEveryoneSeesOf,
   standInNameOf,
-} from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/profile-harness/profile-ui-reads';
 import {
   closeSpaceMembers,
   closeSpaceScreen,
@@ -32,14 +24,14 @@ import {
   startSpace,
   startSpaceForOutcome,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { spaceNamedAfterShown } from '@libs/spaces-harness-ts/space-name-reads';
+} from '@product/spaces-harness/space-actions';
+import { spaceNamedAfterShown } from '@product/spaces-harness/space-name-reads';
 import {
   startAllowingSpaceName,
   stopAllowingSpaceName,
-} from '@libs/spaces-harness-ts/space-name-rule-actions';
-import { returnToRetainedSpace } from '@libs/spaces-harness-ts/space-retained-actions';
-import { spacePresenceDiagnostics } from '@libs/spaces-harness-ts/space-screen-read';
+} from '@product/spaces-harness/space-name-rule-actions';
+import { returnToRetainedSpace } from '@product/spaces-harness/space-retained-actions';
+import { spacePresenceDiagnostics } from '@product/spaces-harness/space-screen-read';
 import {
   activeSpaceVisible,
   backToSpacesOffered,
@@ -57,7 +49,18 @@ import {
   spaceNameShown,
   spaceNotFoundShown,
   spacesNeedConnectionShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { letTimePass, restartApp } from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { remember } from '@product/test-world-harness/spec-world';
 import { recalledActors, recalledText } from './recalled-values';
 
 const SECOND_MS = 1_000;

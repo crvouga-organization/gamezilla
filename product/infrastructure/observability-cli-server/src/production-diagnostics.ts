@@ -4,11 +4,8 @@ import {
   named,
   type SpanFilter,
   slowerThan,
-} from '@pkgs/observability-root-shared-ts/span-filter';
-import type {
-  TimeRange,
-  TraceRef,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/span-filter';
+import type { TimeRange, TraceRef } from '@platform/observability-shared/types';
 
 const traceLimit = 20;
 const libraryList = /^[a-z0-9_, "$/-]{0,300}$/i;

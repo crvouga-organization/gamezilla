@@ -1,5 +1,5 @@
 {
-  "name": "@libs/puzzle-publication-client-ts",
+  "name": "@product/puzzle-publication-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,21 +10,21 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/app-env-client-ts": "workspace:*",
-    "@libs/game-puzzle-shared-ts": "workspace:*",
-    "@libs/permissions-client-ts": "workspace:*",
-    "@libs/permissions-shared-ts": "workspace:*",
-    "@libs/puzzle-draft-client-ts": "workspace:*",
-    "@libs/test-ids-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/sync-engine-client-ts": "workspace:*",
-    "@pkgs/ui-records-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/app-env-client": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/puzzle-draft-client": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

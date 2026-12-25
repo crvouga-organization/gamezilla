@@ -10,7 +10,7 @@ import { hasSideEffect, normalizeText, unwrapParens } from './dbc-expr-helpers';
 import type { DbcFinding } from './dbc-rules';
 import { walkAst } from './p10-walk';
 
-const ASSERT_PKG_PREFIX = 'pkgs/assert-root-shared-ts/';
+const ASSERT_PKG_PREFIX = 'platform/std/assert-shared/';
 const POLYFILL_PATH = /^apps\/[^/]+\/src\/polyfill-entry\.ts$/;
 
 const MSG_ARG_ONE = new Set([
@@ -202,7 +202,7 @@ export function checkCanonicalNode(
       {
         rule: 'DBC-1-CANONICAL-ASSERT',
         line,
-        message: `duplicate assertion primitive \`${node.name.text}\` competes with @pkgs/assert-root-shared-ts`,
+        message: `duplicate assertion primitive \`${node.name.text}\` competes with @platform/assert-shared`,
       },
     ];
   }

@@ -1,5 +1,5 @@
-import type { PongInput } from '@libs/pong-shared-ts/pong-state';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { PongInput } from '@product/pong-shared/pong-state';
 
 export function createPongLiveInputs() {
   const held = new Map<GameSide, PongInput>();

@@ -1,23 +1,23 @@
+import { present } from '@platform/assert-shared/present';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
   textLineTops,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { createMemo, flush } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

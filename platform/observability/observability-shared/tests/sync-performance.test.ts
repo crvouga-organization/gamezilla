@@ -8,11 +8,11 @@ import {
 import {
   installSyncPerformance,
   type MeasurementTimers,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 import {
   observeSync,
   observeSyncNow,
-} from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/span';
 
 afterEach(() => metrics.disable());
 
@@ -277,7 +277,7 @@ test('shutdown releases pending deadline timers and cannot later count success',
 
 test('persisted queue age consumes the deadline budget and invalid clock evidence stays unknown', async () => {
   const { beginSyncMeasurement } = await import(
-    '@pkgs/observability-root-shared-ts/metric-contract'
+    '@platform/observability-shared/metric-contract'
   );
   const points = measurements();
   let now = 0;
@@ -299,7 +299,7 @@ test('persisted queue age consumes the deadline budget and invalid clock evidenc
 
 test('a captured measurement cannot revive a shut down telemetry root', async () => {
   const { captureSyncMeasurement } = await import(
-    '@pkgs/observability-root-shared-ts/metric-contract'
+    '@platform/observability-shared/metric-contract'
   );
   const points = measurements();
   const stop = installSyncPerformance(() => 0);

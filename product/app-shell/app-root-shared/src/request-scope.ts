@@ -1,14 +1,14 @@
-import type { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { AsyncLocalStorage } from '@pkgs/async-local-shared-ts/async-local-storage';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import { AsyncLocalStorage } from '@platform/async-local-shared/async-local-storage';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { SessionAuth } from '@product/auth-shared/session-middleware';
 
 export type ApiRequestAsyncStore = {
   readonly sqlClient: SqlClient;

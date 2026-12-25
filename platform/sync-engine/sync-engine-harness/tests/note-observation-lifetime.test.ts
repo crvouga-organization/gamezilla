@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
-import { noteBodies } from '@pkgs/sync-engine-harness-ts/reads';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import { noteBodies } from '@platform/sync-engine-harness/reads';
 import './steps/index';
 import { createSyncWorld, type SyncWorld } from './steps/world';
 

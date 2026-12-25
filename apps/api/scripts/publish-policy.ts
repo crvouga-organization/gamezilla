@@ -1,24 +1,25 @@
 // @io-wall-ok environment
-import { assertNonProdDatabaseUrlForTooling } from '@libs/db-server-ts/database-url-policy-tooling';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
+
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createScriptSecretStore } from '@platform/secret-store-shared/create-script-secret-store';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { assertNonProdDatabaseUrlForTooling } from '@product/infra-database-server/database-url-policy-tooling';
+import { refreshSecretsIntoEnv } from '@product/infra-secrets-server/secrets';
+import { isProductionEnv } from '@product/infra-shared/env-file';
 import {
   ENV_FILES,
   LOCAL_SECRETS_ENV,
   PRODUCTION_ENV_NAMES,
   secretsEnv,
-} from '@libs/infra-shared-ts/envs';
+} from '@product/infra-shared/envs';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   type PublishDeploymentPolicyConfig,
   publishDeploymentPolicy,
-} from '@libs/permissions-server-ts/publish-deployment-policy';
-import { refreshSecretsIntoEnv } from '@libs/secrets-server-ts/secrets';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/permissions-server/publish-deployment-policy';
 
 export type PublishPolicySession = {
   readonly sqlClient: SqlClient;

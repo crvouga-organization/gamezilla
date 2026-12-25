@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   retirePreviousMultiplayer,
   stopMultiplayerSpace,
-} from '@libs/runtime-harness-ts/multiplayer-search-recovery';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/multiplayer-search-recovery';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   type AbortView,
   abortRefusedVisible,

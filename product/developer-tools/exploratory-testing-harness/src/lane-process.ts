@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { startPlayer } from '@libs/scenario-player-harness-ts/player-process';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
+import { scenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
+import { startPlayer } from '@product/scenario-player-harness/player-process';
 import * as z from 'zod';
 import type { LaneRequest } from './exploration-input';
 import type { LaneReport } from './exploration-report';

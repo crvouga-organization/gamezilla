@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SimulationInput,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 import {
   arcadeEffects,
   finishDrive,

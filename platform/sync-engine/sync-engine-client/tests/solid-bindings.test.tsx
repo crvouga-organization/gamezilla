@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
 // regression: sync-engine-self-export-skips-tsx
 import {
   SyncEnginePaintGateProvider,
   SyncEngineProvider,
   useSyncEngine,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/sync-engine-context';
+import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   SyncEngineStatus,
   SyncStatusListener,
-} from '@pkgs/sync-engine-client-ts/sync-status';
+} from '@platform/sync-engine-client/sync-status';
 import {
   Observation,
   ObservedRecords,
-} from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Loading, Show } from 'solid-js';
 import { unusedSyncEngine } from './unused-sync-engine';

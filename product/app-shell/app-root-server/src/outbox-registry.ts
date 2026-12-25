@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { assert } from '@platform/assert-shared/singleton';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { OutboxConsumerDef } from '@platform/outbox-shared/types';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 type ActiveRegistry = {
   readonly set: (next: OutboxConsumerRegistry) => void;

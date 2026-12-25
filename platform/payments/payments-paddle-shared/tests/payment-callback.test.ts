@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
-import { signPaddlePayload } from '@pkgs/billing-paddle-shared-ts/signature';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
+import { signPaddlePayload } from '@platform/payments-paddle-shared/signature';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 
 test('a signed completed payment reaches the payment evidence handler', async () => {
   // regression: paddle-completed-payment-ignored

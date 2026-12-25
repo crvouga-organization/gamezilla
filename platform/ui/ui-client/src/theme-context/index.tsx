@@ -1,13 +1,13 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState, useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import { enumKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
-import { getBreakpoint } from '@pkgs/ui-root-shared-ts/breakpoints';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState, useKvOptional } from '@platform/kv-client/solid';
+import { enumKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { BreakpointName } from '@platform/ui-shared/breakpoints';
+import { getBreakpoint } from '@platform/ui-shared/breakpoints';
 import {
   COLOR_PALETTES,
   CSS_VAR_COLORS,
-} from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-shared/color-palette';
 import {
   type ColorScheme,
   type ColorTokens,
@@ -16,9 +16,9 @@ import {
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_PREFERENCE_VALUE_ATTR,
   type ThemePreference,
-} from '@pkgs/ui-root-shared-ts/colors-types';
-import type { FontStacks } from '@pkgs/ui-root-shared-ts/fonts';
-import { fonts } from '@pkgs/ui-root-shared-ts/fonts';
+} from '@platform/ui-shared/colors-types';
+import type { FontStacks } from '@platform/ui-shared/fonts';
+import { fonts } from '@platform/ui-shared/fonts';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

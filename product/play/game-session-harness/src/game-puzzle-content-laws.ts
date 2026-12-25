@@ -1,7 +1,7 @@
-import { admitCataloguePuzzle } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { admitCataloguePuzzle } from '@product/game-puzzle-shared/puzzle-catalogue';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';
 import { puzzlesOf } from './game-puzzle-trails';

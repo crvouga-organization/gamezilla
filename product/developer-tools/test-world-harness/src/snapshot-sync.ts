@@ -1,11 +1,8 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  mapSqlPerTable,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { Clock } from '@platform/clock-shared/types';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { mapSqlPerTable, runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { Client } from '@product/app-root-client/create-client';
 import type { HarnessSql } from './sql-types';
 
 type UnderlyingScheduler = Session['scheduler']['underlying'];

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createIsolatedProcess } from '@pkgs/os-server-ts/wall-isolated-process';
+import { createIsolatedProcess } from '@platform/os-server/wall-isolated-process';
 
 // regression: isolated-process-exit-reason-lost
 test('an isolated process reports its actual exit code and signal', async () => {

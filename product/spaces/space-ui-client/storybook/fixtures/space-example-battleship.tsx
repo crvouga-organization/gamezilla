@@ -1,22 +1,22 @@
-import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import type { BattleshipShipOverlayItem } from '@product/game-board-ui-client/battleship-ships';
 import {
   BattleshipTargetHeader,
   BattleshipWholeBoard,
-} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+} from '@product/game-board-ui-client/battleship-target-layout';
 import {
   CellGridBoard,
   type CellGridCell,
   CellGridLegend,
   type CellGridLegendItem,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+} from '@product/game-board-ui-client/cell-grid-board';
 import type {
   SpaceGame,
   SpaceGameAction,
   SpaceGameSeat,
   SpacePerson,
-} from '@pkgs/space-ui-client-ts/space-types';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 

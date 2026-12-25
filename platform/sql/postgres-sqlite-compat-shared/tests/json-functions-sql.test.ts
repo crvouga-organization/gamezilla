@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   SQLITE_JSON_INSTALL_STATEMENTS,
   sqliteJsonInstallStatementsForEmulatesPostgres,
-} from '@pkgs/postgres-sqlite-compat-shared-ts/json-functions-sql';
+} from '@platform/postgres-sqlite-compat-shared/json-functions-sql';
 
 describe('postgres-sqlite-compat SQL definitions', () => {
   test('unwraps JSON strings via #>> instead of quote trimming', () => {

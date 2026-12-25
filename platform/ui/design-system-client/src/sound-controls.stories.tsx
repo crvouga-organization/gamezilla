@@ -1,5 +1,5 @@
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';
+import { MenuSection } from '@platform/ui-client/menu-section';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { DeviceTasks } from './design-system-commands';

@@ -1,9 +1,15 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import type {
+  LiveStroke,
+  PathInterruption,
+} from '@product/game-board-ui-client/paths';
 import {
   drawingReachedMatch,
   pathAt,
   severedTails,
   startNumberlinkDrawing,
-} from '@libs/numberlink-shared-ts/numberlink-drawing';
+} from '@product/numberlink-shared/numberlink-drawing';
 import {
   createStrokeFlags,
   finishNumberlinkStroke,
@@ -12,26 +18,20 @@ import {
   type StrokeStepResult,
   stepNumberlinkStroke,
   trySmoothStrokeSegment,
-} from '@libs/numberlink-shared-ts/numberlink-drawing-assist';
+} from '@product/numberlink-shared/numberlink-drawing-assist';
 import {
   applyNumberlinkAction,
   connectedPairs,
   createNumberlinkPreview,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import type {
   Cell,
   NumberlinkAction,
   NumberlinkDefinition,
   NumberlinkPath,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type {
-  LiveStroke,
-  PathInterruption,
-} from '@pkgs/game-board-ui-client-ts/paths';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/numberlink-shared/numberlink-types';
+import { sameCell } from '@product/numberlink-shared/numberlink-types';
 import {
   type Accessor,
   createEffect,

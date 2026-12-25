@@ -1,11 +1,11 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import type {
   CommandReceipt,
   RoomStatus,
-} from '@pkgs/room-root-client-ts/room-client';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/room-client/room-client';
+import type { RoomState } from '@platform/room-shared/types';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import type {
   ActiveSearchSession,
   OptimisticMatchmaking,

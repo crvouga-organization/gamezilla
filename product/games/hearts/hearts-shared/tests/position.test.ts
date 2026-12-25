@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   decodeHearts,
   encodeHearts,
   INITIAL_HEARTS,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 
 test('replay rejects negative, fractional, nonfinite and out-of-history offsets', () => {
   const actions = ['pass:black', '2C'];

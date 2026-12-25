@@ -5,13 +5,13 @@ import {
   hslToRgb,
   rgbaToHsla,
   rgbToHsl,
-} from '@pkgs/colors-shared-ts/convert';
+} from '@platform/colors-shared/convert';
 import {
   contrastRatio,
   relativeLuminance,
-} from '@pkgs/colors-shared-ts/luminance';
-import { adjustLightness, mix, setAlpha } from '@pkgs/colors-shared-ts/ops';
-import { hsl, hsla, rgb, rgba } from '@pkgs/colors-shared-ts/types';
+} from '@platform/colors-shared/luminance';
+import { adjustLightness, mix, setAlpha } from '@platform/colors-shared/ops';
+import { hsl, hsla, rgb, rgba } from '@platform/colors-shared/types';
 
 const EPS = 1e-6;
 

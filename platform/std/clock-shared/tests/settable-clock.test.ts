@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createSettableClock } from '@pkgs/clock-shared-ts/settable-clock';
+import { createSettableClock } from '@platform/clock-shared/settable-clock';
 
 describe('createSettableClock', () => {
   test('offsets and freezes over the source', () => {

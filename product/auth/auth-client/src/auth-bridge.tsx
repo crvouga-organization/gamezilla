@@ -1,38 +1,38 @@
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useAppLifecycle } from '@platform/device-client/solid';
+import { onAppResume } from '@platform/device-shared/web-app-lifecycle';
+import {
+  useHttpClient,
+  useOptionalOriginAvailability,
+} from '@platform/http-context-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import {
+  createSecureStorageItem,
+  type SecureStorageItem,
+  useSecureStorageStore,
+} from '@platform/secure-storage-client/solid';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { useCreateId } from '@platform/uuid-client/solid';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_EXPIRES_AT_KEY,
   SESSION_EXTERNAL_USER_ID_KEY,
   SESSION_REFRESHED_AT_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
+} from '@product/auth-shared/auth-storage-keys';
 import {
   shouldClearAccountOnExternalUserChange,
   shouldClearCapabilityOnBaSignedOut,
-} from '@libs/auth-shared-ts/resolve-client-identity';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
+} from '@product/auth-shared/resolve-client-identity';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import {
   authSessionError,
   isAuthSessionSignedIn,
-} from '@libs/auth-shared-ts/session-snapshot';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useAppLifecycle } from '@pkgs/device-client-ts/solid';
-import { onAppResume } from '@pkgs/device-shared-ts/web-app-lifecycle';
-import {
-  useHttpClient,
-  useOptionalOriginAvailability,
-} from '@pkgs/http-client-client-ts/solid';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import {
-  createSecureStorageItem,
-  type SecureStorageItem,
-  useSecureStorageStore,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/auth-shared/session-snapshot';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

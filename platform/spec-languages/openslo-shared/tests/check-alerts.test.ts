@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import type { OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+import { measureAlerts } from '@platform/openslo-shared/check-alerts';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import type { OpenSloDoc, Slo } from '@platform/openslo-shared/model';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 
 const FILE = `
 apiVersion: openslo/v1

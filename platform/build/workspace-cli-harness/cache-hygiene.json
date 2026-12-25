@@ -16,348 +16,348 @@
     }
   },
   "hubs": {
-    "@libs/app-config-client-ts": 82,
-    "@libs/app-config-server-ts": 57,
-    "@libs/app-config-shared-ts": 135,
-    "@libs/app-env-client-ts": 79,
-    "@libs/app-root-server-ts": 54,
-    "@libs/app-root-shared-ts": 93,
-    "@libs/auth-client-ts": 83,
-    "@libs/auth-server-ts": 55,
-    "@libs/auth-shared-ts": 140,
-    "@libs/billing-shared-ts": 57,
-    "@libs/db-shared-ts": 57,
-    "@libs/friends-shared-ts": 69,
-    "@libs/game-matchmaking-search-shared-ts": 93,
-    "@libs/game-matchmaking-shared-ts": 92,
-    "@libs/game-puzzle-catalogue-shared-ts": 55,
-    "@libs/game-puzzle-daily-shared-ts": 86,
-    "@libs/game-puzzle-shared-ts": 85,
-    "@libs/game-session-shared-ts": 73,
-    "@libs/game-session-sub-shared-ts": 54,
-    "@libs/game-simulation-protocol-shared-ts": 101,
-    "@libs/game-simulation-shared-ts": 75,
-    "@libs/moderation-client-ts": 85,
-    "@libs/moderation-shared-ts": 142,
-    "@libs/notifications-shared-ts": 97,
-    "@libs/observability-shared-ts": 143,
-    "@libs/observatory-shared-ts": 52,
-    "@libs/permissions-client-ts": 81,
-    "@libs/permissions-server-ts": 56,
-    "@libs/permissions-shared-ts": 126,
-    "@libs/product-brand-shared-ts": 54,
-    "@libs/product-identity": 162,
-    "@libs/product-identity-shared-ts": 161,
-    "@libs/profile-client-ts": 68,
-    "@libs/profile-shared-ts": 85,
-    "@libs/pubsub-server-ts": 55,
-    "@libs/puzzle-draft-client-ts": 51,
-    "@libs/puzzle-publication-client-ts": 50,
-    "@libs/quick-play-client-ts": 60,
-    "@libs/room-app-shared-ts": 56,
-    "@libs/spaces-client-ts": 59,
-    "@libs/spaces-device-shared-ts": 100,
-    "@libs/spaces-shared-ts": 99,
-    "@libs/sub-client-ts": 83,
-    "@libs/sub-shared-ts": 147,
-    "@libs/test-ids-shared-ts": 87,
-    "@libs/user-search-client-ts": 62,
-    "@libs/user-search-shared-ts": 73,
-    "@pkgs/a11y-shared-ts": 115,
-    "@pkgs/assert-root-shared-ts": 389,
-    "@pkgs/async-local-shared-ts": 226,
-    "@pkgs/async-root-client-ts": 94,
-    "@pkgs/async-root-shared-ts": 155,
-    "@pkgs/attribute-shared-ts": 192,
-    "@pkgs/auth-inhouse-client-ts": 51,
-    "@pkgs/auth-inhouse-shared-ts": 99,
-    "@pkgs/auth-root-client-ts": 88,
-    "@pkgs/auth-root-shared-ts": 156,
-    "@pkgs/billing-root-shared-ts": 142,
-    "@pkgs/browser-client-ts": 130,
-    "@pkgs/browser-root-shared-ts": 146,
-    "@pkgs/bun-test-solid-client-ts": 139,
-    "@pkgs/cache-shared-ts": 111,
-    "@pkgs/clock-client-ts": 115,
-    "@pkgs/clock-shared-ts": 303,
-    "@pkgs/collab-root-shared-ts": 60,
-    "@pkgs/collab-ui-client-ts": 61,
-    "@pkgs/colors-shared-ts": 114,
-    "@pkgs/conformance-server-ts": 54,
-    "@pkgs/conformance-shared-ts": 77,
-    "@pkgs/database-url-policy-shared-ts": 60,
-    "@pkgs/db-indexes-root-shared-ts": 176,
-    "@pkgs/db-schema-postgres-shared-ts": 205,
-    "@pkgs/db-schema-root-shared-ts": 246,
-    "@pkgs/db-schema-sqlite-shared-ts": 240,
-    "@pkgs/design-system-client-ts": 69,
-    "@pkgs/deterministic-scenario-shared-ts": 75,
-    "@pkgs/device-client-ts": 91,
-    "@pkgs/device-shared-ts": 107,
-    "@pkgs/dialogue-root-shared-ts": 68,
-    "@pkgs/dmn-shared-ts": 128,
-    "@pkgs/equal-shared-ts": 103,
-    "@pkgs/feedback-shared-ts": 92,
-    "@pkgs/fs-server-ts": 106,
-    "@pkgs/game-board-ui-client-ts": 56,
-    "@pkgs/game-companion-shared-ts": 67,
-    "@pkgs/game-sensory-client-ts": 60,
-    "@pkgs/game-ui-client-ts": 72,
-    "@pkgs/gherkin-shared-ts": 59,
-    "@pkgs/git-shared-ts": 94,
-    "@pkgs/glicko2-shared-ts": 93,
-    "@pkgs/harness-root-shared-ts": 142,
-    "@pkgs/http-client-client-ts": 86,
-    "@pkgs/http-client-shared-ts": 206,
-    "@pkgs/i18n-shared-ts": 156,
-    "@pkgs/intl-format-client-ts": 110,
-    "@pkgs/keyword-shared-ts": 239,
-    "@pkgs/kv-postgres-shared-ts": 57,
-    "@pkgs/kv-root-client-ts": 114,
-    "@pkgs/kv-root-shared-ts": 144,
-    "@pkgs/kv-web-client-ts": 50,
-    "@pkgs/layout-stability-shared-ts": 83,
-    "@pkgs/lingui-solid-client-ts": 151,
-    "@pkgs/logger-client-ts": 84,
-    "@pkgs/logger-shared-ts": 285,
-    "@pkgs/matchmaking-root-shared-ts": 115,
-    "@pkgs/matchmaking-sql-shared-ts": 113,
-    "@pkgs/message-shared-ts": 203,
-    "@pkgs/moderation-shared-ts": 143,
-    "@pkgs/notification-adapter-shared-ts": 62,
-    "@pkgs/object-store-node-fs-server-ts": 65,
-    "@pkgs/object-store-node-fs-shared-ts": 66,
-    "@pkgs/object-store-opfs-shared-ts": 51,
-    "@pkgs/object-store-root-shared-ts": 208,
-    "@pkgs/object-store-s3-server-ts": 56,
-    "@pkgs/object-store-s3-shared-ts": 57,
-    "@pkgs/observability-root-client-ts": 81,
-    "@pkgs/observability-root-server-ts": 63,
-    "@pkgs/observability-root-shared-ts": 181,
-    "@pkgs/observability-runtime-shared-ts": 99,
-    "@pkgs/os-server-ts": 56,
-    "@pkgs/os-shared-ts": 126,
-    "@pkgs/outbox-shared-ts": 187,
-    "@pkgs/permissions-shared-ts": 127,
-    "@pkgs/postgres-emulates-server-ts": 54,
-    "@pkgs/postgres-local-shared-ts": 55,
-    "@pkgs/postgres-sqlite-compat-shared-ts": 140,
-    "@pkgs/property-shared-ts": 157,
-    "@pkgs/pubsub-root-shared-ts": 269,
-    "@pkgs/pubsub-websocket-server-ts": 57,
-    "@pkgs/pubsub-websocket-shared-ts": 93,
-    "@pkgs/room-adapter-memory-shared-ts": 53,
-    "@pkgs/room-adapter-web-shared-ts": 62,
-    "@pkgs/room-root-client-ts": 66,
-    "@pkgs/room-root-shared-ts": 182,
-    "@pkgs/secret-store-shared-ts": 97,
-    "@pkgs/secret-string-shared-ts": 99,
-    "@pkgs/secure-storage-root-client-ts": 84,
-    "@pkgs/secure-storage-root-shared-ts": 144,
-    "@pkgs/solid-context-client-ts": 133,
-    "@pkgs/sounds-client-ts": 74,
-    "@pkgs/sounds-shared-ts": 88,
-    "@pkgs/space-ui-client-ts": 64,
-    "@pkgs/sql-client-postgres-server-ts": 82,
-    "@pkgs/sql-client-postgres-shared-ts": 121,
-    "@pkgs/sql-client-root-shared-ts": 264,
-    "@pkgs/sql-client-sqlite-root-server-ts": 80,
-    "@pkgs/sql-client-sqlite-root-shared-ts": 162,
-    "@pkgs/sql-client-sqlite-web-client-ts": 85,
-    "@pkgs/sql-client-sqlite-web-shared-ts": 86,
-    "@pkgs/sql-root-shared-ts": 267,
-    "@pkgs/sync-engine-client-ts": 88,
-    "@pkgs/sync-engine-results-shared-ts": 153,
-    "@pkgs/sync-engine-server-ts": 66,
-    "@pkgs/sync-engine-shared-ts": 166,
-    "@pkgs/sync-engine-snapshots-client-ts": 89,
-    "@pkgs/tts-root-server-ts": 56,
-    "@pkgs/tts-root-shared-ts": 83,
-    "@pkgs/turn-game-client-ts": 72,
-    "@pkgs/turn-game-shared-ts": 177,
-    "@pkgs/ui-devtools-client-ts": 50,
-    "@pkgs/ui-devtools-shared-ts": 51,
-    "@pkgs/ui-evidence-shared-ts": 59,
-    "@pkgs/ui-records-client-ts": 78,
-    "@pkgs/ui-recovery-client-ts": 50,
-    "@pkgs/ui-root-client-ts": 109,
-    "@pkgs/ui-root-shared-ts": 113,
-    "@pkgs/ui-semantic-client-ts": 105,
-    "@pkgs/ui-shell-client-ts": 51,
-    "@pkgs/ui-testing-root-shared-ts": 108,
-    "@pkgs/ui-tools-server-ts": 66,
-    "@pkgs/uuid-client-ts": 86,
-    "@pkgs/uuid-shared-ts": 256,
-    "@pkgs/word-filter-shared-ts": 143
+    "@product/app-config-client": 82,
+    "@product/app-config-server": 57,
+    "@product/app-config-shared": 135,
+    "@product/app-env-client": 79,
+    "@product/app-root-server": 54,
+    "@product/app-root-shared": 93,
+    "@product/auth-client": 83,
+    "@product/auth-server": 55,
+    "@product/auth-shared": 140,
+    "@product/billing-shared": 57,
+    "@product/infra-storage-shared": 57,
+    "@product/friends-shared": 69,
+    "@product/game-matchmaking-search-shared": 93,
+    "@product/game-matchmaking-shared": 92,
+    "@product/puzzle-import-shared": 55,
+    "@product/game-puzzle-daily-shared": 86,
+    "@product/game-puzzle-shared": 85,
+    "@product/game-session-shared": 73,
+    "@product/game-session-app-module-shared": 54,
+    "@product/game-simulation-protocol-shared": 101,
+    "@product/game-simulation-shared": 75,
+    "@product/moderation-client": 85,
+    "@product/moderation-shared": 142,
+    "@product/notifications-shared": 97,
+    "@product/infra-observability-shared": 143,
+    "@product/observatory-shared": 52,
+    "@product/permissions-client": 81,
+    "@product/permissions-server": 56,
+    "@product/permissions-shared": 126,
+    "@product/product-brand-shared": 54,
+    "@product/product-identity-shared-neutral": 162,
+    "@product/product-identity-shared": 161,
+    "@product/profile-client": 68,
+    "@product/profile-shared": 85,
+    "@product/app-pubsub-server": 55,
+    "@product/puzzle-draft-client": 51,
+    "@product/puzzle-publication-client": 50,
+    "@product/quick-play-client": 60,
+    "@product/room-app-shared": 56,
+    "@product/spaces-client": 59,
+    "@product/spaces-device-shared": 100,
+    "@product/spaces-shared": 99,
+    "@product/app-module-client": 83,
+    "@product/app-module-shared": 147,
+    "@product/test-ids-shared": 87,
+    "@product/user-search-client": 62,
+    "@product/user-search-shared": 73,
+    "@platform/a11y-shared": 115,
+    "@platform/assert-shared": 389,
+    "@platform/async-local-shared": 226,
+    "@platform/async-client": 94,
+    "@platform/async-shared": 155,
+    "@platform/attribute-shared": 192,
+    "@platform/sign-in-inhouse-client": 51,
+    "@platform/sign-in-inhouse-shared": 99,
+    "@platform/sign-in-client": 88,
+    "@platform/sign-in-shared": 156,
+    "@platform/payments-shared": 142,
+    "@platform/browser-client": 130,
+    "@platform/browser-shared": 146,
+    "@platform/bun-test-solid-client": 139,
+    "@platform/cache-shared": 111,
+    "@platform/clock-client": 115,
+    "@platform/clock-shared": 303,
+    "@platform/collab-shared": 60,
+    "@product/collab-ui-client": 61,
+    "@platform/colors-shared": 114,
+    "@platform/conformance-server": 54,
+    "@platform/conformance-shared": 77,
+    "@platform/database-url-policy-shared": 60,
+    "@platform/db-indexes-shared": 176,
+    "@platform/db-schema-postgres-shared": 205,
+    "@platform/db-schema-shared": 246,
+    "@platform/db-schema-sqlite-shared": 240,
+    "@platform/design-system-client": 69,
+    "@platform/deterministic-scenario-shared": 75,
+    "@platform/device-client": 91,
+    "@platform/device-shared": 107,
+    "@platform/response-rules-shared": 68,
+    "@platform/dmn-shared": 128,
+    "@platform/equal-shared": 103,
+    "@product/feedback-shared": 92,
+    "@platform/fs-server": 106,
+    "@product/game-board-ui-client": 56,
+    "@product/game-companion-shared": 67,
+    "@product/game-sensory-client": 60,
+    "@product/game-ui-client": 72,
+    "@platform/gherkin-shared": 59,
+    "@platform/git-shared": 94,
+    "@platform/glicko2-shared": 93,
+    "@platform/test-runtime-shared": 142,
+    "@platform/http-context-client": 86,
+    "@platform/http-client-shared": 206,
+    "@platform/i18n-shared": 156,
+    "@platform/intl-format-client": 110,
+    "@platform/keyword-shared": 239,
+    "@platform/kv-postgres-shared": 57,
+    "@platform/kv-client": 114,
+    "@platform/kv-shared": 144,
+    "@platform/kv-web-client": 50,
+    "@platform/layout-stability-shared": 83,
+    "@platform/lingui-solid-client": 151,
+    "@platform/logger-client": 84,
+    "@platform/logger-shared": 285,
+    "@platform/matchmaking-shared": 115,
+    "@platform/matchmaking-sql-shared": 113,
+    "@platform/message-shared": 203,
+    "@platform/text-safety-shared": 143,
+    "@platform/notification-adapter-shared": 62,
+    "@platform/object-store-node-fs-server": 65,
+    "@platform/object-store-node-fs-shared": 66,
+    "@platform/object-store-opfs-shared": 51,
+    "@platform/object-store-shared": 208,
+    "@platform/object-store-s3-server": 56,
+    "@platform/object-store-s3-shared": 57,
+    "@platform/observability-client": 81,
+    "@platform/observability-server": 63,
+    "@platform/observability-shared": 181,
+    "@platform/observability-runtime-shared": 99,
+    "@platform/os-server": 56,
+    "@platform/os-shared": 126,
+    "@platform/outbox-shared": 187,
+    "@platform/policy-shared": 127,
+    "@platform/postgres-emulates-server": 54,
+    "@platform/postgres-local-shared": 55,
+    "@platform/postgres-sqlite-compat-shared": 140,
+    "@platform/property-shared": 157,
+    "@platform/pubsub-shared": 269,
+    "@platform/pubsub-websocket-server": 57,
+    "@platform/pubsub-websocket-shared": 93,
+    "@platform/room-adapter-memory-shared": 53,
+    "@platform/room-adapter-web-shared": 62,
+    "@platform/room-client": 66,
+    "@platform/room-shared": 182,
+    "@platform/secret-store-shared": 97,
+    "@platform/secret-string-shared": 99,
+    "@platform/secure-storage-client": 84,
+    "@platform/secure-storage-shared": 144,
+    "@platform/solid-context-client": 133,
+    "@platform/sounds-client": 74,
+    "@platform/sounds-shared": 88,
+    "@product/space-ui-client": 64,
+    "@platform/sql-client-postgres-server": 82,
+    "@platform/sql-client-postgres-shared": 121,
+    "@platform/sql-client-shared": 264,
+    "@platform/sql-client-sqlite-server": 80,
+    "@platform/sql-client-sqlite-shared": 162,
+    "@platform/sql-client-sqlite-web-client": 85,
+    "@platform/sql-client-sqlite-web-shared": 86,
+    "@platform/sql-shared": 267,
+    "@platform/sync-engine-client": 88,
+    "@platform/sync-engine-results-shared": 153,
+    "@platform/sync-engine-server": 66,
+    "@platform/sync-engine-shared": 166,
+    "@platform/sync-engine-snapshots-client": 89,
+    "@platform/tts-server": 56,
+    "@platform/tts-shared": 83,
+    "@product/turn-game-client": 72,
+    "@platform/turn-game-shared": 177,
+    "@platform/ui-devtools-client": 50,
+    "@platform/ui-devtools-shared": 51,
+    "@platform/ui-evidence-shared": 59,
+    "@product/ui-records-client": 78,
+    "@platform/ui-recovery-client": 50,
+    "@platform/ui-client": 109,
+    "@platform/ui-shared": 113,
+    "@platform/ui-semantic-client": 105,
+    "@product/ui-shell-client": 51,
+    "@platform/ui-testing-shared": 108,
+    "@platform/ui-tools-server": 66,
+    "@platform/uuid-client": 86,
+    "@platform/uuid-shared": 256,
+    "@platform/word-filter-shared": 143
   },
   "grandfathered": {
     "size": {
-      "@libs/auth-client-ts": {
+      "@product/auth-client": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 76
       },
-      "@libs/auth-shared-ts": {
+      "@product/auth-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 52
       },
-      "@libs/game-puzzle-shared-ts": {
+      "@product/game-puzzle-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 109
       },
-      "@libs/game-session-shared-ts": {
+      "@product/game-session-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 71
       },
-      "@libs/permissions-shared-ts": {
+      "@product/permissions-shared": {
         "reason": "predates the cache-hygiene gate; it crossed the 100-package line when the User Observatory added its own server, client and harness packages, all of which decide access through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 38
       },
-      "@libs/spaces-client-ts": {
+      "@product/spaces-client": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 195
       },
-      "@pkgs/game-board-ui-client-ts": {
+      "@product/game-board-ui-client": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 105
       },
-      "@pkgs/game-ui-client-ts": {
-        "reason": "split out of @pkgs/ui-root-client-ts, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents",
+      "@product/game-ui-client": {
+        "reason": "split out of @platform/ui-client, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents",
         "files": 74
       },
-      "@pkgs/harness-root-shared-ts": {
+      "@platform/test-runtime-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 46
       },
-      "@pkgs/observability-root-shared-ts": {
+      "@platform/observability-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 60
       },
-      "@pkgs/sync-engine-shared-ts": {
+      "@platform/sync-engine-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 45
       },
-      "@pkgs/ui-root-client-ts": {
+      "@platform/ui-client": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 330
       },
-      "@pkgs/ui-root-shared-ts": {
+      "@platform/ui-shared": {
         "reason": "its files predate this entry; it crossed the 100-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 60
       }
     },
     "cohesion": {
-      "@libs/app-root-shared-ts": {
+      "@product/app-root-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 13
       },
-      "@pkgs/bun-test-solid-client-ts": {
+      "@platform/bun-test-solid-client": {
         "reason": "consumed through `--preload` in its dependents' test scripts, which import analysis cannot see; its dependents rerun on any edit by design",
         "light": 8
       },
-      "@pkgs/collab-ui-client-ts": {
+      "@product/collab-ui-client": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split. Removing the home play shelf took away quick-play's edge, which tipped one more space-directory file under the reach line",
         "light": 10
       },
-      "@pkgs/db-indexes-root-shared-ts": {
+      "@platform/db-indexes-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 17
       },
-      "@pkgs/dmn-shared-ts": {
+      "@platform/dmn-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 12
       },
-      "@pkgs/gherkin-shared-ts": {
+      "@platform/gherkin-shared": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "light": 12
       },
-      "@pkgs/observability-root-shared-ts": {
+      "@platform/observability-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 36
       },
-      "@pkgs/os-server-ts": {
+      "@platform/os-server": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "light": 10
       },
-      "@pkgs/secret-store-shared-ts": {
+      "@platform/secret-store-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 8
       },
-      "@pkgs/sql-client-root-shared-ts": {
+      "@platform/sql-client-shared": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 14
       },
-      "@pkgs/ui-devtools-client-ts": {
+      "@platform/ui-devtools-client": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "light": 19
       },
-      "@pkgs/ui-shell-client-ts": {
+      "@product/ui-shell-client": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "light": 21
       },
-      "@pkgs/ui-tools-server-ts": {
+      "@platform/ui-tools-server": {
         "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "light": 9
       }
     }
   },
   "broadInputs": {
-    "@libs/scenario-catalog-harness-ts#test": {
-      "patterns": 3,
+    "@product/scenario-catalog-harness#test": {
+      "patterns": 10,
       "reason": "repository gate: every game, command, system and boundary of the workspace is explored or says why not, and every contract rests on a file that exists"
     },
-    "@libs/tools-harness-ts#ci:agent-commands": {
+    "@platform/workspace-cli-harness#ci:agent-commands": {
       "patterns": 2,
       "reason": "repository gate: refuses forbidden unstructured text files anywhere in the workspace"
     },
-    "@libs/tools-harness-ts#ci:cache-hygiene": {
+    "@platform/workspace-cli-harness#ci:cache-hygiene": {
       "patterns": 4,
       "reason": "repository gate: reads every package's manifest, turbo.json, Biome slice and sources"
     },
-    "@libs/release-gate-harness-ts#ci:conformance": {
+    "@product/release-gate-harness#ci:conformance": {
       "patterns": 18,
       "reason": "repository gate: finds the step definitions of every package"
     },
-    "@libs/release-gate-harness-ts#ci:goals": {
+    "@product/release-gate-harness#ci:goals": {
       "patterns": 5,
       "reason": "repository gate: scans every package for tests, regression cases, Playwright checks and Quint models"
     },
-    "@libs/tools-harness-ts#ci:package-names": {
+    "@platform/workspace-cli-harness#ci:package-names": {
       "patterns": 4,
       "reason": "repository gate: checks every package name against its directory and manifest, and that no package can be published or carries its own license (the repository is proprietary)"
     },
-    "@libs/release-gate-harness-ts#ci:specs": {
+    "@product/release-gate-harness#ci:specs": {
       "patterns": 30,
       "reason": "repository gate: finds the step definitions, models and features of every package"
     },
-    "@libs/tools-harness-ts#ci:syncpack": {
+    "@platform/workspace-cli-harness#ci:syncpack": {
       "patterns": 3,
       "reason": "repository gate: reads every package.json"
     },
-    "@libs/tools-harness-ts#ci:technology-footprint": {
+    "@platform/workspace-cli-harness#ci:technology-footprint": {
       "patterns": 6,
       "reason": "repository gate: the source languages, manifests, workflows, infrastructure and dependency list of every package"
     },
-    "@libs/tools-harness-ts#test": {
+    "@platform/workspace-cli-harness#test": {
       "patterns": 25,
       "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     },
-    "@libs/release-gate-harness-ts#verify:brand-policy": {
+    "@product/release-gate-harness#verify:brand-policy": {
       "patterns": 1,
       "reason": "repository gate: refuses every brand spelling in every tracked file outside the product identity"
     },
-    "@libs/release-gate-harness-ts#verify:rebrand": {
+    "@product/release-gate-harness#verify:rebrand": {
       "patterns": 1,
       "reason": "repository gate: copies the repository under a synthetic brand, regenerates every artifact and runs the brand-sensitive suites and the web build"
     },
-    "@libs/tools-harness-ts#verify:root-lint": {
+    "@platform/workspace-cli-harness#verify:root-lint": {
       "patterns": 1,
       "reason": "lints every file outside the packages"
     },
-    "@pkgs/db-schema-root-harness-ts#test": {
-      "patterns": 1,
+    "@platform/db-schema-harness#test": {
+      "patterns": 4,
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
     },
-    "@libs/release-gate-harness-ts#test": {
+    "@product/release-gate-harness#test": {
       "patterns": 25,
       "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     }

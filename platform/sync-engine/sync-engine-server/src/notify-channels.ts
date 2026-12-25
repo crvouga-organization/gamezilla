@@ -1,8 +1,8 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { warnPush } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
-import type { PushMessage, QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
 
 export type NotifyChannelsOptions = {

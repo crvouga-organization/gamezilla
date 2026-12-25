@@ -1,30 +1,30 @@
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Button } from '@platform/ui-client/button';
+import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-frame';
+import { StackVertical } from '@platform/ui-client/stack';
+import { GameActionBar } from '@product/game-ui-client/game-action-bar';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameOptionField } from '@product/game-ui-client/game-option-field';
 import {
   GAME_PLAYER_AVATAR_SIZE,
   GamePlayerBar,
-} from '@pkgs/game-ui-client-ts/game-player-bar';
+} from '@product/game-ui-client/game-player-bar';
 import {
   GAME_PLAYER_CHIP_AVATAR_SIZE,
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
+} from '@product/game-ui-client/game-player-rail';
 import {
   GameResultHeadline,
   GameStandings,
-} from '@pkgs/game-ui-client-ts/game-result';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+} from '@product/game-ui-client/game-result';
+import { GameScreen } from '@product/game-ui-client/game-screen';
 import {
   GameSessionHeader,
   GameSessionLayout,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { GameWatcherCount } from '@pkgs/game-ui-client-ts/game-watching';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ScreenExampleFrame } from '@pkgs/ui-root-client-ts/fixtures/screen-example-frame';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-ui-client/game-session-layout';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
+import { GameWatcherCount } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Switch } from 'solid-js';
 import {

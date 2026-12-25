@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { PuzzleStageScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-play-screen-model';
-import { PuzzleResultAnnouncement } from '@libs/game-puzzle-client-ts/puzzle-result-announcement';
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { PuzzleStageScreenViewProps } from '@product/game-puzzle-client/puzzle-play-screen-model';
+import { PuzzleResultAnnouncement } from '@product/game-puzzle-client/puzzle-result-announcement';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { filledCommands, mountPlay, region } from './puzzle-play-view-fixture';
 

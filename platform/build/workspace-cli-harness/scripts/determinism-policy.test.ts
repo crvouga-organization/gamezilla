@@ -251,15 +251,15 @@ describe('an isomorphic package imports and enters only what it declares', () =>
   test('may not import a listed wall module without being one', () => {
     const imports = () => [
       {
-        specifier: '@pkgs/clock-shared-ts/wall',
+        specifier: '@platform/clock-shared/wall',
         capabilities: ['clock' as const],
       },
     ];
     const [message] = check(
-      [{ path: 'src/a.ts', text: 'import "@pkgs/clock-shared-ts/wall";' }],
+      [{ path: 'src/a.ts', text: 'import "@platform/clock-shared/wall";' }],
       { ...core, imports }
     );
-    expect(message).toContain('importing @pkgs/clock-shared-ts/wall');
+    expect(message).toContain('importing @platform/clock-shared/wall');
     expect(message).toContain('reads the clock capability');
   });
 
@@ -284,17 +284,17 @@ describe('an isomorphic package imports and enters only what it declares', () =>
 describe('importing a wall module is itself a read', () => {
   const workspace = new Map([
     [
-      '@pkgs/clock-shared-ts',
+      '@platform/clock-shared',
       {
-        dir: 'pkgs/clock-shared-ts',
+        dir: 'platform/std/clock-shared',
         exports: { './*': ['./src/*.ts'] },
         wallModules: { 'src/wall.ts': 'The wall adapters the roots wire.' },
       },
     ],
   ]);
   const files = new Map([
-    ['pkgs/clock-shared-ts/src/wall.ts', '// @io-wall-ok clock timers\n'],
-    ['pkgs/clock-shared-ts/src/types.ts', '// @io-wall-ok clock\n'],
+    ['platform/std/clock-shared/src/wall.ts', '// @io-wall-ok clock timers\n'],
+    ['platform/std/clock-shared/src/types.ts', '// @io-wall-ok clock\n'],
     ['platform/db/app-shared/src/local.ts', '// @io-wall-ok build\n'],
   ]);
   const imports = importedWallCapabilities({
@@ -307,11 +307,11 @@ describe('importing a wall module is itself a read', () => {
     expect(
       imports({
         path: 'src/a.ts',
-        text: 'import { wallClock } from "@pkgs/clock-shared-ts/wall";',
+        text: 'import { wallClock } from "@platform/clock-shared/wall";',
       })
     ).toEqual([
       {
-        specifier: '@pkgs/clock-shared-ts/wall',
+        specifier: '@platform/clock-shared/wall',
         capabilities: ['clock', 'timers'],
       },
     ]);
@@ -321,7 +321,7 @@ describe('importing a wall module is itself a read', () => {
     expect(
       imports({
         path: 'src/a.ts',
-        text: 'import type { Clock } from "@pkgs/clock-shared-ts/wall";',
+        text: 'import type { Clock } from "@platform/clock-shared/wall";',
       })
     ).toEqual([]);
   });
@@ -330,7 +330,7 @@ describe('importing a wall module is itself a read', () => {
     expect(
       imports({
         path: 'src/a.ts',
-        text: 'import { x } from "@pkgs/clock-shared-ts/types";',
+        text: 'import { x } from "@platform/clock-shared/types";',
       })
     ).toEqual([]);
   });

@@ -1,12 +1,12 @@
-import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
-import { readBillingGracePeriodMs } from '@libs/permissions-shared-ts/read-access';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
   SubscriptionListPage,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
+import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { MembershipRepository } from '@product/billing-shared/membership-repository';
+import { readBillingGracePeriodMs } from '@product/permissions-shared/read-access';
 import { transactWith } from './apply-membership-change';
 import { reconcileMembershipChange } from './reconcile-membership-change';
 

@@ -1,9 +1,9 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 
 const membershipMessages = createMessageNamespace('space', 'membership');
 

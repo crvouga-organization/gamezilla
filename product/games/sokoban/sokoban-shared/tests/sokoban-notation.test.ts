@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { sokobanWarehousePacks } from '@libs/sokoban-shared-ts/sokoban-catalog';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
 import {
   decodeSokobanBoard,
   encodeSokobanBoard,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-definition';
 import {
   drawSokobanNotation,
   readSokobanNotation,
   writeSokobanNotation,
-} from '@libs/sokoban-shared-ts/sokoban-notation';
-import { sokobanPuzzleContent as game } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
+} from '@product/sokoban-shared/sokoban-notation';
+import { sokobanPuzzleContent as game } from '@product/sokoban-shared/sokoban-puzzle-content';
 
 const layout = '6#/##3-#/#-.--#/#--$-#/#-@--#/6#';
 const layers = 'bridge=D3;item=key@E3;player2=B3;teleport=C3,F3';

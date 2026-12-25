@@ -1,14 +1,14 @@
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type {
   Classroom,
   ClassroomProgress,
-} from '@libs/how-to-play-client-ts/classroom';
+} from '@product/how-to-play-client/classroom';
 import type {
   GameLesson,
   LessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
-import { type LessonAttempt, startLesson } from '@libs/spaces-shared-ts/games';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+} from '@product/how-to-play-client/lesson';
+import { ClassroomView } from '@product/how-to-play-client/tour';
+import { type LessonAttempt, startLesson } from '@product/spaces-shared/games';
 import { createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { present } from '@platform/assert-shared/present';
+import {
+  type GameWinner,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   WORD_TILES_3_HARNESS_GAME,
   WORD_TILES_4_HARNESS_GAME,
   WORD_TILES_HARNESS_GAME,
-} from '@libs/word-tiles-harness-ts/word-tiles-harness-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  type GameWinner,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-harness/word-tiles-harness-game';
 
 type Results = {
   readonly game: TurnHarnessGame;

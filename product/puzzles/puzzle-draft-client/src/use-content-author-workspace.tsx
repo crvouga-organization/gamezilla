@@ -1,7 +1,7 @@
 import type {
   ContentDocument,
   ContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-types';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { useContentCopyChoice } from './use-content-copy-choice';
 import { useContentDraftSave } from './use-content-draft-save';

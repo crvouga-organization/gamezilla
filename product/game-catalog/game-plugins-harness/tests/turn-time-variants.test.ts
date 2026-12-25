@@ -1,36 +1,36 @@
 import { expect, test } from 'bun:test';
-import { replayNotation } from '@libs/game-session-client-ts/replay-notation';
-import { replayTime } from '@libs/game-session-client-ts/replay-time';
-import type { GameHistoryRecord } from '@libs/game-session-client-ts/use-game-records';
-import {
-  isTurnHarnessGame,
-  type TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import {
-  finishGameSession,
-  playGameSessionChoice,
-  playGameSessionMove,
-} from '@libs/game-session-shared-ts/game-session-play';
-import {
-  type GameSession,
-  GameSessionsAttr,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  GameSessionTimesAttr,
-  type TurnTime,
-  trackTurn,
-} from '@libs/game-session-shared-ts/game-session-times';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GameRules,
   gameFamily,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { replayNotation } from '@product/game-session-client/replay-notation';
+import { replayTime } from '@product/game-session-client/replay-time';
+import type { GameHistoryRecord } from '@product/game-session-client/use-game-records';
+import {
+  isTurnHarnessGame,
+  type TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
+import {
+  finishGameSession,
+  playGameSessionChoice,
+  playGameSessionMove,
+} from '@product/game-session-shared/game-session-play';
+import {
+  type GameSession,
+  GameSessionsAttr,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import {
+  GameSessionTimesAttr,
+  type TurnTime,
+  trackTurn,
+} from '@product/game-session-shared/game-session-times';
 import { present } from './present-value';
 
 const games = createTurnGames(HARNESS_GAMES.map((g) => g.shared.registration));

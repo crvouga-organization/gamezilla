@@ -1,34 +1,34 @@
 import { expect, test } from 'bun:test';
-import { useGameSessionReview } from '@libs/game-session-client-ts/use-game-session-review';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
+import { boardOnly, fixedPlayers } from '@platform/turn-game-shared/game-frame';
+import type {
+  GameArrival,
+  GamePresentation,
+} from '@platform/turn-game-shared/game-presentation';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { useGameSessionReview } from '@product/game-session-client/use-game-session-review';
 import {
   sessionEnding,
   sessionEndingEvent,
   sessionMoment,
   useSessionClockCues,
-} from '@libs/game-session-client-ts/use-session-cues';
+} from '@product/game-session-client/use-session-cues';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/game-session-shared/game-session-state';
 import {
   type GameCueMoment,
   IDLE_MOMENT,
-} from '@pkgs/turn-game-client-ts/game-cue-moments';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
-import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { boardOnly, fixedPlayers } from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  GameArrival,
-  GamePresentation,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/game-cue-moments';
+import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
+import { useGameCues } from '@product/turn-game-client/use-game-cues';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, flush } from 'solid-js';

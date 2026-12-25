@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   classify,
   hasReturningClause,
   parseSqlAst,
   sqlTextForAst,
-} from '@pkgs/sync-engine-shared-ts/classify';
+} from '@platform/sync-engine-shared/classify';
 
 test('bound page limits remain read statements in both supported dialects', () => {
   // regression: bound-page-limit-not-classified-as-read

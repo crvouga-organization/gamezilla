@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   createSharedWatchRegistry,
   isRowRecords,
-} from '@pkgs/sync-engine-client-ts/shared-watch-registry';
+} from '@platform/sync-engine-client/shared-watch-registry';
 import {
   createSqlWatch,
   WATCH_RETRY_FIRST_MS,
   WATCH_RETRY_MAX_MS,
-} from '@pkgs/sync-engine-client-ts/sql-watch';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
+} from '@platform/sync-engine-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 
 type Row = { id: string; value: number };
 

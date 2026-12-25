@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { reconcileSyncEnginePostgres } from '@pkgs/sync-engine-shared-ts/reconcile-sync-engine-postgres';
+} from '@platform/sql-client-shared/interface';
+import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
+import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
+import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
 
 const DAY_MS = 86_400_000;
 const RETENTION_DAYS = 30;

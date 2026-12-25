@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
-import { QUORIDOR_HARNESS_GAME } from '@libs/quoridor-harness-ts/quoridor-harness-game';
-import { closeSpaceScreen } from '@libs/spaces-harness-ts/space-actions';
-import { returnToRetainedSpace } from '@libs/spaces-harness-ts/space-retained-actions';
-import { stopOffered } from '@libs/spaces-harness-ts/space-stopping-ui-reads';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@product/light-cycles-harness/light-cycles-harness-game';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
+import { QUORIDOR_HARNESS_GAME } from '@product/quoridor-harness/quoridor-harness-game';
+import { closeSpaceScreen } from '@product/spaces-harness/space-actions';
+import { returnToRetainedSpace } from '@product/spaces-harness/space-retained-actions';
+import { stopOffered } from '@product/spaces-harness/space-stopping-ui-reads';
 import {
   leaveOffered,
   readSpaceLink,
   renameOffered,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
 // regression: simulation-board-release-reads-controls-while-disposed

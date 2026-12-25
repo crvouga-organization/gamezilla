@@ -5,12 +5,12 @@ import {
   isLayoutStabilityReading,
   LayoutStabilityError,
   layoutStabilityProblems,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import {
   addToLayoutShiftSession,
   createLayoutShiftSession,
   layoutStabilityScript,
-} from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+} from '@platform/layout-stability-shared/layout-stability-monitor';
 
 const violation = {
   value: 0.000001,

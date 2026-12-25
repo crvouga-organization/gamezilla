@@ -1,19 +1,19 @@
 import { join } from 'node:path';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import type { Snapshot } from '@pkgs/db-schema-root-shared-ts/types';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import type { Snapshot } from '@platform/db-schema-shared/types';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
 
 import type { HarnessComposition } from './composition';
 import { harnessPostgresSchemas } from './postgres-schemas';
 
 const HARNESS_MIGRATE = {
-  dir: 'libs/harness-ts/src',
+  dir: 'product/developer-tools/test-world-harness/src',
   key: 'migrate-composition.ts',
 } as const;
 const AUTH_SCHEMA = {
-  dir: 'pkgs/auth-inhouse-shared-ts/src',
+  dir: 'platform/sign-in/sign-in-inhouse-shared/src',
   key: 'tables.ts',
 } as const;
 

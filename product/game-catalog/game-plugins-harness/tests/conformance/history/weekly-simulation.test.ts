@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
-import {
-  weeklyResults,
-  weekStart,
-} from '@libs/game-session-client-ts/weekly-standings';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { simulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { GameSessionsChanged } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import {
-  checkpointRoomSimulation,
-  expireRoomSimulation,
-} from '@libs/game-session-shared-ts/simulation-room-checkpoint';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { HandleResult } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { HandleResult } from '@platform/room-shared/types';
 import {
   createTurnGames,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+} from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import {
+  weeklyResults,
+  weekStart,
+} from '@product/game-session-client/weekly-standings';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
+import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
+import { GameSessionsChanged } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import {
+  checkpointRoomSimulation,
+  expireRoomSimulation,
+} from '@product/game-session-shared/simulation-room-checkpoint';
 import { forEverySimulationGame } from '../game-suite';
 
 const gameId = 'weekly-match';

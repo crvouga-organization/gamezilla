@@ -1,10 +1,10 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { withIndexTimeout } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
+import type { Clock } from '@platform/clock-shared/types';
+import { withIndexTimeout } from '@platform/db-indexes-postgres-shared/index-timeout';
 import {
   MIGRATE_RECONCILE_CONFIG,
   resolveConfig,
-} from '@pkgs/db-indexes-root-shared-ts/config';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/db-indexes-shared/config';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 const CLEANUP_RESERVE_MS = 5000;
 const MAX_MIGRATION_MS = resolveConfig(

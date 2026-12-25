@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   denialReasonTitle,
   unlockCopy,
-} from '@libs/permissions-client-ts/unlock-copy';
+} from '@product/permissions-client/unlock-copy';
 import {
   type AppPermission,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const HELD_BY_EVERYONE_WHO_CAN_ASK: ReadonlySet<AppPermission> = new Set([
   PERMISSION.friendsUse,

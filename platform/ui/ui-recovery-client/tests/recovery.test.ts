@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createFailureHandler } from '../src/recovery';
 
 test('fatal faults are announced once, render untrusted text literally and recover after close', () => {

@@ -4,17 +4,17 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
-        "@libs/sub-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/auth-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/message-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/app-module-shared#src",
+        "@product/auth-shared#src"
       ]
     }
   }

@@ -3,13 +3,13 @@ import { ciFilters, hostFilters, hostsOf } from './package-hosts';
 
 const flat = ['apps/*', 'libs/*', 'pkgs/*'];
 const nested = ['product/*/*', 'product/games/*/*', 'platform/*/*'];
-const portable = { name: '@pkgs/clock-shared-ts' };
+const portable = { name: '@platform/clock-shared' };
 const linuxSwift = {
-  name: '@pkgs/clock-shared-swift',
+  name: '@platform/clock-shared-swift',
   platforms: ['linux', 'macos', 'ios'],
 };
 const appleOnly = {
-  name: '@apps/product-client-swift',
+  name: '@apps/client-swift',
   platforms: ['ios'],
 };
 
@@ -30,14 +30,14 @@ describe('ciFilters', () => {
       '--filter=./apps/*',
       '--filter=./libs/*',
       '--filter=./pkgs/*',
-      '--filter=!@pkgs/clock-shared-swift',
-      '--filter=!@apps/product-client-swift',
+      '--filter=!@platform/clock-shared-swift',
+      '--filter=!@apps/client-swift',
     ]);
     expect(hostFilters([linuxSwift, appleOnly], 'linux', flat)).toEqual([
       '--filter=./apps/*',
       '--filter=./libs/*',
       '--filter=./pkgs/*',
-      '--filter=!@apps/product-client-swift',
+      '--filter=!@apps/client-swift',
     ]);
   });
 });

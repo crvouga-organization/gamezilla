@@ -6,7 +6,7 @@ import {
   readWorkspaces,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 const WORKSPACES = readWorkspaces(ROOT).filter(

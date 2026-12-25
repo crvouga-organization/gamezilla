@@ -1,31 +1,28 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import {
+  type AnyRoomClient,
+  RoomClientsProvider,
+} from '@platform/room-client/room-clients-context';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ArenaDuration,
   ArenaTime,
   ArenaWithdrawal,
   useArenaExpired,
-} from '@libs/game-session-client-ts/tournament-arena';
+} from '@product/game-session-client/tournament-arena';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import type {
   Tournament,
   TournamentRequest,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import {
-  type AnyRoomClient,
-  RoomClientsProvider,
-} from '@pkgs/room-root-client-ts/room-clients-context';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-shared/space-tournament';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { SyncedClock } from './synced-clock-fixture';

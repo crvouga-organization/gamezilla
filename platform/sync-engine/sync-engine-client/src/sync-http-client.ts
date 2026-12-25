@@ -1,20 +1,20 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   beginSyncMeasurement,
   type SyncPerformanceStage,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/observability-shared/metric-contract';
+import { withSpan } from '@platform/observability-shared/span';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 import {
   BlobRefusedError,
   isBlobRefusalCode,
-} from '@pkgs/sync-engine-shared-ts/failures';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/failures';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import type { MutationUploadRow } from './mutation-upload-queue';
 import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';

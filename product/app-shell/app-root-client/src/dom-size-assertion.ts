@@ -1,7 +1,7 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Assert } from '@platform/assert-shared/assert';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
 
 export const DOM_ELEMENT_BUDGET = 5_000;
 

@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { numberlinkCatalogPacks } from '../src/numberlink-catalog';
 import { buildTsunagiCatalog } from '../src/tsunagi-catalog-build';
 import { boardSymmetryKey } from '../src/tsunagi-import';

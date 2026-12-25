@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path';
-import type { TofuPaths } from '@libs/infra-shared-ts/tofu-command';
+import type { TofuPaths } from '@product/infra-shared/tofu-command';
 
 export type TofuLayout = {
   readonly paths: TofuPaths;
@@ -7,7 +7,7 @@ export type TofuLayout = {
 };
 
 export function tofuLayout(infraServerDir: string): TofuLayout {
-  const sharedDir = join(dirname(infraServerDir), 'infra-shared-ts');
+  const sharedDir = join(dirname(infraServerDir), 'infra-shared');
   return {
     paths: {
       tofuDir: join(sharedDir, 'tofu'),

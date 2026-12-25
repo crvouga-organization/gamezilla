@@ -2,23 +2,23 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
-import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
 import {
   createNoopMeter,
   type Meter,
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import sql from '@platform/sql-shared/sql';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
+import { drainOutboxOnCron } from '@product/app-root-server/outbox-cron';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const BASE_MS = Date.parse('2026-12-21T18:30:00.000Z');
 const MAX_STATEMENTS_PER_CONNECTION = 80;

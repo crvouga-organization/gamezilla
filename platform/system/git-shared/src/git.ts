@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const COMMIT_HASH_HEX_REGEX = /^[0-9a-f]{7,40}$/;
 

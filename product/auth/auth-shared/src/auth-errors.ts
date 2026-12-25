@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const HOSTED_SIGN_IN_UNAVAILABLE_REASON =
   'Sign-in is not available. Configure VITE_API_URL (or your build-time API URL) so this app can reach the server’s hosted auth.';

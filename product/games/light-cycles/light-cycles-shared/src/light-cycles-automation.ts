@@ -1,7 +1,7 @@
-import type { SimulationGame } from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationGame } from '@product/game-session-shared/game-definition';
 import { lightCyclesConfig, movementTicksFor } from './light-cycles-config';
 import { parseLightCyclesInput } from './light-cycles-input';
 import { decodeLightCyclesPosition } from './light-cycles-position';

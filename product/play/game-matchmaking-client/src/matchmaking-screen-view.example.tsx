@@ -1,27 +1,27 @@
-import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
-import { SpacePersonAvatar } from '@libs/spaces-client-ts/space-person-view';
-import { AVERY, JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
-import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
-import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Portrait,
+  type PortraitPurpose,
+} from '@platform/ui-semantic-client/semantic-identity';
+import {
+  Status,
+  Supplement,
+} from '@platform/ui-semantic-client/semantic-status';
+import { ConnectFourStoryBoard } from '@product/game-session-client/connect-four-story-board.example';
+import { Playfield } from '@product/game-ui-client/game-activity';
+import { TurnUpdate } from '@product/game-ui-client/game-command';
 import {
   GameSubject,
   SetupDecision,
-} from '@pkgs/game-ui-client-ts/game-subject';
+} from '@product/game-ui-client/game-subject';
 import {
   Player,
   Players,
   TimeLeft,
-} from '@pkgs/game-ui-client-ts/participants';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import {
-  Portrait,
-  type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import {
-  Status,
-  Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-ui-client/participants';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { SpacePersonAvatar } from '@product/spaces-client/space-person-view';
+import { AVERY, JORDAN } from '@product/spaces-client/spaces-story.example';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show } from 'solid-js';
 import { fn } from 'storybook/test';

@@ -1,13 +1,13 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   attachPipelinedCommit,
   type PreparedStatement,
   type RunResult,
   type SqlClient,
   type SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { createNativeSqlQueue, laneOfSql } from './sqlite-queue';
 
 export type EncodedSqlParam =

@@ -2,12 +2,12 @@ import './model-examples.steps';
 import './model-tour.steps';
 import './model-administration.steps';
 import './model-boards.steps';
-import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
+import { harnessJourneyHost } from '@product/app-shell-harness/journey-harness-host';
 import './model-tools.steps';
-import '@pkgs/bun-test-solid-client-ts/preload';
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
-import { APP_COMPOSITION } from '@libs/runtime-harness-ts/app-composition';
+import '@platform/bun-test-solid-client/preload';
+import { APP_COMPOSITION } from '@product/app-shell-harness/app-composition';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 
 const NOTEBOOK_ACTIONS = [
   saveNotebookQuestion,
@@ -38,19 +38,19 @@ useHarnessWorld({
     contextSpecAt(ctx.featureUri)?.context === 'developer-tools',
 });
 
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
 import './notebook.steps';
 import {
   editNotebookQuestion,
   openNotebook,
   saveNotebookQuestion,
-} from '@apps/harness-ts/developer-notebook';
+} from '@apps/developer-console/developer-notebook';
 
 import './release-check.steps';
 import {
   provideReleaseEvidence,
   runReleaseCheck,
-} from '@apps/harness-ts/developer-release';
+} from '@apps/developer-console/developer-release';
 
 import './checkpoints.steps';
 import {
@@ -58,10 +58,10 @@ import {
   checkpointOperation,
   investigatePeople,
   saveCheckpoint,
-} from '@apps/harness-ts/developer-checkpoints';
+} from '@apps/developer-console/developer-checkpoints';
 
 import './test-world-views.steps';
 import {
   chooseWorldDevice,
   provideWorldDevices,
-} from '@apps/harness-ts/developer-world-views';
+} from '@apps/developer-console/developer-world-views';

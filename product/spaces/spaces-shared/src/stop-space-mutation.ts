@@ -1,9 +1,9 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationReadAheadAuth,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 import { resolveSpaceMemberId } from './participation-ids';
 import { spaceIdArgs, stopSpace } from './space-mutation-helpers';

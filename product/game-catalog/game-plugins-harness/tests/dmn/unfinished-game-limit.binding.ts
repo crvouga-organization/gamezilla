@@ -1,34 +1,34 @@
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { opponentSearchGuard } from '@libs/game-session-server-ts/opponent-search-guard';
-import { useUnfinishedGamesDecision } from '@libs/permissions-client-ts/use-can';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import type { Decision } from '@platform/policy-shared/decision';
+import { decideLimit } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { opponentSearchGuard } from '@product/game-session-server/opponent-search-guard';
+import { useUnfinishedGamesDecision } from '@product/permissions-client/use-can';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import {
   CASE_NOW_MS,
   countInput,
   factsOf,
-} from '@libs/permissions-shared-ts/people';
-import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { tableAnswer } from '@libs/permissions-shared-ts/reasons';
+} from '@product/permissions-shared/people';
+import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { tableAnswer } from '@product/permissions-shared/reasons';
 import {
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   decideUnfinishedGames,
   unfinishedGamesOffer,
-} from '@libs/permissions-shared-ts/unfinished-games-permission';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { decideLimit } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/unfinished-games-permission';
 import { gamesHeldTo } from '../conformance-world';
 import { present } from '../present-value';
 import { limitProbeChoice } from './limit-probe-choice';
@@ -41,7 +41,7 @@ import {
   UNFINISHED_INPUT,
 } from './unfinished-game-limit-world';
 
-const GAMES = gamesHeldTo('specs/play/unfinished-game-limit.dmn');
+const GAMES = gamesHeldTo('product/play/specs/unfinished-game-limit.dmn');
 
 const REASONS = {
   limit_reached: 'finish the current matched game',

@@ -6,8 +6,8 @@ import type {
   GameSide,
   PlayedPosition,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { plainWinner } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-rules';
 import { actionLayout, formatProposal } from './word-tiles-action';
 import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';

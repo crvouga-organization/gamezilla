@@ -1,4 +1,4 @@
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { VirtualClock } from './clock';
 import type { Decisions } from './decisions';
 import type { Scheduler as VirtualScheduler } from './scheduler';

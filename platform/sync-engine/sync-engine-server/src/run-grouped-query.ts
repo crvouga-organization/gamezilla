@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
 import type {
   QueryCtx,
   QueryDef,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/queries-types';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type {
   PreparedQuery,
   PreparedTablesResult,

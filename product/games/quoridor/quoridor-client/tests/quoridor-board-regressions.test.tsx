@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { createQuoridorBoard } from '@libs/quoridor-client-ts/quoridor-board';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameFrameBoardSession } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { createQuoridorBoard } from '@product/quoridor-client/quoridor-board';
 import {
   quoridorBoardCells,
   withWallPreview,
-} from '@libs/quoridor-client-ts/quoridor-board-cells';
-import { quoridorFrame } from '@libs/quoridor-client-ts/quoridor-frame';
+} from '@product/quoridor-client/quoridor-board-cells';
+import { quoridorFrame } from '@product/quoridor-client/quoridor-frame';
 import {
   encodeQuoridor,
   newQuoridor,
   playQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/quoridor-shared/quoridor';
 
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

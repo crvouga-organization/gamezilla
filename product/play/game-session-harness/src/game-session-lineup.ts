@@ -1,28 +1,38 @@
-import { hostedSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
+import { present } from '@platform/assert-shared/present';
+import {
+  type GameSide,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
 import {
   type GameSessionSide,
   GameSessionsAttr,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
+import {
+  reopenSpaceLink,
+  startSpace,
+} from '@product/spaces-harness/space-actions';
+import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import {
   partition,
   refreshActorConnection,
   restoreNetwork,
-} from '@libs/harness-ts/actions';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { connectionDiagnostics } from '@libs/harness-ts/network-notices';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/actions';
 import {
-  reopenSpaceLink,
-  startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { joinSpaceFromLink } from '@libs/spaces-harness-ts/space-link';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { type GameSide, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { connectionDiagnostics } from '@product/test-world-harness/network-notices';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { showGameSessions } from './game-navigation';
 import { playGameSessionHistory } from './game-session-history';
 import { closeGameSessionSheets } from './game-session-places';

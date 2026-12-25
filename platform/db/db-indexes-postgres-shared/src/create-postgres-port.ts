@@ -1,14 +1,14 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { sortByName } from '@pkgs/db-indexes-root-shared-ts/compare';
-import type { Config } from '@pkgs/db-indexes-root-shared-ts/config';
-import { DEFAULT_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { sortByName } from '@platform/db-indexes-shared/compare';
+import type { Config } from '@platform/db-indexes-shared/config';
+import { DEFAULT_CONFIG } from '@platform/db-indexes-shared/config';
 import {
   isOwnedName,
   ownedIndexName,
-} from '@pkgs/db-indexes-root-shared-ts/naming';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
+} from '@platform/db-indexes-shared/naming';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
 import type {
   ActionResult,
   Candidate,
@@ -19,14 +19,14 @@ import type {
   PlanAction,
   Stmt,
   TableInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/db-indexes-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   createPostgresDbScope,
   quotePgIdent,
-} from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/postgres-db-scope';
+import { unsafe } from '@platform/sql-shared/sql';
 import { IndexTimeoutResetError, withIndexTimeout } from './index-timeout';
 import { readIndexUsage, repairBlockReason } from './index-usage';
 import { readOwnedMeta, writeOwnedMeta } from './owned-meta';

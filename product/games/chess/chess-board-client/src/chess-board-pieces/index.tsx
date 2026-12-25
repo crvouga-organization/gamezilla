@@ -1,16 +1,16 @@
-import type { CaptureGhost } from '@pkgs/chess-board-core-shared-ts/capture-ghost';
-import type { ChessPieceRow } from '@pkgs/chess-board-core-shared-ts/piece-rows';
-import { chessBoardLayerTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import type { CaptureGhost } from '@product/chess-board-core-shared/capture-ghost';
+import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
+import { chessBoardLayerTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   PieceCode,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { MotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { cellTransform } from '@pkgs/chess-board-root-shared-ts/board-units';
-import type { PieceAnimator } from '@pkgs/chess-board-root-shared-ts/piece-animator';
-import { bumpChessBoardRender } from '@pkgs/chess-board-root-shared-ts/render-counts';
+} from '@product/chess-board-core-shared/types';
+import type { MotionPolicy } from '@product/chess-board-shared/board-motion';
+import type { PieceSetId } from '@product/chess-board-shared/board-theme';
+import { cellTransform } from '@product/chess-board-shared/board-units';
+import type { PieceAnimator } from '@product/chess-board-shared/piece-animator';
+import { bumpChessBoardRender } from '@product/chess-board-shared/render-counts';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

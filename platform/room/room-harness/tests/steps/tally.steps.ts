@@ -1,17 +1,13 @@
 import { expect } from 'bun:test';
-import {
-  AddOne,
-  readTally,
-  TakeOne,
-} from '@pkgs/room-root-harness-ts/game-room';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
+import { AddOne, readTally, TakeOne } from '@platform/room-harness/game-room';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import { readClient, readServer } from '@platform/room-harness/read-state';
 import {
   disconnect,
   dispatch,
   resumeNetwork,
   serverRestart,
-} from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/room-actions';
 import { interruptedRoomChange } from '../interrupted-room-change';
 import { everyone, SECOND_MS, settleEveryone } from './room.steps';
 import type { RoomWorld } from './world';

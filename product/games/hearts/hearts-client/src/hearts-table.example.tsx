@@ -1,11 +1,11 @@
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { cardLabel } from '@libs/hearts-shared-ts/hearts-cards';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-client/game-frame-table.example';
+import { cardLabel } from '@product/hearts-shared/hearts-cards';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import type { JSX } from '@solidjs/web';
 import { merge } from 'solid-js';
 import { heartsPresentation } from './hearts-presentation';

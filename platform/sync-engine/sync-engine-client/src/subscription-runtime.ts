@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
-} from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { alwaysOnLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
+} from '@platform/sync-engine-shared/app-lifecycle';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
 import {
   createReconcileTick,
   FOREGROUND_RECONCILE_FRESH_MS,
   isForegroundSyncFresh,
   type PushCovers,
   type ReconcileTick,
-} from '@pkgs/sync-engine-snapshots-client-ts/reconcile-tick';
-import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
-import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+} from '@platform/sync-engine-snapshots-client/reconcile-tick';
+import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { detachScope } from './merge';
 import * as queryRetry from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   boxobanNotation,
   byDifficulty,
@@ -6,26 +7,25 @@ import {
   scanBoxobanLevels,
   sokobanSolutionWins,
   spreadEvenly,
-} from '@libs/sokoban-shared-ts/boxoban-import';
+} from '@product/sokoban-shared/boxoban-import';
 import {
   BOXOBAN_PACK_SIZE,
   BOXOBAN_SETS,
   BOXOBAN_SOURCE,
   boxobanFileUrl,
-} from '@libs/sokoban-shared-ts/boxoban-sources';
+} from '@product/sokoban-shared/boxoban-sources';
 import {
   sokobanBoxobanSource as boxoban,
   sokobanBoxobanPacks,
   sokobanWarehousePacks,
-} from '@libs/sokoban-shared-ts/sokoban-catalog';
-import { validateSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-catalog';
+import { validateSokobanDefinition } from '@product/sokoban-shared/sokoban-definition';
 import {
   readSokobanNotation,
   writeSokobanNotation,
-} from '@libs/sokoban-shared-ts/sokoban-notation';
-import { solveSokobanByPushes } from '@libs/sokoban-shared-ts/sokoban-push-solver';
-import { sokobanSeedPacks } from '@libs/sokoban-shared-ts/sokoban-seed-packs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/sokoban-shared/sokoban-notation';
+import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
 
 const FILE = `; 0
 ##########

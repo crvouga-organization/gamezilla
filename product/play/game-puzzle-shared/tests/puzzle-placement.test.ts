@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzlePlacementArgs } from '@libs/game-puzzle-shared-ts/pick-state';
-import { decidePuzzlePlacement } from '@libs/game-puzzle-shared-ts/pick-state';
+import type { PuzzlePlacementArgs } from '@product/game-puzzle-shared/pick-state';
+import { decidePuzzlePlacement } from '@product/game-puzzle-shared/pick-state';
 
 function args(over: Partial<PuzzlePlacementArgs>): PuzzlePlacementArgs {
   return {

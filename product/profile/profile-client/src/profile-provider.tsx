@@ -1,12 +1,12 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { useAuthClientPort } from '@libs/auth-client-ts/auth-client-provider';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { SESSION_EXTERNAL_USER_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import { createSecureStorageItemOptional } from '@pkgs/secure-storage-root-client-ts/solid';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useAfterOpeningReveal } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { createSecureStorageItemOptional } from '@platform/secure-storage-client/solid';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useAfterOpeningReveal } from '@platform/ui-semantic-client/semantic-action';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { useAuthClientPort } from '@product/auth-client/auth-client-provider';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { SESSION_EXTERNAL_USER_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, type ParentProps, Show } from 'solid-js';
 

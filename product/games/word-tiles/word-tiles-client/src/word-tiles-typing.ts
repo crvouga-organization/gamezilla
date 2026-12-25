@@ -2,13 +2,13 @@ import {
   cellAt,
   cellColumn,
   cellRow,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/word-tiles-shared/word-tiles-board';
 import {
   type Direction,
   isOccupied,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { BLANK, tileOf } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+} from '@product/word-tiles-shared/word-tiles-placement';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import { BLANK, tileOf } from '@product/word-tiles-shared/word-tiles-tiles';
 import {
   type Candidate,
   isPlaced,

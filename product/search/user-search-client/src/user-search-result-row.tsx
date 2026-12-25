@@ -1,10 +1,10 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameText } from '@libs/moderation-shared-ts/display';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { UserUsernameView } from '@libs/profile-client-ts/user-username-view';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameText } from '@product/moderation-shared/display';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { UserUsernameView } from '@product/profile-client/user-username-view';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 
 export type UserSearchResultRowProps = {

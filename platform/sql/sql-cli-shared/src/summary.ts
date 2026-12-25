@@ -1,7 +1,7 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { assertSqlIdentifier } from '@pkgs/sql-root-shared-ts/assert-sql-identifier';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier';
+import { raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 
 import type { SqlCliCommand, SqlCliResult } from './types';
 

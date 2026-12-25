@@ -1,34 +1,31 @@
-import {
-  initialSpaceDeviceToken,
-  SpaceDeviceControlAttr,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import { spaceDeviceClientId } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import {
-  SpaceDeviceCommand,
-  UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import {
-  RoomClient,
-  type RoomStatus,
-} from '@pkgs/room-root-client-ts/room-client';
-import type { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
+import { RoomClient, type RoomStatus } from '@platform/room-client/room-client';
+import type { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/builtin';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomCommand,
   RoomCommandPayload,
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import {
+  initialSpaceDeviceToken,
+  SpaceDeviceControlAttr,
+} from '@product/spaces-device-shared/space-device-state';
+import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
+import {
+  SpaceDeviceCommand,
+  UseSpaceDevice,
+} from '@product/spaces-shared/space-device-control';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { untrack } from 'solid-js';
 import {
   prepareSpaceDeviceCommand,

@@ -1,13 +1,13 @@
-import type { Consumer } from '@libs/command-server-harness-ts/command-server';
-import type { ServerRoomModule } from '@libs/command-server-harness-ts/server-rooms';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import { present } from '@platform/assert-shared/present';
+import { CancelScheduleEffect } from '@platform/room-shared/builtin';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import type { Consumer } from '@product/command-server-harness/command-server';
+import type { ServerRoomModule } from '@product/command-server-harness/server-rooms';
+import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import {
   MultiplayerGameChanged,
   matchRoomGame,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { CancelScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/game-matchmaking-shared/match-room';
 import type { MatchParts, MatchServices } from '../src/parts';
 import { PRODUCTION_PARTS } from '../src/parts';
 

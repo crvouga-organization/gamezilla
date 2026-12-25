@@ -1,16 +1,16 @@
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
+} from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
 import type {
   HandleResult,
   RoomActor,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { GameCommandContext } from './game';
 
 export const IDLE_AFTER_MS = 120_000;

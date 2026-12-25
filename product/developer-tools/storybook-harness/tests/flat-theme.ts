@@ -1,4 +1,4 @@
-import { materialVariables } from '@pkgs/ui-root-shared-ts/document-palette';
+import { materialVariables } from '@platform/ui-shared/document-palette';
 import { flatValue } from './storybook/flat-values';
 
 export const THEME_CONTRACT: readonly string[] = materialVariables().map(

@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { dismissDialogOutcome } from '@pkgs/ui-testing-root-shared-ts/dismiss-dialog-outcome';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { dismissDialogOutcome } from '@platform/ui-testing-shared/dismiss-dialog-outcome';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { ActorHarness } from './actor-ui';
 import { actorUi, pollUntil, scenarioAction } from './actor-ui';

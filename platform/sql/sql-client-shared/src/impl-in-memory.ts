@@ -1,4 +1,4 @@
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type { RunResult, SqlClient } from './interface';
 
 export function createInMemorySqlClient(): SqlClient {

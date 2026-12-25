@@ -7,7 +7,7 @@ import { validateRegister } from '../goal/goal-manifest';
 import { readKnownBugs } from '../goal/known-bugs';
 import { validateReadiness } from '../goal/self-service-readiness';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 function readRepoFile(path: string): string | null {
   try {

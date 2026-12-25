@@ -1,5 +1,5 @@
 {
-  "name": "@libs/observatory-actions-harness-ts",
+  "name": "@product/observatory-actions-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/app-config-shared-ts": "workspace:*",
-    "@libs/harness-ts": "workspace:*",
-    "@libs/observatory-client-ts": "workspace:*",
-    "@libs/observatory-server-ts": "workspace:*",
-    "@libs/observatory-shared-ts": "workspace:*",
-    "@libs/permissions-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-server-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/observatory-client": "workspace:*",
+    "@product/observatory-server": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/test-world-harness": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

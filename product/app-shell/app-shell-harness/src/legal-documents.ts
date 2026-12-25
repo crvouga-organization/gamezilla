@@ -1,6 +1,6 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { nodeText } from '@libs/harness-ts/observations';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { nodeText } from '@product/test-world-harness/observations';
 import { openAbout } from './app-settings';
 
 type LegalDocument = 'Privacy Policy' | 'Terms of Service';

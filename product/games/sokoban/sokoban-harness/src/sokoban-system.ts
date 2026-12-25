@@ -1,20 +1,20 @@
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type {
+  BundledPuzzlePack,
+  PuzzleContent,
+} from '@platform/turn-game-shared/puzzle-content';
 import {
   type ContentHarness,
   type ContentHarnessGame,
   contentDefinition,
-} from '@libs/game-puzzle-harness-ts/content-system';
-import { createContentApp } from '@libs/game-puzzle-harness-ts/example-app';
-import type { ExampleRules } from '@libs/game-puzzle-harness-ts/example-app-rules';
-import { sokobanGameClient } from '@libs/sokoban-client-ts/sokoban-game-client';
-import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
-import { sokobanWarehousePacks } from '@libs/sokoban-shared-ts/sokoban-catalog';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type {
-  BundledPuzzlePack,
-  PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-harness/content-system';
+import { createContentApp } from '@product/game-puzzle-harness/example-app';
+import type { ExampleRules } from '@product/game-puzzle-harness/example-app-rules';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 import { SOKOBAN_ACTIONS } from './sokoban-action-list';
 import { SAVED_SOKOBAN } from './sokoban-invariants';
 
@@ -63,11 +63,11 @@ const content = contentDefinition(SOKOBAN_GAME, SOKOBAN_ACTIONS, {
   id: 'games/sokoban/workspace',
   title: 'Sokoban building, proof, saved play and pack progress',
   sources: [
-    'libs/sokoban-harness-ts',
-    'libs/sokoban-client-ts',
-    'libs/sokoban-shared-ts',
-    'libs/game-puzzle-harness-ts',
-    'libs/game-puzzle-shared-ts',
+    'product/games/sokoban/sokoban-harness',
+    'product/games/sokoban/sokoban-client',
+    'product/games/sokoban/sokoban-shared',
+    'product/play/game-puzzle-harness',
+    'product/play/game-puzzle-shared',
   ],
   simulation:
     'Uses the mounted builder and player, local storage and an in-process sync server. Ships the full starter pack and three puzzles from the first warehouse pack.',

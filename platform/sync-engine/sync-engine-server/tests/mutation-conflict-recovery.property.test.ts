@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
 import fc from 'fast-check';
 import { conflictHost } from './mutation-conflict-fixture';
 

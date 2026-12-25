@@ -1,14 +1,17 @@
 import { expect } from 'bun:test';
-import { playNextSolutionMove } from '@libs/chess-puzzle-harness-ts/chess-actions';
+import { joinFromLink } from '@product/app-shell-harness/space-gestures';
+import { playNextSolutionMove } from '@product/chess-puzzle-harness/chess-actions';
 import {
   readPuzzleBoardPosition,
   readPuzzleWatch,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { waitSolverMayMove } from '@libs/game-session-harness-ts/puzzle-screen';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
-import { stopSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/puzzle-probe';
+import { waitSolverMayMove } from '@product/game-session-harness/puzzle-screen';
+import { stopSpace } from '@product/spaces-harness/space-actions';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
 import { chess, type Device, device, newSpace } from './journey-app';
 import { openPuzzles, solving } from './journey-play';
 import type { AppWorld, Path, Transition } from './journey-route';

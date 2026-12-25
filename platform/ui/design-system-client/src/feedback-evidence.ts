@@ -1,10 +1,10 @@
-import { parseSoundSourceTag } from '@pkgs/sounds-shared-ts/sound-evidence';
+import { parseSoundSourceTag } from '@platform/sounds-shared/sound-evidence';
 import {
   SOUND_THEME_IDS,
   type SoundThemeId,
-} from '@pkgs/sounds-shared-ts/sound-presets';
-import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
-import { UI_CUES, type UiCue } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/sounds-shared/sound-presets';
+import { sounds } from '@platform/sounds-shared/sounds.generated';
+import { UI_CUES, type UiCue } from '@platform/ui-client/theme-context';
 
 function cuesBySource(
   soundSourceKey: (source: string) => string

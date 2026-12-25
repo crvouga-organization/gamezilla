@@ -1,5 +1,3 @@
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   addCellAfter,
   createEmptyNotebook,
@@ -8,8 +6,13 @@ import {
   removeCell,
   setCellSql,
   toggleLive,
-} from '@pkgs/harness-console-client-ts/notebook-doc';
-import { runSqlCell } from '@pkgs/harness-console-client-ts/run-sql-cell';
+} from '@product/test-console-client/notebook-doc';
+import { runSqlCell } from '@product/test-console-client/run-sql-cell';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { tools } from './developer-tools-state';
 
 async function notebookExecutor(s: ProductHarness, actorId: string) {

@@ -1,13 +1,13 @@
-import type { Arcade } from '@libs/pong-shared-ts/pong-arcade';
-import type { PongArena } from '@libs/pong-shared-ts/pong-arena';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
+import { t } from '@lingui/core/macro';
+import type { Arcade } from '@product/pong-shared/pong-arcade';
+import type { PongArena } from '@product/pong-shared/pong-arena';
+import type { PongState } from '@product/pong-shared/pong-state';
 import {
   type PongVariant,
   pointValue,
   suddenDeathTarget,
   winsPointTarget,
-} from '@libs/pong-shared-ts/pong-variant';
-import { t } from '@lingui/core/macro';
+} from '@product/pong-shared/pong-variant';
 
 type Kind = NonNullable<Arcade['active']>;
 function powerLabel(kind: Kind) {

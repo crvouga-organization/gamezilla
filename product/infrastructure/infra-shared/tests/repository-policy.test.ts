@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PlanJson } from '@product/infra-shared/plan-policy';
 import {
   repositoryPolicyDenials,
   repositoryPolicyEnvironment,
   repositoryPolicyPlanArgs,
   repositoryPolicyRetirementDenials,
   validateRepositoryPolicy,
-} from '@libs/infra-shared-ts/repository-policy';
-import { movedSources } from '@libs/infra-shared-ts/retirement';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-shared/repository-policy';
+import { movedSources } from '@product/infra-shared/retirement';
 import fc from 'fast-check';
 
 const paths = { tofuDir: '/tofu', cacheDir: '/cache' };

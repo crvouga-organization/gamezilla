@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseCssRules } from '@libs/tools-harness-ts/design-materials';
-import { designProfile } from '@libs/tools-harness-ts/design-vocabulary';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
+import { parseCssRules } from '@platform/workspace-cli-harness/design-materials';
+import { designProfile } from '@platform/workspace-cli-harness/design-vocabulary';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 const ASSET = /\.(svg|png|webp|jpe?g|gif|woff2?)$/;
 const LAYOUT_ONLY = new Set([
   'display',

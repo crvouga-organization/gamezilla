@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SimulationAuthorityClock } from '@libs/game-simulation-shared-ts/simulation-authority-clock';
+import { SimulationAuthorityClock } from '@product/game-simulation-shared/simulation-authority-clock';
 
 test('the authority tick follows the fastest recent arrival, so delayed snapshots never pull it back', () => {
   const clock = new SimulationAuthorityClock(60);

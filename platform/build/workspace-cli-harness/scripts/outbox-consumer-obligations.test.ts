@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { notificationIndependenceViolations } from './notification-independence';
 
-const CONSUMER = 'libs/billing-server-ts/src/shop-consumers.ts';
+const CONSUMER = 'product/billing/billing-server/src/shop-consumers.ts';
 
 function lint(files: Record<string, readonly string[]>): readonly string[] {
   return notificationIndependenceViolations(
@@ -52,7 +52,7 @@ describe('an outbox consumer never reads the request store', () => {
 describe('an outbox consumer never reads the request store', () => {
   test('a request-scoped accessor reached through another file of the package is refused', () => {
     const violations = lint({
-      'libs/billing-server-ts/src/erase-order.ts': [
+      'product/billing/billing-server/src/erase-order.ts': [
         'export async function eraseOrder(deps, id) {',
         '  await deps.getSqlClient().run(id);',
         '}',
@@ -67,7 +67,7 @@ describe('an outbox consumer never reads the request store', () => {
     });
     expect(lines(violations)).toEqual([`${CONSUMER}:4`]);
     expect(violations[0]).toContain(
-      'reaches getSqlClient through libs/billing-server-ts/src/erase-order.ts'
+      'reaches getSqlClient through product/billing/billing-server/src/erase-order.ts'
     );
   });
 

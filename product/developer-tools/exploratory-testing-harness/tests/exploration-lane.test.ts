@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { explorationInput } from '../src/exploration-input';
 import type { LaneAssignment } from '../src/exploration-lane';
 import { exploreLane } from '../src/exploration-lane';

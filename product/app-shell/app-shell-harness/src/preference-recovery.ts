@@ -1,7 +1,7 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
-import { openTab } from '@libs/harness-ts/shell-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { HARNESS_PRIMARY_SERVER_ID } from '@product/test-world-harness/server-nodes';
+import { openTab } from '@product/test-world-harness/shell-actions';
 
 const TROUBLE_MS = 1_000;
 

@@ -1,31 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { type Mutant, runMutant } from '@pkgs/room-formal-harness-ts/mutants';
+import { type Mutant, runMutant } from '@platform/room-formal-harness/mutants';
 
 const hardening = {
-  package: '@pkgs/room-root-harness-ts',
+  package: '@platform/room-harness',
   file: 'room-authority-hardening.test.ts',
 } as const;
 const authority = {
-  package: '@pkgs/room-root-harness-ts',
+  package: '@platform/room-harness',
   file: 'authority-connection.test.ts',
 } as const;
 const contract = {
-  package: '@pkgs/room-root-harness-ts',
+  package: '@platform/room-harness',
   file: 'room-server.contract.test.ts',
 } as const;
 const adversarial = {
-  package: '@pkgs/room-formal-harness-ts',
+  package: '@platform/room-formal-harness',
   file: 'adversarial-dst.test.ts',
 } as const;
 const storage = {
-  package: '@pkgs/room-formal-harness-ts',
+  package: '@platform/room-formal-harness',
   file: 'storage-conformance.test.ts',
 } as const;
 
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'accept-reserved-command-ids',
-    package: '@pkgs/room-root-shared-ts',
+    package: '@platform/room-shared',
     file: 'wire.ts',
     search:
       '  if (envelope === null || !isClientCommandId(envelope.id)) return null;\n',
@@ -34,7 +34,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'accept-reserved-command-ids-adversarial',
-    package: '@pkgs/room-root-shared-ts',
+    package: '@platform/room-shared',
     file: 'wire.ts',
     search:
       '  if (envelope === null || !isClientCommandId(envelope.id)) return null;\n',
@@ -43,7 +43,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'register-reserved-identity',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server-connections.ts',
     search: '    !isReservedRoomIdentity(actor.id),',
     replace: '    true,',
@@ -51,7 +51,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'keep-service-grant',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server.ts',
     search: 'withoutServiceGrant(requested ?? NO_GRANTS)',
     replace: '(requested ?? NO_GRANTS)',
@@ -59,7 +59,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'trust-frame-identity',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server.ts',
     search: '      identity === connection.actor.id,',
     replace: '      true,',
@@ -67,7 +67,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'sync-reads-whole-log',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server-fanout.ts',
     search: '      args.fromSeq,\n      MAX_WELCOME_ENTRIES_PER_FRAME\n',
     replace: '      args.fromSeq\n',
@@ -75,7 +75,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'dependent-writes-without-authority',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server-connections.ts',
     search: '  if (reason === null) return false;',
     replace: '  return false;',
@@ -83,7 +83,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'skip-command-dedup',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server-command.ts',
     search: "  if (prior !== null && conn.view.mode !== 'presence') {",
     replace: '  if (prior !== null && Boolean(0)) {',
@@ -91,7 +91,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'refuse-before-the-recorded-outcome',
-    package: '@pkgs/room-root-server-ts',
+    package: '@platform/room-server',
     file: 'room-server-command.ts',
     search:
       "  const prior = await args.storage.getDedupOutcome(args.topic, commandId);\n  if (args.connections.get(conn.id) !== conn) return;\n  if (prior !== null && conn.view.mode !== 'presence') {",
@@ -101,7 +101,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'storage-commits-over-a-refusal',
-    package: '@pkgs/room-adapter-durable-object-shared-ts',
+    package: '@platform/room-adapter-durable-object-shared',
     file: 'storage.ts',
     search: '    if (decided !== null)\n      throw new Error(',
     replace: '    if (Boolean(0))\n      throw new Error(',

@@ -1,29 +1,29 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  type CompanionReading,
-  type ReviewedGame,
-  useCompanionReading,
-} from '@libs/game-session-client-ts/use-companion-reading';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type {
   GameCompanion,
   GameReviewer,
   ReviewRequest,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  type CompanionReading,
+  type ReviewedGame,
+  useCompanionReading,
+} from '@product/game-session-client/use-companion-reading';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, flush } from 'solid-js';

@@ -1,39 +1,39 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { installEmulatesPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install-emulates-postgres';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { installEmulatesPostgresSqliteCompat } from '@platform/postgres-sqlite-compat-shared/install-emulates-postgres';
 import {
   encodeEmulatesPostgresSnapshotEnvelope,
   parseEmulatesPostgresSnapshotEnvelope,
-} from '@pkgs/sql-client-postgres-shared-ts/emulates-postgres-snapshot';
+} from '@platform/sql-client-postgres-shared/emulates-postgres-snapshot';
 import {
   postgresTransactionClause,
   readLastInsertRowid,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { normalizePgInt8Rows } from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { normalizePgInt8Rows } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
 import type {
   Pool,
   PoolClient,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+} from '@platform/sql-client-postgres-shared/pg-types';
 import {
   adaptPgQuery,
   leasePgQuery,
-} from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
-import { repairEmulatesPostgresPgmmBigintSlots } from '@pkgs/sql-client-postgres-shared-ts/repair-pgmm-bigint-slots';
+} from '@platform/sql-client-postgres-shared/query-adapter';
+import { repairEmulatesPostgresPgmmBigintSlots } from '@platform/sql-client-postgres-shared/repair-pgmm-bigint-slots';
 import type {
   PostgresSqlClient,
   PreparedStatement,
   RunResult,
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { questionMarkParamsToDollarParams } from '@pkgs/sql-client-root-shared-ts/positional-params';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-shared/interface';
+import { questionMarkParamsToDollarParams } from '@platform/sql-client-shared/positional-params';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   createPostgresDbScope,
   quotePgIdent,
-} from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { createStatementCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/postgres-db-scope';
+import { createStatementCache } from '@platform/sql-client-shared/statement-cache';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { Database, Snapshot } from 'emulates/postgres';
 import { emulatesSession } from './emulates-session';
 import { connectPoolAsync, type PinnedQuery } from './pool-adapter';

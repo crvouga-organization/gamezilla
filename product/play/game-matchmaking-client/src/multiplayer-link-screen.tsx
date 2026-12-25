@@ -1,6 +1,6 @@
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useDenialView } from '@product/permissions-client/denial-surface';
 import type { JSX } from '@solidjs/web';
 import { MultiplayerLinkScreenView } from './multiplayer-link-screen-view';
 import { useMultiplayerLinkOpening } from './use-multiplayer-link-opening';

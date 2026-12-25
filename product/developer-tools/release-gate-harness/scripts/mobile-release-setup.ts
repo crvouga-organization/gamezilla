@@ -1,4 +1,4 @@
-import { field, type Page, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, type Page, SetupError } from '@platform/os-server/tool-form';
 import { findApp } from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC as spec,

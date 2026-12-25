@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { CheckpointSimulation } from '@libs/game-session-shared-ts/simulation-session-state';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { present } from '@platform/assert-shared/present';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { CheckpointSimulation } from '@product/game-session-shared/simulation-session-state';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

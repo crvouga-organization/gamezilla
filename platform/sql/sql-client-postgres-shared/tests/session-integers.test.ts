@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   createPgSessionClient,
   pgQueryRows,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 const result = {
   rows: [{ attempts: '0', large: '9007199254740993', label: '001' }],

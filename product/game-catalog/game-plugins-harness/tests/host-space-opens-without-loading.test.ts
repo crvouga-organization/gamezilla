@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { visible } from '@libs/harness-ts/observations';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   closeSpaceScreen,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { visible } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 
 function countLoadingStages(page: HTMLElement) {

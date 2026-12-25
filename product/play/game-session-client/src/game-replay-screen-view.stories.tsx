@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { present } from '@platform/assert-shared/present';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

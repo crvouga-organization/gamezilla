@@ -88,7 +88,9 @@ describe('turbo-ci-run child env', () => {
 describe('turbo-ci-run aggregator flatten', () => {
   test('verification expands to its leaves', () => {
     const leaves = flattenVerifyAggregators(['verify']);
-    expect(leaves).toContain('@libs/tools-harness-ts#verify:root-lint');
+    expect(leaves).toContain(
+      '@platform/workspace-cli-harness#verify:root-lint'
+    );
     expect(leaves).not.toContain('//#verify');
   });
 
@@ -193,18 +195,18 @@ test('prTaskThreads scales thread count inversely with active PR tasks', () => {
 
 test('prExecutionBudget avoids starving heavy PR tasks with fast root governance checks', () => {
   const fastTasks = [
-    '@libs/tools-harness-ts#verify:secrets',
-    '@libs/tools-harness-ts#verify:actionlint',
-    '@libs/tools-harness-ts#verify:root-lint',
-    '@libs/tools-harness-ts#verify:workflow-security',
-    '@libs/tools-harness-ts#ci:syncpack',
-    '@libs/tools-harness-ts#ci:cache-hygiene',
+    '@platform/workspace-cli-harness#verify:secrets',
+    '@platform/workspace-cli-harness#verify:actionlint',
+    '@platform/workspace-cli-harness#verify:root-lint',
+    '@platform/workspace-cli-harness#verify:workflow-security',
+    '@platform/workspace-cli-harness#ci:syncpack',
+    '@platform/workspace-cli-harness#ci:cache-hygiene',
   ];
   expect(
     prExecutionBudget({
       cpus: 4,
       concurrency: 4,
-      taskIds: ['@apps/harness-ts#tc', ...fastTasks],
+      taskIds: ['@apps/developer-console#tc', ...fastTasks],
     })
   ).toEqual({ concurrency: 4, threads: 4 });
   expect(
@@ -212,10 +214,10 @@ test('prExecutionBudget avoids starving heavy PR tasks with fast root governance
       cpus: 4,
       concurrency: 4,
       taskIds: [
-        '@apps/harness-ts#tc',
-        '@apps/harness-ts#lint',
-        '@pkgs/sync-engine-server-ts#lint',
-        '@pkgs/sync-engine-server-ts#tc',
+        '@apps/developer-console#tc',
+        '@apps/developer-console#lint',
+        '@platform/sync-engine-server#lint',
+        '@platform/sync-engine-server#tc',
         ...fastTasks.slice(0, 2),
       ],
     })
@@ -231,7 +233,7 @@ test('prExecutionBudget avoids starving heavy PR tasks with fast root governance
     prExecutionBudget({
       cpus: 2,
       concurrency: 2,
-      taskIds: ['@apps/harness-ts#tc', '@apps/harness-ts#lint'],
+      taskIds: ['@apps/developer-console#tc', '@apps/developer-console#lint'],
     })
   ).toEqual({ concurrency: 2, threads: 1 });
   expect(
@@ -239,10 +241,10 @@ test('prExecutionBudget avoids starving heavy PR tasks with fast root governance
       cpus: 8,
       concurrency: 4,
       taskIds: [
-        '@apps/harness-ts#tc',
-        '@apps/harness-ts#lint',
-        '@pkgs/sync-engine-server-ts#lint',
-        '@pkgs/sync-engine-server-ts#tc',
+        '@apps/developer-console#tc',
+        '@apps/developer-console#lint',
+        '@platform/sync-engine-server#lint',
+        '@platform/sync-engine-server#tc',
       ],
     })
   ).toEqual({ concurrency: 4, threads: 2 });
@@ -254,12 +256,12 @@ test('prExecutionBudget saturates all CPUs when wide PRs have more heavy tasks t
       cpus: 4,
       concurrency: 4,
       taskIds: [
-        '@apps/harness-ts#tc',
-        '@apps/harness-ts#lint',
-        '@pkgs/sync-engine-server-ts#lint',
-        '@pkgs/sync-engine-server-ts#tc',
-        '@libs/tools-harness-ts#tc',
-        '@libs/tools-harness-ts#lint',
+        '@apps/developer-console#tc',
+        '@apps/developer-console#lint',
+        '@platform/sync-engine-server#lint',
+        '@platform/sync-engine-server#tc',
+        '@platform/workspace-cli-harness#tc',
+        '@platform/workspace-cli-harness#lint',
       ],
     })
   ).toEqual({ concurrency: 4, threads: 1 });

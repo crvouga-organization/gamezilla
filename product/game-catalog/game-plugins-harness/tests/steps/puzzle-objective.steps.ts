@@ -1,13 +1,16 @@
-import { winGamePuzzleApartBothWays } from '@libs/game-session-harness-ts/puzzle-finishes';
+import { winGamePuzzleApartBothWays } from '@product/game-session-harness/puzzle-finishes';
 import {
   puzzleWonAnotherWay,
   winKnownPuzzleAnotherWay,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import { readPuzzleState } from '@libs/game-session-harness-ts/puzzle-probe';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+} from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleState } from '@product/game-session-harness/puzzle-probe';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { turnGameOf } from './game-world';
 import {
   enterFixturePuzzle,

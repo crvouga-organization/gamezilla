@@ -3,20 +3,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import {
-  catalogPath,
-  committedCatalog,
-} from '@libs/scenario-catalog-harness-ts/catalog-files';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import {
-  SCENARIO_GROUPS,
-  scenarioGroup,
-} from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 import {
   FIDELITIES,
   fidelityNamed,
-} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/taxonomy';
+import {
+  catalogPath,
+  committedCatalog,
+} from '@product/scenario-catalog-harness/catalog-files';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
+import {
+  SCENARIO_GROUPS,
+  scenarioGroup,
+} from '@product/scenario-catalog-harness/scenario-groups';
 import { formatFiles } from '../src/format-files';
 import {
   catalogsBefore,

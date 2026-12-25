@@ -3,9 +3,9 @@ import {
   type LivePlace,
   liveActivitySchema,
   livePlaceSchema,
-} from '@libs/observatory-shared-ts/live-session';
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
-import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
+} from '@product/observatory-shared/live-session';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
+import { ProfileReadRepository } from '@product/profile-shared/read-profile';
 import type { LiveSessionRow, SessionReader } from './live-session-reads';
 
 function placeOf(value: string): LivePlace {

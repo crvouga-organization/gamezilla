@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import type {
   FeedHistoryFilter,
   FeedMode,
-} from '@libs/game-session-harness-ts/puzzle-feed';
+} from '@product/game-session-harness/puzzle-feed';
 import {
   clearPuzzleFeedTheme,
   closePuzzleFeedSettings,
@@ -25,26 +25,26 @@ import {
   setPuzzleFeedHistory,
   setPuzzleFeedMode,
   setPuzzleFeedTheme,
-} from '@libs/game-session-harness-ts/puzzle-feed';
+} from '@product/game-session-harness/puzzle-feed';
 import {
   previewPuzzleFeedChoice,
   readSavedFeedChoice,
-} from '@libs/game-session-harness-ts/puzzle-feed-choices';
+} from '@product/game-session-harness/puzzle-feed-choices';
 import {
   solveKnownPuzzle,
   theKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import {
   isEmptyFeedForNoFailedAttempts,
   isEmptyFeedShown,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import { memoStrings } from './memo-values';
 import {

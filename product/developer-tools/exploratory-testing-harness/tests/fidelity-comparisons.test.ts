@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { ScenarioResult } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 import type {
   ComparisonReport,
   ComparisonResult,

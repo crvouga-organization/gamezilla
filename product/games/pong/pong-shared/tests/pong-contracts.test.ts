@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { pongArenaGeometry } from '@libs/pong-shared-ts/pong-arena';
-import { bounceFromBumper } from '@libs/pong-shared-ts/pong-arena-collisions';
-import { pongBot } from '@libs/pong-shared-ts/pong-bot';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { createPongInterpolation } from '@libs/pong-shared-ts/pong-interpolation';
+import { present } from '@platform/assert-shared/present';
+import { pongArenaGeometry } from '@product/pong-shared/pong-arena';
+import { bounceFromBumper } from '@product/pong-shared/pong-arena-collisions';
+import { pongBot } from '@product/pong-shared/pong-bot';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { createPongInterpolation } from '@product/pong-shared/pong-interpolation';
 import {
   initialPongState,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
-import { configurePong } from '@libs/pong-shared-ts/pong-variant';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/pong-shared/pong-state';
+import { configurePong } from '@product/pong-shared/pong-variant';
 
 const config = pongConfig();
 

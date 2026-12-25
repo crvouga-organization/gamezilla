@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import type { SavedVariation } from './analysis-notebook';
 import {
   type AnalysisLine,

@@ -1,12 +1,12 @@
 import type { MessageDescriptor } from '@lingui/core';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Destination,
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { PRIVACY_DATE } from './privacy-policy';

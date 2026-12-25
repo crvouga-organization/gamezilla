@@ -5,8 +5,8 @@ import type {
   MetricAttributes,
   MetricPoint,
   Temporality,
-} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { HISTOGRAM_BOUNDARIES } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-archive-shared/otlp-metric-points';
+import { HISTOGRAM_BOUNDARIES } from '@platform/observability-shared/metric-contract';
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;

@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useDirectionPadKeyboard } from '@pkgs/game-board-ui-client-ts/direction-pad';
+import { assert } from '@platform/assert-shared/singleton';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { useDirectionPadKeyboard } from '@product/game-board-ui-client/direction-pad';
 import {
   TileBoard,
   type TileBoardDirection,
   type TileBoardPiece,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
-import type { BoardRefusalProps } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-board-ui-client/tile-board';
+import type { BoardRefusalProps } from '@product/game-ui-client/game-board-stage';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { useWarehouseGestures } from './gestures';

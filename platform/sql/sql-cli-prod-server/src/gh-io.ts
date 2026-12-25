@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import type { Gh } from '@pkgs/sql-cli-prod-shared-ts/client';
+import type { Gh } from '@platform/sql-cli-prod-shared/client';
 
 export const gh: Gh = async (args, stdin, options) => {
   const child = Bun.spawn(['gh', ...args], {

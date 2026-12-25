@@ -1,4 +1,4 @@
-import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
+import type { ActFailure } from '@platform/a11y-shared/act-rule';
 import type {
   BrokenImageSample,
   BrokenSvgSample,

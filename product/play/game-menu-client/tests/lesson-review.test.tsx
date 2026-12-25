@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { useLessonReview } from '@libs/game-menu-client-ts/lesson-review';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
+import { useLessonReview } from '@product/game-menu-client/lesson-review';
 import { createSignal, flush } from 'solid-js';
 
 const key = asKeyword('lessons.review/results-v1');

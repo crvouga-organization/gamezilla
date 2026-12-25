@@ -1,4 +1,4 @@
-import type { ParameterTypeSpec } from '@pkgs/gherkin-shared-ts/registry';
+import type { ParameterTypeSpec } from '@platform/gherkin-shared/registry';
 
 const RIDER = 'Comet|Ember|Nova|Volt';
 const HEADING = 'up|down|left|right';

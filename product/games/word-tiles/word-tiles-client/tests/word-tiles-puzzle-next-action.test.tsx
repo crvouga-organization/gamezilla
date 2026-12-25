@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { WordTilesPuzzlePlayerView } from '@libs/word-tiles-client-ts/word-tiles-puzzle-player-view';
-import { WordTilesPuzzleStatus } from '@libs/word-tiles-client-ts/word-tiles-puzzle-status';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { WordTilesPuzzlePlayerView } from '@product/word-tiles-client/word-tiles-puzzle-player-view';
+import { WordTilesPuzzleStatus } from '@product/word-tiles-client/word-tiles-puzzle-status';
 
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

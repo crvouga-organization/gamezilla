@@ -1,17 +1,18 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok process environment
 
+import { present } from '@platform/assert-shared/present';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import {
   judgeMeasuredCost,
   type MeasuredCost,
-} from '@libs/infra-cost-shared-ts/infra-cost-usage';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { envResourceNames } from '@libs/infra-shared-ts/naming';
-import { COST_EFFICIENCY_CHECK } from '@libs/observability-server-ts/slo-indicators';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+} from '@product/infra-cost-shared/infra-cost-usage';
+import { COST_EFFICIENCY_CHECK } from '@product/infra-observability-server/slo-indicators';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { envResourceNames } from '@product/infra-shared/naming';
 import { lastCompleteDays, readCloudflareUsage } from './cloudflare-usage';
 import { runtimeCheckRequest } from './database-hygiene-result';
 import { recordMetrics } from './telemetry-archive-record';

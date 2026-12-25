@@ -1,20 +1,21 @@
 // @io-wall-ok storage
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import { LocalSimulationRecovery } from '@libs/game-session-shared-ts/simulation-local-recovery';
-import { RecoverSimulation } from '@libs/game-session-shared-ts/simulation-recovery';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+
+import { present } from '@platform/assert-shared/present';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import type { Message } from '@platform/message-shared/message';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import { LocalSimulationRecovery } from '@product/game-session-shared/simulation-local-recovery';
+import { RecoverSimulation } from '@product/game-session-shared/simulation-recovery';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
 import { showGameSessions } from './game-navigation';
 
 export type SimulationHarnessFixtures = {

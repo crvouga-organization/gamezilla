@@ -1,4 +1,4 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { actorUi, scenarioAction } from './actor-ui';
 import {

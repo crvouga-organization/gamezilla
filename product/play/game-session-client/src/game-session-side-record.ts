@@ -1,4 +1,4 @@
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 
 export function sideRecord<Value>(
   valueOf: (side: GameSessionSide) => Value

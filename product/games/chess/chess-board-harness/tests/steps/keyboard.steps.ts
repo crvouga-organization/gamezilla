@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import type { Side } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
-import { readInteraction } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import type { KeyboardDirection } from '@pkgs/chess-board-root-harness-ts/keyboard-actions';
+} from '@product/chess-board-harness/chess-board';
+import type { Side } from '@product/chess-board-harness/interaction-fixtures';
+import { readInteraction } from '@product/chess-board-harness/interaction-reads';
+import type { KeyboardDirection } from '@product/chess-board-harness/keyboard-actions';
 import {
   chooseKeyboardSquare,
   focusBoardSquare,
   moveKeyboard,
   selectSquareWithKeyboard,
-} from '@pkgs/chess-board-root-harness-ts/keyboard-actions';
+} from '@product/chess-board-harness/keyboard-actions';
 import {
   readFocusedBoardSquare,
   readKeyboardInput,
-} from '@pkgs/chess-board-root-harness-ts/keyboard-model';
+} from '@product/chess-board-harness/keyboard-model';
 
 import { Given, Then, When } from './world';
 

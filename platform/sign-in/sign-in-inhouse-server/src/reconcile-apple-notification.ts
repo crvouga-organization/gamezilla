@@ -1,6 +1,6 @@
-import { IDP_PROVIDER_APPLE } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { AfterUserChangeCommitted } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Reconcile } from '@pkgs/notification-adapter-shared-ts/notification-route';
+import type { Reconcile } from '@platform/notification-adapter-shared/notification-route';
+import { IDP_PROVIDER_APPLE } from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { AfterUserChangeCommitted } from '@platform/sign-in-shared/auth-provider-module';
 import type { AppleNotification } from './apple-notifications';
 import type { CreateAuthAppDeps } from './create-auth-app-types';
 import { IdentityRepository } from './identity-repository';

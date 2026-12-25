@@ -3,8 +3,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   PuzzleIngestTally,
   partitionPuzzleBatch,
-} from '@libs/chess-puzzle-server-ts/puzzle-ingest';
-import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+} from '@product/chess-puzzle-server/puzzle-ingest';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
 
 const FEN = '6k1/5p1p/1p4p1/p1bN1p2/2Pq1P2/1P5P/1P1Q2P1/7K w - - 1 32';
 

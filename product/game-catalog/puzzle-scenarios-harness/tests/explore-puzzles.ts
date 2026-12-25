@@ -1,4 +1,4 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { RULES_TARGETS, WORKSPACE_TARGETS } from '../src/targets';
 
 export function explorePuzzles(part: 0 | 1 | 2): void {

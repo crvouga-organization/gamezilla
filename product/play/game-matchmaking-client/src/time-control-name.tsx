@@ -1,5 +1,5 @@
-import { daysPerMoveOf } from '@libs/game-matchmaking-shared-ts/time-control';
 import { t } from '@lingui/core/macro';
+import { daysPerMoveOf } from '@product/game-matchmaking-shared/time-control';
 
 function untimed(id: string | null | undefined): boolean {
   return id?.split('/').at(-1) === 'play';

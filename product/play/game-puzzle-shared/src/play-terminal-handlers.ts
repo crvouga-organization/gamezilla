@@ -1,6 +1,6 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { PuzzlePlaySkipped, PuzzleSolutionShown } from './play-messages';
 import type { PuzzleGame } from './puzzle-setup';

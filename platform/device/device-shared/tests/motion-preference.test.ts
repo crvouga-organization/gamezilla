@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
 
 test('motion preference changes notify only the subscribed device and unsubscribe cleanly', () => {
   const first = createMotionPreference();

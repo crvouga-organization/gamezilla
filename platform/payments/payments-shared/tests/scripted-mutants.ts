@@ -1,9 +1,9 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const file = 'pkgs/billing-root-shared-ts/src/precedence.ts';
+const file = 'platform/payments/payments-shared/src/precedence.ts';
 const test = 'tests/precedence.test.ts';
 const mutants: readonly Mutant[] = [
   {

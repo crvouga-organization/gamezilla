@@ -1,11 +1,11 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
   type Message,
-} from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { RoomActor, RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import { isViewingSpaceClient } from './space-presence-client-id';
 
 export type SpaceDeviceControl = {

@@ -1,4 +1,3 @@
-import { gameSessionOutcomeReason } from '@libs/game-session-shared-ts/game-session-outcome';
 import {
   type GamePositionRules,
   type GameRules,
@@ -6,7 +5,8 @@ import {
   isTurnRules,
   plainWinner,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { gameSessionOutcomeReason } from '@product/game-session-shared/game-session-outcome';
 import { replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';
 

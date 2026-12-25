@@ -1,7 +1,7 @@
 import type {
   GameCueTransition,
   TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 import { decodeConnectFour } from './connect-four';
 
 export function connectFourCues(

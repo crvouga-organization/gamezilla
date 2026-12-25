@@ -1,14 +1,14 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
-import { NotificationActionButton } from '@libs/notifications-client-ts/notification-action-button';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
+import { NotificationActionButton } from '@product/notifications-client/notification-action-button';
+import type { Notification } from '@product/notifications-shared/notification';
 import type {
   NotificationAction,
   NotificationCardActions,
-} from '@libs/notifications-shared-ts/notification-action';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/notifications-shared/notification-action';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 

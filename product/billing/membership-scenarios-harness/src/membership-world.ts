@@ -1,10 +1,10 @@
-import type { HarnessBillingProviders } from '@libs/harness-ts/billing';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { ServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import { createServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
-import { createTurnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
+import type { ServerTrouble } from '@platform/sql-client-harness/server-trouble';
+import { createServerTrouble } from '@platform/sql-client-harness/server-trouble';
+import type { Turnstile } from '@platform/sql-client-harness/turnstile';
+import { createTurnstile } from '@platform/sql-client-harness/turnstile';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { HarnessBillingProviders } from '@product/test-world-harness/billing';
 import type { Deed, Facts } from './membership-judge';
 import { judge } from './membership-judge';
 import type { KeptMembership, Look } from './membership-record';

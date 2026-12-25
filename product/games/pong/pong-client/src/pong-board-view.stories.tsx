@@ -1,27 +1,27 @@
-import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
+import type {
+  GameBoardProps,
+  GameSimulationControls,
+} from '@platform/turn-game-shared/game-presentation';
+import {
+  type GameSide,
+  TWO_PLAYER_SIDES,
+} from '@platform/turn-game-shared/game-rules';
+import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+} from '@product/game-session-client/game-frame-table.example';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   type PongState,
   parsePongInput,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import { configurePong } from '@libs/pong-shared-ts/pong-variant';
-import type {
-  GameBoardProps,
-  GameSimulationControls,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  type GameSide,
-  TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
+import { configurePong } from '@product/pong-shared/pong-variant';
 import { createSignal } from 'solid-js';
 import { expect, fireEvent, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

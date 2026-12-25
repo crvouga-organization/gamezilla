@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sql-client-postgres-server-ts",
+  "name": "@platform/sql-client-postgres-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,25 +10,25 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test --path-ignore-patterns='**/*.contract.test.ts' tests",
     "test:contract": "bun test tests/postgres.contract.test.ts"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/postgres-sqlite-compat-shared-ts": "workspace:*",
-    "@pkgs/sql-client-postgres-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/postgres-sqlite-compat-shared": "workspace:*",
+    "@platform/sql-client-postgres-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
     "emulates": "catalog:",
     "pg": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/postgres-emulates-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
+    "@platform/postgres-emulates-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

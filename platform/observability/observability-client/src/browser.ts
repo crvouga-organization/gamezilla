@@ -5,19 +5,19 @@ import {
   type FetchInstrumentationConfig,
 } from '@opentelemetry/instrumentation-fetch';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import {
-  LAYOUT_STABILITY_EVENT,
-  WEB_VITAL_EVENT,
-} from '@pkgs/observability-root-shared-ts/web-vital';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type {
   TelemetryOptions,
   TelemetryRuntime,
-} from '@pkgs/observability-runtime-shared-ts/options';
-import { createProviderConfig } from '@pkgs/observability-runtime-shared-ts/provider-options';
-import { createSignals } from '@pkgs/observability-runtime-shared-ts/signals';
+} from '@platform/observability-runtime-shared/options';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { withSpan } from '@platform/observability-shared/span';
+import {
+  LAYOUT_STABILITY_EVENT,
+  WEB_VITAL_EVENT,
+} from '@platform/observability-shared/web-vital';
 
 const BROWSER_EVENTS = [WEB_VITAL_EVENT, LAYOUT_STABILITY_EVENT] as const;
 

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   chessBoardLayerTestId,
   parseChessBoardPaint,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/chess-board-core-shared/probe';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { ChessSetupBoard } from '../src/position';

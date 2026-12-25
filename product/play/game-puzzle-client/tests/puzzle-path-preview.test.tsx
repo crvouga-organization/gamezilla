@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createPuzzlePathPreview } from '@libs/game-puzzle-client-ts/use-puzzle-path-preview';
-import { PreviewPuzzlePath } from '@libs/spaces-shared-ts/space-device-control';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createPuzzlePathPreview } from '@product/game-puzzle-client/use-puzzle-path-preview';
+import { PreviewPuzzlePath } from '@product/spaces-shared/space-device-control';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

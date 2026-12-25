@@ -1,8 +1,8 @@
-import { withoutClockTags } from '@pkgs/chess-rules-shared-ts/moves';
 import {
   type GameRecordMetadata,
   gameClockTime,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { withoutClockTags } from '@product/chess-rules-shared/moves';
 import { Chess, type Move } from 'chess.js';
 
 const RESULTS = { white: '1-0', black: '0-1', draw: '1/2-1/2' } as const;

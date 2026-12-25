@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   GLICKO2_DEFAULT_RATING,
   GLICKO2_DEFAULT_RD,
   GLICKO2_DEFAULT_TAU,
   GLICKO2_DEFAULT_VOLATILITY,
   glicko2Update,
-} from '@pkgs/glicko2-shared-ts/glicko2';
+} from '@platform/glicko2-shared/glicko2';
 
 export const PUZZLE_RATING_DEFAULT = GLICKO2_DEFAULT_RATING;
 export const PUZZLE_RATING_DEFAULT_RD = GLICKO2_DEFAULT_RD;

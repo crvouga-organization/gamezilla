@@ -1,4 +1,4 @@
-import { walkSyntaxTree } from '@libs/tools-harness-ts/source-imports';
+import { walkSyntaxTree } from '@platform/workspace-cli-harness/source-imports';
 import ts from 'typescript';
 
 type Callback =

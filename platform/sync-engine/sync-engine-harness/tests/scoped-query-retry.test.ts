@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { createSyncHttpClient } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import {
   defineQuery,
   type QueryRetryNotice,
   RetryableQueryError,
-} from '@pkgs/sync-engine-shared-ts/define-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-shared/define-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import * as z from 'zod';
 
 async function settle(): Promise<void> {

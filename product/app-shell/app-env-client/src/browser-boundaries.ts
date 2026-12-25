@@ -1,22 +1,22 @@
 import { context, SpanStatusCode, trace } from '@opentelemetry/api';
-import { markAppUsable } from '@pkgs/observability-root-client-ts/experience-launch';
-import { createScreenTiming } from '@pkgs/observability-root-client-ts/experience-rules';
-import { installInteractionTiming } from '@pkgs/observability-root-client-ts/interaction-timing';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { deserializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
-import { addEvent, EVENT } from '@pkgs/observability-root-shared-ts/events';
-import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { recordStructuredError } from '@pkgs/observability-root-shared-ts/log';
+import { markAppUsable } from '@platform/observability-client/experience-launch';
+import { createScreenTiming } from '@platform/observability-client/experience-rules';
+import { installInteractionTiming } from '@platform/observability-client/interaction-timing';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { deserializeTraceContext } from '@platform/observability-shared/correlation';
+import { addEvent, EVENT } from '@platform/observability-shared/events';
+import { recordExperience } from '@platform/observability-shared/experience-metrics';
+import { recordStructuredError } from '@platform/observability-shared/log';
 import {
   recordException,
   startSpan,
   withSpan,
-} from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/span';
 import {
   clearPendingInteractionCorrelation,
   setInteractionRequestRunner,
   setPendingInteractionCorrelation,
-} from '@pkgs/sync-engine-shared-ts/interaction-correlation';
+} from '@platform/sync-engine-shared/interaction-correlation';
 import {
   type BrowserStartupStage,
   recordRecentTraceId,
@@ -47,7 +47,8 @@ function asError(value: unknown): Error {
 function reportError(error: unknown, source: string): string | undefined {
   const exception = asError(error);
   const span = startSpan('client.error', {
-    [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/browser-boundaries.ts',
+    [ATTR.CODE_FILE_PATH]:
+      'product/app-shell/app-root-shared/src/browser-boundaries.ts',
     [ATTR.CODE_FUNCTION_NAME]: source,
   });
   const traceId = span.spanContext().traceId;
@@ -103,7 +104,8 @@ export function recordLocalDatabaseOpen(
   const span = startSpan('db.open', {
     [ATTR.DB_SYSTEM_NAME]: system,
     [ATTR.DB_OPERATION_NAME]: 'open',
-    [ATTR.CODE_FILE_PATH]: 'libs/app-env-client-ts/src/open-main-sql-client.ts',
+    [ATTR.CODE_FILE_PATH]:
+      'product/app-shell/app-env-client/src/open-main-sql-client.ts',
     [ATTR.CODE_FUNCTION_NAME]: 'openMainSqlClient',
   });
   if (failure !== undefined) {
@@ -192,7 +194,7 @@ function startInteraction(event: Event): void {
       [ATTR.APP_INTERACTION_TYPE]: isSubmit ? 'submit' : 'click',
       [ATTR.APP_INTERACTION_TARGET]: stableTarget(event.target),
       [ATTR.CODE_FILE_PATH]:
-        'libs/app-root-shared-ts/src/browser-boundaries.ts',
+        'product/app-shell/app-root-shared/src/browser-boundaries.ts',
       [ATTR.CODE_FUNCTION_NAME]: 'startInteraction',
     }
   );
@@ -228,7 +230,8 @@ function recordRouteChange(): void {
     [ATTR.APP_INTERACTION_TYPE]: 'route',
     [ATTR.APP_INTERACTION_TARGET]: 'window:history',
     [ATTR.APP_INTERACTION_OUTCOME]: 'navigation',
-    [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/browser-boundaries.ts',
+    [ATTR.CODE_FILE_PATH]:
+      'product/app-shell/app-root-shared/src/browser-boundaries.ts',
     [ATTR.CODE_FUNCTION_NAME]: 'recordRouteChange',
   });
   recordRecentTraceId(span.spanContext().traceId);

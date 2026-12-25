@@ -1,22 +1,22 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+import type {
+  GameCueMover,
+  TableCue,
+} from '@platform/turn-game-shared/game-cue';
 import {
   wordTilesCues,
   wordTilesPuzzleCues,
-} from '@libs/word-tiles-shared-ts/word-tiles-cues';
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-cues';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import type {
-  GameCueMover,
-  TableCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 import { boardWith, lexicon } from './word-tiles-fixtures';
 
 beforeAll(async () => {

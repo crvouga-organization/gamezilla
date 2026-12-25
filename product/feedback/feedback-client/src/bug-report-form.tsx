@@ -1,17 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { MAX_DESCRIPTION_LENGTH } from '@pkgs/feedback-shared-ts/bug-report';
+import { assert } from '@platform/assert-shared/singleton';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
+import { MAX_DESCRIPTION_LENGTH } from '@product/feedback-shared/bug-report';
 import type {
   BugReportAnnotation,
   FeedbackCategory,
-} from '@pkgs/feedback-shared-ts/types';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/feedback-shared/types';
 
-import { EvidenceSubmission } from '@pkgs/ui-shell-client-ts/evidence-draft';
+import { EvidenceSubmission } from '@product/ui-shell-client/evidence-draft';
 import { createSignal, Show } from 'solid-js';
 import type { BugReportState } from './controller';
 import {

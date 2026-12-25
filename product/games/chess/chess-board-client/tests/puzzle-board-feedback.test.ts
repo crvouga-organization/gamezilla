@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { participantInk } from '@pkgs/ui-root-shared-ts/color-palette';
+import { participantInk } from '@platform/ui-shared/color-palette';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
 import {
   PUZZLE_SOLUTION_ARROW_ID,
   puzzleBoardArrows,

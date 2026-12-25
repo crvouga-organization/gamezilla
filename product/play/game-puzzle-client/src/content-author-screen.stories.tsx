@@ -1,9 +1,9 @@
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import {
   markWritten,
   storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/moderation-shared/user-written';
+import type { ContentBuilderPlace } from '@product/puzzle-draft-client/content-places';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAuthorScreen } from './content-author-screen';

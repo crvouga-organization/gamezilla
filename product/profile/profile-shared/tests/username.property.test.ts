@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
+} from '@product/moderation-shared/policy';
 import {
   normalizeUsername,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
   type UsernameValidationError,
   validateUsername,
-} from '@libs/profile-shared-ts/username';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/profile-shared/username';
 import fc from 'fast-check';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);

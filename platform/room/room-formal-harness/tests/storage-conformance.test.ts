@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 import {
   applicableCases,
   STORAGE_CONFORMANCE_CASES,
   type StorageCapabilities,
   type StorageFactory,
-} from '@pkgs/room-formal-harness-ts/storage-conformance';
-import { TransactionalKv } from '@pkgs/room-formal-harness-ts/transactional-kv';
+} from '@platform/room-formal-harness/storage-conformance';
+import { TransactionalKv } from '@platform/room-formal-harness/transactional-kv';
 
 const ADAPTERS: readonly {
   readonly name: string;

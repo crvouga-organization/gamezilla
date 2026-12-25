@@ -1,10 +1,10 @@
-import { Sparkline } from '@pkgs/ui-root-client-ts/sparkline';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Sparkline } from '@platform/ui-client/sparkline';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import {
   COLOR_TONES,
   CONTROL_SIZE_TOKENS,
-} from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

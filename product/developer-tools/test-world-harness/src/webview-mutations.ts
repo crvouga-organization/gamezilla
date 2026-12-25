@@ -1,9 +1,9 @@
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { waitUntil } from '@platform/ui-testing-shared/wait';
 import {
   TEST_MUTATIONS_GLOBAL,
   type TestMutationVerdict,
-} from '@libs/app-root-shared-ts/test-mutations';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
+} from '@product/app-root-shared/test-mutations';
 import { isTestMutationVerdict } from './json-shapes';
 
 type Evaluate = { evaluate(script: string): Promise<unknown> };

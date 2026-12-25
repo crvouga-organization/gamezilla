@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
-import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
+import type { Move } from '@product/chess-board-core-shared/types';
+import { confirmOfferedPosition } from '@product/chess-board-harness/authority-actions';
+import type { BoardScript } from '@product/chess-board-harness/board-world';
 import {
   configureBoard,
   movePiece,
@@ -9,16 +9,16 @@ import {
   readBoard,
   readProbe,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { dragPiece } from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/chess-board';
+import { dragPiece } from '@product/chess-board-harness/interaction-actions';
 import {
   readAnnouncement,
   readCompletedFeedback,
   readMovePayloads,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
-import { INITIAL } from '@pkgs/chess-board-root-harness-ts/positions';
-import { readPremoves } from '@pkgs/chess-board-root-harness-ts/premove-actions';
+} from '@product/chess-board-harness/interaction-reads';
+import { readOptions } from '@product/chess-board-harness/options-reads';
+import { INITIAL } from '@product/chess-board-harness/positions';
+import { readPremoves } from '@product/chess-board-harness/premove-actions';
 import { Chess } from 'chess.js';
 import { MIDDLEGAME } from './move-emission-contract-fixtures';
 import { paintedPieces, payloadOf } from './move-emission-oracle';

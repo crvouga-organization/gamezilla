@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { createServerTimedValue } from './server-time';
 

@@ -1,12 +1,9 @@
 import { expect } from 'bun:test';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { openSettings } from '@libs/harness-ts/shell-actions';
 import {
   leaveAppOutdated,
   updateApp,
   updateRequested,
-} from '@libs/runtime-harness-ts/app-lifecycle';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/app-lifecycle';
 import {
   chooseToReport,
   connection,
@@ -16,8 +13,14 @@ import {
   readOpenBugReports,
   readTeamBugReportsSaying,
   sendBugReport,
-} from '@pkgs/feedback-harness-ts/feedback';
-import { openFeedback } from '@pkgs/feedback-harness-ts/feedback-target';
+} from '@product/feedback-harness/feedback';
+import { openFeedback } from '@product/feedback-harness/feedback-target';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { openSettings } from '@product/test-world-harness/shell-actions';
 import { type Device, device } from './journey-app';
 import { firstVisit } from './journey-offline-install';
 import type { AppWorld, Path, Transition } from './journey-route';

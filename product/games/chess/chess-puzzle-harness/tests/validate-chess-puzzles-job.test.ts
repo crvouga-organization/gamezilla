@@ -1,23 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-
-import { ChessPuzzleValidationJob } from '@libs/chess-puzzle-server-ts/chess-puzzle-validation-job';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { ChessPuzzleValidationJob } from '@product/chess-puzzle-server/chess-puzzle-validation-job';
 
 const PACKAGE_ROOT = join(import.meta.dir, '..');
 
 const FIXTURE_CSVS = [
   join(
     PACKAGE_ROOT,
-    '../chess-puzzle-server-ts/scripts/fixtures/chess-puzzles.load.csv'
+    '../chess-puzzle-server/scripts/fixtures/chess-puzzles.load.csv'
   ),
   join(
     PACKAGE_ROOT,
-    '../chess-puzzle-server-ts/scripts/fixtures/lichess-puzzles-sample.csv'
+    '../chess-puzzle-server/scripts/fixtures/lichess-puzzles-sample.csv'
   ),
   join(PACKAGE_ROOT, 'fixtures/chess-puzzles.harness.csv'),
   join(PACKAGE_ROOT, 'fixtures/chess-puzzles-motifs.harness.csv'),
@@ -98,7 +97,7 @@ describe('§35 validation job', () => {
       [
         process.execPath,
         'run',
-        '../chess-puzzle-server-ts/scripts/validate-chess-puzzles.ts',
+        '../chess-puzzle-server/scripts/validate-chess-puzzles.ts',
         ...FIXTURE_CSVS.flatMap((path) => ['--source', path]),
       ],
       { cwd: PACKAGE_ROOT, stdout: 'pipe', stderr: 'pipe' }

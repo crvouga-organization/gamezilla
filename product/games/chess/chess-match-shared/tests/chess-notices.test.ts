@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { chessNoticeText as notice } from '@libs/chess-rules-shared-ts/chess-notice-text';
+import { present } from '@platform/assert-shared/present';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
+import { chessNoticeText as notice } from '@product/chess-match-shared/chess-notice-text';
 import {
   chessGameRecord,
   chessRules,
-} from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 const participants = [

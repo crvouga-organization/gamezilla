@@ -1,4 +1,4 @@
-import { PUZZLE_CANDIDATE_LIMIT } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+import { PUZZLE_CANDIDATE_LIMIT } from '@product/game-puzzle-shared/next-puzzle-selection';
 import type { SprintPuzzle } from './puzzle-sprint';
 import type { SprintRun } from './use-sprint-history';
 

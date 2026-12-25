@@ -4,7 +4,7 @@ import type {
   PlayedPosition,
   PrivateSetupRules,
   ResolveSetupOptions,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import { boardFor } from './battleship-board';
 import {
   acceptFleet,

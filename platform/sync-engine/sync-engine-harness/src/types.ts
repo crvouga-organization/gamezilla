@@ -1,9 +1,9 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Timers } from '@platform/clock-shared/types';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { HarnessClient, HarnessClientDbBundle } from './client';
 import type { HarnessAuthStatus } from './client-factory-parts';
 import type { ClockSkewTable } from './clock-skew';

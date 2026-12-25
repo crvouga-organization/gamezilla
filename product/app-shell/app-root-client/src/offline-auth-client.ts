@@ -1,8 +1,8 @@
-import { sharePendingSignupUsername } from '@libs/auth-shared-ts/pending-signup-username';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { AuthSessionStore } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { present } from '@platform/assert-shared/present';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';
+import { sharePendingSignupUsername } from '@product/auth-shared/pending-signup-username';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 

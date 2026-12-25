@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   categoryViolations,
   familyMayDependOn,
@@ -19,7 +19,7 @@ test('upstream workspace packages do not adopt product package categories', () =
   expect(
     categoryViolations(
       {
-        name: '@libs/tools-harness-ts',
+        name: '@platform/workspace-cli-harness',
         category: 'harness',
         devDependencies: { '@upstream/tooling': 'workspace:*' },
       },
@@ -29,7 +29,7 @@ test('upstream workspace packages do not adopt product package categories', () =
   expect(
     categoryViolations(
       {
-        name: '@libs/tools-harness-ts',
+        name: '@platform/workspace-cli-harness',
         category: 'harness',
         devDependencies: { '@platform/missing-category': 'workspace:*' },
       },
@@ -130,11 +130,11 @@ describe('package categories: harnesses and sources', () => {
 
 describe('package families', () => {
   test('families group a sub across its slices', () => {
-    expect(familyOf('@libs/chess-puzzle-client-ts')).toBe('chess');
-    expect(familyOf('@libs/app-config-shared-ts')).toBe('app-config');
-    expect(familyOf('@libs/app-root-client-ts')).toBe('app');
-    expect(familyOf('@libs/user-search-client-ts')).toBe('user-search');
-    expect(familyOf('@pkgs/ui-root-client-ts')).toBeUndefined();
+    expect(familyOf('@product/chess-puzzle-client')).toBe('chess');
+    expect(familyOf('@product/app-config-shared')).toBe('app-config');
+    expect(familyOf('@product/app-root-client')).toBe('app');
+    expect(familyOf('@product/user-search-client')).toBe('user-search');
+    expect(familyOf('@platform/ui-client')).toBeUndefined();
     expect(familyOf('@product/app-root-client')).toBe('app');
     expect(familyOf('@product/app-shell-client')).toBe('runtime');
     expect(familyOf('@product/app-shell-vite-server')).toBeUndefined();
@@ -144,9 +144,9 @@ describe('package families', () => {
   });
 
   test('sub is the algebra family and chess-game-shared stays chess', () => {
-    expect(familyOf('@libs/sub-shared-ts')).toBe('sub');
-    expect(familyOf('@libs/sub-client-ts')).toBe('sub');
-    expect(familyOf('@libs/chess-game-shared-ts')).toBe('chess');
+    expect(familyOf('@product/app-module-shared')).toBe('sub');
+    expect(familyOf('@product/app-module-client')).toBe('sub');
+    expect(familyOf('@product/chess-game-shared')).toBe('chess');
     for (const dependency of [
       'billing',
       'chess',
@@ -278,24 +278,26 @@ test('production imports stay inside the package or use a public module', () => 
   // regression: private-source-import-bypasses-package-boundaries
   const check = (text: string, path = 'src/index.ts') =>
     categoryViolations(
-      { name: '@libs/auth-shared-ts', category: 'isomorphic' },
+      { name: '@product/auth-shared', category: 'isomorphic' },
       { ...lib, sources: [{ path, text }] }
     );
   expect(
-    check('export type { Db } from "../../db-server-ts/src/private"')
+    check(
+      'export type { Db } from "../../../../product/infrastructure/infra-database-server/src/private"'
+    )
   ).toEqual([
-    "src/index.ts: ../../db-server-ts/src/private leaves the package; import through the owning package's exports",
+    "src/index.ts: ../../../../product/infrastructure/infra-database-server/src/private leaves the package; import through the owning package's exports",
   ]);
   expect(
     check(
-      'import "./sub/../local"; import type { Db } from "@libs/db-shared-ts/types"'
+      'import "./sub/../local"; import type { Db } from "@product/infra-storage-shared/types"'
     )
   ).toEqual([]);
   expect(
     check(
-      'const identity = <T>(x: T) => x; require("@libs/runtime-shared-ts/api")'
+      'const identity = <T>(x: T) => x; require("@product/app-shell-shared/api")'
     )[0]
-  ).toContain('imports @libs/runtime-shared-ts');
+  ).toContain('imports @product/app-shell-shared');
 });
 
 test('erased type exports and runtime loads follow their actual environments', () => {
@@ -350,30 +352,30 @@ test('client packages reject server-only modules and server packages reject clie
   ).toEqual(['src/view.ts: server source loads client-only solid-js']);
   expect(
     categoryViolations(
-      { name: '@libs/app-root-client-ts', category: 'client' },
+      { name: '@product/app-root-client', category: 'client' },
       {
         ...lib,
         sources: [
           {
             path: 'src/bad.ts',
-            text: 'import { x } from "@libs/sokoban-shared-ts/board";',
+            text: 'import { x } from "@product/sokoban-shared/board";',
           },
         ],
       }
     )[0]
-  ).toContain('imports @libs/sokoban-shared-ts');
+  ).toContain('imports @product/sokoban-shared');
 });
 
 import { reviewBoundaryViolations } from './review-boundaries';
 
 describe('walkthrough isolation', () => {
-  const review = { name: '@apps/review-harness-ts', category: 'harness' };
+  const review = { name: '@apps/review-console', category: 'harness' };
   test('review consumes contracts and its own HeroUI theme', () => {
     expect(
       reviewBoundaryViolations(review, [
         {
           path: 'src/main.tsx',
-          text: "import {Segment} from '@heroui-pro/react/segment';import type {Manifest} from '@pkgs/experience-harness-ts/contracts';import './styles.css'",
+          text: "import {Segment} from '@heroui-pro/react/segment';import type {Manifest} from '@product/experience-harness/contracts';import './styles.css'",
         },
       ])
     ).toEqual([]);
@@ -383,16 +385,16 @@ describe('walkthrough isolation', () => {
       reviewBoundaryViolations(
         {
           ...review,
-          dependencies: { '@pkgs/design-system-client-ts': 'workspace:*' },
+          dependencies: { '@platform/design-system-client': 'workspace:*' },
         },
         [
           {
             path: 'src/style.css',
-            text: '@import "../../../pkgs/ui-root-client-ts/src/global.css";',
+            text: '@import "../../../ui/ui-client/src/global.css";',
           },
           {
             path: 'src/page.tsx',
-            text: "import '@libs/app-root-client-ts/context'",
+            text: "import '@product/app-root-client/context'",
           },
         ]
       )
@@ -403,7 +405,7 @@ describe('walkthrough isolation', () => {
       reviewBoundaryViolations(review, [
         {
           path: 'src/watch.tsx',
-          text: "import '@pkgs/experience-harness-ts/guide';import '@pkgs/experience-harness-ts/input-contracts';import '@pkgs/experience-harness-ts/media';import '@pkgs/experience-harness-ts/coverage'",
+          text: "import '@product/experience-harness/guide';import '@product/experience-harness/input-contracts';import '@product/experience-harness/media';import '@product/experience-harness/coverage'",
         },
       ])
     ).toHaveLength(2);
@@ -413,30 +415,27 @@ describe('walkthrough isolation', () => {
 describe('recording isolation', () => {
   test('recorder and contracts cannot consume a presentation layer', () => {
     for (const name of [
-      '@apps/harness-ts',
-      '@libs/walkthrough-harness-ts',
-      '@pkgs/experience-harness-ts',
+      '@apps/developer-console',
+      '@product/walkthrough-harness',
+      '@product/experience-harness',
     ])
       expect(
         reviewBoundaryViolations({ name, category: 'harness' }, [
           {
             path: 'scripts/walkthroughs/file.ts',
-            text: "import 'react';import '@apps/review-harness-ts/main'",
+            text: "import 'react';import '@apps/review-console/main'",
           },
         ])
       ).toHaveLength(2);
   });
   test('production cannot load artifacts or the recorder', () => {
     expect(
-      reviewBoundaryViolations(
-        { name: '@apps/product-ts', category: 'client' },
-        [
-          {
-            path: 'src/file.ts',
-            text: "import '@apps/harness-ts/scripts/walkthroughs/capture';import '@pkgs/experience-harness-ts/contracts';import '../../../.cache/walkthroughs/coverage.json'",
-          },
-        ]
-      )
+      reviewBoundaryViolations({ name: '@apps/stack', category: 'client' }, [
+        {
+          path: 'src/file.ts',
+          text: "import '@apps/developer-console/scripts/walkthroughs/capture';import '@product/experience-harness/contracts';import '../../../../.cache/walkthroughs/coverage.json'",
+        },
+      ])
     ).toHaveLength(3);
   });
 });

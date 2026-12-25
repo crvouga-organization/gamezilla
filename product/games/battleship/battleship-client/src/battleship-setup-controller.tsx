@@ -1,26 +1,26 @@
+import { t } from '@lingui/core/macro';
+import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { PlacementFeedback } from '@product/battleship-board-client/deployment';
+import type {
+  PlacementCommand,
+  Vessel,
+  Water,
+} from '@product/battleship-board-client/waters';
 import {
   CLASSIC,
   cellLabel,
   type ShipId,
   shipLength,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import type {
   Orientation,
   Placement,
-} from '@libs/battleship-shared-ts/battleship-fleet';
-import { shipHalo } from '@libs/battleship-shared-ts/battleship-spacing';
-import { t } from '@lingui/core/macro';
-import type { PlacementFeedback } from '@pkgs/battleship-board-client-ts/deployment';
-import type {
-  PlacementCommand,
-  Vessel,
-  Water,
-} from '@pkgs/battleship-board-client-ts/waters';
+} from '@product/battleship-shared/battleship-fleet';
+import { shipHalo } from '@product/battleship-shared/battleship-spacing';
 import {
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { orientationName, refusalText, shipName } from './battleship-copy';
 import {

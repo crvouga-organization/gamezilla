@@ -1,28 +1,28 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import {
-  markWritten,
-  storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import { ProfileProvider } from '@libs/profile-client-ts/profile-provider';
-import { useOwnProfile } from '@libs/profile-client-ts/use-own-profile';
-import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   createSecureStorageStore,
   SecureStorageStoreProvider,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/sync-engine-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import {
+  markWritten,
+  storedText,
+} from '@product/moderation-shared/user-written';
+import { ProfileProvider } from '@product/profile-client/profile-provider';
+import { useOwnProfile } from '@product/profile-client/use-own-profile';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { profileRowSyncEngine } from './profile-row-sync-engine';

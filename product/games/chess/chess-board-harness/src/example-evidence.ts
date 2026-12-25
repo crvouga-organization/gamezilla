@@ -1,5 +1,5 @@
-import type { BoardArrow, Move } from '@pkgs/chess-board-core-shared-ts/types';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
+import type { BoardArrow, Move } from '@product/chess-board-core-shared/types';
 import type { RecordingAudio } from './recording-audio';
 
 export function createExampleEvidence(clock: Clock, audio: RecordingAudio) {

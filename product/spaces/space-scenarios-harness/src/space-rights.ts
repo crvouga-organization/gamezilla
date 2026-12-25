@@ -1,7 +1,7 @@
-import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
-import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
-import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
+import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
+import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import { SPACE_ID } from './space-people';
 
 export type RoomRights = typeof spaceRoomGrants;

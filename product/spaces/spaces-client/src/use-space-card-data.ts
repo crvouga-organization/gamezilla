@@ -1,8 +1,8 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { storedText } from '@libs/moderation-shared-ts/stored-text';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { storedText } from '@product/moderation-shared/stored-text';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useOpenSpacePeople } from './use-open-space-presence';

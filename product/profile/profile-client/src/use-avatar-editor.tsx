@@ -1,17 +1,17 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useRandom } from '@platform/uuid-client/solid';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useDeviceId } from '@product/auth-client/use-device-id';
 import {
   AvatarSeedGenerator,
   createDefaultAvatarConfig,
   parseAvatarConfig,
   resolveAvatarSeed,
   serializeAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
-import { patchAvatarMutation } from '@libs/profile-shared-ts/patch-avatar-mutation';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/profile-shared/avatar-config';
+import { patchAvatarMutation } from '@product/profile-shared/patch-avatar-mutation';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { createAvatarDraft } from './avatar-draft';
 import type { AvatarEditorScreenViewProps } from './avatar-editor-screen-view';

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
-import { Director } from '@libs/walkthrough-harness-ts/director';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
-import { flagship } from '@pkgs/experience-harness-ts/catalog';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
+import { flagship } from '@product/experience-harness/catalog';
 import {
   type Feedback,
   type Library,
   manifest,
-} from '@pkgs/experience-harness-ts/contracts';
+} from '@product/experience-harness/contracts';
+import { Director } from '@product/walkthrough-harness/director';
 import { noteTarget } from '../../scripts/walkthroughs/library';
 import { plans } from '../../scripts/walkthroughs/plans';
 import { coverage } from '../../scripts/walkthroughs/spec-coverage';
@@ -134,7 +134,7 @@ test('review decisions stay separate from automated outcomes and expire per run'
     coverage([flagship], [newer], {
       ...version,
       revision: 'new',
-      changed: ['libs/friends-client-ts/src/view.tsx'],
+      changed: ['product/friends/friends-client/src/view.tsx'],
     })[0]?.status
   ).toBe('stale');
 });

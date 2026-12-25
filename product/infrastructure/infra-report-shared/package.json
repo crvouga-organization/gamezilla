@@ -1,29 +1,29 @@
 {
-  "name": "@libs/infra-report-shared-ts",
+  "name": "@product/infra-report-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {},
   "scripts": {
     "generate:infra-map": "bun run scripts/render-infra-map.ts",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/infra-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*"
   },
   "devDependencies": {
-    "@libs/product-identity-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/os-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/os-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:",
     "zod": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

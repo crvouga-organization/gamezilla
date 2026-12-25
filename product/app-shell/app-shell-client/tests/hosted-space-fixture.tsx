@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import sql from '@platform/sql-shared/sql';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { defineSubClient } from '@product/app-module-client/client';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled, Show } from 'solid-js';
 

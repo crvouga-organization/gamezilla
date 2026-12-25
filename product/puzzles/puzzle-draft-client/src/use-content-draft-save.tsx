@@ -1,15 +1,15 @@
+import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useCreateId } from '@platform/uuid-client/solid';
 import {
   type ContentBody,
   type ContentDraft,
   contentBody,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-puzzle-shared/content-types';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 
 type KeptDraft = {

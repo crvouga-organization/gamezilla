@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { avatarEditorFields } from '@libs/profile-client-ts/avatar-editor-fields';
-import { BackgroundChoice } from '@libs/profile-client-ts/avatar-editor-pickers';
-import { loadAvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { avatarEditorFields } from '@product/profile-client/avatar-editor-fields';
+import { BackgroundChoice } from '@product/profile-client/avatar-editor-pickers';
+import { loadAvatarStyle } from '@product/profile-shared/dicebear-styles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,7 +1,7 @@
 import type {
   AlertingBinding,
   Measure,
-} from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/registry';
 
 export const REQUESTS_NOW_MS = Date.UTC(2026, 8, 28, 12);
 const PER_SECOND = 10;

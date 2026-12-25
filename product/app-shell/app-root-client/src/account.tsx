@@ -1,6 +1,6 @@
-import { AccountScreen } from '@libs/auth-client-ts/account-screen';
-import { useOffered } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { AccountScreen } from '@product/auth-client/account-screen';
+import { useOffered } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 
 export default function AccountRoute(): JSX.Element {

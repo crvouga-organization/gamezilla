@@ -1,10 +1,10 @@
-import { chessGameClient } from '@libs/chess-root-client-ts/chess-game-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { chessBoardPuzzleSoundMap } from '@platform/sounds-shared/sound-evidence';
+import { chessGameClient } from '@product/chess-root-client/chess-game-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   assertHarnessGame,
   sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
-import { chessBoardPuzzleSoundMap } from '@pkgs/sounds-shared-ts/sound-evidence';
+} from '@product/game-session-harness/harness-game';
 import { CHESS_HARNESS_SLICE } from './chess-harness-slice';
 import { CHESS_PLAYABLE } from './chess-playable';
 import { readChessRecord } from './chess-record-reading';

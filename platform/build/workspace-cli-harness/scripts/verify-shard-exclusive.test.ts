@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { executionBatches, mergeRunSummaries } from './verify-shard-exclusive';
 import type { VerifyTask } from './verify-shards';
 
-const JOURNEYS = '@apps/product-ts#test:release-journeys:0';
+const JOURNEYS = '@apps/stack#test:release-journeys:0';
 
 function task(id: string, dependencies: string[] = []): VerifyTask {
   return {

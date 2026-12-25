@@ -1,7 +1,7 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 
-import type { ProgressSegmentState } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { ProgressSegmentState } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { packSolvedLine } from './pack-solved-line';

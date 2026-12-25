@@ -1,36 +1,36 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import { repositoryPolicyRetirementDenials } from '@libs/infra-shared-ts/repository-policy';
+import { GLOBAL } from '@product/infra-shared/global';
+import { repositoryPolicyRetirementDenials } from '@product/infra-shared/repository-policy';
 import {
   movedSources,
   RETIREMENT_FILE,
-} from '@libs/infra-shared-ts/retirement';
+} from '@product/infra-shared/retirement';
 
 const FOUNDATION = join(
   import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/foundation/terraform.tf'
+  '../../infra-shared/tofu/stacks/foundation/terraform.tf'
 );
 const DATABASE = join(
   import.meta.dirname,
-  '../../infra-shared-ts/tofu/modules/database/main.tf'
+  '../../infra-shared/tofu/modules/database/main.tf'
 );
 const IMPORTS = join(
   import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/foundation/imports.tf'
+  '../../infra-shared/tofu/stacks/foundation/imports.tf'
 );
 const BOOTSTRAP = join(
   import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/bootstrap/main.tf'
+  '../../infra-shared/tofu/stacks/bootstrap/main.tf'
 );
 const HEALTH_WORKFLOW = join(
   import.meta.dirname,
-  '../../../.github/workflows/health.yml'
+  '../../../../.github/workflows/health.yml'
 );
 const FOUNDATION_MAIN = join(
   import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/foundation/main.tf'
+  '../../infra-shared/tofu/stacks/foundation/main.tf'
 );
 
 describe('foundation bootstrap', () => {

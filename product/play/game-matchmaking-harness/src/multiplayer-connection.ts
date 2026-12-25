@@ -1,5 +1,11 @@
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import { multiplayerClient } from './multiplayer-client';
 
 export const refreshMultiplayerConnection = scenarioAction({

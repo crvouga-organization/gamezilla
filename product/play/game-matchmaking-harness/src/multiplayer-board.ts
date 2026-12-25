@@ -1,12 +1,12 @@
+import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { joinSpaceFromLink } from '@libs/spaces-harness-ts/space-link';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import {
   forgetMultiplayerReply,
   sendMultiplayerCommand,

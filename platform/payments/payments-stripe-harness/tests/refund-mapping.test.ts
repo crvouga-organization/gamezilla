@@ -1,9 +1,9 @@
 // regression: refund-kept-grace
 import { describe, expect, test } from 'bun:test';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { CallbackResult } from '@pkgs/billing-root-shared-ts/subscription';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import type { CallbackResult } from '@platform/payments-shared/subscription';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 
 const NOW_MS = 1_800_000_000_000;
 const DAY_MS = 86_400_000;

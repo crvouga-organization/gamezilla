@@ -4,7 +4,7 @@ import {
   parsePhase1fromText,
   type QuintEx,
 } from '@informalsystems/quint';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { collectTree, walkTree } from './expression-tree';
 import { frameExpression } from './frame-expression';
 import { type Procedure, runProcedure } from './procedure-driver';

@@ -1,8 +1,8 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { LINKED_DAILY_PARAM } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
-import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { spaceGameHref } from '@product/spaces-client/space-routes';
+import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { type PuzzleLinkOpening, useOwnSpace } from './use-puzzle-link-opening';
 

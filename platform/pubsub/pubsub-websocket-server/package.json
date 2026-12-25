@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/pubsub-websocket-server-ts",
+  "name": "@platform/pubsub-websocket-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/pubsub-root-shared-ts": "workspace:*",
-    "@pkgs/pubsub-websocket-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/pubsub-websocket-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

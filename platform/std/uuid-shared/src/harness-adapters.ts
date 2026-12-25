@@ -1,6 +1,6 @@
-import type { HarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { HarnessClock } from '@platform/clock-shared/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Timers } from '@platform/clock-shared/types';
 import type { HarnessIds } from './seeded-create-id';
 import { createHarnessIds } from './seeded-create-id';
 

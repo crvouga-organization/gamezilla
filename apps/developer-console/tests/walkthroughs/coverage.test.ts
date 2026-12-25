@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
-import { localBillingClient } from '@libs/harness-ts/stack-billing';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
-import { coverage as row } from '@pkgs/experience-harness-ts/contracts';
-import { stepEvidence } from '@pkgs/experience-harness-ts/coverage';
-import { limitations } from '@pkgs/experience-harness-ts/limitations';
-import { checkpoints } from '@pkgs/experience-harness-ts/observations';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
+import { coverage as row } from '@product/experience-harness/contracts';
+import { stepEvidence } from '@product/experience-harness/coverage';
+import { limitations } from '@product/experience-harness/limitations';
+import { checkpoints } from '@product/experience-harness/observations';
+import { localBillingClient } from '@product/test-world-harness/stack-billing';
 import { plans } from '../../scripts/walkthroughs/plans';
 import { productPath } from '../../scripts/walkthroughs/repository';
 import { discover, select } from '../../scripts/walkthroughs/spec-coverage';
@@ -51,7 +51,7 @@ test('watcher recovery and local review have distinct checkpoints across two spa
     ['matched-game-watchers', 'caught-up'],
     ['matched-game-review', 'review'],
   ] as const) {
-    const source = 'specs/play/' + file + '.feature';
+    const source = 'product/play/specs/' + file + '.feature';
     const row = specifications.find((r) => r.source === source);
     expect(row?.focus).toMatchObject({ scenario: 'watchers', step });
     expect(row?.related).toContain('watchers');
@@ -59,17 +59,23 @@ test('watcher recovery and local review have distinct checkpoints across two spa
 });
 
 test('only product changes invalidate product recordings', () => {
-  expect(productPath('libs/harness-ts/src/stack-billing.ts')).toBe(false);
   expect(
-    productPath('libs/billing-harness-ts/src/billing-provider-driver.ts')
+    productPath(
+      'product/developer-tools/test-world-harness/src/stack-billing.ts'
+    )
   ).toBe(false);
-  expect(productPath('apps/harness-ts/scripts/walkthroughs/signals.ts')).toBe(
-    false
-  );
-  expect(productPath('libs/billing-client-ts/src/billing-screen.tsx')).toBe(
-    true
-  );
-  expect(productPath('apps/product-ts/src/entry.ts')).toBe(true);
+  expect(
+    productPath(
+      'product/billing/billing-harness/src/billing-provider-driver.ts'
+    )
+  ).toBe(false);
+  expect(
+    productPath('apps/developer-console/scripts/walkthroughs/signals.ts')
+  ).toBe(false);
+  expect(
+    productPath('product/billing/billing-client/src/billing-screen.tsx')
+  ).toBe(true);
+  expect(productPath('apps/stack/src/entry.ts')).toBe(true);
 });
 test('membership controls only accept a bare isolated simulator origin', () => {
   for (const value of [
@@ -102,17 +108,17 @@ test('a step needs a current recording, screenshots and passing checks', () => {
 
 test('selecting specification paths resolves all linked plans once and rejects gaps', () => {
   const specs = plans.map((p) => p.spec);
-  const target = 'specs/chess/board-premoves.feature';
+  const target = 'product/games/chess/specs/board-premoves.feature';
   expect(
     select(specs, 'run', [target, './' + target, 'no-premove'], []).map(
       (s) => s.id
     )
   ).toEqual(['no-premove']);
   expect(() =>
-    select(specs, 'run', ['specs/app-shell/data-copies.feature'], [])
+    select(specs, 'run', ['product/app-shell/specs/data-copies.feature'], [])
   ).toThrow('backup inventory');
   expect(() =>
-    select(specs, 'run', ['specs/chess/not-a-spec.feature'], [])
+    select(specs, 'run', ['product/games/chess/specs/not-a-spec.feature'], [])
   ).toThrow('No mapped');
   for (const row of specifications) {
     if (!row.related?.length) continue;

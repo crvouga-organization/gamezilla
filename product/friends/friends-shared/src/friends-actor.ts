@@ -1,17 +1,17 @@
+import { Outbox } from '@platform/outbox-shared/outbox';
+import sql from '@platform/sql-shared/sql';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   decideInMutationSnapshot,
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type {
-  MutationDb,
-  MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { FRIENDS_FORBIDDEN, FRIENDS_NOT_FOUND } from './friends-mutation-codes';
 import { FriendRequestClosed } from './friends-outbox-messages';
 

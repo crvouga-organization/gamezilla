@@ -1,12 +1,9 @@
 import { expect, test } from 'bun:test';
-import { startGameSession } from '@libs/runtime-harness-ts/game-session-journey';
-import { openMultiplayerJourney } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { offerPong } from '@libs/runtime-harness-ts/recover-game-session-journey.steps';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { startGameSession } from '@product/app-shell-harness/game-session-journey';
+import { openMultiplayerJourney } from '@product/app-shell-harness/multiplayer-journey';
+import { offerPong } from '@product/app-shell-harness/recover-game-session-journey.steps';
+import { Handles } from '@product/test-ids-shared/handles';
 
 function device(
   initial: string,

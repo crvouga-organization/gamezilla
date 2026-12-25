@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import {
   type ConnectFour,
   decodeConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { encodeConfigTag } from '@libs/connect-four-shared-ts/connect-four-config';
+} from '@product/connect-four-shared/connect-four';
+import { encodeConfigTag } from '@product/connect-four-shared/connect-four-config';
 import {
   connectFourBots,
   connectFourRules as rules,
-} from '@libs/connect-four-shared-ts/connect-four-rules';
+} from '@product/connect-four-shared/connect-four-rules';
 import { defenseBank } from '../src/connect-four-defenses';
 
 const exercises = [

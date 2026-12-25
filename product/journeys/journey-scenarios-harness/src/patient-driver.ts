@@ -1,6 +1,3 @@
-import type { PollHarness } from '@libs/harness-ts/actor-ui';
-import { pollUntil } from '@libs/harness-ts/actor-ui';
-import type { HarnessActor, ProductHarness } from '@libs/harness-ts/harness';
 import type {
   Driver,
   DriverNode,
@@ -8,21 +5,27 @@ import type {
   UiWaitOptions,
   WaitState,
   WaitTextCondition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   isWaitTextCondition,
   waitTextMatches,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   runExpectHidden,
   runExpectText,
   runExpectVisible,
-} from '@pkgs/ui-testing-root-shared-ts/driver-expect';
+} from '@platform/ui-testing-shared/driver-expect';
 import {
   hasErrorTexts,
   hasInventory,
-} from '@pkgs/ui-testing-root-shared-ts/inventory';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
+} from '@platform/ui-testing-shared/inventory';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import type { PollHarness } from '@product/test-world-harness/actor-ui';
+import { pollUntil } from '@product/test-world-harness/actor-ui';
+import type {
+  HarnessActor,
+  ProductHarness,
+} from '@product/test-world-harness/harness';
 
 const DEFAULT_WAIT_MS = 5_000;
 const LOOK_AGAIN_MS = 50;

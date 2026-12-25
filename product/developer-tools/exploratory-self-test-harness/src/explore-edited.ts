@@ -1,10 +1,10 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { ExploratoryCampaignEvent } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
-import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
-import type { ExploratoryFinding } from '@pkgs/exploratory-testing-shared-ts/exploratory-finding';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
-import { EXPLORATION_STRATEGIES } from '@pkgs/exploratory-testing-shared-ts/strategies';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { ExploratoryCampaignEvent } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { runExploratoryCampaign } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import type { ExploratoryFinding } from '@platform/exploratory-testing-shared/exploratory-finding';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
+import { EXPLORATION_STRATEGIES } from '@platform/exploratory-testing-shared/strategies';
 import type { Detection, DetectionBudget, Explored } from './detection-request';
 
 export type EditedExploration = {

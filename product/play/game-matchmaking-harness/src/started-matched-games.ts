@@ -1,10 +1,10 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { MATCH_REWARD } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk, type RawValue } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { MATCH_REWARD } from '@product/permissions-shared/matched-game-allowance';
+import { PERMISSION_POLICY_VERSION } from '@product/permissions-shared/permission-policy';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 
 type StartedMatchedGames = {

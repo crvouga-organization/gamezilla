@@ -1,5 +1,5 @@
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useMutationClient } from './mutation-client-context';
 import { useSyncEngineInstance } from './sync-engine-context';

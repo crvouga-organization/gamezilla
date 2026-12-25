@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { createMemorySqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/memory-sql-owner';
+import type { Timers } from '@platform/clock-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
 import type {
   RpcOp,
   RpcRequest,
   RpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
+import type { Sql } from '@platform/sql-shared/sql';
 
 const parkedTimers: Timers = {
   setTimeout: () => 0,

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import { cleanup, render } from '@solidjs/testing-library';
 import { GameSeatSwatch } from '../src/game-seat-swatch/index';
 

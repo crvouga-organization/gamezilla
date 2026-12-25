@@ -1,4 +1,4 @@
-import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import { Continuation } from '@product/ui-records-client/listing';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {

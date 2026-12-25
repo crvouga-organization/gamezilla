@@ -1,14 +1,14 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useRandom } from '@platform/uuid-client/solid';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   awaitingSetups,
   setupReadySides,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-matchmaking-shared/game-state';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 type ArrangedSetup = {

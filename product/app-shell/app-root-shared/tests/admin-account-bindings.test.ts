@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   ConfigurationError,
   readAdminAccountIds,
-} from '@libs/app-root-shared-ts/env';
+} from '@product/app-root-shared/env';
 
 test('reads a deterministic admin account allowlist from the environment', () => {
   expect(

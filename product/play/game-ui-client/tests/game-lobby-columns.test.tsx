@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { Button } from '@platform/ui-client/button';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-ui-client/game-lobby';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);

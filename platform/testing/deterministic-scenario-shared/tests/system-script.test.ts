@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/deterministic-scenario-shared/replay';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Mailbox, Trouble } from './mailbox-fixture';
 import {
   INVARIANTS,

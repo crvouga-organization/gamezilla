@@ -1,9 +1,9 @@
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { useSpacePeople } from '@product/spaces-client/use-space-people';
 import { For, Show } from 'solid-js';
 import type { GameReplayPlayer } from './game-replay-screen-view';
 

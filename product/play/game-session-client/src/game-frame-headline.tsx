@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
-import type { GameStanding } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { formatOrdinal } from '@platform/intl-format-client/intl-format';
+import type { GameStanding } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { sideNames } from './side-names';
 
 export type FrameHeadline =

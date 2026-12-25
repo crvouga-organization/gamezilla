@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GameScreenHistory } from '@libs/spaces-client-ts/game-screen-history';
+import { GameScreenHistory } from '@product/spaces-client/game-screen-history';
 
 test('a finished game is cleared away once its mode is left', () => {
   const history = new GameScreenHistory();

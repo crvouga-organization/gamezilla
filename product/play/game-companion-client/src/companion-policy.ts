@@ -1,4 +1,4 @@
-import { fitCommands } from '@pkgs/game-ui-client-ts/game-action-bar';
+import { fitCommands } from '@product/game-ui-client/game-action-bar';
 
 type PuzzlePlayStatus =
   | 'idle'

@@ -1,4 +1,4 @@
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import { IDENTITY_DIR, type ScannedFile } from './brand-policy';
 
 export type Trace = {

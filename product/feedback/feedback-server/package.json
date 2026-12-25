@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/feedback-server-ts",
+  "name": "@product/feedback-server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,22 +12,22 @@
     "./vite": "./src/vite.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/feedback-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/object-store-node-fs-server-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*",
-    "@pkgs/ui-tools-server-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/ui-tools-server": "workspace:*",
+    "@product/feedback-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/os-server-ts": "workspace:*",
+    "@platform/os-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "emulates": "catalog:",

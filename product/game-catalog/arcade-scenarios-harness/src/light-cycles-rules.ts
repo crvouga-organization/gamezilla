@@ -1,4 +1,4 @@
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import type { ArcadeLaw } from './arcade-invariants';
 import { arcadeLaw } from './arcade-invariants';
 import type { Broken, Moment } from './arcade-match';
@@ -148,7 +148,7 @@ export const LIGHT_CYCLES_LAWS: readonly ArcadeLaw[] = [
       id: 'light-cycles.riders-follow-the-rules',
       contract:
         'On a plain arena every step moves, turns, crashes and scores the riders exactly as the rules say.',
-      basis: 'specs/light-cycles/light-cycles-riding.feature',
+      basis: 'product/games/light-cycles/specs/light-cycles-riding.feature',
     },
     followsTheRules
   ),
@@ -157,7 +157,7 @@ export const LIGHT_CYCLES_LAWS: readonly ArcadeLaw[] = [
       id: 'light-cycles.crashed-riders-stay-crashed',
       contract:
         'In every arena a crashed rider stays where it crashed until the next round, and riders never share a cell or leave the arena.',
-      basis: 'specs/light-cycles/light-cycles-crashes.feature',
+      basis: 'product/games/light-cycles/specs/light-cycles-crashes.feature',
     },
     crashedStay,
     ridersKeepApart
@@ -167,7 +167,7 @@ export const LIGHT_CYCLES_LAWS: readonly ArcadeLaw[] = [
       id: 'light-cycles.the-last-rider-wins-the-round',
       contract:
         'A round ends at the first step with at most one rider riding, and only that rider gets the round win.',
-      basis: 'specs/light-cycles/light-cycles-rounds.feature',
+      basis: 'product/games/light-cycles/specs/light-cycles-rounds.feature',
     },
     roundsAreWonByTheLastRider
   ),

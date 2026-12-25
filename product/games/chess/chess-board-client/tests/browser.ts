@@ -1,6 +1,6 @@
 import './browser.css';
 
-export { renderApplication as mountBoardSubject } from '@pkgs/ui-root-client-ts/render-application';
+export { renderApplication as mountBoardSubject } from '@platform/ui-client/render-application';
 
 export function openBoardDocument() {
   document.title = 'Chessboard contract example';

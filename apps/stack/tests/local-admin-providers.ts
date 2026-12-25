@@ -1,14 +1,14 @@
 import {
   LOCAL_ADMIN_ACCOUNTS,
   localAdminIdentities,
-} from '@apps/product-ts/scripts/local-admin-accounts';
-import { createAppleClientKeys } from '@apps/product-ts/scripts/start-idps';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+} from '@apps/stack/scripts/local-admin-accounts';
+import { createAppleClientKeys } from '@apps/stack/scripts/start-idps';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   appleEndpointsFor,
   googleEndpointsFor,
-} from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+} from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { createRuntime } from 'emulates/oauth';
 
 export const ADMIN_TEST_API = 'https://api.local.test';

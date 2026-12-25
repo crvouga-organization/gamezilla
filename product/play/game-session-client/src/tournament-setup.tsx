@@ -1,9 +1,9 @@
-import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { Tournament } from '@product/game-session-shared/space-tournament';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';

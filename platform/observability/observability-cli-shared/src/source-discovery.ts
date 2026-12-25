@@ -1,4 +1,4 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { Fields } from './untrusted-fields';
 import { fieldsOf, numberOf, textOf } from './untrusted-fields';
 

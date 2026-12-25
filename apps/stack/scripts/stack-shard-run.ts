@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import { nightlyShard } from './nightly-shard';
 import { REPO_ROOT, runSpecProcess, specPackageDirs } from './spec-suites';
 import type { PartitionChoice, StackRun } from './stack-shards';

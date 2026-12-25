@@ -1,7 +1,7 @@
-import type { CatalogueSourceOffer } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import type { CatalogueSourceOffer } from '@product/puzzle-import-shared/catalogue-load';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { CatalogueGamesRoute } from './catalogue-games-route';

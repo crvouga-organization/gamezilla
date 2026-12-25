@@ -1,13 +1,13 @@
 import {
   deferredComponent,
   deferredModule,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+} from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useRelativeTimeLabel } from '@platform/ui-client/relative-time';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

@@ -1,5 +1,5 @@
 type MultiAppSolidDomSessionFactory =
-  typeof import('@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session')['createMultiAppSolidDomSession'];
+  typeof import('@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session')['createMultiAppSolidDomSession'];
 
 export async function loadSolidDomSessionFactory(): Promise<MultiAppSolidDomSessionFactory> {
   if (typeof globalThis.document === 'undefined') {
@@ -8,7 +8,7 @@ export async function loadSolidDomSessionFactory(): Promise<MultiAppSolidDomSess
     );
   }
   const mod = await import(
-    '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session'
+    '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session'
   );
   return mod.createMultiAppSolidDomSession;
 }

@@ -7,9 +7,9 @@
       "domain": "realtime",
       "system": "infrastructure/broadcast",
       "sources": [
-        "pkgs/pubsub-root-shared-ts",
-        "pkgs/pubsub-websocket-shared-ts",
-        "pkgs/pubsub-websocket-server-ts"
+        "platform/pubsub/pubsub-shared",
+        "platform/pubsub/pubsub-websocket-shared",
+        "platform/pubsub/pubsub-websocket-server"
       ],
       "mechanisms": [
         "model-based",
@@ -64,9 +64,9 @@
       "domain": "persistence",
       "system": "infrastructure/key-value",
       "sources": [
-        "pkgs/kv-root-shared-ts",
-        "pkgs/kv-postgres-shared-ts",
-        "pkgs/sql-client-root-shared-ts"
+        "platform/kv/kv-shared",
+        "platform/kv/kv-postgres-shared",
+        "platform/sql/sql-client-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -112,9 +112,9 @@
       "domain": "persistence",
       "system": "infrastructure/objects",
       "sources": [
-        "pkgs/object-store-root-shared-ts",
-        "pkgs/object-store-s3-server-ts",
-        "pkgs/object-store-s3-shared-ts"
+        "platform/object-store/object-store-shared",
+        "platform/object-store/object-store-s3-server",
+        "platform/object-store/object-store-s3-shared"
       ],
       "mechanisms": [
         "model-based",
@@ -168,7 +168,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the person and the message",
-      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-core.ts",
+      "basis": "platform/pubsub/pubsub-contract-harness/src/contract-core.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -180,7 +180,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the number of publishes without an end",
-      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-core.ts",
+      "basis": "platform/pubsub/pubsub-contract-harness/src/contract-core.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -192,7 +192,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the person and the message that never came",
-      "basis": "pkgs/pubsub-websocket-harness-ts/tests/connection-lifecycle.test.ts",
+      "basis": "platform/pubsub/pubsub-websocket-harness/tests/connection-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -204,7 +204,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "who is still away and what they missed",
-      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-status.ts",
+      "basis": "platform/pubsub/pubsub-contract-harness/src/contract-status.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -216,7 +216,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the two messages",
-      "basis": "pkgs/pubsub-websocket-server-ts/src/hub.ts",
+      "basis": "platform/pubsub/pubsub-websocket-server/src/hub.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -228,7 +228,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the topic",
-      "basis": "pkgs/pubsub-websocket-harness-ts/tests/hub.test.ts",
+      "basis": "platform/pubsub/pubsub-websocket-harness/tests/hub.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -240,7 +240,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the requests without an answer",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -252,7 +252,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the key and the value it answered",
-      "basis": "pkgs/kv-root-shared-ts/src/kv-contract.ts",
+      "basis": "platform/kv/kv-shared/src/kv-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -264,7 +264,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the key and the refused value",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -276,7 +276,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the key that still has the older value",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/portable-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -288,7 +288,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error that the caller got",
-      "basis": "pkgs/kv-root-shared-ts/src/kv-contract.ts",
+      "basis": "platform/kv/kv-shared/src/kv-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -300,7 +300,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the entries that are gone",
-      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "basis": "platform/sql/sql-client-contract-harness/tests/postgres-transaction-isolation.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -312,7 +312,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the name and the older answer",
-      "basis": "pkgs/object-store-root-shared-ts/tests/impl-layered.test.ts",
+      "basis": "platform/object-store/object-store-shared/tests/impl-layered.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -324,7 +324,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the requests without an answer",
-      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "basis": "platform/object-store/object-store-shared/src/object-store-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -336,7 +336,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the name that is missing or too much",
-      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "basis": "platform/object-store/object-store-shared/src/object-store-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -348,7 +348,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the name and the older answer",
-      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "basis": "platform/object-store/object-store-shared/src/object-store-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -360,7 +360,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error that the user got",
-      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "basis": "platform/object-store/object-store-shared/src/object-store-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -372,7 +372,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the bytes, the type and the size that came back",
-      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "basis": "platform/object-store/object-store-shared/src/object-store-contract.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -384,7 +384,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the version from the other folder",
-      "basis": "pkgs/object-store-s3-server-ts/tests/object-store.s3.contract.test.ts",
+      "basis": "platform/object-store/object-store-s3-server/tests/object-store.s3.contract.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

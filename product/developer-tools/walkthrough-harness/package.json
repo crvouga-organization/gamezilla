@@ -1,5 +1,5 @@
 {
-  "name": "@libs/walkthrough-harness-ts",
+  "name": "@product/walkthrough-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,13 +7,13 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/experience-harness-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*",
-    "@playwright/test": "catalog:"
+    "@platform/ui-testing-shared": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@product/experience-harness": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

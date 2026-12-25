@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 import { jsonObject } from './json-shape';
 import { repositoryWorkspace } from './workspace-model';
 

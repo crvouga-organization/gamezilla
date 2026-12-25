@@ -7,14 +7,14 @@ import {
   spyOn,
   test,
 } from 'bun:test';
-import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
-import { ModalHeader } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { FadeSwitch } from '@platform/ui-client/fade-switch';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
+import { ModalHeader } from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';

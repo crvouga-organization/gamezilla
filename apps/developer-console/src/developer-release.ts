@@ -1,7 +1,7 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { ReleaseEvidence } from '@pkgs/conformance-shared-ts/release-check';
-import { checkRelease } from '@pkgs/conformance-shared-ts/release-check';
+import type { ReleaseEvidence } from '@platform/conformance-shared/release-check';
+import { checkRelease } from '@platform/conformance-shared/release-check';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { tools } from './developer-tools-state';
 export const provideReleaseEvidence = scenarioAction({
   name: 'provideReleaseEvidence',

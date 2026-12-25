@@ -1,7 +1,7 @@
-import { useMyAccountId } from '@libs/auth-client-ts/use-current-user';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { useMyAccountId } from '@product/auth-client/use-current-user';
 import {
   type Accessor,
   createContext,

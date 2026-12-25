@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { readSecretsConfig, resolveSecretsScope } from '../src/secrets-scope';
 
 const stubStore: ObjectStore = {

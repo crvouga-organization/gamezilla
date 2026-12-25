@@ -1,4 +1,4 @@
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 

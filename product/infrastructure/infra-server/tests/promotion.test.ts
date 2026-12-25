@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type CommitRelation,
   decidePromotion,
   parseRelation,
-} from '@libs/infra-server-ts/promotion';
+} from '@product/infra-server/promotion';
 import {
   DEFAULT_SMOKE_POLICY,
   PROMOTION_SMOKE_POLICY,
   ROLLBACK_BUDGET_SECONDS,
   rollbackWorstCaseSeconds,
   smokeWorstCaseSeconds,
-} from '@libs/infra-server-ts/release-health';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-server/release-health';
 import fc from 'fast-check';
 
 const relation = fc.constantFrom<CommitRelation>(

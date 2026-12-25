@@ -1,11 +1,11 @@
-import type { BoardTheme } from '@pkgs/chess-board-core-shared-ts/types';
+import type { BoardTheme } from '@product/chess-board-core-shared/types';
 import {
   boardThemePreset,
   isBoardThemeId,
   isPieceSetId,
   type PieceSetId,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+} from '@product/chess-board-shared/board-theme';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import type { Accessor } from 'solid-js';
 
 export const FAST_SLIDE_MS = 80;

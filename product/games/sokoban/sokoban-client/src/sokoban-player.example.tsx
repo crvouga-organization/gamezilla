@@ -1,10 +1,10 @@
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   applySokobanMove,
   encodeSokobanPosition,
   initialSokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import type { SokobanDirection } from '@libs/sokoban-shared-ts/sokoban-types';
+} from '@product/sokoban-shared/sokoban-position';
+import type { SokobanDirection } from '@product/sokoban-shared/sokoban-types';
 
 export const TWO_CRATES = JSON.stringify({
   format: 1,

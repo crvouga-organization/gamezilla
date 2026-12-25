@@ -1,11 +1,11 @@
 // @io-wall-ok network
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { Assert } from '@platform/assert-shared/assert';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/transport';
+import type { Random } from '@platform/uuid-shared/create-id';
 import { closeRoomSocket } from './close-room-socket';
 import type { HeartbeatState } from './heartbeat';
 import {

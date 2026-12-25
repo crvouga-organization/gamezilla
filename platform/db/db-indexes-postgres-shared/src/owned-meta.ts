@@ -1,12 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { sortByName } from '@pkgs/db-indexes-root-shared-ts/compare';
-import { isOwnedName } from '@pkgs/db-indexes-root-shared-ts/naming';
-import type { OwnedMeta } from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { sortByName } from '@platform/db-indexes-shared/compare';
+import { isOwnedName } from '@platform/db-indexes-shared/naming';
+import type { OwnedMeta } from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import { unsafe } from '@platform/sql-shared/sql';
 
 function numberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0

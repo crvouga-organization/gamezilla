@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { publishPushMessages } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
 
 // regression: auth-push-outlives-http-invocation
 test('request completion waits for every push transport to accept its message', async () => {

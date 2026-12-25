@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   liveHeartbeatSchema,
   placeOfRoute,
-} from '@libs/observatory-shared-ts/live-session';
+} from '@product/observatory-shared/live-session';
 
 test('a route is reported only as the place in the app it belongs to', () => {
   expect(placeOfRoute('/')).toBe('spaces');

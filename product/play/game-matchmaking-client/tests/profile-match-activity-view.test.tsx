@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   EMPTY_ACTIVITY,
   POPULATED_ACTIVITY,
-} from '@libs/game-matchmaking-client-ts/profile-match-activity.example';
-import { ProfileMatchActivityView } from '@libs/game-matchmaking-client-ts/profile-match-activity-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+} from '@product/game-matchmaking-client/profile-match-activity.example';
+import { ProfileMatchActivityView } from '@product/game-matchmaking-client/profile-match-activity-view';
 import { cleanup, within } from '@solidjs/testing-library';
 
 afterEach(cleanup);

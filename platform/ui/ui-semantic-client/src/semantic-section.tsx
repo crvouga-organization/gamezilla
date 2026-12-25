@@ -2,20 +2,20 @@ import {
   afterPaint,
   useOptionalFramePort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { usePathname } from '@pkgs/ui-root-client-ts/app-router';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { LayoutHost } from '@pkgs/ui-root-client-ts/layout-host';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
-import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
-import { normalizePath } from '@pkgs/ui-root-shared-ts/href';
+} from '@platform/clock-client/solid';
+import { usePathname } from '@platform/ui-client/app-router';
+import { Card } from '@platform/ui-client/card';
+import { Grid } from '@platform/ui-client/grid';
+import { LayoutHost } from '@platform/ui-client/layout-host';
+import { createMeasure } from '@platform/ui-client/measure';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import { createScrollTarget } from '@platform/ui-client/scroll';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { Tabs } from '@platform/ui-client/tabs';
+import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
+import { normalizePath } from '@platform/ui-shared/href';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -293,7 +293,7 @@ export function Records(props: {
   );
 }
 
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
+import { Divider } from '@platform/ui-client/divider';
 
 const segments = {
   statechart: { group: 'statechart', relationship: 'dependency' },

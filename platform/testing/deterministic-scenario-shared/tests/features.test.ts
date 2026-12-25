@@ -5,7 +5,7 @@ import {
   countBucket,
   faultFeatures,
   stepFeatures,
-} from '@pkgs/deterministic-scenario-shared-ts/features';
+} from '@platform/deterministic-scenario-shared/features';
 
 test('counts fall into a few buckets, so coverage stays finite', () => {
   expect(

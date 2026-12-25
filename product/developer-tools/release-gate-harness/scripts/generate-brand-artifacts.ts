@@ -2,11 +2,11 @@
 // @io-wall-ok process
 
 import { join } from 'node:path';
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { writeGenerated } from '@libs/tools-harness-ts/write-generated';
-import { BRAND_VISUALS } from '@libs/ui-identity-harness-ts/artwork';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { writeGenerated } from '@platform/workspace-cli-harness/write-generated';
+import { BRAND_ARTIFACTS } from '@product/product-brand-shared/brand-artifacts';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import { BRAND_VISUALS } from '@product/ui-identity-harness/artwork';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
 import {
   createBrandImageRenderer,

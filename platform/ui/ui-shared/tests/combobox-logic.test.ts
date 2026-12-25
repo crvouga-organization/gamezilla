@@ -3,17 +3,17 @@ import {
   clampHighlightedIndex,
   defaultFilterOption,
   filterComboboxOptions,
-} from '@pkgs/ui-root-shared-ts/combobox-filter';
-import type { ComboboxKeyEvent } from '@pkgs/ui-root-shared-ts/combobox-key-nav';
-import { handleComboboxKeyNav } from '@pkgs/ui-root-shared-ts/combobox-key-nav';
+} from '@platform/ui-shared/combobox-filter';
+import type { ComboboxKeyEvent } from '@platform/ui-shared/combobox-key-nav';
+import { handleComboboxKeyNav } from '@platform/ui-shared/combobox-key-nav';
 import {
   isMultipleComboboxProps,
   isValueSelected,
   removeSelectedValue,
   selectedOptionsFor,
   toggleSelectedValue,
-} from '@pkgs/ui-root-shared-ts/combobox-selection';
-import type { ComboboxOption } from '@pkgs/ui-root-shared-ts/combobox-types';
+} from '@platform/ui-shared/combobox-selection';
+import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 
 const RED: ComboboxOption = { value: 'red', label: 'Red' };
 const GREEN: ComboboxOption = {

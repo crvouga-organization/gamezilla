@@ -1,11 +1,11 @@
 // @io-wall-ok process random
 
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { LOCAL_DATABASE_URL } from '@pkgs/postgres-local-shared-ts/ports';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createLogger } from '@platform/logger-shared/logger';
+import { LOCAL_DATABASE_URL } from '@platform/postgres-local-shared/ports';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { reconcilePostgres } from '@product/app-shell-server/reconcile-postgres';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 export async function runLocalMigrate(
   databaseUrl: string = LOCAL_DATABASE_URL

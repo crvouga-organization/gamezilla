@@ -1,14 +1,14 @@
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import { isUuid } from '@platform/uuid-shared/uuid';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+} from '@product/auth-shared/auth-storage-keys';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   registerFeedbackContext,
   registerFeedbackCredentials,
-} from '@pkgs/feedback-shared-ts/context';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@product/feedback-shared/context';
 import { onCleanup } from 'solid-js';
 import { useHasAuthSession } from './access-facts';
 import { useCurrentAccountId } from './use-current-account-id';

@@ -1,15 +1,11 @@
-import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, {
-  bulk,
-  type RawValue,
-  type Sql,
-} from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk, type RawValue, type Sql } from '@platform/sql-shared/sql';
 import {
   type QueryTruncation,
   runQuery,
-} from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
 import type { ContentFixture } from './content-fixture';
 import { withContentFixture } from './content-fixture';
 

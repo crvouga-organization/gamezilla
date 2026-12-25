@@ -1,7 +1,7 @@
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import { readLiveSession } from './live-session-reads';
 import { onlineNowEntries } from './online-now-entries';
 import { readerOf } from './query-reader';

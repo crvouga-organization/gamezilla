@@ -1,4 +1,4 @@
-import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import type { SubscriptionProviderSecretDef } from '@platform/payments-shared/provider-module';
 
 import { PaddleSecretKeys } from './secret-keys';
 import { PADDLE_LIVE_ORIGIN, PADDLE_SANDBOX_ORIGIN } from './wire';

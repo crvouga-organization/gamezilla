@@ -1,10 +1,13 @@
-import { openBilling } from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+import { openBilling } from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SECOND_MS = 1_000;

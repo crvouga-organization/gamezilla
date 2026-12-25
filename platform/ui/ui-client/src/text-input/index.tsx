@@ -1,9 +1,9 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import {
   componentDataAttrs,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Input } from '@ui-sdk/solid/input';
 import { createUniqueId, omit, Show } from 'solid-js';

@@ -1,12 +1,12 @@
 // regression: people-search-rate-shared-server
 // regression: people-search-rate-says-nobody
 import { describe, expect, test } from 'bun:test';
-import { searchProfiles } from '@libs/friends-shared-ts/search-profiles-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { searchProfiles } from '@product/friends-shared/search-profiles-query';
 import {
   USER_SEARCH_RATE_LIMIT,
   USER_SEARCH_RATE_WINDOW_MS,
-} from '@libs/user-search-shared-ts/user-search-types';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/user-search-shared/user-search-types';
 
 const VIEWER = 'account-shared-by-seed';
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import sql from '@platform/sql-shared/sql';
 import { insert, opened, READ_ALL, world } from './failover-sql-client-world';
 import { disconnectAll } from './harness-helpers';
 

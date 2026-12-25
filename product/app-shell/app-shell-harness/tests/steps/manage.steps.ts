@@ -1,15 +1,15 @@
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   everywhere,
   host,
   refused,
   sound,
-} from '@libs/runtime-harness-ts/journey-manage';
+} from '@product/app-shell-harness/journey-manage';
 import {
   type AppWorld,
   finish,
   start,
-} from '@libs/runtime-harness-ts/journey-route';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-route';
 
 const { When, Then } = stepsFor<AppWorld>();
 When('Alice checks her two devices and signs out everywhere', async (w) =>

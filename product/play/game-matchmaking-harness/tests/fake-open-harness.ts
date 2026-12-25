@@ -1,5 +1,5 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 
 function unused(member: string): never {
   throw new Error(`the fake open harness does not provide ${member}`);

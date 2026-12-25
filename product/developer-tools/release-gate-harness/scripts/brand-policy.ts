@@ -1,7 +1,7 @@
 // @io-wall-ok locale
-import type { IdentityConfiguration } from '@libs/product-identity-shared-ts/identity-schema';
+import type { IdentityConfiguration } from '@product/product-identity-shared/identity-schema';
 
-export const IDENTITY_DIR = 'libs/product-identity/';
+export const IDENTITY_DIR = 'product/brand/product-identity-shared-neutral/';
 
 export type GeneratedArtifact = {
   readonly path: string;

@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   PATH_ART,
   pathColor,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {

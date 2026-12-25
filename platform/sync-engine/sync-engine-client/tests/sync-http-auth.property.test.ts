@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
-import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { SYNC_PROTOCOL_VERSION } from '@pkgs/sync-engine-shared-ts/v2';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { arbJsonValue } from '@platform/property-shared/json';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import { SYNC_PROTOCOL_VERSION } from '@platform/sync-engine-shared/v2';
 import fc from 'fast-check';
 import { type HttpContractCase, httpContract } from './sync-http-auth-fixture';
 

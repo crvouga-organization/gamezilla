@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { type ConnectFour, type Disc, playStep } from './connect-four';
 import { defenseTrial } from './connect-four-practice';
 import type { ConnectFourStep } from './connect-four-steps';

@@ -1,22 +1,22 @@
-import type {
-  MatchSpeedFilter,
-  MatchStanding,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { WinRanking } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   drawRegion,
   type QueryRegion,
-} from '@pkgs/sync-engine-client-ts/query-region';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/sync-engine-client/query-region';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type {
+  MatchSpeedFilter,
+  MatchStanding,
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { GameInformation } from '@product/game-ui-client/game-activity';
+import { WinRanking } from '@product/game-ui-client/game-result/completion';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';

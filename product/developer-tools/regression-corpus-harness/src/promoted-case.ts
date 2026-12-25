@@ -1,7 +1,7 @@
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 
 export type PromotableFinding = {
   readonly replay: ScenarioReplay;

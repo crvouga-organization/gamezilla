@@ -1,25 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { NIGHTLY_REPLAY_SCALE } from '@libs/harness-ts/spec-parts';
+import { present } from '@platform/assert-shared/present';
 import {
   flattenVerifyAggregators,
   MAIN_VERIFY_TASKS,
   RELEASE_JOURNEY_PARTS,
   RELEASE_JOURNEY_TASKS,
-} from '@libs/tools-harness-ts/turbo-ci-run';
-import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
+} from '@platform/workspace-cli-harness/turbo-ci-run';
+import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 import {
   CI_RUN_DEADLINE_SECONDS,
   taskBudgetSeconds,
-} from '@libs/tools-harness-ts/verify-budget';
+} from '@platform/workspace-cli-harness/verify-budget';
 import {
   failedGroups,
   formatNightlyMarkdown,
   formatNightlyTable,
   nightlyGroupNames,
   nightlyGroups,
-} from '@libs/tools-harness-ts/verify-nightly-verdict';
+} from '@platform/workspace-cli-harness/verify-nightly-verdict';
 import {
   activeProfile,
   applyProfileEnv,
@@ -29,13 +29,13 @@ import {
   profileManifest,
   suiteDeadlineSeconds,
   verifyAggregatorTasks,
-} from '@libs/tools-harness-ts/verify-profile';
+} from '@platform/workspace-cli-harness/verify-profile';
 import {
   type Job,
   ROOT,
   workflow,
-} from '@libs/tools-harness-ts/verify-workflow-fixture';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@platform/workspace-cli-harness/verify-workflow-fixture';
+import { NIGHTLY_REPLAY_SCALE } from '@product/test-world-harness/spec-parts';
 
 const NIGHTLY = { VERIFY_PROFILE: 'nightly' };
 const nightly = workflow('verify-nightly.yml');
@@ -103,7 +103,7 @@ describe('verification profiles', () => {
     expect(activeProfile(env).reports).toBe(false);
     expect(activeProfile(env).continueAfterFailure).toBe(false);
     expect(profileDeadlineSeconds(env, true)).toBeNull();
-    expect(taskBudgetSeconds('@pkgs/clock-shared-ts#test', false, env)).toBe(
+    expect(taskBudgetSeconds('@platform/clock-shared#test', false, env)).toBe(
       300
     );
   });
@@ -187,14 +187,14 @@ describe('verification commands', () => {
 
   test('nightly budgets are bounded, and wider than the gate', () => {
     expect(
-      taskBudgetSeconds('@pkgs/clock-shared-ts#test', false, NIGHTLY)
+      taskBudgetSeconds('@platform/clock-shared#test', false, NIGHTLY)
     ).toBe(300 * activeProfile(NIGHTLY).taskBudgetScale);
     expect(profileDeadlineSeconds(NIGHTLY, true)).toBeGreaterThan(
       CI_RUN_DEADLINE_SECONDS
     );
-    expect(
-      taskBudgetSeconds('@apps/product-ts#test:stack', true, NIGHTLY)
-    ).toBe(NIGHTLY_SUITES.browser.deadlineSeconds);
+    expect(taskBudgetSeconds('@apps/stack#test:stack', true, NIGHTLY)).toBe(
+      NIGHTLY_SUITES.browser.deadlineSeconds
+    );
     expect(suiteDeadlineSeconds(['verify-nightly:random'])).toBe(
       NIGHTLY_SUITES.random.deadlineSeconds
     );
@@ -410,7 +410,7 @@ describe('the gate', () => {
 
 test('the release journeys are split into parts that the scripts, turbo and the gate agree on', () => {
   const scripts = scriptsOf(
-    readFileSync(join(ROOT, 'apps/product-ts/package.json'), 'utf8')
+    readFileSync(join(ROOT, 'apps/stack/package.json'), 'utf8')
   );
   const tasks = readTurboTasks(ROOT);
   expect(RELEASE_JOURNEY_TASKS).toHaveLength(RELEASE_JOURNEY_PARTS);
@@ -421,7 +421,5 @@ test('the release journeys are split into parts that the scripts, turbo and the 
       `bun run scripts/test-release-journeys.ts --part=${String(part)}/${String(RELEASE_JOURNEY_PARTS)}`
     );
   }
-  expect(MAIN_VERIFY_TASKS).not.toContain(
-    '@apps/product-ts#test:release-journeys'
-  );
+  expect(MAIN_VERIFY_TASKS).not.toContain('@apps/stack#test:release-journeys');
 });

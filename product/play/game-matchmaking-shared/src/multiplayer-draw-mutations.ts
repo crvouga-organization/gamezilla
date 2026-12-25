@@ -1,4 +1,4 @@
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import {
   gameCommandArgs,
   gameCommandPrefetchTopics,

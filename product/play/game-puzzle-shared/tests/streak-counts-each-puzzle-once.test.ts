@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { deriveCurrentStreak } from '@libs/game-puzzle-shared-ts/derive';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
+import { deriveCurrentStreak } from '@product/game-puzzle-shared/derive';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
 
 function finished(
   plays: readonly (readonly [string, 'solved' | 'failed'])[]

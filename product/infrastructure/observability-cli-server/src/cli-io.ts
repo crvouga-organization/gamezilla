@@ -2,27 +2,27 @@
 // @io-wall-ok timers network process environment
 
 import { resolve } from 'node:path';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
 import {
   peopleByEmail,
   peopleByName,
-} from '@pkgs/observability-cli-shared-ts/person-directory';
-import { discoverLatestLocalTraceSource } from '@pkgs/observability-cli-shared-ts/source-discovery';
-import { SqlMutationTraceIndex } from '@pkgs/observability-cli-shared-ts/sql-mutation-trace-index';
-import { SqlPgStatsSource } from '@pkgs/observability-cli-shared-ts/sql-pg-stats';
-import { LookupIdentityResolver } from '@pkgs/observability-root-shared-ts/identity-resolver';
-import { LocalExplorerTraceStore } from '@pkgs/observability-root-shared-ts/local-explorer';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
-import type { PgStatsSource } from '@pkgs/observability-root-shared-ts/pg-stats';
-import type { TraceStore } from '@pkgs/observability-root-shared-ts/types';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/observability-cli-shared/person-directory';
+import { discoverLatestLocalTraceSource } from '@platform/observability-cli-shared/source-discovery';
+import { SqlMutationTraceIndex } from '@platform/observability-cli-shared/sql-mutation-trace-index';
+import { SqlPgStatsSource } from '@platform/observability-cli-shared/sql-pg-stats';
+import { LookupIdentityResolver } from '@platform/observability-shared/identity-resolver';
+import { LocalExplorerTraceStore } from '@platform/observability-shared/local-explorer';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
+import type { PgStatsSource } from '@platform/observability-shared/pg-stats';
+import type { TraceStore } from '@platform/observability-shared/types';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 
 import { platformCommand } from './platform-command';
 import { collectProductionDiagnostics } from './production-diagnostics-io';
@@ -34,7 +34,7 @@ import {
 
 export type { ProductionArchive };
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export type ObsCliDeps = {
   readonly production?: () => ProductionArchive;

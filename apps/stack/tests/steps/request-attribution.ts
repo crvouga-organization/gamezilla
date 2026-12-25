@@ -1,4 +1,4 @@
-import type { SignedInRequests } from '@libs/observability-server-ts/trail-probes';
+import type { SignedInRequests } from '@product/infra-observability-server/trail-probes';
 import { eventually } from './define';
 
 export async function attributionOfOwnRequest(

@@ -1,16 +1,16 @@
-import { type Card, DECK, isCard } from '@libs/hearts-shared-ts/hearts-cards';
+import { type Card, DECK, isCard } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   type HeartsPosition,
   positionRules,
   type Seat,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   computeDealScores,
   legalCards,
   lowestSeats,
   seatToPlay,
-} from '@libs/hearts-shared-ts/hearts-tricks';
+} from '@product/hearts-shared/hearts-tricks';
 
 export function atFirstLead(encoded: string) {
   const table = decodeHearts(encoded);

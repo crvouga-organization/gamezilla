@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import {
-  renderThemeCss,
-  renderTokensCss,
-} from '@pkgs/ui-root-shared-ts/css-vars';
+import { renderThemeCss, renderTokensCss } from '@platform/ui-shared/css-vars';
 
 const LOOK = [
   'font-family',

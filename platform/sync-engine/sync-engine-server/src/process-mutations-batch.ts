@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
+import { assert } from '@platform/assert-shared/singleton';
+import { settleAll } from '@platform/async-shared/settle-all';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import { raw } from '@platform/sql-shared/sql';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { MAX_MUTATIONS_BATCH } from '@platform/sync-engine-shared/bounds';
 import type {
   ContentRules,
   MutationAuthorize,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { MutationTxWrapper } from './mutation-lifecycle';
 import type {
   MutationRow,

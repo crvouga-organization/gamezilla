@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { confirmOfferedPosition } from '@product/chess-board-harness/authority-actions';
 import {
   beginDrag,
   cancelDrag,
@@ -18,13 +18,13 @@ import {
   selectSquare,
   setupBoard,
   setVisibility,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { readEarlierCompletion } from '@pkgs/chess-board-root-harness-ts/lifecycle-actions';
+} from '@product/chess-board-harness/chess-board';
+import { readEarlierCompletion } from '@product/chess-board-harness/lifecycle-actions';
 import {
   CAPTURE,
   INITIAL,
   REPLACEMENT,
-} from '@pkgs/chess-board-root-harness-ts/positions';
+} from '@product/chess-board-harness/positions';
 
 import { Given, Then, When } from './world';
 

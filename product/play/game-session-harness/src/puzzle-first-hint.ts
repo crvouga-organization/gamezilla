@@ -1,5 +1,5 @@
-import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readPuzzleHelp } from './puzzle-probe';
 import { POLL_MS, WAIT_MS } from './puzzle-screen-shared';
 

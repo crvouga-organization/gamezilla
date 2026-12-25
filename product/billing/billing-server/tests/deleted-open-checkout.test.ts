@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
-import { registerBillingPrivacyConsumers } from '@libs/billing-server-ts/account-privacy-consumers';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { registerBillingPrivacyConsumers } from '@product/billing-server/account-privacy-consumers';
 import {
   BILLING_PRIVACY,
   closeAccountCheckouts,
   closeAccountMembership,
-} from '@libs/billing-shared-ts/account-privacy';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  SubscriptionBilling,
-  SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/billing-shared/account-privacy';
 import { dbScope } from './billing-db';
 import { linkCustomer, stubProvider } from './stub-provider';
 

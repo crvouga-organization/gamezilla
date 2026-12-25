@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { Assert } from '@platform/assert-shared/assert';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   asKeyword,
   assertKeyword,
@@ -18,8 +18,8 @@ import {
   KEYWORD_MAX_LENGTH,
   KEYWORD_SEGMENT_MIN_LENGTH,
   namespacePrefixOf,
-} from '@pkgs/keyword-shared-ts/keyword';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/keyword-shared/keyword';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   arbKebabSegment,

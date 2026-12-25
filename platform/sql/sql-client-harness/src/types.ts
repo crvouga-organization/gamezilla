@@ -1,7 +1,7 @@
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { OwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import type { BrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import type { HarnessOpfsStore } from '@pkgs/sql-client-sqlite-web-shared-ts/harness-opfs-sql-owner';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import type { BrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import type { HarnessOpfsStore } from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 export const HARNESS_DB_NAME = 'kv';
 

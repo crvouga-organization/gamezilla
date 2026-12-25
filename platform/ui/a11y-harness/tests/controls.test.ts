@@ -3,7 +3,7 @@ import {
   controlsIn,
   describeControl,
   keyboardStops,
-} from '@pkgs/a11y-shared-ts/controls';
+} from '@platform/a11y-shared/controls';
 import { page } from './dom';
 
 function heard(elements: readonly Element[]): string[] {

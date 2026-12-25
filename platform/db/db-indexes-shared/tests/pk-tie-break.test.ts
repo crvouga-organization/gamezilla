@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { generateCandidates } from '@pkgs/db-indexes-root-shared-ts/candidates';
-import { DEFAULT_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { pathKeyColumns } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import type { AccessPath } from '@pkgs/db-indexes-root-shared-ts/types';
+import { generateCandidates } from '@platform/db-indexes-shared/candidates';
+import { DEFAULT_CONFIG } from '@platform/db-indexes-shared/config';
+import { pathKeyColumns } from '@platform/db-indexes-shared/schema-coverage';
+import type { AccessPath } from '@platform/db-indexes-shared/types';
 
 function path(orderBy: readonly string[]): AccessPath {
   return {

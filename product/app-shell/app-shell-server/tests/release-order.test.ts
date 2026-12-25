@@ -4,7 +4,7 @@ import {
   parseSequence,
   recordedSequence,
   type SequenceStore,
-} from '@libs/runtime-server-ts/release-order';
+} from '@product/app-shell-server/release-order';
 
 function memoryStore(): SequenceStore {
   let record: Awaited<ReturnType<SequenceStore['get']>> = null;

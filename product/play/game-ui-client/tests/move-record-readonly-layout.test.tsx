@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SessionState } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SessionState } from '@platform/ui-semantic-client/semantic-session';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { CommandSpace } from '../src/game-action-bar/index';

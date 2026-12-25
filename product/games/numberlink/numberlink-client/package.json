@@ -1,5 +1,5 @@
 {
-  "name": "@libs/numberlink-client-ts",
+  "name": "@product/numberlink-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,26 +10,26 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/game-menu-client-ts": "workspace:*",
-    "@libs/game-puzzle-client-ts": "workspace:*",
-    "@libs/how-to-play-client-ts": "workspace:*",
-    "@libs/numberlink-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-client-ts": "workspace:*",
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
-    "@pkgs/uuid-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@libs/puzzle-draft-client-ts": "workspace:*",
+    "@product/puzzle-draft-client": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

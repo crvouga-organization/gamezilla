@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { reconcileHostedLimit } from '@libs/spaces-shared-ts/reconcile-hosted-limit';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { reconcileHostedLimit } from '@product/spaces-shared/reconcile-hosted-limit';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const ACTOR = 'user_1';
 const EXISTING_CREATED_AT = '2026-06-01T10:00:00.000Z';

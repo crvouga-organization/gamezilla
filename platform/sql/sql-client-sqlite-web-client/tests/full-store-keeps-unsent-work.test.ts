@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import sql from '@platform/sql-shared/sql';
 
 async function deviceWithUnsentWrite(fullOpens: number, message: string) {
   const file = SqlClientImplEmulatesSqlite.open({ seed: 1 });

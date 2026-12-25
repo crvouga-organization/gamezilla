@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
-import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import {
   ScreenKeyContext,
   screenScrollMemory,
-} from '@pkgs/ui-root-client-ts/scroll';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+} from '@platform/ui-client/scroll';
+import { ScrollView } from '@platform/ui-client/scroll-view';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

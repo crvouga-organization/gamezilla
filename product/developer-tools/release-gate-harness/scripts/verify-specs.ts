@@ -1,20 +1,20 @@
 #!/usr/bin/env bun
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SPEC_PARAMETER_TYPES } from '@libs/harness-ts/spec-parameter-types';
-import { randomWalkViolations } from '@libs/tools-harness-ts/behavior-tests';
-// @io-wall-ok filesystem process
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import {
   productSpecFile,
   specFolders,
   specTreeFiles,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { checkSpecs } from '@pkgs/gherkin-shared-ts/check';
-import { parameterTypeRegistryFrom } from '@pkgs/gherkin-shared-ts/registry';
-import { nearDuplicates } from '@pkgs/gherkin-shared-ts/similarity';
-import { specSmells } from '@pkgs/gherkin-shared-ts/smells';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/conformance-server/spec-locations';
+import { checkSpecs } from '@platform/gherkin-shared/check';
+import { parameterTypeRegistryFrom } from '@platform/gherkin-shared/registry';
+import { nearDuplicates } from '@platform/gherkin-shared/similarity';
+import { specSmells } from '@platform/gherkin-shared/smells';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { randomWalkViolations } from '@platform/workspace-cli-harness/behavior-tests';
+// @io-wall-ok filesystem process
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
+import { SPEC_PARAMETER_TYPES } from '@product/test-world-harness/spec-parameter-types';
 import { modelShapeProblems } from './model-shape';
 import { productRouteFeatures, routeProblems } from './product-routes';
 import { campaignProblems, specCampaigns } from './spec-campaigns';

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { isValidSignupUsername } from '@libs/auth-shared-ts/signup-username';
+import { isValidSignupUsername } from '@product/auth-shared/signup-username';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
+} from '@product/moderation-shared/policy';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);
 

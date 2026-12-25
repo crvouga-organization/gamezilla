@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
 
 test("Pong's adapter names two different score targets Pong offers", () => {
   // regression: games-bindings-assume-clocked-turn-games

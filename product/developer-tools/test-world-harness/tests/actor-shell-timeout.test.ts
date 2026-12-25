@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
-import type { ActorHandle, ActorHarness } from '@libs/harness-ts/actor-ui';
-import { ensureActor } from '@libs/harness-ts/actor-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { Handles } from '@product/test-ids-shared/handles';
+import type {
+  ActorHandle,
+  ActorHarness,
+} from '@product/test-world-harness/actor-ui';
+import { ensureActor } from '@product/test-world-harness/actor-ui';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 // regression: browser-actor-shell-timeout-context

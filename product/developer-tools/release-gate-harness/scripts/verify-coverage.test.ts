@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { coverageFailures, mutationCounts } from './coverage-thresholds';
 import type { FileCoverage, LcovRecord } from './lcov';
@@ -21,12 +21,12 @@ import {
   scriptShellArgv,
 } from './verify-coverage';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
-const EQUAL_DIR = join(REPO_ROOT, 'pkgs/equal-shared-ts');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
+const EQUAL_DIR = join(REPO_ROOT, 'platform/std/equal-shared');
 const EQUAL_SOURCE = join(EQUAL_DIR, 'src/is-equal.ts');
 const ASSERT_SOURCE = join(
   REPO_ROOT,
-  'pkgs/assert-root-shared-ts/src/assert.ts'
+  'platform/std/assert-shared/src/assert.ts'
 );
 
 // regression: coverage-nested-concurrency-oversubscribes-runner
@@ -176,7 +176,7 @@ test('every test plan runs in the folder whose manifest declares its package', (
 describe('summarizePackage', () => {
   test('counts uncovered sources as unreached files with no lines', () => {
     expect(
-      summarizePackage(planFor(EQUAL_DIR, '@pkgs/equal-shared-ts'), new Map())
+      summarizePackage(planFor(EQUAL_DIR, '@platform/equal-shared'), new Map())
     ).toMatchObject({
       filesTotal: 1,
       filesReached: 0,
@@ -196,7 +196,7 @@ describe('summarizePackage', () => {
       )
     );
     expect(
-      summarizePackage(planFor(EQUAL_DIR, '@pkgs/equal-shared-ts'), index)
+      summarizePackage(planFor(EQUAL_DIR, '@platform/equal-shared'), index)
     ).toMatchObject({
       filesTotal: 1,
       filesReached: 1,
@@ -229,7 +229,7 @@ describe('formatPercent', () => {
   });
 });
 
-const THRESHOLD_PLAN = planFor(EQUAL_DIR, '@pkgs/equal-shared-ts');
+const THRESHOLD_PLAN = planFor(EQUAL_DIR, '@platform/equal-shared');
 
 test('CLI floors override the environment per metric', () => {
   const options = parseOptions(

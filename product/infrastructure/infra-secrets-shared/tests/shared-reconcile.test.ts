@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { planSharedReconcile } from '@libs/secrets-shared-ts/shared-reconcile';
+import { planSharedReconcile } from '@product/infra-secrets-shared/shared-reconcile';
 
 const envs = (
   entries: Record<string, Record<string, string>>

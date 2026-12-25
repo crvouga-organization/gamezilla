@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { pollUntil } from '@libs/harness-ts/actor-ui';
-import type { HarnessActor } from '@libs/harness-ts/harness';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { pollUntil } from '@product/test-world-harness/actor-ui';
+import type { HarnessActor } from '@product/test-world-harness/harness';
 
 // regression: browser-probe-outlives-actor-deadline
 test('browser reads consume the 15 second finding-an-opponent deadline', async () => {

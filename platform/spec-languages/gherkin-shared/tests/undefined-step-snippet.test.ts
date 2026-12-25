@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { undefinedStepSnippet } from '@pkgs/gherkin-shared-ts/failure';
+import { undefinedStepSnippet } from '@platform/gherkin-shared/failure';
 
 const PASTED_LITERAL = /^((?:\\[\s\S]|[^'\\])*)',/;
 

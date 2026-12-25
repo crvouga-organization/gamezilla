@@ -1,4 +1,4 @@
-import { defineSubServer } from '@libs/sub-shared-ts/server';
+import { defineSubServer } from '@product/app-module-shared/server';
 import { Hono } from 'hono';
 import { createLiveReportRoutes } from './live-routes';
 import { authContext, observatoryPorts } from './request-ports';

@@ -1,12 +1,12 @@
-import { chessPuzzles } from '@libs/chess-puzzle-shared-ts/chess-puzzles';
-import { chessNoticeText } from '@libs/chess-rules-shared-ts/chess-notice-text';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { chessNoticeText } from '@product/chess-match-shared/chess-notice-text';
 import {
   chessBots,
   chessGameRecord,
   chessRules,
-} from '@libs/chess-rules-shared-ts/chess-rules';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/chess-match-shared/chess-rules';
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { chessAutomation } from './chess-automation';
 
 export {
@@ -16,7 +16,7 @@ export {
   type MaterialBalance,
   materialAdvantageLabel,
   materialBalance,
-} from '@libs/chess-rules-shared-ts/chess-rules';
+} from '@product/chess-match-shared/chess-rules';
 
 export const chessGameShared = defineGame({
   rules: chessRules,

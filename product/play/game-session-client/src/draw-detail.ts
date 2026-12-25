@@ -1,4 +1,4 @@
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 
 export function rulesDrawDetail(
   position: string,

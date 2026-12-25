@@ -1,8 +1,8 @@
-import type { HarnessActor } from '@libs/harness-ts/harness';
-import type { ProviderHarness } from '@libs/harness-ts/provider-walk';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { HarnessActor } from '@product/test-world-harness/harness';
+import type { ProviderHarness } from '@product/test-world-harness/provider-walk';
 import { unwired } from './unwired-driver';
 
 type ProviderBrowser = NonNullable<HarnessActor['browser']>;

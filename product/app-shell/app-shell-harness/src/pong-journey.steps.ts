@@ -1,5 +1,5 @@
-import '@libs/harness-ts/define';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import '@product/test-world-harness/define';
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import type { JourneyWorld } from './journey-types';
 import { observePongVictory, playPongJourney } from './pong-journey';
 import type { PongJourneyStart } from './pong-journey-court';

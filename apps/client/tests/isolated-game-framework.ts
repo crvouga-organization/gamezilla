@@ -1,5 +1,5 @@
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 
-export { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-export { GameMenu } from '@libs/game-menu-client-ts/game-menu';
+export { defineGameClient } from '@product/game-menu-client/game-client';
+export { GameMenu } from '@product/game-menu-client/game-menu';
 export const games = createTurnGames([]);

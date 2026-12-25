@@ -1,16 +1,16 @@
 import { setupI18n } from '@lingui/core';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   renderReport,
   Surface,
-} from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-surface';
 import {
   ElementPickerOverlay,
   ScreenshotAnnotator,
-} from '@pkgs/ui-shell-client-ts/evidence-draft';
-import type { SubjectActions } from '@pkgs/ui-shell-client-ts/subject';
-import { SubjectTasks } from '@pkgs/ui-shell-client-ts/tasks';
+} from '@product/ui-shell-client/evidence-draft';
+import type { SubjectActions } from '@product/ui-shell-client/subject';
+import { SubjectTasks } from '@product/ui-shell-client/tasks';
 import { createEffect, createMemo, Errored, omit, Show } from 'solid-js';
 import {
   BugReportFormView,

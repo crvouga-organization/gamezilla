@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/room-root-client-ts",
+  "name": "@platform/room-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -12,26 +12,26 @@
     "./storage": "./src/storage.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/attribute-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/keyword-shared-ts": "workspace:*",
-    "@pkgs/kv-root-shared-ts": "workspace:*",
-    "@pkgs/message-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/solid-context-client-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/ui-evidence-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

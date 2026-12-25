@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { ROOM_SERVER_ENDPOINT } from '@platform/room-harness/network';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { PongRoomTraffic } from '@libs/pong-harness-ts/pong-room-traffic';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { ROOM_SERVER_ENDPOINT } from '@pkgs/room-root-harness-ts/network';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@product/game-simulation-shared/simulation-messages';
+import { PongRoomTraffic } from '@product/pong-harness/pong-room-traffic';
 import fc from 'fast-check';
 
 test('wire accounting counts complete UTF8 envelopes and each delivery, excluding harness-only routing', () => {

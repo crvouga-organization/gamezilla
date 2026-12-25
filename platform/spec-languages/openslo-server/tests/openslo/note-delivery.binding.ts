@@ -1,4 +1,4 @@
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
 import { deliveryMeasures, NOW_MS } from './delivery-product';
 
 bindObjectives({

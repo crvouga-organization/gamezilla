@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   balanceShards,
@@ -30,7 +30,7 @@ function task(
 test('a literal 333-second dedicated task beside 104-second packed shards is not a packing defect', () => {
   const plan = balanceShards(
     [
-      task('@apps/product-ts#test', 333),
+      task('@apps/stack#test', 333),
       ...Array.from({ length: 8 }, (_, index) => task(`pkg-${index}#test`, 52)),
       { ...task('cached#test', 1000), hit: true },
     ],

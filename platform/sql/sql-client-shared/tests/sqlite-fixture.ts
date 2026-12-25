@@ -2,8 +2,8 @@ import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import type {
   SqlClient,
   SqlTransactionMode,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 
 function bind(value: Value): SQLQueryBindings {
   if (value == null) return null;

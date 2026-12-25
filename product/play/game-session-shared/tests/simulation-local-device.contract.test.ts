@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestLocalState } from './reference-local-persistence';

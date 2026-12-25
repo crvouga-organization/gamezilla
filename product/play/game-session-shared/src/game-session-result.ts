@@ -1,8 +1,8 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { HandleResult } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { Message } from '@platform/message-shared/message';
+import type { HandleResult } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import { GameSessionsChanged } from './game-session-commands';
 import { gameSessionEffects } from './game-session-effects';
 import type { GameSessions } from './game-session-state';

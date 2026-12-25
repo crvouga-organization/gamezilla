@@ -1,17 +1,17 @@
-import { stampConnectionPlace } from '@libs/app-root-shared-ts/stamp-connection-place';
-import {
-  ROUTE_GROUPS,
-  requestGroupOf,
-} from '@libs/observability-shared-ts/route-groups';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   currentCorrelation,
   deserializeTraceContext,
-} from '@pkgs/observability-root-shared-ts/correlation';
-import { createHttpMetrics } from '@pkgs/observability-root-shared-ts/http-metrics';
-import { withIdentityScope } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/correlation';
+import { createHttpMetrics } from '@platform/observability-shared/http-metrics';
+import { withIdentityScope } from '@platform/observability-shared/identity-scope';
+import { withSpan } from '@platform/observability-shared/span';
+import { stampConnectionPlace } from '@product/app-root-shared/stamp-connection-place';
+import {
+  ROUTE_GROUPS,
+  requestGroupOf,
+} from '@product/infra-observability-shared/route-groups';
 import type { MiddlewareHandler } from 'hono';
 import { routePath } from 'hono/route';
 
@@ -53,7 +53,7 @@ export function createRequestTelemetryMiddleware(
         {
           [ATTR.HTTP_REQUEST_METHOD]: c.req.method,
           [ATTR.CODE_FILE_PATH]:
-            'libs/app-root-server-ts/src/request-telemetry.ts',
+            'product/app-shell/app-root-server/src/request-telemetry.ts',
           [ATTR.CODE_FUNCTION_NAME]: 'createRequestTelemetryMiddleware',
         },
         { kind: SpanKind.SERVER }

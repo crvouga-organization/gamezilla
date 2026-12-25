@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { rulesDrawDetail } from '@libs/game-session-client-ts/draw-detail';
+import { rulesDrawDetail } from '@product/game-session-client/draw-detail';
 
 test('rule draws recover older series-limit records and history-dependent repetition', () => {
   const game = {

@@ -1,4 +1,5 @@
-import { IDP_PROVIDER_LABEL } from '@pkgs/auth-inhouse-shared-ts/provider-label';
+import type { Clock } from '@platform/clock-shared/types';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
 import {
   idpAccounts,
   idpEmailLinks,
@@ -7,26 +8,22 @@ import {
   idpPendingLinks,
   idpSessions,
   idpUsers,
-} from '@pkgs/auth-inhouse-shared-ts/tables';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
+} from '@platform/sign-in-inhouse-shared/tables';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { AuthUser } from '@platform/sign-in-shared/auth-user';
 import {
   LINKED_SESSION_SUBSCRIPTION_LIMIT,
   skipsLinkedSubscriptionPrefetch,
   stashLinkedSubscriptionRead,
-} from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
+} from '@platform/sign-in-shared/linked-subscription-prefetch';
 import type {
   LinkedSessionAccount,
   VerifiedSession,
-} from '@pkgs/auth-root-shared-ts/verified-session';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sign-in-shared/verified-session';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { identityJson } from './identity-handlers';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository, isLive } from './idp-repository';

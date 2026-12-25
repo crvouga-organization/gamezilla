@@ -1,17 +1,17 @@
 import {
   assertHarnessGame,
   type SimulationHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
   lightCyclesTrioClient,
-} from '@libs/light-cycles-client-ts/light-cycles-game-client';
+} from '@product/light-cycles-client/light-cycles-game-client';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
+} from '@product/light-cycles-shared/light-cycles-game';
 import { LIGHT_CYCLES_ACTIONS } from './light-cycles-actions';
 import { readLightCyclesRecord } from './light-cycles-record-reading';
 import { lightCyclesSimulationFixtures } from './light-cycles-simulation-fixtures';

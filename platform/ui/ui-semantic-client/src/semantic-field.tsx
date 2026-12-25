@@ -1,14 +1,14 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import {
   type ClipboardCopy,
   CopyToClipboardField,
-} from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { MailIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
+} from '@platform/ui-client/copy-to-clipboard-field';
+import { FormField } from '@platform/ui-client/form-field';
+import { MailIcon, SearchIcon } from '@platform/ui-client/icons';
+import { useScreenActive } from '@platform/ui-client/screen-focus';
+import { Text } from '@platform/ui-client/text';
+import { TextInput } from '@platform/ui-client/text-input';
+import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import {
@@ -193,7 +193,7 @@ export function Transfer(props: TransferProps): JSX.Element {
   );
 }
 
-import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
+import { FormScreen } from '@platform/ui-client/form-screen';
 import type { Ancestor } from './semantic-page';
 
 type EditProps = {
@@ -249,8 +249,8 @@ export function Edit(props: EditProps): JSX.Element {
   );
 }
 
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { BlockingSurface } from '@pkgs/ui-root-client-ts/blocking-surface';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { BlockingSurface } from '@platform/ui-client/blocking-surface';
 import { type Operation, useOperation } from './semantic-action';
 import { Loading } from './semantic-state';
 
@@ -268,11 +268,11 @@ export function PaymentHandoff(props: { operation: Operation }): JSX.Element {
   );
 }
 
-import { BrandIcon } from '@pkgs/ui-root-client-ts/brand-icon';
+import { BrandIcon } from '@platform/ui-client/brand-icon';
 import {
   SocialSignInButton,
   SocialSignInRoom,
-} from '@pkgs/ui-root-client-ts/social-sign-in-button';
+} from '@platform/ui-client/social-sign-in-button';
 import { Action } from './semantic-action';
 import { Entry } from './semantic-collection';
 import { Narrative } from './semantic-content';
@@ -506,7 +506,7 @@ export function Credential(props: CredentialProps): JSX.Element {
   );
 }
 
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
+import { NumberStepper } from '@platform/ui-client/number-stepper';
 
 type QuantityProps = {
   label: string;

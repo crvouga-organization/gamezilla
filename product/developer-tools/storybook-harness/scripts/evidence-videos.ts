@@ -1,4 +1,4 @@
-import { caption, retheme } from '@pkgs/ui-evidence-server-ts/capture';
+import { caption, retheme } from '@platform/ui-evidence-server/capture';
 import type { Page } from '@playwright/test';
 import type { Viewport } from './evidence-shots';
 

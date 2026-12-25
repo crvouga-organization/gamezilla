@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { observedRead } from '@libs/observatory-client-ts/observed-read';
 import type {
   QueryState,
   SyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-snapshots-client/query-state';
+import { observedRead } from '@product/observatory-client/observed-read';
 
 const FRESH = {
   validatedAtMs: 1,

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/web-dev-env-server-ts",
+  "name": "@product/web-dev-env-server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,17 +8,17 @@
     "web-dev-env-server-ts": "./scripts/setup-env.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/app-config-shared-ts": "workspace:*",
-    "@libs/app-root-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/git-shared-ts": "workspace:*",
-    "@pkgs/secret-store-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/git-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-root-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

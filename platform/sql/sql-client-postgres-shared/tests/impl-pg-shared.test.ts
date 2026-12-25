@@ -2,16 +2,16 @@ import { describe, expect, test } from 'bun:test';
 import type {
   PgExecutor,
   PgRawSearchPathPinQueryArgs,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
 import {
   pgQueryWithOptionalSearchPathPin,
   pgRawQueryWithSearchPathPin,
   pgRunResultFromQuery,
   postgresTransactionClause,
   readLastInsertRowid,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import type { PoolClient } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import type { PoolClient } from '@platform/sql-client-postgres-shared/pg-types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 const testScope = createPostgresDbScope('public');
 

@@ -1,35 +1,35 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import {
-  InvitationHost,
-  InvitationSubject,
-  spaceCardOthers,
-} from '@pkgs/collab-ui-client-ts/space-directory';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import {
   Identity,
   People,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   Section,
   Supplementary,
   Task,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-section';
 import {
   Alert,
   Alerts,
   Recovery,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 import {
   SessionStatus,
   Status,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import {
+  InvitationHost,
+  InvitationSubject,
+  spaceCardOthers,
+} from '@product/collab-ui-client/space-directory';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { SpaceHostOfflineNotice } from './space-connection-notice';

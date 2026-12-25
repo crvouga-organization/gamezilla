@@ -1,12 +1,12 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { filterSelectOptions } from '@pkgs/ui-root-shared-ts/select-logic';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { filterSelectOptions } from '@platform/ui-shared/select-logic';
 import type {
   SelectOption,
   SelectProps,
   SelectValue,
-} from '@pkgs/ui-root-shared-ts/select-types';
+} from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,

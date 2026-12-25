@@ -1,14 +1,17 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { currencyForLocale } from '@pkgs/billing-root-shared-ts/regional-pricing';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import { currencyForLocale } from '@platform/payments-shared/regional-pricing';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   Page,
   type ScreenRefreshHandler,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-page';
+import {
+  Related,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 
 test('a mutation keeps the rows returned by its atomic write', async () => {
   const db = SqlClientImplEmulatesSqlite.open();

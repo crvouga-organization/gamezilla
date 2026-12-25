@@ -1,35 +1,35 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { assert } from '@platform/assert-shared/singleton';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   activeSpan,
   observeSync,
   observeSyncNow,
-} from '@pkgs/observability-root-shared-ts/span';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/observability-shared/span';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryRow,
   ResultSnapshotWire,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import type { SnapshotKind } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+} from '@platform/sync-engine-shared/v2';
+import type { SnapshotKind } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import {
   deniedSnapshotWrite,
   entitySnapshotWrite,
   readSnapshotRow,
   resultSnapshotWrite,
   upsertSnapshot,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+} from '@platform/sync-engine-snapshots-client/query-snapshots';
 import type {
   RetainedResult,
   RetentionLimits,
-} from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+} from '@platform/sync-engine-snapshots-client/result-retention';
 import {
   chooseEvictions,
   deleteEvictedResults,
   readRetainedResults,
-} from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+} from '@platform/sync-engine-snapshots-client/result-retention';
 import type { MutationRegistrySource } from './framework-options';
 import {
   assertCompleteNewRowImages,

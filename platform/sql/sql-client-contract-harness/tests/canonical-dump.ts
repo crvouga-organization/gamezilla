@@ -1,5 +1,5 @@
-import { encodeSqlDumpCell } from '@pkgs/sql-client-root-shared-ts/cell-codec';
-import type { SqlDumpValue } from '@pkgs/sql-client-root-shared-ts/types';
+import { encodeSqlDumpCell } from '@platform/sql-client-shared/cell-codec';
+import type { SqlDumpValue } from '@platform/sql-client-shared/types';
 
 export type LogicalColumnType =
   | 'uuid'

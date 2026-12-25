@@ -1,14 +1,14 @@
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { CountingTrack } from '@product/game-board-ui-client/diagrams';
 import type {
   PuzzleContentClient,
   PuzzleEditorProps,
   PuzzlePlayerProps,
-} from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/puzzle-draft-client/puzzle-content-client';
+import { StoryCountingPreview } from '@product/puzzle-workspace-client/content-story.example';
 import type { JSX } from '@solidjs/web';
 
 export const COUNTING = 'counting';

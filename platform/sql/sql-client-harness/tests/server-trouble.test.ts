@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { createServerTrouble } from '../src/server-trouble';
 import { createTurnstile } from '../src/turnstile';
 

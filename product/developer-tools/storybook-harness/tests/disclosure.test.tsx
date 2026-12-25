@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { ScreenLargeTitle } from '@pkgs/ui-root-client-ts/screen-large-title';
+import { Collapsible } from '@platform/ui-client/collapsible';
+import { ScreenLargeTitle } from '@platform/ui-client/screen-large-title';
 import {
   ScreenTitleProvider,
   useRequiredScreenTitleContext,
-} from '@pkgs/ui-root-client-ts/screen-title-context';
-import { useScreenTitleScroll } from '@pkgs/ui-root-client-ts/use-screen-title-scroll';
+} from '@platform/ui-client/screen-title-context';
+import { useScreenTitleScroll } from '@platform/ui-client/use-screen-title-scroll';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

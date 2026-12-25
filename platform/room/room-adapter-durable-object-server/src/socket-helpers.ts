@@ -1,9 +1,9 @@
-import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
+import { isReservedRoomIdentity } from '@platform/room-shared/service-identity';
 import {
   parseRoomModuleName,
   type RoomModuleName,
-} from '@pkgs/room-root-shared-ts/types';
-import { encodeServerFrame } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { encodeServerFrame } from '@platform/room-shared/wire';
 import { recordSocketFailure } from './observability';
 
 export const utf8Decoder = new TextDecoder();

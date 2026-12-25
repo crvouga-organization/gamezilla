@@ -1,19 +1,19 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { PuzzlePlayerProps } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { useSpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { useTimers } from '@platform/clock-client/solid';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { PuzzlePlayerProps } from '@product/puzzle-draft-client/puzzle-content-client';
+import { useSpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
-} from '@libs/spaces-client-ts/space-room-context';
+} from '@product/spaces-client/space-room-context';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
+} from '@product/spaces-client/use-space-room-selector';
 import {
   PreviewPuzzlePath,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+} from '@product/spaces-shared/space-device-control';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 
 const UPDATE_INTERVAL_MS = 50;

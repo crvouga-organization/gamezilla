@@ -1,11 +1,11 @@
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Identity,
   type IdentityPurpose,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

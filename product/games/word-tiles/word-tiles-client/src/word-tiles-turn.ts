@@ -1,9 +1,9 @@
+import type { LetterRules } from '@product/game-board-ui-client/letters';
 import {
   cellName,
   parseCell,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { LetterRules } from '@pkgs/game-board-ui-client-ts/letters';
+} from '@product/word-tiles-shared/word-tiles-board';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   type Candidate,
   candidateSize,

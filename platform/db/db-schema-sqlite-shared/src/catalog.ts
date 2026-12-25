@@ -1,14 +1,14 @@
 // @sql-vendor-ok
 
-import { normalizeSqliteType } from '@pkgs/db-schema-root-shared-ts/type-map';
+import { normalizeSqliteType } from '@platform/db-schema-shared/type-map';
 import type {
   IntrospectedCatalog,
   IntrospectedColumn,
   IntrospectedIndex,
   IntrospectedTable,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { raw } from '@platform/sql-shared/sql';
 
 type BatchedColumnRow = {
   readonly table_name: string;

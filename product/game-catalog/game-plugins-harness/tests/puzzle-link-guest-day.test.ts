@@ -2,32 +2,32 @@ import { expect, test } from 'bun:test';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
+} from '@product/game-session-harness/game-system';
 import {
   startUnnamedPuzzle,
   useUpPuzzleStartsToday,
-} from '@libs/game-session-harness-ts/puzzle-allowance';
+} from '@product/game-session-harness/puzzle-allowance';
 import {
   openPuzzleLink,
   puzzleLinkTo,
-} from '@libs/game-session-harness-ts/puzzle-link';
+} from '@product/game-session-harness/puzzle-link';
 import {
   knownPuzzlesOf,
   solveKnownPuzzle,
   theKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
-import { hasPlayedPuzzle } from '@libs/game-session-harness-ts/puzzle-records';
+} from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { hasPlayedPuzzle } from '@product/game-session-harness/puzzle-records';
 import {
   moveOnToNextPuzzle,
   moveOnWithoutWaiting,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleLimitShown,
   isPuzzleLimitSignInOffered,
   readPuzzleStartsLeft,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import { SOLO_COUNT_GAME } from './probes/solo-count-game';
 
 const SYSTEM = gameSystem('puzzle-link-guest-day', [SOLO_COUNT_GAME], {

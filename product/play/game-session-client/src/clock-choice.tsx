@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
 

@@ -1,23 +1,23 @@
-import { advanceAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-history';
+import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { advanceAttemptHistory } from '@product/game-puzzle-shared/attempt-history';
 import {
   type AttemptCommand,
   type AttemptHistory,
   type ContentAttempt,
   decodeAttemptHistory,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/game-puzzle-shared/attempt-types';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 
 type QueuedChange = {

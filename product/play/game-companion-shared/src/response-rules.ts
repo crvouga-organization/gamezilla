@@ -1,9 +1,9 @@
 import type {
   DialogueQuery,
   ResponseRule,
-} from '@pkgs/dialogue-root-shared-ts/response-rules';
-import type { ResponseGroup } from '@pkgs/tts-root-shared-ts/companion-script';
-import { tableScript } from '@pkgs/tts-root-shared-ts/table-script';
+} from '@platform/response-rules-shared/response-rules';
+import type { ResponseGroup } from '@platform/tts-shared/companion-script';
+import { tableScript } from '@platform/tts-shared/table-script';
 import { SETBACK } from './practice-voice';
 
 const MINUTE = 60_000;

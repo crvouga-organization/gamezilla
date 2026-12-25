@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Identity } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { CurrentValue } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { Identity } from '@platform/ui-semantic-client/semantic-identity';
+import { CurrentValue } from '@platform/ui-semantic-client/semantic-status';
 import { cleanup } from '@solidjs/testing-library';
 import { Show } from 'solid-js';
 import { renderUi } from './render';

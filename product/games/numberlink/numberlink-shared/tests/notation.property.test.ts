@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decodeNumberlinkDefinition,
   decodeNumberlinkDraft,
   encodeNumberlinkDefinition,
   validateNumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-definition';
+} from '@product/numberlink-shared/numberlink-definition';
 import {
   formatNumberlinkNotation,
   type NumberlinkNotation,
   numberlinkAsciiBoard,
   parseNumberlinkNotation,
-} from '@libs/numberlink-shared-ts/numberlink-notation';
+} from '@product/numberlink-shared/numberlink-notation';
 import {
   definitionOfNotation,
   notationOfDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-notation-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { validateNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
-import type { NumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/numberlink-shared/numberlink-notation-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { validateNumberlinkState } from '@product/numberlink-shared/numberlink-state';
+import type { NumberlinkDefinition } from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
 import { TWO_ROWS } from './numberlink-fixtures';
 

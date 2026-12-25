@@ -1,19 +1,22 @@
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   establishGameSession,
   joinGameSessions,
   joinGameSessionsAsGuest,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionSeatName } from '@libs/game-session-harness-ts/game-session-reads';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   attemptGameSession,
   configureGameSession,
-} from '@libs/game-session-harness-ts/game-session-ui';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { partitioned } from '@libs/harness-ts/observations';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/game-session-ui';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { partitioned } from '@product/test-world-harness/observations';
 import {
   LIGHT_CYCLES_RIDER_NAMES,
   type LightCyclesRiderName,

@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { dropConnectFour } from '@libs/connect-four-harness-ts/connect-four-actions';
-import { CONNECT_FOUR_FIXTURES } from '@libs/connect-four-harness-ts/connect-four-fixtures';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { dropConnectFour } from '@product/connect-four-harness/connect-four-actions';
+import { CONNECT_FOUR_FIXTURES } from '@product/connect-four-harness/connect-four-fixtures';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { four, isFourView, setupFour } from './connect-four-world';
 
 function isFixtureName(

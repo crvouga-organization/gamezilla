@@ -141,7 +141,7 @@ workspace_prepare_launch() {
     local install_start_ms install_end_ms
     install_start_ms="$(workspace_now_ms)"
     echo "==> preparing missing or changed workspace dependencies"
-    "$WORKSPACE_PATH/libs/tools-harness-ts/workspace/setup.sh" runtime || return 1
+    "$WORKSPACE_PATH/platform/build/workspace-cli-harness/workspace/setup.sh" runtime || return 1
     workspace_activate_tools || return 1
     install_end_ms="$(workspace_now_ms)"
     export WORKSPACE_INSTALL_MS="$((install_end_ms - install_start_ms))"

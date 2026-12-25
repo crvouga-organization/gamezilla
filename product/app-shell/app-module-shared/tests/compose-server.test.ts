@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
+import { createInMemorySqlClient } from '@platform/sql-client-shared/impl-in-memory';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
 import {
   defineSubServer,
   type RoomGrantsCtx,
   type SubServer,
-} from '@libs/sub-shared-ts/server';
-import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
+} from '@product/app-module-shared/server';
 
 const ctx: RoomGrantsCtx = {
   db: createInMemorySqlClient(),

@@ -1,4 +1,4 @@
-import type { Move, Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Move, Square } from '@product/chess-board-core-shared/types';
 import { type Chess, type Move as OracleMove, SQUARES } from 'chess.js';
 
 type PromotionPiece = NonNullable<Move['promotion']>;

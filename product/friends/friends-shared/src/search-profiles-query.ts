@@ -1,16 +1,16 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
+import sql from '@platform/sql-shared/sql';
+import {
+  defineQuery,
+  RetryableQueryError,
+} from '@platform/sync-engine-shared/define-query';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import {
   USER_SEARCH_MAX_RESULTS,
   USER_SEARCH_RATE_LIMIT,
   USER_SEARCH_RATE_WINDOW_MS,
-} from '@libs/user-search-shared-ts/user-search-types';
-import { usernamePrefix } from '@libs/user-search-shared-ts/username-prefix';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  defineQuery,
-  RetryableQueryError,
-} from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@product/user-search-shared/user-search-types';
+import { usernamePrefix } from '@product/user-search-shared/username-prefix';
 import * as z from 'zod';
 
 const ALNUM_ORDER = '0123456789abcdefghijklmnopqrstuvwxyz';

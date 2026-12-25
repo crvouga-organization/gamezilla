@@ -1,7 +1,7 @@
 import {
   AGNOSTIC_SQL_BANS,
   NONDETERMINISTIC_SQL_BANS,
-} from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
+} from '@platform/sql-client-shared/agnostic-sql';
 import { Parser } from 'node-sql-parser';
 import type { Ctx, Node } from './sql-analyze-nodes';
 import { isNode } from './sql-analyze-nodes';

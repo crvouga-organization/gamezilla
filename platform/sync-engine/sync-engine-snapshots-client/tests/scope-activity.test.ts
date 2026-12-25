@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 
 test('activity starts idle and tracks refreshing, retry and failure per scope', () => {
   const activity = createScopeActivity();

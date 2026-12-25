@@ -1,18 +1,18 @@
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 import {
   groupsOf,
   knownTargets,
-} from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import { readExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import { runShard } from '@libs/exploratory-testing-harness-ts/exploration-shard';
+} from '@product/exploratory-testing-harness/catalog-targets';
+import { readExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
+import { runShard } from '@product/exploratory-testing-harness/exploration-shard';
 import {
   readJsonFile,
   writeJsonFile,
-} from '@libs/exploratory-testing-harness-ts/json-files';
-import { laneStarter } from '@libs/exploratory-testing-harness-ts/lane-process';
-import { planLanes } from '@libs/exploratory-testing-harness-ts/stint-plan';
+} from '@product/exploratory-testing-harness/json-files';
+import { laneStarter } from '@product/exploratory-testing-harness/lane-process';
+import { planLanes } from '@product/exploratory-testing-harness/stint-plan';
 import type { Command } from './command';
 import { required, wholeNumber } from './command';
 import { waitingRuns } from './runner-capacity';

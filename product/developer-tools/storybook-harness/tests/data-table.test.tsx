@@ -1,9 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import {
-  DataTable,
-  type DataTableProps,
-} from '@pkgs/ui-root-client-ts/data-table';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { DataTable, type DataTableProps } from '@platform/ui-client/data-table';
 import { screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';

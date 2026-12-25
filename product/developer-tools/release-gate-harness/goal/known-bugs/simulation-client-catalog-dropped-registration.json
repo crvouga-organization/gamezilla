@@ -1,4 +1,4 @@
 {
   "summary": "The client game bootstrap built its catalog only from discrete turn capabilities, so a simulation-only game displayed its menu without game-session, matchmaking or history choices.",
-  "regressionTest": "libs/pong-harness-ts/tests/pong-menu.test.ts"
+  "regressionTest": "product/games/pong/pong-harness/tests/pong-menu.test.ts"
 }

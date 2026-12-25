@@ -1,14 +1,14 @@
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   createPgPool,
   openPgClient,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-server/connect';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 export const CONCURRENT_DRIVERS = ['pool', 'session', 'bun'] as const;
 export type ConcurrentDriver = (typeof CONCURRENT_DRIVERS)[number];

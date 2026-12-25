@@ -1,9 +1,9 @@
+import type { Logger } from '@platform/logger-shared/logger';
 import type {
   SubscriptionProviderEnv,
   SubscriptionProviderFetch,
   SubscriptionProviderModule,
-} from '@pkgs/billing-root-shared-ts/provider-module';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/payments-shared/provider-module';
 import { PLUS_MEMBERSHIP_OFFER } from './plus-membership-offer';
 import { readOfferCallbackUrl } from './read-offer-callback-url';
 import { validatePlusMembershipOffer } from './validate-offer';
@@ -55,7 +55,7 @@ export async function syncBillingOffer(
   if (synced.length === 0) {
     const names = options.modules.flatMap((m) => m.secrets.map((s) => s.name));
     throw new Error(
-      `[billing sync] no billing provider credentials (${names.join(', ')}) — run under \`bun run libs/secrets-server-ts/scripts/secrets-run.ts\``
+      `[billing sync] no billing provider credentials (${names.join(', ')}) — run under \`bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts\``
     );
   }
 }

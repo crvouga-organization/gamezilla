@@ -1,7 +1,7 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { openApps } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { openTab, showTab } from '@pkgs/browser-model-harness-ts/tab-moves';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { openApps } from '@platform/browser-model-harness/browser-tabs';
+import { openTab, showTab } from '@platform/browser-model-harness/tab-moves';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import { startWork } from './app-page';
 import type { AppPage, World } from './browser-world';
 import { endLosses } from './work-ledger';

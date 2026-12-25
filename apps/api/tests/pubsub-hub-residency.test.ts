@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { PubSubHub } from '@apps/product-api-ts/pubsub-hub';
-import { hubPublishRequest } from '@pkgs/pubsub-websocket-server-ts/hub-http';
+import { PubSubHub } from '@apps/api/pubsub-hub';
+import { hubPublishRequest } from '@platform/pubsub-websocket-server/hub-http';
 
 test('the deployed hub does not schedule an idle residency timer so it hibernates cleanly', async () => {
   const scheduled = spyOn(globalThis, 'setTimeout');

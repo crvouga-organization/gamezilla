@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readTally } from '@pkgs/room-root-harness-ts/game-room';
+import { readTally } from '@platform/room-harness/game-room';
 import type { CacheDamage } from './cache-recovery-rig';
 import {
   openCacheRecoveryRoom,

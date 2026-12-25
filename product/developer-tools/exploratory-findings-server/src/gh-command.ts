@@ -1,6 +1,6 @@
 // @io-wall-ok process timers
 import { spawnSync } from 'node:child_process';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export type GhResult = {
   readonly ok: boolean;

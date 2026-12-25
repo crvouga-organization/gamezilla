@@ -1,58 +1,58 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  AppLifecycleProvider,
+  type AppLifecycleProviderProps,
+} from '@platform/device-client/solid';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createLogger } from '@platform/logger-shared/logger';
+import { RoomClientsProvider } from '@platform/room-client/room-clients-context';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { DeferredGamesProvider } from '@libs/spaces-client-ts/deferred-games-provider';
+} from '@product/auth-shared/auth-storage-keys';
+import { DeferredGamesProvider } from '@product/spaces-client/deferred-games-provider';
 import {
   EnsureGamesLoadedContext,
   useEnsureGamesLoaded,
-} from '@libs/spaces-client-ts/game-registry-source';
+} from '@product/spaces-client/game-registry-source';
 import {
   AppGamesProvider,
   createDeferredGameRegistry,
   type DeferredGameRegistry,
   type GameRegistry,
   type GameRegistrySource,
-} from '@libs/spaces-client-ts/games-provider';
-import { RoomTransportFactoryProvider } from '@libs/spaces-client-ts/room-transport-factory';
-import { SpaceOpenRoomsProvider } from '@libs/spaces-client-ts/space-open-rooms-context';
+} from '@product/spaces-client/games-provider';
+import { RoomTransportFactoryProvider } from '@product/spaces-client/room-transport-factory';
+import { SpaceOpenRoomsProvider } from '@product/spaces-client/space-open-rooms-context';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomEntry,
   useSpaceOpenRooms,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
+} from '@product/spaces-client/space-open-rooms-store';
 import {
   SPACE_REACH_RECHECK_MS,
   SPACE_REACH_WAIT_MS,
   useSpaceReach,
-} from '@libs/spaces-client-ts/space-reachability';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  AppLifecycleProvider,
-  type AppLifecycleProviderProps,
-} from '@pkgs/device-client-ts/solid';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { RoomClientsProvider } from '@pkgs/room-root-client-ts/room-clients-context';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/space-reachability';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';

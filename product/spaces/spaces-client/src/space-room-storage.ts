@@ -1,7 +1,7 @@
-import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
+import type { Kv } from '@platform/kv-shared/interface';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 
 export async function createSpaceRoomStorage(
   kv: Kv,

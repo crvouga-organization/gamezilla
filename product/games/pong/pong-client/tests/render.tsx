@@ -1,8 +1,8 @@
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   GamePreferencesDevice,
   type SavedPreference,
-} from '@libs/game-menu-client-ts/game-preferences-device';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+} from '@product/game-menu-client/game-preferences-device';
 import type { JSX } from '@solidjs/web';
 
 export function renderOnDevice(

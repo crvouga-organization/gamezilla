@@ -1,9 +1,9 @@
-import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { FIDELITIES } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import {
   CATALOG_SCHEMA,
   CATALOG_VERSION,
-} from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@platform/regression-testing-harness/scenario-catalog';
 import * as z from 'zod';
 
 const REASONS = z.record(z.string(), z.string());

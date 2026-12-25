@@ -1,14 +1,14 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import {
   type EmailLinkRefusal,
   EmailLinkRefusedError,
-} from '@pkgs/auth-root-client-ts/email-link-refused-error';
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/sign-in-client/email-link-refused-error';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
 
 const MESSAGES = {
   cancelled: msg`Sign-in was cancelled or didn't finish.`,

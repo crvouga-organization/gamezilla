@@ -3,7 +3,7 @@ import type {
   LeaveResult,
   StatusResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
+} from '@platform/matchmaking-shared/types';
 
 const JOIN_OUTCOMES: readonly string[] = [
   'started',

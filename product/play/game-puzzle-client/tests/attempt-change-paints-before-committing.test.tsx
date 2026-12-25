@@ -1,23 +1,23 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useContentAttemptChange } from '@libs/game-puzzle-client-ts/use-content-attempt-change';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
+import type { PuzzleRules } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { useContentAttemptChange } from '@product/game-puzzle-client/use-content-attempt-change';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import {
   type ContentGame,
   ContentGameProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
+} from '@product/puzzle-draft-client/game-context';
 import {
   ContentLibraryProvider,
   type ContentLibraryState,
-} from '@libs/puzzle-draft-client-ts/library-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { PuzzleRules } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/puzzle-draft-client/library-context';
 import { createSignal, flush } from 'solid-js';
 
 function unused(): never {

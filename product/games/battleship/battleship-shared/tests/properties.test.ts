@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { BattleshipSide } from '@libs/battleship-shared-ts/battleship-position';
-import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   assertProperty,
   propertyNumRuns,
-} from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/property-shared/assert-property';
+import type { BattleshipSide } from '@product/battleship-shared/battleship-position';
+import { decodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import fc from 'fast-check';
 import {
   CANONICAL,

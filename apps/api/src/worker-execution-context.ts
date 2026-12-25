@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 
 export type HonoExecutionContext = {
   waitUntil(promise: Promise<unknown>): void;

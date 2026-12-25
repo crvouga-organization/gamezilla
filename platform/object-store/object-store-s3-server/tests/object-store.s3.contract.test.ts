@@ -1,15 +1,15 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { runObjectStoreContractTests } from '@pkgs/object-store-root-shared-ts/object-store-contract';
-import { normalizeObjectStoreRootPrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
+import { runObjectStoreContractTests } from '@platform/object-store-shared/object-store-contract';
+import { normalizeObjectStoreRootPrefix } from '@platform/object-store-shared/prefixes';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
   S3_REGION,
   S3_SECRET_ACCESS_KEY,
   startS3Server,
-} from '@pkgs/s3-server-ts/s3-server';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/s3-server/s3-server';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 
 const SECOND_BUCKET = 'preview-uploads';
 const handle = await startS3Server({ buckets: [S3_BUCKET, SECOND_BUCKET] });

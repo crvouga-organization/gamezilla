@@ -1,9 +1,9 @@
-import { describeControl } from '@pkgs/a11y-shared-ts/controls';
+import { describeControl } from '@platform/a11y-shared/controls';
 import {
   nextInFocusOrder,
   sequentialFocusOrder,
-} from '@pkgs/a11y-shared-ts/focus';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/a11y-shared/focus';
+import { hostLimit } from '@platform/gherkin-shared/registry';
 import { actorUi } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';

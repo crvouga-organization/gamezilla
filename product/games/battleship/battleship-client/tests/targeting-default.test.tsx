@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Waters } from '@pkgs/battleship-board-client-ts/waters';
+import { Waters } from '@product/battleship-board-client/waters';
 import { fireEvent } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 

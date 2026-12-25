@@ -1,4 +1,4 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
 import type { Context, Hono, MiddlewareHandler } from 'hono';
 import type { FormulaWire } from './formula-wire';
 import type { CurrentSearch, OwnerRequest, SearchRequest } from './identity';

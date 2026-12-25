@@ -4,23 +4,23 @@ import { parseArgs } from 'node:util';
 import type {
   CampaignScope,
   Checkpoint,
-} from '@libs/competitive-intelligence-shared-ts/campaign';
+} from '@product/competitive-intelligence-shared/campaign';
 import {
   capturesDue,
   movedProofs,
   type ResearchGap,
   researchGaps,
   staleObservations,
-} from '@libs/competitive-intelligence-shared-ts/freshness';
-import { competitorProblems } from '@libs/competitive-intelligence-shared-ts/knowledge-checks';
-import type { Knowledge } from '@libs/competitive-intelligence-shared-ts/knowledge-model';
-import type { Change } from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
+} from '@product/competitive-intelligence-shared/freshness';
+import { competitorProblems } from '@product/competitive-intelligence-shared/knowledge-checks';
+import type { Knowledge } from '@product/competitive-intelligence-shared/knowledge-model';
+import type { Change } from '@product/competitive-intelligence-shared/knowledge-publication';
 import {
   answer,
   briefLines,
   procedureLines,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-query';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+} from '@product/competitive-intelligence-shared/knowledge-query';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   formatKnowledge,
   loadCompetitor,

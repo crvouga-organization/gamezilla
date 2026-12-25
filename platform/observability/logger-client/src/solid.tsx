@@ -1,5 +1,5 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import type { Logger } from '@platform/logger-shared/logger';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 

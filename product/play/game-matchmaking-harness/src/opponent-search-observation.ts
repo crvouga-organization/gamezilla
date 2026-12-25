@@ -1,4 +1,4 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { multiplayerRefusalCode } from './multiplayer-commands';
 import { opponentSearchPresentation } from './multiplayer-presentation';
 import { present } from './present-value';

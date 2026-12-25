@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { contentDeviceOnline } from '@libs/game-puzzle-harness-ts/offline-actions';
+import { contentDeviceOnline } from '@product/game-puzzle-harness/offline-actions';
 import {
   playedPosition,
   shownPlay,
   toldOnScreen,
-} from '@libs/sokoban-harness-ts/sokoban-play';
+} from '@product/sokoban-harness/sokoban-play';
 import {
   completedStarters,
   completeStarterPuzzle,
@@ -15,8 +15,8 @@ import {
   startStarterPuzzle,
   startWarehousePuzzle,
   takeShippedPacksOffline,
-} from '@libs/sokoban-harness-ts/sokoban-starter';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-harness/sokoban-starter';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import { Given, Then, When } from './world';
 
 const BOB = 'bob:phone';

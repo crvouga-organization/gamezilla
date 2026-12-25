@@ -1,15 +1,15 @@
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { CaseInput, Person } from './people';
 import {
   DEVICE_ID,

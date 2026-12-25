@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { WordTilesBoardView } from '@libs/word-tiles-client-ts/word-tiles-board-view';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { WordTilesBoardView } from '@product/word-tiles-client/word-tiles-board-view';
 import {
   CAT_AND_TOE,
   STORY_LEXICON,
   STORY_LEXICON_KEY,
-} from '@libs/word-tiles-client-ts/word-tiles-board-view.example';
+} from '@product/word-tiles-client/word-tiles-board-view.example';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/word-tiles-shared/word-tiles-position';
 
 import { fireEvent } from '@solidjs/testing-library';
 

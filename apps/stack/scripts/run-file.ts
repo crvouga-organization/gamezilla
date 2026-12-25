@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
-import { withForcedColorEnv } from '@pkgs/os-shared-ts/force-color-env';
+import { withForcedColorEnv } from '@platform/os-shared/force-color-env';
 import { readPackageScripts } from './package-scripts';
 import { owningPackagePath, testFileCommand } from './test-file-command';
 

@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 type SyncApp = ReturnType<typeof createSyncApp>;

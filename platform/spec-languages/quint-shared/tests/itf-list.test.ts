@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { decodeItfValue, quintEqual } from '@pkgs/quint-shared-ts/itf';
+import { decodeItfValue, quintEqual } from '@platform/quint-shared/itf';
 
 test('decodes promotion offers from an ITF list, including nested values', () => {
   // regression: quint-itf-list-values

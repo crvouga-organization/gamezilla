@@ -1,5 +1,3 @@
-import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   boardOnly,
   type FrameSeatCount,
@@ -7,13 +5,15 @@ import {
   type GameFrame,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import {
   type GameRules,
   type GameSide,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/turn-game-shared/game-rules';
+import { Pressable } from '@platform/ui-client/pressable';
+import type { GameClientPresentation } from '@product/game-menu-client/game-client';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 

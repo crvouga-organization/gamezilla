@@ -1,21 +1,20 @@
 import { expect, test } from 'bun:test';
-import { WordTilesBoard } from '@libs/word-tiles-client-ts/word-tiles-board';
-import { wordTilesAutomation } from '@libs/word-tiles-shared-ts/word-tiles-automation';
-import {
-  encodePosition,
-  newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createSolidDomDriver,
   type SolidDomDriver,
-} from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { WordTilesBoard } from '@product/word-tiles-client/word-tiles-board';
+import { wordTilesAutomation } from '@product/word-tiles-shared/word-tiles-automation';
+import {
+  encodePosition,
+  newPosition,
+} from '@product/word-tiles-shared/word-tiles-position';
 
 function boardDriver(
   played: string[],

@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
-} from '@libs/game-matchmaking-shared-ts/topic-map';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { topicsFromWriteCapture } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@product/game-matchmaking-shared/topic-map';
 import fc from 'fast-check';
 
 const CTX: TopicMapCtx = {

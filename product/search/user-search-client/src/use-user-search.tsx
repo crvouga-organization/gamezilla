@@ -1,39 +1,39 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { displayUsername } from '@libs/moderation-shared-ts/display';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  type SearchPeopleResult,
-  searchPeople,
-} from '@libs/user-search-shared-ts/search-people-query';
-import { scoreUserSearchMatch } from '@libs/user-search-shared-ts/user-search-match';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import {
-  USER_SEARCH_DEBOUNCE_MS,
-  USER_SEARCH_MAX_RESULTS,
-} from '@libs/user-search-shared-ts/user-search-types';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { useTimers } from '@platform/clock-client/solid';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   type QueryRegion,
   queryRegion,
-} from '@pkgs/sync-engine-client-ts/query-region';
+} from '@platform/sync-engine-client/query-region';
 import {
   useSyncEngine,
   useSyncEngineInstance,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+} from '@platform/sync-engine-client/sync-engine-context';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type DenialView,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { displayUsername } from '@product/moderation-shared/display';
+import type { UserWritten } from '@product/moderation-shared/user-written';
+import { useDenialView } from '@product/permissions-client/denial-surface';
+import { useCan, useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  type SearchPeopleResult,
+  searchPeople,
+} from '@product/user-search-shared/search-people-query';
+import { scoreUserSearchMatch } from '@product/user-search-shared/user-search-match';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
+import {
+  USER_SEARCH_DEBOUNCE_MS,
+  USER_SEARCH_MAX_RESULTS,
+} from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

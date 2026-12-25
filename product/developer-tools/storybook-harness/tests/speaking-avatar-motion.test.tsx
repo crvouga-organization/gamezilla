@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mustQuery, renderUi } from './render';

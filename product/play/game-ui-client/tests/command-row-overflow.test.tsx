@@ -2,13 +2,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Button } from '@platform/ui-client/button';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   fitCommands,
   GameCommandBar,
-} from '@pkgs/game-ui-client-ts/game-action-bar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-ui-client/game-action-bar';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

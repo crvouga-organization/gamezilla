@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { FlowKey } from '@pkgs/harness-root-shared-ts/network-state';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+import { assert } from '@platform/assert-shared/singleton';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { FlowKey } from '@platform/test-runtime-shared/network-state';
 
 type ConnectionFrame = {
   readonly lane: FlowKey;

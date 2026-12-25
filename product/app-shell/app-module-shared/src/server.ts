@@ -1,15 +1,15 @@
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { ExternalEventHandler } from '@pkgs/sync-engine-results-shared-ts/external-event';
-import type { MutationExecutor } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { EventContract } from '@platform/observability-shared/event-contract';
+import type { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { ExternalEventHandler } from '@platform/sync-engine-results-shared/external-event';
+import type { MutationExecutor } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultQueryRunner } from '@platform/sync-engine-results-shared/result-runner';
+import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Hono } from 'hono';
 
 export type SubServerCtx = {

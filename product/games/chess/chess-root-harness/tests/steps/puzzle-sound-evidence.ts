@@ -1,8 +1,8 @@
-import { readPuzzleBoardSounds } from '@libs/chess-puzzle-harness-ts/chess-board-audio';
-import { readGameCuesHeard } from '@libs/game-session-harness-ts/game-cues-heard';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { recall, remember } from '@libs/harness-ts/spec-world';
+import { readPuzzleBoardSounds } from '@product/chess-puzzle-harness/chess-board-audio';
+import { readGameCuesHeard } from '@product/game-session-harness/game-cues-heard';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const boardKey = (actor: Actor) => 'puzzle-audio-start:' + actor;
 const cueKey = (actor: Actor) => 'puzzle-cue-start:' + actor;

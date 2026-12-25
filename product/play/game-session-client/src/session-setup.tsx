@@ -1,10 +1,10 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
   useSetupGameName,
-} from '@libs/spaces-client-ts/game-setup-mode';
-import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge, Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';

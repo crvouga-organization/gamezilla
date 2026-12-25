@@ -1,8 +1,8 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
-import { configuredIdentity } from '@libs/product-brand-shared-ts/identity-input';
-import { configuredCommandInput } from '@libs/secrets-server-ts/configured-command-input';
-import { fieldOf } from '@libs/secrets-server-ts/json-shape';
+import { configuredCommandInput } from '@product/infra-secrets-server/configured-command-input';
+import { fieldOf } from '@product/infra-secrets-server/json-shape';
+import { configuredIdentity } from '@product/product-brand-shared/identity-input';
 import { REPO_ROOT } from '../src/paths';
 
 const input = configuredCommandInput(
@@ -52,11 +52,11 @@ const configuredEnv = {
 const tasks =
   mode === 'fixture'
     ? [
-        '@libs/release-gate-harness-ts#generate:brand-artifacts',
-        '@libs/observability-server-ts#generate:slo',
-        '@libs/release-gate-harness-ts#generate:identity-agents',
+        '@product/release-gate-harness#generate:brand-artifacts',
+        '@product/infra-observability-server#generate:slo',
+        '@product/release-gate-harness#generate:identity-agents',
       ]
-    : ['@libs/release-gate-harness-ts#configure:brand'];
+    : ['@product/release-gate-harness#configure:brand'];
 
 if (input.prepareIdentity) {
   const configured = spawnSync(

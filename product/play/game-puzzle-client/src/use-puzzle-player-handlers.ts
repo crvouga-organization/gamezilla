@@ -1,6 +1,7 @@
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { PUZZLE_PLAY_STATUS } from '@libs/game-puzzle-shared-ts/play-attr';
+import type { Decision } from '@platform/policy-shared/decision';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
 import {
   ClearPuzzlePlay,
   RequestPuzzleHint,
@@ -8,12 +9,11 @@ import {
   RevealPuzzleSolution,
   ShowPuzzleSolution,
   SkipPuzzlePlay,
-} from '@libs/game-puzzle-shared-ts/play-messages';
-import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpaceRoomDispatch } from '@libs/spaces-client-ts/use-space-room-selector';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/game-puzzle-shared/play-messages';
+import { usePermissions } from '@product/permissions-client/use-permissions';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceRoomDispatch } from '@product/spaces-client/use-space-room-selector';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createSignal } from 'solid-js';
 
 export function isUnfinishedPuzzleStatus(

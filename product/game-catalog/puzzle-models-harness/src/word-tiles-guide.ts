@@ -1,20 +1,20 @@
-import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
+import { present } from '@platform/assert-shared/present';
+import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import {
   cellNamed,
   nameOf,
   sizeOf,
-} from '@libs/turn-game-scenarios-harness-ts/word-tiles-set';
-import type { Placement } from '@libs/turn-game-scenarios-harness-ts/word-tiles-table';
-import { placement } from '@libs/turn-game-scenarios-harness-ts/word-tiles-table';
-import { requireLexicon } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { generateMoves } from '@libs/word-tiles-shared-ts/word-tiles-moves';
-import type { WordTilesPuzzle } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+} from '@product/turn-game-scenarios-harness/word-tiles-set';
+import type { Placement } from '@product/turn-game-scenarios-harness/word-tiles-table';
+import { placement } from '@product/turn-game-scenarios-harness/word-tiles-table';
+import { requireLexicon } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { generateMoves } from '@product/word-tiles-shared/word-tiles-moves';
+import type { WordTilesPuzzle } from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   rackTileIds,
   readPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { replayRelay } from '@product/word-tiles-shared/word-tiles-relay';
 import type { Puzzle, PuzzleGuide, Refused } from './umpire';
 import { refereeFor } from './umpire';
 
@@ -207,7 +207,7 @@ export const WORD_TILES_GUIDE: PuzzleGuide = {
   stray,
   referee: refereeFor<Relay>({
     basis:
-      'specs/word-tiles/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature',
+      'product/games/word-tiles/specs/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature',
     open: (definition) => ({ challenge: challengeOf(definition), legs: [] }),
     play: played,
     board: boardText,

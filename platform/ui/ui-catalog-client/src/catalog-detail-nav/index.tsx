@@ -1,13 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { resolveCatalogNeighbor } from '@pkgs/ui-root-shared-ts/catalog-item';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { ChevronLeftIcon, ChevronRightIcon } from '@platform/ui-client/icons';
+import type { CatalogItem } from '@platform/ui-shared/catalog-item';
+import { resolveCatalogNeighbor } from '@platform/ui-shared/catalog-item';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent } from 'solid-js';

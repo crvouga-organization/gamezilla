@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
-import { discoverLatestLocalTraceSource } from '@pkgs/observability-cli-shared-ts/source-discovery';
-import { resolveRange } from '@pkgs/observability-cli-shared-ts/time';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
+import { discoverLatestLocalTraceSource } from '@platform/observability-cli-shared/source-discovery';
+import { resolveRange } from '@platform/observability-cli-shared/time';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 function storeWith(line?: string): NdjsonTraceStore {
   const bytes = line === undefined ? undefined : new TextEncoder().encode(line);

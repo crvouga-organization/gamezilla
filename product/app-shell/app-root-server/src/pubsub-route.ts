@@ -1,23 +1,23 @@
-import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
-import {
-  apiRequestAsyncLocalStorage,
-  requireRequestStore,
-} from '@libs/app-root-shared-ts/request-scope';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { sessionAccountId } from '@libs/auth-shared-ts/auth-context';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { readAccessConfig } from '@libs/permissions-shared-ts/read-access';
-import { pubsubTopicsForActor } from '@libs/pubsub-server-ts/actor-topics';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
   PUBSUB_HUB_NAME,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
-import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
-import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
+} from '@platform/pubsub-websocket-server/hub-http';
+import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
+import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
+import {
+  apiRequestAsyncLocalStorage,
+  requireRequestStore,
+} from '@product/app-root-shared/request-scope';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { sessionAccountId } from '@product/auth-shared/auth-context';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { readAccessConfig } from '@product/permissions-shared/read-access';
 import { type Context, Hono } from 'hono';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 

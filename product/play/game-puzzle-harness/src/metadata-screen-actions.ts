@@ -1,9 +1,9 @@
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { contentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-puzzle-shared/content-library';
+import { contentBody } from '@product/game-puzzle-shared/content-types';
 import { fireEvent } from '@solidjs/testing-library';
 import {
   builderField,

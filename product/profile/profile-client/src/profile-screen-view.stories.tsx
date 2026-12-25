@@ -1,11 +1,11 @@
-import { RefusedChangeCard } from '@libs/app-env-client-ts/refused-change-card';
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { moderationAlias } from '@libs/moderation-shared-ts/alias';
+import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { moderationAlias } from '@product/moderation-shared/alias';
 import {
   markWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/user-written';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
+} from '@product/moderation-shared/user-written';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import type { ComponentProps } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

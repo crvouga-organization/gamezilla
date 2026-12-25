@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/object-store-root-shared-ts#src",
-        "@pkgs/object-store-s3-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/object-store-s3-shared#src",
+        "@platform/object-store-shared#src"
       ]
     },
     "generate:browser": {
@@ -17,7 +17,7 @@
         "$TURBO_ROOT$/bun.lock"
       ],
       "outputs": [".cache/browser/**"],
-      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
+      "dependsOn": ["@product/release-gate-harness#generate:identity"]
     }
   }
 }

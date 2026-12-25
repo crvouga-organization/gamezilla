@@ -1,4 +1,4 @@
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import type { Account, Ending } from './account';
 import { setupPending, stayedIn } from './account';
 import type { Choice, Clock } from './choices';

@@ -1,11 +1,11 @@
 import type {
   Client,
   ClientAppProps,
-} from '@libs/app-root-client-ts/create-client';
+} from '@product/app-root-client/create-client';
 import {
   ExternalJourney,
   SimulatedUser,
-} from '@pkgs/ui-shell-client-ts/external-session';
+} from '@product/ui-shell-client/external-session';
 import type { MemoryHistoryAdapter } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';

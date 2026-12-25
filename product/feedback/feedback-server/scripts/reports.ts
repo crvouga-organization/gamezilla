@@ -1,13 +1,13 @@
 // @io-wall-ok process
 import { resolve } from 'node:path';
-import { bugReportTitle } from '@pkgs/feedback-shared-ts/bug-report';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { bugReportTitle } from '@product/feedback-shared/bug-report';
 import { isRecord } from '../src/json-records';
 
 const store = createNodeFsObjectStore({
-  rootDir: resolve(import.meta.dirname, '../../../.feedback'),
+  rootDir: resolve(import.meta.dirname, '../../../../.feedback'),
   layout: 'tree',
   fs: wallNodeFs(),
 });

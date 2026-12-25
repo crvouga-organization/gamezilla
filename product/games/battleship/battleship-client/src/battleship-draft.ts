@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type BoardSpec,
   CLASSIC,
@@ -6,19 +7,18 @@ import {
   type ShipId,
   setupBoard,
   shipLength,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   FLEET_PREFIX,
   type Orientation,
   type PlacedShip,
   type Placement,
   placementCells,
-} from '@libs/battleship-shared-ts/battleship-fleet';
+} from '@product/battleship-shared/battleship-fleet';
 import {
   isNoTouchPosition,
   shipHalo,
-} from '@libs/battleship-shared-ts/battleship-spacing';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/battleship-shared/battleship-spacing';
 export type Draft = ReadonlyMap<ShipId, PlacedShip> & {
   readonly board?: BoardSpec;
   readonly noTouch?: boolean;

@@ -1,5 +1,5 @@
-import { GameRule } from '@pkgs/game-ui-client-ts/game-command';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import { GameRule } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';

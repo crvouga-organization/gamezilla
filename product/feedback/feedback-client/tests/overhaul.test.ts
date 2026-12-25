@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
 import type {
   ImageNormalizationPort,
   ScreenshotAnnotationMark,
   ScreenshotOptions,
-} from '@pkgs/feedback-shared-ts/evidence';
+} from '@product/feedback-shared/evidence';
 import type {
   BugReportAnnotation,
   BugReportFiles,
   BugReportSubmission,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@product/feedback-shared/types';
 import { BugReportController } from '../src/controller';
 import { BugReportStorage } from '../src/storage';
 import { PNG } from './support';

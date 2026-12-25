@@ -1,34 +1,34 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { recommendedFriendsRunner } from '@libs/friends-server-ts/recommended-friends-runner';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import {
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from '@platform/sync-engine-shared/v2';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { recommendedFriendsRunner } from '@product/friends-server/recommended-friends-runner';
 import {
   userActivityFeedRunner,
   userFriendsListRunner,
-} from '@libs/friends-server-ts/social-activity-runners';
-import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
-import { recommendedFriends } from '@libs/friends-shared-ts/recommended-friends-query';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+} from '@product/friends-server/social-activity-runners';
+import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
+import { recommendedFriends } from '@product/friends-shared/recommended-friends-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import {
   userActivityFeed,
   userFriendsList,
   userProfileView,
-} from '@libs/profile-shared-ts/social-result-queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
-import {
-  SYNC_PROTOCOL_HEADER,
-  SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/profile-shared/social-result-queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 test('recommendedFriendsRunner limits profile reads to connections and pipelines independent reads', async () => {
   let inFlight = 0;

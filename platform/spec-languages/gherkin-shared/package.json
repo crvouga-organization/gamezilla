@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/gherkin-shared-ts",
+  "name": "@platform/gherkin-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,7 +10,7 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -19,15 +19,15 @@
     "@cucumber/gherkin": "catalog:",
     "@cucumber/messages": "catalog:",
     "@cucumber/tag-expressions": "catalog:",
-    "@pkgs/conformance-shared-ts": "workspace:*",
-    "@pkgs/os-shared-ts": "workspace:*"
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/os-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/registry.ts": "Process-wide binding registry shared across module copies."

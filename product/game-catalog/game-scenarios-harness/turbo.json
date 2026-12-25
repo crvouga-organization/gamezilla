@@ -4,19 +4,19 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/game-session-harness-ts#src",
-        "@libs/game-session-shared-ts#src",
-        "@libs/games-harness-ts#src",
-        "@libs/scenario-catalog-harness-ts#src",
-        "@libs/spaces-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/chess-board-root-harness-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/keyword-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/room-root-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/chess-board-harness#src",
+        "@product/game-plugins-harness#src",
+        "@product/game-session-harness#src",
+        "@product/game-session-shared#src",
+        "@product/scenario-catalog-harness#src",
+        "@product/spaces-shared#src"
       ]
     },
     "test": {
@@ -25,9 +25,9 @@
         "!biome-scope.json",
         "!**/*.md",
         "$TURBO_ROOT$/turbo-platform-key.json",
-        "$TURBO_ROOT$/libs/arcade-scenarios-harness-ts/catalog.json",
-        "$TURBO_ROOT$/libs/puzzle-scenarios-harness-ts/catalog.json",
-        "$TURBO_ROOT$/libs/turn-game-scenarios-harness-ts/catalog.json"
+        "$TURBO_ROOT$/product/game-catalog/arcade-scenarios-harness/catalog.json",
+        "$TURBO_ROOT$/product/game-catalog/puzzle-scenarios-harness/catalog.json",
+        "$TURBO_ROOT$/product/game-catalog/turn-game-scenarios-harness/catalog.json"
       ]
     }
   }

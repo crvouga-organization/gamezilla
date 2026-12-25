@@ -1,6 +1,6 @@
 // @io-wall-ok clock timers random
 import { expect, test } from 'bun:test';
-import { verifyDeadlineMs } from '@pkgs/quint-shared-ts/wall';
+import { verifyDeadlineMs } from '@platform/quint-shared/wall';
 
 // regression: proof-deadline-ignores-slow-runner
 test('a proof keeps its declared deadline unless the runner names a slowdown', () => {

@@ -1,4 +1,4 @@
-import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
+import { lastSegment } from '@platform/os-shared/slash-path';
 import { assignmentShapeIssues } from './shape-assignment';
 import { offlineShapeIssues } from './shape-connectivity';
 import type { Item, ModelShapeIssue, ParsedModel } from './shape-model';

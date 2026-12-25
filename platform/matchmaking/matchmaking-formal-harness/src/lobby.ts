@@ -1,20 +1,20 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MatchmakingHarnessBackend } from '@platform/matchmaking-harness/api';
 import {
   exampleAppSchema,
   NameAttr,
   RatingAttr,
   ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
-import { openHarnessStore } from '@pkgs/matchmaking-root-harness-ts/store';
-import type { JoinInput } from '@pkgs/matchmaking-root-shared-ts/types';
-import type { MatchmakingImplSqlOptions } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
-import { MatchmakingImplSql } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
+} from '@platform/matchmaking-harness/attrs';
+import { openHarnessStore } from '@platform/matchmaking-harness/store';
+import type { JoinInput } from '@platform/matchmaking-shared/types';
+import type { MatchmakingImplSqlOptions } from '@platform/matchmaking-sql-server/matchmaking';
+import { MatchmakingImplSql } from '@platform/matchmaking-sql-server/matchmaking';
 import {
   getUnderlyingSqlClient,
   SqlClientImplAgnostic,
-} from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/impl-agnostic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { ClientWrap } from './client-wrap';
 import { createGamesTable } from './lobby-rows';
 

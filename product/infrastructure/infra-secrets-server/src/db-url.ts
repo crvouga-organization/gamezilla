@@ -1,10 +1,10 @@
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { PRODUCTION_ENV_NAMES } from '@libs/infra-shared-ts/envs';
-import { cliTimers } from '@libs/secrets-shared-ts/cli-io';
-import type { SecretInput } from '@libs/secrets-shared-ts/secret';
-import { Secret } from '@libs/secrets-shared-ts/secret';
-import { assertNonProdDatabaseUrl } from '@pkgs/database-url-policy-shared-ts/database-url-policy';
-import { pingPostgres } from '@pkgs/sql-client-postgres-server-ts/ping';
+import { assertNonProdDatabaseUrl } from '@platform/database-url-policy-shared/database-url-policy';
+import { pingPostgres } from '@platform/sql-client-postgres-server/ping';
+import { cliTimers } from '@product/infra-secrets-shared/cli-io';
+import type { SecretInput } from '@product/infra-secrets-shared/secret';
+import { Secret } from '@product/infra-secrets-shared/secret';
+import { isProductionEnv } from '@product/infra-shared/env-file';
+import { PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
 import { fetchSecretFrom } from './secrets-io';
 
 const POSTGRES_URL_PREFIX = /^(postgres|postgresql):\/\//i;
@@ -69,7 +69,7 @@ export async function validateReadonlyDatabaseUrl(
 
 export const DATABASE_URL = new Secret({
   name: 'DATABASE_URL',
-  hint: "Postgres connection URL — derived by OpenTofu from this environment's PlanetScale Postgres migrate role (libs/infra-shared-ts/tofu/modules/database).",
+  hint: "Postgres connection URL — derived by OpenTofu from this environment's PlanetScale Postgres migrate role (product/infrastructure/infra-shared/tofu/modules/database).",
   pushToApiWorker: true,
   managedBy: 'tofu',
   validate: validateDatabaseUrl,

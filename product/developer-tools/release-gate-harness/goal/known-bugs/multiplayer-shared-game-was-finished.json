@@ -1,4 +1,4 @@
 {
   "summary": "The live matching check accepted the same old completed board on both devices while their next search was still pending.",
-  "regressionTest": "libs/runtime-harness-ts/tests/multiplayer-shared-game-observation.test.ts"
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-shared-game-observation.test.ts"
 }

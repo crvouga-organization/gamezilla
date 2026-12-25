@@ -1,7 +1,7 @@
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
+import { ChessGame } from '@product/chess-board-core-shared/game';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { parseUci } from '@product/chess-rules-shared/uci';
 
 export const BOARD_PERF_BUDGETS = {
   mountScriptingMs: 5,

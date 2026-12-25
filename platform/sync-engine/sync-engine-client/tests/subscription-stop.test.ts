@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createSyncEnginePool } from '@pkgs/sync-engine-client-ts/sync-engine-pool';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createSyncEnginePool } from '@platform/sync-engine-client/sync-engine-pool';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import fc from 'fast-check';
 import { emptySql, mergeDepsDouble, syncEngineDouble } from './engine-doubles';
 

@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SubscriptionProviderEnv,
   SubscriptionProviderModule,
-} from '@pkgs/billing-root-shared-ts/provider-module';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { billingStripeSecretDefs } from '@pkgs/billing-stripe-shared-ts/secret-defs';
+} from '@platform/payments-shared/provider-module';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import { billingStripeSecretDefs } from '@platform/payments-stripe-shared/secret-defs';
 import {
   StripeBindingKeys,
   StripeSecretKeys,
-} from '@pkgs/billing-stripe-shared-ts/secret-keys';
+} from '@platform/payments-stripe-shared/secret-keys';
 import type { StripeSubscriptionTransport } from './stripe-subscription';
 
 const STRIPE_PROVIDER = 'stripe';
@@ -107,7 +107,7 @@ export const STRIPE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
     if (secretKey === null) return null;
     const [{ reconcileStripeOffer }, { createStripeClient }] =
       await Promise.all([
-        import('@pkgs/billing-stripe-shared-ts/offer-reconcile'),
+        import('@platform/payments-stripe-shared/offer-reconcile'),
         import('./stripe-subscription'),
       ]);
     const result = await reconcileStripeOffer(

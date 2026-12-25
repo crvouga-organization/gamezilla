@@ -1,4 +1,4 @@
-import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
+import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
 import type { PaddleApi } from './paddle-api';
 import {
   isPaddleAdjustmentRow,

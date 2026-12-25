@@ -1,18 +1,17 @@
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
-import type {
-  FriendProfile,
-  FriendshipStatus,
-} from '@libs/friends-shared-ts/friends-types';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Empty,
   Failure,
   Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import type {
+  FriendProfile,
+  FriendshipStatus,
+} from '@product/friends-shared/friends-types';
+import { storedText } from '@product/moderation-shared/user-written';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { FriendActionPillsForStatus } from './friend-action-pills-by-status';

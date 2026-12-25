@@ -1,13 +1,13 @@
 // @io-wall-ok network build
 
-import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
+import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
   startBrowserApplication,
   startupFailureReference,
-} from '@libs/app-root-client-ts/start-browser-application';
-import { tabMark } from '@libs/app-root-client-ts/tab-mark';
-import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
+} from '@product/app-root-client/start-browser-application';
+import { tabMark } from '@product/app-root-client/tab-mark';
+import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import {
   createWallOfflineHttp,
   evaluateOpeningStagesOnWall,
@@ -15,10 +15,10 @@ import {
   wallCreateId,
   warmLocalDatabase,
   watchStartupStallOnWall,
-} from '@libs/app-root-client-ts/wall-startup';
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
-import { bugReportEndpoint } from '@pkgs/feedback-client-ts/sender';
-import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
+} from '@product/app-root-client/wall-startup';
+import { bugReportEndpoint } from '@product/feedback-client/sender';
+import { bootBrowserBugReports } from '@product/feedback-client/wall';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
 
 export type FreshLandingClick = {
   readonly t: string | null;

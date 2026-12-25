@@ -4,13 +4,13 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/game-ui-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/ui-shared#src",
+        "@product/game-ui-client#src"
       ]
     }
   }

@@ -1,5 +1,5 @@
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import sql from '@platform/sql-shared/sql';
 
 import { AUTH_SYSTEM_SECRET } from './relying-party';
 import type { ActorOutcome, ActorState, AuthSurface } from './types';

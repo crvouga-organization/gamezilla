@@ -2,26 +2,33 @@
 
 import { describe, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import type { Obligation } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import type { ObjectiveResult } from '@pkgs/openslo-shared-ts/check';
+import { recordEvidence } from '@platform/conformance-server/evidence-store';
+import type { Obligation } from '@platform/conformance-shared/evidence';
+import { sha256 } from '@platform/conformance-shared/evidence';
+import type { ObjectiveResult } from '@platform/openslo-shared/check';
 import {
   bindingIssues,
   measureSlo,
   objectiveId,
-} from '@pkgs/openslo-shared-ts/check';
-import type { AlertResult } from '@pkgs/openslo-shared-ts/check-alerts';
-import { bundleFor, measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
-import { failureMessage, failureWhere } from '@pkgs/openslo-shared-ts/failure';
-import type { Objective, OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/check';
+import type { AlertResult } from '@platform/openslo-shared/check-alerts';
+import {
+  bundleFor,
+  measureAlerts,
+} from '@platform/openslo-shared/check-alerts';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import { failureMessage, failureWhere } from '@platform/openslo-shared/failure';
+import type {
+  Objective,
+  OpenSloDoc,
+  Slo,
+} from '@platform/openslo-shared/model';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import {
   objectiveSpecStem,
   objectivesBinding,
-} from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/registry';
 import { writeFailure } from './failures';
 
 export type RunObjectiveOptions = {

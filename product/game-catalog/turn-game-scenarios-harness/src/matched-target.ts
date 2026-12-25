@@ -1,21 +1,21 @@
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { RegisteredGame } from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   anyPick,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import {
-  type SystemTarget,
-  systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { RegisteredGame } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-scenarios-harness/draws';
+import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
 import type { Match, MatchDoubt } from './matched-play';
 import { going, newMatch, playMatched, tryMatched } from './matched-play';
@@ -109,7 +109,7 @@ const ASPECTS: Readonly<
       'A legal move by the person to move is accepted, also when it ends the game.',
     evidence: 'the move, the position and the refusal or error',
     basis:
-      'specs/play/matched-game-turns.feature, "Only a move the game allows, by the person whose turn it is, changes the board"',
+      'product/play/specs/matched-game-turns.feature, "Only a move the game allows, by the person whose turn it is, changes the board"',
   },
   shows: {
     id: 'matched-play.shows-what-the-rules-give',
@@ -117,7 +117,7 @@ const ASPECTS: Readonly<
       'After every move a matched game shows the position, the turn and the winners the rules of the game give.',
     evidence: 'the moves and both answers',
     basis:
-      'specs/play/matched-game-turns.feature and specs/play/shared-victories.feature, "Every side sharing the best result is shown as a winner"',
+      'product/play/specs/matched-game-turns.feature and product/play/specs/shared-victories.feature, "Every side sharing the best result is shown as a winner"',
   },
   refuses: {
     id: 'matched-play.refuses-wrong-moves',
@@ -125,7 +125,7 @@ const ASPECTS: Readonly<
       'A move by another person, for an older or newer position, against the rules or after the end is refused with a reason.',
     evidence: 'the move, who sent it and the reply',
     basis:
-      'specs/play/matched-game-turns.feature, "never moves the board twice"',
+      'product/play/specs/matched-game-turns.feature, "never moves the board twice"',
   },
 };
 
@@ -172,7 +172,7 @@ export function matchedTarget<M>(
     id: `games/${game.id}/matched${suffix}`,
     title: `${game.name}: a matched game from the first move to its result`,
     domain: 'matchmaking',
-    sources: ['libs/game-matchmaking-shared-ts', ...rulesPackages(rules)],
+    sources: ['product/play/game-matchmaking-shared', ...rulesPackages(rules)],
     mechanisms: ['model-based', 'invariant'],
     simulation:
       'The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.',

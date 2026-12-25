@@ -1,8 +1,8 @@
-import { SPACE_PERSON_CAPABILITIES } from '@pkgs/space-ui-client-ts/space-person-actions';
-import { SpacePeople } from '@pkgs/space-ui-client-ts/space-person-menu/space-people';
-import type { SpacePerson } from '@pkgs/space-ui-client-ts/space-types';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { SPACE_PERSON_CAPABILITIES } from '@product/space-ui-client/space-person-actions';
+import { SpacePeople } from '@product/space-ui-client/space-person-menu/space-people';
+import type { SpacePerson } from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import { SpaceStoryViewpointSession } from '../../storybook/fixtures/space-example-frame';
 import {

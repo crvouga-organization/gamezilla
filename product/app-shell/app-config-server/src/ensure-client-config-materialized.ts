@@ -1,16 +1,16 @@
-import type { ClientConfigKeyId } from '@libs/app-config-shared-ts/client-config-keys';
-import {
-  CLIENT_CONFIG_KEYS,
-  ClientConfigKey,
-} from '@libs/app-config-shared-ts/client-config-keys';
-import type { FeatureFlagOverrides } from '@libs/app-config-shared-ts/feature-flags';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Clock } from '@platform/clock-shared/types';
+import { isEqual } from '@platform/equal-shared/is-equal';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   bumpRequestReadVersion,
   requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
+} from '@platform/sql-client-shared/statement-cache';
+import type { ClientConfigKeyId } from '@product/app-config-shared/client-config-keys';
+import {
+  CLIENT_CONFIG_KEYS,
+  ClientConfigKey,
+} from '@product/app-config-shared/client-config-keys';
+import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
 import {
   ClientConfigRepository,
   type ClientConfigStoredRow,

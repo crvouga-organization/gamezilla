@@ -1,21 +1,21 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentAttemptScreen } from '@libs/game-puzzle-client-ts/content-attempt-screen';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ContentAttemptScreen } from '@product/game-puzzle-client/content-attempt-screen';
 import {
   attemptIdOf,
   playedPuzzles,
-} from '@libs/game-puzzle-client-ts/content-story-attempts.example';
-import { shippedEdition } from '@libs/game-puzzle-client-ts/content-story-editions.example';
-import { StoryPuzzleGame } from '@libs/game-puzzle-client-ts/content-story-game.example';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+} from '@product/game-puzzle-client/content-story-attempts.example';
+import { shippedEdition } from '@product/game-puzzle-client/content-story-editions.example';
+import { StoryPuzzleGame } from '@product/game-puzzle-client/content-story-game.example';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   ContentLibraryProvider,
   useContentLibraryState,
-} from '@libs/puzzle-draft-client-ts/library-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/puzzle-draft-client/library-context';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

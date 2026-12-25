@@ -10,6 +10,6 @@ file($body) where {
     `$_.watchQuery("profilesByIds", $_)`,
     `$_.watchQuery(profilesByIds.name, $_)`
   } as $node where {
-    register_diagnostic(span=$node, message="Do not subscribe to profilesByIds directly — use useSyncedProfiles() from @libs/profile-client-ts/use-synced-profiles so profile lookups coalesce across components.", severity="error")
+    register_diagnostic(span=$node, message="Do not subscribe to profilesByIds directly — use useSyncedProfiles() from @product/profile-client/use-synced-profiles so profile lookups coalesce across components.", severity="error")
   }
 }

@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { useMultiplayerHand } from '../src/use-multiplayer-hand';

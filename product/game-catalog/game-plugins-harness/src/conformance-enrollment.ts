@@ -1,7 +1,7 @@
 import {
   type GameRules,
   gameFamily,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 export function executionGameProblems(
   harness: readonly { readonly shared: { readonly id: string } }[],

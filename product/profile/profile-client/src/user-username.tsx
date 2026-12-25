@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import {
   Identity,
   type IdentityPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@platform/ui-semantic-client/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useDeletedAccount } from './use-deleted-account';

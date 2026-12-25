@@ -1,17 +1,17 @@
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
 import {
   type BattleshipLineup,
   establishBattleship,
   showFleetSetup,
-} from '@libs/battleship-harness-ts/battleship-actions';
-import { isJsonRecord } from '@libs/battleship-harness-ts/battleship-json-records';
+} from '@product/battleship-harness/battleship-actions';
+import { isJsonRecord } from '@product/battleship-harness/battleship-json-records';
 import {
   type BattleshipView,
   battleshipView,
-} from '@libs/battleship-harness-ts/battleship-view';
-import { SHIP_IDS } from '@libs/battleship-shared-ts/battleship-board';
-import type { Orientation } from '@libs/battleship-shared-ts/battleship-fleet';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/battleship-harness/battleship-view';
+import { SHIP_IDS } from '@product/battleship-shared/battleship-board';
+import type { Orientation } from '@product/battleship-shared/battleship-fleet';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type BattleshipWorld = Pick<HarnessWorld, 's' | 'memo'>;
 

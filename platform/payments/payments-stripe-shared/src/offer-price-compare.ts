@@ -1,4 +1,4 @@
-import type { OfferPriceSpec } from '@pkgs/billing-root-shared-ts/offer';
+import type { OfferPriceSpec } from '@platform/payments-shared/offer';
 import type Stripe from 'stripe';
 
 export const STRIPE_CATALOG_PRICE_METADATA_KEY = 'catalog_price_id' as const;

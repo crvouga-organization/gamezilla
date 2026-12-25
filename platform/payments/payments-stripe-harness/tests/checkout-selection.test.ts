@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 
 const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';

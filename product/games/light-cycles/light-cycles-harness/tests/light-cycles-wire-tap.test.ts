@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { ROOM_SERVER_ENDPOINT } from '@platform/room-harness/network';
+import { WIRE_VERSION } from '@platform/room-shared/wire';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { LightCyclesWireTap } from '@libs/light-cycles-harness-ts/light-cycles-wire-tap';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { ROOM_SERVER_ENDPOINT } from '@pkgs/room-root-harness-ts/network';
-import { WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@product/game-simulation-shared/simulation-messages';
+import { LightCyclesWireTap } from '@product/light-cycles-harness/light-cycles-wire-tap';
 import fc from 'fast-check';
 
 const bytesOf = (value: unknown) =>

@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BrowserGlobals } from '@pkgs/browser-model-harness-ts/scripts';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { present } from '@platform/assert-shared/present';
+import type { BrowserGlobals } from '@platform/browser-model-harness/scripts';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { NOTES_KEY, PERSON_KEY } from '../src/page-script';
 import { BROWSER_DEVICE_TARGETS, deviceTarget } from '../src/targets';
 

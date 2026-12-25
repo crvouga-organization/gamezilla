@@ -1,14 +1,14 @@
-import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
-import { resolveOfferPrice } from '@pkgs/billing-root-shared-ts/regional-pricing';
+} from '@platform/payments-shared/offer';
+import { resolveOfferPrice } from '@platform/payments-shared/regional-pricing';
 import type {
   StartCheckoutInput,
   StartCheckoutResult,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/subscription';
 import type Stripe from 'stripe';
 import {
   liveStripeSubscription,

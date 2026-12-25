@@ -1,32 +1,32 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   leaveSeat,
   takeSeatBack,
-} from '@libs/game-matchmaking-shared-ts/match-stand-in';
+} from '@product/game-matchmaking-shared/match-stand-in';
 import {
   STAND_IN_PLAY_MS,
   standInSides,
   TURN_GRACE_MS,
   turnDueMs,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
-import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
+} from '@product/game-matchmaking-shared/match-turn-limit';
+import { matchWinners } from '@product/game-matchmaking-shared/match-winners';
+import { requireFreeToReturn } from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
 import {
   multiplayerDeadlineMs,
   pauseMultiplayerClock,
   resumeMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   readMultiplayerHidden,
   saveMultiplayerHands,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-hands';
-import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/multiplayer-hands';
+import { settleDueGame } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import {
   CARD_TABLES,
   cardGame,

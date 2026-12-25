@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { stayAwayInRound } from '@libs/light-cycles-harness-ts/light-cycles-away';
-import { establishLightCyclesGame } from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+import { present } from '@platform/assert-shared/present';
+import { stayAwayInRound } from '@product/light-cycles-harness/light-cycles-away';
+import { establishLightCyclesGame } from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   arenaShown,
   bannersShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   endCountdown,
   reachRoundCountdown,
   winRound,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
 import { openHarness } from './open-light-cycles-harness';
 
 // regression: light-cycles-result-read-from-empty-overlay

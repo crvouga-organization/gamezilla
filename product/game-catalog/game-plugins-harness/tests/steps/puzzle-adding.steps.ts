@@ -4,12 +4,12 @@ import {
   failCatalogueLoad,
   finishCatalogueLoad,
   joinPuzzleTeam,
-} from '@libs/game-session-harness-ts/catalogue-load';
+} from '@product/game-session-harness/catalogue-load';
 import {
   otherPuzzleEnvironmentUnchanged,
   prepareOtherPuzzleEnvironment,
-} from '@libs/game-session-harness-ts/puzzle-import-environments';
-import { preparePuzzleImport } from '@libs/game-session-harness-ts/puzzle-import-setup';
+} from '@product/game-session-harness/puzzle-import-environments';
+import { preparePuzzleImport } from '@product/game-session-harness/puzzle-import-setup';
 import {
   chooseBrokenUpdates,
   followPuzzleImport,
@@ -18,21 +18,24 @@ import {
   startPuzzleLoading,
   stopPuzzleLoading,
   untilPuzzleImport,
-} from '@libs/game-session-harness-ts/puzzle-import-ui';
-import { openLoaderPlace } from '@libs/game-session-harness-ts/puzzle-loader-places';
-import { readPuzzleState } from '@libs/game-session-harness-ts/puzzle-probe';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
-import { followPuzzleStopChoice } from '@libs/game-session-harness-ts/puzzle-stop-choice';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-import-ui';
+import { openLoaderPlace } from '@product/game-session-harness/puzzle-loader-places';
+import { readPuzzleState } from '@product/game-session-harness/puzzle-probe';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { followPuzzleStopChoice } from '@product/game-session-harness/puzzle-stop-choice';
 import {
   reopenSpaceLink,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { poolIds, puzzleGameId } from './puzzle-world';
 
 const BASELINE = 'puzzle-adding:baseline';

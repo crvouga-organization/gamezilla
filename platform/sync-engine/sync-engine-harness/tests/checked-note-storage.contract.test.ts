@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
   addClient,
   startMutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/regression-actions';
 import {
   httpFault,
   netSet,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
 import {
   lastMutationId,
   lastMutationOk,
   lastMutationSettled,
   outcome,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
+} from '@platform/sync-engine-harness/sync-observations';
 
 type Run = Awaited<ReturnType<typeof exampleSystem.run>>;
 const NOTE = { id: 'Groceries', title: 'Groceries', body: 'milk' };

@@ -1,9 +1,9 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import {
   componentDataAttrs,
   componentId,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import {

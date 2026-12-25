@@ -1,38 +1,38 @@
 import { expect } from 'bun:test';
-import { changeContentAttempt } from '@libs/game-puzzle-harness-ts/attempt-actions';
+import { changeContentAttempt } from '@product/game-puzzle-harness/attempt-actions';
 import {
   arrangePersonalAttempt,
   copyAttemptToTablet,
-} from '@libs/game-puzzle-harness-ts/attempt-fixtures';
+} from '@product/game-puzzle-harness/attempt-fixtures';
 import {
   currentAttemptView,
   keptAttemptStates,
-} from '@libs/game-puzzle-harness-ts/attempt-observations';
-import { openContentDraft } from '@libs/game-puzzle-harness-ts/content-actions';
+} from '@product/game-puzzle-harness/attempt-observations';
+import { openContentDraft } from '@product/game-puzzle-harness/content-actions';
 import {
   arrangeNamedPack,
   saveNamedPackOrder,
-} from '@libs/game-puzzle-harness-ts/named-pack-actions';
+} from '@product/game-puzzle-harness/named-pack-actions';
 import {
   contentDeviceOffline,
   contentDeviceOnline,
   reopenContentDevice,
-} from '@libs/game-puzzle-harness-ts/offline-actions';
+} from '@product/game-puzzle-harness/offline-actions';
 import {
   arrangeOfflineDraft,
   arrangeOfflinePackCompletion,
   arrangeOfflinePlay,
   arrangeUnavailableOfflinePuzzle,
-} from '@libs/game-puzzle-harness-ts/offline-fixtures';
+} from '@product/game-puzzle-harness/offline-fixtures';
 import {
   completionRecordCount,
   contentDraftAvailable,
   unavailableAttemptNotice,
-} from '@libs/game-puzzle-harness-ts/offline-observations';
+} from '@product/game-puzzle-harness/offline-observations';
 import {
   namedPackProgress,
   rememberedPositionRestored,
-} from '@libs/game-puzzle-harness-ts/pack-progress-observations';
+} from '@product/game-puzzle-harness/pack-progress-observations';
 import { Given, Then, When } from './world';
 
 Given("Alice's phone has no connection", async (w) => {

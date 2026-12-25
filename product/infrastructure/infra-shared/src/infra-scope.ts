@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { drainWorklist } from './bounded-worklist';
 import type { Block, Body, Expr } from './hcl-ast';
 import { literalString } from './hcl-ast';

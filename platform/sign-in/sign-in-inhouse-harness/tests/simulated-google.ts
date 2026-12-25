@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import { createRuntime, type OAuthRuntimeOptions } from 'emulates/oauth';
 
 export const ALICE_EMAIL = 'alice@gmail.com';

@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@libs/billing-shared-ts/validate-offer';
-import { ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT } from '@libs/permissions-shared-ts/read-access';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   CancellationReason,
   PriceMigrationPolicy,
   SubscriptionOffer,
   TaxBehavior,
-} from '@pkgs/billing-root-shared-ts/offer';
+} from '@platform/payments-shared/offer';
 import {
   computeSavingsPercent,
   currencyMinorUnitExponent,
   matchesOfferPriceHandle,
   resolveOfferPrice,
-} from '@pkgs/billing-root-shared-ts/regional-pricing';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/payments-shared/regional-pricing';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { mySubscription } from '@product/billing-shared/my-subscription-query';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import { ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT } from '@product/permissions-shared/read-access';
 import fc from 'fast-check';
 
 type MutablePrice = {

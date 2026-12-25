@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
+import {
+  AppleSecretKeys,
+  GoogleSecretKeys,
+} from '@platform/payments-app-stores-server/provider-modules';
+import { PaddleSecretKeys } from '@platform/payments-paddle-shared/secret-keys';
 import {
   createConfiguredSubscriptionProviders,
   SUBSCRIPTION_PROVIDER_MODULES,
   SubscriptionProviderConfigError,
-} from '@pkgs/billing-providers-server-ts/billing-providers';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+} from '@platform/payments-providers-server/billing-providers';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import type {
   SubscriptionProviderEnv,
   SubscriptionProviderModule,
-} from '@pkgs/billing-root-shared-ts/provider-module';
-import { isSubscriptionProviderId } from '@pkgs/billing-root-shared-ts/providers';
-import {
-  AppleSecretKeys,
-  GoogleSecretKeys,
-} from '@pkgs/billing-store-server-ts/provider-modules';
-import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
+} from '@platform/payments-shared/provider-module';
+import { isSubscriptionProviderId } from '@platform/payments-shared/providers';
+import { StripeSecretKeys } from '@platform/payments-stripe-shared/secret-keys';
 
 type ReconcileLog = Parameters<
   NonNullable<SubscriptionProviderModule['reconcile']>

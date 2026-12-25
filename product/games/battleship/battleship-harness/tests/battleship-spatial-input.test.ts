@@ -4,17 +4,17 @@ import {
   establishBattleship,
   rotateBattleshipShip,
   showFleetSetup,
-} from '@libs/battleship-harness-ts/battleship-actions';
+} from '@product/battleship-harness/battleship-actions';
 import {
   RED_FLEET,
   RED_SHIP_CELLS,
-} from '@libs/battleship-harness-ts/battleship-fixtures';
+} from '@product/battleship-harness/battleship-fixtures';
 import {
   battleshipView,
   shipCells,
-} from '@libs/battleship-harness-ts/battleship-view';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { cutConnection } from '@libs/harness-ts/platform';
+} from '@product/battleship-harness/battleship-view';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { cutConnection } from '@product/test-world-harness/platform';
 import { openHarness } from './open-battleship-harness';
 
 // regression: battleship-ready-fleet-disconnect-timeout

@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 
 const READMISSION_MIN_INTERVAL_MS = 5_000;
 

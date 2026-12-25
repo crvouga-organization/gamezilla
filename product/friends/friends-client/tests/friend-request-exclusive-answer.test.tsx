@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AcceptDeclinePills } from '@libs/friends-client-ts/friend-action-pill-buttons';
-import { FriendRequestDecisionModal } from '@libs/friends-client-ts/friend-request-decision-modal';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { AcceptDeclinePills } from '@product/friends-client/friend-action-pill-buttons';
+import { FriendRequestDecisionModal } from '@product/friends-client/friend-request-decision-modal';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
+import type { Notification } from '@product/notifications-shared/notification';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 

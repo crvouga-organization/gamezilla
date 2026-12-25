@@ -6,15 +6,15 @@ import { parseArgs } from 'node:util';
 import {
   groupsOf,
   knownTargets,
-} from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import { profileNamed } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { exploreLocally } from '@libs/exploratory-testing-harness-ts/local-exploration';
-import type { TargetGroup } from '@libs/exploratory-testing-harness-ts/stint-plan';
+} from '@product/exploratory-testing-harness/catalog-targets';
+import { profileNamed } from '@product/exploratory-testing-harness/exploration-profiles';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { exploreLocally } from '@product/exploratory-testing-harness/local-exploration';
+import type { TargetGroup } from '@product/exploratory-testing-harness/stint-plan';
 import {
   changedSince,
   currentCommit,
-} from '@libs/scenario-player-harness-ts/checkout';
+} from '@product/scenario-player-harness/checkout';
 import { emphasisFor } from './changed-emphasis';
 import type { Command } from './command';
 import { wholeNumber } from './command';

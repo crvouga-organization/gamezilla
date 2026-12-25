@@ -1,21 +1,21 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import { extraPuzzleRating } from '@libs/game-session-harness-ts/known-puzzles';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   createAudioPlayer,
   createPlayFromStartHandles,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
-import { soundPrimaryUrlForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
+} from '@platform/sounds-client/solid';
+import { soundPrimaryUrlForEvent } from '@platform/sounds-shared/sound-evidence';
 import type {
   PuzzleRecord,
   PuzzlesCapability,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { TurnGameCapabilities } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/turn-game-shared/game-puzzles';
+import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
+import { Pressable } from '@platform/ui-client/pressable';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import { extraPuzzleRating } from '@product/game-session-harness/known-puzzles';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { createEffect, For, untrack } from 'solid-js';
 import { countRules } from './count-rules';
 import { probeAutomation, probePresentation } from './probe-parts';

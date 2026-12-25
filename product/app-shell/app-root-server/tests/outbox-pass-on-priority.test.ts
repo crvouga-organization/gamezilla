@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
 import { metrics } from '@opentelemetry/api';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
 import {
   defineOutboxPassOn,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
 import { recordingMeterProvider } from './recording-meter';
 
 afterEach(() => metrics.disable());

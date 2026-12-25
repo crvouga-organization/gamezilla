@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createRequestTelemetryMiddleware } from '@libs/app-root-server-ts/request-telemetry';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
@@ -9,7 +8,8 @@ import {
   AlwaysOffSampler,
   InMemorySpanExporter,
 } from '@opentelemetry/sdk-trace-base';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { createRequestTelemetryMiddleware } from '@product/app-root-server/request-telemetry';
 import { Hono } from 'hono';
 
 afterEach(() => {

@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decideMatchedGameAllowance,
   matchedGamesLeftShown,
-} from '@libs/permissions-shared-ts/matched-game-allowance';
+} from '@product/permissions-shared/matched-game-allowance';
 import {
   DEFAULT_PERMISSION_POLICY,
   GUEST_MATCHED_GAMES_PER_DAY,
   MATCHED_GAMES_LEFT_SHOWN_AT,
-} from '@libs/permissions-shared-ts/permission-policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/permissions-shared/permission-policy';
 import fc from 'fast-check';
 
 const DAY_MS = 86_400_000;

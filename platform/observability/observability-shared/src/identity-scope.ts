@@ -9,7 +9,7 @@ import {
 import type { ObservabilityIdentity } from './identity';
 import { stampIdentity } from './identity';
 
-const SCOPE = createContextKey('@pkgs/observability.identity-scope');
+const SCOPE = createContextKey('@platform/observability.identity-scope');
 
 export type IdentityScope = {
   identity: ObservabilityIdentity;

@@ -1,5 +1,5 @@
-import { videoPalette as palette } from '@libs/ui-identity-harness-ts/artwork';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { videoPalette as palette } from '@product/ui-identity-harness/artwork';
 import { warehouseReplay } from '../src/puzzle-replays';
 
 export type Clip = {

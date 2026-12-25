@@ -1,4 +1,4 @@
 {
   "summary": "ITF decoding rejects ordered lists emitted by Quint, preventing promotion and premove trace replay.",
-  "regressionTest": "pkgs/quint-shared-ts/tests/itf-list.test.ts"
+  "regressionTest": "platform/spec-languages/quint-shared/tests/itf-list.test.ts"
 }

@@ -1,16 +1,16 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
 import {
   AppLifecycleProvider,
   ClipboardProvider,
-} from '@pkgs/device-client-ts/solid';
-import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/device-client/solid';
+import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   SecureStorageProvider,
   SecureStorageStoreProvider,
-} from '@pkgs/secure-storage-root-client-ts/solid';
+} from '@platform/secure-storage-client/solid';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import type { JSX } from '@solidjs/web';
 import { originAvailabilityFor } from './origin-availability-for-env';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { scenarioReplay } from '@platform/deterministic-scenario-shared/replay';
 import { replayed } from '../src/replay-report';
 import type { RequestedReplay } from '../src/replay-request';
 import { readReplayed } from '../src/replay-request';

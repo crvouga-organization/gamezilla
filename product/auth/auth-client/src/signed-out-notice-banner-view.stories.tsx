@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { ExampleContext } from '@platform/ui-semantic-client/testing/examples';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

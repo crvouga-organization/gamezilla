@@ -1,18 +1,18 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Alert,
   Alerts,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
+import { ContentUnavailable } from '@product/puzzle-publication-client/content-unavailable';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';

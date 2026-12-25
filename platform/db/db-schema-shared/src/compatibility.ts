@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { DialectCaps } from './dialect-caps';
 import { fingerprintForIndexDef } from './index-fingerprint';
 import { normalizePgPhysical, PG_TYPE_SQL, sqlitePhysicalOf } from './type-map';

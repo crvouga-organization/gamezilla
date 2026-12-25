@@ -1,6 +1,6 @@
-import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
-import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
+import { isSubscriptionLive } from '@platform/payments-shared/precedence';
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 import type Stripe from 'stripe';
 
 const CHECKOUT_REUSE_MARGIN_S = 10 * 60;

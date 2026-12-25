@@ -1,14 +1,14 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HapticKind, HapticsPort } from '@pkgs/device-shared-ts/haptics';
-import { semanticWeightFor } from '@pkgs/sounds-shared-ts/semantic-sound';
-import type { PlaySoundOptions } from '@pkgs/sounds-shared-ts/sound-engine';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HapticKind, HapticsPort } from '@platform/device-shared/haptics';
+import { semanticWeightFor } from '@platform/sounds-shared/semantic-sound';
+import type { PlaySoundOptions } from '@platform/sounds-shared/sound-engine';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import {
   type FeedbackEventId,
   type SoundId,
   sounds,
-} from '@pkgs/sounds-shared-ts/sounds.generated';
-import type { UiCue, UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/sounds-shared/sounds.generated';
+import type { UiCue, UiCuePort } from '@platform/ui-client/theme-context';
 import { createUiCuePort } from './ui-cue-policy';
 
 export function uiSoundFor(cue: UiCue, theme?: SoundThemeId): SoundId | null {

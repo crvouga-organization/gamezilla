@@ -1,5 +1,5 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import sql from '@platform/sql-shared/sql';
 import type { Parts } from '../src/stage';
 import { PRODUCTION_PARTS } from '../src/stage';
 import type { Scope } from '../src/targets';

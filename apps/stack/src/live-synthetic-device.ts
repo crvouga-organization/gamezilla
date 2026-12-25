@@ -1,5 +1,5 @@
-import { markSyntheticDevice } from '@libs/auth-shared-ts/synthetic-device';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { markSyntheticDevice } from '@product/auth-shared/synthetic-device';
 
 export type SyntheticDevicePorts = {
   readonly http: HttpClient;

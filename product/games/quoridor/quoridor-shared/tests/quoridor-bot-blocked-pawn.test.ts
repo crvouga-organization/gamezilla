@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   decodeQuoridor,
   encodeQuoridor,
@@ -7,9 +8,8 @@ import {
   pawnMoves,
   playQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { chooseQuoridorAction } from '@libs/quoridor-shared-ts/quoridor-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor';
+import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
 
 test('a bot places a legal wall when its pawn is temporarily boxed in by pawns', () => {
   // regression: quoridor-bot-blocked-pawn

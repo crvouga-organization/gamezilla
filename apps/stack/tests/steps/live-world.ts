@@ -4,63 +4,63 @@ import {
   browserFailureLog,
   browserFailureSummary,
   readBrowserStorageEvidence,
-} from '@apps/product-ts/browser-failure-summary';
-import { readSyncResponseEvidence } from '@apps/product-ts/browser-network-evidence';
-import type { Device, LiveTarget } from '@apps/product-ts/live-browser';
+} from '@apps/stack/browser-failure-summary';
+import { readSyncResponseEvidence } from '@apps/stack/browser-network-evidence';
+import type { Device, LiveTarget } from '@apps/stack/live-browser';
 import {
   EVIDENCE_DIR,
   emulateOffline,
   journeyBrowser,
   openDevice,
   saveEvidence,
-} from '@apps/product-ts/live-browser';
+} from '@apps/stack/live-browser';
 import {
   actOnLiveDevice,
   type LiveDevices,
   navigateLiveDevice,
   requireDevice,
   runLiveCleanups,
-} from '@apps/product-ts/live-journey-devices';
+} from '@apps/stack/live-journey-devices';
 import {
   createJourneyBoardCapture,
   createJourneyStepRecorder,
   type JourneyStepRecorder,
-} from '@apps/product-ts/live-journey-step-evidence';
-import { liveScreenPaths } from '@apps/product-ts/live-screen-paths';
-import { markLiveDeviceSynthetic } from '@apps/product-ts/live-synthetic-device';
-import { measureAppOpening } from '@apps/product-ts/measure-app-opening';
-import { measureScreenOpenings } from '@apps/product-ts/measure-screen-openings';
-import { prepareCriticalJourneyAccess } from '@apps/product-ts/prepare-critical-journey-access';
-import type { EnvFile, EnvOrigins } from '@libs/infra-shared-ts/env-file';
-import { envOrigins } from '@libs/infra-shared-ts/env-file';
+} from '@apps/stack/live-journey-step-evidence';
+import { liveScreenPaths } from '@apps/stack/live-screen-paths';
+import { markLiveDeviceSynthetic } from '@apps/stack/live-synthetic-device';
+import { measureAppOpening } from '@apps/stack/measure-app-opening';
+import { measureScreenOpenings } from '@apps/stack/measure-screen-openings';
+import { prepareCriticalJourneyAccess } from '@apps/stack/prepare-critical-journey-access';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import type { ScenarioContext } from '@platform/gherkin-shared/registry';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { withFreshConnections } from '@platform/http-client-shared/fresh-connection';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { requestSyntheticMonitorSignIn } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
+import {
+  atTabShell,
+  confirmSignedIn,
+  JOURNEY_WAIT_MS,
+} from '@product/app-shell-harness/journey-gestures';
+import type {
+  JourneyAccess,
+  JourneyGestures,
+  JourneyHost,
+  JourneyWorld,
+} from '@product/app-shell-harness/journey-types';
+import type { EnvFile, EnvOrigins } from '@product/infra-shared/env-file';
+import { envOrigins } from '@product/infra-shared/env-file';
 import {
   ENV_FILES,
   envFile,
   LOCAL_SECRETS_ENV,
   type SecretsEnv,
   secretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import {
-  atTabShell,
-  confirmSignedIn,
-  JOURNEY_WAIT_MS,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import type {
-  JourneyAccess,
-  JourneyGestures,
-  JourneyHost,
-  JourneyWorld,
-} from '@libs/runtime-harness-ts/journey-types';
-import { requestSyntheticMonitorSignIn } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import { withFreshConnections } from '@pkgs/http-client-shared-ts/fresh-connection';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/infra-shared/envs';
 import {
   journeyNavigation,
   withClipboardPermission,
@@ -427,7 +427,7 @@ export function browserFreeJourney(): JourneyHost {
   return new Proxy(refused, {
     get: (_target, key) => {
       throw new Error(
-        `this feature opens a browser (journey.${String(key)}): take it off BROWSER_FREE_FEATURES in apps/product-ts/scripts/health.ts`
+        `this feature opens a browser (journey.${String(key)}): take it off BROWSER_FREE_FEATURES in apps/stack/scripts/health.ts`
       );
     },
   });

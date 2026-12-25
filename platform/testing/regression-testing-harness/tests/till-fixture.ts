@@ -1,10 +1,10 @@
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 type Till = { coins: number; open: boolean };
 
@@ -66,7 +66,7 @@ export function tillTarget(behaviour: TillBehaviour): ScenarioTarget {
     id: 'test/till',
     title: 'A till',
     domain: 'gameplay',
-    sources: ['pkgs/regression-testing-harness-ts/tests'],
+    sources: ['platform/testing/regression-testing-harness/tests'],
     mechanisms: ['model-based'],
     simulation: 'Nothing outside this fixture exists.',
     system: tillSystem(behaviour),

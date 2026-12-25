@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { ContentAttemptPlace } from '@libs/game-puzzle-client-ts/content-places';
-import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { P } from '@platform/ui-client/text';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import type { ContentAttemptPlace } from '@product/game-puzzle-client/content-places';
+import { PuzzlePackStageScreenView } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

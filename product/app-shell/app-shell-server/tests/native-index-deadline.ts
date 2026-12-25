@@ -1,17 +1,17 @@
 // @io-wall-ok clock timers
 import { expect } from 'bun:test';
 import { lstatSync } from 'node:fs';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { declaredIndexClient } from '@libs/runtime-server-ts/index-deadline';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { declaredIndexClient } from '@product/app-shell-server/index-deadline';
 import {
   RETIRED_DECLARED_INDEX_NAMES,
   reconcilePostgres,
-} from '@libs/runtime-server-ts/reconcile-postgres';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-shell-server/reconcile-postgres';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 async function open(root: string) {
   const { sqlClient } = await openPgClient({

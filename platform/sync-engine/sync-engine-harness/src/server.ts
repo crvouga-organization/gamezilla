@@ -1,29 +1,29 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { assertExecutorsMatchContracts } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { assertExecutorsMatchContracts } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import {
   blobUploadStatus,
   completeBlob,
   storeBlobChunk,
-} from '@pkgs/sync-engine-server-ts/blob-upload';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import { withFrameworkRunners } from '@pkgs/sync-engine-server-ts/operation-query-runner';
-import { pruneMutationArtifacts } from '@pkgs/sync-engine-server-ts/prune-mutation-artifacts';
-import type { ComposedQueryEnv } from '@pkgs/sync-engine-server-ts/run-result-query';
-import type { MonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import { withFrameworkTopicMap } from '@pkgs/sync-engine-shared-ts/framework-topic-map';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { withFrameworkMutations } from '@pkgs/sync-engine-shared-ts/with-framework-mutations';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-server/blob-upload';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { withFrameworkRunners } from '@platform/sync-engine-server/operation-query-runner';
+import { pruneMutationArtifacts } from '@platform/sync-engine-server/prune-mutation-artifacts';
+import type { ComposedQueryEnv } from '@platform/sync-engine-server/run-result-query';
+import type { MonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { EdgeFaultController } from './edge-faults';
 import type { HarnessHttpServerHandlers } from './http-bridge-types';
 import { openHarnessSqliteServer } from './open-harness-sqlite';

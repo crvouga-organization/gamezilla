@@ -1,25 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   chessPuzzlePlayerMoves,
   ratePuzzleAttemptMutation,
-} from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { ratedStartKey } from '@libs/game-puzzle-shared-ts/rated-start-key';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { PERMISSIONS_MUTATIONS } from '@libs/permissions-shared-ts/mutations';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
-import { replayOperation } from '@libs/permissions-shared-ts/server';
+} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import type { ServerCase } from '@product/permissions-shared/server';
+import { replayOperation } from '@product/permissions-shared/server';
 import {
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/permissions-shared/world';
 
 const [consumeQuota] = PERMISSIONS_MUTATIONS;
 const GUEST_LIMIT = 20;

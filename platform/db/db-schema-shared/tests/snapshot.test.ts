@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 
 describe('Schema.snapshot() projection', () => {
   test('is deterministic — the same schema serializes byte-identically', () => {

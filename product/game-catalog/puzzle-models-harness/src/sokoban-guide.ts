@@ -1,9 +1,9 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
+import { present } from '@platform/assert-shared/present';
+import { chosen } from '@product/game-scenarios-harness/draws';
 import {
   sokobanBoardRows,
   validateSokobanDefinition,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/sokoban-shared/sokoban-definition';
 import type { Puzzle, PuzzleGuide } from './umpire';
 import { refereeFor } from './umpire';
 import type { Warehouse } from './warehouse';
@@ -103,7 +103,7 @@ export const SOKOBAN_GUIDE: PuzzleGuide = {
   made,
   referee: refereeFor<Game>({
     basis:
-      'specs/sokoban/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature',
+      'product/games/sokoban/specs/move-and-push.feature, complete-puzzles.feature and undo-and-redo-moves.feature',
     open: (definition) => ({
       warehouse: warehouseOf(rowsOf(definition)),
       moves: 0,

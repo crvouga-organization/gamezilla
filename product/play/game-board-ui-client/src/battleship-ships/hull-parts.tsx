@@ -2,7 +2,7 @@ import {
   AFLOAT_PAINT,
   FLEET_COLORS as HULL_COLORS,
   type FleetPaint as ShipPaint,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 
 export type { ShipPaint };
 

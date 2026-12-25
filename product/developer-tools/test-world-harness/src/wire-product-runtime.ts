@@ -1,4 +1,4 @@
-import type { HarnessSystemSnapshot } from '@pkgs/harness-console-shared-ts/system-snapshot';
+import type { HarnessSystemSnapshot } from '@platform/test-console-shared/system-snapshot';
 import {
   type ActorBrowserStorage,
   createActorBrowserStorage,

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { Chess, type Color, type Square } from 'chess.js';
 import { parseFen } from './fen';
 import { playUci } from './moves';

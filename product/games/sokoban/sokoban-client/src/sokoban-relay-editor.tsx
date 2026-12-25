@@ -1,16 +1,16 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
+import { DepotBuilder } from '@product/sokoban-board-client/warehouse';
 import {
   type RelaySymbol,
   relayIssue,
   relaySymbols,
-} from '@libs/sokoban-shared-ts/relay-rules';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { DepotBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/sokoban-shared/relay-rules';
 
 import { createMemo, createSignal, Show } from 'solid-js';
 

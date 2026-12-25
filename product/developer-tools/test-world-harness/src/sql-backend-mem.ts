@@ -1,13 +1,13 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HarnessCheckpointSqlFormat } from '@pkgs/harness-console-shared-ts/checkpoint';
+import type { Clock } from '@platform/clock-shared/types';
+import { openHarnessEmulatesPostgresFromSeed } from '@platform/sql-client-harness/open-harness-emulates-postgres-from-seed';
 import {
   adaptEmulatesPostgresAsPool,
   SqlClientImplEmulatesPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { openHarnessEmulatesPostgresFromSeed } from '@pkgs/sql-client-root-harness-ts/open-harness-emulates-postgres-from-seed';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+} from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { HarnessCheckpointSqlFormat } from '@platform/test-console-shared/checkpoint';
 import type { HarnessSql } from './sql-types';
 import { nextHarnessSqlDatabaseName } from './sql-types';
 

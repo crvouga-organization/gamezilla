@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
 import {
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { continuousRaceGame } from './reference-continuous-game';
 import { bots, rules } from './reference-game';
 

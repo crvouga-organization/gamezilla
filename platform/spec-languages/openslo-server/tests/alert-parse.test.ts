@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   STANDARD_BURN_TIERS,
   standardAlerts,
-} from '@pkgs/openslo-shared-ts/alert-policy';
-import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@platform/openslo-shared/alert-policy';
+import { renderAlertDocuments } from '@platform/openslo-shared/alert-yaml';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
 
 type Doc = Record<string, unknown>;
 

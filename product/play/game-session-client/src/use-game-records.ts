@@ -1,48 +1,48 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  bothHaveMoved,
-  type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
-import {
-  matchDrawn,
-  matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
-import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import {
-  multiplayerOwner,
-  multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import {
-  GameSessionHandsAttr,
-  ownPrivateChoices,
-} from '@libs/game-session-shared-ts/game-session-hands';
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import { GameSessionSetupsAttr } from '@libs/game-session-shared-ts/game-session-setup';
-import {
-  type GameSession,
-  type GameSessions,
-  GameSessionsAttr,
-  gameSessionPersonSide,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  GameSessionTimesAttr,
-  type TurnTime,
-} from '@libs/game-session-shared-ts/game-session-times';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import {
   createQuery,
   type QueryResult,
-} from '@pkgs/sync-engine-client-ts/create-query';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@platform/sync-engine-client/create-query';
 import type {
   GamePositionRules,
   GameRecordMetadata,
   GameSide,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { isTurnRules } from '@platform/turn-game-shared/game-rules';
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+} from '@product/game-matchmaking-shared/game-state';
+import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@product/game-matchmaking-shared/match-winners';
+import { decodeTurnTimes } from '@product/game-matchmaking-shared/multiplayer-clock';
+import {
+  multiplayerOwner,
+  multiplayerSides,
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import {
+  GameSessionHandsAttr,
+  ownPrivateChoices,
+} from '@product/game-session-shared/game-session-hands';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
+import { GameSessionSetupsAttr } from '@product/game-session-shared/game-session-setup';
+import {
+  type GameSession,
+  type GameSessions,
+  GameSessionsAttr,
+  gameSessionPersonSide,
+} from '@product/game-session-shared/game-session-state';
+import {
+  GameSessionTimesAttr,
+  type TurnTime,
+} from '@product/game-session-shared/game-session-times';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 

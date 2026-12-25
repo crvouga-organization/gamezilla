@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   GAME_SIDES,
   type GameSide,
   type GameWinner,
   plainWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame } from './game-state';
 
 export type MatchEnding = {

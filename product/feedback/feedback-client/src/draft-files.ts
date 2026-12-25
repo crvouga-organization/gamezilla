@@ -11,16 +11,16 @@ import {
   MAX_VIDEO_SOURCE_BYTES,
   pictureType,
   SCREENSHOT_TYPE,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import type {
   ImageNormalizationPort,
   ScreenshotAnnotationMark,
   VideoCompressionPort,
-} from '@pkgs/feedback-shared-ts/evidence';
+} from '@product/feedback-shared/evidence';
 import type {
   BugReportAnnotation,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
 import type { BugReportStorage, Draft } from './storage';
 

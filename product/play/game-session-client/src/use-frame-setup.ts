@@ -1,9 +1,9 @@
-import { expiredArenaPairingAt } from '@libs/game-session-shared-ts/arena-fixture';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
+import { expiredArenaPairingAt } from '@product/game-session-shared/arena-fixture';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { frameViewerNotice } from './game-frame-setup-copy';
 import { frameStartReason } from './game-frame-start-reason';

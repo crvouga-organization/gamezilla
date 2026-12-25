@@ -63,7 +63,7 @@ describe('bannedWordViolations', () => {
       paths: [],
       files: [
         {
-          path: 'libs/tools-harness-ts/cache-hygiene.json',
+          path: 'platform/build/workspace-cli-harness/cache-hygiene.json',
           text: '"grandfathered": {}',
         },
       ],
@@ -104,7 +104,7 @@ describe('the former name of the companion', () => {
         paths: ['docs/captures/chess-com-play-coach-choose-coach-1.png'],
         files: [
           {
-            path: 'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts',
+            path: 'product/games/word-tiles/word-tiles-shared/src/word-tiles-lexicon-enable-data.ts',
             text: "'coach','coached','coaches'",
           },
         ],

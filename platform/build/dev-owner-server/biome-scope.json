@@ -1,11 +1,11 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-rename-sync.grit": [
-    "!**/pkgs/dev-owner-server-ts/src/dev-owner*.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-rename-sync.grit": [
+    "!**/platform/build/dev-owner-server/src/dev-owner*.ts"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
-    "!**/pkgs/dev-owner-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/build/dev-owner-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/dev-owner-server-ts/src/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/build/dev-owner-server/src/**/*.{ts,tsx}"
   ]
 }

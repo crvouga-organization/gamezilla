@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { endpointOwners } from './numberlink-path-validation';
 import { lockOwner, waypointAllows } from './numberlink-special-tiles';
 import {

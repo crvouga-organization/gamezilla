@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { jsonField, jsonString, requiredString } from '../scripts/json-fields';
 import { dependencyNames } from './check-layout';
 import type {
@@ -142,7 +142,10 @@ function main(root: string) {
   if (!validation.ok)
     throw new Error(validation.errors.map((issue) => issue.message).join('\n'));
   checkImports(root, registry);
-  const file = join(root, 'libs/tools-harness-ts/reorg/registry.json');
+  const file = join(
+    root,
+    'platform/build/workspace-cli-harness/reorg/registry.json'
+  );
   const formatted = execFileSync(
     process.execPath,
     ['run', 'biome', 'format', `--stdin-file-path=${file}`],

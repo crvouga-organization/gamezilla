@@ -1,7 +1,7 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import fc from 'fast-check';
 
 setDefaultTimeout(30_000);

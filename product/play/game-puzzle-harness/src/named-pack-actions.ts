@@ -1,5 +1,5 @@
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import {
   createDraftFor,
   currentContentEditor,

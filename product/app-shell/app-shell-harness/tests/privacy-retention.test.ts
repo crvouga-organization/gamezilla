@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { fixtureRecovery } from '@libs/runtime-harness-ts/privacy-retention';
+import { fixtureRecovery } from '@product/app-shell-harness/privacy-retention';
 
 test('simultaneous privacy fixtures only restore their own separately held receipt', async () => {
   const first = { generation: 'first' };

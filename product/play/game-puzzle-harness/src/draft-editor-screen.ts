@@ -1,11 +1,11 @@
 import {
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
+} from '@product/game-puzzle-shared/content-library';
 import {
   type ContentDraft,
   contentBody,
-} from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-types';
 import { contentClient, currentContentEditor } from './content-actions';
 import {
   openContentPlace,

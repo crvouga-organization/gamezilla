@@ -1,5 +1,5 @@
-import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
+import type { RunResult } from '@platform/sql-client-shared/interface';
+import type { Value } from '@platform/sql-shared/sql';
 
 export type SqlWire = {
   readonly sql: string;

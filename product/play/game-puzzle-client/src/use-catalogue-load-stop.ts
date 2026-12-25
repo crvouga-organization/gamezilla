@@ -1,5 +1,5 @@
-import { stopCatalogueLoad } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-mutations';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { stopCatalogueLoad } from '@product/puzzle-import-shared/catalogue-load-mutations';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 export function useCatalogueLoadStop<

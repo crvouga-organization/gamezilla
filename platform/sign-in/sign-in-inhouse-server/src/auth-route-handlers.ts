@@ -1,4 +1,4 @@
-import { AUTH_SET_TOKEN_HEADER } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import { AUTH_SET_TOKEN_HEADER } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { Context } from 'hono';
 import type { AuthAppCtx, CreateAuthAppDeps } from './create-auth-app-types';
 import { whileHoldingUser } from './held-user';

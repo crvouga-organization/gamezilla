@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { createOfflineHttp } from '@libs/app-root-client-ts/offline-network-http';
-import {
-  createOfflinePubSub,
-  createOfflineRoomTransport,
-} from '@libs/app-root-client-ts/offline-network-realtime';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { createOfflineHttp } from '@product/app-root-client/offline-network-http';
+import {
+  createOfflinePubSub,
+  createOfflineRoomTransport,
+} from '@product/app-root-client/offline-network-realtime';
 import { silentOfflineLogger } from './offline-test-logger';
 
 const KEY = asKeyword('app.prefs/work-offline');

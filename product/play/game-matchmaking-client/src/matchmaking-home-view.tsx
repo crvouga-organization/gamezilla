@@ -1,23 +1,23 @@
-import {
-  type PlayStakes,
-  stakesOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import {
-  GameSetupMode,
-  useSetupGameName,
-} from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { Allowance } from '@platform/ui-semantic-client/semantic-state';
+import {
+  type PlayStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
+import { PlayConditions } from '@product/game-ui-client/game-subject';
+import {
+  GameSetupMode,
+  useSetupGameName,
+} from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';

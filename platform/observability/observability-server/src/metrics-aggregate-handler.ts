@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createDeltaJsonMetricExporter } from '@platform/observability-runtime-shared/worker-exporters';
 import {
   aggregateStateEntries,
   buildAggregateOtlpExport,

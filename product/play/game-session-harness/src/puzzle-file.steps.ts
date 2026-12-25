@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { finishSavingChosenPuzzleFile } from './puzzle-file-actions';
 import { inspectPuzzleImport } from './puzzle-import-ui';
 

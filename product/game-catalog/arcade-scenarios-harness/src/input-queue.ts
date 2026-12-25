@@ -1,6 +1,6 @@
-import { anyPick, chosen } from '@libs/game-scenarios-harness-ts/draws';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { anyPick, chosen } from '@product/game-scenarios-harness/draws';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import type { AcceptedInputs, QueuedInput, Refusal } from './accepted-inputs';
 import { countedInputs, objectionsTo, waitingInputs } from './accepted-inputs';
 

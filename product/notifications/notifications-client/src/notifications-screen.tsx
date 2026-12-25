@@ -1,9 +1,9 @@
-import type { NotificationFilter } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { NotificationFilter } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
 import {

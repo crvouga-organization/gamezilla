@@ -1,26 +1,26 @@
-import { decidePuzzlePlacement } from '@libs/game-puzzle-shared-ts/pick-state';
-import {
-  PUZZLE_PLAY_STATUS,
-  PuzzlePlayAttr,
-  type PuzzlePlayStatus,
-} from '@libs/game-puzzle-shared-ts/play-attr';
-import { ClearPuzzlePlay } from '@libs/game-puzzle-shared-ts/play-messages';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
-import { LINKED_PUZZLE_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { useUnlock } from '@libs/permissions-client-ts/unlock';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import {
-  useSpaceRoomDispatch,
-  useSpaceRoomSelector,
-  useSpaceRoomStatusField,
-} from '@libs/spaces-client-ts/use-space-room-selector';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
   usePathname,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { decidePuzzlePlacement } from '@product/game-puzzle-shared/pick-state';
+import {
+  PUZZLE_PLAY_STATUS,
+  PuzzlePlayAttr,
+  type PuzzlePlayStatus,
+} from '@product/game-puzzle-shared/play-attr';
+import { ClearPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
+import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
+import { useUnlock } from '@product/permissions-client/unlock';
+import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import {
+  useSpaceRoomDispatch,
+  useSpaceRoomSelector,
+  useSpaceRoomStatusField,
+} from '@product/spaces-client/use-space-room-selector';
 import {
   type Accessor,
   createEffect,

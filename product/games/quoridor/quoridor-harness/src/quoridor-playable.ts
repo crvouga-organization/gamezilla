@@ -1,9 +1,9 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import {
   quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
-} from '@libs/quoridor-shared-ts/quoridor-game';
+} from '@product/quoridor-shared/quoridor-game';
 
 const CLASSIC_VICTORY = [
   'e2',

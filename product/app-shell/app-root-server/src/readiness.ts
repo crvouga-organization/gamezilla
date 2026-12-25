@@ -1,7 +1,7 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;

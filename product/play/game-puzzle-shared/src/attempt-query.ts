@@ -1,13 +1,13 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { assert } from '@platform/assert-shared/singleton';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   DEFAULT_QUERY_LIMIT,
   type QueryCtx,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';

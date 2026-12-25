@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SpaceMemberRow } from '@libs/spaces-client-ts/space-member-roster-view';
-import { SpaceMemberRosterView } from '@libs/spaces-client-ts/space-member-roster-view';
-import type { SpacePerson } from '@libs/spaces-client-ts/space-person-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SpaceMemberRow } from '@product/spaces-client/space-member-roster-view';
+import { SpaceMemberRosterView } from '@product/spaces-client/space-member-roster-view';
+import type { SpacePerson } from '@product/spaces-client/space-person-view';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

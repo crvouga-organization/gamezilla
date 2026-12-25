@@ -1,7 +1,7 @@
-import type { SpaceRoomConnectionBootstrap } from '@libs/spaces-device-shared-ts/space-room-connection-bootstrap';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { plainDeepEqual } from '@pkgs/room-root-shared-ts/plain-deep-equal';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { Logger } from '@platform/logger-shared/logger';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import {
   type Accessor,
   createEffect,

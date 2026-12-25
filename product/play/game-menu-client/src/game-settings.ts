@@ -1,9 +1,9 @@
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import {
   defineScreenPlaces,
   placeBehind,
   type ScreenPlaces,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 import type { JSX } from '@solidjs/web';
 import type { GamePreferencesTarget } from './game-preferences';
 

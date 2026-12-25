@@ -1,6 +1,6 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { Random } from '@platform/uuid-shared/create-id';
 import type { JSX } from '@solidjs/web';
 import { createContext, useContext } from 'solid-js';
 

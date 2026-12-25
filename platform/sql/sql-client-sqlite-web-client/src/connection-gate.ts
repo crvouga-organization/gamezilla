@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 import type { WebSqlTransport } from './shared-worker-transport';
 import { discardWarmSqliteWorker } from './spawn-sqlite-worker';
 

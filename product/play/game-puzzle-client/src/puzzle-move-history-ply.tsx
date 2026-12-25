@@ -1,8 +1,11 @@
-import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Notation, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Activate } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Notation,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

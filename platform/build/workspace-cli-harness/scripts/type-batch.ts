@@ -13,7 +13,7 @@ import {
 } from './type-batch-plan';
 import { type TypeProgram, typePrograms } from './type-batch-programs';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const COMPILER = join(ROOT, 'node_modules/.bin/tsc');
 const EVERY_PACKAGE = '--all';
 const MAX_THREADS = 8;

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SimulationInputTiming } from '@libs/game-simulation-shared-ts/simulation-input-timing';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SimulationInputTiming } from '@product/game-simulation-shared/simulation-input-timing';
 import fc from 'fast-check';
 
 test('cumulative acknowledgments measure each sent input once and keep other seats independent', () => {

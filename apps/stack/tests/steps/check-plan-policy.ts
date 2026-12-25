@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
-import { validatePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
-import {
-  ACTION,
-  LIMIT,
-  PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
 import {
   decide,
   decideLimit,
   decideQuota,
   quotaWindowOf,
-} from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { validatePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
+import {
+  ACTION,
+  LIMIT,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
+import { PERMISSION_POLICY_VERSION } from '@product/permissions-shared/permission-policy';
 
 const DAY_MS = 86_400_000;
 

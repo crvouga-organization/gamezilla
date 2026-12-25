@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
+import { assert } from '@platform/assert-shared/singleton';
+import type { BattleshipShipOverlayItem } from '@product/game-board-ui-client/battleship-ships';
 import {
   CellGridBoard,
   CellGridLegend,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+} from '@product/game-board-ui-client/cell-grid-board';
 import { createMemo, Show } from 'solid-js';
 import { BattleshipNavigableGrid } from './navigable-grid';
 import type { ShipDrag } from './navigable-grid/contact';

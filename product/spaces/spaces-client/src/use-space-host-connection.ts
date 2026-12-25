@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import { type Accessor, createMemo } from 'solid-js';
 import { useSpaceRoomSessionId } from './space-room-context';
 import { useConfirmedHostAbsence } from './use-confirmed-host-absence';

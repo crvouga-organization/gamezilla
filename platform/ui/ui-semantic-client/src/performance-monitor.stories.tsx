@@ -1,4 +1,4 @@
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { DismissibleBannerPortalProvider } from '@platform/ui-client/dismissible-top-banner';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { createJSXDecorator } from 'storybook-solidjs-vite';

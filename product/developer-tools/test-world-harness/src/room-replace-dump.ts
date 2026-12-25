@@ -1,12 +1,12 @@
-import type { HarnessCheckpointRoomDump } from '@pkgs/harness-console-shared-ts/checkpoint';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { parseRoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
-import type { CommandDedupOutcome } from '@pkgs/room-root-shared-ts/server-core-storage';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { parseRoomLiveState } from '@platform/room-shared/live-state';
+import type { CommandDedupOutcome } from '@platform/room-shared/server-core-storage';
 import {
   type LogEntry,
   ROOM_ERROR_TYPES,
   type RoomError,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import type { HarnessCheckpointRoomDump } from '@platform/test-console-shared/checkpoint';
 import type { HarnessRoomNode } from './composition';
 
 type RoomReplace = Parameters<HarnessRoomNode['replaceTopic']>[1];

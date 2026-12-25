@@ -1,4 +1,4 @@
-import type { ServiceBinding } from '@libs/app-root-shared-ts/env';
+import type { ServiceBinding } from '@product/app-root-shared/env';
 
 export const PLACED_ROUND_STATUS = 205;
 const PLACED_ROUND_URL = 'https://scheduled.internal/api/scheduled-round';

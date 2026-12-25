@@ -1,6 +1,9 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { launchState, reportLaunch } from '@pkgs/ui-recovery-client-ts/opening';
+import type { Timers } from '@platform/clock-shared/types';
+import {
+  launchState,
+  reportLaunch,
+} from '@platform/ui-recovery-client/opening';
+import { PRODUCT_NAME } from '@product/product-identity-shared/identity-values';
 
 export const STARTUP_SLOW_MS = 8_000;
 export const STARTUP_AUTO_RELOAD_MS = 20_000;

@@ -1,15 +1,15 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   DATA_TABLE_ROW_HEIGHT,
   DATA_TABLE_SELECTION_COL_WIDTH,
-} from '@pkgs/ui-devtools-shared-ts/data-table-metrics';
+} from '@platform/ui-devtools-shared/data-table-metrics';
 import type {
   DataTableColumn,
   DataTableColumnAlign,
   DataTableDensity,
-} from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import { Membership } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-devtools-shared/data-table-types';
+import { Membership } from '@platform/ui-semantic-client/semantic-selection';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';

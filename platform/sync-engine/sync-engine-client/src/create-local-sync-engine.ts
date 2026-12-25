@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { EngineBlobRuntime } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import {
   type ResolvedLocalSyncEngineOptions,
   resolveMutationRegistry,
@@ -23,8 +23,8 @@ import {
 } from './local-sync-engine-services';
 import { createTableChangeBus } from './table-change-bus';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
-import '@pkgs/sync-engine-shared-ts/tiger-invariants';
-import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
+import '@platform/sync-engine-shared/tiger-invariants';
+import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';

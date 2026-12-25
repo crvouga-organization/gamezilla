@@ -1,19 +1,19 @@
-import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
-import { readMutationPermissionSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
+import { contentRulesIn } from '@product/moderation-shared/mutation-content';
+import { readMutationPermissionSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import { removeItem, violatesPolicy } from './report-removal';
 import { reportEvidence, reportReason, reportTarget } from './report-target';
 
 export type { ReportReason } from './report-target';
 
-import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { lockOwners } from '@platform/matchmaking-sql-shared/owner-repository';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { requireFriendsUseInSnapshot } from './friends-actor';
 import { FRIENDS_SELF } from './friends-mutation-codes';

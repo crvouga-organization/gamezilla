@@ -1,18 +1,18 @@
 import { createHash } from 'node:crypto';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   readObjectBytes,
   readUtf8,
   writeUtf8,
-} from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   adaptEmulatesPostgresAsPool,
   SqlClientImplEmulatesPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 const HARNESS_EMULATES_POSTGRES_SEED_VERSION = 3;
 

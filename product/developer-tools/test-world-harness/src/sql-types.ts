@@ -1,5 +1,5 @@
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { createCounter } from './process-state';
 
 export type HarnessSql = {

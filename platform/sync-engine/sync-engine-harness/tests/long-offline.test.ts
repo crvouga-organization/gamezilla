@@ -3,13 +3,13 @@ import {
   abstractStepViolations,
   emptyAbstractMemory,
   observeAbstractState,
-} from '@pkgs/sync-engine-harness-ts/abstract-state';
-import { FAULT_PROFILES } from '@pkgs/sync-engine-harness-ts/fault-profiles';
-import { runUnderFaultProfile } from '@pkgs/sync-engine-harness-ts/fault-sweep';
-import { DAY_MS } from '@pkgs/sync-engine-harness-ts/long-offline-model';
-import { openDevices } from '@pkgs/sync-engine-harness-ts/offline-sweep';
-import { performWorkloadStep } from '@pkgs/sync-engine-harness-ts/offline-workload';
-import { online } from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/abstract-state';
+import { FAULT_PROFILES } from '@platform/sync-engine-harness/fault-profiles';
+import { runUnderFaultProfile } from '@platform/sync-engine-harness/fault-sweep';
+import { DAY_MS } from '@platform/sync-engine-harness/long-offline-model';
+import { openDevices } from '@platform/sync-engine-harness/offline-sweep';
+import { performWorkloadStep } from '@platform/sync-engine-harness/offline-workload';
+import { online } from '@platform/sync-engine-harness/regression-actions';
 import {
   auth,
   crash,
@@ -17,8 +17,8 @@ import {
   restart,
   restartWithSchema,
   serverPrune,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import { queuedEdits } from '@pkgs/sync-engine-harness-ts/sync-observations';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
+import { queuedEdits } from '@platform/sync-engine-harness/sync-observations';
 
 const DEVICES = ['phone', 'laptop'] as const;
 

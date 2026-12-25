@@ -1,5 +1,5 @@
 {
-  "name": "@libs/game-session-formal-harness-ts",
+  "name": "@product/game-session-formal-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,13 +10,13 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*"
+    "@platform/room-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

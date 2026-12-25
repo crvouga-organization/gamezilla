@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { actorUi } from '@libs/harness-ts/actor-ui';
+import { BATTLESHIP_HARNESS_GAME } from '@product/battleship-harness/battleship-harness-game';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { actorUi } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 import { openReplay } from './open-replay';
 

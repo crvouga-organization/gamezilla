@@ -1,29 +1,32 @@
 import {
   defaultMatchChoice,
   matchChoiceOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { timeControlKey } from '@libs/game-matchmaking-shared-ts/time-control';
+} from '@product/game-matchmaking-shared/match-choice';
+import { timeControlKey } from '@product/game-matchmaking-shared/time-control';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
   waitForActorRestart,
-} from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import {
   chooseGameMode,
   gameFamilyOf,
   gameTile,
   setUpGameMode,
-} from '@libs/harness-ts/game-tiles';
-import type { HarnessActor, ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/game-tiles';
+import type {
+  HarnessActor,
+  ProductHarness,
+} from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import {
   forgetMultiplayerReply,
   sendMultiplayerCommand,

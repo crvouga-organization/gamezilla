@@ -8,7 +8,7 @@ const menuChoices = readFileSync(
 
 // regression: game-menu-deferred-chunk
 test('puzzle pack screens load apart from the game menu', () => {
-  const experience = '@libs/game-puzzle-client-ts/content-experience';
+  const experience = '@product/game-puzzle-client/content-experience';
   expect(menuChoices).not.toMatch(
     new RegExp(
       String.raw`import\s*\{[^}]*ContentExperience[^}]*\}\s*from\s*['"]${experience}['"]`

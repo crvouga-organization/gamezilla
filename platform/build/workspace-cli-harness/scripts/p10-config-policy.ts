@@ -255,10 +255,12 @@ export const P10_ENFORCEMENT_FILES: readonly string[] = [
   ]
     .join(' ')
     .split(' ')
-    .map((name) => `libs/tools-harness-ts/scripts/p10-${name}.ts`),
+    .map(
+      (name) => `platform/build/workspace-cli-harness/scripts/p10-${name}.ts`
+    ),
   ...DBC_ENFORCEMENT_FILES,
-  'libs/tools-harness-ts/scripts/lint-package.ts',
-  'libs/tools-harness-ts/p10-coverage.json',
+  'platform/build/workspace-cli-harness/scripts/lint-package.ts',
+  'platform/build/workspace-cli-harness/p10-coverage.json',
   'biome.json',
   'oxlint.config.mts',
   'tsconfig.base.json',
@@ -280,7 +282,7 @@ export function wiringViolations(lintPackageSource: string): string[] {
     ([pattern, min]) => (lintPackageSource.match(pattern)?.length ?? 0) < min
   ).map(
     ([, , label]) =>
-      `libs/tools-harness-ts/scripts/lint-package.ts: missing ${label}`
+      `platform/build/workspace-cli-harness/scripts/lint-package.ts: missing ${label}`
   );
 }
 
@@ -305,11 +307,10 @@ function biomeScope(config: Json, linter: Json): string[] {
         '!!**/.turbo',
         '!!**/.cache',
         '!**/*.lock',
-        '!libs/app-root-shared-ts/locales/*/messages.ts',
-        '!apps/product-ts/public/sql-workers/**/*.js',
-        '!apps/harness-ts/public/sql-workers/**/*.js',
+        '!product/app-shell/app-root-shared/locales/*/messages.ts',
+        '!apps/stack/public/sql-workers/**/*.js',
+        '!apps/developer-console/public/sql-workers/**/*.js',
         '!qa',
-        '!!pkgs/postgres/.postgres',
       ]) ||
     JSON.stringify(linter['includes']) !==
       JSON.stringify([
@@ -318,10 +319,9 @@ function biomeScope(config: Json, linter: Json): string[] {
         '!**/babel.config.js',
         '!**/lingui.config.*',
         '!**/*.html',
-        '!apps/product-client-ts/public/sql-workers/**/*.js',
-        '!apps/product-ts/public/sql-workers/**/*.js',
-        '!apps/harness-ts/public/sql-workers/**/*.js',
-        '!pkgs/babel-plugins/**',
+        '!apps/client/public/sql-workers/**/*.js',
+        '!apps/stack/public/sql-workers/**/*.js',
+        '!apps/developer-console/public/sql-workers/**/*.js',
       ])
   )
     return ['biome.json: review changes to file selection'];

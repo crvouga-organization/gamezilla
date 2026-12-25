@@ -1,18 +1,18 @@
 {
-  "name": "@pkgs/ndjson-harness-ts",
+  "name": "@platform/ndjson-harness",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {},
   "devDependencies": {
-    "@pkgs/ndjson-client-ts": "workspace:*",
-    "@pkgs/ndjson-server-ts": "workspace:*",
-    "@pkgs/ndjson-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/ndjson-client": "workspace:*",
+    "@platform/ndjson-server": "workspace:*",
+    "@platform/ndjson-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-deletion-consumers';
-import { deletedIdentity } from '@libs/auth-shared-ts/account-privacy';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { registerAccountDeletionConsumers } from '@product/auth-shared/account-deletion-consumers';
+import { deletedIdentity } from '@product/auth-shared/account-privacy';
 
 const vendorUsers = defineTable({
   domain: 'vendor',

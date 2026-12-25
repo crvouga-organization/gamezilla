@@ -4,11 +4,11 @@ import ts from 'typescript';
 import { tiers } from './tsconfig-lists';
 import { repositoryWorkspace } from './workspace-model';
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 const workspace = repositoryWorkspace();
 const ambientSources = new Set([
-  join(root, 'pkgs/ts-reset-shared-ts/src/ts-reset.ts'),
-  join(root, 'pkgs/ui-root-client-ts/src/lingui-augmentation.ts'),
+  join(root, 'platform/std/ts-reset-shared/src/ts-reset.ts'),
+  join(root, 'platform/ui/ui-client/src/lingui-augmentation.ts'),
 ]);
 
 function nearestProject(source: string): string | undefined {
@@ -29,7 +29,7 @@ function isClientSource(file: string): boolean {
 
 // regression: storybook-docgen-loads-repository-project
 test('Pong board metadata uses its source project instead of every repository test', () => {
-  const board = 'libs/pong-client-ts/src/pong-board.tsx';
+  const board = 'product/games/pong/pong-client/src/pong-board.tsx';
   expect(nearestProject(board)).toBe(tierProject(board));
 });
 

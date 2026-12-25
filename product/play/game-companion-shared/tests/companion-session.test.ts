@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type {
   CompanionRemark,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import { NEW_MEMORY } from '../src/companion-conversation';
 import { createCompanionDialogue } from '../src/companion-dialogue';
 import { CompanionSession, type MoveContext } from '../src/companion-session';

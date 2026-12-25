@@ -1,4 +1,4 @@
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import type { BrandArtifact } from './brand-artifacts.ts';
 import { renderBrandMark } from './brand-mark.ts';
 
@@ -39,15 +39,15 @@ function renderXcconfig(identity: ProductIdentity): string {
 
 export const APPLE_BRAND_ARTIFACTS: readonly BrandArtifact[] = [
   {
-    path: 'apps/product-client-swift/src/assets.xcassets/brand-mark.imageset/mark.svg',
+    path: 'apps/client-swift/src/assets.xcassets/brand-mark.imageset/mark.svg',
     render: renderBrandMark,
   },
   {
-    path: 'apps/product-client-swift/src/product-identity.generated.swift',
+    path: 'apps/client-swift/src/product-identity.generated.swift',
     render: renderSwift,
   },
   {
-    path: 'apps/product-client-swift/config/product-identity.generated.xcconfig',
+    path: 'apps/client-swift/config/product-identity.generated.xcconfig',
     render: renderXcconfig,
   },
 ];

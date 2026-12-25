@@ -1,14 +1,14 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Preferences } from '@pkgs/design-system-client-ts/preferences';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Preferences } from '@platform/design-system-client/preferences';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Topics } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

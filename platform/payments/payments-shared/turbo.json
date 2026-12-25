@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/logger-shared-ts#src"]
+      "dependsOn": ["@platform/logger-shared#src"]
     }
   }
 }

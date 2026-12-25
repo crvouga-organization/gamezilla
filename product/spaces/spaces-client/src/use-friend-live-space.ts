@@ -1,6 +1,6 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import { type Accessor, createMemo } from 'solid-js';
 import { useOnlineSpaceIds } from './use-online-space-ids';
 

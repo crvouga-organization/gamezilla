@@ -1,4 +1,4 @@
-import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
+import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
 import { createMemo, createSignal } from 'solid-js';
 import type { useProductHarnessSnapshots } from './use-product-harness-snapshots';
 

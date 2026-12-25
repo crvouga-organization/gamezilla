@@ -1,5 +1,5 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncBootDeps } from './boot-deps';
 import type { BootRuntime } from './boot-parts';
 import {

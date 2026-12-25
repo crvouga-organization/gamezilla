@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { PongConfig } from './pong-config';
 import type { PongState } from './pong-state';
 

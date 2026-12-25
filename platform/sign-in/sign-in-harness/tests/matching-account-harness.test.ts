@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import {
-  accountsOnRecord,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-inhouse-harness-ts/reads';
-import {
   confirmPendingLink,
   declinePendingLink,
   signIn,
-} from '@pkgs/auth-root-harness-ts/sign-in-actions';
-import { appleConsentRevoked } from '@pkgs/auth-root-harness-ts/sign-in-events';
-import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
+} from '@platform/sign-in-harness/sign-in-actions';
+import { appleConsentRevoked } from '@platform/sign-in-harness/sign-in-events';
+import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
+import {
+  accountsOnRecord,
+  lastOutcome,
+  signedInUser,
+} from '@platform/sign-in-inhouse-harness/reads';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 const BOOT_TIMEOUT_MS = 30_000;
 const PHONE = 'c0';

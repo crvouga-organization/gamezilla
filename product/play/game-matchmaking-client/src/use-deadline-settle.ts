@@ -1,14 +1,14 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import {
   useOptionalVisibilityPort,
   useTimers,
   type VisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { stayedPeople } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { multiplayerSettleDue } from './multiplayer-settle-due';
 import { useClockResume } from './use-offline-since';

@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
   moveSokobanWorker,
   playedPosition,
   redoSokobanMove,
   undoSokobanMove,
-} from '@libs/sokoban-harness-ts/sokoban-play';
+} from '@product/sokoban-harness/sokoban-play';
 import {
   closeSokobanResult,
   reopenSokobanSolution,
   reviewSokobanSolution,
-} from '@libs/sokoban-harness-ts/sokoban-review';
-import { playView } from '@libs/sokoban-harness-ts/sokoban-screen';
-import { startStarterPuzzle } from '@libs/sokoban-harness-ts/sokoban-starter';
-import type { SokobanHarness } from '@libs/sokoban-harness-ts/sokoban-system';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+} from '@product/sokoban-harness/sokoban-review';
+import { playView } from '@product/sokoban-harness/sokoban-screen';
+import { startStarterPuzzle } from '@product/sokoban-harness/sokoban-starter';
+import type { SokobanHarness } from '@product/sokoban-harness/sokoban-system';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
 import { screen } from '@solidjs/testing-library';
 
 const device = 'alice:phone';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readAnnotationDom } from '@pkgs/chess-board-root-harness-ts/annotation-dom';
+import { readAnnotationDom } from '@product/chess-board-harness/annotation-dom';
 
 function hostWithHighlight(token: string, color: string) {
   const host = document.createElement('div');

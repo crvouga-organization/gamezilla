@@ -1,17 +1,17 @@
-import type { Friend } from '@libs/friends-shared-ts/friends-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import type { PageAction } from '@platform/ui-semantic-client/semantic-page';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Empty,
   Failure,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import type { Friend } from '@product/friends-shared/friends-types';
+import { Handles } from '@product/test-ids-shared/handles';
+import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendUserRow } from './friend-user-row';

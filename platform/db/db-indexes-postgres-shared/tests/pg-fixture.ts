@@ -1,5 +1,5 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 
 function isRow<T extends Record<string, unknown>>(
   row: Record<string, unknown>

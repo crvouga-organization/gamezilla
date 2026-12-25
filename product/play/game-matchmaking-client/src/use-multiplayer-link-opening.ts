@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { LINKED_MULTIPLAYER_PARAM } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
-import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
-import { useStartSpace } from '@libs/spaces-client-ts/use-start-space';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useTimers } from '@platform/clock-client/solid';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
+import { spaceGameHref } from '@product/spaces-client/space-routes';
+import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
+import { useStartSpace } from '@product/spaces-client/use-start-space';
 import {
   type Accessor,
   createEffect,

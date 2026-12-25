@@ -1,5 +1,5 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

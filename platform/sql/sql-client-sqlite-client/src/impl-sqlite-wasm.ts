@@ -1,12 +1,12 @@
 // @io-wall-ok dynamic
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { applySqliteConnectionPragmas } from '@pkgs/sql-client-sqlite-root-shared-ts/connection-pragmas';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { applySqliteConnectionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import type { BindableValue } from '@sqlite.org/sqlite-wasm';
 
@@ -136,7 +136,7 @@ function parseRowList<Row>(rows: unknown[]): Row[] {
   return rows;
 }
 
-import { createSerializedSqliteClient } from '@pkgs/sql-client-sqlite-root-shared-ts/serialized-sqlite-client';
+import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 
 export class SqlClientImplSqliteWasm implements SqlClient {
   private readonly connection: SqlClient = {

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { asKeyword, asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import { decodePersistedRecord } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword, asKeywordRecord } from '@platform/keyword-shared/keyword';
+import { decodePersistedRecord } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   booleanKvCodec,
   enumKvCodec,
   jsonKvCodec,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@platform/kv-shared/kv-state-codec';
 
 const VALUE_ATTR = asKeyword('ui.prefs/value');
 const ROW_KEY = asKeyword('ui.prefs/test-row');

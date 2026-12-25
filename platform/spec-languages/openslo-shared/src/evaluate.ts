@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Objective, Operator, Sli, Slo } from './model';
 import type { WindowBounds } from './window';
 import { parseDuration, windowBounds, withinBounds } from './window';

@@ -1,9 +1,9 @@
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import {
   readWorkspaces,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import * as z from 'zod';
 
 export const DEFECT_KINDS = [

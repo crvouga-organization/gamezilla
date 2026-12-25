@@ -1,17 +1,17 @@
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { canonicalPosition } from '@libs/chess-study-client-ts/study-pgn';
 import { t } from '@lingui/core/macro';
-import { ChessSetupBoard } from '@pkgs/chess-board-root-client-ts/position';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { ChessSetupBoard } from '@product/chess-board-client/position';
 import {
   type FenFields,
   fenConsistencyError,
   serializeFen,
-} from '@pkgs/chess-rules-shared-ts/fen';
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/chess-rules-shared/fen';
+import { isSquare } from '@product/chess-rules-shared/squares';
+import { START } from '@product/chess-study-client/study-lines';
+import { canonicalPosition } from '@product/chess-study-client/study-pgn';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';

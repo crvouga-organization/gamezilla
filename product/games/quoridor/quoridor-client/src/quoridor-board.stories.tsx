@@ -1,19 +1,19 @@
-import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
+} from '@product/game-session-client/game-frame-table.example';
 import {
   decodeQuoridor,
   encodeQuoridor,
   playQuoridor,
   replayQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { chooseQuoridorAction } from '@libs/quoridor-shared-ts/quoridor-bot';
-import { trialStart } from '@libs/quoridor-shared-ts/quoridor-training';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/quoridor-shared/quoridor';
+import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
+import { trialStart } from '@product/quoridor-shared/quoridor-training';
 import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

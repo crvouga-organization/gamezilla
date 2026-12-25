@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 const word = 1n << 32n;
 const pack = [...'CDSH'].flatMap((suit) =>

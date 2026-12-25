@@ -1,5 +1,5 @@
 {
-  "name": "@libs/exploratory-self-test-harness-ts",
+  "name": "@product/exploratory-self-test-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,25 +7,25 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/exploratory-findings-server-ts": "workspace:*",
-    "@libs/exploratory-testing-harness-ts": "workspace:*",
-    "@libs/scenario-catalog-harness-ts": "workspace:*",
-    "@libs/scenario-player-harness-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
-    "@pkgs/outbox-formal-harness-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/outbox-formal-harness": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@product/exploratory-findings-server": "workspace:*",
+    "@product/exploratory-testing-harness": "workspace:*",
+    "@product/scenario-catalog-harness": "workspace:*",
+    "@product/scenario-player-harness": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

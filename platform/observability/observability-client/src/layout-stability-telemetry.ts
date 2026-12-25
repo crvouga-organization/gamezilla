@@ -1,5 +1,5 @@
-import type { LayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { recordLayoutObservation } from '@pkgs/observability-root-shared-ts/web-vital';
+import type { LayoutStabilityMonitor } from '@platform/layout-stability-shared/layout-stability';
+import { recordLayoutObservation } from '@platform/observability-shared/web-vital';
 
 const TEST_ID = /#\S*/g;
 

@@ -2,8 +2,8 @@ import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
-import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
+} from '@platform/sounds-shared/ports';
+import { chessBoardSoundNameForUrl } from '@platform/sounds-shared/sound-evidence';
 import { type Accessor, createSignal } from 'solid-js';
 
 const IDLE: AudioPlayerStatus = {

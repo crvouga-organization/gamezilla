@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { TtsAudioFormat } from './tts-types';
 import type { Voice, VoiceSettings } from './tts-voice';
 

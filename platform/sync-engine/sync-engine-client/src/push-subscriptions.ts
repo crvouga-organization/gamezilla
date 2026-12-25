@@ -1,19 +1,16 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { compareCheckpoint } from '@pkgs/sync-engine-shared-ts/push-applied';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { compareCheckpoint } from '@platform/sync-engine-shared/push-applied';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { subscribeTables } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { PushMessage, QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { subscribeTables } from '@platform/sync-engine-shared/topic-map';
+import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
 import type { MergeApplierDeps } from './merge';
 import { movedPast } from './scope-progress';
 import type { SubscriptionRuntime } from './subscription-runtime';

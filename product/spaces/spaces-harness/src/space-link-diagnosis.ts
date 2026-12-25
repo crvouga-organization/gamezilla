@@ -1,7 +1,7 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { spaceByLink } from '@libs/spaces-shared-ts/space-by-link-query';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { scopeHash } from '@pkgs/sync-engine-shared-ts/canonical';
+import sql from '@platform/sql-shared/sql';
+import { scopeHash } from '@platform/sync-engine-shared/canonical';
+import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export async function describeSpaceLinkOpening(
   s: ProductHarness,

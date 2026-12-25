@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
-import { SqlClientWithPubSub } from '@pkgs/sql-client-root-shared-ts/impl-with-pub-sub';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { SqlClientImplAgnostic } from '@platform/sql-client-shared/impl-agnostic';
+import { SqlClientWithPubSub } from '@platform/sql-client-shared/impl-with-pub-sub';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 function observed(client: SqlClient, drop?: string) {

@@ -1,11 +1,11 @@
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import { crash } from '@platform/assert-shared/crash';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   encodeFrame,
   type HubFrame,
   parseClientFrame,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
 
 export type HubStore = {
   get(key: string): Promise<unknown>;

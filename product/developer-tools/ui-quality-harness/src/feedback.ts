@@ -2,19 +2,19 @@ import type {
   DecodedPromptBank,
   ManifestDefectBank,
   ManifestPromptBank,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import {
   decodeFloat32Base64,
   l2Normalize,
   UICLIP_LOGIT_SCALE,
-} from '@pkgs/experience-coverage-harness-ts/scoring';
-import type { SlidingWindowPlan } from '@pkgs/ui-quality-shared-ts/preprocess';
+} from '@product/experience-coverage-harness/scoring';
+import type { SlidingWindowPlan } from '@product/ui-quality-shared/preprocess';
 import type {
   DefectFeedbackItem,
   DomElementBox,
   HighlightedElement,
   PatchHotspot,
-} from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/types';
 import { CLIP_DIMS } from './transformer-ops';
 
 export type {

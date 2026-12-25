@@ -1,4 +1,4 @@
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { openPong, recordPong } from '../pong-overhaul/evidence';

@@ -7,23 +7,23 @@ import {
   pairOf,
   refusal,
   resignedBySecond,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { defaultMatchChoice } from '@product/game-matchmaking-shared/match-choice';
 import {
   signInWithGoogle,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { otherDevice as otherDeviceName } from '@libs/harness-ts/other-device';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/auth-actions';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { otherDevice as otherDeviceName } from '@product/test-world-harness/other-device';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import {
   type HarnessWorld,
   isScenarioGuest,
-} from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { gameOf, turnGameOf } from './game-world';
 

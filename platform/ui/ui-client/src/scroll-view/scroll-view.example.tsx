@@ -1,4 +1,4 @@
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { ScrollView } from '@platform/ui-client/scroll-view';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

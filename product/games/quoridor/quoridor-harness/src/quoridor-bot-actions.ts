@@ -1,6 +1,5 @@
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { configureGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { configureGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   decodeQuoridor,
   pawnMoves,
@@ -8,7 +7,8 @@ import {
   type QuoridorMode,
   quoridorCellName,
   quoridorGoal,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { establishQuoridor } from './quoridor-actions';
 
 const PLAYER = 'alice';

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/hearts-shared-ts",
+  "name": "@product/hearts-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,25 +10,25 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "game": "hearts",
   "language": "typescript"
 }

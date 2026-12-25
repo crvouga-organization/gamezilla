@@ -1,4 +1,4 @@
-import { useShownChoice } from '@pkgs/clock-client-ts/solid';
+import { useShownChoice } from '@platform/clock-client/solid';
 import type { JSX } from '@solidjs/web';
 import { children, createMemo, Show } from 'solid-js';
 import { ActionBar } from '../action-bar/index';

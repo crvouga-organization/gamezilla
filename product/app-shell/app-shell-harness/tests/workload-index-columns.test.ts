@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
-import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
-import { runMigrateIndexReconcile } from '@libs/runtime-server-ts/run-migrate-index-reconcile';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
-import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { HarnessDb } from '@platform/db-indexes-harness/db';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
+import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@platform/db-schema-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { extractAppWorkload } from '@product/app-shell-server/app-workload';
+import { runMigrateIndexReconcile } from '@product/app-shell-server/run-migrate-index-reconcile';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 test('fresh database workload reconciliation uses only declared columns', async () => {
   const schema = appSchema.snapshot();

@@ -1,15 +1,15 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { CHESS_BOARD_TARGET } from '@product/chess-board-harness/chess-board';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import type {
   HarnessGame,
   TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/harness-game';
 import {
   isSimulationHarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { CHESS_BOARD_TARGET } from '@pkgs/chess-board-root-harness-ts/chess-board';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@product/game-session-harness/harness-game';
 import { tableTarget } from './table-target';
 
 function playsInTurns(game: HarnessGame): game is TurnHarnessGame {

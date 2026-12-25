@@ -1,25 +1,25 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
+import { assert } from '@platform/assert-shared/singleton';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { Message } from '@platform/message-shared/message';
+import { isMessageEnvelope } from '@platform/message-shared/message';
 import type {
   ClientRoomStorage,
   QueuedCommand,
-} from '@pkgs/room-root-shared-ts/core-storage';
+} from '@platform/room-shared/core-storage';
 import {
   parseRoomLiveState,
   type RoomLiveState,
   roomLiveState,
-} from '@pkgs/room-root-shared-ts/live-state';
+} from '@platform/room-shared/live-state';
 import type {
   CommittedLogBlobs,
   CommittedLogManifest,
   SegmentedCommittedLog,
-} from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import { createSegmentedCommittedLog } from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/segmented-committed-log';
+import { createSegmentedCommittedLog } from '@platform/room-shared/segmented-committed-log';
+import type { LogEntry } from '@platform/room-shared/types';
 import { clientLiveStateKeyword, committedSegmentKeyword } from './keys';
 
 const Committed = createAttrNamespace('room', 'client', 'committed');

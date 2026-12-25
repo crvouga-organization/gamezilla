@@ -2,25 +2,25 @@
 import { describe, test } from 'bun:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   QuintBinding,
   TraceContext,
-} from '@pkgs/quint-shared-ts/registry';
-import { quintBinding, quintWorld } from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
+import { quintBinding, quintWorld } from '@platform/quint-shared/registry';
 import {
   describeStep,
   replayTrace,
   replayTraceTwice,
   untakenActions,
-} from '@pkgs/quint-shared-ts/replay';
+} from '@platform/quint-shared/replay';
 import {
   replayCover,
   replaySelection,
-} from '@pkgs/quint-shared-ts/replay-budget';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
-import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
-import { quintReplayBudget } from '@pkgs/quint-shared-ts/wall';
+} from '@platform/quint-shared/replay-budget';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
+import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
+import { quintReplayBudget } from '@platform/quint-shared/wall';
 import { registerModelChecks } from './model-checks';
 import type { RecordObligation } from './model-evidence';
 import { decide, modelEvidence } from './model-evidence';
@@ -55,7 +55,7 @@ export type RunModelOptions = {
 
 const REPLAYS_WRITER = join(
   import.meta.dirname,
-  '../../../libs/harness-ts/scripts/model-replays.ts'
+  '../../../../product/developer-tools/test-world-harness/scripts/model-replays.ts'
 );
 
 type Binding = QuintBinding<unknown>;
@@ -278,7 +278,7 @@ function registerPlanCheck(options: RunModelOptions, actual: ReplayPlan): void {
     if (Bun.deepEquals(planned, actual)) return;
     const model = basename(options.specPath, '.qnt');
     throw new Error(
-      `${options.specUri}: tests/quint/replays.json plans ${JSON.stringify(planned)} but the draw replays ${JSON.stringify(actual)} — run \`bun run --conditions=browser --conditions=development --preload=@pkgs/bun-test-solid-client-ts/register ${REPLAYS_WRITER} --write\` in the package (it sets "${model}"), then re-plan its specParts`
+      `${options.specUri}: tests/quint/replays.json plans ${JSON.stringify(planned)} but the draw replays ${JSON.stringify(actual)} — run \`bun run --conditions=browser --conditions=development --preload=@platform/bun-test-solid-client/register ${REPLAYS_WRITER} --write\` in the package (it sets "${model}"), then re-plan its specParts`
     );
   });
 }

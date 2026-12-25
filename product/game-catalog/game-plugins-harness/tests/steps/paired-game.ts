@@ -1,5 +1,5 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { isMultiplayerGame } from './memo-guards';
 
 export function pairedGame(w: HarnessWorld): MultiplayerGame {

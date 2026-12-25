@@ -1,9 +1,9 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   LoggerProvider,
   type LoggerProviderProps,
-} from '@pkgs/logger-client-ts/solid';
-import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@platform/logger-client/solid';
+import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

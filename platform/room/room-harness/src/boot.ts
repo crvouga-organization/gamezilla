@@ -1,15 +1,15 @@
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import type {
-  CatalogAction,
-  CatalogProperty,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import type {
+  CatalogAction,
+  CatalogProperty,
+} from '@platform/test-runtime-shared/effect';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { OpenRoomHarnessArgs } from './api';
 import type { RoomArgs } from './args';
 import { createRoomHarnessRuntime } from './create-room-harness';

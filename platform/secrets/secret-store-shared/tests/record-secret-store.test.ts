@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { createEnvSecretStore } from '@pkgs/secret-store-shared-ts/impl-env';
+import { createEnvSecretStore } from '@platform/secret-store-shared/impl-env';
 import {
   createRecordSecretStore,
   RecordSecretStore,
-} from '@pkgs/secret-store-shared-ts/record-secret-store';
-import { SecretMissingError } from '@pkgs/secret-store-shared-ts/secret-missing-error';
-import { SecretStoreRequestError } from '@pkgs/secret-store-shared-ts/secret-store-request-error';
+} from '@platform/secret-store-shared/record-secret-store';
+import { SecretMissingError } from '@platform/secret-store-shared/secret-missing-error';
+import { SecretStoreRequestError } from '@platform/secret-store-shared/secret-store-request-error';
 
 describe('RecordSecretStore', () => {
   it('returns trimmed redacted secrets', async () => {

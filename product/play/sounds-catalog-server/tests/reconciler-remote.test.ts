@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseLockfile } from '@pkgs/sounds-server-ts/lockfile';
+import type { SoundPresetName } from '@platform/sounds-shared/sound-presets';
+import { parseLockfile } from '@product/sounds-catalog-server/lockfile';
 import {
   type ReconcilerDeps,
   reconcileSounds,
-} from '@pkgs/sounds-server-ts/reconciler';
-import type { SoundPresetName } from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@product/sounds-catalog-server/reconciler';
 import {
   buildCatalogYaml,
   cleanupTempDirs,
@@ -96,7 +96,7 @@ async function runMixedGainAndPresetScenario(): Promise<void> {
   expect(processed).toEqual([]);
   expect(stats.searches + stats.downloads).toBe(prevRequests);
   expect(wGain.wroteFiles).toContain(
-    'pkgs/sounds-shared-ts/src/sounds.generated.ts'
+    'platform/sounds/sounds-shared/src/sounds.generated.ts'
   );
 
   await writeOakCatalog({

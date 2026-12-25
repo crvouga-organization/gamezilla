@@ -1,10 +1,10 @@
-import { inPuzzleNamespace } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { writeServerFixture } from '@libs/harness-ts/write-server-fixture';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { inPuzzleNamespace } from '@product/game-puzzle-shared/puzzle-namespace';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import { writeServerFixture } from '@product/test-world-harness/write-server-fixture';
 import {
   chooseReviewMove,
   flickReview,

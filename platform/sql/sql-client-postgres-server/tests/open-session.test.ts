@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { openSession } from '@pkgs/sql-client-postgres-server-ts/open-session';
+import { openSession } from '@platform/sql-client-postgres-server/open-session';
 
 // regression: postgres-failed-open-session-leak
 for (const phase of ['transport', 'schema'] as const) {

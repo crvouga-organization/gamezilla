@@ -1,14 +1,14 @@
-import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { placeBehind } from '@pkgs/turn-game-client-ts/screen-places';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useDenialView } from '@product/permissions-client/denial-surface';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
+import { placeBehind } from '@product/turn-game-client/screen-places';
 import {
   type ScreenPlaceNavigation,
   useScreenPlace,
-} from '@pkgs/turn-game-client-ts/use-screen-place';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

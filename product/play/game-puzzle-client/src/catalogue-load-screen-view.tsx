@@ -1,11 +1,14 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { placeBehind } from '@pkgs/turn-game-client-ts/screen-places';
-import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { Ancestor } from '@platform/ui-semantic-client/semantic-page';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import {
+  Alert,
+  Restriction,
+} from '@platform/ui-semantic-client/semantic-state';
+import { placeBehind } from '@product/turn-game-client/screen-places';
 import type { JSX } from '@solidjs/web';
 import {
   type Component,

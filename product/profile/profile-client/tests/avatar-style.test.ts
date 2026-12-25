@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   prefetchAvatarStyles,
   renderAvatarSvg,
-} from '@libs/profile-client-ts/avatar-style';
-import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+} from '@product/profile-client/avatar-style';
+import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import {
   DEFAULT_STYLE_KEY,
   loadAvatarStyle,
   loadedAvatarStyle,
   STYLE_KEYS,
-} from '@libs/profile-shared-ts/dicebear-styles';
+} from '@product/profile-shared/dicebear-styles';
 
 test('prefetch warms the default portrait and leaves other artwork on demand', async () => {
   const cold = STYLE_KEYS.filter(

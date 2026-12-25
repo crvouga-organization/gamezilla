@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type CiBudgets,
   SECONDS_PER_DAY,
-} from '@libs/tools-harness-ts/ci-budgets';
+} from '@platform/workspace-cli-harness/ci-budgets';
 import {
   editBudgets,
   loadBudgets,
-} from '@libs/tools-harness-ts/ci-budgets-fixture';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/workspace-cli-harness/ci-budgets-fixture';
 import fc from 'fast-check';
 import {
   capacityViolations,

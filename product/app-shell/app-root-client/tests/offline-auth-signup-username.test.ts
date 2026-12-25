@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { createOfflineAuthClient } from '@libs/app-root-client-ts/offline-auth-client';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
+import { present } from '@platform/assert-shared/present';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { createOfflineAuthClient } from '@product/app-root-client/offline-auth-client';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import {
   peekPendingSignupUsername,
   setPendingSignupUsername,
   takePendingSignupUsername,
-} from '@libs/auth-shared-ts/pending-signup-username';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+} from '@product/auth-shared/pending-signup-username';
 import { authClientPortDouble } from './auth-client-port-double';
 import { silentOfflineLogger } from './offline-test-logger';
 

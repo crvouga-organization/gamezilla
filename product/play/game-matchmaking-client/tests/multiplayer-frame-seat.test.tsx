@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerSeat } from '@libs/game-matchmaking-client-ts/multiplayer-seat';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { MultiplayerSeat } from '@product/game-matchmaking-client/multiplayer-seat';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
 import {

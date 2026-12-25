@@ -2,7 +2,7 @@ import {
   type AgentTool,
   field,
   SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+} from '@platform/os-server/tool-form';
 import {
   apply,
   flag,

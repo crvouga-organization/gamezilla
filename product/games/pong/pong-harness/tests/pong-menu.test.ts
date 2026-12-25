@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { restartApp } from '@libs/harness-ts/actions';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
 import {
   beginLocalPong,
   establishLocalPong,
   finishPongCountdown,
   winPongPoint,
-} from '@libs/pong-harness-ts/pong-actions';
-import { establishPongLocalStage } from '@libs/pong-harness-ts/pong-local-actions';
+} from '@product/pong-harness/pong-actions';
+import { establishPongLocalStage } from '@product/pong-harness/pong-local-actions';
 import {
   pongActivity,
   pongScoreboard,
   pongView,
-} from '@libs/pong-harness-ts/pong-view';
+} from '@product/pong-harness/pong-view';
+import { restartApp } from '@product/test-world-harness/actions';
 import { openHarness } from './open-pong-harness';
 
 test('a simulation-only registration reaches the shared game-session choices', async () => {

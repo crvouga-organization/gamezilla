@@ -1,37 +1,37 @@
-import { createAccountPrivacyServer } from '@libs/account-privacy-server-ts/sub-server';
-import { accountPrivacyGuard } from '@libs/account-privacy-shared-ts/account-privacy-guard';
-import { AUTH_SERVER } from '@libs/auth-server-ts/sub-server';
-import { AUTH_PRIVACY } from '@libs/auth-shared-ts/account-privacy';
-import { createBillingServer } from '@libs/billing-server-ts/sub-server';
-import { BILLING_PRIVACY } from '@libs/billing-shared-ts/account-privacy';
-import { FRIENDS_SERVER } from '@libs/friends-server-ts/sub-server';
-import { FRIENDS_PRIVACY } from '@libs/friends-shared-ts/account-privacy';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
-import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
-import { PUZZLE_PRIVACY } from '@libs/game-puzzle-shared-ts/puzzle-account-privacy';
-import { GAME_SESSION_PRIVACY } from '@libs/game-session-sub-shared-ts/account-privacy';
-import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
-import { NOTIFICATIONS_PRIVACY } from '@libs/notifications-shared-ts/account-privacy';
-import { createObservatoryServer } from '@libs/observatory-server-ts/observatory-server';
-import { createLiveReportingServer } from '@libs/observatory-server-ts/sub-server';
-import { OBSERVATORY_PRIVACY } from '@libs/observatory-shared-ts/account-privacy';
-import { PERMISSIONS_PRIVACY } from '@libs/permissions-shared-ts/account-privacy';
-import { PROFILE_PRIVACY } from '@libs/profile-shared-ts/profile-privacy';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type {
+  QueryContract,
+  QueryRegistry,
+} from '@platform/sync-engine-shared/queries-types';
+import { createAccountPrivacyServer } from '@product/account-privacy-server/sub-server';
+import { accountPrivacyGuard } from '@product/account-privacy-shared/account-privacy-guard';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type { SubServer } from '@product/app-module-shared/server';
+import { AUTH_SERVER } from '@product/auth-server/sub-server';
+import { AUTH_PRIVACY } from '@product/auth-shared/account-privacy';
+import { createBillingServer } from '@product/billing-server/sub-server';
+import { BILLING_PRIVACY } from '@product/billing-shared/account-privacy';
+import { FRIENDS_SERVER } from '@product/friends-server/sub-server';
+import { FRIENDS_PRIVACY } from '@product/friends-shared/account-privacy';
+import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
+import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
+import { GAME_SESSION_PRIVACY } from '@product/game-session-app-module-shared/account-privacy';
+import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { NOTIFICATIONS_PRIVACY } from '@product/notifications-shared/account-privacy';
+import { createObservatoryServer } from '@product/observatory-server/observatory-server';
+import { createLiveReportingServer } from '@product/observatory-server/sub-server';
+import { OBSERVATORY_PRIVACY } from '@product/observatory-shared/account-privacy';
+import { PERMISSIONS_PRIVACY } from '@product/permissions-shared/account-privacy';
+import { PROFILE_PRIVACY } from '@product/profile-shared/profile-privacy';
 import {
   createSpacesServer,
   prefetchSpaceMemberships,
   serverSpaceByLink,
-} from '@libs/spaces-server-ts/sub-server';
-import { SPACES_PRIVACY } from '@libs/spaces-shared-ts/account-privacy';
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import type { SubServer } from '@libs/sub-shared-ts/server';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type {
-  QueryContract,
-  QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/spaces-server/sub-server';
+import { SPACES_PRIVACY } from '@product/spaces-shared/account-privacy';
 import {
   serverPuzzleContentAttemptsOwned,
   serverPuzzleContentOwned,

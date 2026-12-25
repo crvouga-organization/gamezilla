@@ -1,5 +1,5 @@
-import { useConfirmNavigation } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useDeviceBack } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-action';
+import { useDeviceBack } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

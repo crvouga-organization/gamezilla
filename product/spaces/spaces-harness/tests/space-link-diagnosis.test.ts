@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { describeSpaceLinkOpening } from '@libs/spaces-harness-ts/space-link-diagnosis';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { scopeHash } from '@pkgs/sync-engine-shared-ts/canonical';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { scopeHash } from '@platform/sync-engine-shared/canonical';
+import { describeSpaceLinkOpening } from '@product/spaces-harness/space-link-diagnosis';
 import { fakeProductHarness } from './fake-product-harness';
 
 // regression: space-link-diagnosis-missing-projection-fixture

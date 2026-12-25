@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 export function redactInfraOutput(
   output: string,
   env: Readonly<Record<string, string | undefined>>

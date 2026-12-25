@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
-import type { ModelShapeCode } from '@pkgs/quint-shared-ts/shape-model';
-import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
+import { modelShapeIssues } from '@platform/quint-shared/shape';
+import type { ModelShapeCode } from '@platform/quint-shared/shape-model';
+import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
 
 const SOUND = `
 // Alice and Bob each have a tally. Without a connection, one's own add waits.
@@ -161,7 +161,10 @@ describe('modelShapeIssues: connectivity', () => {
 
   test('published events are not an aggregate', () => {
     expect(
-      modelShapeIssues('module events {\n}\n', 'specs/friends/events.qnt')
+      modelShapeIssues(
+        'module events {\n}\n',
+        'product/friends/specs/events.qnt'
+      )
     ).toEqual([]);
   });
 
@@ -212,7 +215,7 @@ describe('modelShapeIssues: structure and output', () => {
   // regression: quint-module-name-windows-path
   test('names the module after the file on every OS', () => {
     for (const path of [
-      '/repo/specs/room/tally-shape.qnt',
+      '/repo/platform/room/specs/tally-shape.qnt',
       'C:\\repo\\specs\\room\\tally-shape.qnt',
     ])
       expect(
@@ -228,7 +231,7 @@ describe('modelShapeIssues: structure and output', () => {
     expect(first).toBeDefined();
     if (first === undefined) return;
     expect(
-      formatModelShapeIssue('specs/room/tally-shape.qnt', first)
+      formatModelShapeIssue('platform/room/specs/tally-shape.qnt', first)
     ).toContain('[module-name]');
   });
 });

@@ -1,8 +1,8 @@
 import { test } from 'bun:test';
-import { decodeItfTrace } from '@pkgs/quint-shared-ts/itf';
-import type { QuintBinding } from '@pkgs/quint-shared-ts/registry';
-import { quintWorld } from '@pkgs/quint-shared-ts/registry';
-import { replayTrace } from '@pkgs/quint-shared-ts/replay';
+import { decodeItfTrace } from '@platform/quint-shared/itf';
+import type { QuintBinding } from '@platform/quint-shared/registry';
+import { quintWorld } from '@platform/quint-shared/registry';
+import { replayTrace } from '@platform/quint-shared/replay';
 import type { RunModelOptions } from './bun-test';
 import type { RecordObligation } from './model-evidence';
 import { decide } from './model-evidence';

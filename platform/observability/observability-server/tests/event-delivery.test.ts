@@ -3,9 +3,9 @@ import {
   InMemoryLogRecordExporter,
   type LogRecordExporter,
 } from '@opentelemetry/sdk-logs';
-import { createEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
+import { createEventDelivery } from '@platform/observability-server/event-delivery';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
 
 const contract = defineEvent({
   name: 'example.game.completed',

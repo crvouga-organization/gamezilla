@@ -6,7 +6,7 @@ import {
   type MoveVerdict,
   type RecapRequest,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import type { Lines } from './chess-companion-names';
 import { SLIP } from './chess-live-slips';
 

@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PongBoardView } from '@libs/pong-client-ts/pong-board-view';
-import { pongFrame } from '@libs/pong-client-ts/pong-frame';
-import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PongBoardView } from '@product/pong-client/pong-board-view';
+import { pongFrame } from '@product/pong-client/pong-frame';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   initialPongState,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

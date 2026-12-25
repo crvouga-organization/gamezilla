@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   createSyncEnginePool,
   type SyncEnginePoolApi,
-} from '@pkgs/sync-engine-client-ts/sync-engine-pool';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/sync-engine-pool';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import fc from 'fast-check';
 import { emptySql, syncEngineDouble } from './engine-doubles';
 

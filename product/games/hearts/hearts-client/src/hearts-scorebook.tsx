@@ -1,7 +1,11 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import {
   cardPenaltyPoints,
   parseCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   HEARTS_SIDES,
@@ -9,18 +13,14 @@ import {
   positionRules,
   type Seat,
   seatOfSide,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { trickResponses } from '@libs/hearts-shared-ts/hearts-responses';
+} from '@product/hearts-shared/hearts-position';
+import { trickResponses } from '@product/hearts-shared/hearts-responses';
 import {
   moonShot,
   playedBy,
   tricksOf,
   trickWinner,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-tricks';
 import { cardName, heartsSeatName } from './hearts-copy';
 import { passNotes } from './hearts-guide';
 

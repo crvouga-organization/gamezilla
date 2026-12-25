@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   presetRecipeKey,
   type SoundThemeId,
-} from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-presets';
 import {
   audioQualityViolations,
   type measureAudioFile,
@@ -286,7 +286,7 @@ async function handleExistingSlot(
     if (existingSlot.descriptionHash !== sha256Text(entry.description)) {
       ctx.issues.push({
         code: 'DESCRIPTION_CHANGED',
-        path: 'pkgs/sounds-shared-ts/sounds.yaml',
+        path: 'platform/sounds/sounds-shared/sounds.yaml',
         cue: entry.id,
         slot: existingSlot.slot,
         outcome: 'warning',
@@ -339,7 +339,7 @@ async function handleLocalMatch(
     ctx.counters.localMatches += 1;
     ctx.issues.push({
       code: 'UNRESOLVED_VARIANT',
-      path: 'pkgs/sounds-shared-ts/sounds.yaml',
+      path: 'platform/sounds/sounds-shared/sounds.yaml',
       cue: entry.id,
       slot,
       outcome: ctx.mode === 'check' ? 'error' : 'planned',
@@ -385,7 +385,7 @@ function recordUnresolvedWithoutRemote(
       : `Slot ${String(slot)} of "${entry.id}" is outside the requested warm scope.`;
   ctx.issues.push({
     code: 'UNRESOLVED_VARIANT',
-    path: 'pkgs/sounds-shared-ts/sounds.yaml',
+    path: 'platform/sounds/sounds-shared/sounds.yaml',
     cue: entry.id,
     slot,
     outcome: ctx.mode === 'plan' ? 'planned' : 'error',

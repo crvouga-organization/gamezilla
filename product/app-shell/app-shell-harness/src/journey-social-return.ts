@@ -2,20 +2,23 @@ import {
   addFriend,
   openFriendsList,
   searchUntilAddOffered,
-} from '@libs/friends-harness-ts/friends-actions';
+} from '@product/friends-harness/friends-actions';
 import {
   chooseInboxList,
   inboxItemState,
   openInboxItem,
-} from '@libs/friends-harness-ts/inbox-items';
-import { openPersonFromSearch } from '@libs/friends-harness-ts/person-actions';
-import { sharedRelationships } from '@libs/friends-harness-ts/shared-relationship-reads';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
+} from '@product/friends-harness/inbox-items';
+import { openPersonFromSearch } from '@product/friends-harness/person-actions';
+import { sharedRelationships } from '@product/friends-harness/shared-relationship-reads';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/auth-actions';
 import { existing, original } from './journey-account';
 import { type Device, device } from './journey-app';
 import type { AppWorld, Path } from './journey-route';

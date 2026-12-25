@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
 import { Database } from 'emulates/sqlite';
 
 // regression: emulates-sqlite-adapter-reparses-sql

@@ -1,11 +1,11 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import type { Clock } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   createServiceRecorder,
   type ServiceRecorder,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { reconcileMutationReceipts } from '@pkgs/sync-engine-server-ts/reconcile-mutation-receipts';
+} from '@platform/observability-shared/experience-metrics';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { reconcileMutationReceipts } from '@platform/sync-engine-server/reconcile-mutation-receipts';
 
 export async function reconcileConfirmedChanges(args: {
   readonly db: Pick<SqlClient, 'query' | 'run'>;

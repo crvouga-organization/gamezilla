@@ -1,11 +1,14 @@
 import { expect } from 'bun:test';
-import type { ContentPublicationControlsViewProps } from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
-import type { ContentAuthorScreenViewProps } from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { ContentPublicationControlsViewProps } from '@product/puzzle-publication-client/content-publication-controls-view';
+import type { ContentAuthorScreenViewProps } from '@product/puzzle-workspace-client/content-author-screen-view';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { mergeProps } from '@solidjs/web';

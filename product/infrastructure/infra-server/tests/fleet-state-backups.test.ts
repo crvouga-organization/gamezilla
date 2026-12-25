@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STACKS } from '@libs/infra-shared-ts/tofu-command';
+import { STACKS } from '@product/infra-shared/tofu-command';
 
 const lifecycle = readFileSync(
   join(
     import.meta.dirname,
-    '../../infra-shared-ts/tofu/stacks/fleet/state-backups.tf'
+    '../../infra-shared/tofu/stacks/fleet/state-backups.tf'
   ),
   'utf8'
 );

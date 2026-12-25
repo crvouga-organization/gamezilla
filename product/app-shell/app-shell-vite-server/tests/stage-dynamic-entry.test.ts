@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { PreloadChunk } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
+import type { PreloadChunk } from '@product/app-shell-vite-server/preload-dynamic-entry';
 import {
   deferredEntryStages,
   dynamicEntryStages,
   openingPreloads,
-} from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
+} from '@product/app-shell-vite-server/stage-dynamic-entry';
 
 function chunk(
   fileName: string,
@@ -25,7 +25,7 @@ const bundle = {
   'index.js': chunk('index.js', { isEntry: true, imports: ['startup.js'] }),
   'startup.js': chunk('startup.js'),
   'main.js': chunk('main.js', {
-    facadeModuleId: '/repo/apps/product-ts/src/main.tsx',
+    facadeModuleId: '/repo/apps/stack/src/main.tsx',
     isDynamicEntry: true,
     imports: ['opening.js', 'vendor.js', 'startup.js'],
   }),

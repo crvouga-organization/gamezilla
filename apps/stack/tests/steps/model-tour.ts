@@ -2,26 +2,26 @@ import { expect } from 'bun:test';
 import {
   chooseWorldDevice,
   shownWorldDevices,
-} from '@apps/harness-ts/developer-world-views';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@apps/developer-console/developer-world-views';
 import {
   connectionStateShown,
   openConnectionInSettings,
-} from '@libs/runtime-harness-ts/app-settings';
-import { device } from '@libs/runtime-harness-ts/journey-app';
+} from '@product/app-shell-harness/app-settings';
+import { device } from '@product/app-shell-harness/journey-app';
 import type {
   AppWorld,
   Path,
   Transition,
-} from '@libs/runtime-harness-ts/journey-route';
-import { via } from '@libs/runtime-harness-ts/journey-route';
-import { beforePlay } from '@libs/runtime-harness-ts/journey-tour-account';
+} from '@product/app-shell-harness/journey-route';
+import { via } from '@product/app-shell-harness/journey-route';
+import { beforePlay } from '@product/app-shell-harness/journey-tour-account';
 import {
   playAndReport,
   transition,
-} from '@libs/runtime-harness-ts/journey-tour-play';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/journey-tour-play';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { dashboard, loading, observatory } from './model-administration';
 import { openTools } from './model-tools';
 import { tools } from './model-tour-tools';

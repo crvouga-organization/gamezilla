@@ -1,12 +1,12 @@
-import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { Creation } from '@platform/ui-semantic-client/semantic-page';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import type {
   SpaceCardData,
   SpaceCardQuickActions,
-} from '@pkgs/collab-ui-client-ts/space-directory';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/collab-ui-client/space-directory';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { SpacesFilter, SpacesLobbyStatus } from './spaces-lobby-view';

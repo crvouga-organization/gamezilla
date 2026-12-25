@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { assert } from '@platform/assert-shared/singleton';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, merge } from 'solid-js';
 import {

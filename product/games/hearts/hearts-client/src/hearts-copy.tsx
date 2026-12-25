@@ -1,9 +1,9 @@
-import type { Card, Suit } from '@libs/hearts-shared-ts/hearts-cards';
-import { suitOf } from '@libs/hearts-shared-ts/hearts-cards';
-import type { PassDirection } from '@libs/hearts-shared-ts/hearts-position';
 import { t } from '@lingui/core/macro';
-import type { CardSuit } from '@pkgs/hearts-board-client-ts/deal';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { CardSuit } from '@product/hearts-board-client/deal';
+import type { Card, Suit } from '@product/hearts-shared/hearts-cards';
+import { suitOf } from '@product/hearts-shared/hearts-cards';
+import type { PassDirection } from '@product/hearts-shared/hearts-position';
 
 export function heartsSeatName(side: GameSide): string {
   const names: Readonly<Record<GameSide, string>> = {

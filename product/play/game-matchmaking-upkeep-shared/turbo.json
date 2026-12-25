@@ -4,14 +4,14 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
-        "@libs/game-matchmaking-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/outbox-shared-ts#src",
-        "@pkgs/room-root-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/message-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/auth-shared#src",
+        "@product/game-matchmaking-shared#src"
       ]
     }
   }

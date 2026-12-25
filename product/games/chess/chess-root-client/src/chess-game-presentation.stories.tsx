@@ -1,11 +1,11 @@
-import { withChessPreferences } from '@libs/chess-puzzle-client-ts/chess-puzzle-story.example';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { withChessPreferences } from '@product/chess-puzzle-client/chess-puzzle-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-client/game-frame-table.example';
 import { merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import type { BrandIconName } from '../brand-icon/index';
 
 export type SocialSignInProvider = 'google' | 'apple' | 'dev';

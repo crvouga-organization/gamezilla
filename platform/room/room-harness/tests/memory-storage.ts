@@ -1,15 +1,15 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
 import type {
   ClientRoomStorage,
   QueuedCommand,
-} from '@pkgs/room-root-shared-ts/core-storage';
+} from '@platform/room-shared/core-storage';
 import {
   parseRoomLiveState,
   type RoomLiveState,
   roomLiveState,
-} from '@pkgs/room-root-shared-ts/live-state';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/live-state';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export class CountingClientStorage implements ClientRoomStorage {
   entries: LogEntry[] = [];

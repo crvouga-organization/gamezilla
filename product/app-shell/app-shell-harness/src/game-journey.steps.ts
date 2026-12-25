@@ -1,6 +1,6 @@
-import { BATTLESHIP_PLAYABLE } from '@libs/battleship-harness-ts/battleship-playable';
-import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { BATTLESHIP_PLAYABLE } from '@product/battleship-harness/battleship-playable';
+import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-four-playable';
 import { observeGameJourney, playGameJourney } from './game-journey';
 import type { JourneyWorld } from './journey-types';
 

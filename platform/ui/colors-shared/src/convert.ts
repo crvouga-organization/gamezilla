@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Hsl, Hsla, Rgb, Rgba } from './types';
 import { clamp01, hsl, hsla, rgb, rgba, wrapHue } from './types';
 

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { letTimePass } from '@libs/harness-ts/actions';
 import {
   comeBack,
   goAway,
-} from '@libs/light-cycles-harness-ts/light-cycles-away';
-import { lightCyclesBoardShown } from '@libs/light-cycles-harness-ts/light-cycles-board-view';
-import { establishLightCyclesGame } from '@libs/light-cycles-harness-ts/light-cycles-lineup';
-import { steerLightCyclesRider } from '@libs/light-cycles-harness-ts/light-cycles-person-steering';
-import { reachRoundRiding } from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
+} from '@product/light-cycles-harness/light-cycles-away';
+import { lightCyclesBoardShown } from '@product/light-cycles-harness/light-cycles-board-view';
+import { establishLightCyclesGame } from '@product/light-cycles-harness/light-cycles-lineup';
+import { steerLightCyclesRider } from '@product/light-cycles-harness/light-cycles-person-steering';
+import { reachRoundRiding } from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { letTimePass } from '@product/test-world-harness/actions';
 import { openHarness } from './open-light-cycles-harness';
 
 test('Trio host loss keeps Nova informed through resync and allows steering after recovery', async () => {

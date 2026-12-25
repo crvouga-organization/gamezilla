@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { requireMatchedGameAllowanceInMutation } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { GUEST_MATCHED_GAMES_PER_DAY } from '@libs/permissions-shared-ts/permission-policy';
-import { decidePrivacyExportOwner } from '@libs/permissions-shared-ts/privacy-permission';
+import { retypeSql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { requireMatchedGameAllowanceInMutation } from '@product/permissions-shared/matched-game-allowance';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { GUEST_MATCHED_GAMES_PER_DAY } from '@product/permissions-shared/permission-policy';
+import { decidePrivacyExportOwner } from '@product/permissions-shared/privacy-permission';
 import {
   decideInQuery,
   queryRequires,
-} from '@libs/permissions-shared-ts/query-permission';
+} from '@product/permissions-shared/query-permission';
 import {
   matchRoomAdmits,
   spaceRoomAdmits,
-} from '@libs/permissions-shared-ts/space-roles';
-import { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/permissions-shared/space-roles';
 import {
   refusal,
   replaceSnapshotPolicy,

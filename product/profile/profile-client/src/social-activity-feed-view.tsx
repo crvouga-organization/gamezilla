@@ -1,8 +1,8 @@
-import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { History } from '@pkgs/ui-records-client-ts/history';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { ActivityFeedItem } from '@product/profile-shared/social-result-queries';
+import { History } from '@product/ui-records-client/history';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

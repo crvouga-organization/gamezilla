@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { BoardWorld } from './board-world';
 import { createExampleApp } from './example-app';
 import { MATE_IN_ONE } from './interaction-fixtures';

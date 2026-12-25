@@ -1,14 +1,14 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { ensureActor } from '@libs/harness-ts/actor-ui';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
+import { present } from '@platform/assert-shared/present';
+import { LayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
+import { ensureActor } from '@product/test-world-harness/actor-ui';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 const SYSTEM = defineProductSystem(composeHarnessSlices('closing', []));
 

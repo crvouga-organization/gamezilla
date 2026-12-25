@@ -1,15 +1,15 @@
 import type {
   ClientOperation,
   ServerOperation,
-} from '@pkgs/db-schema-root-shared-ts/operations';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+} from '@platform/db-schema-shared/operations';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type {
   ColumnType,
   IntrospectedCatalog,
   IntrospectedColumn,
   IntrospectedTable,
   ReadonlyDeclaredSchema,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 
 type Dialect = 'postgres' | 'sqlite';
 

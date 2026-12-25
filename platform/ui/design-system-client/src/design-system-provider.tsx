@@ -1,15 +1,15 @@
 import {
   useClock,
   useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
+} from '@platform/clock-client/solid';
 import {
   HapticsProvider,
   useOptionalHaptics,
-} from '@pkgs/device-client-ts/solid';
+} from '@platform/device-client/solid';
 import {
   createGatedHaptics,
   type HapticsPort,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineProvider,
@@ -17,15 +17,15 @@ import {
   useOptionalAudioPlaybackPort,
   useOptionalSoundEngine,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+} from '@platform/sounds-client/solid';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import {
   ThemeProvider,
   type ThemeProviderProps,
   UiCueProvider,
   useOptionalColorScheme,
   useOptionalReducedMotion,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {

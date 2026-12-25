@@ -7,7 +7,7 @@ import {
 
 export const SOUNDS_GENERATED_META = {
   command: 'bun run sounds:warm',
-  catalog: 'pkgs/sounds-shared-ts/sounds.yaml',
+  catalog: 'platform/sounds/sounds-shared/sounds.yaml',
 } as const;
 
 const ASSET_URLS = [

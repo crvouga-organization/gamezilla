@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { PageView } from '@pkgs/ui-devtools-shared-ts/data-table-page-load';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { PageView } from '@platform/ui-devtools-shared/data-table-page-load';
 import {
   Empty,
   Failure,
   Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 

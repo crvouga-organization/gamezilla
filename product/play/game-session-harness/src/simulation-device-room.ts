@@ -1,10 +1,10 @@
-import type { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulation-session';
+import { present } from '@platform/assert-shared/present';
+import type { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/spaces-shared/space-device-control';
 
 type Room = Parameters<typeof connectRoomSimulation>[0]['room'];
 

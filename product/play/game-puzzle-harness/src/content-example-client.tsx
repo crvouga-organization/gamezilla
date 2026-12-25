@@ -1,20 +1,20 @@
-import { ContentExperience } from '@libs/game-puzzle-client-ts/content-experience';
-import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { ContentExperience } from '@product/game-puzzle-client/content-experience';
+import type { ContentSection } from '@product/game-puzzle-client/content-places';
 import type {
   PuzzleContentClient,
   PuzzleEditorProps,
   PuzzlePlayerProps,
-} from '@libs/game-puzzle-client-ts/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-content-client';
 import {
   SpacesNavProvider,
   useSpacesNavBack,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/spaces-client/spaces-nav-context';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';

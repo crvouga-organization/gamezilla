@@ -1,22 +1,22 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
-import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';
-import {
-  EVERYONE_LEFT,
-  STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import {
-  multiplayerSideOf,
-  multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Status,
   Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { isFinished } from '@product/game-matchmaking-shared/game-state';
+import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
+import {
+  EVERYONE_LEFT,
+  STAYED_AWAY,
+} from '@product/game-matchmaking-shared/match-presence';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import {
+  multiplayerSideOf,
+  multiplayerSides,
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';

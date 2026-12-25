@@ -1,7 +1,7 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useTimers } from '@platform/clock-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';

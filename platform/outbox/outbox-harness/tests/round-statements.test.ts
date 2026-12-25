@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
+} from '@platform/message-shared/message';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
 import {
   defineRecurringOutboxConsumer,
   ensureRecurringOutboxEvents,
   isOutboxRecurringSlot,
-} from '@pkgs/outbox-shared-ts/recurring';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/recurring';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import { openDueWork, Ping } from './due-work-fixture';
 
 const due = createMessageNamespace('outbox', 'round-statements')(

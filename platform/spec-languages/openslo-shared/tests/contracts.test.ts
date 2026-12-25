@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
-import { bundleFor, measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
+import { renderAlertDocuments } from '@platform/openslo-shared/alert-yaml';
+import {
+  bundleFor,
+  measureAlerts,
+} from '@platform/openslo-shared/check-alerts';
 import type {
   AlertCondition,
   AlertNotificationTarget,
   AlertPolicy,
   OpenSloDoc,
   Slo,
-} from '@pkgs/openslo-shared-ts/model';
-import { checkAlertReferences } from '@pkgs/openslo-shared-ts/parse-alert-refs';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+} from '@platform/openslo-shared/model';
+import { checkAlertReferences } from '@platform/openslo-shared/parse-alert-refs';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import { objective, slo } from './objectives';
 
 const BASE_WINDOW = { duration: '1d', isRolling: true, calendar: null };

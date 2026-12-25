@@ -1,12 +1,12 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { ScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
-import type { PendingSchedule } from '@pkgs/room-root-shared-ts/schedule-runtime';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { ScheduleEffect } from '@platform/room-shared/builtin';
+import type { PendingSchedule } from '@platform/room-shared/schedule-runtime';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SpaceRoomModule } from './space-module-context';
 
 const FIRST_RETRY_MS = 1_000;

@@ -1,5 +1,5 @@
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { reportPage } from './tool-output';
 
 const operations = [
@@ -84,7 +84,7 @@ export function observationTool() {
       const result = await command(
         [
           'bun',
-          'libs/secrets-server-ts/scripts/obs.ts',
+          'product/infrastructure/infra-secrets-server/scripts/obs.ts',
           ...traceArgs(data),
           '--json',
         ],

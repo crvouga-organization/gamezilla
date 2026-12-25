@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   classifySqlStatement,
   splitSqlStatements,
   tokenizeSql,
-} from '@pkgs/harness-console-client-ts/sql-tokenize';
+} from '@product/test-console-client/sql-tokenize';
 
 describe('tokenizeSql', () => {
   test('keywords strings comments numbers', () => {

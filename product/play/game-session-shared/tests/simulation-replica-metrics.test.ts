@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { continuousRaceGame } from './reference-continuous-game';
 
 const SEED = 'race-seed';

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import {
   playingStarter,
   startStarterPuzzle,
-} from '@libs/sokoban-harness-ts/sokoban-starter';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/sokoban-harness/sokoban-starter';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
 
 test('the puzzle library can open an ordinary pack without a live room', async () => {
   await using run = await SOKOBAN_TARGET.open(exampleSetup('3c07fd9849a2e511'));

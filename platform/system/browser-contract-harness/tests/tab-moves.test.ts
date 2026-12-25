@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
-import { FIREFOX } from '@pkgs/browser-model-harness-ts/browser-kinds';
-import { openPage } from '@pkgs/browser-model-harness-ts/browser-page';
+import { present } from '@platform/assert-shared/present';
+import { openBrowser } from '@platform/browser-model-harness/browser';
+import { FIREFOX } from '@platform/browser-model-harness/browser-kinds';
+import { openPage } from '@platform/browser-model-harness/browser-page';
 import type {
   LoadedPage,
   TabHost,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { closedTabs } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
+} from '@platform/browser-model-harness/browser-tabs';
+import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
+import { createSharedWorkers } from '@platform/browser-model-harness/browser-workers';
 import {
   freezeTab,
   leaveTab,
   openTab,
   showTab,
-} from '@pkgs/browser-model-harness-ts/tab-moves';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/browser-model-harness/tab-moves';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 async function openTabHost() {
   const session = await virtualTimeRuntime().open(1);

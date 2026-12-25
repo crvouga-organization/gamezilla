@@ -1,5 +1,5 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { RoomHarness } from './harness';
 
 export type QueuedRoomChange = {

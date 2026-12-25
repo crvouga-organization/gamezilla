@@ -40,7 +40,7 @@ test('product edits and unwatched governance files stay eligible', () => {
       labels: ['agentic-workflow'],
       changedPaths: [
         'product/play/chess-client/src/board.ts',
-        'specs/app-shell/settings.feature',
+        'product/app-shell/specs/settings.feature',
       ],
     })
   ).toEqual([]);
@@ -50,7 +50,7 @@ test('product edits and unwatched governance files stay eligible', () => {
       labels: [ALLOW_GOVERNANCE_LABEL],
       changedPaths: [
         'oxlint.config.mts',
-        'libs/tools-harness-ts/scripts/p10-rules.ts',
+        'platform/build/workspace-cli-harness/scripts/p10-rules.ts',
       ],
     })
   ).toEqual([]);
@@ -69,17 +69,17 @@ test('a deleted deploy workflow fails closed for every author', () => {
 
 test('allows Tier 2 review-protected paths through verify:end for independent cross-vendor review in factory-scope', () => {
   const tier2 = [
-    'apps/product-ts/wrangler.toml',
-    'libs/auth-server-ts/src/session.ts',
-    'libs/billing-server-ts/src/checkout.ts',
-    'libs/observability-server-ts/src/slo-alerts.ts',
-    'libs/permissions-server-ts/src/policy.ts',
+    'apps/stack/wrangler.toml',
+    'product/auth/auth-server/src/session.ts',
+    'product/billing/billing-server/src/checkout.ts',
+    'product/infrastructure/infra-observability-server/src/slo-alerts.ts',
+    'product/permissions/permissions-server/src/policy.ts',
     'package.json',
-    'pkgs/auth-inhouse-server-ts/src/token.ts',
-    'pkgs/billing-stripe-server-ts/src/webhook.ts',
-    'pkgs/openslo-shared-ts/src/parse.ts',
-    'pkgs/permissions-shared-ts/src/rules.ts',
-    'specs/app-shell/request-success.openslo.yaml',
+    'platform/sign-in/sign-in-inhouse-server/src/token.ts',
+    'platform/payments/payments-stripe-server/src/webhook.ts',
+    'platform/spec-languages/openslo-shared/src/parse.ts',
+    'platform/policy/policy-shared/src/rules.ts',
+    'product/app-shell/specs/request-success.openslo.yaml',
   ];
   expect(
     agentScopeViolations({

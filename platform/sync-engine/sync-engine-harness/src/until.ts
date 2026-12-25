@@ -1,6 +1,6 @@
-import type { Read } from '@pkgs/harness-root-shared-ts/effect';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { Read } from '@platform/test-runtime-shared/effect';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import type { SyncHarness } from './scenario-system';
 
 const EXAMPLE_STEP_MS = 25;

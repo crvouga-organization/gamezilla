@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { ItfTrace } from '@pkgs/quint-shared-ts/itf';
-import type { QuintWorld } from '@pkgs/quint-shared-ts/registry';
-import { replayTrace } from '@pkgs/quint-shared-ts/replay';
+import type { ItfTrace } from '@platform/quint-shared/itf';
+import type { QuintWorld } from '@platform/quint-shared/registry';
+import { replayTrace } from '@platform/quint-shared/replay';
 
 const LIMIT = Symbol('limit');
 

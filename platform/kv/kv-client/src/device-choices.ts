@@ -1,6 +1,6 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { KvStateCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { KvStateCodec } from '@platform/kv-shared/kv-state-codec';
 import { createSignal } from 'solid-js';
 import { deviceTransaction } from './device-transaction';
 import { decodePersistedRecord, useKvOptional } from './solid';

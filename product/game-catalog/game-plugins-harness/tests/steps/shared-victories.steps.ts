@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { current } from './game-session-set-up-world';
 import { before, turnGameOf } from './game-world';
 import { followKnownLine, playToLastMove } from './known-line';

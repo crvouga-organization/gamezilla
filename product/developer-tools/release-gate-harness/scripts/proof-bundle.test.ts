@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { type ProofBundle, writeProofBundle } from './proof-bundle';
 
 function fixture(run: (root: string) => void): void {
@@ -44,12 +44,12 @@ function commit(root: string, name: string): void {
   );
 }
 
-const ROOM = 'pkgs/room-formal-harness-ts/formal';
-const DATABASE = 'pkgs/db-schema-root-harness-ts/formal';
-const INDEXES = 'pkgs/db-indexes-formal-harness-ts/formal';
-const SESSIONS = 'libs/game-session-formal-harness-ts/formal';
-const MATCHMAKING = 'pkgs/matchmaking-formal-harness-ts/formal';
-const OUTBOX = 'pkgs/outbox-formal-harness-ts/formal';
+const ROOM = 'platform/room/room-formal-harness/formal';
+const DATABASE = 'platform/db/db-schema-harness/formal';
+const INDEXES = 'platform/db/db-indexes-formal-harness/formal';
+const SESSIONS = 'product/play/game-session-formal-harness/formal';
+const MATCHMAKING = 'platform/matchmaking/matchmaking-formal-harness/formal';
+const OUTBOX = 'platform/outbox/outbox-formal-harness/formal';
 const folderOf = (formal: string): string => basename(dirname(formal));
 
 function formalFixtures(root: string): void {
@@ -108,7 +108,7 @@ function reportFixtures(root: string): void {
     ],
     rawDiff: 'RAW-DIFF-MUST-STAY-OUT',
   });
-  json(root, 'libs/tools-harness-ts/p10-coverage.json', {
+  json(root, 'platform/build/workspace-cli-harness/p10-coverage.json', {
     rules: {
       '1': { mechanisms: [{ analyzer: 'P10-1' }, { existing: 'biome.json' }] },
       '2': { gaps: [{ id: 'GAP-2', description: 'No iteration bound' }] },
@@ -131,7 +131,10 @@ function visualFixtures(root: string): void {
   file(root, '.cache/evidence/raw.patch', 'RAW-DIFF-MUST-STAY-OUT');
   file(root, '.cache/architecture/dependency-graph.svg');
   file(root, 'tmp/package-deps-graph.html');
-  file(root, 'libs/infra-report-shared-ts/.cache/infra-map.html');
+  file(
+    root,
+    'product/infrastructure/infra-report-shared/.cache/infra-map.html'
+  );
   json(root, '.cache/evidence/before/axe.json', { homepage: [] });
   json(root, '.cache/evidence/after/axe.json', {
     'a & b#': [{ id: '<color-contrast>', impact: 'serious', nodes: 2 }],
@@ -178,7 +181,8 @@ function expectManifest(bundle: ProofBundle): void {
   expect(JSON.stringify(bundle)).not.toContain('RAW-DIFF-MUST-STAY-OUT');
 }
 
-const INFRA_MAP = 'libs/infra-report-shared-ts/.cache/infra-map.html';
+const INFRA_MAP =
+  'product/infrastructure/infra-report-shared/.cache/infra-map.html';
 
 function expectRenderedProof(html: string): void {
   for (const text of [

@@ -1,23 +1,23 @@
+import { useTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type {
+  AnyServerMutation,
+  MutateResult,
+  Mutation,
+} from '@platform/sync-engine-shared/mutations-types';
+import type {
+  OperationSelection,
+  OperationWatch,
+} from '@platform/sync-engine-snapshots-client/operation-observer';
 import {
   archiveNotification,
   dismissNotification,
   markAllNotificationsRead,
   markNotificationRead,
-} from '@libs/notifications-shared-ts/notification-mutations';
-import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type {
-  AnyServerMutation,
-  MutateResult,
-  Mutation,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type {
-  OperationSelection,
-  OperationWatch,
-} from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
+} from '@product/notifications-shared/notification-mutations';
+import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 import { InboxChoiceRefused } from './inbox-choice-failure';
 import { waitForSettledOperation } from './wait-for-settled-operation';
 

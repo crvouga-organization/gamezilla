@@ -1,7 +1,7 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { STAGED_ORPHAN_TTL_MS } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
+import { STAGED_ORPHAN_TTL_MS } from '@platform/sync-engine-results-shared/blob-wire';
 import { deleteStagedBlobs, idChunks } from './staged-blobs';
 
 async function releaseChunk(

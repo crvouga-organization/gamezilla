@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   attachRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import {
   bindSaveWaveSeal,
   changesOf,
@@ -14,8 +14,8 @@ import {
   predictedWriteRows,
   saveWaveTables,
   settlePredictedQuery,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/predicted-write';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 function wave(sent: Sql<unknown>, fullReturning = true) {
   const slot = createPredictedWriteSlot();

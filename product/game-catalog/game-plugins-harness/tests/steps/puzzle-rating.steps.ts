@@ -1,27 +1,30 @@
 import { expect } from 'bun:test';
-import { PUZZLE_RATING_SCALE } from '@libs/game-session-harness-ts/puzzle-fixtures';
+import { PUZZLE_RATING_SCALE } from '@product/game-session-harness/puzzle-fixtures';
 import {
   playKnownWrongMove,
   solveKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import type { SeededPuzzleRating } from '@libs/game-session-harness-ts/puzzle-pool';
-import { seedPuzzleRating } from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-moves';
+import type { SeededPuzzleRating } from '@product/game-session-harness/puzzle-pool';
+import { seedPuzzleRating } from '@product/game-session-harness/puzzle-pool';
 import {
   moveOnToNextPuzzle,
   skipGamePuzzle,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-screen';
 import {
   readStatsPuzzleRating,
   readStatsRatingDirections,
   readStatsRatingHistory,
   readStatsRatingLabel,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   ensureOnPuzzle,
   enterKnownPuzzleRated,

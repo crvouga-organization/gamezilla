@@ -1,5 +1,5 @@
-import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import type { BrandArtifact } from './brand-artifacts.ts';
 import { renderBrandMark } from './brand-mark.ts';
 
@@ -40,23 +40,23 @@ function renderSecurityTxt(identity: ProductIdentity): string {
 
 export const WEB_BRAND_ARTIFACTS: readonly BrandArtifact[] = [
   {
-    path: 'apps/product-client-ts/public/pwa/mark.svg',
+    path: 'apps/client/public/pwa/mark.svg',
     render: renderBrandMark,
   },
   {
-    path: 'apps/product-client-ts/public/pwa/manifest.webmanifest',
+    path: 'apps/client/public/pwa/manifest.webmanifest',
     render: renderWebManifest,
   },
   {
-    path: 'apps/product-ts/public/pwa/mark.svg',
+    path: 'apps/stack/public/pwa/mark.svg',
     render: renderBrandMark,
   },
   {
-    path: 'apps/product-ts/public/pwa/manifest.webmanifest',
+    path: 'apps/stack/public/pwa/manifest.webmanifest',
     render: renderWebManifest,
   },
   {
-    path: 'apps/product-ts/public/.well-known/security.txt',
+    path: 'apps/stack/public/.well-known/security.txt',
     render: renderSecurityTxt,
   },
 ];

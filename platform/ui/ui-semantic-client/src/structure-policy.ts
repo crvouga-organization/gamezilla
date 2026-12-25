@@ -1,12 +1,12 @@
-import type { GridProps } from '@pkgs/ui-root-client-ts/grid';
+import type { GridProps } from '@platform/ui-client/grid';
 import type {
   LayoutHostProps,
   LayoutProps,
   PaintProps,
-} from '@pkgs/ui-root-client-ts/layout-host';
-import type { MenuRowIconTone } from '@pkgs/ui-root-client-ts/menu-row';
-import type { ScrollViewProps } from '@pkgs/ui-root-client-ts/scroll-view';
-import type { ObservationData } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/layout-host';
+import type { MenuRowIconTone } from '@platform/ui-client/menu-row';
+import type { ScrollViewProps } from '@platform/ui-client/scroll-view';
+import type { ObservationData } from '@platform/ui-shared/component-id';
 import { recipes } from './section-recipes';
 
 export type Tracking = ObservationData & {

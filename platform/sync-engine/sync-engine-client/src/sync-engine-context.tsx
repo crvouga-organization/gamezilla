@@ -1,4 +1,4 @@
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import {
   type Accessor,
   createContext,

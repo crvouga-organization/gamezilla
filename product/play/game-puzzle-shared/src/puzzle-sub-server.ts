@@ -1,5 +1,5 @@
-import type { SubServer } from '@libs/sub-shared-ts/server';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
+import type { SubServer } from '@product/app-module-shared/server';
+import { defineSubServer } from '@product/app-module-shared/server';
 import { syntheticPublicationExpiryConsumer } from './content-publication';
 import {
   puzzleBuiltInContentTopic,

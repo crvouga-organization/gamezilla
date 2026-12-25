@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import {
-  BattleshipBoard,
-  LOCK_ON_MS,
-} from '@libs/battleship-client-ts/battleship-board';
-import { battleshipFrame } from '@libs/battleship-client-ts/battleship-frame';
-import { CELLS } from '@libs/battleship-shared-ts/battleship-board';
-import { acceptFleet } from '@libs/battleship-shared-ts/battleship-fleet';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import {
-  type GameCuePort,
-  GameCuePortProvider,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
 import type {
   GameAmbienceTheme,
   GameCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-cue';
+import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  BattleshipBoard,
+  LOCK_ON_MS,
+} from '@product/battleship-client/battleship-board';
+import { battleshipFrame } from '@product/battleship-client/battleship-frame';
+import { CELLS } from '@product/battleship-shared/battleship-board';
+import { acceptFleet } from '@product/battleship-shared/battleship-fleet';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
+import {
+  type GameCuePort,
+  GameCuePortProvider,
+} from '@product/turn-game-client/game-cue-port';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

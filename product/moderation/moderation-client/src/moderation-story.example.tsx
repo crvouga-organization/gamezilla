@@ -1,4 +1,4 @@
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { ModerationProvider } from './moderation-context';
 

@@ -1,5 +1,5 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import {
   ATTEMPT_HISTORY_KEYFRAME,
   type AttemptCommand,

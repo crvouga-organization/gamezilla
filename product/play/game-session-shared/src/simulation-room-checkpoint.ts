@@ -1,18 +1,18 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   CancelScheduleEffect,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type {
   HandleResult,
   RoomEffect,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationResult } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { SimulationResult } from '@platform/turn-game-shared/game-simulation';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import { finishGameSession } from './game-session-play';
 import { changedGameSessions, refuseGameSession } from './game-session-result';
 import {

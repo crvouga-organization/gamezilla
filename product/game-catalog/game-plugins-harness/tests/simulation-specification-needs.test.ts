@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { specificationGames } from '@libs/games-harness-ts/game-conformance';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+import { specificationGames } from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { measuredChoice } from './openslo/game-session-choice-measure';
 import { present } from './present-value';
 
@@ -21,7 +21,7 @@ test.each([
   'matched-game-result-notices',
 ])('the actual %s contract selects genuine turns or clock choices', (stem) => {
   expect(
-    specificationGames(`specs/play/${stem}.feature`, HARNESS_GAMES).map(
+    specificationGames(`product/play/specs/${stem}.feature`, HARNESS_GAMES).map(
       (game) => game.shared.id
     )
   ).toEqual(TURN_GAMES);
@@ -34,7 +34,7 @@ test.each([
   'matched-game-without-turns',
 ])('Pong remains enrolled in its actual %s obligations', (stem) => {
   expect(
-    specificationGames(`specs/play/${stem}.feature`, HARNESS_GAMES).map(
+    specificationGames(`product/play/specs/${stem}.feature`, HARNESS_GAMES).map(
       (game) => game.shared.id
     )
   ).toContain('pong');
@@ -45,7 +45,7 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
   'the turn-based %s contract never enrolls a multi-rider simulation',
   (stem) => {
     const ids = specificationGames(
-      `specs/play/${stem}.feature`,
+      `product/play/specs/${stem}.feature`,
       HARNESS_GAMES
     ).map((game) => game.shared.id);
     expect(ids).toContain('quoridor-hill');
@@ -55,11 +55,11 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
 
 test('four-player matching covers Hearts and only tests clocks where offered', () => {
   const tables = specificationGames(
-    'specs/play/four-seat-matchmaking.feature',
+    'product/play/specs/four-seat-matchmaking.feature',
     HARNESS_GAMES
   );
   const timed = specificationGames(
-    'specs/play/four-seat-clock-choices.feature',
+    'product/play/specs/four-seat-clock-choices.feature',
     HARNESS_GAMES
   );
   expect(tables.map((game) => game.shared.id)).toContain('hearts');
@@ -74,7 +74,7 @@ test('four-player matching covers Hearts and only tests clocks where offered', (
 // regression: clockless-games-enrolled-in-matched-game-ready-objective
 test('the matched-game-ready objective holds only games with turns and clock choices', () => {
   const ids = specificationGames(
-    'specs/play/matched-game-ready.openslo.yaml',
+    'product/play/specs/matched-game-ready.openslo.yaml',
     HARNESS_GAMES
   ).map((game) => game.shared.id);
   expect(ids).toContain('chess');
@@ -85,7 +85,7 @@ test('the matched-game-ready objective holds only games with turns and clock cho
 // regression: clockless-games-measured-by-clock-choice-arrival
 test('the choice-arrival objective measures a choice every game it holds offers', () => {
   const games = specificationGames(
-    'specs/play/game-session-delivery.openslo.yaml',
+    'product/play/specs/game-session-delivery.openslo.yaml',
     HARNESS_GAMES
   );
   expect(games.map((game) => game.shared.id)).toContain('pong');

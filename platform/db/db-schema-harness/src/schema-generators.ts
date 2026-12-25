@@ -1,15 +1,15 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { fingerprintForIndexDef } from '@platform/db-schema-shared/index-fingerprint';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type {
   IntrospectedCatalog,
   IntrospectedColumn,
   IntrospectedIndex,
   IntrospectedTable,
   ReadonlyDeclaredSchema,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 import fc from 'fast-check';
 
 export type Engine = 'postgres' | 'sqlite';

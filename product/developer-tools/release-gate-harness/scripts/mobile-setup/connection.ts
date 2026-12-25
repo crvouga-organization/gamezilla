@@ -5,7 +5,7 @@ import {
   type LocalOperation,
   type Page,
   SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+} from '@platform/os-server/tool-form';
 import type { Project, project } from '../mobile-release-setup-io';
 import { type Draft, drafts } from './progress';
 

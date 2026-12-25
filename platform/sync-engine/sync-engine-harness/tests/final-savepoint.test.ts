@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { raw } from '@platform/sql-shared/sql';
 import {
   noteRow,
   openFinalSavepoint,

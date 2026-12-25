@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { assert } from '@platform/assert-shared/singleton';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import {
   corruptHarnessOpfsStore,
   fillHarnessOpfsPool,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/harness-opfs-sql-owner';
+} from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { startStore, startTab } from './nodes';
 import { persistImage } from './owners';
@@ -254,9 +254,9 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
   title: 'Share a local SQL cache between tabs',
   domain: 'persistence',
   sources: [
-    'pkgs/sql-client-root-harness-ts',
-    'pkgs/sql-client-sqlite-web-client-ts',
-    'pkgs/sql-client-sqlite-web-shared-ts',
+    'platform/sql/sql-client-harness',
+    'platform/sql/sql-client-sqlite-web-client',
+    'platform/sql/sql-client-sqlite-web-shared',
   ],
   mechanisms: ['model-based', 'invariant', 'fault-injection'],
   simulation:
@@ -274,7 +274,7 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
       timing: 'step',
       severity: 'critical',
       evidence: 'open owners, readable store wipes and the current owner rows',
-      basis: 'pkgs/sql-client-root-harness-ts/tests/sql-client-web.test.ts',
+      basis: 'platform/sql/sql-client-harness/tests/sql-client-web.test.ts',
       needs: [],
       trust: 'proven',
     },

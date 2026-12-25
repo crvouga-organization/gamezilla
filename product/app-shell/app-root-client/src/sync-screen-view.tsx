@@ -1,19 +1,19 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   CollectionContext,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import {
   Indicator,
   ValueExplanation,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { useLastSyncedLabel } from './connection-copy';

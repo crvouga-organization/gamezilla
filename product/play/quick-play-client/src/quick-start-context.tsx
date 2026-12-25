@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { createContext, useContext } from 'solid-js';
 import type { QuickPlayKind } from './quick-play-kind';
 

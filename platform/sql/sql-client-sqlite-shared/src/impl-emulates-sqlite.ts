@@ -1,12 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createStatementCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { createStatementCache } from '@platform/sql-client-shared/statement-cache';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { Database, Snapshot } from 'emulates/sqlite';
 import { applySqliteConnectionPragmas } from './connection-pragmas';
 import { createSerializedSqliteClient } from './serialized-sqlite-client';

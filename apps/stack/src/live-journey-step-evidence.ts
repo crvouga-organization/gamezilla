@@ -1,5 +1,5 @@
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { captureLiveBoardGeometry } from './live-board-geometry';
 
 type Step = { readonly keyword: string; readonly text: string };

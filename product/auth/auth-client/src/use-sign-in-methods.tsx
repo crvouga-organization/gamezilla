@@ -1,10 +1,10 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useLogger } from '@platform/logger-client/solid';
 import type {
   OauthProviderId,
   SignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
+} from '@platform/sign-in-shared/sign-in-method';
+import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   type Accessor,
   createEffect,

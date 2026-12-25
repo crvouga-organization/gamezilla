@@ -1,10 +1,10 @@
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   PUZZLE_EVIDENCE_ACTION_LIMIT,
   type PuzzleContent,
   type PuzzleEvidence,
   replayPuzzleEvidence,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 import * as z from 'zod';
 import { attemptHistoryActions } from './attempt-history';
 import type { AttemptHistory, ContentAttempt } from './attempt-types';

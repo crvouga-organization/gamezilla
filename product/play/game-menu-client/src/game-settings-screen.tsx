@@ -1,12 +1,12 @@
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
+import { useCan } from '@product/permissions-client/use-can';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import {
   DefineBackButton,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/spaces-client/spaces-nav-context';
+import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

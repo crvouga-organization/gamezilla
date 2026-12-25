@@ -1,5 +1,5 @@
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   gameCommandArgs,
   gameCommandPrefetchTopics,

@@ -1,6 +1,6 @@
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Related } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { SpaceCardView } from './listing';

@@ -1,5 +1,5 @@
-import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@libs/app-config-shared-ts/client-config-defaults';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
+import type { Facts } from '@platform/policy-shared/facts';
+import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/client-config-defaults';
 
 import type { AccessInputs, SubscriptionRow } from './access-facts';
 import { governingSubscription, resolveAccessFacts } from './access-facts';

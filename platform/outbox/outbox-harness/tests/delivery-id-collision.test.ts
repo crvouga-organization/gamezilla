@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
 import { openDueWork } from './due-work-fixture';
 
 // regression: outbox-delivery-id-delimiter-collision
@@ -21,7 +21,7 @@ test('distinct event and consumer pairs cannot collide through delimiters', asyn
 
 test('two materializers selecting the same logical delivery remain idempotent', async () => {
   const { ensureDeliveries } = await import(
-    '@pkgs/outbox-shared-ts/ensure-deliveries'
+    '@platform/outbox-shared/ensure-deliveries'
   );
   const h = await openDueWork();
   let ids = 0;

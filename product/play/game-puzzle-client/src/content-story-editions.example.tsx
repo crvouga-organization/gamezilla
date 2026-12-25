@@ -1,15 +1,15 @@
-import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import type {
   ContentDocument,
   ContentDraft,
   ContentKind,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-types';
 import {
   markWritten,
   storedText,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/user-written';
 import { COUNTING, COUNTING_CONTENT } from './content-story-counting.example';
 import { STORY_ME } from './content-story-engine.example';
 

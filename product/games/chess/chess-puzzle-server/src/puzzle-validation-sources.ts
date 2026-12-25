@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { retrySqlBounded } from '@platform/sql-shared/sql-batches';
 
 import { PuzzleRowIterator } from './puzzle-row-iterator';
 import type { PuzzleValidationReport } from './puzzle-validation-report';

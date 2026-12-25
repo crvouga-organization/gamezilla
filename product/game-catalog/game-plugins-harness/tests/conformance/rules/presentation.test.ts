@@ -2,7 +2,7 @@ import { test } from 'bun:test';
 import {
   gameFrameLaws,
   gamePresentationLaws,
-} from '@libs/game-session-harness-ts/game-capability-laws';
+} from '@product/game-session-harness/game-capability-laws';
 import { forEveryGame } from '../game-suite';
 
 forEveryGame(import.meta.path, (game) => {

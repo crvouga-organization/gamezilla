@@ -1,18 +1,18 @@
-import { hostingLimitApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import type { ReasonWords } from '@libs/permissions-shared-ts/reasons';
-import { HOSTING_LIMIT_REASONS } from '@libs/permissions-shared-ts/reasons';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { hostingLimitApplicationLayer } from '@product/permissions-harness/application';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import type { ReasonWords } from '@product/permissions-shared/reasons';
+import { HOSTING_LIMIT_REASONS } from '@product/permissions-shared/reasons';
 import {
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   SPACE_TABLES,
   seedOpenSpaces,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+} from '@product/spaces-harness/space-decision-world';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 
 const ANOTHER = { spaceId: 'another-space' };
 

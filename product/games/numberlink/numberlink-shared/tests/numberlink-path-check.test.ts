@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
-import { checkNumberlinkPaths } from '@libs/numberlink-shared-ts/numberlink-path-check';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkReview } from '@libs/numberlink-shared-ts/numberlink-replay';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
+import { checkNumberlinkPaths } from '@product/numberlink-shared/numberlink-path-check';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkReview } from '@product/numberlink-shared/numberlink-replay';
 import {
   routePacks,
   signals,
-} from '@libs/numberlink-shared-ts/numberlink-routes';
-import { validateNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-routes';
+import { validateNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import type {
   NumberlinkDefinition,
   NumberlinkPath,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
 function path(pairId: string, width: number, ...indices: number[]) {

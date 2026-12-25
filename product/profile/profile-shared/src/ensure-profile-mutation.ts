@@ -1,18 +1,18 @@
-import { resolveReplayUsername } from '@libs/auth-shared-ts/replay-username';
-import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@platform/sql-shared/sql';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sync-engine-shared/define-mutation';
 import type {
   ContentRules,
   MutationCtx,
   MutationDb,
   MutationReadAheadAuth,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import { resolveReplayUsername } from '@product/auth-shared/replay-username';
+import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import * as z from 'zod';
 import { applyPreferredUsernameIfAvailable } from './apply-preferred-username';
 import { assignUniqueUsernameIfEmpty } from './assign-unique-username';

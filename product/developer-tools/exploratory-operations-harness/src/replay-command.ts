@@ -1,9 +1,9 @@
 import { parseArgs } from 'node:util';
-import { playAtRevision } from '@libs/scenario-player-harness-ts/play-at-revision';
-import { playReplays } from '@libs/scenario-player-harness-ts/play-replays';
-import { exitCodeOf } from '@libs/scenario-player-harness-ts/replay-request';
-import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
-import { fidelityNamed } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { fidelityNamed } from '@platform/deterministic-scenario-shared/taxonomy';
+import { playAtRevision } from '@product/scenario-player-harness/play-at-revision';
+import { playReplays } from '@product/scenario-player-harness/play-replays';
+import { exitCodeOf } from '@product/scenario-player-harness/replay-request';
+import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
 import type { Command } from './command';
 import { required } from './command';
 import { readFinding } from './tracked-findings';

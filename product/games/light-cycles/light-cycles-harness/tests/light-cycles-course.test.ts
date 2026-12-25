@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   establishLightCyclesGame,
   startLightCyclesGame,
-} from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-lineup';
 import { openHarness } from './open-light-cycles-harness';
 
 test('two devices carry the agreed course and overtime into the live match', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { FAST_SLIDE_MS } from '@pkgs/chess-board-root-client-ts/testing';
+import { FAST_SLIDE_MS } from '@product/chess-board-client/testing';
 import { type BoardKind, openBoard } from './chess-board-look';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

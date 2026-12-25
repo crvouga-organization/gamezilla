@@ -1,6 +1,6 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { StackVertical } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { P, Text } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 
 export function ExampleSection(props: {

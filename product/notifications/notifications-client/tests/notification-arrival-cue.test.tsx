@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  FeedbackRecorder,
+  type UiCue,
+} from '@platform/ui-semantic-client/testing';
 import {
   storedInstantMs,
   useNotificationArrivalCue,
   watchNewest,
-} from '@libs/notifications-client-ts/use-notification-arrival-cue';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  FeedbackRecorder,
-  type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/notifications-client/use-notification-arrival-cue';
 
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

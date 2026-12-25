@@ -1,7 +1,7 @@
 import type {
   BootProductHarnessOptions,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
+} from '@platform/test-console-shared/ports';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export type ProductHarnessSessionState =

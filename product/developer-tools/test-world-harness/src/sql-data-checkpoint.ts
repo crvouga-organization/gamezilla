@@ -1,10 +1,10 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { dumpData, loadData } from '@pkgs/sql-client-root-shared-ts/port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { dumpData, loadData } from '@platform/sql-client-shared/port';
 import {
   SQL_DATA_DUMP_VERSION,
   type SqlDataDump,
   type SqlTableDump,
-} from '@pkgs/sql-client-root-shared-ts/types';
+} from '@platform/sql-client-shared/types';
 import { isJsonRecord } from './json-shapes';
 
 export function sqlDataCheckpoint(client: SqlClient) {

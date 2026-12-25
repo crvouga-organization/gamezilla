@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/ui-testing-bun-webview-shared-ts",
+  "name": "@platform/ui-testing-bun-webview-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,14 +10,14 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
@@ -25,7 +25,7 @@
     "happy-dom": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/browser-key.ts": "Reads the host platform to pick the browser key chord.",

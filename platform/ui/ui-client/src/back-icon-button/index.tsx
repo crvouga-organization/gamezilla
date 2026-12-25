@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { ChevronLeftIcon } from '../create-icon/index';
 import { IconButton, iconButtonPixels } from '../icon-button/index';

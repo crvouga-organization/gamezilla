@@ -1,13 +1,13 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import {
   type BuiltInPackSet,
   SeedBuiltInPacks,
-} from '@libs/game-puzzle-server-ts/seed-built-in-packs';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/puzzle-catalogue-server/seed-built-in-packs';
 
 export function builtInPackSets(): readonly BuiltInPackSet[] {
   return GAME_PUZZLE_PACKS.map(({ gameId, packs }) => {

@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/fs-server-ts#src"]
+      "dependsOn": ["@platform/fs-server#src"]
     },
     "formal-nightly": {
       "cache": false

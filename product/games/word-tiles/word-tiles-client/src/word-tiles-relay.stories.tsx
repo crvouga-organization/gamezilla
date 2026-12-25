@@ -1,14 +1,14 @@
+import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
   requireLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   decodePuzzle,
   encodePuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import {
-  decodeHearts,
-  type HeartsFormat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsHands, heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createSeededRng,
   type SeededRng,
-} from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/uuid-shared/seeded-rng';
+import {
+  decodeHearts,
+  type HeartsFormat,
+} from '@product/hearts-shared/hearts-position';
+import { heartsHands, heartsRules } from '@product/hearts-shared/hearts-rules';
 import {
   handOf,
   newTable,

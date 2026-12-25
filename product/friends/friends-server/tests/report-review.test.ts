@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { reportQueueRunner } from '@libs/friends-server-ts/report-queue-runner';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { reviewReport } from '@libs/friends-shared-ts/report-review';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import sql, { retypeSql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { reportQueueRunner } from '@product/friends-server/report-queue-runner';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { reviewReport } from '@product/friends-shared/report-review';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { applyMutation, openFriendsDb } from './friendship-harness';
 
 async function seedReports(db: Awaited<ReturnType<typeof openFriendsDb>>) {

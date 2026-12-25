@@ -4,7 +4,7 @@ import {
   ParameterType,
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
-import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
+import { lastSegment } from '@platform/os-shared/slash-path';
 import type { SpecStep } from './parse';
 
 export type StepKind = 'Given' | 'When' | 'Then' | 'Step';

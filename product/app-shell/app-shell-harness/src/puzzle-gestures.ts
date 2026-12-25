@@ -1,24 +1,21 @@
-import { contentControlDisappeared } from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Driver, TapPosition } from '@platform/ui-testing-shared/driver';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
 import {
   isSquare,
   squareFromIndex,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
+} from '@product/chess-board-core-shared/geometry';
 import {
   chessBoardPromotionTestId,
   chessBoardSquareTestId,
-} from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/probe';
 import {
   PUZZLE_HINT_LABEL,
   readPuzzleSolutionLabel,
-} from '@pkgs/chess-board-core-shared-ts/puzzle-labels';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type {
-  Driver,
-  TapPosition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/chess-board-core-shared/puzzle-labels';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { contentControlDisappeared } from '@product/game-puzzle-harness/content-journey-device';
+import { Handles } from '@product/test-ids-shared/handles';
 import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { expectPuzzlePlayable } from './space-gestures';
 

@@ -1,10 +1,11 @@
 // @io-wall-ok timers
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
+
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import type {
   ScreenOpening,
   ScreensOpening,
-} from '@libs/runtime-harness-ts/journey-types';
-import { monotonicClock } from '@pkgs/clock-shared-ts/wall';
+} from '@product/app-shell-harness/journey-types';
 import type { Device } from './live-browser';
 import {
   type ScreenOpeningObservation,

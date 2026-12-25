@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type {
   HeadlessButton,
   HeadlessForm,
-} from '@pkgs/auth-inhouse-client-ts/headless-form';
-
+} from '@platform/sign-in-inhouse-client/headless-form';
 import {
   formSubmitBody,
   parseForms,
-} from '@pkgs/auth-inhouse-client-ts/headless-form';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@platform/sign-in-inhouse-client/headless-form';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 
 const ORIGIN = 'https://idp.test';

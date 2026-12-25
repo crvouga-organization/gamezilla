@@ -1,27 +1,27 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 import {
   handleRoomServiceBody,
   isAuthorityServiceRequest,
   parseRoomServiceRequest,
-} from '@pkgs/room-root-server-ts/handle-room-service';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
+} from '@platform/room-server/handle-room-service';
+import { RoomServer } from '@platform/room-server/room-server';
+import { exceedsClientFrameLimit } from '@platform/room-shared/bounds';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
 import {
   isReservedRoomIdentity,
   ROOM_SERVICE_IDENTITY,
-} from '@pkgs/room-root-shared-ts/service-identity';
-import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
+} from '@platform/room-shared/service-identity';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type {
   RoomActor,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { encodeServerFrame } from '@pkgs/room-root-shared-ts/wire';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import { encodeServerFrame } from '@platform/room-shared/wire';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 export type BunRoomSocketData = {
   readonly topic: string;

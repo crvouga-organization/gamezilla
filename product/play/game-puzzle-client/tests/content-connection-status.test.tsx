@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ContentConnectionStatus } from '@libs/game-puzzle-client-ts/content-connection-status';
-import { ContentConnectionStatusView } from '@libs/game-puzzle-client-ts/content-connection-status-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   INITIAL_SYNC_STATUS,
   type SyncStatusListener,
-} from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/sync-engine-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ContentConnectionStatus } from '@product/game-puzzle-client/content-connection-status';
+import { ContentConnectionStatusView } from '@product/game-puzzle-client/content-connection-status-view';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

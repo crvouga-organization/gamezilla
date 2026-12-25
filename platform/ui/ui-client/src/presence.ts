@@ -2,7 +2,7 @@ import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
+} from '@platform/clock-client/solid';
 import {
   type Accessor,
   createEffect,

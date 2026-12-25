@@ -1,6 +1,6 @@
 // @io-wall-ok environment process
 import { execFileSync, spawnSync } from 'node:child_process';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import type { FileCoverage } from 'istanbul-lib-coverage';
 
 const root = findWorkspaceRoot(import.meta.dirname);

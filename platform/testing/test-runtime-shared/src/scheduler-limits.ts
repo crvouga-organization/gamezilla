@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { VirtualClock } from './clock';
 import type { Task } from './scheduler-types';
 

@@ -1,9 +1,10 @@
 // @io-wall-ok locale
-import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
+
 import {
   type BoundedCache,
   createBoundedCache,
-} from '@pkgs/cache-shared-ts/bounded-cache';
+} from '@platform/cache-shared/bounded-cache';
+import type { ActivityFeedItem } from '@product/profile-shared/social-result-queries';
 
 export type ActivityCluster = {
   readonly key: string;

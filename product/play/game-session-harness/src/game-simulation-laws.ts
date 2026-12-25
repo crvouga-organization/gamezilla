@@ -1,8 +1,8 @@
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';

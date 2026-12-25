@@ -9,7 +9,7 @@ import {
   REPAIRED_COOLDOWN_MS,
   type Recommendation,
   recommendationFromApi,
-} from '@libs/observability-server-ts/planetscale-issues';
+} from '@product/infra-observability-server/planetscale-issues';
 
 const NOW = Date.parse('2026-12-22T12:00:00Z');
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { useGamesFound } from '@libs/quick-play-client-ts/game-search';
-import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
+import { useGamesFound } from '@product/quick-play-client/game-search';
 
 function search(query: string): readonly string[] {
   let found: readonly string[] = [];

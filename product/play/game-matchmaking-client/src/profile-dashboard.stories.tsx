@@ -1,6 +1,6 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { ProfileScreenView } from '@libs/profile-client-ts/profile-screen-view';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import {
   STORY_FRIEND_COUNT,
   STORY_IDENTITY,
@@ -8,7 +8,7 @@ import {
   StoryFriendsCount,
   StoryFriendsPlaying,
   StoryFriendsStats,
-} from '@libs/profile-client-ts/profile-story.example';
+} from '@product/profile-client/profile-story.example';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import { expect, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

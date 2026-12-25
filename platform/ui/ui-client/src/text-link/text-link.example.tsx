@@ -1,7 +1,7 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { TextLinkTone } from '@pkgs/ui-root-client-ts/text-link';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import type { TextLinkTone } from '@platform/ui-client/text-link';
+import { TextLink } from '@platform/ui-client/text-link';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

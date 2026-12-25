@@ -157,9 +157,9 @@ function isSettled(
 function repairAdvice(recommendation: Recommendation): string {
   const name = namedIndex(recommendation);
   if (name !== null && OWNED_INDEX.test(name))
-    return 'The automatic index reconciler owns this index and still wants it. Do not drop it by hand. Find the declared query that asks for it, and remove or correct that query, or fix the planner in `pkgs/db-indexes-root-shared-ts` and its proofs in `pkgs/db-indexes-formal-harness-ts`.';
+    return 'The automatic index reconciler owns this index and still wants it. Do not drop it by hand. Find the declared query that asks for it, and remove or correct that query, or fix the planner in `platform/db/db-indexes-shared` and its proofs in `platform/db/db-indexes-formal-harness`.';
   if (name !== null)
-    return 'The schema declares this index. If nothing needs it, remove it from its `defineTable` call and add its name to `RETIRED_DECLARED_INDEX_NAMES` in `libs/runtime-server-ts/src/reconcile-postgres.ts`. The next release drops it.';
+    return 'The schema declares this index. If nothing needs it, remove it from its `defineTable` call and add its name to `RETIRED_DECLARED_INDEX_NAMES` in `product/app-shell/app-shell-server/src/reconcile-postgres.ts`. The next release drops it.';
   if (recommendation.type === 'new_index')
     return 'Check that the query behind this is one of ours. If it is, declare it in the workload so the index planner covers it, or fix why the planner skipped it. Do not create the index by hand.';
   return 'Fix the cause in the declared schema or the query. Every change must go through a release, not a manual statement on production.';

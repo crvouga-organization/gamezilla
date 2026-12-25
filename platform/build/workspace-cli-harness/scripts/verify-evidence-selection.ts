@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { VerifyPlan } from './verify-shards';
 import { requiredTasks } from './verify-stage-cache';
 

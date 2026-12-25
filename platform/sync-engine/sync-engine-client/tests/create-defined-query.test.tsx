@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 import type {
   QueryState,
   QueryWatch,
   SyncState,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/sync-engine-snapshots-client/query-state';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Match, Switch } from 'solid-js';
 import { syncEngineDouble } from './engine-doubles';

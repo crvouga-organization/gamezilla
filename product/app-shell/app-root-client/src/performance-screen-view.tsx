@@ -1,12 +1,12 @@
-import type { PerfSnapshot } from '@libs/app-root-shared-ts/types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
   PreferenceToggle,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import type { PerfSnapshot } from '@product/app-root-shared/types';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

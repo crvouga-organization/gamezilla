@@ -1,14 +1,14 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { LightCyclesRiderCount } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesCues } from '@libs/light-cycles-shared-ts/light-cycles-cues';
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { LightCyclesRiderCount } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesCues } from '@product/light-cycles-shared/light-cycles-cues';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/light-cycles-shared/light-cycles-game';
 import { lightCyclesCompanionTip } from './light-cycles-companion';
 import { courseLabel } from './light-cycles-course-label';
 import { decodeLightCycles } from './light-cycles-decode';

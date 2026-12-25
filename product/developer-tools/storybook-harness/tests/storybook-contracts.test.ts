@@ -7,7 +7,7 @@ import {
   storyExports,
 } from '../scripts/storybook-contracts';
 
-const harness = 'pkgs/ui-root-harness-ts/';
+const harness = 'product/developer-tools/storybook-harness/';
 const board = 'product/play/board-client/src/view.stories.tsx';
 const game = 'product/play/game-client/src/view.stories.tsx';
 const old = 'product/play/old.stories.tsx';

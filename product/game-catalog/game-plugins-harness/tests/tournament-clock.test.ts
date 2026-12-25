@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

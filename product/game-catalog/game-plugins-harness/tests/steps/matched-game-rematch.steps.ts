@@ -7,15 +7,15 @@ import {
   ownerOf,
   pairOf,
   searchFor,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { awaitGameMatch } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { awaitGameMatch } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerView,
   shownMultiplayerText,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { clockShown, daily } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import { finishedAt, readyPeople, timeControlFor, told } from './matched-game';

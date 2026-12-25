@@ -1,7 +1,7 @@
 import type {
   PuzzleGameLogEntry,
   PuzzleStats,
-} from '@libs/game-puzzle-shared-ts/stats';
+} from '@product/game-puzzle-shared/stats';
 import { fn } from 'storybook/test';
 import type { PuzzleStatsScreenViewProps } from './puzzle-stats-screen-view';
 

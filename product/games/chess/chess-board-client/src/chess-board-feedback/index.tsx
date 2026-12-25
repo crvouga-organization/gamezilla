@@ -1,17 +1,17 @@
-import { chessBoardLayerTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import { chessBoardLayerTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   BoardTheme,
   CellFeedback,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import {
   BOARD_VIEW_BOX,
   CELL_UNITS,
   fmtUnits,
   squareOrigin,
-} from '@pkgs/chess-board-root-shared-ts/board-units';
-import type { FeedbackBadge } from '@pkgs/chess-board-root-shared-ts/feedback-badge';
+} from '@product/chess-board-shared/board-units';
+import type { FeedbackBadge } from '@product/chess-board-shared/feedback-badge';
 import {
   BADGE_FONT_SIZE,
   BADGE_RADIUS,
@@ -20,7 +20,7 @@ import {
   GLYPH_PATHS_100,
   glyphStyle,
   TEXT_GLYPH,
-} from '@pkgs/chess-board-root-shared-ts/feedback-badge';
+} from '@product/chess-board-shared/feedback-badge';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';

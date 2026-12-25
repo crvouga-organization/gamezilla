@@ -1,4 +1,4 @@
-import type { ColorTone } from '@pkgs/ui-root-shared-ts/token-names';
+import type { ColorTone } from '@platform/ui-shared/token-names';
 import { spaced } from './layout-classes';
 
 export type TextAlign = 'start' | 'center' | 'end';

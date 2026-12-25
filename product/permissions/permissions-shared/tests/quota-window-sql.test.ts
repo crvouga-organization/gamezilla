@@ -1,17 +1,26 @@
 import { expect, test } from 'bun:test';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import {
   capabilityKey,
   catalogKeys,
   grantKeyOf,
-} from '@libs/permissions-shared-ts/capabilities';
+} from '@product/permissions-shared/capabilities';
 import {
   quotaLimitForActor,
   quotaLimitForRole,
-} from '@libs/permissions-shared-ts/decide-for-actor';
-import { evaluateQuota } from '@libs/permissions-shared-ts/evaluate-quota';
-import { sqlWindowStartIso } from '@libs/permissions-shared-ts/ledger-time';
+} from '@product/permissions-shared/decide-for-actor';
+import { evaluateQuota } from '@product/permissions-shared/evaluate-quota';
+import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import {
   begunGamesSql,
   decideMatchedGameAllowance,
@@ -20,27 +29,18 @@ import {
   otherPersonHasMatchedGameLeft,
   requireMatchedGameLimitsInMutation,
   rewardRows,
-} from '@libs/permissions-shared-ts/matched-game-allowance';
-import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
-import { ACTION, ROLE } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/matched-game-allowance';
+import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
+import { ACTION, ROLE } from '@product/permissions-shared/permission-catalog';
 import {
   DEFAULT_PERMISSION_POLICY,
   FREE_MATCHED_GAMES_PER_DAY,
-} from '@libs/permissions-shared-ts/permission-policy';
+} from '@product/permissions-shared/permission-policy';
 import {
   readAccess,
   readActiveAccountSubscriptions,
-} from '@libs/permissions-shared-ts/read-access';
-import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/permissions-shared/read-access';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 
 const DAY_MS = 86_400_000;
 const NOW_MS = Date.parse('2026-09-19T12:00:00.000Z');

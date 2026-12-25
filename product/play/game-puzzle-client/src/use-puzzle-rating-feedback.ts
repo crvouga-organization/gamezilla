@@ -1,4 +1,4 @@
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 
 export function usePuzzleRatingFeedback(args: {

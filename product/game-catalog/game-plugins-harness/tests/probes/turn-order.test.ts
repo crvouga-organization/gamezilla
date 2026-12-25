@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { bothHaveMoved } from '@libs/game-matchmaking-shared-ts/game-state';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+import { bothHaveMoved } from '@product/game-matchmaking-shared/game-state';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+} from '@product/game-session-harness/game-system';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
 import { refusals } from '../reference-game/faulty-game';
 import {
   DOUBLE_TURN_BY_RULES_GAME,

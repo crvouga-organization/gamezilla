@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
+} from '@platform/ndjson-shared/frames';
 import { IndexedNdjsonStreamError } from './stream-error';
 
 export type OnNdjsonErrorFrame = (frame: NdjsonErrorFrame) => void;

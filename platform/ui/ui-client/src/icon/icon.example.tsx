@@ -1,12 +1,9 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { BellIcon, ClockIcon, HeartIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import {
-  COLOR_TONES,
-  ICON_SIZE_TOKENS,
-} from '@pkgs/ui-root-shared-ts/token-names';
+import { Button } from '@platform/ui-client/button';
+import { Icon } from '@platform/ui-client/icon';
+import { BellIcon, ClockIcon, HeartIcon } from '@platform/ui-client/icons';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { Text } from '@platform/ui-client/text';
+import { COLOR_TONES, ICON_SIZE_TOKENS } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

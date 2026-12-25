@@ -1,5 +1,5 @@
-import type { AppPolicyKey } from '@libs/permissions-shared-ts/permission-catalog';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
+import type { AppPolicyKey } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { type GatedAccess, GatedView } from './gated-view';

@@ -1,11 +1,11 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
-import { canSubscribeToTopic } from '@libs/sub-shared-ts/sync';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { createPolicedHaptics } from '@pkgs/device-shared-ts/haptic-policy';
-import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { createPolicedHaptics } from '@platform/device-shared/haptic-policy';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { canSubscribeToTopic } from '@product/app-module-shared/sync';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
+import type { AppModeration } from '@product/moderation-shared/policy';
 import { setOriginAvailability } from './origin-availability-for-env';
 
 export type AssembleClientEnvArgs = Omit<
@@ -77,7 +77,7 @@ const PASS_THROUGH_MODERATION: AppModeration = {
 };
 
 const MODERATION_RULES = deferredModule(
-  () => import('@libs/moderation-shared-ts/moderation-rules')
+  () => import('@product/moderation-shared/moderation-rules')
 );
 
 function createDeferredModerationRules(): ModerationRules {

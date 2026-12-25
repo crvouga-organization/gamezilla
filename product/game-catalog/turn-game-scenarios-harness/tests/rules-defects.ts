@@ -1,11 +1,11 @@
-import { TURN_GAMES } from '@libs/game-scenarios-harness-ts/targets';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { TURN_GAMES } from '@product/game-scenarios-harness/targets';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   penaltyPointsTaken,
   takenPoints,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+} from '@product/hearts-shared/hearts-tricks';
 import { BATTLESHIP_REFEREE } from '../src/battleship-referee';
 import { CHESS_REFEREE } from '../src/chess-referee';
 import { CONNECT_FOUR_REFEREE } from '../src/connect-four-referee';

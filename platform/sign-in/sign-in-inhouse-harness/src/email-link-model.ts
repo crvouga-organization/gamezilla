@@ -2,7 +2,7 @@ import {
   AUTH_EMAIL_LINK_REQUEST_LIMIT,
   AUTH_EMAIL_LINK_TTL_MS,
   AUTH_EMAIL_LINK_WINDOW_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { AuthModel, ModelEmailLink, SeenIdentity } from './model';
 
 const ADDRESS_MAX_LENGTH = 254;

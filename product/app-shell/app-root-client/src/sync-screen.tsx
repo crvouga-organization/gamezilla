@@ -1,5 +1,5 @@
-import { OtherRefusedChanges } from '@libs/app-env-client-ts/refused-change-notice';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { OtherRefusedChanges } from '@product/app-env-client/refused-change-notice';
 import type { JSX } from '@solidjs/web';
 import { SyncScreenView } from './sync-screen-view';
 import { useSyncStatus } from './sync-status-context';

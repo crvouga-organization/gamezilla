@@ -7,13 +7,13 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/game-puzzle-harness-ts#src",
-        "@libs/numberlink-client-ts#src",
-        "@libs/numberlink-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/game-puzzle-harness#src",
+        "@product/numberlink-client#src",
+        "@product/numberlink-shared#src"
       ]
     }
   }

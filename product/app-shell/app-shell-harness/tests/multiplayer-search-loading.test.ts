@@ -3,9 +3,9 @@ import {
   establishMultiplayerSearch,
   openMultiplayerJourney,
   startMultiplayerSearch,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
-import { openMultiplayerFind } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/multiplayer-journey';
+import { openMultiplayerFind } from '@product/app-shell-harness/multiplayer-time-control-gesture';
+import { Handles } from '@product/test-ids-shared/handles';
 import { loadingScreen } from './loading-permission-screen';
 
 test('a loading permission surface does not count as a completed search', async () => {

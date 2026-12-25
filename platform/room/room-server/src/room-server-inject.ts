@@ -1,7 +1,7 @@
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import type { CommitArgs } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import type { CommitArgs } from '@platform/room-shared/room-server-types';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   HandleResult,
   RoomCommand,
@@ -9,8 +9,8 @@ import type {
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 export async function processInjectedCommand<
   C extends RoomCommandPayload,

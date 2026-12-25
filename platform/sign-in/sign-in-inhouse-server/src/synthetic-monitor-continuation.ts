@@ -1,4 +1,4 @@
-import { AUTH_OAUTH_STATE_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import { AUTH_OAUTH_STATE_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
 import { jwtVerify, SignJWT } from 'jose';
 import type { AuthAppCtx } from './create-auth-app-types';
 

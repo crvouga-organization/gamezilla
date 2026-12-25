@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   type BunRoomHost,
   createBunRoomHost,
-} from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
-import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { MAX_CLIENT_FRAME_BYTES } from '@pkgs/room-root-shared-ts/bounds';
+} from '@platform/room-adapter-bun-server/bun-room-host';
+import { gameRoomModule } from '@platform/room-harness/game-room';
+import { MAX_CLIENT_FRAME_BYTES } from '@platform/room-shared/bounds';
 
 type CloseEventRecord = {
   readonly who: string;

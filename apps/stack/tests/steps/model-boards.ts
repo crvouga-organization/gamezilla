@@ -1,28 +1,28 @@
 import { expect } from 'bun:test';
-import type { AppWorld, Path } from '@libs/runtime-harness-ts/journey-route';
-import { type Transition, via } from '@libs/runtime-harness-ts/journey-route';
-import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
+import type { AppWorld, Path } from '@product/app-shell-harness/journey-route';
+import { type Transition, via } from '@product/app-shell-harness/journey-route';
+import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multiplayer-time-control-gesture';
 
-import '@pkgs/chess-board-root-client-ts/testing/styles';
+import '@product/chess-board-client/testing/styles';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
 import {
-  ownerOf,
-  sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { chess, device, newSpace } from '@libs/runtime-harness-ts/journey-app';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import { find, multiplayer } from '@libs/runtime-harness-ts/journey-play';
+  chess,
+  device,
+  newSpace,
+} from '@product/app-shell-harness/journey-app';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import { find, multiplayer } from '@product/app-shell-harness/journey-play';
 import {
   expectNoMultiplayerGame,
   expectSharedMultiplayerGame,
   openMultiplayerJourney,
   tapFindOpponent,
-} from '@libs/runtime-harness-ts/multiplayer-journey';
+} from '@product/app-shell-harness/multiplayer-journey';
 import {
   beginPersonalArrow,
   finishPersonalArrow,
-} from '@pkgs/chess-board-root-harness-ts/annotation-actions';
-import { readAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-reads';
+} from '@product/chess-board-harness/annotation-actions';
+import { readAnnotations } from '@product/chess-board-harness/annotation-reads';
 import {
   beginDrag,
   finishAnimation,
@@ -30,19 +30,23 @@ import {
   readBoard,
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   choosePromotion,
   dropHeldPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-actions';
-import { WHITE_PROMOTION } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-actions';
+import { WHITE_PROMOTION } from '@product/chess-board-harness/interaction-fixtures';
 import {
   readActivityMoves,
   readInteraction,
   readPiece,
   readPromotionChoices,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
+} from '@product/chess-board-harness/interaction-reads';
+import {
+  ownerOf,
+  sameBoards,
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { independent } from './model-examples';
 import { openTools } from './model-tools';
 

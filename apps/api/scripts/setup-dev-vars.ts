@@ -3,18 +3,21 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@libs/app-config-shared-ts/local-preview-api-origin';
-import { assertNonProdDatabaseUrlForTooling } from '@libs/db-server-ts/database-url-policy-tooling';
-import { DEV_VARS_PATH, encodeDevVarValue } from '@libs/db-server-ts/dev-vars';
-import { PRODUCTION_ENV_NAMES } from '@libs/infra-shared-ts/envs';
-import { getApiWorkerSecrets } from '@libs/secrets-server-ts/registry';
-import { loadSecretsIntoEnv } from '@libs/secrets-server-ts/secrets';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { assertNonProductionSecretsEnv } from '@pkgs/database-url-policy-shared-ts/database-url-policy';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { LOCAL_DATABASE_URL } from '@pkgs/postgres-local-shared-ts/ports';
-import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { assertNonProductionSecretsEnv } from '@platform/database-url-policy-shared/database-url-policy';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { LOCAL_DATABASE_URL } from '@platform/postgres-local-shared/ports';
+import { resolveSecretsScope } from '@platform/secrets-config-server/secrets-scope';
+import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@product/app-config-shared/local-preview-api-origin';
+import { assertNonProdDatabaseUrlForTooling } from '@product/infra-database-server/database-url-policy-tooling';
+import {
+  DEV_VARS_PATH,
+  encodeDevVarValue,
+} from '@product/infra-database-server/dev-vars';
+import { getApiWorkerSecrets } from '@product/infra-secrets-server/registry';
+import { loadSecretsIntoEnv } from '@product/infra-secrets-server/secrets';
+import { PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
 
 const apiRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(apiRoot, '../..');

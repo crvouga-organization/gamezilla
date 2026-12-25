@@ -1,9 +1,13 @@
 import {
   timeControlKey,
   timeControlOf,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/game-matchmaking-shared/time-control';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   openMultiplayerPlace,
   tapMultiplayerControl,

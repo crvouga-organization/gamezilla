@@ -1,15 +1,15 @@
 // @io-wall-ok filesystem
 
 import { join, sep } from 'node:path';
-import { readWorkspaces, workspaceTier } from '@pkgs/fs-server-ts/workspaces';
+import { readWorkspaces, workspaceTier } from '@platform/fs-server/workspaces';
 
 const TEST_GLOB = new Bun.Glob('**/*.test.{ts,tsx}');
 
 const PBT_MARKERS = [
   "from 'fast-check'",
   'from "fast-check"',
-  "from '@pkgs/property-shared-ts'",
-  'from "@pkgs/property-shared-ts"',
+  "from '@platform/property-shared'",
+  'from "@platform/property-shared"',
   'assertProperty(',
 ] as const;
 

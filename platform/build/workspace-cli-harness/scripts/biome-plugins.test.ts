@@ -2,10 +2,13 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
-const PLUGINS_DIR = join(REPO_ROOT, 'libs/tools-harness-ts/biome-plugins');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
+const PLUGINS_DIR = join(
+  REPO_ROOT,
+  'platform/build/workspace-cli-harness/biome-plugins'
+);
 const BIOME_BIN = join(REPO_ROOT, 'node_modules/.bin/biome');
 const CACHE_DIR = join(import.meta.dirname, '../.cache');
 
@@ -82,10 +85,10 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     name: 'import-billing-vendor.grit',
     filename: 'payments.ts',
     source: [
-      "import '@pkgs/billing-stripe-server-ts/stripe-client';",
+      "import '@platform/payments-stripe-server/stripe-client';",
       "const paddle = import('@platform/payments-paddle-shared/paddle-subscription');",
       "require('@platform/payments-providers-server');",
-      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
+      "import type { SubscriptionProviders } from '@platform/payments-shared/subscription';",
       "import '@platform/payments-shared/subscription';",
     ].join('\n'),
     expectedLines: [1, 2, 3],
@@ -94,14 +97,12 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     name: 'import-pkgs-tier.grit',
     filename: 'tier.ts',
     source: [
-      "import '@libs/example-shared-ts';",
       "import '@product/example-shared';",
       "const app = import('@apps/stack');",
       "require('../../../../product/play/example-shared');",
       "import '@platform/example-shared';",
-      "import '@pkgs/example-shared-ts';",
     ].join('\n'),
-    expectedLines: [1, 2, 3, 4],
+    expectedLines: [1, 2, 3],
   },
   {
     name: 'no-zod-in-pkgs.grit',
@@ -158,7 +159,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
       "import 'pg';",
       "const dyn = import('pg');",
       "const cjs = require('pg');",
-      "import type { Pg } from '@pkgs/sql-client-postgres-server-ts/pg-types';",
+      "import type { Pg } from '@platform/sql-client-postgres-server/pg-types';",
     ].join('\n'),
     expectedLines: [1, 2, 3, 4],
   },
@@ -171,7 +172,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
       "const a = Bun.file('x');",
       'const b = Bun.write;',
       "const g = new Glob('*');",
-      "import type { ObjectStore } from '@pkgs/object-store-root-shared-ts';",
+      "import type { ObjectStore } from '@platform/object-store-shared';",
     ].join('\n'),
     expectedLines: [1, 2, 3, 4, 5],
   },
@@ -191,10 +192,10 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     name: 'no-dst-raw-driver-imports.grit',
     filename: 'journey.steps.ts',
     source: [
-      "import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';",
-      "import { mount } from '@pkgs/ui-testing-solid-dom-client-ts';",
-      "const wb = require('@pkgs/ui-testing-bun-webview-server-ts');",
-      "import { openHarness } from '@libs/harness-ts';",
+      "import type { Driver } from '@platform/ui-testing-shared/driver';",
+      "import { mount } from '@platform/ui-testing-solid-dom-client';",
+      "const wb = require('@platform/ui-testing-bun-webview-server');",
+      "import { openHarness } from '@product/test-world-harness';",
     ].join('\n'),
     expectedLines: [1, 2, 3],
   },
@@ -202,10 +203,10 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     name: 'no-legacy-writes.grit',
     filename: 'write.ts',
     source: [
-      "import { x } from '@pkgs/rules';",
+      "import { x } from '@platform/rules';",
       'const a = validatedWrite;',
       'const b = applyBatch;',
-      "import { defineMutation } from '@pkgs/sync-engine-shared-ts';",
+      "import { defineMutation } from '@platform/sync-engine-shared';",
     ].join('\n'),
     expectedLines: [1, 2, 3],
   },

@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { openSpaceLink } from '@libs/spaces-harness-ts/space-actions';
-import { leaveOffered } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { openSpaceLink } from '@product/spaces-harness/space-actions';
+import { leaveOffered } from '@product/spaces-harness/spaces-ui-reads';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
 import { rememberedSpaceLink } from './spaces.steps';
 
 When(

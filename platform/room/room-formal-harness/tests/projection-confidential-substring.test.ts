@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   type Action,
   apply,
-} from '@pkgs/room-formal-harness-ts/adversarial-actions';
-import { checkWorld } from '@pkgs/room-formal-harness-ts/adversarial-invariants';
-import { AdversarialWorld } from '@pkgs/room-formal-harness-ts/adversarial-world';
+} from '@platform/room-formal-harness/adversarial-actions';
+import { checkWorld } from '@platform/room-formal-harness/adversarial-invariants';
+import { AdversarialWorld } from '@platform/room-formal-harness/adversarial-world';
 
 test('ProjectionConfidential does not false-positive when one sealed note text is a numeric prefix of another', async () => {
   const actions: readonly Action[] = [

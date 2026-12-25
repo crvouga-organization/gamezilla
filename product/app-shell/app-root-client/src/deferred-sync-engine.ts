@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { SyncStatusSubscription } from '@pkgs/sync-engine-client-ts/sync-status';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/sync-engine-client/sync-engine-port';
+import type { SyncStatusSubscription } from '@platform/sync-engine-client/sync-status';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { ReadySyncEngine } from './create-sync-engine-boot-state';
 import { BOOT_SYNC_STATUS } from './sync-status-context';
 

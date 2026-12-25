@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { BrowserNavigation } from './browser-navigation';
 
 const SCREEN_MARKER = /data-screen="([^"]+)"/g;

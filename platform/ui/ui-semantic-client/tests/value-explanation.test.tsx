@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ValueExplanation } from '../src/semantic-status';
 
 // regression: hidden-width-wording-read-as-visible-label

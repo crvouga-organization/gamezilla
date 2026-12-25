@@ -1,32 +1,32 @@
-import {
-  encodeQuoridor,
-  type Quoridor,
-  quoridorCellName,
-  quoridorCenter,
-  quoridorDistance,
-} from '@libs/quoridor-shared-ts/quoridor';
-import {
-  type RouteTrial,
-  routeMargins,
-  routePreview,
-  routeSquares,
-  trialRounds,
-} from '@libs/quoridor-shared-ts/quoridor-training';
-import type { WallChange } from '@libs/quoridor-shared-ts/quoridor-wall-review';
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   participantMark,
   QuoridorPosition,
   quoridorPlayerName,
   RouteChart,
   type Square,
-} from '@pkgs/quoridor-board-client-ts/position';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/quoridor-board-client/position';
+import {
+  encodeQuoridor,
+  type Quoridor,
+  quoridorCellName,
+  quoridorCenter,
+  quoridorDistance,
+} from '@product/quoridor-shared/quoridor';
+import {
+  type RouteTrial,
+  routeMargins,
+  routePreview,
+  routeSquares,
+  trialRounds,
+} from '@product/quoridor-shared/quoridor-training';
+import type { WallChange } from '@product/quoridor-shared/quoridor-wall-review';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';

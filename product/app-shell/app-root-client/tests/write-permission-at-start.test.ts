@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { CreateAppLocalSyncEngineArgs } from '@libs/app-env-client-ts/create-local-sync-engine';
-import { createAppLocalSyncEngine } from '@libs/app-env-client-ts/create-local-sync-engine';
-import { WRITE_PERMISSION_REFRESH_MS } from '@libs/app-env-client-ts/write-permission';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createInMemoryNetworkStatePort } from '@platform/device-shared/network-state';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { CreateAppLocalSyncEngineArgs } from '@product/app-env-client/create-local-sync-engine';
+import { createAppLocalSyncEngine } from '@product/app-env-client/create-local-sync-engine';
+import { WRITE_PERMISSION_REFRESH_MS } from '@product/app-env-client/write-permission';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 const app = composeSubs([
   {

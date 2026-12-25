@@ -5,7 +5,7 @@ import {
   DEFAULT_CHESS_MOVE_NOTATION,
   formatSanNotation,
   isChessMoveNotation,
-} from '@libs/chess-puzzle-shared-ts/chess-puzzle-notation';
+} from '@product/chess-puzzle-shared/chess-puzzle-notation';
 
 describe('§7 figurine notation', () => {
   test('SAN is the default and passes strings through untouched', () => {

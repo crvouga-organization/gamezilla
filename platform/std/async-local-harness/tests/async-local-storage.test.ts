@@ -4,8 +4,8 @@ import { AsyncLocalStorage as NodeAsyncLocalStorage } from 'node:async_hooks';
 import {
   AsyncLocalStorage,
   resetAsyncLocalNativeCtorCacheForTests,
-} from '@pkgs/async-local-shared-ts/async-local-storage';
-import { StackAsyncLocalStorage } from '@pkgs/async-local-shared-ts/stack-async-local-storage';
+} from '@platform/async-local-shared/async-local-storage';
+import { StackAsyncLocalStorage } from '@platform/async-local-shared/stack-async-local-storage';
 
 function expectInnerStore(als: AsyncLocalStorage<string>): void {
   als.run('inner', () => {

@@ -1,7 +1,7 @@
-import { sortByName } from '@pkgs/db-indexes-root-shared-ts/compare';
-import type { UsageInfo } from '@pkgs/db-indexes-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { sql, unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { sortByName } from '@platform/db-indexes-shared/compare';
+import type { UsageInfo } from '@platform/db-indexes-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { sql, unsafe } from '@platform/sql-shared/sql';
 
 const MIN_TRACKED_SERVER_VERSION = 150_000;
 

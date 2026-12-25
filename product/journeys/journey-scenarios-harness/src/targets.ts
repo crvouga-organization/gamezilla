@@ -1,18 +1,18 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import { present } from '@platform/assert-shared/present';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   ExecutionLimits,
   GapsByFidelity,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { FEEDBACK_TARGET } from '@pkgs/feedback-harness-ts/feedback-target';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+} from '@platform/deterministic-scenario-shared/target';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { FEEDBACK_TARGET } from '@product/feedback-harness/feedback-target';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { ACCOUNT_COMMANDS } from './account-commands';
 import { isDevice, isPerson } from './cast';
 import type { JourneyCommand } from './commands';
@@ -285,7 +285,10 @@ function targetFor(
       id,
       title: part.title,
       domain: 'multiplayer',
-      sources: ['libs/runtime-harness-ts', 'libs/app-root-client-ts'],
+      sources: [
+        'product/app-shell/app-shell-harness',
+        'product/app-shell/app-root-client',
+      ],
       mechanisms: [
         'model-based',
         'invariant',

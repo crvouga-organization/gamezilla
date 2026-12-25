@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import type { HarnessClient } from '@pkgs/sync-engine-harness-ts/client';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
-import { exampleMutationRegistry } from '@pkgs/sync-engine-harness-ts/registries';
+import type { HarnessClient } from '@platform/sync-engine-harness/client';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { liveNote } from '@platform/sync-engine-harness/reads';
+import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
 import {
   addClient,
   mutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+} from '@platform/sync-engine-harness/regression-actions';
 import {
   crash,
   netSet,
   restart,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
-import { lastMutationOk } from '@pkgs/sync-engine-harness-ts/sync-observations';
+} from '@platform/sync-engine-harness/regression-random-faults-actions';
+import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
+import { lastMutationOk } from '@platform/sync-engine-harness/sync-observations';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 
 const localNote = { ...pendingNote, pendingUx: 'local' as const };
 const NOTE = { id: 'Groceries', title: 'Groceries' };

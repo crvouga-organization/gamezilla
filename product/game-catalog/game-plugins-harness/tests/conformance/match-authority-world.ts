@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   multiplayerCommandReply,
   sendMultiplayerCommand,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/multiplayer-commands';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   opponentSearchView,
   seekGameOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { present } from '../present-value';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'];

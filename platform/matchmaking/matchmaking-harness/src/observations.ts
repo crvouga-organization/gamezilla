@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { StatusResult } from '@platform/matchmaking-shared/types';
 import type { MatchmakingWorld } from './matchmaking-world';
 import { serverAt } from './matchmaking-world';
 

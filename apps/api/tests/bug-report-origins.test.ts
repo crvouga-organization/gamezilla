@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { bugReportOrigins } from '@apps/product-api-ts/bug-report-origins';
-import { createBugReportHttpApp } from '@pkgs/feedback-server-ts/bug-report-http-app';
+import { bugReportOrigins } from '@apps/api/bug-report-origins';
+import { createBugReportHttpApp } from '@product/feedback-server/bug-report-http-app';
 
 const API = 'https://api.example.app';
 

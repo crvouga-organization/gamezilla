@@ -1,9 +1,9 @@
 import {
   CancelScheduleEffect,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { RoomEffect } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-shared/builtin';
+import type { RoomEffect } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   EndGameSessionOnTime,
   EndLocalGameSessionOnTime,

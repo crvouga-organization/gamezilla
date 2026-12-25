@@ -1,13 +1,13 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { BUG_REPORT_ID } from '@pkgs/feedback-shared-ts/bug-report';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { BUG_REPORT_ID } from '@product/feedback-shared/bug-report';
 import type {
   BugReport,
   BugReportRecords,
   CreatedIssue,
   DailyBugReports,
   ReceivedBugReport,
-} from '@pkgs/feedback-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/feedback-shared/types';
 import { type BugReportIssueOptions, bugReportIssue } from './issue-body';
 import { isRecord } from './json-records';
 

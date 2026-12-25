@@ -3,10 +3,10 @@ import {
   offeredGameChoices,
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/game-navigation';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-hearts-harness';
 
 // regression: hearts-harness-retired-session-choice

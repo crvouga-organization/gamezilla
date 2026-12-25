@@ -4,28 +4,28 @@ import {
   openOtherAttempt,
   restartContentAttempt,
   startStandaloneAttempt,
-} from '@libs/game-puzzle-harness-ts/attempt-actions';
-import { arrangePersonalAttempt } from '@libs/game-puzzle-harness-ts/attempt-fixtures';
+} from '@product/game-puzzle-harness/attempt-actions';
+import { arrangePersonalAttempt } from '@product/game-puzzle-harness/attempt-fixtures';
 import {
   currentAttemptView,
   earlierAttemptResumed,
   earlierAttemptVisible,
   ordinaryAttemptTitles,
   ordinaryCompletionTitles,
-} from '@libs/game-puzzle-harness-ts/attempt-observations';
-import { startPuzzleAgain } from '@libs/game-puzzle-harness-ts/attempt-reopen-actions';
-import { playTwoStepsThroughScreen } from '@libs/game-puzzle-harness-ts/attempt-screen-actions';
+} from '@product/game-puzzle-harness/attempt-observations';
+import { startPuzzleAgain } from '@product/game-puzzle-harness/attempt-reopen-actions';
+import { playTwoStepsThroughScreen } from '@product/game-puzzle-harness/attempt-screen-actions';
 import {
   contentDiscoverable,
   contentNotice,
-} from '@libs/game-puzzle-harness-ts/content-observations';
-import { resumeAttemptThroughScreen } from '@libs/game-puzzle-harness-ts/edition-rules-actions';
-import { reopenContentDevice } from '@libs/game-puzzle-harness-ts/offline-actions';
+} from '@product/game-puzzle-harness/content-observations';
+import { resumeAttemptThroughScreen } from '@product/game-puzzle-harness/edition-rules-actions';
+import { reopenContentDevice } from '@product/game-puzzle-harness/offline-actions';
 import {
   rememberedEditionKept,
   rememberedPositionRestored,
-} from '@libs/game-puzzle-harness-ts/pack-progress-observations';
-import { resumeEarlierContentAttempt } from '@libs/game-puzzle-harness-ts/retained-content-actions';
+} from '@product/game-puzzle-harness/pack-progress-observations';
+import { resumeEarlierContentAttempt } from '@product/game-puzzle-harness/retained-content-actions';
 import { Given, Then, When } from './world';
 
 Given(

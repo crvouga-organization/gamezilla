@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { metricIndicators } from '@libs/observability-server-ts/slo-indicators';
-import {
-  specCoverageIssues,
-  unwatchedContexts,
-} from '@libs/observability-server-ts/spec-coverage';
-import { SYNTHETIC_CHECK_METRIC } from '@libs/observability-server-ts/synthetic-checks';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/conformance-server/spec-locations';
+import { metricIndicators } from '@product/infra-observability-server/slo-indicators';
+import {
+  specCoverageIssues,
+  unwatchedContexts,
+} from '@product/infra-observability-server/spec-coverage';
+import { SYNTHETIC_CHECK_METRIC } from '@product/infra-observability-server/synthetic-checks';
 import { REPO_ROOT } from './specs';
 
 function contextsWithBehavior(): readonly string[] {

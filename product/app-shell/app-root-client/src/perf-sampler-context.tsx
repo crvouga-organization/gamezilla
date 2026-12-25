@@ -1,9 +1,9 @@
-import type { PerfSampler, PerfSnapshot } from '@libs/app-root-shared-ts/types';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { PerfSampler, PerfSnapshot } from '@product/app-root-shared/types';
 import {
   createNoopPerfSampler,
   EMPTY_PERF_SNAPSHOT,
-} from '@libs/app-root-shared-ts/types';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+} from '@product/app-root-shared/types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 

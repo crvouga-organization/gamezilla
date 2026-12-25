@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
+import { i18n } from '@lingui/core';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { Prompt } from '@platform/ui-semantic-client/semantic-surface';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { wallClientEnv } from '@product/app-root-client/wall-client-env';
 import {
   type SignInCapabilities,
   SignInCapabilitiesProvider,
-} from '@libs/auth-client-ts/sign-in-capabilities-context';
-import { SignInLinkRequiredContent } from '@libs/auth-client-ts/sign-in-link-required';
-import { SignInModalBody } from '@libs/auth-client-ts/sign-in-modal-body';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { i18n } from '@lingui/core';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Prompt } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/auth-client/sign-in-capabilities-context';
+import { SignInLinkRequiredContent } from '@product/auth-client/sign-in-link-required';
+import { SignInModalBody } from '@product/auth-client/sign-in-modal-body';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

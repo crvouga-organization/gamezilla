@@ -1,12 +1,12 @@
-import type { ProviderAnswers } from '@pkgs/auth-inhouse-harness-ts/types';
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
-import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
-import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import type { WorldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import type { WorldLifecycle } from '@platform/gherkin-shared/registry';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
+import type { ProviderStepArgs } from '@platform/sign-in-harness/sign-in-people';
+import type { SignInWorld } from '@platform/sign-in-harness/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
+import type { ProviderAnswers } from '@platform/sign-in-inhouse-harness/types';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
 const DEVICE_COUNT = 4;
 

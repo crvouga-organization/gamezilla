@@ -3,8 +3,8 @@ import {
   readWorkspaces,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const repoRoot = findWorkspaceRoot(import.meta.dirname);
 const ownerOf = workspaceOwner(readWorkspaces(repoRoot), repoRoot);

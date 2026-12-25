@@ -1,13 +1,13 @@
-import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import type { ContentBody } from '@product/game-puzzle-shared/content-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For } from 'solid-js';
 

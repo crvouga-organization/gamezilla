@@ -1,12 +1,14 @@
-export const CRITICAL_JOURNEYS = 'specs/journeys/critical-journeys.feature';
-export const PRODUCT_CATALOG = 'libs/app-root-shared-ts/locales/en/messages.po';
+export const CRITICAL_JOURNEYS =
+  'product/journeys/specs/critical-journeys.feature';
+export const PRODUCT_CATALOG =
+  'product/app-shell/app-root-shared/locales/en/messages.po';
 
 const SUPPORT_DEPENDENCY =
   /contact (?:our )?(?:support|the team)|contact us for (?:technical |customer )?support|email us|support@|help ?desk|open a ticket/i;
 const CONTACT_US = /contact (?:our )?us/i;
 const LEGAL_DOCUMENTS = new Set([
-  'libs/app-root-client-ts/src/privacy-policy.tsx',
-  'libs/app-root-client-ts/src/terms-of-service.tsx',
+  'product/app-shell/app-root-client/src/privacy-policy.tsx',
+  'product/app-shell/app-root-client/src/terms-of-service.tsx',
 ]);
 
 export type ReadinessInputs = {

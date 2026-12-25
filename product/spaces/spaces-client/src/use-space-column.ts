@@ -1,8 +1,7 @@
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 import { type Accessor, createMemo } from 'solid-js';
 
 export const SpaceField = {

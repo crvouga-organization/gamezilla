@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { createStageRoomFit } from '@pkgs/game-ui-client-ts/game-board-stage/room-fit';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createStageRoomFit } from '@product/game-ui-client/game-board-stage/room-fit';
 import { createRoot, flush } from 'solid-js';
 
 // regression: board-fit-rigid-after-content-change

@@ -15,7 +15,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const SCRIPT = resolve(import.meta.dir, '../scripts/slo-failure-issues.ts');
 const dir = mkdtempSync(join(tmpdir(), 'slo-failure-issues-'));
@@ -341,7 +341,7 @@ test('a signed assertion cannot substitute a different test, commit or failed ga
     { red: { ...red, at: '2024-01-01T00:01:00.000Z' } },
     { green: { ...green, sha: failedSha } },
     { green: { ...green, result: 'skipped' } },
-    { green: { ...green, path: 'apps/product-ts/tests/unrelated.test.ts' } },
+    { green: { ...green, path: 'apps/stack/tests/unrelated.test.ts' } },
     { green: { ...green, digest: 'f'.repeat(64) } },
     { green: { ...green, name: 'another test' } },
     { verification: { ...verification, result: 'cancelled' } },

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { envFile } from '@libs/infra-shared-ts/envs';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { envFile } from '@product/infra-shared/envs';
 import { billingStatusTool, collectBillingStatus } from './billing-status';
 
 describe('billing:status', () => {

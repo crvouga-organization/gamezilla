@@ -1,7 +1,7 @@
 import type {
   GameSession,
   GameSessionSide,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type FrameViewerRole = 'host' | 'seated' | 'member' | 'watcher';

@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { changedColors } from '@pkgs/ui-root-shared-ts/testing';
+import { changedColors } from '@platform/ui-shared/testing';
 import {
   compactDesignTokensJson,
   stripDesignTokenMetadata,
-} from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
+} from '@product/app-shell-vite-server/compact-design-tokens';
 
 const TOKENS_PATH = resolve(
   import.meta.dir,
-  '../../ui-root-shared-ts/src/design-tokens.json'
+  '../../../../platform/ui/ui-shared/src/design-tokens.json'
 );
 
 type Color = readonly [path: string, value: object];

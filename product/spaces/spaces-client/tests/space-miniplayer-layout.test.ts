@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   isSpaceMiniplayerHidden,
   resolveMiniplayerMode,
-} from '@libs/spaces-client-ts/space-miniplayer-layout';
+} from '@product/spaces-client/space-miniplayer-layout';
 
 describe('isSpaceMiniplayerHidden', () => {
   it('hides when there are no active spaces', () => {

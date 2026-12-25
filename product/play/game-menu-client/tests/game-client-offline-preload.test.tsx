@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { MultiplayerScreen } from '@libs/game-menu-client-ts/shared-game-screens';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { MultiplayerScreen } from '@product/game-menu-client/shared-game-screens';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading } from 'solid-js';
 import {

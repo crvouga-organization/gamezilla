@@ -3,7 +3,7 @@ import type {
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { RoomHarnessClient } from './handles';
 import type { RoomKernel } from './room-kernel';
 import { isRoomError } from './room-state-guard';

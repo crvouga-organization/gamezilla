@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
   subscriptionConfirmation,
   subscriptionGrantsAccess,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const DAY = 86_400_000;
 const START = Date.UTC(2026, 0, 1);

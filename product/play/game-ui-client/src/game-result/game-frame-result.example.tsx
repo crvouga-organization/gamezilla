@@ -1,13 +1,13 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { StackVertical } from '@platform/ui-client/stack';
 import {
   GameResultHeadline,
   GameResultPlayers,
   type GameStandingRow,
   GameStandings,
   GameStatTiles,
-} from '@pkgs/game-ui-client-ts/game-result';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-ui-client/game-result';
 import type { JSX } from '@solidjs/web';
 import {
   exampleAvatar,

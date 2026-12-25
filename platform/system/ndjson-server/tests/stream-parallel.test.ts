@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { streamParallelIndexed } from '@pkgs/ndjson-server-ts/stream-parallel';
-import type { NdjsonFrame } from '@pkgs/ndjson-shared-ts/frames';
+import { streamParallelIndexed } from '@platform/ndjson-server/stream-parallel';
+import type { NdjsonFrame } from '@platform/ndjson-shared/frames';
 
 // regression: ndjson-undefined-rejection
 test('a unit rejecting with undefined still yields an error frame', async () => {

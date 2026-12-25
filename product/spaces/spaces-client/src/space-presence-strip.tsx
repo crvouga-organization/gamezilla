@@ -1,5 +1,5 @@
-import { groupRosterByParticipant } from '@pkgs/collab-root-shared-ts/group-roster';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import { groupRosterByParticipant } from '@platform/collab-shared/group-roster';
+import type { RoomActor } from '@platform/room-shared/types';
 import { type Accessor, createMemo } from 'solid-js';
 import type { SpacePresenceFace } from './space-presence-strip-view';
 import { useSpaceRoomClientId } from './space-room-context';

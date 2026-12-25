@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { compileInlineMessage, i18n } from '@libs/app-root-shared-ts/i18n';
+import { compileInlineMessage, i18n } from '@product/app-root-shared/i18n';
 
 describe('compileInlineMessage', () => {
   test('passes through plain strings', () => {

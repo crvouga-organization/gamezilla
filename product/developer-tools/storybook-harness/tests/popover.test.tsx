@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Popover } from '@pkgs/ui-root-client-ts/popover';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Popover } from '@platform/ui-client/popover';
+import { Pressable } from '@platform/ui-client/pressable';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { Text } from '@platform/ui-client/text';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

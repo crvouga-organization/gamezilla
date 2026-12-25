@@ -1,14 +1,7 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  spaceDeviceEventReducer,
-  spaceDeviceEvtNs,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import { isPresentSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import { SPACE_ROOM_SCHEMA_VERSION } from '@libs/sub-shared-ts/room-schema';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { createComposedMessageRouter } from '@pkgs/message-shared-ts/router';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
+import type { Message } from '@platform/message-shared/message';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { createComposedMessageRouter } from '@platform/message-shared/router';
+import { defineRoom } from '@platform/room-shared/module';
 import type {
   HandleResult,
   RoomCommand,
@@ -18,9 +11,16 @@ import type {
   RoomModule,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { Random } from '@platform/uuid-shared/create-id';
+import { SPACE_ROOM_SCHEMA_VERSION } from '@product/app-module-shared/room-schema';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  spaceDeviceEventReducer,
+  spaceDeviceEvtNs,
+} from '@product/spaces-device-shared/space-device-state';
+import { isPresentSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   counterCmdNs,
   counterCommandRouter,

@@ -1,7 +1,7 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
 
 export const searchDoesNotHang = defineProperty({
   name: 'searchDoesNotHang',

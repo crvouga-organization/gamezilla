@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
-import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
+import { decodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { rules, setupRules } from './battleship-oracle';
 
 const WHITE_FLEET =

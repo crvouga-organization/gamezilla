@@ -1,24 +1,24 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   markWritten,
   writtenText,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/user-written';
 import {
   NO_MATCHES_YET,
   ProfileBioMetaView,
-} from '@libs/profile-client-ts/profile-bio-meta-view';
-import { ProfileScreenView } from '@libs/profile-client-ts/profile-screen-view';
-import { STORY_IDENTITY } from '@libs/profile-client-ts/profile-story.example';
-import { SocialProfileTabs } from '@libs/profile-client-ts/social-profile-tabs-view';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/profile-client/profile-bio-meta-view';
+import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
+import { STORY_IDENTITY } from '@product/profile-client/profile-story.example';
+import { SocialProfileTabs } from '@product/profile-client/social-profile-tabs-view';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

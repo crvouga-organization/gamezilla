@@ -4,8 +4,8 @@ import type {
   BillingPrimaryAction,
   BillingTier,
   MembershipState,
-} from '@libs/billing-client-ts/billing-view-model';
-import { buildBillingView } from '@libs/billing-client-ts/billing-view-model';
+} from '@product/billing-client/billing-view-model';
+import { buildBillingView } from '@product/billing-client/billing-view-model';
 import type { Caller, RowKind } from './billing-matrix';
 import {
   DAY,

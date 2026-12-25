@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { SignInMethods } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { SignInMethods } from '@platform/ui-semantic-client/semantic-field';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { useEmailSignIn } from './sign-in-capabilities-context';
 

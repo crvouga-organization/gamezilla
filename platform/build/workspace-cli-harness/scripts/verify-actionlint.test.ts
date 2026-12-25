@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const WORKFLOWS = [
   'deploy.yml',
@@ -34,18 +34,21 @@ function executable(path: string, body: string): void {
 
 function prepare(root: string, concurrency = ''): void {
   for (const directory of [
-    'libs/tools-harness-ts/scripts',
+    'platform/build/workspace-cli-harness/scripts',
     '.github/workflows',
     'bin',
     'pinned',
   ])
     mkdirSync(join(root, directory), { recursive: true });
   writeFileSync(
-    join(root, 'libs/tools-harness-ts/scripts/verify-actionlint.ts'),
+    join(
+      root,
+      'platform/build/workspace-cli-harness/scripts/verify-actionlint.ts'
+    ),
     SOURCE
   );
   writeFileSync(
-    join(root, 'libs/tools-harness-ts/scripts/json-fields.ts'),
+    join(root, 'platform/build/workspace-cli-harness/scripts/json-fields.ts'),
     JSON_FIELDS_SOURCE
   );
   writeFileSync(join(root, '.github/actionlint.yaml'), '{}\n');
@@ -87,7 +90,7 @@ function runCase(resolve: 'pinned' | 'failure' | 'relative', concurrency = '') {
     const recorded = join(root, 'args.txt');
     const result = spawnSync(
       process.execPath,
-      ['libs/tools-harness-ts/scripts/verify-actionlint.ts'],
+      ['platform/build/workspace-cli-harness/scripts/verify-actionlint.ts'],
       {
         cwd: root,
         encoding: 'utf8',

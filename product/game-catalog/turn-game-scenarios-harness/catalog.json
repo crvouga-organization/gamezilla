@@ -7,8 +7,8 @@
       "domain": "matchmaking",
       "system": "matched-battleship",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/battleship-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/battleship/battleship-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -27,7 +27,7 @@
       "title": "Battleship: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-battleship",
-      "sources": ["libs/battleship-shared-ts"],
+      "sources": ["product/games/battleship/battleship-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -49,10 +49,10 @@
       "domain": "matchmaking",
       "system": "matched-chess",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/chess-game-shared-ts",
-        "libs/chess-rules-shared-ts",
-        "pkgs/chess-rules-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/chess/chess-game-shared",
+        "product/games/chess/chess-match-shared",
+        "product/games/chess/chess-rules-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -72,9 +72,9 @@
       "domain": "gameplay",
       "system": "rules-chess",
       "sources": [
-        "libs/chess-game-shared-ts",
-        "libs/chess-rules-shared-ts",
-        "pkgs/chess-rules-shared-ts"
+        "product/games/chess/chess-game-shared",
+        "product/games/chess/chess-match-shared",
+        "product/games/chess/chess-rules-shared"
       ],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
@@ -98,8 +98,8 @@
       "domain": "matchmaking",
       "system": "matched-connect-four",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/connect-four-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/connect-four/connect-four-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -118,7 +118,7 @@
       "title": "Connect Four: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-connect-four",
-      "sources": ["libs/connect-four-shared-ts"],
+      "sources": ["product/games/connect-four/connect-four-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -139,7 +139,10 @@
       "title": "Hearts: a matched game from the first move to its result",
       "domain": "matchmaking",
       "system": "matched-hearts",
-      "sources": ["libs/game-matchmaking-shared-ts", "libs/hearts-shared-ts"],
+      "sources": [
+        "product/play/game-matchmaking-shared",
+        "product/games/hearts/hearts-shared"
+      ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -157,7 +160,7 @@
       "title": "Hearts: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-hearts",
-      "sources": ["libs/hearts-shared-ts"],
+      "sources": ["product/games/hearts/hearts-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -177,7 +180,10 @@
       "title": "Four-Player Quoridor: a matched game from the first move to its result",
       "domain": "matchmaking",
       "system": "matched-quoridor-four",
-      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "sources": [
+        "product/play/game-matchmaking-shared",
+        "product/games/quoridor/quoridor-shared"
+      ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -195,7 +201,7 @@
       "title": "Four-Player Quoridor: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-quoridor-four",
-      "sources": ["libs/quoridor-shared-ts"],
+      "sources": ["product/games/quoridor/quoridor-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -216,7 +222,10 @@
       "title": "Four-Player King of the Hill: a matched game from the first move to its result",
       "domain": "matchmaking",
       "system": "matched-quoridor-hill",
-      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "sources": [
+        "product/play/game-matchmaking-shared",
+        "product/games/quoridor/quoridor-shared"
+      ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -234,7 +243,7 @@
       "title": "Four-Player King of the Hill: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-quoridor-hill",
-      "sources": ["libs/quoridor-shared-ts"],
+      "sources": ["product/games/quoridor/quoridor-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -255,7 +264,10 @@
       "title": "Classic Quoridor: a matched game from the first move to its result",
       "domain": "matchmaking",
       "system": "matched-quoridor",
-      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "sources": [
+        "product/play/game-matchmaking-shared",
+        "product/games/quoridor/quoridor-shared"
+      ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -273,7 +285,7 @@
       "title": "Classic Quoridor: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-quoridor",
-      "sources": ["libs/quoridor-shared-ts"],
+      "sources": ["product/games/quoridor/quoridor-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -296,8 +308,8 @@
       "domain": "matchmaking",
       "system": "matched-word-tiles-3",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -316,7 +328,7 @@
       "title": "Word Tiles for three: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-word-tiles-3",
-      "sources": ["libs/word-tiles-shared-ts"],
+      "sources": ["product/games/word-tiles/word-tiles-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -337,8 +349,8 @@
       "domain": "matchmaking",
       "system": "matched-word-tiles-4",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -357,7 +369,7 @@
       "title": "Word Tiles for four: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-word-tiles-4",
-      "sources": ["libs/word-tiles-shared-ts"],
+      "sources": ["product/games/word-tiles/word-tiles-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -378,8 +390,8 @@
       "domain": "matchmaking",
       "system": "matched-word-tiles",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-matchmaking-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["model-based", "invariant"],
       "fidelities": ["in-process"],
@@ -398,7 +410,7 @@
       "title": "Word Tiles: the rules of play against an independent referee",
       "domain": "gameplay",
       "system": "rules-word-tiles",
-      "sources": ["libs/word-tiles-shared-ts"],
+      "sources": ["product/games/word-tiles/word-tiles-shared"],
       "mechanisms": ["model-based", "invariant", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -424,7 +436,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the preparation and both answers",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -436,7 +448,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -448,7 +460,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -460,7 +472,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -472,7 +484,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -484,7 +496,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -496,7 +508,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
       "needs": [],
       "trust": "proven"
     },
@@ -508,7 +520,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, the position and both results",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
       "needs": [],
       "trust": "provisional"
     },
@@ -520,7 +532,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
       "needs": [],
       "trust": "proven"
     },
@@ -532,7 +544,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
       "needs": [],
       "trust": "proven"
     },
@@ -544,7 +556,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
       "needs": [],
       "trust": "proven"
     },
@@ -556,7 +568,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the position and what the game does with it",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; product/play/game-session-harness/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
       "needs": [],
       "trust": "proven"
     },
@@ -568,7 +580,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -580,7 +592,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/connect-four/play-connect-four.feature",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -592,7 +604,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, the position and both results",
-      "basis": "specs/connect-four/play-connect-four.feature",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature",
       "needs": [],
       "trust": "provisional"
     },
@@ -604,7 +616,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/connect-four/play-connect-four.feature",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -616,7 +628,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/connect-four/play-connect-four.feature",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -628,7 +640,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/connect-four/play-connect-four.feature",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -640,7 +652,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/connect-four/play-connect-four.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/connect-four/specs/play-connect-four.feature; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -652,7 +664,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "basis": "product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -664,7 +676,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "basis": "product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -676,7 +688,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "basis": "product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -688,7 +700,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "basis": "product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx",
       "needs": [],
       "trust": "proven"
     },
@@ -700,7 +712,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -712,7 +724,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, the position and the refusal or error",
-      "basis": "specs/play/matched-game-turns.feature, \"Only a move the game allows, by the person whose turn it is, changes the board\"",
+      "basis": "product/play/specs/matched-game-turns.feature, \"Only a move the game allows, by the person whose turn it is, changes the board\"",
       "needs": [],
       "trust": "proven"
     },
@@ -724,7 +736,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, who sent it and the reply",
-      "basis": "specs/play/matched-game-turns.feature, \"never moves the board twice\"",
+      "basis": "product/play/specs/matched-game-turns.feature, \"never moves the board twice\"",
       "needs": [],
       "trust": "proven"
     },
@@ -736,7 +748,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/play/matched-game-turns.feature and specs/play/shared-victories.feature, \"Every side sharing the best result is shown as a winner\"",
+      "basis": "product/play/specs/matched-game-turns.feature and product/play/specs/shared-victories.feature, \"Every side sharing the best result is shown as a winner\"",
       "needs": [],
       "trust": "proven"
     },
@@ -748,7 +760,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -760,7 +772,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, the position and both results",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
       "needs": [],
       "trust": "provisional"
     },
@@ -772,7 +784,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -784,7 +796,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -796,7 +808,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -808,7 +820,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the position and what the game does with it",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; product/play/game-session-harness/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
       "needs": [],
       "trust": "proven"
     },
@@ -820,7 +832,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -832,7 +844,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -844,7 +856,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both boards",
-      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -856,7 +868,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the missing and the extra moves",
-      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -868,7 +880,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the accepted move and the position",
-      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "basis": "product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -880,7 +892,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
-      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "basis": "product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     }

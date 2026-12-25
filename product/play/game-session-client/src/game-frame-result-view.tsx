@@ -1,7 +1,7 @@
 import {
   type Rank,
   Standings,
-} from '@pkgs/game-ui-client-ts/game-result/completion';
+} from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { FrameHolderAvatar } from './game-frame-people';

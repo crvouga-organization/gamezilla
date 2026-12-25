@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import {
   compositeOver,
   contrastRatio,
   parseColor,
-} from '@pkgs/ui-root-shared-ts/contrast';
-import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
+} from '@platform/ui-shared/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@platform/ui-shared/css-color';
 
 const PACKAGE = join(import.meta.dir, '..');
 

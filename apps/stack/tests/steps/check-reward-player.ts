@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   mobileSeller,
   webSeller,
-} from '@libs/app-root-shared-ts/reward-sellers';
-import type { EnvOrigins } from '@libs/infra-shared-ts/env-file';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/app-root-shared/reward-sellers';
+import type { EnvOrigins } from '@product/infra-shared/env-file';
 
 export async function checkRewardPlayer(
   http: HttpClient,

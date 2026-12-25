@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type ConnectFour,
   type Disc,
@@ -7,16 +9,14 @@ import {
   encodeConnectFour,
   newConnectFour,
   playStep,
-} from '@libs/connect-four-shared-ts/connect-four';
-import type { ConnectFourConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
+} from '@product/connect-four-shared/connect-four';
+import type { ConnectFourConfig } from '@product/connect-four-shared/connect-four-config';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
   type ConnectFourStep,
   formatRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
-import { legalSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/connect-four-shared/connect-four-steps';
+import { legalSteps } from '@product/connect-four-shared/connect-four-variants';
 import fc from 'fast-check';
 
 type Columns = Disc[][];

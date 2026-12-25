@@ -5,7 +5,7 @@ import {
   createPrivateKey,
   sign as signNow,
 } from 'node:crypto';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
 type Bytes = ArrayBuffer | ArrayBufferView;
 type Subtle = Pick<SubtleCrypto, 'digest' | 'importKey' | 'sign' | 'verify'>;

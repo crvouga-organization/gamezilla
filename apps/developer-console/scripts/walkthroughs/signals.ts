@@ -1,18 +1,18 @@
-import { harnessIdpAccountId } from '@libs/harness-ts/idp';
-import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+import { expect } from '@playwright/test';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { harnessIdpAccountId } from '@product/test-world-harness/idp';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { opening } from './actions/matches';
 import { accounts, friends, open } from './actions/people';
 import { host } from './actions/play';

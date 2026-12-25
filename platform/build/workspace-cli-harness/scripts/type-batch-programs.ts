@@ -2,12 +2,12 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 import { jsonRecordField } from './json-fields';
 import { readWorkspaceModel, type WorkspaceModel } from './workspace-model';
 
-const RESET = 'pkgs/ts-reset-shared-ts/src/ts-reset.ts';
+const RESET = 'platform/std/ts-reset-shared/src/ts-reset.ts';
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
 const GLOBAL_DECLARATION = /^declare (?:global|module)\b/m;
 const DEPENDENCY_FIELDS = [

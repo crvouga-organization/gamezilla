@@ -1,12 +1,12 @@
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { t } from '@lingui/core/macro';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   puzzleProgress,
   readPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { t } from '@lingui/core/macro';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
 
 export function initialWordTilesPuzzle(): string {
   return encodePuzzle({

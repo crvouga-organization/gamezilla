@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { usePuzzleRatingFeedback } from '@libs/game-puzzle-client-ts/use-puzzle-rating-feedback';
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
+import { usePuzzleRatingFeedback } from '@product/game-puzzle-client/use-puzzle-rating-feedback';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';

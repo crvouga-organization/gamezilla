@@ -1,5 +1,5 @@
-import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
+import type { PuzzleOutcomeKind } from '@product/game-puzzle-shared/interaction-entities';
 import {
   type Accessor,
   createEffect,

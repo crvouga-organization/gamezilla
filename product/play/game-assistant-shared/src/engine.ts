@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { AssistantAction } from './action';
 import type { GameAdapter, PlayerView } from './adapter';
 import type { CandidateCore } from './candidates';

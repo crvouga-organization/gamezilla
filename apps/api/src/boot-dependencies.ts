@@ -1,14 +1,14 @@
-import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { postgresConnectionString } from '@libs/app-root-shared-ts/env';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
-import type { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { postgresConnectionString } from '@product/app-root-shared/env';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
+import type { createApiSecretStore } from '@product/app-root-shared/secret-store';
+import type { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { createRoomAuthorityIndex } from '@product/room-app-server/room-authority-hub';
+import { createRoomService } from '@product/room-app-shared/create-room-service';
 
 const REQUEST_DATABASE_CONNECTIONS = 1;
 const ROOM_AUTHORITY_TIMEOUT_MS = 200;

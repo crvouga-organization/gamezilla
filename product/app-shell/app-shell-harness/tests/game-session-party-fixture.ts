@@ -1,10 +1,7 @@
-import { QUORIDOR_HILL_PLAYABLE } from '@libs/quoridor-harness-ts/quoridor-playable';
-import type { PublicGameSession } from '@libs/runtime-harness-ts/game-session-party-journey';
-import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import type { PublicGameSession } from '@product/app-shell-harness/game-session-party-journey';
+import type { JourneyHost } from '@product/app-shell-harness/journey-types';
+import { QUORIDOR_HILL_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 
 const game = QUORIDOR_HILL_PLAYABLE;
 const rules = game.shared.turnGame.rules;

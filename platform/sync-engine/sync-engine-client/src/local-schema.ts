@@ -1,14 +1,14 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { unsafe } from '@platform/sql-shared/sql';
 
 import {
   SYNC_ENGINE_MUTATIONS,
   syncEngineLocalSchema,
   syncEngineMutations,
-} from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-shared/tables';
 
 export const SCHEMA_EPOCH = 12;
 

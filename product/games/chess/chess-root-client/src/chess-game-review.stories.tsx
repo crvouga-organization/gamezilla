@@ -1,5 +1,5 @@
-import { withChessPreferences } from '@libs/chess-puzzle-client-ts/chess-puzzle-story.example';
-import type { CompanionReviewStoryArgs as Args } from '@libs/game-session-client-ts/companion-review-story.example';
+import { withChessPreferences } from '@product/chess-puzzle-client/chess-puzzle-story.example';
+import type { CompanionReviewStoryArgs as Args } from '@product/game-session-client/companion-review-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';

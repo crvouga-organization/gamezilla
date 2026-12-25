@@ -1,8 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 
 export const WAIT_MS = 15_000;
 export const POLL_MS = 250;

@@ -1,5 +1,5 @@
-import type { NotificationAction } from '@libs/notifications-shared-ts/notification-action';
-import type { OperationOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { OperationOutcome } from '@platform/ui-semantic-client/semantic-action';
+import type { NotificationAction } from '@product/notifications-shared/notification-action';
 
 export function notificationOutcome(
   action: Pick<NotificationAction, 'soundKey'> | undefined

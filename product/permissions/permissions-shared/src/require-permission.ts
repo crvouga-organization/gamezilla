@@ -1,6 +1,6 @@
-import type { AppAuth } from '@libs/auth-shared-ts/auth-context';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { AppAuth } from '@product/auth-shared/auth-context';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { decideForActor } from './decide-for-actor';
 import type { AppPermission } from './permission-catalog';
 

@@ -1,31 +1,31 @@
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { advanceAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-history';
-import { decodeAttemptHistory } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import { NUMBERLINK_CATALOG_TARGET } from '@libs/numberlink-harness-ts/numberlink-catalog';
-import { NUMBERLINK_TARGET } from '@libs/numberlink-harness-ts/numberlink-system';
-import { NUMBERLINK_GUIDE } from '@libs/puzzle-models-harness-ts/numberlink-guide';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { advanceAttemptHistory } from '@product/game-puzzle-shared/attempt-history';
+import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import { NUMBERLINK_CATALOG_TARGET } from '@product/numberlink-harness/numberlink-catalog';
+import { NUMBERLINK_TARGET } from '@product/numberlink-harness/numberlink-system';
+import { NUMBERLINK_GUIDE } from '@product/puzzle-models-harness/numberlink-guide';
 import {
   numberlinkSolverTarget,
   SHIPPED_THREAD_SOLVERS,
-} from '@libs/puzzle-models-harness-ts/numberlink-solvers';
-import { SOKOBAN_GUIDE } from '@libs/puzzle-models-harness-ts/sokoban-guide';
+} from '@product/puzzle-models-harness/numberlink-solvers';
+import { SOKOBAN_GUIDE } from '@product/puzzle-models-harness/sokoban-guide';
 import {
   SHIPPED_SOLVERS,
   sokobanSolverTarget,
-} from '@libs/puzzle-models-harness-ts/sokoban-solvers';
+} from '@product/puzzle-models-harness/sokoban-solvers';
 import type {
   Puzzle,
   PuzzleGuide,
-} from '@libs/puzzle-models-harness-ts/umpire';
-import { WORD_TILES_GUIDE } from '@libs/puzzle-models-harness-ts/word-tiles-guide';
-import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
-import { WORD_TILES_TABLE_TARGET } from '@libs/word-tiles-harness-ts/word-tiles-system';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/puzzle-models-harness/umpire';
+import { WORD_TILES_GUIDE } from '@product/puzzle-models-harness/word-tiles-guide';
+import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
+import { WORD_TILES_TABLE_TARGET } from '@product/word-tiles-harness/word-tiles-system';
 import type { AttemptDesk, PuzzleGame } from './attempt';
 import { attemptTarget } from './attempt-target';
 import { chessPuzzleTarget, SHIPPED_JUDGE } from './chess-judge';

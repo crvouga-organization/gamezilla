@@ -1,15 +1,15 @@
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import type { GameSessionSeat } from '@libs/game-session-harness-ts/game-session-lineup';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import { present } from '@platform/assert-shared/present';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import type { GameSessionSeat } from '@product/game-session-harness/game-session-lineup';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   GAME_SESSION_BOARD,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/game-session-moves';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const COLUMNS = 7;
 const CELLS = 42;

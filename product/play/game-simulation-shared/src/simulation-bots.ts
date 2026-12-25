@@ -2,7 +2,7 @@ import type {
   SimulationContext,
   SimulationInput,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 
 export type SimulationBot<S, I> = {
   readonly playerId: string;

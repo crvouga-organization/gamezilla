@@ -1,14 +1,14 @@
 // @io-wall-ok platform
 import { test } from 'bun:test';
-import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
-import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
-import { limitsWith } from '@libs/scenario-player-harness-ts/player-limits';
-import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
-import { readScenarioResult } from '@libs/scenario-player-harness-ts/replay-request';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { compareFidelities } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
+import { present } from '@platform/assert-shared/present';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { compareFidelities } from '@platform/exploratory-testing-shared/compare-fidelities';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
+import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
+import { refuseOutsideNetwork } from '@product/scenario-player-harness/outside-network';
+import { limitsWith } from '@product/scenario-player-harness/player-limits';
+import { playerRequest } from '@product/scenario-player-harness/player-process';
+import { readScenarioResult } from '@product/scenario-player-harness/replay-request';
 import { readComparisonRequest } from './comparison-process';
 import type { ComparisonResult } from './fidelity-comparisons';
 import { COMPARED_AT } from './fidelity-comparisons';

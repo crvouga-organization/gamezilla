@@ -1,7 +1,4 @@
-import type {
-  Driver,
-  UiWaitOptions,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, UiWaitOptions } from '@platform/ui-testing-shared/driver';
 import type { Card } from './hearts-cards';
 
 export async function selectAndPassHeartsCards(

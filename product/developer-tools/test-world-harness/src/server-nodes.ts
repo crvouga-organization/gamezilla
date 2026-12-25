@@ -1,19 +1,19 @@
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import {
   type CreateServerArgs,
   createServer,
-} from '@libs/app-root-server-ts/create-server';
-import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import { serveFetch } from '@libs/app-root-shared-ts/serve-fetch';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/app-root-server/create-server';
+import { createServerHosts } from '@product/app-root-server/server-hosts';
+import type { RoomNamespace } from '@product/app-root-shared/env';
+import { serveFetch } from '@product/app-root-shared/serve-fetch';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import type { HarnessComposition } from './composition';
 import { serializeFetch } from './fetch';
 import { nextHarnessNodeId, normalizeHarnessNodeId } from './node-name';

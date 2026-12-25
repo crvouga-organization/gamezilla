@@ -1,6 +1,7 @@
 // @io-wall-ok environment process
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+
+import { wallClock } from '@platform/clock-shared/wall';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 
 const daily = process.argv.includes('--daily');
 const date = new Date(wallClock.now()).toLocaleDateString('sv-SE', {

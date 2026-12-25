@@ -1,15 +1,15 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { defineOutboxPassOn } from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import {
   spaceRoomFounded,
   spaceRoomJoined,
   spaceRoomMembershipChanged,
-} from '@libs/spaces-shared-ts/space-withdrawal';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { defineOutboxPassOn } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-shared/space-withdrawal';
 import { SPACE_CHANGES } from '../src/space-changes';
 import {
   SPACE_MEMBERSHIP_TARGET,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { asRecord, asStringMap, requiredField } from './json-checks';
 import { isJsonRecord, jsonField } from './json-fields';
 import { STORYBOOK_PARTS } from './turbo-ci-run';
@@ -78,7 +78,10 @@ function isNightlyWorkflow(value: unknown): value is NightlyWorkflow {
 function nightlyWorkflow(): NightlyWorkflow {
   const parsed: unknown = Bun.YAML.parse(
     readFileSync(
-      new URL('../../../.github/workflows/verify-nightly.yml', import.meta.url),
+      new URL(
+        '../../../../.github/workflows/verify-nightly.yml',
+        import.meta.url
+      ),
       'utf8'
     )
   );
@@ -130,7 +133,7 @@ test("the Storybook diagnostic runs the gate's browser states, or the selected o
     'bun run storybook:test --grep "$STORYBOOK_PATTERN"'
   );
   expect(
-    readTurboTasks()['@pkgs/ui-root-harness-ts#storybook:test']?.cache
+    readTurboTasks()['@product/storybook-harness#storybook:test']?.cache
   ).toBe(false);
   const upload = present(
     stepsOf(job, 'verify-nightly-storybook').find((step) =>
@@ -208,8 +211,8 @@ test('a visual verdict requires successful completion of every scheduled matrix'
 });
 
 test('all eight visual partitions execute the same browser checks and the MCP server runs once', () => {
-  const partition = '@pkgs/ui-root-harness-ts#storybook:partition';
-  const mcp = '@pkgs/ui-root-harness-ts#storybook:mcp:test';
+  const partition = '@product/storybook-harness#storybook:partition';
+  const mcp = '@product/storybook-harness#storybook:mcp:test';
   for (let index = 1; index <= 8; index++) {
     expect(
       verifyAggregatorTasks('verify-nightly:visual', [], `${index}/8`)
@@ -219,7 +222,10 @@ test('all eight visual partitions execute the same browser checks and the MCP se
     partition,
     mcp,
   ]);
-  const root = new URL('../../../pkgs/ui-root-harness-ts/', import.meta.url);
+  const root = new URL(
+    '../../../../product/developer-tools/storybook-harness/',
+    import.meta.url
+  );
   const scripts = requiredField(
     asRecord(
       JSON.parse(readFileSync(new URL('package.json', root), 'utf8')),

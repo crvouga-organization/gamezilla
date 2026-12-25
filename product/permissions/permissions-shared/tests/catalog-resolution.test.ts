@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveAccessFacts } from '@libs/permissions-shared-ts/access-facts';
-import type { AppAction } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  ACTION,
-  isQuotaAction,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { decide, decideQuota } from '@pkgs/permissions-shared-ts/decision';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
+import { decide, decideQuota } from '@platform/policy-shared/decision';
+import type { Facts } from '@platform/policy-shared/facts';
 import {
   permissionsOf,
   quotasOf,
   resolveSubject,
-} from '@pkgs/permissions-shared-ts/resolve';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/policy-shared/resolve';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { resolveAccessFacts } from '@product/permissions-shared/access-facts';
+import type { AppAction } from '@product/permissions-shared/permission-catalog';
+import {
+  ACTION,
+  isQuotaAction,
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import fc from 'fast-check';
 
 const NOW = Date.parse('2026-09-19T12:00:00.000Z');

@@ -1,6 +1,6 @@
-import type { DrivenRoute } from '@libs/harness-ts/product-journey';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { DrivenRoute } from '@product/test-world-harness/product-journey';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyDriver, JourneyWorld } from './journey-types';
 import { playProductRoute } from './product-journey-driver';

@@ -6,8 +6,8 @@ import {
   readWorkspaces,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { SPACE_STORY_VIEWPOINTS } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+} from '@platform/fs-server/workspaces';
+import { SPACE_STORY_VIEWPOINTS } from '@product/space-ui-client/fixtures/space-story-viewpoint';
 import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import {
   type StoryGlobalsMatrix,
@@ -18,11 +18,13 @@ import {
 } from '../storybook/scenarios';
 
 const indexed = (path: string) =>
-  posix.relative('pkgs/ui-root-harness-ts', path);
+  posix.relative('product/developer-tools/storybook-harness', path);
 
 const APP_BAR = {
   id: 'screens-shell-app-bar--spaces-current',
-  importPath: indexed('libs/app-root-client-ts/src/app-bar-view.stories.tsx'),
+  importPath: indexed(
+    'product/app-shell/app-root-client/src/app-bar-view.stories.tsx'
+  ),
   tags: ['viewport-desktop'],
 };
 
@@ -112,7 +114,7 @@ test('storybook responsive tags own phone and desktop evidence for game componen
     const story = {
       id,
       importPath: indexed(
-        `pkgs/ui-root-client-ts/src/${slice}/${slice}.stories.tsx`
+        `platform/ui/ui-client/src/${slice}/${slice}.stories.tsx`
       ),
       tags: ['viewport-responsive'],
     };
@@ -194,7 +196,7 @@ test('a globals-matrix story owns one scenario per combination and width', () =>
   const story = {
     id: 'space-in-game--screen',
     importPath: indexed(
-      'pkgs/space-ui-client-ts/src/space-in-game-template/space-in-game-template.stories.tsx'
+      'product/spaces/space-ui-client/src/space-in-game-template/space-in-game-template.stories.tsx'
     ),
     tags: ['viewport-responsive'],
   };

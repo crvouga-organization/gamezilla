@@ -1,16 +1,16 @@
-import { PARAMETER_TYPES } from '@libs/harness-ts/parameter-types';
-import { WORD_TILES_TABLE_TARGET } from '@libs/word-tiles-harness-ts/word-tiles-system';
-import type { WordTilesTable } from '@libs/word-tiles-harness-ts/word-tiles-table';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
   defineParameterType,
   setWorld,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
+import { PARAMETER_TYPES } from '@product/test-world-harness/parameter-types';
+import { WORD_TILES_TABLE_TARGET } from '@product/word-tiles-harness/word-tiles-system';
+import type { WordTilesTable } from '@product/word-tiles-harness/word-tiles-table';
 
 for (const spec of PARAMETER_TYPES) defineParameterType(spec);
 

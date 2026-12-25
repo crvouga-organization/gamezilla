@@ -1,11 +1,11 @@
-import type { CompanionPrompt } from '@pkgs/ui-root-client-ts/companion-voice';
+import type { CompanionPrompt } from '@platform/ui-client/companion-voice';
 import {
   type CompanionMood,
   SpeakingAvatar,
   type SpeakingAvatarProps,
   type SpeakingAvatarSpeaker,
-} from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+} from '@platform/ui-client/speaking-avatar';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createEffect, Match, Show, Switch } from 'solid-js';
 import {

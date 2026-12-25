@@ -2,12 +2,12 @@ import { expect } from 'bun:test';
 import {
   playedPosition,
   shownPlay,
-} from '@libs/sokoban-harness-ts/sokoban-play';
+} from '@product/sokoban-harness/sokoban-play';
 import {
   retryPositionSave,
   stepRightWithoutSaving,
-} from '@libs/sokoban-harness-ts/sokoban-save-retry';
-import { playView } from '@libs/sokoban-harness-ts/sokoban-screen';
+} from '@product/sokoban-harness/sokoban-save-retry';
+import { playView } from '@product/sokoban-harness/sokoban-screen';
 import { Given, Then, When } from './world';
 
 const device = 'bob:phone';

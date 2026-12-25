@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useDeviceId } from '@product/auth-client/use-device-id';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type {
   CurrentSpaceEntry,

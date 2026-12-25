@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { IdProvider } from '@platform/uuid-client/solid';
 import {
   GamesBootstrapRuntime,
   type LoadedGamesRuntime,
   type SpaceRoomComposerModule,
-} from '@libs/spaces-client-ts/games-bootstrap-runtime';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import { composeSpaceRoomModule } from '@libs/spaces-shared-ts/load-game-plugins';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/games-bootstrap-runtime';
+import type { GameDefinition } from '@product/spaces-shared/game';
+import { composeSpaceRoomModule } from '@product/spaces-shared/load-game-plugins';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

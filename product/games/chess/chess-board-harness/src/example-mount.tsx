@@ -1,11 +1,11 @@
 import { setupI18n } from '@lingui/core';
-import type { BoardArrow, Move } from '@pkgs/chess-board-core-shared-ts/types';
-import { BoardScenario } from '@pkgs/chess-board-root-client-ts/testing';
-import { renderBoardExample } from '@pkgs/chess-board-root-client-ts/testing/host';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { BoardScenario } from '@product/chess-board-client/testing';
+import { renderBoardExample } from '@product/chess-board-client/testing/host';
+import type { BoardArrow, Move } from '@product/chess-board-core-shared/types';
 import type { ExampleConfig } from './example-config';
 import type { RecordingAudio } from './recording-audio';
 import type { RecordingMotion } from './recording-motion';

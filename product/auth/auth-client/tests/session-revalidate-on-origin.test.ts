@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { originRevalidate } from '@libs/auth-client-ts/session-revalidate-on-origin';
+import { originRevalidate } from '@product/auth-client/session-revalidate-on-origin';
 
 // regression: reconnect-rechecks-session
 test('a session recheck is armed only by an outage', () => {

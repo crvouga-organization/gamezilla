@@ -1,5 +1,5 @@
 import { relative, resolve } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 export type FileCoverage = {
   readonly lines: Map<number, number>;

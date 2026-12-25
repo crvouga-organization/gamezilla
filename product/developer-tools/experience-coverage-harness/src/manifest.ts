@@ -1,7 +1,7 @@
 import {
   expandVisualScenarios,
   formFactorForWidth,
-} from '@pkgs/ui-quality-shared-ts/presets';
+} from '@product/ui-quality-shared/presets';
 import {
   type DefectCalibrationEntry,
   type DefectCalibrationMap,
@@ -13,7 +13,7 @@ import {
   type Violation,
   type ViolationCategory,
   type VlmCritique,
-} from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/types';
 import type {
   BaselineSnapshot,
   ScreenScoreRecord,

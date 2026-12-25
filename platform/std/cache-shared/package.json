@@ -1,12 +1,12 @@
 {
-  "name": "@pkgs/cache-shared-ts",
+  "name": "@platform/cache-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
     "./bounded-cache": "./src/bounded-cache.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
@@ -15,6 +15,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

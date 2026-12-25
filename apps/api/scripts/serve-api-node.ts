@@ -2,36 +2,36 @@
 
 // @io-wall-ok random network process environment
 
-import workerHandler from '@apps/product-api-ts/server';
-import { ensureWorkerTelemetry } from '@apps/product-api-ts/worker-telemetry';
-import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import {
-  localRoomPeers,
-  roomAuthority,
-} from '@libs/infra-shared-ts/room-authority';
-import { roomServiceClient } from '@libs/room-app-shared-ts/create-room-service';
-import { localRoomServiceRequest } from '@libs/room-app-shared-ts/local-room-service';
-import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { runHttpInvocation } from '@pkgs/http-client-shared-ts/run-http-invocation';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import workerHandler from '@apps/api/server';
+import { ensureWorkerTelemetry } from '@apps/api/worker-telemetry';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { runHttpInvocation } from '@platform/http-client-shared/run-http-invocation';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   ATTR,
   type Attributes,
-} from '@pkgs/observability-root-shared-ts/attributes';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { BunRoomSocketData } from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
-import { createBunRoomHost } from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
+} from '@platform/observability-shared/attributes';
+import { withSpan } from '@platform/observability-shared/span';
+import type { BunRoomSocketData } from '@platform/room-adapter-bun-server/bun-room-host';
+import { createBunRoomHost } from '@platform/room-adapter-bun-server/bun-room-host';
 import {
   decodeRoomGrants,
   ROOM_GRANTS_HEADER,
-} from '@pkgs/room-root-server-ts/grants-header';
-import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-server/grants-header';
+import { prepareTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import {
+  localRoomPeers,
+  roomAuthority,
+} from '@product/infra-shared/room-authority';
+import { roomServiceClient } from '@product/room-app-shared/create-room-service';
+import { localRoomServiceRequest } from '@product/room-app-shared/local-room-service';
+import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 import {
   createLocalPubSubHub,
   LOCAL_PUBSUB_PUBLISH_BATCH_PATH,

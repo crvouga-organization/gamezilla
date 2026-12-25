@@ -1,6 +1,6 @@
-import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { present } from '@platform/assert-shared/present';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 import { startingPoint } from '../src/starting-point';
 
 export type Rights = Readonly<Record<string, string>>;

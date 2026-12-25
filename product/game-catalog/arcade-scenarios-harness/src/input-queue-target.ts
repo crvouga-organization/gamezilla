@@ -1,12 +1,12 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { countedInputs, waitingInputs } from './accepted-inputs';
 import type {
@@ -38,7 +38,7 @@ function queueInvariant(
     scope: 'the inputs of every player that one game server holds',
     timing: 'step',
     basis:
-      'libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts',
+      'product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts',
     trust: 'proven',
     needs: [],
     check: ({ surface }) => {
@@ -80,9 +80,9 @@ export function inputQueueTarget({
     title: 'What a real-time game server does with the inputs of its players',
     domain: 'multiplayer',
     sources: [
-      'libs/game-simulation-shared-ts/src/simulation-engine.ts',
-      'libs/game-simulation-shared-ts/src/simulation-inputs.ts',
-      'pkgs/turn-game-shared-ts/src/simulation.ts',
+      'product/play/game-simulation-shared/src/simulation-engine.ts',
+      'product/play/game-simulation-shared/src/simulation-inputs.ts',
+      'platform/turn-game/turn-game-shared/src/simulation.ts',
     ],
     mechanisms: ['invariant', 'model-based'],
     simulation:

@@ -1,12 +1,12 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   puzzleContentEditions,
   puzzleContentPackItems,
-} from '@libs/game-puzzle-shared-ts/content-detail-queries';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/game-puzzle-shared/content-detail-queries';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 
 type Snapshot = Readonly<Record<string, readonly QueryRow[]>>;
 

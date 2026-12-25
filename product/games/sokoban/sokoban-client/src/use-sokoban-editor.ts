@@ -1,4 +1,4 @@
-import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
 import {
   eraseSokobanSquare,
   paintSokobanSquare,
@@ -7,17 +7,17 @@ import {
   removeSokobanCrate,
   resizeSokobanBoard,
   type SokobanRemoval,
-} from '@libs/sokoban-shared-ts/sokoban-board-edits';
+} from '@product/sokoban-shared/sokoban-board-edits';
 import {
   decodeSokobanBoard,
   encodeSokobanBoard,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-definition';
 import {
   type Cell,
   parseSquareName,
   type SokobanBoard,
   type Validation,
-} from '@libs/sokoban-shared-ts/sokoban-types';
+} from '@product/sokoban-shared/sokoban-types';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 
 export const SOKOBAN_TOOLS = [

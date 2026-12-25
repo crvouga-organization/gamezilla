@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
 import {
   limitsOf,
   permissionsOf,
   resolveRoleClosure,
-} from '@pkgs/permissions-shared-ts/resolve';
-import { RoleCycleError } from '@pkgs/permissions-shared-ts/role-cycle-error';
-import { createSubject, withRoles } from '@pkgs/permissions-shared-ts/subject';
-import { UnknownRoleError } from '@pkgs/permissions-shared-ts/unknown-role-error';
+} from '@platform/policy-shared/resolve';
+import { RoleCycleError } from '@platform/policy-shared/role-cycle-error';
+import { createSubject, withRoles } from '@platform/policy-shared/subject';
+import { UnknownRoleError } from '@platform/policy-shared/unknown-role-error';
 
 const POLICY: PermissionPolicy = {
   roles: {

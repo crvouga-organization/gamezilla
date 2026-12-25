@@ -1,6 +1,6 @@
 // @io-wall-ok clock random
 import { randomBytes } from 'node:crypto';
-import type { ToolDocument } from '@pkgs/ui-tools-server-ts/setup';
+import type { ToolDocument } from '@platform/ui-tools-server/setup';
 export const token = () => randomBytes(32).toString('hex');
 export function session(ttl = 30 * 60 * 1000, now: () => number = Date.now) {
   const expires = now() + ttl;

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { moveUci } from '@pkgs/chess-companion-shared-ts/engine-move-code';
-import { engineLegalMoves } from '@pkgs/chess-companion-shared-ts/engine-moves';
-import { EnginePosition } from '@pkgs/chess-companion-shared-ts/engine-position';
+import { moveUci } from '@product/chess-companion-shared/engine-move-code';
+import { engineLegalMoves } from '@product/chess-companion-shared/engine-moves';
+import { EnginePosition } from '@product/chess-companion-shared/engine-position';
 import {
   EngineSearch,
   mateDistance,
-} from '@pkgs/chess-companion-shared-ts/engine-search';
+} from '@product/chess-companion-shared/engine-search';
 
 function countGames(fen: string, depth: number): number {
   const position = new EnginePosition(fen);

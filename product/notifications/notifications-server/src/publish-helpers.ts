@@ -1,13 +1,13 @@
-import type { NotificationSource } from '@libs/notifications-shared-ts/notification-id';
-import { buildNotificationId } from '@libs/notifications-shared-ts/notification-id';
-import { assertBoundedPayload } from '@libs/notifications-shared-ts/payload-schema';
-import type { PublishNotificationInput } from '@libs/notifications-shared-ts/publish-types';
-import type { StoredNotificationRow } from '@libs/notifications-shared-ts/stored-notification-row';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { empty } from '@pkgs/sql-root-shared-ts/sql';
-import { managedInsertColumns } from '@pkgs/sync-engine-shared-ts/managed-columns';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { empty } from '@platform/sql-shared/sql';
+import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { NotificationSource } from '@product/notifications-shared/notification-id';
+import { buildNotificationId } from '@product/notifications-shared/notification-id';
+import { assertBoundedPayload } from '@product/notifications-shared/payload-schema';
+import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
+import type { StoredNotificationRow } from '@product/notifications-shared/stored-notification-row';
 
 type SourceLookup = NotificationSource & {
   readonly userId: string;

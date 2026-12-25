@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { openSettings } from '@libs/harness-ts/shell-actions';
 import {
   closePersonApp,
   onlineNowRow,
   openPersonApp,
-} from '@libs/observatory-actions-harness-ts/user-observatory-actions';
-import { lookForOpponent } from '@libs/observatory-harness-ts/person-activity-actions';
+} from '@product/observatory-actions-harness/user-observatory-actions';
+import { lookForOpponent } from '@product/observatory-harness/person-activity-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { openSettings } from '@product/test-world-harness/shell-actions';
 
 const SECOND_MS = 1_000;
 const SHOWN_MS = 10_000;

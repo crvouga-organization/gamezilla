@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { joinGameSessionsAsGuest } from '@libs/game-session-harness-ts/game-session-lineup';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { joinGameSessionsAsGuest } from '@product/game-session-harness/game-session-lineup';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 function wordTilesSpace(joined: boolean) {

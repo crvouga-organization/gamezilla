@@ -1,5 +1,5 @@
-import { decodeLightCyclesPosition } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import { decodeLightCyclesPosition } from '@product/light-cycles-shared/light-cycles-position';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
 export function decodeLightCycles(position: string): LightCyclesState | null {
   return decodeLightCyclesPosition(position);

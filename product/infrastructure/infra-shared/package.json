@@ -1,5 +1,5 @@
 {
-  "name": "@libs/infra-shared-ts",
+  "name": "@product/infra-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -12,28 +12,28 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/product-identity-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@huggingface/jinja": "catalog:",
-    "@libs/product-brand-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/resource-naming-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/resource-naming-shared": "workspace:*",
+    "@product/product-brand-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:",
     "wrangler": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import { squareCenter } from './geometry';
 import type { ChessBoardProbe } from './probe';
 import {

@@ -1,11 +1,11 @@
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type {
   ContentRules,
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 type ReplayEnvDeps = {
   readonly auth: {

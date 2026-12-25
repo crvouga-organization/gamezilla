@@ -1,5 +1,5 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { SPACE_WAIT_MS, showSpacesTab, waitActiveSpace } from './space-ui';
 
 export const returnToRetainedSpace = scenarioAction({

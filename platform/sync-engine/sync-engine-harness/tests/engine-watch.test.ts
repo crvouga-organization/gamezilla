@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createInMemorySyncEngine } from '@pkgs/sync-engine-harness-ts/in-memory-sync-engine';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+import sql from '@platform/sql-shared/sql';
+import { createInMemorySyncEngine } from '@platform/sync-engine-harness/in-memory-sync-engine';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 
 function waitForHydrated(sub: {
   getHydrated: () => boolean;

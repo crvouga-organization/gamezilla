@@ -1,34 +1,34 @@
 // @io-wall-ok random
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 import type {
   PreparedStatement,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { applySqliteSessionPragmas } from '@pkgs/sql-client-sqlite-root-shared-ts/connection-pragmas';
+} from '@platform/sql-client-shared/interface';
+import { applySqliteSessionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
 import type {
   ActiveTx,
   OwnerHandlerDeps,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/owner-handlers';
-import { handleOwnerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/owner-handlers';
-import { createOwnerQueue } from '@pkgs/sql-client-sqlite-web-shared-ts/owner-queue';
+} from '@platform/sql-client-sqlite-web-shared/owner-handlers';
+import { handleOwnerRequest } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
+import { createOwnerQueue } from '@platform/sql-client-sqlite-web-shared/owner-queue';
 import type {
   DbChangedNotify,
   RpcRequest,
   RpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   createRpcIdFactory,
   leaderLostError,
   RPC_ERROR_TX_ABORTED,
   RPC_ERROR_TX_TIMEOUT,
   TX_IDLE_TIMEOUT_MS,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
-import type { SqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-owner';
-import { sqlFromWire } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-wire';
-import { directWorkerSqlClient } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-client';
-import { createSqliteWorkerSqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
+import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
+import { sqlFromWire } from '@platform/sql-client-sqlite-web-shared/sql-wire';
+import { directWorkerSqlClient } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
+import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 import { openSqlOwnerWithRecovery } from './recover-in-process';
 import { spawnSqliteWorker } from './spawn-sqlite-worker';
 

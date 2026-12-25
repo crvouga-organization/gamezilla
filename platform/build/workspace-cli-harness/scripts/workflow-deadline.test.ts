@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { isRecord } from './json-narrow';
 import {
   fieldOf,
@@ -16,7 +16,7 @@ import { readYamlFixture, valueAt } from './yaml-fixture';
 function budgetCommand(file: string): string {
   const workflow = parseWorkflowYaml(
     readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows', file),
+      join(import.meta.dirname, '../../../../.github/workflows', file),
       'utf8'
     ),
     file
@@ -195,7 +195,10 @@ test('a rerun gets a fresh budget from its own attempt start', () => {
 
 test('nightly admission reads the attempt start, not the run creation', () => {
   const source = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/verify-nightly.yml'),
+    join(
+      import.meta.dirname,
+      '../../../../.github/workflows/verify-nightly.yml'
+    ),
     'utf8'
   );
   expect(source).toContain('/attempts/$GITHUB_RUN_ATTEMPT');
@@ -221,7 +224,7 @@ test('nightly admission reserves cancellation time after a stalled gate shard', 
     );
     for (const file of ['verify-nightly.yml']) {
       const source = readFileSync(
-        join(import.meta.dirname, '../../../.github/workflows', file),
+        join(import.meta.dirname, '../../../../.github/workflows', file),
         'utf8'
       );
       const seconds = source.match(
@@ -277,7 +280,7 @@ test('Nightly workers leave two minutes for verdict publication', () => {
 function prScopeCommand(): string {
   const source = parseWorkflowYaml(
     readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
       'utf8'
     ),
     'verify-pr.yml'
@@ -317,7 +320,7 @@ exit "$STATUS"
     );
     expect(runBudget(command, { ...env, STATUS: '1' }, dir)).not.toBe(0);
     for (const [CHANGED, infra] of [
-      ['README.md\\0' + 'libs/infra-server-ts/main.ts\\0', true],
+      ['README.md\\0' + 'product/infrastructure/infra-server/main.ts\\0', true],
       ['README.md\nSECURITY.md\\0', false],
       ['', false],
     ] as const) {
@@ -369,7 +372,7 @@ function assertVerdictGuard(check: string): void {
 test('a single runner executes the same PR gate and a missing matrix never passes', () => {
   const source = parseWorkflowYaml(
     readFileSync(
-      join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
       'utf8'
     ),
     'verify-pr.yml'
@@ -475,7 +478,7 @@ esac
 test('both promotion paths require deployed opening controls and a boot module', () => {
   const jobs = ['release-promote', 'release-promote-migration'];
   const workflow = readYamlFixture(
-    join(import.meta.dir, '../../../.github/workflows/deploy.yml')
+    join(import.meta.dir, '../../../../.github/workflows/deploy.yml')
   );
   const checks = jobs.map((job) =>
     listItems(valueAt(workflow, 'jobs', job, 'steps'), 'promotion steps').at(-1)

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { MAX_CLIENT_FRAME_BYTES } from '@pkgs/room-root-shared-ts/bounds';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { MAX_CLIENT_FRAME_BYTES } from '@platform/room-shared/bounds';
 
 test.each(['room:scheduler', 'room:presence', 'room-service'])(
   'LoopbackRoomTransport rejects reserved identity %p on connect',

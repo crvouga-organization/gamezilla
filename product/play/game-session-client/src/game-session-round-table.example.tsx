@@ -1,5 +1,5 @@
-import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useParticipant } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 

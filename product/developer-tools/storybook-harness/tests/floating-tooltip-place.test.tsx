@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

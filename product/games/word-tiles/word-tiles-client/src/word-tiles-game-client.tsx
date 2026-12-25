@@ -1,23 +1,23 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   defineGameClient,
   type GameClientPresentation,
-} from '@libs/game-menu-client-ts/game-client';
+} from '@product/game-menu-client/game-client';
 import {
   wordTilesCues,
   wordTilesPuzzleCues,
-} from '@libs/word-tiles-shared-ts/word-tiles-cues';
+} from '@product/word-tiles-shared/word-tiles-cues';
 import {
   wordTiles3GameShared,
   wordTiles4GameShared,
   wordTilesGameShared,
-} from '@libs/word-tiles-shared-ts/word-tiles-game';
-import { winningSeats } from '@libs/word-tiles-shared-ts/word-tiles-play';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import type { WordTilesSeatCount } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-shared/word-tiles-game';
+import { winningSeats } from '@product/word-tiles-shared/word-tiles-play';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import type { WordTilesSeatCount } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { wordTilesFrame } from './word-tiles-frame';
 import { wordTilesLesson } from './word-tiles-lesson';

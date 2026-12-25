@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { evidenceFreshnessRules } from '@libs/observability-server-ts/evidence-freshness';
-import { PIPELINE_ALERTS } from '@libs/observability-server-ts/pipeline-alerts';
-import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
-import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
 import type {
   GaugePoint,
   MetricPoint,
-} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
-import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@platform/observability-archive-shared/otlp-metric-points';
+import { checkObjectiveSpec } from '@platform/openslo-shared/check';
+import { measureAlerts } from '@platform/openslo-shared/check-alerts';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import { evidenceFreshnessRules } from '@product/infra-observability-server/evidence-freshness';
+import { PIPELINE_ALERTS } from '@product/infra-observability-server/pipeline-alerts';
+import { alertingBinding } from '@product/infra-observability-server/slo-alerts';
+import { metricMeasures } from '@product/infra-observability-server/slo-live';
 import { counter, gauge } from './metric-fixtures';
 import { objectiveFiles, readRepoFile } from './specs';
 
@@ -21,8 +21,12 @@ const WEEK_MINUTES = WEEK / MINUTE;
 const START = Date.UTC(2026, 10, 1);
 const ENV = 'prd';
 
-const RECOVERY = readRepoFile('specs/billing/membership-recovery.openslo.yaml');
-const BACKGROUND = readRepoFile('specs/app-shell/background-work.openslo.yaml');
+const RECOVERY = readRepoFile(
+  'product/billing/specs/membership-recovery.openslo.yaml'
+);
+const BACKGROUND = readRepoFile(
+  'product/app-shell/specs/background-work.openslo.yaml'
+);
 
 const GAUGE_SLIS = [
   'minutes-with-no-membership-change-waiting-over-fifteen-minutes',

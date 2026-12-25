@@ -1,20 +1,20 @@
 import { expect, spyOn, test } from 'bun:test';
-import * as user from '@libs/auth-client-ts/use-current-user';
-import {
-  type GameRecordOutcome,
-  recordOutcome,
-} from '@libs/game-session-client-ts/game-record-label';
-import { useGameRecords } from '@libs/game-session-client-ts/use-game-records';
-import * as room from '@libs/spaces-client-ts/use-space-room-selector';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import * as sync from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import * as turn from '@pkgs/turn-game-client-ts/turn-games-context';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
+import * as sync from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   createTurnGames,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import * as user from '@product/auth-client/use-current-user';
+import {
+  type GameRecordOutcome,
+  recordOutcome,
+} from '@product/game-session-client/game-record-label';
+import { useGameRecords } from '@product/game-session-client/use-game-records';
+import * as room from '@product/spaces-client/use-space-room-selector';
+import * as turn from '@product/turn-game-client/turn-games-context';
 import { createRoot, flush } from 'solid-js';
 import { raceGame } from './reference-race-game';
 import { pendingSyncEngine } from './synced-clock-fixture';

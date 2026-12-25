@@ -1,5 +1,5 @@
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 import type { ExplorationBatchReport } from './exploration-batch';
 import type { ExplorationCorpusEntry } from './exploration-corpus';
 import type { ExploratoryFinding } from './exploratory-finding';

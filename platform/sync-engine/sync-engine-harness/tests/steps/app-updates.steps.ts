@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import { notesAllWithColorQuery } from '@pkgs/sync-engine-harness-ts/hardening-fixtures';
-import { noteTags } from '@pkgs/sync-engine-harness-ts/note-details';
-import { liveNote, noteColor } from '@pkgs/sync-engine-harness-ts/reads';
-import { clock } from '@pkgs/sync-engine-harness-ts/sync-observations';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import { notesAllWithColorQuery } from '@platform/sync-engine-harness/hardening-fixtures';
+import { noteTags } from '@platform/sync-engine-harness/note-details';
+import { liveNote, noteColor } from '@platform/sync-engine-harness/reads';
+import { clock } from '@platform/sync-engine-harness/sync-observations';
 import { SETTLE_MS, writeNote } from './note-writes';
 import type { Device, SyncWorld } from './world';
 import { app, clientId, ensureDevice, Given, Then, When } from './world';

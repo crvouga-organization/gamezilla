@@ -1,9 +1,9 @@
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT,
   shareAccountSubscriptionsRead,
-} from '@libs/permissions-shared-ts/read-access';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@product/permissions-shared/read-access';
 
 const MY_SUBSCRIPTION_LIMIT = ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT;
 

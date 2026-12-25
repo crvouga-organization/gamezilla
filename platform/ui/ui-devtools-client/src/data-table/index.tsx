@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   pageSelectionState,
   setPageKeysSelected,
   toggleSelectedKey,
-} from '@pkgs/ui-devtools-shared-ts/data-table-selection';
-import type { DataTableProps } from '@pkgs/ui-devtools-shared-ts/data-table-types';
+} from '@platform/ui-devtools-shared/data-table-selection';
+import type { DataTableProps } from '@platform/ui-devtools-shared/data-table-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { createDataTablePageCache } from '../create-data-table-page-cache';

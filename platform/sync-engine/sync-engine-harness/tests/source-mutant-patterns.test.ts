@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MUTANTS } from '../scripts/mutation-evidence';
 
-const REPO_DIR = join(import.meta.dirname, '../../..');
+const REPO_DIR = join(import.meta.dirname, '../../../..');
 
 test('every source mutant still names one place in the source it injects into', () => {
   const stale = MUTANTS.filter(

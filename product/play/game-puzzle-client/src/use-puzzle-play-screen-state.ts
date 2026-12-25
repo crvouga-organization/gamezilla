@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   puzzleFeedSelectionKey,
   widenPuzzleFeedConfig,
-} from '@libs/game-puzzle-shared-ts/feed-config';
-import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
-import { resolvePuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
-import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
-import { useVisitedGameScreen } from '@libs/spaces-client-ts/use-game-screen';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-puzzle-shared/feed-config';
+import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import { resolvePuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
+import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
+import { useVisitedGameScreen } from '@product/spaces-client/use-game-screen';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import type { Accessor } from 'solid-js';
 import { createMemo } from 'solid-js';
 import { usePuzzleFeedState } from './puzzle-feed-context';

@@ -1,5 +1,5 @@
-import { parseFen } from '@pkgs/chess-rules-shared-ts/fen';
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
+import { parseFen } from '@product/chess-rules-shared/fen';
+import { isSquare } from '@product/chess-rules-shared/squares';
 import {
   Chess,
   type Color,

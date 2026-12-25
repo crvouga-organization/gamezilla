@@ -1,4 +1,4 @@
-import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import type { PathTone } from '@product/game-ui-client/game-tile/board-art';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';

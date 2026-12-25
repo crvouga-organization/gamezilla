@@ -1,15 +1,15 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { keptContracts } from './kept-contracts';
 import type { OutboxArgs, OutboxParts, OutboxWorld } from './outbox-world';
@@ -200,7 +200,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-const TESTS = 'pkgs/outbox-harness-ts/tests';
+const TESTS = 'platform/outbox/outbox-harness/tests';
 
 const OUTBOX_INVARIANTS = keptContracts(
   {
@@ -357,7 +357,10 @@ export function outboxTarget(id: string, parts: OutboxParts): ScenarioTarget {
     id,
     title: 'Outbox: workers deliver the events that transactions leave behind',
     domain: 'persistence',
-    sources: ['pkgs/outbox-shared-ts', 'pkgs/sql-client-root-shared-ts'],
+    sources: [
+      'platform/outbox/outbox-shared',
+      'platform/sql/sql-client-shared',
+    ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:
       'Two workers share one in-memory database. One consumer writes to that database and one calls out, and both are given three attempts instead of eight.',

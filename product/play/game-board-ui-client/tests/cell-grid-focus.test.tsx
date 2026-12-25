@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

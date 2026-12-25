@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { viewerOf } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerBoardShown } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { shownEarlierPosition } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { viewerOf } from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
+import { shownEarlierPosition } from '@product/game-matchmaking-harness/multiplayer-review';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const reviewingKey = (person: string) => `matched-game:reviewing:${person}`;
 

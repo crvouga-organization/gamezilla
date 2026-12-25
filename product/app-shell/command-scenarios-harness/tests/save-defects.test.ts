@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { DEFECT_SEARCH } from '@pkgs/exploratory-testing-shared-ts/find-defect';
+import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import { COMMAND_INVARIANTS } from '../src/invariants';
 import { COURSE_DEFECTS, SAVE_DEFECTS } from './command-defects';
 import { RIGHTS_DEFECTS } from './rights-defects';

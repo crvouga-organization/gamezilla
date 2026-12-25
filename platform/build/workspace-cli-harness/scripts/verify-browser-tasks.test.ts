@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { needsBrowser, needsFormal, needsSolver } from './verify-browser-tasks';
 import type { VerifyTask } from './verify-shards';
@@ -11,7 +11,7 @@ function task(taskId: string, hit = false): VerifyTask {
     hit,
     source: hit ? 'REMOTE' : null,
     command: 'bun test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'history',
     dependencies: [],
@@ -22,9 +22,9 @@ test('the Storybook verification shard installs the planned renderer', () => {
   // regression: storybook-shard-missing-renderer
   expect(
     needsBrowser([
-      task('@pkgs/ui-root-harness-ts#storybook:coverage'),
-      task('@pkgs/ui-root-harness-ts#test'),
-      task('@pkgs/ui-root-harness-ts#ci:storybook:0'),
+      task('@product/storybook-harness#storybook:coverage'),
+      task('@product/storybook-harness#test'),
+      task('@product/storybook-harness#ci:storybook:0'),
     ])
   ).toBe(true);
 });
@@ -36,21 +36,21 @@ test('browser checks request setup exactly when an assigned check must run', () 
       fc.array(
         fc.record({
           taskId: fc.constantFrom(
-            '@pkgs/experience-coverage-harness-ts#test',
-            '@pkgs/ui-root-harness-ts#ci:storybook:0',
-            '@pkgs/ui-root-harness-ts#ci:storybook:3',
-            '@pkgs/ui-root-harness-ts#storybook:test',
-            '@pkgs/ui-root-harness-ts#storybook:partition',
-            '@pkgs/ui-root-harness-ts#storybook:mcp:test',
-            '@pkgs/ui-testing-bun-webview-server-ts#test'
+            '@product/experience-coverage-harness#test',
+            '@product/storybook-harness#ci:storybook:0',
+            '@product/storybook-harness#ci:storybook:3',
+            '@product/storybook-harness#storybook:test',
+            '@product/storybook-harness#storybook:partition',
+            '@product/storybook-harness#storybook:mcp:test',
+            '@platform/ui-testing-bun-webview-server#test'
           ),
           hit: fc.boolean(),
         })
       ),
       (checks) => {
         const tasks = checks.map(({ taskId, hit }) => task(taskId, hit));
-        tasks.push(task('@pkgs/ui-root-harness-ts#storybook:coverage'));
-        tasks.push(task('@pkgs/ui-root-harness-ts#test'));
+        tasks.push(task('@product/storybook-harness#storybook:coverage'));
+        tasks.push(task('@product/storybook-harness#test'));
         expect(needsBrowser(tasks)).toBe(checks.some(({ hit }) => !hit));
         expect(needsBrowser(tasks.reverse())).toBe(
           checks.some(({ hit }) => !hit)
@@ -63,13 +63,13 @@ test('browser checks request setup exactly when an assigned check must run', () 
 // regression: storybook-shard-missing-pinned-renderer
 test('an uncached Storybook gate installs the renderer used to plan its task hash', () => {
   const storybook: VerifyTask = {
-    taskId: '@pkgs/ui-root-harness-ts#ci:storybook:0',
+    taskId: '@product/storybook-harness#ci:storybook:0',
     hash: '0123456789abcdef',
     hit: false,
     source: null,
     dependencies: [],
     command: 'playwright test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'fallback',
   };
@@ -77,7 +77,7 @@ test('an uncached Storybook gate installs the renderer used to plan its task has
   expect(needsBrowser([{ ...storybook, hit: true, source: 'REMOTE' }])).toBe(
     false
   );
-  const experience = task('@pkgs/experience-coverage-harness-ts#test');
+  const experience = task('@product/experience-coverage-harness#test');
   expect(needsBrowser([experience])).toBe(true);
   expect(needsBrowser([{ ...experience, hit: true, source: 'REMOTE' }])).toBe(
     false
@@ -86,19 +86,17 @@ test('an uncached Storybook gate installs the renderer used to plan its task has
 
 // regression: auth-shard-missing-solver
 test('an uncached auth solver regression provisions pinned model tools', () => {
-  const auth = task('@pkgs/auth-root-harness-ts#test');
+  const auth = task('@platform/sign-in-harness#test');
   expect(needsSolver([auth])).toBe(true);
   expect(needsSolver([{ ...auth, hit: true, source: 'REMOTE' }])).toBe(false);
-  expect(needsSolver([task('@pkgs/quint-server-ts#test')])).toBe(true);
-  expect(needsSolver([task('@libs/auth-client-ts#test')])).toBe(false);
+  expect(needsSolver([task('@platform/quint-server#test')])).toBe(true);
+  expect(needsSolver([task('@product/auth-client#test')])).toBe(false);
 });
 
 test('a shard that will execute the formal verification installs its toolchain', () => {
-  expect(needsFormal([task('@pkgs/db-schema-root-harness-ts#test')])).toBe(
-    true
+  expect(needsFormal([task('@platform/db-schema-harness#test')])).toBe(true);
+  expect(needsFormal([task('@platform/db-schema-harness#test', true)])).toBe(
+    false
   );
-  expect(
-    needsFormal([task('@pkgs/db-schema-root-harness-ts#test', true)])
-  ).toBe(false);
-  expect(needsFormal([task('@pkgs/ui-root-harness-ts#test')])).toBe(false);
+  expect(needsFormal([task('@product/storybook-harness#test')])).toBe(false);
 });

@@ -1,10 +1,10 @@
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { PONG_HARNESS_GAME } from '@libs/pong-harness-ts/pong-harness-game';
+} from '@product/game-session-harness/game-system';
+import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 
 export const PONG_SYSTEM = gameSystem('pong', [PONG_HARNESS_GAME]);
 

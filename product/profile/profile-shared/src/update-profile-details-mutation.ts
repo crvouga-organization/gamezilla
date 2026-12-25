@@ -1,6 +1,6 @@
-import { userTextArg } from '@libs/moderation-shared-ts/moderated-args';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { userTextArg } from '@product/moderation-shared/moderated-args';
 import * as z from 'zod';
 import { isTimeZone, playStyleSchema } from './social-types';
 

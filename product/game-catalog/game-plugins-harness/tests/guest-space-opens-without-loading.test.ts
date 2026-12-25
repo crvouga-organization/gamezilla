@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { focusActor } from '@libs/harness-ts/shell-actions';
 import {
   closeSpaceScreen,
   joinViaLink,
   openSpaceMembers,
   openSpacesTab,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   readSpaceLink,
   readSpacePresenceCount,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
 function countLoadingStages(page: HTMLElement) {

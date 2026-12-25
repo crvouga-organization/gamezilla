@@ -1,26 +1,26 @@
-import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
+import { useSoundsPreference } from '@platform/sounds-client/solid';
 import {
   SEMANTIC_COMPARISON_PAIRS,
   type SemanticComparisonPair,
-} from '@pkgs/sounds-shared-ts/feedback-taxonomy';
+} from '@platform/sounds-shared/feedback-taxonomy';
 import {
   inspectSemanticEvent,
   SEMANTIC_SOUND_TIERS,
   SEMANTIC_TIER_SPECS,
   type SemanticSoundTier,
-} from '@pkgs/sounds-shared-ts/semantic-sound';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
-import type { FeedbackEventId } from '@pkgs/sounds-shared-ts/sounds.generated';
+} from '@platform/sounds-shared/semantic-sound';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
+import type { FeedbackEventId } from '@platform/sounds-shared/sounds.generated';
 import {
   linearGainToDecibels,
   perceptualVolumeGain,
-} from '@pkgs/sounds-shared-ts/volume-curve';
-import { Badge, type BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { Code, P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/sounds-shared/volume-curve';
+import { Badge, type BadgeIntent } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { Switch } from '@platform/ui-client/switch';
+import { Code, P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { SoundPreferenceRows } from './sound-controls';

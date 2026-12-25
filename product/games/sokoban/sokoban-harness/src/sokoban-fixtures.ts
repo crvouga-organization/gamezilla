@@ -1,6 +1,6 @@
-import { sendContentMutation } from '@libs/game-puzzle-harness-ts/content-actions';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { solveSokoban } from '@libs/sokoban-shared-ts/sokoban-solver';
+import { sendContentMutation } from '@product/game-puzzle-harness/content-actions';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { solveSokoban } from '@product/sokoban-shared/sokoban-solver';
 import { deviceLibrary, waitFor } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 

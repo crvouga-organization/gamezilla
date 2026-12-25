@@ -1,15 +1,15 @@
-import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
+import sql from '@platform/sql-shared/sql';
+import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { setupReadySides } from '@libs/game-matchmaking-shared-ts/game-state';
-import { saveMultiplayerHands } from '@libs/game-matchmaking-shared-ts/multiplayer-hands';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { HarnessComposition } from '@libs/harness-ts/composition';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/game-state';
+import { setupReadySides } from '@product/game-matchmaking-shared/game-state';
+import { saveMultiplayerHands } from '@product/game-matchmaking-shared/multiplayer-hands';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { HarnessComposition } from '@product/test-world-harness/composition';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 

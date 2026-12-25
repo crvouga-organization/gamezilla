@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { FRIENDS_PRIVACY } from '@libs/friends-shared-ts/account-privacy';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { FRIENDS_PRIVACY } from '@product/friends-shared/account-privacy';
 import { openFriendsDb, signedInEnv } from './friendship-harness';
 
 test('erasure clears reports by and about the player and preserves unrelated reports', async () => {

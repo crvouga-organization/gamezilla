@@ -1,9 +1,9 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { OutboxSendCtx } from '@pkgs/outbox-shared-ts/types';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { OutboxSendCtx } from '@platform/outbox-shared/types';
 import type { EventEnvelope } from './business-event';
 import { serializeTraceContext } from './correlation';
 import type { EventContract, EventPayload } from './event-contract';

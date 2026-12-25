@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { DEPENDS_ON_THE_MACHINE } from '../src/errands';
 import { appTarget } from '../src/targets';
 import { INNOCENT } from './app-defects';

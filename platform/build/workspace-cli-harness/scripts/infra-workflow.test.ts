@@ -9,7 +9,7 @@ import {
 } from './checked-json';
 import { needsOf, stepsIn, type WorkflowStep } from './workflow-shape';
 
-const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
+const WORKFLOWS = join(import.meta.dirname, '../../../../.github/workflows');
 
 type Job = {
   readonly needs?: readonly string[] | undefined;
@@ -67,12 +67,12 @@ const TOFU_TASK = /#(apply|plan|drift|unlock):|scripts\/tofu\.ts/;
 test('OpenTofu applies when the stacks, the plan policy, the retired provider step or the product identity change, or on dispatch', () => {
   const { workflow } = read('infra.yml');
   expect(workflow.on.push?.paths).toEqual([
-    'libs/infra-shared-ts/tofu/**',
-    'libs/infra-shared-ts/policy/**',
-    'libs/infra-shared-ts/src/retired-provider-state.ts',
-    'libs/infra-server-ts/scripts/retired-provider-state.ts',
-    'libs/infra-server-ts/scripts/tofu.ts',
-    'libs/product-identity/product-identity.json',
+    'product/infrastructure/infra-shared/tofu/**',
+    'product/infrastructure/infra-shared/policy/**',
+    'product/infrastructure/infra-shared/src/retired-provider-state.ts',
+    'product/infrastructure/infra-server/scripts/retired-provider-state.ts',
+    'product/infrastructure/infra-server/scripts/tofu.ts',
+    'product/brand/product-identity-shared-neutral/product-identity.json',
     '.github/workflows/infra.yml',
   ]);
   expect(workflow.on.workflow_dispatch).toBeDefined();

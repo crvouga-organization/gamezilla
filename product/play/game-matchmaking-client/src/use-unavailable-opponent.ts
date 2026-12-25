@@ -1,8 +1,8 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { isErasedAccount } from '@libs/profile-shared-ts/deleted-account';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isErasedAccount } from '@product/profile-shared/deleted-account';
 import type { Accessor } from 'solid-js';
 
 const ACCOUNT_DELETION = 'account deletion';

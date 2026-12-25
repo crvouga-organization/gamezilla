@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { buildAuthApiRoutes } from '@libs/app-root-server-ts/auth-api-routes';
-import { createRequestDbMiddleware } from '@libs/app-root-server-ts/request-db-middleware';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { buildAuthApiRoutes } from '@product/app-root-server/auth-api-routes';
+import { createRequestDbMiddleware } from '@product/app-root-server/request-db-middleware';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { Hono } from 'hono';
 
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111';

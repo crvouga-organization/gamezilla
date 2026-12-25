@@ -6,40 +6,42 @@ import {
   boundedTreeWalk,
   firstResult,
   walkSyntax,
-} from '@libs/tools-harness-ts/bounded-walk';
-import { workspaceSource } from '@libs/tools-harness-ts/workspace-model';
+} from '@platform/workspace-cli-harness/bounded-walk';
+import { workspaceSource } from '@platform/workspace-cli-harness/workspace-model';
 import ts from 'typescript';
 
 export type SourceText = { readonly path: string; readonly text: string };
 
 export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
-  'libs/observatory-shared-ts/src/online-now-query.ts':
+  'product/observatory/observatory-shared/src/online-now-query.ts':
     'the team console shows what was stored so the team can act on it',
-  'libs/profile-shared-ts/src/assign-unique-username.ts':
+  'product/profile/profile-shared/src/assign-unique-username.ts':
     'compares names to keep them unique and shows none',
-  'libs/profile-shared-ts/src/claim-username-mutation.ts':
+  'product/profile/profile-shared/src/claim-username-mutation.ts':
     'compares the current name with the claimed one and shows neither',
-  'libs/profile-shared-ts/src/ensure-profile-mutation.ts':
+  'product/profile/profile-shared/src/ensure-profile-mutation.ts':
     'a suggested name the handler replaces when the rules refuse it',
 };
 
 const HANDLE = 'names test handles and route parameters, never the screen';
 
 export const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
-  'libs/friends-client-ts/src/friend-request-decision-modal.tsx': HANDLE,
-  'libs/friends-client-ts/src/friend-request-notification-card.tsx': HANDLE,
-  'libs/friends-client-ts/src/friend-requests-aside.tsx': HANDLE,
-  'libs/friends-client-ts/src/friend-user-screen-content.tsx': HANDLE,
-  'libs/friends-client-ts/src/friend-user-screen-view.tsx': HANDLE,
-  'libs/friends-client-ts/src/friends-list-screen.tsx': HANDLE,
-  'libs/friends-client-ts/src/search-friend-result-row.tsx': HANDLE,
-  'libs/search-client-ts/src/search-results-list.tsx': HANDLE,
-  'libs/spaces-client-ts/src/use-space-card-data.ts': HANDLE,
-  'libs/spaces-client-ts/src/rename-space-modal.tsx':
+  'product/friends/friends-client/src/friend-request-decision-modal.tsx':
+    HANDLE,
+  'product/friends/friends-client/src/friend-request-notification-card.tsx':
+    HANDLE,
+  'product/friends/friends-client/src/friend-requests-aside.tsx': HANDLE,
+  'product/friends/friends-client/src/friend-user-screen-content.tsx': HANDLE,
+  'product/friends/friends-client/src/friend-user-screen-view.tsx': HANDLE,
+  'product/friends/friends-client/src/friends-list-screen.tsx': HANDLE,
+  'product/friends/friends-client/src/search-friend-result-row.tsx': HANDLE,
+  'product/search/search-client/src/search-results-list.tsx': HANDLE,
+  'product/spaces/spaces-client/src/use-space-card-data.ts': HANDLE,
+  'product/spaces/spaces-client/src/rename-space-modal.tsx':
     'fills the input the host edits their own title in',
-  'libs/spaces-client-ts/src/space-share-add-people.tsx':
+  'product/spaces/spaces-client/src/space-share-add-people.tsx':
     'matches what is typed, while the row shows the moderated name',
-  'libs/user-search-client-ts/src/use-known-user-profiles.ts':
+  'product/search/user-search-client/src/use-known-user-profiles.ts':
     'matches what is typed and drops names the rules hide',
 };
 

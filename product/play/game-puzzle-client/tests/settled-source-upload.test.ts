@@ -3,7 +3,7 @@ import {
   type SourceUploadOutcome,
   settledSourceUpload,
   type UploadEngine,
-} from '@libs/game-puzzle-client-ts/settled-source-upload';
+} from '@product/game-puzzle-client/settled-source-upload';
 
 type Saved = { id: string; filename: string; chunks: number };
 

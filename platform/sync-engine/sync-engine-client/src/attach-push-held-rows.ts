@@ -1,22 +1,22 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { ident } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type {
   QueryChannelsCtx,
   QueryContract,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type {
   TopicMap,
   TopicMapCtx,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   subscribeTables,
   topicsFromHeldRows,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 function isLiveRow(row: QueryRow): boolean {
   return row['deleted_at'] == null;

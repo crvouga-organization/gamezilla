@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { readTally } from '@pkgs/room-root-harness-ts/game-room';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { readTally } from '@platform/room-harness/game-room';
+import type { LogEntry } from '@platform/room-shared/types';
 import type { AsyncCommand } from 'fast-check';
 import type { Change, ClientRig } from './client-rig';
 import { committed, openClient, tallyEntry, welcome } from './client-rig';

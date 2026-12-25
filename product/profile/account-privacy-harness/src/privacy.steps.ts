@@ -1,20 +1,20 @@
 import { expect } from 'bun:test';
-import { restoreActorConnection } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { restoreActorConnection } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
   cutConnection,
   notePhoneOffline,
   otherDevice,
-} from '@libs/harness-ts/platform';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/platform';
+import { openAccount } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   recall,
   remember,
   signedInAccountKey,
-} from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/spec-world';
 import {
   askForExport,
   cancelDeletion,

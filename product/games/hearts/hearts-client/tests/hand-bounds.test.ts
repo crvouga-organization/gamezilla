@@ -5,7 +5,7 @@ import {
   assertHeartsPassingBounds,
   assertHeartsSeatBounds,
   assertHeartsSeatRow,
-} from '@libs/hearts-client-ts/hearts-hand-bounds.checks';
+} from '@product/hearts-client/hearts-hand-bounds.checks';
 
 // regression: hearts-phone-hand-below-viewport
 test('the 390x844 hand cannot put its lower row below the viewport', () => {

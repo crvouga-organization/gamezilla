@@ -1,6 +1,6 @@
 import { mock, spyOn } from 'bun:test';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 
 const counts = {
   productServerLoaded: 0,
@@ -37,7 +37,7 @@ const db = {
   },
 };
 
-await mock.module('@apps/product-api-ts/product-server', () => {
+await mock.module('@apps/api/product-server', () => {
   counts.productServerLoaded += 1;
   return {
     default: {
@@ -47,7 +47,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
   };
 });
 
-await mock.module('@apps/product-api-ts/room-boot', () => {
+await mock.module('@apps/api/room-boot', () => {
   counts.roomBootLoaded += 1;
   const FakeRoom = class FakeRoom {
     fetch = async () => new Response('room');
@@ -58,7 +58,7 @@ await mock.module('@apps/product-api-ts/room-boot', () => {
 });
 
 if (mode === 'health-only') {
-  await mock.module('@apps/product-api-ts/root-health-boot', () => {
+  await mock.module('@apps/api/root-health-boot', () => {
     counts.rootHealthBootLoaded += 1;
     return {
       handleRootHealth: async () => new Response('unexpected root health boot'),
@@ -68,7 +68,7 @@ if (mode === 'health-only') {
 
 if (mode === 'cold-untraced') {
   await mock.module(
-    '@pkgs/observability-root-server-ts/metrics-aggregate-handler',
+    '@platform/observability-server/metrics-aggregate-handler',
     () => {
       counts.metricsAggregatorLoaded += 1;
       return {
@@ -78,7 +78,7 @@ if (mode === 'cold-untraced') {
       };
     }
   );
-  await mock.module('@apps/product-api-ts/worker-telemetry', () => {
+  await mock.module('@apps/api/worker-telemetry', () => {
     counts.telemetryLoaded += 1;
     return {
       ensureWorkerTelemetry: () => {
@@ -88,7 +88,7 @@ if (mode === 'cold-untraced') {
   });
 }
 
-await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => {
+await mock.module('@product/app-root-server/open-request-db-postgres', () => {
   counts.openRequestDbLoaded += 1;
   return {
     openRequestDb: async () => {
@@ -98,7 +98,7 @@ await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => {
 });
 
 await mock.module(
-  '@libs/app-root-server-ts/open-readiness-db-postgres',
+  '@product/app-root-server/open-readiness-db-postgres',
   () => ({
     openReadinessDb: async () => {
       counts.dbOpens += 1;
@@ -129,7 +129,7 @@ const archiveSettings = {
   S3_REGION: 'auto',
 };
 if (mode === 'traced') {
-  await mock.module('@libs/app-root-server-ts/telemetry-archive-store', () => ({
+  await mock.module('@product/app-root-server/telemetry-archive-store', () => ({
     missingTelemetryArchiveSettings: () => [],
     telemetryArchiveStore: () => archive,
   }));
@@ -179,7 +179,7 @@ const hubNamespace = {
   }),
 };
 
-const { default: worker } = await import('@apps/product-api-ts/worker');
+const { default: worker } = await import('@apps/api/worker');
 const background: Promise<unknown>[] = [];
 const ctx = {
   waitUntil: (work: Promise<unknown>) => {
@@ -197,7 +197,7 @@ const env = {
 };
 
 if (mode === 'health-only') {
-  await mock.module('@apps/product-api-ts/root-health-boot', () => {
+  await mock.module('@apps/api/root-health-boot', () => {
     counts.rootHealthBootLoaded += 1;
     return {
       handleRootHealth: async () => new Response('unexpected root health boot'),

@@ -1,19 +1,19 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
+import { type HintStep, hintArea } from '@platform/turn-game-shared/hint-area';
 import {
   type ConnectFour,
   winningDrops,
-} from '@libs/connect-four-shared-ts/connect-four';
+} from '@product/connect-four-shared/connect-four';
 import {
   type ConnectFourStep,
   formatRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
+} from '@product/connect-four-shared/connect-four-steps';
 import {
   legalSteps,
   winningSteps,
-} from '@libs/connect-four-shared-ts/connect-four-variants';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
-import { type HintStep, hintArea } from '@pkgs/turn-game-shared-ts/hint-area';
+} from '@product/connect-four-shared/connect-four-variants';
 import { connectFourColumnCell } from './connect-four-companion';
 
 const AREA_COLUMNS = 3;

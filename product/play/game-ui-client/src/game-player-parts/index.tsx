@@ -1,7 +1,7 @@
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { DoorOpenIcon, RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Badge } from '@platform/ui-client/badge';
+import { DoorOpenIcon, RefreshCwIcon } from '@platform/ui-client/icons';
+import { SwapText } from '@platform/ui-client/text';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import styles from '../game-ui.module.css';
 

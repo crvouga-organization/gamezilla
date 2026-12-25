@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { present } from '@platform/assert-shared/present';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
 import {
   createTurnGames,
   type GameRules,
@@ -13,7 +13,7 @@ import {
   requireTwoPlayerSide,
   type TurnGameCapabilities,
   winningSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 const rulesOf = (id: string): GameRules => ({
   id,

@@ -1,11 +1,12 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok process
 
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   ciWorkflowResultRequest,
   isCiWorkflow,
-} from '@libs/observability-server-ts/ci-workflow-results';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+} from '@product/infra-observability-server/ci-workflow-results';
 import { recordMetrics } from './telemetry-archive-record';
 
 function option(argv: readonly string[], name: string): string {

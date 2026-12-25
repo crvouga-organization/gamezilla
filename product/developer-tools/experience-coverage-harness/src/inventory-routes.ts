@@ -7,7 +7,7 @@ import {
   workspaceCategory,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import ts from 'typescript';
 
 function source(root: string, path: string) {
@@ -53,11 +53,11 @@ function nodes(file: ts.SourceFile) {
 function routeConstants(root: string) {
   const paths = new Map<string, string>();
   for (const path of [
-    'libs/observatory-shared-ts/src/observatory-routes.ts',
-    'libs/game-matchmaking-shared-ts/src/multiplayer-link.ts',
-    'libs/game-puzzle-daily-shared-ts/src/daily-puzzle-link.ts',
-    'libs/game-puzzle-shared-ts/src/puzzle-link.ts',
-    'libs/app-root-client-ts/src/route-table.ts',
+    'product/observatory/observatory-shared/src/observatory-routes.ts',
+    'product/play/game-matchmaking-shared/src/multiplayer-link.ts',
+    'product/play/game-puzzle-daily-shared/src/daily-puzzle-link.ts',
+    'product/play/game-puzzle-shared/src/puzzle-link.ts',
+    'product/app-shell/app-root-client/src/route-table.ts',
   ]) {
     const file = source(root, path);
     const declarations = file.statements
@@ -73,7 +73,10 @@ function routeConstants(root: string) {
 }
 
 function cataloguePath(root: string, paths: Paths) {
-  const runtime = source(root, 'libs/runtime-client-ts/src/app-sub-clients.ts');
+  const runtime = source(
+    root,
+    'product/app-shell/app-shell-client/src/app-sub-clients.ts'
+  );
   for (const node of nodes(runtime)) {
     if (
       ts.isPropertyAssignment(node) &&

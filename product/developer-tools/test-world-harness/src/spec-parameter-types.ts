@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem dynamic
-import type { ParameterTypeSpec } from '@pkgs/gherkin-shared-ts/registry';
+import type { ParameterTypeSpec } from '@platform/gherkin-shared/registry';
 import {
   bundledRegistrations,
   ownedRegistrations,

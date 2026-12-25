@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { CLIENT_STAGES } from '@libs/runtime-client-ts/game-chunks';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
-import { EXPERIENCE_TARGETS } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
-import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { EXPERIENCE_TARGETS } from '@platform/observability-shared/experience-metrics';
+import { startupShellIssues } from '@platform/ui-shared/testing';
+import { CLIENT_STAGES } from '@product/app-shell-client/game-chunks';
+import { openingDocument } from '@product/app-shell-vite-server/design-system-plugins';
 import {
   RETURNING_STAGE,
   transformFreshLandingDocument,
-} from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
+} from '@product/app-shell-vite-server/fresh-landing';
 import {
   armIdleBoot,
   IDLE_BOOT_DELAY_MS,

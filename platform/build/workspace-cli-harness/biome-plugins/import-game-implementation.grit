@@ -19,7 +19,7 @@ file($body) where {
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"](?:@(?:libs|product)/(?:battleship|chess|connect-four|game-catalog|game-plugins|hearts|light-cycles|numberlink|pong|quoridor|sokoban|word-tiles)(?:-[a-z-]+)?|@pkgs/(?:battleship|chess|hearts|quoridor|sokoban)(?:-[a-z-]+)?|chess[.]js)(?:/[^'\"]*)?['\"]$",
+    $src <: r"^['\"](?:@product/(?:battleship|chess|connect-four|game-catalog|game-plugins|hearts|light-cycles|numberlink|pong|quoridor|sokoban|word-tiles)(?:-[a-z-]+)?|chess[.]js)(?:/[^'\"]*)?['\"]$",
     register_diagnostic(span=$src, message="Shared game components receive rules and presentation through ports. Concrete game adapters and catalogs belong to composition roots.", severity="error")
   }
 }

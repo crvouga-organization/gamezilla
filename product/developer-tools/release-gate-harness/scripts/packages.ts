@@ -3,14 +3,17 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  readWorkspaces,
+  workspaceByName,
+} from '@platform/fs-server/workspaces';
+import {
   jsonRecordField,
   jsonString,
-} from '@libs/tools-harness-ts/json-fields';
+} from '@platform/workspace-cli-harness/json-fields';
 import {
   readWorkspaceModel,
   type WorkspacePackage,
-} from '@libs/tools-harness-ts/workspace-model';
-import { readWorkspaces, workspaceByName } from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/workspace-cli-harness/workspace-model';
 
 export type Tier = NonNullable<WorkspacePackage['tier']>;
 

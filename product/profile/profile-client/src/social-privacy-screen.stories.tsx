@@ -1,4 +1,4 @@
-import { DEFAULT_SOCIAL_PRIVACY } from '@libs/profile-shared-ts/social-types';
+import { DEFAULT_SOCIAL_PRIVACY } from '@product/profile-shared/social-types';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SocialPrivacyScreenView } from './social-privacy-screen';

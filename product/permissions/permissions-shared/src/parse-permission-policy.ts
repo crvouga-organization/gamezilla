@@ -1,5 +1,5 @@
-import { parsePolicy } from '@pkgs/permissions-shared-ts/parse';
-import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
+import { parsePolicy } from '@platform/policy-shared/parse';
+import type { PermissionPolicy } from '@platform/policy-shared/policy';
 
 import {
   ACTION,

@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 import {
   finishLightCyclesRound,
   startNextLightCyclesRound,
-} from '@libs/light-cycles-shared-ts/light-cycles-round';
+} from '@product/light-cycles-shared/light-cycles-round';
 import { lightCyclesCompanionTip } from '../src/light-cycles-companion';
 
 test('personalize crash advice, credit the survivor, and reset on the next countdown', () => {

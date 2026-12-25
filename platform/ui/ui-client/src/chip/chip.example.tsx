@@ -1,5 +1,5 @@
-import { Chip } from '@pkgs/ui-root-client-ts/chip';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Chip } from '@platform/ui-client/chip';
+import { ClockIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

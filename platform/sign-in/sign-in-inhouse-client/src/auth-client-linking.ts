@@ -1,13 +1,13 @@
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import { isAuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
+import type { Clock } from '@platform/clock-shared/types';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import { isAuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import type { AuthIdentity } from '@platform/sign-in-shared/auth-identity';
 import type {
   OauthProviderId,
   SignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isSignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+} from '@platform/sign-in-shared/sign-in-method';
+import { isSignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import {
   apiUrl,
   buildOauthLaunchUrl,

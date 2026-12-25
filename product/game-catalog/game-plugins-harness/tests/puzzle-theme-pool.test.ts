@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { CONFORMANCE_GAMES } from './conformance-world';
 import { themePool } from './steps/theme-pool';
 

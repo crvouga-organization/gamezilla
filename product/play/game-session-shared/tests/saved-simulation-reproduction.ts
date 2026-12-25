@@ -1,5 +1,5 @@
-import type { SimulationReproduction } from '@libs/game-simulation-shared-ts/simulation-failure';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import type { SimulationReproduction } from '@product/game-simulation-shared/simulation-failure';
 import * as z from 'zod';
 
 const reproductionSchema = z.object({

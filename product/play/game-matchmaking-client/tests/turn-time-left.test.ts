@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { turnLeftMs } from '@libs/game-matchmaking-client-ts/turn-time-left';
-import { TURN_GRACE_MS } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { turnLeftMs } from '@product/game-matchmaking-client/turn-time-left';
+import { TURN_GRACE_MS } from '@product/game-matchmaking-shared/match-turn-limit';
 import { MATCH } from './multiplayer-presentation-fixture';
 
 const SHOWN_MS = 30_000;

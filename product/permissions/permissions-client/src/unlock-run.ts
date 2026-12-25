@@ -1,10 +1,10 @@
-import { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { useSignInModal } from '@libs/auth-client-ts/auth-modals-context';
 import {
   type Decision,
   resolveUnlockRef,
-} from '@pkgs/permissions-shared-ts/decision';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/policy-shared/decision';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useClientConfig } from '@product/app-config-client/use-client-config';
+import { useSignInModal } from '@product/auth-client/auth-modals-context';
 import { usePermissionPolicy } from './use-permission-policy';
 
 const CTA_ROUTE: Readonly<Record<string, string>> = {

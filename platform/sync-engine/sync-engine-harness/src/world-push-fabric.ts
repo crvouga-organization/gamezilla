@@ -1,5 +1,5 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type { PushMessageLog, WorldPush } from './result-world';
 
 const SETTLE_TURNS = 400;

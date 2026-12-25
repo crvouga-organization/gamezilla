@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LobbyAccountActionView } from '@libs/spaces-client-ts/lobby-account-action';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LobbyAccountActionView } from '@product/spaces-client/lobby-account-action';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,4 +1,4 @@
-import type { Move, Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Move, Square } from '@product/chess-board-core-shared/types';
 import { Chess } from 'chess.js';
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

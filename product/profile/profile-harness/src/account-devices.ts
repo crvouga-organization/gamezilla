@@ -1,8 +1,8 @@
-import { DEVICE_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { openAccountScreen } from '@libs/harness-ts/sign-in-method-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { DEVICE_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { openAccountScreen } from '@product/test-world-harness/sign-in-method-actions';
 
 type ActorUi = Awaited<ReturnType<typeof actorUi>>;
 

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { ReportQueue } from '../src/admin-dashboard-screen';
 import { availableAnswer, scriptedEngine } from './observatory-engine-double';

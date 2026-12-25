@@ -1,12 +1,12 @@
 import type {
   PieceCode,
   PieceType,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 import {
   type PieceSetColors,
   type PieceSetId,
   pieceSetColors,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
+} from '@product/chess-board-shared/board-theme';
 import {
   carvedKnight,
   crownedKing,
@@ -15,7 +15,7 @@ import {
   figurePaper,
   figureStroke,
   figureViewBox,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 
 const CARVED_FIGURES: Record<PieceType, Figure> = {
   k: crownedKing,

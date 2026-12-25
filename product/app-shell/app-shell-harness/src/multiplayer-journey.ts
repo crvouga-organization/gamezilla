@@ -1,6 +1,6 @@
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { pressBackUntilVisible } from '@libs/harness-ts/driver-gestures';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 import {
   atTabShell,
   check,

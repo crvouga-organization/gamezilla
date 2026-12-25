@@ -1,11 +1,11 @@
-import { stepCell } from '@libs/light-cycles-shared-ts/light-cycles-heading';
+import { present } from '@platform/assert-shared/present';
+import { stepCell } from '@product/light-cycles-shared/light-cycles-heading';
 import {
   EMPTY_CELL,
   type LightCyclesRider,
   type LightCyclesState,
   trailMark,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-state';
 
 export type ArenaSample = {
   readonly revision: number;

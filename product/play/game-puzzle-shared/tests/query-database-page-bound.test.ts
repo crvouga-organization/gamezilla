@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { BUILT_IN_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
-import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { BUILT_IN_PACK_LIMIT } from '@product/game-puzzle-shared/content-queries';
+import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
 import { seedLargeAttemptCatalogue } from './attempt-query-fixture';
 import type { ContentFixture } from './content-fixture';
 import {

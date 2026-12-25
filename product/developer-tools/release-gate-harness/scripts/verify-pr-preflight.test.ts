@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   checks,
   commit,
@@ -11,9 +12,8 @@ import {
   pr,
   review,
   runScope,
-} from '@libs/tools-harness-ts/factory-scope-fixture';
-import { governanceInvariantViolations } from '@libs/tools-harness-ts/governance-violations';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/factory-scope-fixture';
+import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import { KNOWN_BUGS_DIR } from '../goal/known-bugs';
 import { changedRegressionErrors } from './changed-regressions';
 import {
@@ -192,7 +192,7 @@ test('metadata checks enforce semantic CI contract invariants and the path cap',
   const filename = 'mise-tasks/ci-contracts';
   const files = [{ filename }];
   const proposed = readFileSync(
-    join(import.meta.dirname, '../../..', filename),
+    join(import.meta.dirname, '../../../..', filename),
     'utf8'
   );
   expect(runScope({ files, proposed })).toBe(0);
@@ -210,7 +210,8 @@ test('metadata checks enforce semantic CI contract invariants and the path cap',
   ).toBe(1);
   for (const count of [40, 41]) {
     const files = Array.from({ length: count }, (_, i) => ({
-      filename: 'libs/tools-harness-ts/scripts/new-' + String(i) + '.ts',
+      filename:
+        'platform/build/workspace-cli-harness/scripts/new-' + String(i) + '.ts',
     }));
     const current = { ...pr, changed_files: count };
     expect(
@@ -256,15 +257,18 @@ test('without configured reviewers no approval is needed and other checks still 
 test('policy, unknown paths and competitive logic require a distinct policy reviewer', () => {
   for (const filename of [
     'tsconfig.base.json',
-    'libs/profile-client-ts/src/view.tsx',
-    'libs/auth-server-ts/src/session.ts',
-    'pkgs/glicko2-shared-ts/src/rating.ts',
+    'product/profile/profile-client/src/view.tsx',
+    'product/auth/auth-server/src/session.ts',
+    'platform/matchmaking/glicko2-shared/src/rating.ts',
     'new/file',
   ]) {
     const files = [{ filename }];
     const proposed =
       filename === 'tsconfig.base.json'
-        ? readFileSync(join(import.meta.dirname, '../../..', filename), 'utf8')
+        ? readFileSync(
+            join(import.meta.dirname, '../../../..', filename),
+            'utf8'
+          )
         : '';
     expect(runScope({ files, proposed, reviews: [review] })).toBe(1);
     expect(runScope({ files, proposed, reviews: [review, policy] })).toBe(0);
@@ -303,7 +307,7 @@ test('a label cannot excuse missing or substituted governance checks or secret a
   const files = [
     {
       filename:
-        'libs/infra-shared-ts/tofu/modules/repository/required-checks/verify-end.json',
+        'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/verify-end.json',
     },
   ];
   const proposed = JSON.stringify({
@@ -325,7 +329,7 @@ test('a label cannot excuse missing or substituted governance checks or secret a
 function reviewedWorkflow(name: string) {
   const filename = '.github/workflows/' + name + '.yml';
   const source = readFileSync(
-    join(import.meta.dirname, '../../..', filename),
+    join(import.meta.dirname, '../../../..', filename),
     'utf8'
   );
   const run = (proposed: string) =>
@@ -440,7 +444,7 @@ test('a rename retains the policy requirements of its prior domain', () => {
   const files = [
     {
       filename: 'README.md',
-      previous_filename: 'libs/auth-shared-ts/src/login.ts',
+      previous_filename: 'product/auth/auth-shared/src/login.ts',
     },
   ];
   const renamed = {

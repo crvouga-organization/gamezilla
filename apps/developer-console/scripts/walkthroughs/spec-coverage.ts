@@ -2,25 +2,25 @@ import { basename } from 'node:path';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
+} from '@platform/conformance-server/spec-locations';
 import {
   claimsSpecFile,
   contextSpecAt,
   specKey,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
 import type {
   Feedback,
   Manifest,
   Scenario,
   SpecFeature,
   Version,
-} from '@pkgs/experience-harness-ts/contracts';
-import * as experience from '@pkgs/experience-harness-ts/coverage';
+} from '@product/experience-harness/contracts';
+import * as experience from '@product/experience-harness/coverage';
 import {
   journeysOf,
   select as selectScenarios,
-} from '@pkgs/experience-harness-ts/select';
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/experience-harness/select';
 
 import { repository } from './repository';
 

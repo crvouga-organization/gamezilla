@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AvatarEditorScreenView } from '@libs/profile-client-ts/avatar-editor-screen-view';
-import { prefetchAvatarStyles } from '@libs/profile-client-ts/avatar-style';
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { loadAvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { AvatarEditorScreenView } from '@product/profile-client/avatar-editor-screen-view';
+import { prefetchAvatarStyles } from '@product/profile-client/avatar-style';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import { loadAvatarStyle } from '@product/profile-shared/dicebear-styles';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

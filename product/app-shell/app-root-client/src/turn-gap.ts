@@ -1,6 +1,6 @@
 // @io-wall-ok timers
 
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 
 type FrameRequester = {
   readonly request: (callback: (timestampMs: number) => void) => number;

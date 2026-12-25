@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { DeferredFriendsCount } from '@libs/friends-client-ts/deferred-friends-count';
-import { ProfileFriendsCount } from '@libs/friends-client-ts/profile-friends-stats-view';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { DeferredFriendsCount } from '@product/friends-client/deferred-friends-count';
+import { ProfileFriendsCount } from '@product/friends-client/profile-friends-stats-view';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

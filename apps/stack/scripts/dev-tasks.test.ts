@@ -34,9 +34,9 @@ function scriptsOf(path: string): Table {
 
 const tasks: Table = {
   ...tasksOf('turbo.json'),
-  ...tasksOf('apps/product-ts/turbo.json', '@apps/product-ts#'),
+  ...tasksOf('apps/stack/turbo.json', '@apps/stack#'),
 };
-const scripts = scriptsOf('apps/product-ts/package.json');
+const scripts = scriptsOf('apps/stack/package.json');
 
 function withTasksOf(task: unknown): string[] {
   const list = isTable(task) ? task['with'] : undefined;
@@ -49,7 +49,7 @@ function checkEveryServiceIsPersistentTask(): void {
     expect(scripts[`dev:${name}`]).toBe(
       `bun run scripts/dev-service.ts ${name}`
     );
-    expect(tasks[`@apps/product-ts#dev:${name}`]).toEqual({
+    expect(tasks[`@apps/stack#dev:${name}`]).toEqual({
       dependsOn: ['dev:prepare'],
       persistent: true,
       cache: false,
@@ -58,27 +58,27 @@ function checkEveryServiceIsPersistentTask(): void {
 }
 
 function checkDevTaskRunsAlongsideEveryService(): void {
-  const dev = tasks['@apps/product-ts#dev'];
+  const dev = tasks['@apps/stack#dev'];
   expect(scripts['dev']).toBe('bun run scripts/dev-service.ts ready');
   expect(dev).toMatchObject({ persistent: true, dependsOn: ['dev:prepare'] });
   expect(withTasksOf(dev).sort()).toEqual(
     [
       ...SERVICE_NAMES.map((name) => `dev:${name}`),
-      '@pkgs/ui-root-harness-ts#dev:storybook',
+      '@product/storybook-harness#dev:storybook',
     ].sort()
   );
 }
 
 function checkBunDevIsOneTurboRun(): void {
   const launcher = readFileSync(
-    join(REPO_ROOT, 'apps/product-ts/scripts/dev-run.ts'),
+    join(REPO_ROOT, 'apps/stack/scripts/dev-run.ts'),
     'utf8'
   );
   expect(scriptsOf('package.json')).toMatchObject({
-    dev: 'bun run apps/product-ts/scripts/dev-run.ts',
+    dev: 'bun run apps/stack/scripts/dev-run.ts',
   });
   expect(launcher).toContain("'node_modules/.bin/turbo'");
-  expect(launcher).toContain("'@apps/product-ts#dev'");
+  expect(launcher).toContain("'@apps/stack#dev'");
   // regression: workspace-reuses-dead-web-boot
   expect(launcher).toContain("'--continue=never'");
   expect(launcher).not.toMatch(
@@ -87,19 +87,19 @@ function checkBunDevIsOneTurboRun(): void {
 }
 
 function checkStackPlannedAfterInstallAndMergeChecks(): void {
-  expect(tasks['@apps/product-ts#dev:prepare']).toMatchObject({
+  expect(tasks['@apps/stack#dev:prepare']).toMatchObject({
     dependsOn: ['//#workspace:install', '//#workspace:merge'],
   });
   const root = scriptsOf('package.json');
   for (const step of ['install', 'merge'])
     expect(root[`workspace:${step}`]).toBe(
-      `./libs/tools-harness-ts/workspace/step.sh ${step}`
+      `./platform/build/workspace-cli-harness/workspace/step.sh ${step}`
     );
 }
 
 function checkTaskOutputGoesToOneLog(): void {
   const launcher = readFileSync(
-    join(REPO_ROOT, 'apps/product-ts/scripts/dev-run.ts'),
+    join(REPO_ROOT, 'apps/stack/scripts/dev-run.ts'),
     'utf8'
   );
   expect(launcher).toContain("'--ui=stream'");

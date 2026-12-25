@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { ownGameSessionSecretChoiceShown } from '@libs/game-session-harness-ts/game-session-secret-choice';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { cutConnection } from '@libs/harness-ts/platform';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { ownGameSessionSecretChoiceShown } from '@product/game-session-harness/game-session-secret-choice';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { cutConnection } from '@product/test-world-harness/platform';
 import {
   current,
   expectConnectionNeeded,

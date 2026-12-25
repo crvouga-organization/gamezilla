@@ -1,1 +1,1 @@
-export { findWorkspaceRoot as resolveDevRepoRoot } from '@pkgs/fs-server-ts/workspaces';
+export { findWorkspaceRoot as resolveDevRepoRoot } from '@platform/fs-server/workspaces';

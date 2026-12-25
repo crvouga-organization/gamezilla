@@ -6,20 +6,20 @@ import {
   items,
   text,
   texts,
-} from '@pkgs/outbox-formal-harness-ts/formal-json';
+} from '@platform/outbox-formal-harness/formal-json';
 import {
   ALLOWED_LEAN_AXIOMS,
   buildLean,
   leanAxioms,
-} from '@pkgs/outbox-formal-harness-ts/lean';
+} from '@platform/outbox-formal-harness/lean';
 import {
   forbiddenLeanConstructs,
   leanSourceFiles,
-} from '@pkgs/outbox-formal-harness-ts/lean-sources';
+} from '@platform/outbox-formal-harness/lean-sources';
 import {
   LEAN_DIR,
   LEAN_SOURCE_DIR,
-} from '@pkgs/outbox-formal-harness-ts/paths';
+} from '@platform/outbox-formal-harness/paths';
 
 const NOT_IMPORTED_BY_ROOT = new Set(['axioms.lean', 'vectors.lean']);
 

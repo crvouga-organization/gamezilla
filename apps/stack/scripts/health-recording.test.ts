@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { createSettableClock } from '@pkgs/clock-shared-ts/settable-clock';
-import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createSettableClock } from '@platform/clock-shared/settable-clock';
+import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { checkRecorder } from './health-recording';
 
 const LANES = [
-  'specs/app-shell/serving-people.feature',
-  'specs/app-shell/reaching-the-app.feature',
+  'product/app-shell/specs/serving-people.feature',
+  'product/app-shell/specs/reaching-the-app.feature',
 ];
 
 const passed = (specUri: string): EvidenceRecord => ({
   specUri,
   kind: 'behavior',
   specSha256: 'x',
-  packageName: '@apps/product-ts',
+  packageName: '@apps/stack',
   obligations: [{ id: 'scenario:0', layer: 'release', status: 'pass' }],
 });
 

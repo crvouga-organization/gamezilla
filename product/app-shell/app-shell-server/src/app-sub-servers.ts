@@ -1,9 +1,9 @@
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
-import { gamePuzzleServers } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import type { SubServer } from '@libs/sub-shared-ts/server';
+import type { SubServer } from '@product/app-module-shared/server';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { gamePuzzleServers } from '@product/game-puzzle-shared/puzzle-sub-server';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
 import {
   type AppSubServerDeps,
   appSubServerCore,

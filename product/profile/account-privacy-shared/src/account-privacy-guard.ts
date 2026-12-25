@@ -1,7 +1,7 @@
-import type { AccountPrivacyGuard } from '@libs/sub-shared-ts/account-privacy';
-import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { AccountPrivacyGuard } from '@product/app-module-shared/account-privacy';
 
 const ACCOUNT_PRIVACY_READ_CACHE_KEY = 'account-privacy';
 

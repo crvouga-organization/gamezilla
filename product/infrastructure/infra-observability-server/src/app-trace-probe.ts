@@ -1,12 +1,11 @@
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   type ArchiveReadOptions,
   ArchiveTraceStore,
   createArchiveReader,
-} from '@pkgs/observability-cli-shared-ts/archive-traces';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+} from '@platform/observability-cli-shared/archive-traces';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
 import {
   allOf,
   attributeIs,
@@ -15,11 +14,9 @@ import {
   failed,
   named,
   type SpanFilter,
-} from '@pkgs/observability-root-shared-ts/span-filter';
-import type {
-  TimeRange,
-  TraceRef,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/span-filter';
+import type { TimeRange, TraceRef } from '@platform/observability-shared/types';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 
 export type AppTraceProbe = {
   readonly traceId: string;

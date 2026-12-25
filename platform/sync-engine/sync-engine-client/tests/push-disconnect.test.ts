@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { attachPush } from '@pkgs/sync-engine-client-ts/attach-push';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { attachPush } from '@platform/sync-engine-client/attach-push';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
 function statusPubSub(): {

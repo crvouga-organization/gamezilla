@@ -1,11 +1,11 @@
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
 import {
   selects,
   windowEnding,
-} from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { seriesKey } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { EXPERIENCE_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-archive-shared/metric-selector';
+import { seriesKey } from '@platform/observability-archive-shared/otlp-metric-points';
+import { EXPERIENCE_TARGET_METRIC } from '@platform/observability-shared/experience-metrics';
+import { OUTBOX_DRAIN_RUNS_METRIC } from '@platform/observability-shared/outbox-metrics';
 import { environmentSelector } from './emitted-metrics';
 
 export type ReportSource = 'devices' | 'background';

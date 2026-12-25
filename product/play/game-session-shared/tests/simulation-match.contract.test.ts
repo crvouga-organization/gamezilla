@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

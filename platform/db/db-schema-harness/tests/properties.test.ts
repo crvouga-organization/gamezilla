@@ -5,20 +5,20 @@ import {
   declaredOf,
   schemaSpecArb,
   type TableSpec,
-} from '@pkgs/db-schema-root-harness-ts/schema-generators';
+} from '@platform/db-schema-harness/schema-generators';
 import {
   POSTGRES_CAPS,
   SQLITE_CAPS,
-} from '@pkgs/db-schema-root-shared-ts/dialect-caps';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { simulatePlan } from '@pkgs/db-schema-root-shared-ts/simulate-plan';
+} from '@platform/db-schema-shared/dialect-caps';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { simulatePlan } from '@platform/db-schema-shared/simulate-plan';
 import type {
   IntrospectedCatalog,
   ReadonlyDeclaredSchema,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-schema-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 type Engine = 'postgres' | 'sqlite';

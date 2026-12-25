@@ -3,9 +3,9 @@ import {
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { createHarnessRooms } from '@libs/harness-ts/room-services';
+} from '@product/game-matchmaking-shared/match-room';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { createHarnessRooms } from '@product/test-world-harness/room-services';
 import { openConformanceHarness } from './conformance-world';
 
 const publishMatchedFixture = scenarioAction({

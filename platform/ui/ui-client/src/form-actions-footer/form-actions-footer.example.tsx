@@ -1,5 +1,5 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { FormActionsFooter } from '@pkgs/ui-root-client-ts/form-actions-footer';
+import { useTimers } from '@platform/clock-client/solid';
+import { FormActionsFooter } from '@platform/ui-client/form-actions-footer';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

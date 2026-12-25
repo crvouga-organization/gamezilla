@@ -4,11 +4,11 @@ import {
   decideCatchUp,
   type ReleaseRun,
   reconcileProduction,
-} from '@libs/infra-server-ts/production-catch-up';
+} from '@product/infra-server/production-catch-up';
 import type {
   CommitRelation,
   RecordedDeployment,
-} from '@libs/infra-server-ts/promotion';
+} from '@product/infra-server/promotion';
 
 const LIVE = 'a'.repeat(40);
 const HEAD = 'b'.repeat(40);

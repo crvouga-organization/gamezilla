@@ -1,4 +1,4 @@
-import type { AppRulesAuth } from '@libs/auth-shared-ts/app-rules-auth';
+import type { AppRulesAuth } from '@product/auth-shared/app-rules-auth';
 import { useIsAnon } from './access-facts';
 import { useMyAccountId, useMyDeviceId, useMyId } from './use-current-user';
 

@@ -1,4 +1,4 @@
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
 import type { JSX } from '@solidjs/web';
 
 const courtRail =

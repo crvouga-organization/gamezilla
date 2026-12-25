@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { arrayOf, isRecord, parseJson } from './json-narrow';
-import { flatPackageViolations, packageNameViolations } from './package-names';
+import { packageNameViolations } from './package-names';
 import type { WorkspaceModel } from './workspace-model';
 
 function registeredDirectories(cli: string) {
@@ -45,8 +45,6 @@ export function workspaceLayoutViolations(
   files: readonly string[] = [],
   cli = join(import.meta.dirname, '..')
 ): readonly string[] {
-  if (!model.modern)
-    return packageNameViolations(model.packages, flatPackageViolations);
   const names = packageNameViolations(model.packages);
   const misplaced = files.filter(
     (path) =>

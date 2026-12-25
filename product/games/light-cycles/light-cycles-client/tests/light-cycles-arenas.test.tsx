@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
-import { lightCyclesCompanionTip } from '@libs/light-cycles-client-ts/light-cycles-companion';
-import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
+import { lightCyclesCompanionTip } from '@product/light-cycles-client/light-cycles-companion';
+import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
 import {
   type LightCyclesRiderCount,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/light-cycles-shared/light-cycles-position';
+import { retireLightCyclesRider } from '@product/light-cycles-shared/light-cycles-round';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderInDevice } from './render-in-device';

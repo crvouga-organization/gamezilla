@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { ExplorationStrategy } from '@pkgs/exploratory-testing-shared-ts/strategies';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { ExplorationStrategy } from '@platform/exploratory-testing-shared/strategies';
 import {
   allowsFault,
   EXPLORATION_STRATEGIES,
   planExploration,
-} from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/exploratory-testing-shared/strategies';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { tallyTarget } from './shared-tally-target';
 
 const TARGET = tallyTarget(null);

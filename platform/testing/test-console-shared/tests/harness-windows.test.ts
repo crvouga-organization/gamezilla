@@ -5,7 +5,7 @@ import {
   harnessPanels,
   resolveHarnessView,
   shownHarnessClient,
-} from '@pkgs/harness-console-shared-ts/harness-windows';
+} from '@platform/test-console-shared/harness-windows';
 
 const WORLD = { clients: ['alice', 'bob'], servers: ['server-a'], rooms: [] };
 const ids = (topology = WORLD) => harnessPanels(topology).map(({ id }) => id);

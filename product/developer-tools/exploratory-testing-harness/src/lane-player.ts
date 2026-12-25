@@ -1,11 +1,11 @@
 // @io-wall-ok process platform
 import { test } from 'bun:test';
-import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
-import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
-import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { PlannedBatch } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { PlannedBatch } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
+import { refuseOutsideNetwork } from '@product/scenario-player-harness/outside-network';
+import { playerRequest } from '@product/scenario-player-harness/player-process';
 import { selected } from './catalog-targets';
 import type { LaneRequest } from './exploration-input';
 import { readExplorationInput, readLaneRequest } from './exploration-input';

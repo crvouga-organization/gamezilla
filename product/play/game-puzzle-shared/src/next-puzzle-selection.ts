@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql, SqlFragment } from '@platform/sql-shared/sql';
+import sql, { empty, join } from '@platform/sql-shared/sql';
 
 import type { PuzzleFeedHistoryFilter } from './feed-config';
 import {

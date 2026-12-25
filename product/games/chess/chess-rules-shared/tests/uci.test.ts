@@ -3,7 +3,7 @@ import {
   formatUci,
   parseUci,
   tokenizeUciLine,
-} from '@pkgs/chess-rules-shared-ts/uci';
+} from '@product/chess-rules-shared/uci';
 
 describe('uci', () => {
   test('parses and formats plain and promotion moves', () => {

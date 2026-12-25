@@ -5,14 +5,14 @@ import {
   ALLOWED_LEAN_AXIOMS,
   checkLean,
   forbiddenLeanConstructs,
-} from '@pkgs/room-formal-harness-ts/formal-tools';
+} from '@platform/room-formal-harness/formal-tools';
 import {
   list,
   oneOf,
   parseWith,
   shape,
   text,
-} from '@pkgs/room-formal-harness-ts/json-guard';
+} from '@platform/room-formal-harness/json-guard';
 
 const LEAN_DIR = join(import.meta.dirname, '../formal/lean');
 const SOURCE_DIR = join(LEAN_DIR, 'roomproofs');

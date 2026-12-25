@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { OUTBOX_DELIVERY_LEASE_MS } from '@pkgs/outbox-shared-ts/delivery-claim';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { OUTBOX_DELIVERY_LEASE_MS } from '@platform/outbox-shared/delivery-claim';
+import { drainOutbox } from '@platform/outbox-shared/drain';
 import { openDueWork } from './due-work-fixture';
 
 // regression: outbox-overlapping-drains-claim-same-deliveries

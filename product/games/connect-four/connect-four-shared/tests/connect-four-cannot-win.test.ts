@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   type ConnectFour,
   canStillConnect,
@@ -6,9 +7,8 @@ import {
   legalColumns,
   newConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/connect-four-shared/connect-four';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 
 const ONLY_FIRST_SIDE = '333156036234506001414025552016316'.split('');
 

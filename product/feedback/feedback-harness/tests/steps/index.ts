@@ -1,6 +1,6 @@
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { openFeedback } from '@pkgs/feedback-harness-ts/feedback-target';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { openFeedback } from '@product/feedback-harness/feedback-target';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
 for (const file of [...modules].sort()) await import(`./${file}`);

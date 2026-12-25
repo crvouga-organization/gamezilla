@@ -1,4 +1,4 @@
-import { onInputInterrupted } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import {

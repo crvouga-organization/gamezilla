@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { friendships } from '@libs/friends-shared-ts/friendships-query';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { friendships } from '@product/friends-shared/friendships-query';
 
 function createWaveTracker(): {
   readonly ctx: QueryCtx;

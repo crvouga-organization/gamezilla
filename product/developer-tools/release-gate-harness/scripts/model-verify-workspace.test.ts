@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { withModelWorkspace } from './model-verify-workspace';
 
 test('an unsplit verification preserves another running checker source', async () => {
@@ -21,7 +21,7 @@ test('an unsplit verification preserves another running checker source', async (
   writeFileSync(source, 'module identity { pure val authValid = true }');
   try {
     await withModelWorkspace(root, async () => {}, [
-      'specs/developer-tools/checkpoints.qnt',
+      'product/developer-tools/specs/checkpoints.qnt',
     ]);
     expect(readFileSync(source, 'utf8')).toContain('authValid');
   } finally {
@@ -48,7 +48,7 @@ test('overlapping verifications publish evidence without deleting a running solv
             expect(second).not.toBe(first);
             writeFileSync(join(second, 'verdict.json'), 'second');
           },
-          ['specs/spaces/another-room.qnt']
+          ['product/spaces/specs/another-room.qnt']
         );
         expect(readFileSync(join(cwd, 'running'), 'utf8')).toBe('live JVM');
         expect(readFileSync(join(report, 'verdict.json'), 'utf8')).toBe(
@@ -58,7 +58,7 @@ test('overlapping verifications publish evidence without deleting a running solv
         expect(existsSync(cwd)).toBe(true);
         writeFileSync(join(workspace, 'verdict.json'), 'first');
       },
-      ['specs/spaces/space-hosting.qnt']
+      ['product/spaces/specs/space-hosting.qnt']
     );
     expect(readFileSync(join(report, 'verdict.json'), 'utf8')).toBe('first');
     expect(existsSync(join(report, 'apalache'))).toBe(false);
@@ -96,7 +96,7 @@ test('a failed checker still publishes its diagnostics and releases scratch', as
   }
 });
 
-const DOOR = 'specs/chess/door.qnt';
+const DOOR = 'product/games/chess/specs/door.qnt';
 const DOOR_OUTPUT = DOOR.replace(/\W+/g, '-');
 
 test("a part replaces its own models' evidence and leaves the other parts'", async () => {
@@ -120,7 +120,7 @@ test("a part replaces its own models' evidence and leaves the other parts'", asy
       async (workspace) => {
         write(workspace, 'evidence/chess-door-lock-qnt.cccc.json', 'lock');
       },
-      ['specs/chess/door-lock.qnt']
+      ['product/games/chess/specs/door-lock.qnt']
     );
     await withModelWorkspace(
       root,
@@ -140,9 +140,9 @@ test("a part replaces its own models' evidence and leaves the other parts'", asy
         write(workspace, 'evidence/chess-key-qnt.dddd.json', 'key');
       },
       [
-        'specs/chess/door.qnt',
-        'specs/chess/door-lock.qnt',
-        'specs/chess/key.qnt',
+        'product/games/chess/specs/door.qnt',
+        'product/games/chess/specs/door-lock.qnt',
+        'product/games/chess/specs/key.qnt',
       ]
     );
     expect(readdirSync(join(report, 'evidence'))).toEqual([

@@ -1,20 +1,20 @@
 import { afterEach, expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { PuzzleInteractionDb } from '@libs/game-puzzle-client-ts/puzzle-interaction-db';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import {
   createNoopMeter,
   type Meter,
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { PuzzleInteractionDb } from '@product/game-puzzle-client/puzzle-interaction-db';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { uniqueTables } from '@product/permissions-shared/world';
 
 afterEach(() => metrics.disable());
 

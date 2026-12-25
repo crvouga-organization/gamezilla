@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ObservabilitySecretName } from '@libs/observability-shared-ts/secret-names';
+import { ObservabilitySecretName } from '@product/infra-observability-shared/secret-names';
 
 describe('observability secret names', () => {
   test('no two secrets share one environment variable', () => {

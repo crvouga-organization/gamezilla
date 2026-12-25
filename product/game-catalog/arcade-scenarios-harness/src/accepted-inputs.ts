@@ -1,7 +1,7 @@
 import type {
   SimulationInput,
   SimulationInputResult,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 
 export type QueuedInput = SimulationInput<number>;
 

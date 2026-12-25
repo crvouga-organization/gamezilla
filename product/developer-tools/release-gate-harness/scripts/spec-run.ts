@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import {
   claimsSpecFile,
   contextSpecAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 import { REPO_ROOT } from './spec-constants';
 import { specPackages } from './spec-packages';
 

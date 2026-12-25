@@ -1,5 +1,5 @@
-import type { DecisionLog } from '@pkgs/harness-root-shared-ts/decisions';
-import type { TraceRecord } from '@pkgs/harness-root-shared-ts/trace';
+import type { DecisionLog } from '@platform/test-runtime-shared/decisions';
+import type { TraceRecord } from '@platform/test-runtime-shared/trace';
 import { checksum } from './digest';
 import type { ScenarioFailure } from './failure';
 import type { Scenario } from './scenario';

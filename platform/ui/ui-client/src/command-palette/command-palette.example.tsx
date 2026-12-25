@@ -1,15 +1,15 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
-import { CommandPaletteTrigger } from '@pkgs/ui-root-client-ts/command-palette-trigger';
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
+import { useTimers } from '@platform/clock-client/solid';
+import { CommandPalette } from '@platform/ui-client/command-palette';
+import { CommandPaletteTrigger } from '@platform/ui-client/command-palette-trigger';
+import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';
 import {
   EllipsisIcon,
   HouseIcon,
   ListChecksIcon,
   PaintbrushIcon,
   WifiIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { RegisterCommand } from '@pkgs/ui-root-client-ts/register-command';
+} from '@platform/ui-client/icons';
+import { RegisterCommand } from '@platform/ui-client/register-command';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,12 +1,12 @@
 import {
   BOOT_GLOBAL_MENU_IDENTITY,
   useGlobalMenuIdentityPublisher,
-} from '@libs/app-env-client-ts/global-menu-identity-context';
-import { useSessionAccountEmail } from '@libs/auth-client-ts/use-current-user';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+} from '@product/app-env-client/global-menu-identity-context';
+import { useSessionAccountEmail } from '@product/auth-client/use-current-user';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import type { UserWritten } from '@product/moderation-shared/user-written';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

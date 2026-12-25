@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { replayTrace } from '@pkgs/quint-shared-ts/replay';
+import { replayTrace } from '@platform/quint-shared/replay';
 
 // regression: quint-convergence-resampled
 test('conformance evaluates the observation that established convergence', async () => {

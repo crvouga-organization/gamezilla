@@ -1,13 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { buttonFaceName } from '@pkgs/ui-root-client-ts/button-face';
-import { Chip } from '@pkgs/ui-root-client-ts/chip';
-import { ChipGroup, toggleChipKey } from '@pkgs/ui-root-client-ts/chip-group';
+import { Button } from '@platform/ui-client/button';
+import { buttonFaceName } from '@platform/ui-client/button-face';
+import { Chip } from '@platform/ui-client/chip';
+import { ChipGroup, toggleChipKey } from '@platform/ui-client/chip-group';
 import {
   NumberStepper,
   stepperBound,
-} from '@pkgs/ui-root-client-ts/number-stepper';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+} from '@platform/ui-client/number-stepper';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';

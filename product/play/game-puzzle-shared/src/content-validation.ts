@@ -1,10 +1,10 @@
-import { allowedInMutation } from '@libs/moderation-shared-ts/mutation-content';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type {
   PuzzleEvidence,
   PuzzleValidation,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import { allowedInMutation } from '@product/moderation-shared/mutation-content';
+import { storedText } from '@product/moderation-shared/user-written';
 import { readAttemptPosition, requireAttemptPlayer } from './attempt-store';
 import { decodeAttemptHistory } from './attempt-types';
 import { playtestEvidence, replayContentEvidence } from './content-evidence';

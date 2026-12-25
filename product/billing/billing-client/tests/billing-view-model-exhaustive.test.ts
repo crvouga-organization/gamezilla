@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 import {
   type BillingNotice,
   type BillingPrimaryAction,

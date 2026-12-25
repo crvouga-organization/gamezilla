@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   lockOwner,
   lockOwners,
-} from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-sql-shared/owner-repository';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 function recordingTx(db: Awaited<ReturnType<typeof openConformanceDb>>): {
   readonly tx: SqlTx;

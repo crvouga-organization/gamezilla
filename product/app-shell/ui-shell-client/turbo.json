@@ -4,16 +4,16 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/a11y-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/async-root-client-ts#src",
-        "@pkgs/browser-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/device-client-ts#src",
-        "@pkgs/feedback-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/browser-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-client#src",
+        "@platform/ui-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/ui-shared#src",
+        "@product/feedback-shared#src"
       ]
     }
   }

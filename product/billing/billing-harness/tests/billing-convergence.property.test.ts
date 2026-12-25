@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DELIVER_EVERY_NOTIFICATION,
   SUPPRESS_EVERY_NOTIFICATION,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/test-runtime-shared/notification-policy';
 import fc from 'fast-check';
 import { settledOutcome } from './billing-convergence-outcome';
 import {

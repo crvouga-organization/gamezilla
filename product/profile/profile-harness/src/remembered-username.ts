@@ -1,5 +1,5 @@
-import { taggedUsername } from '@libs/harness-ts/run-scope';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { taggedUsername } from '@product/test-world-harness/run-scope';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export function usernameKey(actor: string): string {
   return `username:${actor}`;

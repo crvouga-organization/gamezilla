@@ -1,21 +1,21 @@
-import { DEFAULT_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
-import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
+import { DEFAULT_CONFIG } from '@platform/db-indexes-shared/config';
+import { planIndexes } from '@platform/db-indexes-shared/plan';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type {
   DbPort,
   IndexPlan,
   PlanAction,
   ReconcileReport,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/db-indexes-shared/types';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { HarnessCrashError } from './crash-error';
 import { HarnessDb } from './db';
@@ -339,10 +339,7 @@ export const INDEX_SAFETY: SystemDefinition<IndexSafety> = {
   id: system.name,
   title: 'Index planning, ownership and recovery at persisted writes',
   domain: 'persistence',
-  sources: [
-    'pkgs/db-indexes-root-shared-ts',
-    'pkgs/db-indexes-root-harness-ts',
-  ],
+  sources: ['platform/db/db-indexes-shared', 'platform/db/db-indexes-harness'],
   mechanisms: ['model-based', 'invariant', 'fault-injection'],
   simulation:
     'The production planner and reconciler run against a catalog in memory with controlled costs, usage and write outcomes. PostgreSQL statements and concurrent servers are exercised separately by storage/indexes.',

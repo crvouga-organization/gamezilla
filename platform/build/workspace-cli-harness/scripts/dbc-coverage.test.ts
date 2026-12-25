@@ -19,7 +19,7 @@ test('every DBC implementation file is protected in P10_ENFORCEMENT_FILES', () =
         !name.endsWith('.test.ts') &&
         name !== 'dbc-scripted-mutants.ts'
     )
-    .map((name) => `libs/tools-harness-ts/scripts/${name}`)
+    .map((name) => `platform/build/workspace-cli-harness/scripts/${name}`)
     .sort();
   expect(
     P10_ENFORCEMENT_FILES.filter((p) => p.includes('/scripts/dbc-')).sort()
@@ -41,20 +41,20 @@ test('dbcViolations formats actionable diagnostics with path, line, rule id, and
   const issues = dbcViolations({
     sources: [
       {
-        path: 'libs/pong-shared-ts/src/calc.ts',
+        path: 'product/games/pong/pong-shared/src/calc.ts',
         text: 'export function ratio(a: number, b: number) { return a / b; }',
       },
     ],
   });
   expect(issues.length).toBe(1);
-  expect(issues[0]).toContain('libs/pong-shared-ts/src/calc.ts:1:');
+  expect(issues[0]).toContain('product/games/pong/pong-shared/src/calc.ts:1:');
   expect(issues[0]).toContain('DBC-7-NUMERIC-PRECONDITION');
   expect(issues[0]).toContain('assert.positive');
 });
 
 test('measureFileContracts counts assertions, non-trivial functions, and stateful coverage', () => {
   const sample = `
-    import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+    import { assert } from '@platform/assert-shared/singleton';
     export class Ledger {
       balance = 0;
       deposit(amount: number) {
@@ -64,9 +64,11 @@ test('measureFileContracts counts assertions, non-trivial functions, and statefu
       }
     }
   `;
-  expect(analyzeDbc('libs/pong-shared-ts/src/ledger.ts', sample)).toEqual([]);
+  expect(
+    analyzeDbc('product/games/pong/pong-shared/src/ledger.ts', sample)
+  ).toEqual([]);
   const metrics = measureFileContracts(
-    'libs/pong-shared-ts/src/ledger.ts',
+    'product/games/pong/pong-shared/src/ledger.ts',
     sample
   );
   expect(metrics.assertions).toBe(2);

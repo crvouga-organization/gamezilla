@@ -1,5 +1,28 @@
 import { expect, test } from 'bun:test';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import {
+  matchmakingActivePartitions,
+  matchmakingMatched,
+  matchmakingOwners,
+  matchmakingRestrictions,
+  matchmakingWaiting,
+} from '@platform/matchmaking-sql-shared/tables';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import {
+  drainOutbox,
+  kickRememberedPassOns,
+} from '@platform/outbox-shared/drain';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import { rememberedPassOn } from '@platform/outbox-shared/remembered-pass-on';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
@@ -7,40 +30,17 @@ import {
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
   opponentPoolSignature,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { rematchIdForGame } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
+} from '@product/game-matchmaking-search-shared/search-config';
+import { rematchIdForGame } from '@product/game-matchmaking-shared/durable-names';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import {
   MultiplayerGameChanged,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import {
-  matchmakingActivePartitions,
-  matchmakingMatched,
-  matchmakingOwners,
-  matchmakingRestrictions,
-  matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import {
-  drainOutbox,
-  kickRememberedPassOns,
-} from '@pkgs/outbox-shared-ts/drain';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import { rememberedPassOn } from '@pkgs/outbox-shared-ts/remembered-pass-on';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const STUB_RULES: GameRules = {
   id: 'stub-turn',

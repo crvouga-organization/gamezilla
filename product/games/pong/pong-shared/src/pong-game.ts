@@ -1,10 +1,10 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type {
   GamePositionRules,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/game-rules';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { pongAutomation } from './pong-automation';
 import { pongBot } from './pong-bot';
 import { pongCodec } from './pong-codec';

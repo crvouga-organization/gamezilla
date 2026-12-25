@@ -7,7 +7,7 @@ import {
   liftFingersEarly,
   readOpenBugReports,
   threeFingerPress,
-} from '@pkgs/feedback-harness-ts/feedback';
+} from '@product/feedback-harness/feedback';
 import { Given, Then, When } from './world';
 
 Given("Alice's app is working", (w) =>

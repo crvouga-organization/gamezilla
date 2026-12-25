@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { BATTLESHIP_PLAYABLE } from '@libs/battleship-harness-ts/battleship-playable';
 import {
   battleshipFleetsSeenBeyondShots,
   expectRevealedFleets,
-} from '@libs/runtime-harness-ts/battleship-journey';
+} from '@product/app-shell-harness/battleship-journey';
 import {
   observeGameJourney,
   playGameJourney,
-} from '@libs/runtime-harness-ts/game-journey';
+} from '@product/app-shell-harness/game-journey';
+import { BATTLESHIP_PLAYABLE } from '@product/battleship-harness/battleship-playable';
 import { Then, When } from './define';
 
 When('the team checks Battleship in this environment', async (w) => {

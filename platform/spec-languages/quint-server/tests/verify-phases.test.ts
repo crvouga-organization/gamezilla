@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   selectVerifyPhase,
   verifyPhases,
-} from '@pkgs/quint-server-ts/verify-phases';
+} from '@platform/quint-server/verify-phases';
 
 const INPUT = {
   source: 'module proof {}',

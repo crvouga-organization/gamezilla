@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { deviceTransaction } from '../src/device-transaction';
 
 const lines = asKeyword('game.analysis/notebook');

@@ -1,10 +1,10 @@
+import { plural } from '@lingui/core/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type {
   LiveActivity,
   LivePlace,
-} from '@libs/observatory-shared-ts/live-session';
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
-import { plural } from '@lingui/core/macro';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/observatory-shared/live-session';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
 
 export type LiveDescription = {
   readonly place: LivePlace;

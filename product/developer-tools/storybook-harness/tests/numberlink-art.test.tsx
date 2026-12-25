@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
+import { GameTile } from '@product/game-ui-client/game-tile';
 import { cssOf, mustQuery, renderUi } from './render';
 
 test('the paths tile is a solved miniature of the live path grid', () => {

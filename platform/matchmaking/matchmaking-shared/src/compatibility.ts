@@ -1,4 +1,4 @@
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
 import type { FormulaWire } from './formula-wire';
 import type { RadiusOptions } from './types';
 

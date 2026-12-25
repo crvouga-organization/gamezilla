@@ -1,6 +1,6 @@
-import type { PuzzlePickSource } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzlePickSource } from '@product/game-puzzle-shared/next-puzzle-selection';
+import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
 
 import type { JSX } from '@solidjs/web';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';

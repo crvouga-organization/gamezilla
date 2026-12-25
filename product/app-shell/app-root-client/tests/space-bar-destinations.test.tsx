@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SpaceBarDestinationsExample } from '@libs/app-root-client-ts/space-bar-destinations.example';
+import { SpaceBarDestinationsExample } from '@product/app-root-client/space-bar-destinations.example';
 import { screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
 

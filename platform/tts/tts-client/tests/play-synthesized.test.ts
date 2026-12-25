@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { playSynthesized } from '@pkgs/tts-root-client-ts/play-synthesized';
-import type { TtsSynthesizeResponse } from '@pkgs/tts-root-shared-ts/tts-types';
+import { playSynthesized } from '@platform/tts-client/play-synthesized';
+import type { TtsSynthesizeResponse } from '@platform/tts-shared/tts-types';
 
 // regression: tts-aborted-synthesis-plays
 test('an old position cannot start speaking when cancelled synthesis resolves late', async () => {

@@ -1,26 +1,26 @@
+import { t } from '@lingui/core/macro';
+import type { MatchTurnLimit } from '@platform/turn-game-shared/game-rules';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   matchTurnLimit,
   standInSides,
   turnDueMs,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   clockLeftMs,
   clockLowOnTime,
   clockRunning,
   sideToMove,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
-import { t } from '@lingui/core/macro';
-import { TimeLeft } from '@pkgs/game-ui-client-ts/participants';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import type { MatchTurnLimit } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
+import { TimeLeft } from '@product/game-ui-client/participants';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

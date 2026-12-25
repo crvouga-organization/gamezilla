@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 
 const src = join(import.meta.dir, '../src');
 

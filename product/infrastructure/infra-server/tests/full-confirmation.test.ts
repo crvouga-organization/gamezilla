@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { type PromotePorts, promote } from '@libs/infra-server-ts/promote';
+import { type PromotePorts, promote } from '@product/infra-server/promote';
 import { OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 
 for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {

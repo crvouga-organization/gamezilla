@@ -1,9 +1,9 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   TileBoard,
   type TileBoardDirection,
   type TileBoardTile,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+} from '@product/game-board-ui-client/tile-board';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   type ReconcilerDeps,
   reconcileSounds,
-} from '@pkgs/sounds-server-ts/reconciler';
+} from '@product/sounds-catalog-server/reconciler';
 import {
   buildCatalogYaml,
   cleanupTempDirs,

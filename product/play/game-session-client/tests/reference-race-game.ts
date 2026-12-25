@@ -1,5 +1,5 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
+import { defineGame } from '@product/game-session-shared/game-definition';
 
 type Race = {
   readonly distance: number;

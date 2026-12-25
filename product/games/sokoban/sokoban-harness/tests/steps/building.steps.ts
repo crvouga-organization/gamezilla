@@ -3,8 +3,8 @@ import {
   offeredDraftEdits,
   redoDraftEditInBuilder,
   undoDraftEditInBuilder,
-} from '@libs/game-puzzle-harness-ts/builder-session';
-import { reopenContentDevice } from '@libs/game-puzzle-harness-ts/offline-actions';
+} from '@product/game-puzzle-harness/builder-session';
+import { reopenContentDevice } from '@product/game-puzzle-harness/offline-actions';
 import {
   boardBeforeEdit,
   builderSays,
@@ -15,13 +15,13 @@ import {
   previewWords,
   resizeSokobanBoard,
   type SokobanTool,
-} from '@libs/sokoban-harness-ts/sokoban-building';
+} from '@product/sokoban-harness/sokoban-building';
 import {
   boardWords,
   type LayoutTable,
   tableWords,
-} from '@libs/sokoban-harness-ts/sokoban-layout';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-harness/sokoban-layout';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import { Given, Then, When } from './world';
 
 const ALICE = 'alice:phone';

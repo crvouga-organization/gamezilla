@@ -1,10 +1,10 @@
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { SURFACE_STACK_BASE } from '@pkgs/ui-root-shared-ts/layers';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { SURFACE_STACK_BASE } from '@platform/ui-shared/layers';
 import type {
   SurfaceStackSnapshot,
   SurfaceStackStore,
-} from '@pkgs/ui-root-shared-ts/surface-stack-store';
-import { createSurfaceStackStore } from '@pkgs/ui-root-shared-ts/surface-stack-store';
+} from '@platform/ui-shared/surface-stack-store';
+import { createSurfaceStackStore } from '@platform/ui-shared/surface-stack-store';
 import { type JSX, Portal } from '@solidjs/web';
 import {
   type Accessor,

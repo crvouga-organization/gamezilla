@@ -1,10 +1,10 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Decision } from '@platform/policy-shared/decision';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 
 import type { AccessScope } from './access-scope';
 import { decideForActor } from './decide-for-actor';

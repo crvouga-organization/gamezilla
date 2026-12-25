@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   HARNESS_SYSTEM_SNAPSHOT_VERSION,
   type HarnessSystemSnapshot,
-} from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { parseHarnessSystemSnapshotJson } from '@pkgs/harness-console-shared-ts/system-snapshot-schema';
+} from '@platform/test-console-shared/system-snapshot';
+import { parseHarnessSystemSnapshotJson } from '@platform/test-console-shared/system-snapshot-schema';
 
 test('portable snapshots retain live recovery bytes alongside events and retry outcomes', () => {
   const snapshot: HarnessSystemSnapshot = {

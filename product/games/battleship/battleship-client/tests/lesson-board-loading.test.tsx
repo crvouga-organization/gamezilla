@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { battleshipLesson } from '@libs/battleship-client-ts/battleship-lesson';
-import type { LessonStep } from '@libs/how-to-play-client-ts/lesson';
+import { battleshipLesson } from '@product/battleship-client/battleship-lesson';
+import type { LessonStep } from '@product/how-to-play-client/lesson';
 import { waitFor } from '@solidjs/testing-library';
 import { Loading } from 'solid-js';
 import { byTestId, renderBoard } from './render';

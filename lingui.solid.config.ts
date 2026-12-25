@@ -1,7 +1,7 @@
 import { defineConfig } from '@lingui/conf';
 import rootConfig, { LINGUI_JSX_MACRO_PACKAGES } from './lingui.config';
 
-const RUNTIME = '@pkgs/lingui-solid-client-ts/runtime';
+const RUNTIME = '@platform/lingui-solid-client/runtime';
 
 export default defineConfig({
   ...rootConfig,

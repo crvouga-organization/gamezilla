@@ -1,11 +1,11 @@
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 type Auction = {
   readonly session: Session;
@@ -72,7 +72,7 @@ export function auctionTarget(defect: AuctionDefect | null): ScenarioTarget {
     id: `test/auction@${defect ?? 'sound'}`,
     title: 'An auction',
     domain: 'realtime',
-    sources: ['pkgs/exploratory-testing-shared-ts/tests'],
+    sources: ['platform/testing/exploratory-testing-shared/tests'],
     mechanisms: ['concurrency'],
     simulation: 'Nothing outside this fixture exists.',
     system: auctionSystem(defect),

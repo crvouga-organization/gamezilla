@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { LayoutEdge } from './infra-layout';
 import { layoutLayered } from './infra-layout';
 import { logoSvg } from './infra-render-logo';

@@ -1,18 +1,18 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/turn-game-client/turn-games-context';
 import {
   createEffect,
   createMemo,

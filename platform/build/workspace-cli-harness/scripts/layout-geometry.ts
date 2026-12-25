@@ -14,15 +14,17 @@ const MEASUREMENT_GLOBALS = new Set(['PerformanceObserver', 'LayoutShift']);
 
 function monitorOwner(path: string) {
   return (
-    path.startsWith('pkgs/layout-stability-shared-ts/') ||
-    path.startsWith('libs/tools-harness-ts/scripts/layout-geometry') ||
-    path ===
-      'pkgs/ui-root-harness-ts/tests/storybook/layout-stability.checks.ts' ||
+    path.startsWith('platform/observability/layout-stability-shared/') ||
     path.startsWith(
-      'pkgs/ui-root-harness-ts/tests/layout-stability-fixtures/'
+      'platform/build/workspace-cli-harness/scripts/layout-geometry'
+    ) ||
+    path ===
+      'product/developer-tools/storybook-harness/tests/storybook/layout-stability.checks.ts' ||
+    path.startsWith(
+      'product/developer-tools/storybook-harness/tests/layout-stability-fixtures/'
     ) ||
     path.startsWith(
-      'pkgs/ui-root-harness-ts/tests/storybook/connect-four/performance/'
+      'product/developer-tools/storybook-harness/tests/storybook/connect-four/performance/'
     )
   );
 }
@@ -257,7 +259,7 @@ function fontProblem(place: Place, node: ts.Node): string | undefined {
     ? located(
         place,
         node,
-        'a font added from script arrives after text is laid out — register it in @pkgs/ui-root-client-ts/fonts'
+        'a font added from script arrives after text is laid out — register it in @platform/ui-client/fonts'
       )
     : undefined;
 }
@@ -297,7 +299,7 @@ function tamperProblem(place: Place, node: ts.Node): string | undefined {
     ? located(
         place,
         node,
-        'the layout stability monitor cannot be reached, replaced or switched off outside @pkgs/layout-stability-shared-ts'
+        'the layout stability monitor cannot be reached, replaced or switched off outside @platform/layout-stability-shared'
       )
     : undefined;
 }
@@ -316,7 +318,11 @@ function importsValue(node: ts.ImportDeclaration): boolean {
 }
 
 function runnerProblem(place: Place, node: ts.Node): string | undefined {
-  if (!place.file.path.startsWith('pkgs/ui-root-harness-ts/tests/storybook/'))
+  if (
+    !place.file.path.startsWith(
+      'product/developer-tools/storybook-harness/tests/storybook/'
+    )
+  )
     return undefined;
   const runner =
     ts.isImportDeclaration(node) &&

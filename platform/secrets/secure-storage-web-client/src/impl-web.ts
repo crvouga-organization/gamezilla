@@ -1,13 +1,13 @@
-import { webBrowserPorts } from '@pkgs/browser-client-ts/web-browser-ports';
+import { webBrowserPorts } from '@platform/browser-client/web-browser-ports';
 import {
   deviceStorageArea,
   tabStorageArea,
-} from '@pkgs/browser-client-ts/web-storage-area';
-import type { BrowserPorts } from '@pkgs/browser-root-shared-ts/browser-ports';
-import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
-import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
-import { wrapSecureStorage } from '@pkgs/secure-storage-root-shared-ts/contract';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
+} from '@platform/browser-client/web-storage-area';
+import type { BrowserPorts } from '@platform/browser-shared/browser-ports';
+import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
+import { clearPrefix } from '@platform/browser-shared/storage-area';
+import { wrapSecureStorage } from '@platform/secure-storage-shared/contract';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
 
 type SecureStoragePorts = Pick<BrowserPorts, 'deviceArea' | 'tabArea' | 'page'>;
 

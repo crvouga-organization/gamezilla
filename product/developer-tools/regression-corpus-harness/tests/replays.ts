@@ -1,7 +1,7 @@
-import type { FindingRecord } from '@libs/exploratory-findings-server-ts/finding-record';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { FindingRecord } from '@product/exploratory-findings-server/finding-record';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 
 export const FINGERPRINT = '0123456789abcdef';
 export const FOUND_AT = 'a'.repeat(40);

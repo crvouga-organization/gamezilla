@@ -3,11 +3,11 @@ import {
   rankAt,
   squareOf,
   toDisplayFileRank,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
+} from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 
 export type BoardBox = {
   readonly left: number;

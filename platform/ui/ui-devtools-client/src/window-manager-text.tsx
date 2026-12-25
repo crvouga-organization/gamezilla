@@ -1,8 +1,8 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type {
   WindowEdge,
   WindowLayoutCommand,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
+} from '@platform/ui-devtools-shared/window-layout';
 
 export type WindowManagerText = {
   readonly hint: () => string;

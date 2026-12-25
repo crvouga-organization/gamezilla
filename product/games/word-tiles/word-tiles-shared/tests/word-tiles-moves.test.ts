@@ -1,30 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlacedLetter } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PlacedLetter } from '@product/word-tiles-shared/word-tiles-action';
 import {
   BOARD_SIZE,
   CELL_COUNT,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { encodeFrontCoded } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
+} from '@product/word-tiles-shared/word-tiles-board';
+import { encodeFrontCoded } from '@product/word-tiles-shared/word-tiles-lexicon-codec';
 import {
   generateMoves,
   searchMoves,
-} from '@libs/word-tiles-shared-ts/word-tiles-moves';
+} from '@product/word-tiles-shared/word-tiles-moves';
 import {
   evaluatePlacement,
   unknownWords,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-placement';
+import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {
   BLANK,
   TILE_KINDS,
   tileOf,
-} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+} from '@product/word-tiles-shared/word-tiles-tiles';
 import {
   buildWordTrie,
   trieHas,
-} from '@libs/word-tiles-shared-ts/word-tiles-trie';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/word-tiles-shared/word-tiles-trie';
 import fc from 'fast-check';
 import { boardWith, idsOf, lexicon } from './word-tiles-fixtures';
 

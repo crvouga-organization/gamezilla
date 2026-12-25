@@ -1,18 +1,19 @@
 // @io-wall-ok locale
+
+import { useClock } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import type {
   Notification,
   NotificationFilter,
-} from '@libs/notifications-shared-ts/notification';
-import { inboxListSql } from '@libs/notifications-shared-ts/notifications-queries';
+} from '@product/notifications-shared/notification';
+import { inboxListSql } from '@product/notifications-shared/notifications-queries';
 import {
   buildNotificationSections,
   type CalendarDay,
   NEEDS_YOU_SECTION_KEY,
-} from '@libs/notifications-shared-ts/notifications-sections';
-import { clientRowToInteraction } from '@libs/notifications-shared-ts/row-mapper';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/notifications-shared/notifications-sections';
+import { clientRowToInteraction } from '@product/notifications-shared/row-mapper';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 

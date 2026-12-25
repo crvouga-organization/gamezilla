@@ -1,4 +1,4 @@
-import { ScreenMirror } from '@pkgs/ui-root-client-ts/screen-mirror';
+import { ScreenMirror } from '@platform/ui-client/screen-mirror';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

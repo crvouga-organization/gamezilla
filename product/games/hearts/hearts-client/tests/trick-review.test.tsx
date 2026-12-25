@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
-import { heartsLesson } from '@libs/hearts-client-ts/hearts-lesson';
-import { heartsPresentation } from '@libs/hearts-client-ts/hearts-presentation';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsFrame } from '@product/hearts-client/hearts-frame';
+import { heartsLesson } from '@product/hearts-client/hearts-lesson';
+import { heartsPresentation } from '@product/hearts-client/hearts-presentation';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

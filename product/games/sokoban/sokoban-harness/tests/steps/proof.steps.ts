@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { editTitleInBuilder } from '@libs/game-puzzle-harness-ts/builder-session';
+import { editTitleInBuilder } from '@product/game-puzzle-harness/builder-session';
 import {
   contentDeviceOffline,
   contentDeviceOnline,
-} from '@libs/game-puzzle-harness-ts/offline-actions';
-import { editSokobanSquare } from '@libs/sokoban-harness-ts/sokoban-building';
+} from '@product/game-puzzle-harness/offline-actions';
+import { editSokobanSquare } from '@product/sokoban-harness/sokoban-building';
 import {
   changeSokobanRules,
   completeSokobanPlaytest,
@@ -18,7 +18,7 @@ import {
   publishSokobanDraft,
   stopSokobanPlaytest,
   toldToPlaytest,
-} from '@libs/sokoban-harness-ts/sokoban-proof';
+} from '@product/sokoban-harness/sokoban-proof';
 import { Given, Then, When } from './world';
 
 const ALICE = 'alice:phone';

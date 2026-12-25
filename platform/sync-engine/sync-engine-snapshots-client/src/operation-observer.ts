@@ -1,12 +1,12 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   OperationOutcome,
   OperationWire,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+} from '@platform/sync-engine-results-shared/operation-outcome';
 import type {
   AnyServerMutation,
   MutationResult,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type { LocalVerdict } from './operation-outcome-state';
 import { deriveOperationOutcome } from './operation-outcome-state';
 import type { QueryWatch } from './query-state';

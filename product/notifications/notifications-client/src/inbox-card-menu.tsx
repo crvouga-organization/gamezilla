@@ -1,6 +1,6 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Options } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Options } from '@platform/ui-semantic-client/semantic-collection';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
 /**

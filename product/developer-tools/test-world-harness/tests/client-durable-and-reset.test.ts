@@ -3,8 +3,8 @@ import {
   clearProductHarnessClientDurable,
   dumpProductHarnessClientStorage,
   restoreProductHarnessClientStorage,
-} from '@libs/harness-ts/client-durable';
-import { createHarnessClientNamespaces } from '@libs/harness-ts/client-namespace';
+} from '@product/test-world-harness/client-durable';
+import { createHarnessClientNamespaces } from '@product/test-world-harness/client-namespace';
 
 describe('harness per-actor namespace and durable storage isolation', () => {
   test('bumping one actor namespace leaves sibling actors unchanged', () => {

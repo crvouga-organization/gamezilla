@@ -7,7 +7,7 @@ import {
   PUZZLE_RATING_MIN,
   PUZZLE_RATING_RD_MIN,
   PUZZLE_SCORE_PERMILLE,
-} from '@libs/game-puzzle-shared-ts/rating';
+} from '@product/game-puzzle-shared/rating';
 
 const { win, half, loss } = PUZZLE_SCORE_PERMILLE;
 

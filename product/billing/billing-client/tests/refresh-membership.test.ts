@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { refreshMembership } from '@libs/billing-client-ts/refresh-membership';
+import { refreshMembership } from '@product/billing-client/refresh-membership';
 
 test('a membership the provider confirms is read into the app', async () => {
   let refreshed = 0;

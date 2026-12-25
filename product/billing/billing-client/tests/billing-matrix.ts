@@ -1,5 +1,5 @@
-import type { BillingViewInput } from '@libs/billing-client-ts/billing-view-model';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
+import type { BillingViewInput } from '@product/billing-client/billing-view-model';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 
 export const NOW = Date.parse('2026-09-21T12:00:00.000Z');
 export const DAY = 86_400_000;

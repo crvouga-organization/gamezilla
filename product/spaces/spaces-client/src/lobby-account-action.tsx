@@ -1,14 +1,14 @@
-import { useSignInModal } from '@libs/auth-client-ts/auth-modals-context';
-import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useMyProfileId } from '@libs/profile-client-ts/public-use-my-profile-id';
-import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useSignInModal } from '@product/auth-client/auth-modals-context';
+import { useDecisionRead } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useMyProfileId } from '@product/profile-client/public-use-my-profile-id';
+import { useProfileRow } from '@product/profile-client/public-use-profile-row';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

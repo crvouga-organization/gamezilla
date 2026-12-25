@@ -3,21 +3,21 @@ import {
   listenToPuzzles,
   readPuzzleResultHeard,
   usePuzzleControlWithKeyboard,
-} from '@libs/game-session-harness-ts/puzzle-listening';
-import { readShownRatingChange } from '@libs/game-session-harness-ts/puzzle-screen-observations';
+} from '@product/game-session-harness/puzzle-listening';
+import { readShownRatingChange } from '@product/game-session-harness/puzzle-screen-observations';
 import {
   puzzleContinuationSounds,
   readPuzzleSoundEvidence,
   readPuzzleSoundsPlayed,
-} from '@libs/game-session-harness-ts/puzzle-sounds';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
+} from '@product/game-session-harness/puzzle-sounds';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import {
   configureSounds,
   readSoundsOn,
-} from '@libs/harness-ts/sounds-preference';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/sounds-preference';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   focusPuzzle,

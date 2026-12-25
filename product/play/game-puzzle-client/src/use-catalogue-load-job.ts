@@ -1,20 +1,20 @@
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import {
+  useSyncEngine,
+  useSyncEngineInstance,
+} from '@platform/sync-engine-client/sync-engine-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   CATALOGUE_LOAD_QUERY,
   type CatalogueLoadRow,
   type CatalogueSourceOffer,
   catalogueLoadId,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { startCatalogueLoad } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-mutations';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import {
-  useSyncEngine,
-  useSyncEngineInstance,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/puzzle-import-shared/catalogue-load';
+import { startCatalogueLoad } from '@product/puzzle-import-shared/catalogue-load-mutations';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { useCatalogueLoadStop } from './use-catalogue-load-stop';
 import { useCatalogueSourceUpload } from './use-catalogue-source-upload';

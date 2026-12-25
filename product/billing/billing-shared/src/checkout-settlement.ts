@@ -1,9 +1,9 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 
 const HOUR_MS = 60 * 60 * 1000;
 

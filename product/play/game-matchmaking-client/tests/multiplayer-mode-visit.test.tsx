@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useShownMultiplayerGame } from '@libs/game-matchmaking-client-ts/use-multiplayer-data';
-import { multiplayerStageOf } from '@libs/game-matchmaking-client-ts/use-multiplayer-stage';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { GameScreenHistory } from '@libs/spaces-client-ts/game-screen-history';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { useShownMultiplayerGame } from '@product/game-matchmaking-client/use-multiplayer-data';
+import { multiplayerStageOf } from '@product/game-matchmaking-client/use-multiplayer-stage';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { GameScreenHistory } from '@product/spaces-client/game-screen-history';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRooms,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/spaces-client/space-open-rooms-store';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { MATCH } from './multiplayer-presentation-fixture';

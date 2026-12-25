@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 import {
   arrangePackDraft,
   arrangePackPuzzle,
-} from '@libs/game-puzzle-harness-ts/pack-actions';
-import { reorderWhileAddingPuzzle } from '@libs/game-puzzle-harness-ts/pack-workspace-actions';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/game-puzzle-harness/pack-actions';
+import { reorderWhileAddingPuzzle } from '@product/game-puzzle-harness/pack-workspace-actions';
 
 test('a pack row menu stays open while an add is saved', async () => {
   await using run = await CONTENT_TARGET.open(

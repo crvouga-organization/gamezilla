@@ -1,18 +1,18 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
 import {
   openAbout,
   turnSoundsOff,
-} from '@libs/runtime-harness-ts/app-settings';
+} from '@product/app-shell-harness/app-settings';
 import {
   changeAvailableSpace,
   layoutControls,
   layoutControlsReachable,
   layoutPlaceAndPreferences,
   saveLayoutPreferences,
-} from '@libs/runtime-harness-ts/device-layout';
+} from '@product/app-shell-harness/device-layout';
+import { readSoundsOn } from '@product/test-world-harness/sounds-preference';
 import { openHarness } from './open-app-harness';
 
 // regression: settings-navigation-assumes-compact-back

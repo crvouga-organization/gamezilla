@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyRowImages,
   type MergeApplierDeps,
-} from '@pkgs/sync-engine-client-ts/merge';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/merge';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { setNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 const editFiledNote = defineMutation({

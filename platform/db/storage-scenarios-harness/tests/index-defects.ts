@@ -1,7 +1,7 @@
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import type { DbPort } from '@pkgs/db-indexes-root-shared-ts/types';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
+import type { DbPort } from '@platform/db-indexes-shared/types';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { INDEX_TARGET, indexTarget } from '../src/index-target';
 import type { IndexParts } from '../src/index-world';
 

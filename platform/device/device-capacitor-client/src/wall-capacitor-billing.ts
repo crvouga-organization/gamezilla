@@ -4,7 +4,7 @@ import type {
   StoreBillingProvider,
   StoreProductOffer,
   StorePurchaseProof,
-} from '@pkgs/billing-root-shared-ts/store-billing-port';
+} from '@platform/payments-shared/store-billing-port';
 
 type NativeProductItem = {
   readonly productId: string;

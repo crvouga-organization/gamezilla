@@ -10,8 +10,8 @@ import {
   placeCrates,
   setFact,
   sortMovedCrate,
-} from '@libs/sokoban-mechanics-shared-ts/crate-states';
-import { cellAt } from '@libs/sokoban-mechanics-shared-ts/packed-cells';
+} from '@product/sokoban-mechanics-shared/crate-states';
+import { cellAt } from '@product/sokoban-mechanics-shared/packed-cells';
 import {
   type CrateGrid,
   type CrateWalk,
@@ -24,7 +24,7 @@ import {
   stepsTo,
   UNREACHABLE,
   walkFrom,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-grid';
+} from '@product/sokoban-mechanics-shared/sokoban-grid';
 import parMovesData from './catalog/par-moves.json';
 import {
   applySokobanMove,

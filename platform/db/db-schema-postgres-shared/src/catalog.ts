@@ -1,17 +1,17 @@
 // @sql-vendor-ok
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { pgTypeToToken } from '@pkgs/db-schema-root-shared-ts/type-map';
+import { present } from '@platform/assert-shared/present';
+import { pgTypeToToken } from '@platform/db-schema-shared/type-map';
 import type {
   IntrospectedCatalog,
   IntrospectedIndex,
   IntrospectedTable,
   ReadonlyDeclaredSchema,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join, raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/types';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { join, raw } from '@platform/sql-shared/sql';
 
 export type CatalogReader = Pick<PostgresSqlClient, 'query' | 'dbScope'>;
 

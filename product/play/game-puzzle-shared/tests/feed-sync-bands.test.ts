@@ -10,7 +10,7 @@ import {
   puzzlePoolRangesForRating,
   puzzleSyncRatingBands,
   widenPuzzleFeedConfig,
-} from '@libs/game-puzzle-shared-ts/feed-config';
+} from '@product/game-puzzle-shared/feed-config';
 
 describe('puzzleSyncRatingBands', () => {
   test('centers on the rating band and spreads one band each side', () => {

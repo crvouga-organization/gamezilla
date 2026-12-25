@@ -1,9 +1,9 @@
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { MenuList } from '@platform/ui-client/menu-list';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
+import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

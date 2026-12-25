@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HarnessFault } from '@pkgs/db-indexes-root-harness-ts/db';
+import { present } from '@platform/assert-shared/present';
+import type { HarnessFault } from '@platform/db-indexes-harness/db';
 import fc from 'fast-check';
 
 export type FaultScheduleItem = {

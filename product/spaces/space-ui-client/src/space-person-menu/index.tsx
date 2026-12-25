@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { FloatingMenu } from '@pkgs/ui-root-client-ts/floating-menu';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { FloatingMenu } from '@platform/ui-client/floating-menu';
 import type {
   FloatingMenuContent,
   FloatingMenuItemRow,
-} from '@pkgs/ui-root-client-ts/floating-menu-content';
+} from '@platform/ui-client/floating-menu-content';
 import {
   ArrowLeftRightIcon,
   CircleCheckIcon,
@@ -18,14 +18,14 @@ import {
   UserIcon,
   VolumeXIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 import {
   AutomationArt,
   FriendsArt,
   GamesArt,
   RemoveArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/illustration';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

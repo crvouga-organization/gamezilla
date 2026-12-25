@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

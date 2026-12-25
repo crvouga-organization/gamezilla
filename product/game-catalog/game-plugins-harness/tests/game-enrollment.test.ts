@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { packageFamilyProblems } from '@libs/games-harness-ts/conformance-enrollment';
-import { enrollmentProblems } from '@libs/games-harness-ts/game-conformance';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import {
-  GAME_DEFINITIONS,
-  PLAYABLE_GAME_DEFINITIONS,
-} from '@libs/games-shared-ts/game-plugins';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
-import { gameFamily } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/fs-server/workspaces';
+import { gameFamily } from '@platform/turn-game-shared/game-rules';
+import { packageFamilyProblems } from '@product/game-plugins-harness/conformance-enrollment';
+import { enrollmentProblems } from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  GAME_DEFINITIONS,
+  PLAYABLE_GAME_DEFINITIONS,
+} from '@product/game-plugins-shared/game-plugins';
 import { CONFORMANCE_GAMES } from './conformance-world';
 import { readPackageManifest } from './package-manifest';
 import { present } from './present-value';
@@ -33,7 +33,7 @@ test('each enrolled game is the very definition production registers', () => {
 
 test('each enrolled game shows the very client production registers', async () => {
   const { GAME_CLIENT_DEFINITIONS } = await import(
-    '@libs/games-client-ts/game-plugins.client'
+    '@product/game-plugins-client/game-plugins.client'
   );
   for (const game of HARNESS_GAMES)
     expect(

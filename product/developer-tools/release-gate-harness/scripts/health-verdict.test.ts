@@ -3,16 +3,19 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   arrayOf,
   checked,
   isString,
-} from '@libs/tools-harness-ts/checked-shape';
-import { readYamlFixture, valueAt } from '@libs/tools-harness-ts/yaml-fixture';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/workspace-cli-harness/checked-shape';
+import {
+  readYamlFixture,
+  valueAt,
+} from '@platform/workspace-cli-harness/yaml-fixture';
 
 const workflow = readYamlFixture(
-  join(import.meta.dirname, '../../../.github/workflows/health.yml')
+  join(import.meta.dirname, '../../../../.github/workflows/health.yml')
 );
 const needs = checked(
   arrayOf(isString),
@@ -43,7 +46,7 @@ if [ "$2" = list ]; then echo '[{"number":42,"title":"Health is failing on main"
       [
         join(
           import.meta.dirname,
-          '../../tools-harness-ts/scripts/ci-workflow-alert.ts'
+          '../../../../platform/build/workspace-cli-harness/scripts/ci-workflow-alert.ts'
         ),
       ],
       {

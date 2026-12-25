@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SyncScreenView } from '@libs/app-root-client-ts/sync-screen-view';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { SyncScreenView } from '@product/app-root-client/sync-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';

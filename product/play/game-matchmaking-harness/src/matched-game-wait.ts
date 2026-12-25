@@ -1,9 +1,9 @@
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   heldMatchedGame,
   inMatchedGame,

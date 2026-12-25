@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
+import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-four-playable';
 import {
   type AnalysisSource,
   createAnalysisLine,
   rehearsalLine,
-} from '@libs/game-session-client-ts/companion-analysis';
+} from '@product/game-session-client/companion-analysis';
 import { flush } from 'solid-js';
 import { present } from './present-value';
 

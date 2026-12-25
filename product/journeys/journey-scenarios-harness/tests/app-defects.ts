@@ -1,18 +1,18 @@
-import { removeFriend } from '@libs/friends-harness-ts/friends-actions';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { signInWithGoogleAsAccount } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { present } from '@platform/assert-shared/present';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import { removeFriend } from '@product/friends-harness/friends-actions';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   joinViaLink,
   returnToLobby,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { cutRoomConnection } from '@libs/spaces-harness-ts/space-unreachable';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+} from '@product/spaces-harness/space-actions';
+import { cutRoomConnection } from '@product/spaces-harness/space-unreachable';
+import { Handles } from '@product/test-ids-shared/handles';
+import { signInWithGoogleAsAccount } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Device } from '../src/cast';
 import { perform } from '../src/commands';
 import { worldOf } from '../src/journey-world';

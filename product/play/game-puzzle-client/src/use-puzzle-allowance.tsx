@@ -1,5 +1,5 @@
-import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
 import { t } from '@lingui/core/macro';
+import { usePermissions } from '@product/permissions-client/use-permissions';
 import { createMemo } from 'solid-js';
 
 export function usePuzzleAllowance() {

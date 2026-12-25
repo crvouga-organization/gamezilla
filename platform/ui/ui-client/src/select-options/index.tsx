@@ -1,9 +1,9 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type {
   SelectOption,
   SelectRenderOption,
   SelectValue,
-} from '@pkgs/ui-root-shared-ts/select-types';
+} from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
 import { Listbox, ListboxItem } from '@ui-sdk/solid/listbox';
 import { For, onSettled, Show } from 'solid-js';

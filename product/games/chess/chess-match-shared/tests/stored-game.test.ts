@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-import { readStoredGame } from '@libs/chess-rules-shared-ts/stored-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
+import { readStoredGame } from '@product/chess-match-shared/stored-game';
 import { Chess } from 'chess.js';
 
 function playedBy(moves: string): Chess {

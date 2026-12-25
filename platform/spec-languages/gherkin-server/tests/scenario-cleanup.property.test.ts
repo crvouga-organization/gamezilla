@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { withScenarioCleanup } from '@pkgs/gherkin-server-ts/scenario-cleanup';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { withScenarioCleanup } from '@platform/gherkin-server/scenario-cleanup';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const thrown = fc.oneof(fc.string(), fc.constant(null), fc.constant(undefined));

@@ -1,8 +1,8 @@
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 import type { ProbeCheck } from './probe-metrics';
 import {
   PROBE_CERT_EXPIRY_METRIC,

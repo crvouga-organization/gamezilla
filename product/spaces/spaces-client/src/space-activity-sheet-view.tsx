@@ -1,15 +1,15 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Topics } from '@platform/ui-semantic-client/semantic-selection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   History,
   type SpaceDay,
   type SpaceRecord,
-} from '@pkgs/ui-records-client-ts/history';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/ui-records-client/history';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

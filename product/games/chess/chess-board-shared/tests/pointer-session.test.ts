@@ -1,17 +1,17 @@
 import { describe, expect, it, mock } from 'bun:test';
-import { chessGameRules } from '@pkgs/chess-board-core-shared-ts/board-rules';
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
+import { chessGameRules } from '@product/chess-board-core-shared/board-rules';
+import { ChessGame } from '@product/chess-board-core-shared/game';
 import {
   BoardInteraction,
   type BoardInteractionSnapshot,
-} from '@pkgs/chess-board-core-shared-ts/interaction';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/interaction';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   createPointerSession,
   MOUSE_DRAG_THRESHOLD_PX,
   type PointerSessionInteraction,
   TOUCH_DRAG_THRESHOLD_PX,
-} from '@pkgs/chess-board-root-shared-ts/pointer-session';
+} from '@product/chess-board-shared/pointer-session';
 
 function fakeInteraction(owns = true): PointerSessionInteraction {
   let selected: Square | null = null;

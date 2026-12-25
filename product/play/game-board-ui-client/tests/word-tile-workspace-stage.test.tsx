@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { WordTileWorkspace } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { WordTileWorkspace } from '@product/game-board-ui-client/word-tile-workbench';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

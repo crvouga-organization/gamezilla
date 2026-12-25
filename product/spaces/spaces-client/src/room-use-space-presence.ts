@@ -1,4 +1,4 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useMyId } from '@product/auth-client/use-current-user';
 import { type Accessor, createMemo } from 'solid-js';
 
 import { useSpaceRoomClientId } from './space-room-context';

@@ -9,12 +9,12 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   COMPARISON_VIEWPORT,
   composeComparison,
   type Shot,
-} from '@pkgs/ui-evidence-server-ts/comparison';
+} from '@platform/ui-evidence-server/comparison';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import {
@@ -23,8 +23,8 @@ import {
 } from '../storybook/competitor-screens';
 import { storybookNetwork } from '../storybook/network';
 
-const repoRoot = resolve(import.meta.dirname, '../../..');
-const harness = join(repoRoot, 'pkgs/ui-root-harness-ts');
+const repoRoot = resolve(import.meta.dirname, '../../../..');
+const harness = join(repoRoot, 'product/developer-tools/storybook-harness');
 const outDir = join(harness, '.cache/competitor-screen-comparison');
 const STORYBOOK_WAIT_MS = 180_000;
 const STORYBOOK_POLL_MS = 500;
@@ -85,7 +85,7 @@ function storybookAlreadyRunning(): boolean {
 }
 
 function storybookCli(): string {
-  const root = resolve(import.meta.dirname, '../../..');
+  const root = resolve(import.meta.dirname, '../../../..');
   const linked = join(root, 'node_modules/.bun');
   const entries = existsSync(linked)
     ? readdirSync(linked).filter((name) => name.startsWith('storybook@'))
@@ -231,7 +231,7 @@ async function writeComparison(
   const lines = [
     '# Competitor screen comparison',
     '',
-    'Ours on the left, the competitor on the right. Generated from `pkgs/ui-root-harness-ts/storybook/competitor-screens.ts`.',
+    'Ours on the left, the competitor on the right. Generated from `product/developer-tools/storybook-harness/storybook/competitor-screens.ts`.',
     '',
   ];
   for (const screen of competitorScreens) {

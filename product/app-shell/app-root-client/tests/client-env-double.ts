@@ -1,13 +1,13 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import type { ClientPubSubArgs } from '@libs/app-env-client-ts/create-client-pubsub';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { authClientPortDouble } from './auth-client-port-double';
 
 export function clientEnvDouble(overrides: Partial<ClientEnv> = {}): ClientEnv {

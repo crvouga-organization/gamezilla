@@ -1,9 +1,9 @@
 import type {
   IdentityLookup,
   NameLookup,
-} from '@pkgs/observability-root-shared-ts/identity-resolver';
-import { normalizePersonName } from '@pkgs/observability-root-shared-ts/person-name';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/observability-shared/identity-resolver';
+import { normalizePersonName } from '@platform/observability-shared/person-name';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
 
 type DirectoryRow = {
   readonly id: string;

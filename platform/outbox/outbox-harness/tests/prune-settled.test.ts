@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   OUTBOX_RETENTION_MS,
   pruneSettledOutbox,
-} from '@pkgs/outbox-shared-ts/prune-settled';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/prune-settled';
+import sql from '@platform/sql-shared/sql';
 import { NOW, openDueWork } from './due-work-fixture';
 
 const DAY_MS = 86_400_000;

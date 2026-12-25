@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { parseDuration } from './window';
 
 export type Counts = { readonly good: number; readonly total: number };

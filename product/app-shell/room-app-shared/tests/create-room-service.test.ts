@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { withCachedRoomAuthority } from '@libs/room-app-shared-ts/cached-room-authority';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { withCachedRoomAuthority } from '@product/room-app-shared/cached-room-authority';
 import {
   createRoomService,
   type RoomAuthorityIndex,
-} from '@libs/room-app-shared-ts/create-room-service';
-import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/room-app-shared/create-room-service';
+import { localRoomService } from '@product/room-app-shared/local-room-service';
 
 test('a local fixture forwards the authenticated command to the topic owner', async () => {
   const apiOrigin = 'http://127.0.0.1:8787';

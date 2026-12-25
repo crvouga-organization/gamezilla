@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   defineOutboxConsumer,
   defineOutboxPassOn,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { OUTBOX_DELIVERY_LEASE_MS } from '@pkgs/outbox-shared-ts/delivery-claim';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/define-consumer';
+import { OUTBOX_DELIVERY_LEASE_MS } from '@platform/outbox-shared/delivery-claim';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import sql from '@platform/sql-shared/sql';
 import { openDueWork, Ping } from './due-work-fixture';
 
 test('a worker that resumes after takeover skips external preparation', async () => {

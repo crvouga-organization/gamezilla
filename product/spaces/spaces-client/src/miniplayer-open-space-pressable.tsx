@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Activate } from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
 import { openSpaceDetail } from './space-routes';

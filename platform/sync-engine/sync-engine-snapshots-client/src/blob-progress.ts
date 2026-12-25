@@ -1,5 +1,5 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { OperationUpload } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import sql from '@platform/sql-shared/sql';
+import type { OperationUpload } from '@platform/sync-engine-results-shared/operation-outcome';
 import { UPLOAD_INTERRUPTED } from './blob-interruption';
 
 export type UploadRow = {

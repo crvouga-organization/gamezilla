@@ -1,11 +1,11 @@
 // @io-wall-ok platform
 import { test } from 'bun:test';
-import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
-import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
-import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { present } from '@platform/assert-shared/present';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
+import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
+import { refuseOutsideNetwork } from '@product/scenario-player-harness/outside-network';
+import { playerRequest } from '@product/scenario-player-harness/player-process';
 import { readDetectionRequest } from './detection-request';
 import { exploreEdited } from './explore-edited';
 import { LOADED_EDIT } from './loaded-edit';

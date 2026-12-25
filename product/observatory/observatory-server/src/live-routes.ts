@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
-import { liveHeartbeatSchema } from '@libs/observatory-shared-ts/live-session';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { liveHeartbeatSchema } from '@product/observatory-shared/live-session';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { LiveDevice } from './live-sessions';

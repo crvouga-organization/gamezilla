@@ -2,13 +2,13 @@ import type {
   Layer,
   Obligation,
   SpecKind,
-} from '@pkgs/conformance-shared-ts/evidence';
-import { generateCases } from '@pkgs/dmn-shared-ts/cases';
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import { parseDmn } from '@pkgs/dmn-shared-ts/model';
-import { objectiveId } from '@pkgs/openslo-shared-ts/check';
-import type { AlertPolicy } from '@pkgs/openslo-shared-ts/model';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@platform/conformance-shared/evidence';
+import { generateCases } from '@platform/dmn-shared/cases';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import { parseDmn } from '@platform/dmn-shared/model';
+import { objectiveId } from '@platform/openslo-shared/check';
+import type { AlertPolicy } from '@platform/openslo-shared/model';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
 
 export type RequiredEvidence = {
   readonly id: string;

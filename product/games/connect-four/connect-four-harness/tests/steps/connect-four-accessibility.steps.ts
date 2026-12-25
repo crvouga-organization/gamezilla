@@ -5,8 +5,8 @@ import {
   dropConnectFour,
   preferConnectFourReducedMotion,
   previewConnectFour,
-} from '@libs/connect-four-harness-ts/connect-four-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/connect-four-harness/connect-four-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { four, setupFour } from './connect-four-world';
 
 Given(

@@ -1,31 +1,31 @@
 // @io-wall-ok filesystem
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { captureStoryFrame } from '@pkgs/experience-coverage-harness-ts/browser-pool';
+import type { captureStoryFrame } from '@product/experience-coverage-harness/browser-pool';
 import type {
   DecodedPromptBank,
   ManifestScenario,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import type {
   ScreenScoreRecord,
   ScreenTimings,
-} from '@pkgs/experience-coverage-harness-ts/report';
+} from '@product/experience-coverage-harness/report';
 import {
   decodeFloat32Base64,
   scoreAgainstPrompts,
-} from '@pkgs/experience-coverage-harness-ts/scoring';
+} from '@product/experience-coverage-harness/scoring';
 import {
   decodePixels,
   runStage1ForFrame,
-} from '@pkgs/experience-coverage-harness-ts/screen-frame';
-import { scopeElementsToActiveModal } from '@pkgs/ui-quality-shared-ts/modal-scope';
+} from '@product/experience-coverage-harness/screen-frame';
+import { scopeElementsToActiveModal } from '@product/ui-quality-shared/modal-scope';
 import {
   computeSlidingWindows,
   extractClipChwCrop,
   type SlidingWindowPlan,
   UICLIP_IMAGE_SIZE,
-} from '@pkgs/ui-quality-shared-ts/preprocess';
-import type { RawRgbaFrame } from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/preprocess';
+import type { RawRgbaFrame } from '@product/ui-quality-shared/types';
 import sharp from 'sharp';
 import {
   computePatchHotspots,

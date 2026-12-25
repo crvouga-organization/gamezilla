@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { HarnessDb } from '@platform/db-indexes-harness/db';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
 import type {
   IndexDefinition,
   PlanAction,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 
 function def(table: string, col: string): IndexDefinition {
   return {

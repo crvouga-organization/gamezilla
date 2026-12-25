@@ -1,10 +1,10 @@
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { isMergeableArgs } from '@pkgs/harness-root-shared-ts/args-merge';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { FRAMEWORK_MUTATIONS } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import { isMergeableArgs } from '@platform/test-runtime-shared/args-merge';
 import {
   assertJsonValue,
   canonicalJsonStringify,
-} from '@pkgs/harness-root-shared-ts/json';
-import { FRAMEWORK_MUTATIONS } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+} from '@platform/test-runtime-shared/json';
 import {
   AUTH_STATUSES,
   CORRUPTION_VARIANTS,

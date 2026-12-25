@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const PLUGIN = join(
   REPO_ROOT,
-  'libs/tools-harness-ts/biome-plugins/no-text-only-loading.grit'
+  'platform/build/workspace-cli-harness/biome-plugins/no-text-only-loading.grit'
 );
 
 function diagnosedLines(source: string): number[] {

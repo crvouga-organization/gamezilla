@@ -39,7 +39,7 @@ export type PackageTurboFile = {
   readonly file: TurboFile;
 };
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const EXTENDS = '$TURBO_EXTENDS$';
 
 const TASK_LIST_FIELDS = [

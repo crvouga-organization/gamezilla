@@ -1,8 +1,8 @@
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import { chosenFeedTheme } from '@libs/game-session-harness-ts/puzzle-feed-choices';
-import { theKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
-import type { PoolPuzzle } from '@libs/game-session-harness-ts/puzzle-pool';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import { chosenFeedTheme } from '@product/game-session-harness/puzzle-feed-choices';
+import { theKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import type { PoolPuzzle } from '@product/game-session-harness/puzzle-pool';
 import { themesWith } from './puzzle-world';
 
 export type ThemePool = {

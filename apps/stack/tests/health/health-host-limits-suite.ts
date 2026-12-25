@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
+import { parseFeature } from '@platform/gherkin-shared/parse';
 import { HOST_LIMITS, hostSkips } from '../../scripts/health-hosts';
 import { PRODUCTION, REPO_ROOT, STANDARD } from './health-fixtures';
 
@@ -24,31 +24,35 @@ function defineSkipTests(): void {
 
   test('critical journeys and live payments run only in production', () => {
     expect(
-      hostSkips(STANDARD, 'specs/journeys/critical-journeys.feature')
+      hostSkips(STANDARD, 'product/journeys/specs/critical-journeys.feature')
         .wholeFeature
     ).toBe(true);
-    expect(hostSkips(STANDARD, 'specs/billing/payments.feature')).toEqual({
+    expect(
+      hostSkips(STANDARD, 'product/billing/specs/payments.feature')
+    ).toEqual({
       wholeFeature: false,
       scenarios: [
         'People can pay for Plus in production',
         'The rewarded ad player is ready in production',
       ],
     });
-    expect(hostSkips(STANDARD, 'specs/spaces/spaces.feature')).toEqual({
+    expect(hostSkips(STANDARD, 'product/spaces/specs/spaces.feature')).toEqual({
       wholeFeature: false,
       scenarios: [],
     });
   });
 
   test('every environment proves its sign-ins return home; only production asks Google', () => {
-    expect(hostSkips(STANDARD, 'specs/auth/sign-in.feature')).toEqual({
+    expect(hostSkips(STANDARD, 'product/auth/specs/sign-in.feature')).toEqual({
       wholeFeature: false,
       scenarios: ['Google agrees to send people back after they sign in'],
     });
-    expect(hostSkips(PRODUCTION, 'specs/auth/sign-in.feature')).toEqual({
-      wholeFeature: false,
-      scenarios: [],
-    });
+    expect(hostSkips(PRODUCTION, 'product/auth/specs/sign-in.feature')).toEqual(
+      {
+        wholeFeature: false,
+        scenarios: [],
+      }
+    );
   });
 }
 
@@ -57,13 +61,13 @@ function defineLimitTests(): void {
     expect(
       hostSkips(
         { ...PRODUCTION, observability: false },
-        'specs/app-shell/request-records.feature'
+        'product/app-shell/specs/request-records.feature'
       ).wholeFeature
     ).toBe(true);
     expect(
       hostSkips(
         { ...PRODUCTION, observability: false },
-        'specs/profile/finding-a-person.feature'
+        'product/profile/specs/finding-a-person.feature'
       ).wholeFeature
     ).toBe(true);
   });

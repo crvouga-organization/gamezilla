@@ -1,10 +1,10 @@
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceChoices } from '@platform/kv-client/device-choices';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import {
   type GameSessionInput,
   gameSessionChoiceSchema,
-} from '@libs/game-session-shared-ts/game-session-choice';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@product/game-session-shared/game-session-choice';
 import type { Accessor } from 'solid-js';
 
 const KEY = asKeyword('game-session.play-bots/last-settings');

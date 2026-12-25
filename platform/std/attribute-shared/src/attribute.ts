@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JoinDot, Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JoinDot, Keyword } from '@platform/keyword-shared/keyword';
 import {
   assertLocalName,
   assertNamespacedKeyword,
   joinKeywordSegments,
   namespacePrefixOf,
-} from '@pkgs/keyword-shared-ts/keyword';
+} from '@platform/keyword-shared/keyword';
 
 export type AttributeState = Record<Keyword, unknown>;
 

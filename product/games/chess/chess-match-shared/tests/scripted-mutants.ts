@@ -1,13 +1,13 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
 const test = 'tests/saved-lines.test.ts';
 const mutants: readonly Mutant[] = [
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'king-capture',
     find: 'board.isAttacked(otherKing, board.turn())',
     replace: 'false',
@@ -15,7 +15,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'phantom-castle',
     find: 'fenConsistencyError(fields) !== null',
     replace: 'false',
@@ -23,7 +23,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'ignore-pawn-clock',
     find: "(fields.enPassant === '-' || fields.halfmoveClock === 0)",
     replace: 'true',
@@ -31,7 +31,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'move-after-fifty',
     find: 'board.isDrawByFiftyMoves() || ',
     replace: '',
@@ -39,7 +39,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'move-with-insufficient-material',
     find: ' || board.isInsufficientMaterial()',
     replace: '',
@@ -47,7 +47,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-rules.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-rules.ts',
     id: 'draw-before-mate',
     find: '!board || board.isCheckmate()',
     replace: '!board',
@@ -55,7 +55,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-rules.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-rules.ts',
     id: 'invert-timeout-material',
     find: "side === 'white' ? 'w' : 'b'",
     replace: "side === 'white' ? 'b' : 'w'",
@@ -63,7 +63,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-line.ts',
     id: 'replace-setup',
     find: 'if (values.has(key))',
     replace: 'if (false)',
@@ -71,7 +71,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-line.ts',
     id: 'accept-fractional-ply',
     find: '!Number.isInteger(ply) || ',
     replace: '',
@@ -79,7 +79,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-line.ts',
     id: 'discard-action-mismatch',
     find: 'moves.some((move, index) => move.action !== actions[index])',
     replace: 'false',
@@ -87,7 +87,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-line.ts',
     id: 'ignore-position-mismatch',
     find: 'verified.board.fen() !== position || board.fen() !== position',
     replace: 'false',
@@ -95,7 +95,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     test,
-    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-line.ts',
     id: 'rewrite-first-position',
     find: "if (history === '') return initialBoard(position);",
     replace: "if (history === '') return new Chess();",

@@ -29,13 +29,13 @@ function preflight(
     code = step([
       'bun',
       'run',
-      'libs/tools-harness-ts/scripts/sync-agent-commands.ts',
+      'platform/build/workspace-cli-harness/scripts/sync-agent-commands.ts',
       '--check',
     ]);
   if (!code && affected.has(''))
     code = step([
       'bun',
-      'libs/tools-harness-ts/scripts/lint-package.ts',
+      'platform/build/workspace-cli-harness/scripts/lint-package.ts',
       '--root',
     ]);
   return code;
@@ -88,7 +88,11 @@ export async function check(o: Options): Promise<Report> {
 }
 export function types(o: Options): Report {
   const result = run(
-    ['bun', 'libs/tools-harness-ts/scripts/type-batch.ts', '--all'],
+    [
+      'bun',
+      'platform/build/workspace-cli-harness/scripts/type-batch.ts',
+      '--all',
+    ],
     o
   );
   return {

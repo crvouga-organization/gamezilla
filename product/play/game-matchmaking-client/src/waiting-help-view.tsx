@@ -1,15 +1,15 @@
-import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { PracticeStanding } from './waiting-practice';

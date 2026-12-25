@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
 
 type World = { readonly seen: string[] };
 

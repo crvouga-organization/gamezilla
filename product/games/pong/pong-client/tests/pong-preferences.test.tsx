@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { SavedPreference } from '@libs/game-menu-client-ts/game-preferences-device';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { PongBoard } from '@libs/pong-client-ts/pong-board';
-import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SavedPreference } from '@product/game-menu-client/game-preferences-device';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
+import { PongBoard } from '@product/pong-client/pong-board';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
 import {
   courtNames,
   dragSensitivity,
   serveBanner,
-} from '@libs/pong-client-ts/pong-preferences';
-import { pongSettings } from '@libs/pong-client-ts/pong-settings';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/pong-client/pong-preferences';
+import { pongSettings } from '@product/pong-client/pong-settings';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

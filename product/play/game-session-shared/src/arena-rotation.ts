@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 
 function duel(size: number, game: number) {
   assert.inRange(size, 2, 8, 'arena duel roster size must be between 2 and 8');

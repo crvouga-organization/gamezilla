@@ -1,10 +1,10 @@
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { mutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { mutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
 
 import { flattenSubs } from './flatten';
 import type {

@@ -1,9 +1,9 @@
-import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { isTrustedCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
-import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { isTrustedCallbackUrl } from '@platform/sign-in-inhouse-shared/trusted-origins';
+import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import type { Context } from 'hono';
 import { repo } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';

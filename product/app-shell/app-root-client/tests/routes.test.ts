@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
-import { matchAppRoute } from '@libs/app-root-client-ts/match-route-path';
-import NotFoundScreen from '@libs/app-root-client-ts/not-found';
+import type { SubRoute } from '@product/app-module-client/client';
+import { matchAppRoute } from '@product/app-root-client/match-route-path';
+import NotFoundScreen from '@product/app-root-client/not-found';
 import {
   buildRouteTable,
   SHELL_ROUTE_TABLE,
-} from '@libs/app-root-client-ts/route-table';
-import { buildAppRoutes } from '@libs/app-root-client-ts/routes';
-import type { SubRoute } from '@libs/sub-client-ts/client';
+} from '@product/app-root-client/route-table';
+import { buildAppRoutes } from '@product/app-root-client/routes';
 
 const SHELL_PATHS: readonly string[] = [
   '/more',

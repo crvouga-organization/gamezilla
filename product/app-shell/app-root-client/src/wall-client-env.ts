@@ -1,51 +1,51 @@
 // @io-wall-ok random network platform timers
 
-import type {
-  AnimationFramePort,
-  ClientEnv,
-  CreateRoomTransport,
-  GeolocationPort,
-} from '@libs/app-env-client-ts/client-env';
-import { createNoopDevMenuPort } from '@libs/app-env-client-ts/client-env';
-import type { ClientPubSubArgs } from '@libs/app-env-client-ts/create-client-pubsub';
-import { OPFS_WIPE_CHANNEL } from '@libs/app-env-client-ts/opfs-wipe-channel';
-import { getServerBaseUrl } from '@libs/app-root-shared-ts/api-url';
-import {
-  createAppBearerTokenStore,
-  createSecureStoreAuthClientStorage,
-} from '@libs/app-root-shared-ts/auth-client-storage';
-import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
-import { openAppAt } from '@libs/app-root-shared-ts/reload-app';
-import { createSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import { oauthClientCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import {
   wallWebAppLifecycle,
   wallWebClipboard,
   wallWebHaptics,
   wallWebNetworkStatePort,
   wallWebShareLink,
-} from '@pkgs/device-client-ts/wall-web-device';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { lazyObjectStore } from '@pkgs/object-store-root-shared-ts/lazy-object-store';
-import { measureApiRequests } from '@pkgs/observability-root-client-ts/experience-requests';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { createLazyWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/lazy-websocket-pubsub';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
-import { createLazyWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/lazy-web-audio-playback-port';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import type { WebAudioPlaybackOptions } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
+} from '@platform/device-client/wall-web-device';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
+import { createLogger } from '@platform/logger-shared/logger';
+import { lazyObjectStore } from '@platform/object-store-shared/lazy-object-store';
+import { measureApiRequests } from '@platform/observability-client/experience-requests';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { createLazyWebSocketPubSub } from '@platform/pubsub-websocket-shared/lazy-websocket-pubsub';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
+import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import type { WebAudioPlaybackOptions } from '@platform/sounds-shared/web-audio-playback-port';
+import type {
+  AnimationFramePort,
+  ClientEnv,
+  CreateRoomTransport,
+  GeolocationPort,
+} from '@product/app-env-client/client-env';
+import { createNoopDevMenuPort } from '@product/app-env-client/client-env';
+import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
+import { OPFS_WIPE_CHANNEL } from '@product/app-env-client/opfs-wipe-channel';
+import { getServerBaseUrl } from '@product/app-root-shared/api-url';
+import {
+  createAppBearerTokenStore,
+  createSecureStoreAuthClientStorage,
+} from '@product/app-root-shared/auth-client-storage';
+import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
+import { openAppAt } from '@product/app-root-shared/reload-app';
+import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { assembleClientEnv } from './assemble-client-env';
 import { createTimerAnimationFramePort } from './in-memory-client-ports';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
@@ -64,31 +64,31 @@ import { createWallTracedHttp, wallCreateId } from './wall-startup';
 const OBJECT_STORE_BASE_DIR = 'object-store';
 
 const BROWSER_OBJECT_STORE = deferredModule(
-  () => import('@pkgs/object-store-opfs-client-ts/wall-browser-fs')
+  () => import('@platform/object-store-opfs-client/wall-browser-fs')
 );
 const WEB_AUDIO_PLAYBACK_PORT = deferredModule(
-  () => import('@pkgs/sounds-shared-ts/web-audio-playback-port')
+  () => import('@platform/sounds-shared/web-audio-playback-port')
 );
 const CLIENT_PUBSUB = deferredModule(
-  () => import('@libs/app-env-client-ts/create-client-pubsub')
+  () => import('@product/app-env-client/create-client-pubsub')
 );
 const WEBSOCKET_PUBSUB = deferredModule(
-  () => import('@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub')
+  () => import('@platform/pubsub-websocket-shared/create-websocket-pubsub')
 );
 const WEBSOCKET_SOCKET = deferredModule(
-  () => import('@pkgs/pubsub-websocket-shared-ts/socket')
+  () => import('@platform/pubsub-websocket-shared/socket')
 );
 const OPEN_MAIN_SQL_CLIENT = deferredModule(
-  () => import('@libs/app-env-client-ts/open-main-sql-client')
+  () => import('@product/app-env-client/open-main-sql-client')
 );
 const WEB_SQL_CLIENT = deferredModule(
-  () => import('@pkgs/sql-client-sqlite-web-client-ts/web-sql-client')
+  () => import('@platform/sql-client-sqlite-web-client/web-sql-client')
 );
 const CLEAR_WEB_CLIENT_STATE = deferredModule(
-  () => import('@pkgs/browser-client-ts/clear-web-client-state')
+  () => import('@platform/browser-client/clear-web-client-state')
 );
 const RECOVER_IN_PROCESS = deferredModule(
-  () => import('@pkgs/sql-client-sqlite-web-client-ts/recover-in-process')
+  () => import('@platform/sql-client-sqlite-web-client/recover-in-process')
 );
 
 function pageHasBeenActivated(): boolean {
@@ -286,7 +286,7 @@ async function openWallSqlClient(
   const { openMainSqlClient } = await OPEN_MAIN_SQL_CLIENT.load();
   const createSqlClient = platform?.createSqlClient;
   let webSqlFactory:
-    | typeof import('@pkgs/sql-client-sqlite-web-client-ts/web-sql-client').createWebSqlClient
+    | typeof import('@platform/sql-client-sqlite-web-client/web-sql-client').createWebSqlClient
     | undefined;
   if (createSqlClient === undefined && platform !== undefined) {
     ({ createWebSqlClient: webSqlFactory } = await WEB_SQL_CLIENT.load());

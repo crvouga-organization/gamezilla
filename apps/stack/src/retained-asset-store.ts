@@ -1,7 +1,7 @@
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 
 export async function retainedAssetStore(
   env: ApiWorkerEnv,
@@ -18,7 +18,7 @@ export async function retainedAssetStore(
   if (!accessKeyId || !secretAccessKey || !bucket || !endpoint || !region)
     return null;
   const { createS3ObjectStore } = await import(
-    '@pkgs/object-store-s3-server-ts/impl-s3'
+    '@platform/object-store-s3-server/impl-s3'
   );
   return createS3ObjectStore({
     accessKeyId,

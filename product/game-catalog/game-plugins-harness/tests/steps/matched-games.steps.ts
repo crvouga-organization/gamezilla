@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { passMatchedGameTime } from '@libs/game-matchmaking-harness-ts/matched-game-wait';
+import { passMatchedGameTime } from '@product/game-matchmaking-harness/matched-game-wait';
 import {
   acceptedMoves,
   bothBoards,
   gameCommand,
   resignation,
   winner,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   abortedAt,
   firstMoveOf,

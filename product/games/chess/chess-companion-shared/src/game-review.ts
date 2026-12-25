@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   MoveGrade,
   ReviewPhase,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import { Chess } from 'chess.js';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
 import { isEndgame } from './game-plan';

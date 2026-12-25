@@ -1,5 +1,5 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import type { SurfaceTone } from '@pkgs/ui-root-shared-ts/token-names';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import type { SurfaceTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
 import type { ContentEdgePadding } from './content-edge-padding/index';

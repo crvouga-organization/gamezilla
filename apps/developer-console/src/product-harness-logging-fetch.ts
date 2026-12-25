@@ -1,6 +1,9 @@
-import { requestMethod, requestPath } from '@libs/harness-ts/http-request';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { ProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/ports';
+import type { ProductHarnessLogBuffer } from '@platform/test-console-shared/ports';
+import type { ServerHttp } from '@product/app-module-shared/sync';
+import {
+  requestMethod,
+  requestPath,
+} from '@product/test-world-harness/http-request';
 
 export function loggingFetch(
   fetchFn: ServerHttp,

@@ -1,6 +1,6 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useKvOptional } from './solid';
 

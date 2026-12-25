@@ -1,21 +1,21 @@
 import { expect } from 'bun:test';
-import { readPuzzleProbe } from '@libs/game-session-harness-ts/puzzle-probe';
-import type { HostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
+import type { HostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
 import {
   attemptHostPuzzleCommand,
   readLastPuzzleCommandOutcome,
   readLastPuzzleRefusal,
-} from '@libs/game-session-harness-ts/puzzle-room-probe';
+} from '@product/game-session-harness/puzzle-room-probe';
 import {
   stepThroughPuzzleLine,
   takePuzzleHint,
   takeSecondPuzzleHint,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-harness/puzzle-screen';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { ensureOnPuzzle, puzzlePositionBeforeReviewKey } from './puzzle-world';
 
 async function stepBack(w: HarnessWorld, actor: Actor): Promise<void> {

@@ -1,6 +1,6 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { waitForOneOf } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { waitForOneOf } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 
 const BACK_OR_REFUSAL = [
   Handles.gameMenu('chess'),

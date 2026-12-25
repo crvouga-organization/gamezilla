@@ -1,20 +1,20 @@
-import type {
-  BoardPromotionPalette,
-  BoardTheme,
-} from '@pkgs/chess-board-core-shared-ts/types';
 import {
   COLOR_PALETTES,
   isColorTokenName,
-} from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import {
   bestOnColor,
   contrastRatio,
   ON_DARK,
   ON_LIGHT,
   parseColor,
-} from '@pkgs/ui-root-shared-ts/contrast';
-import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/contrast';
+import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
+import type {
+  BoardPromotionPalette,
+  BoardTheme,
+} from '@product/chess-board-core-shared/types';
 
 const COLOR_VAR = /var\((--ui-color-[\w-]+)\)/g;
 

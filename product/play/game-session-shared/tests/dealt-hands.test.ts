@@ -1,37 +1,37 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import type {
   GameSessionChoice,
   GameSessionInput,
-} from '@libs/game-session-shared-ts/game-session-choice';
+} from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   ChangeLocalGameSession,
   PlayGameSessionBot,
-} from '@libs/game-session-shared-ts/game-session-commands';
+} from '@product/game-session-shared/game-session-commands';
 import {
   GameSessionHandShown,
   GameSessionHiddenDealt,
   gameSessionHidden,
   ownGameSessionHand,
-} from '@libs/game-session-shared-ts/game-session-hands';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+} from '@product/game-session-shared/game-session-hands';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   type GameSession,
   GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import {
   createSpaceModule,
   type SpaceModule,
-} from '@libs/spaces-shared-ts/space-module';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-module';
 import { commandSequence } from './command-sequence';
 import { handDrawBots, handDrawRules } from './hand-draw';
 

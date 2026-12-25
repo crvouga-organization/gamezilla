@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveConnectivityStatus } from '@libs/app-root-client-ts/resolve-connectivity-status';
+import { resolveConnectivityStatus } from '@product/app-root-client/resolve-connectivity-status';
 
 const base = {
   browserOnline: true,

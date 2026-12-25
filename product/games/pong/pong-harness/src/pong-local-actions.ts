@@ -1,13 +1,13 @@
-import { operateGameSessionControls } from '@libs/game-session-harness-ts/game-session-controls';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import type { DriverNode } from '@platform/ui-testing-shared/driver';
+import { operateGameSessionControls } from '@product/game-session-harness/game-session-controls';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { DriverNode } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { pongGuidance } from './pong-guidance';
 import {
   type PongLocalOpponent,

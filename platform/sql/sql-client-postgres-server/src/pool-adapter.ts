@@ -3,7 +3,7 @@ import type {
   PoolClient,
   PoolConnectCallback,
   QueryResult,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+} from '@platform/sql-client-postgres-shared/pg-types';
 
 export type PinnedQuery = (
   text: string,

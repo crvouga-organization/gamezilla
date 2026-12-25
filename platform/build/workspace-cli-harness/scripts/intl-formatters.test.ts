@@ -22,7 +22,7 @@ test('a formatter built inside a component or callback is refused', () => {
   );
   expect(violations).toHaveLength(2);
   expect(violations[0]).toStartWith('product/play/x-client/src/view.tsx:2:');
-  expect(violations[0]).toContain('@pkgs/intl-format-client-ts/intl-format');
+  expect(violations[0]).toContain('@platform/intl-format-client/intl-format');
   expect(violations[1]).toContain('Intl.NumberFormat');
 });
 

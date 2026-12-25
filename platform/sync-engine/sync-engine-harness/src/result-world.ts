@@ -1,38 +1,38 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import type { QuerySubscriptionSpec } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import type { QuerySubscriptionSpec } from '@platform/sync-engine-client/subscription-runtime';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import type {
   BlobChunkUpload,
   BlobTransport,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { ComposedQueryEnv } from '@pkgs/sync-engine-server-ts/run-result-query';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import type { ComposedQueryEnv } from '@platform/sync-engine-server/run-result-query';
 import type {
   MutateResult,
   Mutation,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   ObservableQuery,
   QueryParams,
   QueryRegistry,
   QueryValue,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/sync-engine-shared/queries-types';
+import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
+import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { exampleLocalSchema } from './local-schema';
 import { exampleMutationRegistry, exampleQueryRegistry } from './registries';
 import { exampleResultRunners } from './result-runners';

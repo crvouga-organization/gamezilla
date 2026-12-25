@@ -1,11 +1,11 @@
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import type { Decision } from '@platform/policy-shared/decision';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -39,7 +39,7 @@ const DISMISSED_CODEC = jsonKvCodec<Dismissed>(
 );
 
 const DenialModal = deferredComponent(
-  () => import('@libs/permissions-client-ts/denial-modal'),
+  () => import('@product/permissions-client/denial-modal'),
   'DenialModal',
   { fallback: () => null }
 );

@@ -1,14 +1,17 @@
-import { refreshActorConnection } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { readMutationFeedback } from '@libs/harness-ts/mutation-feedback-reads';
+import { stopSpace } from '@product/spaces-harness/space-actions';
+import { joinAcceptedOnServer } from '@product/spaces-harness/space-join-interruption';
+import { refreshActorConnection } from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { readMutationFeedback } from '@product/test-world-harness/mutation-feedback-reads';
 import {
   connectionDiagnostics,
   connectionMissing,
-} from '@libs/harness-ts/network-notices';
-import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
-import { stopSpace } from '@libs/spaces-harness-ts/space-actions';
-import { joinAcceptedOnServer } from '@libs/spaces-harness-ts/space-join-interruption';
+} from '@product/test-world-harness/network-notices';
+import { HARNESS_PRIMARY_SERVER_ID } from '@product/test-world-harness/server-nodes';
 
 export const setContinuityConnection = scenarioAction({
   name: 'setContinuityConnection',

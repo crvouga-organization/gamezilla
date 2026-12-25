@@ -14,7 +14,7 @@ file($body) where {
     includes "APP_RULES",
     includes "beforeBatch",
     includes "BeforeBatch",
-    includes "@pkgs/rules"
+    includes "@platform/rules"
   },
   $body <: contains bubble or {
     `validatedWrite` as $id where {
@@ -58,8 +58,8 @@ file($body) where {
       JsImportCallExpression() as $call where { $call <: `import($src)` },
       JsCallExpression() as $call where { $call <: `require($src)` }
     } where {
-      $src <: r"^['\"]@pkgs/rules(?:/.*)?['\"]$",
-      register_diagnostic(span=$src, message="Legacy @pkgs/rules is removed — use defineMutation.", severity="error")
+      $src <: r"^['\"]@platform/rules(?:/.*)?['\"]$",
+      register_diagnostic(span=$src, message="Legacy @platform/rules is removed — use defineMutation.", severity="error")
     }
   }
 }

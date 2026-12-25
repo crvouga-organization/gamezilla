@@ -1,7 +1,7 @@
 import {
   gameSessionAwaitingSetup,
   gameSessionPlayingSide,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 function canPlayLive(model: GameSessionFrameModel): boolean {

@@ -1,29 +1,32 @@
-import { openNamedChessPuzzle } from '@libs/chess-puzzle-harness-ts/chess-actions';
-import { ingestChessPuzzleCsv } from '@libs/chess-puzzle-harness-ts/chess-puzzle-data';
-import { readPuzzleBoardProbe } from '@libs/chess-puzzle-harness-ts/chess-puzzle-solve-ui';
-import type { NamedPuzzle } from '@libs/chess-puzzle-harness-ts/puzzle-fixtures';
-import type { StockedPuzzle } from '@libs/chess-puzzle-harness-ts/puzzle-pool-stock';
+import { openNamedChessPuzzle } from '@product/chess-puzzle-harness/chess-actions';
+import { ingestChessPuzzleCsv } from '@product/chess-puzzle-harness/chess-puzzle-data';
+import { readPuzzleBoardProbe } from '@product/chess-puzzle-harness/chess-puzzle-solve-ui';
+import type { NamedPuzzle } from '@product/chess-puzzle-harness/puzzle-fixtures';
+import type { StockedPuzzle } from '@product/chess-puzzle-harness/puzzle-pool-stock';
 import {
   stockedPuzzleId,
   stockPuzzles,
-} from '@libs/chess-puzzle-harness-ts/puzzle-pool-stock';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import type { PuzzleProbe } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/chess-puzzle-harness/puzzle-pool-stock';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import type { PuzzleProbe } from '@product/game-session-harness/puzzle-probe';
 import {
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/puzzle-probe';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { recall, remember } from '@libs/harness-ts/spec-world';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { activeSpaceVisible } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { activeSpaceVisible } from '@product/spaces-harness/spaces-ui-reads';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 export const SECOND_MS = 1_000;
 export function lastMoveKey(actor: string): string {

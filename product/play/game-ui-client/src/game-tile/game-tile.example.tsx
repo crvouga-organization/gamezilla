@@ -1,4 +1,4 @@
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { GAME_TILE_MOTIFS, GameTile, GameTitleLockup } from './index';

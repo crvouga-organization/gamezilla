@@ -1,9 +1,13 @@
-import { actorPage, tabTo } from '@libs/harness-ts/actor-page';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { isHiddenFromAt } from '@pkgs/a11y-shared-ts/visibility';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { isHiddenFromAt } from '@platform/a11y-shared/visibility';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage, tabTo } from '@product/test-world-harness/actor-page';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { pressToFirstHint } from './puzzle-first-hint';
 import { readPuzzleHelp, readPuzzleState } from './puzzle-probe';
 import { waitNextPuzzle, waitPuzzleHelp } from './puzzle-screen';

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
 import {
   requireNumber,
   requireNumberArray,
   requireRecord,
-} from '@libs/tools-harness-ts/checked-json';
-import { needsOf } from '@libs/tools-harness-ts/workflow-shape';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@platform/workspace-cli-harness/checked-json';
+import { needsOf } from '@platform/workspace-cli-harness/workflow-shape';
 
 type Matrix = {
   needs: readonly string[];
@@ -49,7 +49,7 @@ function visualJobs(): Readonly<Record<string, Matrix>> {
         readFileSync(
           join(
             import.meta.dirname,
-            '../../../.github/workflows/verify-nightly.yml'
+            '../../../../.github/workflows/verify-nightly.yml'
           ),
           'utf8'
         )

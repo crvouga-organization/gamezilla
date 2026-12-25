@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { SpacePresenceMarkers } from '@libs/spaces-client-ts/space-presence-markers';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { SpacePresenceMarkers } from '@product/spaces-client/space-presence-markers';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

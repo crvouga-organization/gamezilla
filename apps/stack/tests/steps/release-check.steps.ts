@@ -4,8 +4,8 @@ import {
   provideReleaseEvidence,
   releaseResult,
   runReleaseCheck,
-} from '@apps/harness-ts/developer-release';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@apps/developer-console/developer-release';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   'every required obligation has a current automated pass for this version of the app',

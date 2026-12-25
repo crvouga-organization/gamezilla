@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { switchSpaceGame } from '@libs/game-session-harness-ts/game-navigation';
-import { createGameSessionIn } from '@libs/game-session-harness-ts/game-session-controls';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { gameSessionShownUnrated } from '@libs/game-session-harness-ts/game-session-reads';
-import { initialHarnessPosition } from '@libs/game-session-harness-ts/simulation-fixtures';
-import { Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { switchSpaceGame } from '@product/game-session-harness/game-navigation';
+import { createGameSessionIn } from '@product/game-session-harness/game-session-controls';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { gameSessionShownUnrated } from '@product/game-session-harness/game-session-reads';
+import { initialHarnessPosition } from '@product/game-session-harness/simulation-fixtures';
+import { Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { current, identityOf, toldOf } from './game-session-set-up-world';
 import { anotherGame, before, gameOf, hostOf } from './game-world';
 

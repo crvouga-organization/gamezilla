@@ -1,8 +1,8 @@
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   ProductHarnessPaletteCommand,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/test-console-shared/ports';
 import type { createProductHarnessChessCommands } from './product-harness-chess-seed';
 import {
   buildProductHarnessPaletteCommands,

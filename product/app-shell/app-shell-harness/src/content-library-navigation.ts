@@ -1,11 +1,11 @@
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   type ContentJourneySection,
   contentControlDisappeared,
   openContentSection,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { dismissGameResult } from '@libs/spaces-harness-ts/space-bar-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { dismissGameResult } from '@product/spaces-harness/space-bar-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import { takeSpaceControlIfNeeded } from './space-gestures';

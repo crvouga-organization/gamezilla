@@ -1,13 +1,13 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
 import {
   booleanKvCodec,
   jsonKvCodec,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import type { SoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
+} from '@platform/kv-shared/kv-state-codec';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import type { SoundEngine } from '@platform/sounds-shared/sound-engine';
 import type { JSX } from '@solidjs/web';
 import type { Accessor, ParentProps } from 'solid-js';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { foundationUnlockEnvironment } from '@libs/infra-shared-ts/foundation-unlock';
+import { foundationUnlockEnvironment } from '@product/infra-shared/foundation-unlock';
 
 const paths = { tofuDir: '/tofu', cacheDir: '/cache' };
 

@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Match, onSettled, Show, Switch } from 'solid-js';
@@ -178,8 +178,8 @@ export function ExternalJourney(props: SessionProps): JSX.Element {
   );
 }
 
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import { KeyboardShortcutScope } from '@platform/ui-client/keyboard-shortcut-scope';
+import { TestViewportProvider } from '@platform/ui-client/test-viewport';
 
 /** Isolate a simulated user's screen and input ownership from other actors. */
 export function SimulatedUser(props: {

@@ -1,13 +1,13 @@
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type Alternative,
   Choice,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-selection';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';

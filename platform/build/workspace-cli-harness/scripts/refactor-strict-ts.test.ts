@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import ts from 'typescript';
 import { refactorStrictTsSourceFile } from './refactor-strict-ts';
 

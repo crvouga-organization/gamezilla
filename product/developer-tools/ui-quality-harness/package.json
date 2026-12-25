@@ -1,11 +1,11 @@
 {
-  "name": "@pkgs/ui-quality-harness-ts",
+  "name": "@product/ui-quality-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "experience:coverage": "bun scripts/experience.ts",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests",
     "ui-quality": "bun scripts/run.ts",
@@ -14,14 +14,14 @@
     "ui-quality:shard": "bun scripts/shard.ts"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/experience-coverage-harness-ts": "workspace:*",
-    "@pkgs/experience-harness-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/ui-quality-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@playwright/test": "catalog:",
+    "@product/experience-coverage-harness": "workspace:*",
+    "@product/experience-harness": "workspace:*",
+    "@product/ui-quality-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "onnxruntime-node": "1.31.1",

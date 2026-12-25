@@ -1,21 +1,21 @@
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { decide } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { useDecision } from '@product/permissions-client/use-can';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
 import {
   CASE_NOW_MS,
   capabilityOf,
   factsOf,
   identityFor,
   personOf,
-} from '@libs/permissions-shared-ts/people';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { tableAnswer } from '@libs/permissions-shared-ts/reasons';
-import { resolveResourceRoles } from '@libs/permissions-shared-ts/resource-roles';
-import { serverEnforcementLayer } from '@libs/permissions-shared-ts/server';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+} from '@product/permissions-shared/people';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { tableAnswer } from '@product/permissions-shared/reasons';
+import { resolveResourceRoles } from '@product/permissions-shared/resource-roles';
+import { serverEnforcementLayer } from '@product/permissions-shared/server';
 import { puzzleDecisionOperation } from './puzzle-decision-operations';
 import {
   PUZZLE_DECISION_TABLES,

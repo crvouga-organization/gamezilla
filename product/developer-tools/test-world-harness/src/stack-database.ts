@@ -2,8 +2,8 @@
 import {
   executeFixture,
   fixtureCommand,
-} from '@pkgs/sql-client-root-harness-ts/web-fixture';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-harness/web-fixture';
+import type { Sql } from '@platform/sql-shared/sql';
 
 type Device = {
   evaluate<T>(fn: () => Promise<T>): Promise<T>;

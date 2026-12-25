@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesDuelShared } from '@libs/light-cycles-shared-ts/light-cycles-game';
-import { parseLightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
-import { lightCyclesStart } from '@libs/light-cycles-shared-ts/light-cycles-position';
+import { present } from '@platform/assert-shared/present';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesDuelShared } from '@product/light-cycles-shared/light-cycles-game';
+import { parseLightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
+import { lightCyclesStart } from '@product/light-cycles-shared/light-cycles-position';
 import {
   createLightCyclesInterpolation,
   lightCyclesGlide,
   lightCyclesTicksSinceMove,
-} from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-step';
 import { playFrom, runningLightCycles } from './light-cycles-fixture';
 
 const config = lightCyclesConfig();

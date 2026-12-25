@@ -1,5 +1,5 @@
 // @io-wall-ok coordination
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
 import { maybeMissing } from './maybe-missing';
 
 export function webTabLocks(): TabLocks | null {

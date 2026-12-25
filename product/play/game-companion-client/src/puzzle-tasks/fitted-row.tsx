@@ -1,7 +1,7 @@
-import { CommandSpace } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
+import { CommandSpace } from '@product/game-ui-client/game-action-bar';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, useContext } from 'solid-js';
 import {

@@ -1,6 +1,6 @@
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import type { GamePuzzlesClient } from './puzzle-client';

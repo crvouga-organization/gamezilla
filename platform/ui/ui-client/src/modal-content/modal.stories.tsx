@@ -1,7 +1,7 @@
-import { ModalButton, ModalFooter } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { SuccessState } from '@pkgs/ui-root-client-ts/success-state';
+import { ModalButton, ModalFooter } from '@platform/ui-client/modal-parts';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { StackVertical } from '@platform/ui-client/stack';
+import { SuccessState } from '@platform/ui-client/success-state';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ModalContent } from './index';
 import Example from './modal.example';

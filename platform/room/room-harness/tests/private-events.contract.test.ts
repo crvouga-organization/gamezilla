@@ -1,16 +1,13 @@
 import { expect, test } from 'bun:test';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import {
-  gameRoomModule,
-  TallyChanged,
-} from '@pkgs/room-root-harness-ts/game-room';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { gameRoomModule, TallyChanged } from '@platform/room-harness/game-room';
 import {
   NoteSealed,
   readNotes,
   SealNote,
-} from '@pkgs/room-root-harness-ts/game-room-notes';
-import { RoomEventWithheld } from '@pkgs/room-root-shared-ts/private-events';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/game-room-notes';
+import { RoomEventWithheld } from '@platform/room-shared/private-events';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { committed, openClient, welcome } from './client-rig';
 import { isEntriesFrame, shapedFrames } from './frame-shapes';
 import {

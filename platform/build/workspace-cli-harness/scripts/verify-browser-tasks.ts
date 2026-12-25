@@ -1,32 +1,32 @@
 // @io-wall-ok filesystem environment
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { present } from '@platform/assert-shared/present';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { toolchainsFor } from './task-toolchains';
 import { verifyPlanOf } from './verify-plan-json';
 import type { VerifyPlan } from './verify-shards';
 
 const BROWSER_TASKS = new Set([
-  '@pkgs/experience-coverage-harness-ts#test',
-  '@pkgs/ui-testing-bun-webview-server-ts#test',
-  '@pkgs/ui-root-harness-ts#storybook:test',
-  '@pkgs/ui-root-harness-ts#storybook:partition',
-  '@pkgs/ui-root-harness-ts#storybook:mcp:test',
+  '@product/experience-coverage-harness#test',
+  '@platform/ui-testing-bun-webview-server#test',
+  '@product/storybook-harness#storybook:test',
+  '@product/storybook-harness#storybook:partition',
+  '@product/storybook-harness#storybook:mcp:test',
 ]);
 
 export function browserTask(taskId: string): boolean {
   return (
     BROWSER_TASKS.has(taskId) ||
-    taskId.startsWith('@apps/product-ts#test:release-journeys:') ||
-    taskId.startsWith('@pkgs/ui-root-harness-ts#ci:storybook:')
+    taskId.startsWith('@apps/stack#test:release-journeys:') ||
+    taskId.startsWith('@product/storybook-harness#ci:storybook:')
   );
 }
 
 export function solverTask(taskId: string): boolean {
   return (
-    taskId === '@pkgs/auth-root-harness-ts#test' ||
-    taskId === '@pkgs/quint-server-ts#test' ||
+    taskId === '@platform/sign-in-harness#test' ||
+    taskId === '@platform/quint-server#test' ||
     taskId.includes('#verify:models')
   );
 }

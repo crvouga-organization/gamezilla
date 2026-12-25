@@ -1,4 +1,4 @@
 {
   "summary": "Retired component-explorer routes remained in the shell route contract after Storybook replaced the explorer.",
-  "regressionTest": "libs/app-root-client-ts/tests/routes.test.ts"
+  "regressionTest": "product/app-shell/app-root-client/tests/routes.test.ts"
 }

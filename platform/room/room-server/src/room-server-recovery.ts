@@ -1,9 +1,9 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 export async function restoreRoomLiveState<
   S extends RoomState,

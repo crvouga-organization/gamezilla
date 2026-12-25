@@ -1,4 +1,4 @@
-import type { DebuggerViewId } from '@pkgs/harness-console-shared-ts/debugger-views';
+import type { DebuggerViewId } from '@platform/test-console-shared/debugger-views';
 export type PaneNavValue = {
   readonly view: DebuggerViewId;
 };

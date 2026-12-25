@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import {
   TileBoard,
   type TileBoardPiece,
   type TileBoardTile,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/tile-board';
 import { createEffect, createMemo } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { relayArt } from './relay';

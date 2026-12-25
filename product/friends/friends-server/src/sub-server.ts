@@ -1,6 +1,6 @@
-import { registerNotificationActionHandler } from '@libs/notifications-server-ts/action-registry';
-import { NotificationsError } from '@libs/notifications-shared-ts/notifications-errors';
-import { defineSubServer } from '@libs/sub-shared-ts/server';
+import { defineSubServer } from '@product/app-module-shared/server';
+import { registerNotificationActionHandler } from '@product/notifications-server/action-registry';
+import { NotificationsError } from '@product/notifications-shared/notifications-errors';
 import {
   friendRequestAcceptedNotifyConsumer,
   friendRequestClosedNotifyConsumer,

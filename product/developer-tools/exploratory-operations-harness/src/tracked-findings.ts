@@ -1,7 +1,7 @@
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { trackedFindings } from '@libs/exploratory-findings-server-ts/tracked-finding';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
+import { githubIssueTracker } from '@product/exploratory-findings-server/github-issue-tracker';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import { trackedFindings } from '@product/exploratory-findings-server/tracked-finding';
 
 export async function readFindings(
   access: GitHubAccess

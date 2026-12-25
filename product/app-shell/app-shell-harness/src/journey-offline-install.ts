@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem dynamic
 import { expect } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { offlineWorkerSource } from '@libs/harness-ts/product-journey';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { offlineWorkerSource } from '@product/test-world-harness/product-journey';
 
 type FetchEvent = {
   request: { url: string; mode: string; method: string; destination: string };

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
-import { wrapPgPoolWithSearchPathPin } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { adaptPgQuery } from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
+import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
+import { wrapPgPoolWithSearchPathPin } from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { adaptPgQuery } from '@platform/sql-client-postgres-shared/query-adapter';
 import {
   pinAndVerifyPgSessionSchema,
   postgresRejectsStartupSearchPathOption,
   sqlBundledWithSearchPath,
   withPostgresSearchPathOption,
-} from '@pkgs/sql-client-postgres-shared-ts/session-schema';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-shared/session-schema';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { scope, session } from './pg-session';
 
 const pooler = 'postgresql://db-pooler.local/app';

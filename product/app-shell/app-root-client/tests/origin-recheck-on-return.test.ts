@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { onDeviceReturn } from '@libs/app-root-client-ts/on-device-return';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createWebAppLifecycle } from '@pkgs/device-shared-ts/web-app-lifecycle';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createWebAppLifecycle } from '@platform/device-shared/web-app-lifecycle';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
+import { onDeviceReturn } from '@product/app-root-client/on-device-return';
 
 const HEALTH = 'https://api.example.test/api/health';
 const LOAD = 'https://api.example.test/api/query';

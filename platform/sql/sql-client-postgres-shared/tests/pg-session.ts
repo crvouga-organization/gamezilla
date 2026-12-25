@@ -1,11 +1,11 @@
 import { Database } from 'bun:sqlite';
-import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
-import { SqlClientImplPgClient } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-client';
+import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
+import { SqlClientImplPgClient } from '@platform/sql-client-postgres-shared/impl-pg-client';
 import type {
   Pool,
   PoolClient,
-} from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-shared/pg-types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 export const scope = createPostgresDbScope('billing');
 type SessionOptions = {

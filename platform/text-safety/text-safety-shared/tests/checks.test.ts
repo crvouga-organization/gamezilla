@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
-import { containsLink, linkCheck } from '@pkgs/moderation-shared-ts/link-check';
+import {
+  containsLink,
+  linkCheck,
+} from '@platform/text-safety-shared/link-check';
 import {
   censorObscenity,
   obscenityCheck,
-} from '@pkgs/moderation-shared-ts/obscenity-check';
-import { unicodeSafetyCheck } from '@pkgs/moderation-shared-ts/unicode-safety-check';
+} from '@platform/text-safety-shared/obscenity-check';
+import { unicodeSafetyCheck } from '@platform/text-safety-shared/unicode-safety-check';
 
 describe('obscenityCheck', () => {
   const check = obscenityCheck({ id: 'o', version: 1 });

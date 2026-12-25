@@ -1,7 +1,7 @@
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { PieceType } from '@pkgs/chess-board-core-shared-ts/types';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { PieceType } from '@product/chess-board-core-shared/types';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import { Chess } from 'chess.js';
 
 export type PuzzleSide = 'white' | 'black';

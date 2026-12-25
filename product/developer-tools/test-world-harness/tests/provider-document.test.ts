@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   completeProviderSignIn,
   type ProviderHarness,
-} from '@libs/harness-ts/provider-walk';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/test-world-harness/provider-walk';
 import { providerBrowser, providerHarness } from './provider-harness-fixture';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 

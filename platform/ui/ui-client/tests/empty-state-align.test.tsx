@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
+import { EmptyState } from '@platform/ui-client/empty-state';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

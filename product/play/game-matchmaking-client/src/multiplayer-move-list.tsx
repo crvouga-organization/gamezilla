@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   MoveRecord,
   type RecordedMove,
-} from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

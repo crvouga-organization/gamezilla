@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   CLIENT_OPERATION_KINDS,
   SERVER_OPERATION_KINDS,
-} from '@pkgs/db-schema-root-shared-ts/operations';
+} from '@platform/db-schema-shared/operations';
 import { REPO_ROOT } from './toolchain';
 
 export const CLASSIFICATIONS = [

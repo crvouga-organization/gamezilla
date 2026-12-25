@@ -1,19 +1,19 @@
-import { NumberlinkEditor } from '@libs/numberlink-client-ts/numberlink-editor';
-import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
-import { decodeNumberlinkDraft } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   ThemeProvider,
   type UiCue,
   UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-client/theme-context';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { NumberlinkEditor } from '@product/numberlink-client/numberlink-editor';
+import { initialNumberlinkDefinition } from '@product/numberlink-client/numberlink-editor-actions';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
+import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { type ComponentProps, createSignal, flush } from 'solid-js';

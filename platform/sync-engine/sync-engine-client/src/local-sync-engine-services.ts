@@ -1,12 +1,12 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { EngineBlobRuntime } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import {
   createEngineBlobs,
   STAGED_BLOB_TABLES,
-} from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
-import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
-import { createEngineObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
+} from '@platform/sync-engine-snapshots-client/engine-blobs';
+import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
+import { createEngineObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import { attachPushIfConfigured } from './attach-configured-push';
 import {
   type ResolvedLocalSyncEngineOptions,

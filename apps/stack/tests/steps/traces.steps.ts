@@ -1,13 +1,19 @@
 // @io-wall-ok clock timers random
 
 import { expect } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { workerName } from '@libs/infra-shared-ts/wrangler';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createArchiveMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { windowEnding } from '@platform/observability-archive-shared/metric-selector';
+import { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
+import { readCloudflareErrors } from '@platform/observability-cli-shared/cloudflare-errors';
+import { EXPERIENCE_TARGET_METRIC } from '@platform/observability-shared/experience-metrics';
+import { OUTBOX_DRAIN_RUNS_METRIC } from '@platform/observability-shared/outbox-metrics';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import sql from '@platform/sql-shared/sql';
 import {
   appTraceIsReadable,
   requestAppTrace,
-} from '@libs/observability-server-ts/app-trace-probe';
+} from '@product/infra-observability-server/app-trace-probe';
 import {
   backgroundWork,
   newestTrailAgeMs,
@@ -15,16 +21,10 @@ import {
   trailEnvironmentSources,
   trailEnvironments,
   unknownEnvironments,
-} from '@libs/observability-server-ts/trail-probes';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { windowEnding } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
-import { readCloudflareErrors } from '@pkgs/observability-cli-shared-ts/cloudflare-errors';
-import { EXPERIENCE_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/infra-observability-server/trail-probes';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { workerName } from '@product/infra-shared/wrangler';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { eventually, Then } from './define';
 import { type LiveWorld, requireSecret } from './live-world';
 import { postSyncQueries, signInMonitorSession } from './monitor-session';

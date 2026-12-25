@@ -5,21 +5,21 @@ import {
   matchedGameOf,
   pairOf,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   type MultiplayerBoardShown,
   multiplayerBoardShown,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { shownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import type { MultiplayerReviewStep } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
+} from '@product/game-matchmaking-harness/multiplayer-board';
+import { shownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import type { MultiplayerReviewStep } from '@product/game-matchmaking-harness/multiplayer-review';
 import {
   reviewMultiplayerMoves,
   shownBoardPosition,
   shownEarlierPosition,
   shownReviewDescription,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-review';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf, turnGameOf } from './game-world';
 import { victoryMoveAt } from './matched-game';
 import { markReviewing } from './matched-game-review-world';

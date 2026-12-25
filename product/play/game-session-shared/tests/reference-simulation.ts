@@ -1,8 +1,8 @@
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import type {
   SimulationOptions,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 
 export type RaceState = {
   readonly distance: number;

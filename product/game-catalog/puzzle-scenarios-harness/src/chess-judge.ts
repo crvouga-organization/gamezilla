@@ -1,32 +1,32 @@
-import { CHESS_PLAYABLE } from '@libs/chess-root-harness-ts/chess-playable';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { CHESS_PLAYABLE } from '@product/chess-root-harness/chess-playable';
 import type {
   PuzzleMoveAccepted,
   PuzzleMoveJudgement,
-} from '@libs/game-puzzle-shared-ts/puzzle-judge';
+} from '@product/game-puzzle-shared/puzzle-judge';
 import {
   advancePuzzleMove,
   judgePuzzleAction,
-} from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { setupPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { actionsSolvePuzzle } from '@libs/game-puzzle-shared-ts/solved-line';
+} from '@product/game-puzzle-shared/puzzle-judge';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
+import { setupPuzzle } from '@product/game-puzzle-shared/puzzle-setup';
+import { actionsSolvePuzzle } from '@product/game-puzzle-shared/solved-line';
 import {
   anyPick,
   chosen,
   nextPick,
-} from '@libs/game-scenarios-harness-ts/draws';
+} from '@product/game-scenarios-harness/draws';
 import {
   legalSteps,
   menAt,
   written,
-} from '@libs/turn-game-scenarios-harness-ts/chess-men';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@product/turn-game-scenarios-harness/chess-men';
 import fc from 'fast-check';
 import type { Judged, LinePuzzle, Solving } from './chess-lines';
 import { identity, judged, madeLine, startedOn } from './chess-lines';
@@ -77,7 +77,7 @@ export const SHIPPED_JUDGE: ChessJudge = {
 };
 
 const SOLVE_RULES =
-  'specs/chess/solve-chess-rules.feature: every legal solution counts';
+  'product/games/chess/specs/solve-chess-rules.feature: every legal solution counts';
 
 const CONTRACTS: readonly Contract<JudgeAspect>[] = [
   {
@@ -95,7 +95,7 @@ const CONTRACTS: readonly Contract<JudgeAspect>[] = [
     contract:
       'After a right answer the opponent replies as in the line, and the puzzle is solved at its end or by mate.',
     evidence: 'the answers and both positions',
-    basis: `${SOLVE_RULES}; specs/chess/solve-flow.feature`,
+    basis: `${SOLVE_RULES}; product/games/chess/specs/solve-flow.feature`,
     trust: 'proven',
   },
   {
@@ -105,7 +105,7 @@ const CONTRACTS: readonly Contract<JudgeAspect>[] = [
       'The answers that solved a puzzle solve it when they are checked again, and unfinished ones do not.',
     evidence: 'the answers and both results',
     basis:
-      'libs/game-puzzle-shared-ts/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers',
+      'product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers',
     trust: 'provisional',
   },
 ];
@@ -288,7 +288,10 @@ export function chessPuzzleTarget(
     id: `games/chess/puzzle${suffix}`,
     title: 'chess: puzzles judged against an independent chess model',
     domain: 'gameplay',
-    sources: ['libs/game-puzzle-shared-ts', 'libs/chess-puzzle-shared-ts'],
+    sources: [
+      'product/play/game-puzzle-shared',
+      'product/games/chess/chess-puzzle-shared',
+    ],
     mechanisms: ['model-based', 'invariant'],
     simulation:
       'Only the rules of chess and the judge of a puzzle line run. The feed, ratings and storage are left out.',

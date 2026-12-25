@@ -32,7 +32,7 @@ export const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
   unbuild: '`Bun.build` bundles scripts',
   esbuild: '`Bun.build` bundles scripts, Vite (Rolldown) bundles apps',
   sucrase: 'Bun and Oxc transform',
-  rimraf: '`removeTree` from `@pkgs/fs-server-ts/remove-tree`',
+  rimraf: '`removeTree` from `@platform/fs-server/remove-tree`',
   'cross-env': 'Bun runs scripts with inline environment assignments',
   dotenv: 'Bun loads `.env` files; secrets come from `secrets-run.ts`',
   concurrently: 'Turborepo `with` runs tasks side by side',
@@ -50,16 +50,16 @@ export const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
   puppeteer: 'Playwright drives browsers',
   cypress: 'Playwright drives browsers',
   jsdom: 'happy-dom is the DOM',
-  execa: '`@pkgs/os-server-ts` owns process I/O',
-  zx: '`@pkgs/os-server-ts` owns process I/O',
-  shelljs: '`@pkgs/os-server-ts` owns process I/O',
-  'node-fetch': '`@pkgs/http-client-shared-ts` owns HTTP',
-  'cross-fetch': '`@pkgs/http-client-shared-ts` owns HTTP',
-  axios: '`@pkgs/http-client-shared-ts` owns HTTP',
-  got: '`@pkgs/http-client-shared-ts` owns HTTP',
-  glob: '`Bun.Glob` or `@pkgs/glob-match-shared-ts`',
-  'fast-glob': '`Bun.Glob` or `@pkgs/glob-match-shared-ts`',
-  globby: '`Bun.Glob` or `@pkgs/glob-match-shared-ts`',
+  execa: '`@platform/os-server` owns process I/O',
+  zx: '`@platform/os-server` owns process I/O',
+  shelljs: '`@platform/os-server` owns process I/O',
+  'node-fetch': '`@platform/http-client-shared` owns HTTP',
+  'cross-fetch': '`@platform/http-client-shared` owns HTTP',
+  axios: '`@platform/http-client-shared` owns HTTP',
+  got: '`@platform/http-client-shared` owns HTTP',
+  glob: '`Bun.Glob` or `@platform/glob-match-shared`',
+  'fast-glob': '`Bun.Glob` or `@platform/glob-match-shared`',
+  globby: '`Bun.Glob` or `@platform/glob-match-shared`',
   npm: 'Bun installs',
   pnpm: 'Bun installs',
   yarn: 'Bun installs',
@@ -107,7 +107,7 @@ const FORBIDDEN_FILE_NAMES: ReadonlyArray<readonly [RegExp, string]> = [
 const FORBIDDEN_FILE_PREFIXES: readonly string[] = ['.husky/'];
 
 const FILE_EXEMPT_PATHS: ReadonlySet<string> = new Set([
-  'pkgs/bun-test-solid-client-ts/src/babel.config.cjs',
+  'platform/testing/bun-test-solid-client/src/babel.config.cjs',
 ]);
 
 const FORBIDDEN_COMMANDS: Readonly<Record<string, string>> = {
@@ -406,7 +406,7 @@ function miseToolViolations(
     .filter((name) => !(name in APPROVED_MISE_TOOLS))
     .map(
       (name) =>
-        `mise.toml installs ${name}, which is not an approved tool; add it to APPROVED_MISE_TOOLS in libs/tools-harness-ts/scripts/toolchain-policy.ts with its one responsibility`
+        `mise.toml installs ${name}, which is not an approved tool; add it to APPROVED_MISE_TOOLS in platform/build/workspace-cli-harness/scripts/toolchain-policy.ts with its one responsibility`
     );
   const purposes = new Map<string, string>();
   const duplicated = Object.keys(APPROVED_MISE_TOOLS).flatMap((name) => {

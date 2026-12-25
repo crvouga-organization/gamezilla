@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/collab-ui-client-ts#src",
-        "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-semantic-client-ts#src"
+        "@platform/lingui-solid-client#src",
+        "@platform/ui-semantic-client#src",
+        "@product/collab-ui-client#src"
       ]
     }
   }

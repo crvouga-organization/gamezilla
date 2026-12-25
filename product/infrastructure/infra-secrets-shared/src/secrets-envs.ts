@@ -1,4 +1,4 @@
-import { PRODUCTION_ENV_NAMES, SECRETS_ENVS } from '@libs/infra-shared-ts/envs';
+import { PRODUCTION_ENV_NAMES, SECRETS_ENVS } from '@product/infra-shared/envs';
 import { SHARED_SECRETS_ENV } from './shared-secrets';
 
 export type SecretsEnvs = {

@@ -1,8 +1,8 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type {
   TopicMap,
   TopicMapCtx,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 
 function ownerTopics(
   row: Record<string, unknown>,

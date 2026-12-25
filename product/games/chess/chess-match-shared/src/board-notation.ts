@@ -6,14 +6,14 @@ import {
   movePromotion,
   moveTo,
   squareName,
-} from '@pkgs/chess-companion-shared-ts/engine-move-code';
+} from '@product/chess-companion-shared/engine-move-code';
 import {
   hasLegalMove,
   isCapture,
   isLegal,
-} from '@pkgs/chess-companion-shared-ts/engine-moves';
-import { at, PAWN } from '@pkgs/chess-companion-shared-ts/engine-piece';
-import type { EnginePosition } from '@pkgs/chess-companion-shared-ts/engine-position';
+} from '@product/chess-companion-shared/engine-moves';
+import { at, PAWN } from '@product/chess-companion-shared/engine-piece';
+import type { EnginePosition } from '@product/chess-companion-shared/engine-position';
 
 const WHITE_LETTERS = ' PNBRQK';
 const BLACK_LETTERS = ' pnbrqk';

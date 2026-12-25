@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import type { LogEntry } from './types';
 
 export const RoomCacheInvalidated = createMessageNamespace('room-cache')(

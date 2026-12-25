@@ -1,4 +1,4 @@
-import type { UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
+import type { UiCuePort } from '@platform/ui-client/theme-context';
 import { createRackFace } from '../tile-rack/word-drag-face';
 import type { WordTileBoardProps } from './index';
 import type { Contact } from './word-tile-navigation';

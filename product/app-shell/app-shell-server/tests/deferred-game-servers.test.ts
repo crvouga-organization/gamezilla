@@ -1,32 +1,32 @@
 import { expect, test } from 'bun:test';
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { matchSpeedOf } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
-import { createMatchControlCatalog } from '@libs/game-session-server-ts/match-control-catalog';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { flattenSubs } from '@product/app-module-shared/flatten';
+import type { SubServer } from '@product/app-module-shared/server';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
 import {
   APP_ACCOUNT_PRIVACY,
   type AppSubServerDeps,
   appSubServerCore,
-} from '@libs/runtime-server-ts/app-sub-servers-core';
+} from '@product/app-shell-server/app-sub-servers-core';
 import {
   createDeferredGameServers,
   DEFERRED_FOREGROUND_OUTBOX_TYPES,
-} from '@libs/runtime-server-ts/deferred-game-servers';
-import { SHIPPED_MATCH_CONTROLS } from '@libs/runtime-server-ts/shipped-match-controls';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
+} from '@product/app-shell-server/deferred-game-servers';
+import { SHIPPED_MATCH_CONTROLS } from '@product/app-shell-server/shipped-match-controls';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
+import { matchSpeedOf } from '@product/game-matchmaking-shared/profile-match-standings';
+import { createMatchControlCatalog } from '@product/game-session-server/match-control-catalog';
 import {
   spaceRoomJoined,
   spaceRoomMembershipChanged,
-} from '@libs/spaces-shared-ts/space-withdrawal';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import { flattenSubs } from '@libs/sub-shared-ts/flatten';
-import type { SubServer } from '@libs/sub-shared-ts/server';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/spaces-shared/space-withdrawal';
 
 function unavailable(): never {
   throw new Error('room called while comparing game runners');
@@ -135,7 +135,7 @@ test('cold outbox registry and telemetry cover every game consumer lazily withou
   const deferred = createDeferredGameServers(deps, {
     loadModule: async () => {
       moduleLoads += 1;
-      return import('@libs/runtime-server-ts/app-sub-servers');
+      return import('@product/app-shell-server/app-sub-servers');
     },
   });
   const cold = composeSubServers([
@@ -191,7 +191,7 @@ test('lazy deferred game outbox consumers load app-sub-servers only when actuall
   const deferred = createDeferredGameServers(deps, {
     loadModule: async () => {
       moduleLoads += 1;
-      return import('@libs/runtime-server-ts/app-sub-servers');
+      return import('@product/app-shell-server/app-sub-servers');
     },
   });
   const registry = new OutboxConsumerRegistry();
@@ -307,7 +307,7 @@ function createTrackedDeferredRunners() {
     {
       loadModule: async () => {
         moduleLoads += 1;
-        return import('@libs/runtime-server-ts/app-sub-servers');
+        return import('@product/app-shell-server/app-sub-servers');
       },
     }
   );

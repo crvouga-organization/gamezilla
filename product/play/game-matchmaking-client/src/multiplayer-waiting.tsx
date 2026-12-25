@@ -1,15 +1,15 @@
-import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { t } from '@lingui/core/macro';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import type { GameSearchStatItem } from '@pkgs/game-ui-client-ts/game-subject';
-import { MatchSeeker } from '@pkgs/game-ui-client-ts/participants';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
+import type { OpponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import type { GameSearchStatItem } from '@product/game-ui-client/game-subject';
+import { MatchSeeker } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';

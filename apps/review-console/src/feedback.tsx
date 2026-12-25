@@ -6,7 +6,7 @@ import type {
   Library,
   Manifest,
   Step,
-} from '@pkgs/experience-harness-ts/contracts';
+} from '@product/experience-harness/contracts';
 import { useEffect, useState } from 'react';
 import { Badge, Choice, clock, media } from './controls';
 import { copyNote } from './copy';

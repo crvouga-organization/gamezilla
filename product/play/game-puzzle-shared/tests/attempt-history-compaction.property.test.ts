@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import {
   advanceAttemptHistory,
   attemptHistoryActions,
   attemptHistoryStates,
   currentAttemptState,
-} from '@libs/game-puzzle-shared-ts/attempt-history';
+} from '@product/game-puzzle-shared/attempt-history';
 import {
   ATTEMPT_HISTORY_KEYFRAME,
   type AttemptCommand,
   type AttemptHistory,
   decodeAttemptHistory,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/attempt-types';
 import fc from 'fast-check';
 
 const walk: PuzzleContent = {

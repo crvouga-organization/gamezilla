@@ -1,7 +1,7 @@
 // @io-wall-ok platform
 
-import type { MotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
+import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
 
 export function wallWebMotionPreference(): MotionPreferencePort {
   const query = window.matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,5 +1,5 @@
 {
-  "name": "@libs/secrets-shared-ts",
+  "name": "@product/infra-secrets-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,16 +10,16 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/infra-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
@@ -27,7 +27,7 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/api-url.ts": "Secret tooling: resolves the API origin from the secrets environment.",

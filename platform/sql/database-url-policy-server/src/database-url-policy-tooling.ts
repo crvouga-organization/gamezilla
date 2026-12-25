@@ -1,6 +1,6 @@
 // @io-wall-ok environment
-import type { DatabaseUrlPolicyOptions } from '@pkgs/database-url-policy-shared-ts/database-url-policy';
-import { assertNonProdDatabaseUrl } from '@pkgs/database-url-policy-shared-ts/database-url-policy';
+import type { DatabaseUrlPolicyOptions } from '@platform/database-url-policy-shared/database-url-policy';
+import { assertNonProdDatabaseUrl } from '@platform/database-url-policy-shared/database-url-policy';
 
 export type ToolingDatabaseUrlPolicyDeps = {
   readonly repoRoot: string;

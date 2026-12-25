@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   scriptedRandom,
   splitCommittedProposal,
-} from '@libs/game-session-harness-ts/played-rules';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/played-rules';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { arrangePackDraft } from '@libs/game-puzzle-harness-ts/pack-actions';
-import { publishedPackTitles } from '@libs/game-puzzle-harness-ts/pack-observations';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { arrangePackDraft } from '@product/game-puzzle-harness/pack-actions';
+import { publishedPackTitles } from '@product/game-puzzle-harness/pack-observations';
 
 test('pack publication keeps the session snapshot shape stable after an initially empty catalogue', async () => {
   // regression: puzzle-reference-snapshot-shape-changed

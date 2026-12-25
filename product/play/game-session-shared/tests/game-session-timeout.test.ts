@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { expireGameSession } from '@libs/game-session-shared-ts/game-session-play';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { expireGameSession } from '@product/game-session-shared/game-session-play';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
 import { rules } from './reference-game';
 

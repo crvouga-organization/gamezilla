@@ -2,7 +2,7 @@ import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import {
   adPrivacyRefresh,
   registerAdPrivacyRefresh,
-} from '@libs/app-root-client-ts/ad-privacy';
+} from '@product/app-root-client/ad-privacy';
 import { createEffect, createRoot, flush } from 'solid-js';
 
 afterEach(() => {

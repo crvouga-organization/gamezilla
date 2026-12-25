@@ -119,7 +119,7 @@ export async function recover(options: RecoveryOptions): Promise<Recovery> {
 async function main(): Promise<void> {
   requireReleaseWorkflow(process.env);
   const envFile = new URL(
-    '../../infra-shared-ts/tofu/envs/prd.tfvars.json',
+    '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url
   );
   const { workerName, healthUrls } = productTargets(

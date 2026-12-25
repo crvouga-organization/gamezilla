@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
+import { reconcileStripeOffer } from '@platform/payments-stripe-shared/offer-reconcile';
 
 const offer: SubscriptionOffer = {
   product: {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
-import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
+import { checkObjectiveSpec } from '@platform/openslo-shared/check';
+import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import type { DeliveryFaults } from './openslo/delivery-product';
 import { deliveryMeasures, NOW_MS } from './openslo/delivery-product';
 

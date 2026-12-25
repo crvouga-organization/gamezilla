@@ -1,4 +1,4 @@
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
 
 type BillingPages<W> = {
   showPlans: (w: W) => Promise<void>;

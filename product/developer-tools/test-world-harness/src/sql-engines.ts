@@ -1,5 +1,5 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HarnessCheckpointSqlFormat } from '@pkgs/harness-console-shared-ts/checkpoint';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HarnessCheckpointSqlFormat } from '@platform/test-console-shared/checkpoint';
 import { createSlot } from './process-state';
 import type { HarnessSqlBackend } from './sql-backend';
 import {

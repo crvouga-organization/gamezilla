@@ -1,5 +1,5 @@
 {
-  "name": "@libs/app-config-shared-ts",
+  "name": "@product/app-config-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,27 +10,27 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/auth-shared-ts": "workspace:*",
-    "@libs/product-identity-shared-ts": "workspace:*",
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/db-schema-root-shared-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/pubsub-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*"
   },
   "devDependencies": {
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/live-client-bundle-guard.ts": "Reads the build environment for the live bundle guard at its call site.",

@@ -7,7 +7,7 @@ import {
 import type { DbcFinding } from './dbc-rules';
 import { walkAst } from './p10-walk';
 
-const ASSERT_PKG_PREFIX = 'pkgs/assert-root-shared-ts/';
+const ASSERT_PKG_PREFIX = 'platform/std/assert-shared/';
 
 export function bodyMutatesThis(body: ts.Block): boolean {
   let mutates = false;

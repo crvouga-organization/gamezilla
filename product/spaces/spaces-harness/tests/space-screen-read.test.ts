@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   type SpaceScreen,
   spaceScreenOf,
-} from '@libs/spaces-harness-ts/space-screen-read';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-screen-read';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { fakeProductHarness } from './fake-product-harness';
 
 function screenHarness(handles: readonly string[]): ProductHarness {

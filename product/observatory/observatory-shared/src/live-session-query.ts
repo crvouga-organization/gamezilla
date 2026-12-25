@@ -1,5 +1,5 @@
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { MAX_RESULT_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { MAX_RESULT_BYTES } from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { liveSessionIdSchema, OBSERVATORY_TOPIC } from './live-session';
 import { onlineNowEntrySchema } from './online-now-query';

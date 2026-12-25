@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SettingsIcon } from '@pkgs/ui-root-client-ts/icons';
+import { SettingsIcon } from '@platform/ui-client/icons';
 import {
   bodyNeedsSafeBottom,
   bodyScrolledPastTop,
@@ -11,11 +11,11 @@ import {
   partitionScreenBaseActions,
   screenBaseActionIntent,
   splitBreadcrumbTrail,
-} from '@pkgs/ui-root-client-ts/screen-base-logic';
+} from '@platform/ui-client/screen-base-logic';
 import type {
   ScreenBaseAction,
   ScreenBaseBreadcrumb,
-} from '@pkgs/ui-root-client-ts/screen-base-types';
+} from '@platform/ui-client/screen-base-types';
 
 const noop = (): void => {};
 

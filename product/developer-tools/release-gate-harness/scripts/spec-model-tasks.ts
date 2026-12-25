@@ -1,5 +1,5 @@
-import { contextSpecPath } from '@pkgs/conformance-server-ts/spec-locations';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
+import { contextSpecPath } from '@platform/conformance-server/spec-locations';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
 import { formatPhaseArg, parsePhaseArg } from './model-phase';
 import {
   MAX_MODEL_PARTS,

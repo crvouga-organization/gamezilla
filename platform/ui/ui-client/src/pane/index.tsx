@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { RadiusToken } from '@pkgs/ui-root-shared-ts/token-names';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
+import type { RadiusToken } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import {
   type RegionKind,

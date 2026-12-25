@@ -1,4 +1,4 @@
-import { hasHeldPiece } from '@pkgs/chess-board-root-client-ts/testing';
+import { hasHeldPiece } from '@product/chess-board-client/testing';
 import { Chess } from 'chess.js';
 import type { BoardWorld } from './board-world';
 import type { PairApp } from './pair-world';

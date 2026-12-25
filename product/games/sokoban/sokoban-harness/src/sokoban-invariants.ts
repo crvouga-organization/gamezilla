@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import { playedPosition, shownPlay } from './sokoban-play';
 import { screensOf } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
@@ -9,7 +9,7 @@ export const SAVED_SOKOBAN: SystemInvariant<SokobanHarness> = {
   contract:
     'Once progress is saved, the visible moves and pushes agree with the saved position and each push counts as one move.',
   basis:
-    'specs/sokoban/move-and-push.feature and specs/sokoban/undo-and-redo-moves.feature',
+    'product/games/sokoban/specs/move-and-push.feature and product/games/sokoban/specs/undo-and-redo-moves.feature',
   evidence:
     'the attempt id, its saved position and the move and push counters on the board',
   scope: 'each open, saved Sokoban board',

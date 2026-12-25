@@ -1,5 +1,5 @@
-import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
-import type { WorkerPrograms } from '@pkgs/browser-model-harness-ts/browser-workers';
+import type { BrowserThread } from '@platform/browser-model-harness/browser-thread';
+import type { WorkerPrograms } from '@platform/browser-model-harness/browser-workers';
 import type { ProductScripts } from './product-scripts';
 
 const MOST_SPARE = 8;

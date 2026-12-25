@@ -1,8 +1,8 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/billing-stripe-harness-ts/src/**/*.{ts,tsx}",
-    "**/pkgs/billing-stripe-harness-ts/tests/offer-reconcile.test.ts",
-    "**/pkgs/billing-stripe-harness-ts/tests/stripe-subscription.contract.test.ts",
-    "**/pkgs/billing-stripe-harness-ts/tests/stripe-subscription.test.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/payments/payments-stripe-harness/src/**/*.{ts,tsx}",
+    "**/platform/payments/payments-stripe-harness/tests/offer-reconcile.test.ts",
+    "**/platform/payments/payments-stripe-harness/tests/stripe-subscription.contract.test.ts",
+    "**/platform/payments/payments-stripe-harness/tests/stripe-subscription.test.ts"
   ]
 }

@@ -1,6 +1,6 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
+import type { DebugBuffer } from '@product/feedback-shared/debug-buffer';
 
 const CONTROL =
   'button, a, summary, select, input, textarea, [contenteditable], [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { UserObservatory } from '@product/observatory-server/user-observatory';
 import { observatoryFixture } from './observatory-fixture';
 
 const BROWSING = { place: 'spaces', activity: 'browsing', game: null } as const;

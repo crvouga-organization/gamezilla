@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import { watchLiveSession } from '@libs/observatory-shared-ts/observatory-operations';
-import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
-import { MUTATION_ACTIONS } from '@libs/permissions-shared-ts/mutation-actions';
+import { liveSession } from '@product/observatory-shared/live-session-query';
+import { watchLiveSession } from '@product/observatory-shared/observatory-operations';
+import { onlineNow } from '@product/observatory-shared/online-now-query';
+import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 import {
   type AppPermission,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import { type Caller, engineSlot } from './observatory-engine';
 
 const slot = engineSlot();

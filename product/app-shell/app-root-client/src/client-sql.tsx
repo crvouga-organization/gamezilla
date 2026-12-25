@@ -1,7 +1,7 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { NotebookStoreProvider } from '@pkgs/harness-console-client-ts/notebook-store-context';
-import { SqlNotebookPane } from '@pkgs/harness-console-client-ts/sql-notebook-pane';
-import { useSqlClient } from '@pkgs/sql-client-root-client-ts/solid';
+import { useSqlClient } from '@platform/sql-context-client/solid';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { NotebookStoreProvider } from '@product/test-console-client/notebook-store-context';
+import { SqlNotebookPane } from '@product/test-console-client/sql-notebook-pane';
 import type { JSX } from '@solidjs/web';
 import { ClientSqlScreenView } from './client-sql-screen-view';
 

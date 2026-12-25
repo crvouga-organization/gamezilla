@@ -1,14 +1,14 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
-import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
-import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
-import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { PlayfieldKind } from '@platform/turn-game-shared/game-frame';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
 import type {
   BotDifficulty,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/turn-game-shared/game-rules';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import type { CompanionFacts } from '@product/game-companion-shared/companion-session';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import type { PlayMode } from '@product/game-session-shared/game-session-state';
+import type { SessionPosition } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import type { CompanionReview } from './companion-review-view';
 import type { FrameReviewHandlers } from './game-frame-moves-view';

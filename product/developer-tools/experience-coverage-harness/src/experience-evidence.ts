@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import {
   type ScreenReport,
   screenReport,
-} from '@pkgs/experience-harness-ts/screen-report';
+} from '@product/experience-harness/screen-report';
 import type { Observation } from './experience-capture';
 import {
   DOM_ELEMENT_BUDGET,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { NIGHTLY_GATE_JOBS } from './verify-nightly-verdict';
 import { NIGHTLY_JOB_MINUTES, NIGHTLY_SUITES } from './verify-profile';
 import { ROOT, workflow } from './verify-workflow-fixture';
@@ -22,7 +22,7 @@ function expectSuiteJob(suite: string, config: SuiteShape): void {
     'job.steps!.find( (step) => step.name === `verify-nightly:${suite}` )'
   );
   expect(run.run).toContain(
-    `libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:${suite}`
+    `platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:${suite}`
   );
   expect(Number(run['timeout-minutes']) * 60).toBeGreaterThan(
     config.deadlineSeconds

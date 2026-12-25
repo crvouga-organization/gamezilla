@@ -1,8 +1,8 @@
 // @io-wall-ok clock
 import { expect, spyOn, test } from 'bun:test';
-import { PongLiveRally } from '@libs/pong-client-ts/pong-live-rally.example';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import { PongLiveRally } from '@product/pong-client/pong-live-rally.example';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

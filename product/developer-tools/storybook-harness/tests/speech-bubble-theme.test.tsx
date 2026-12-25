@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
+import { SpeechBubble } from '@platform/ui-client/speech-bubble';
 import { cleanup } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

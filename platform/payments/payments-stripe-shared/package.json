@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/billing-stripe-shared-ts",
+  "name": "@platform/payments-stripe-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,13 +10,13 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/billing-root-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/payments-shared": "workspace:*",
     "stripe": "catalog:"
   },
   "devDependencies": {
@@ -24,6 +24,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

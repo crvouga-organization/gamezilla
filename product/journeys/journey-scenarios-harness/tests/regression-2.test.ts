@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { regressionSuite } from '@pkgs/regression-testing-harness-ts/regression-suite';
+import { regressionSuite } from '@platform/regression-testing-harness/regression-suite';
 import { journeyTargets } from '../src/targets';
 import { lookWhenEveryStepWasPossible } from './defect-checks';
 

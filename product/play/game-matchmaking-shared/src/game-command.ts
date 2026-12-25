@@ -1,17 +1,17 @@
-import { requireInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { readSpaceMembership } from '@libs/spaces-shared-ts/stored-space-presence';
 import type {
   MutationCtx,
   MutationDb,
   MutationReadAheadAuth,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import {
   requireTurnGames,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
 import {
   MultiplayerGameRepository,

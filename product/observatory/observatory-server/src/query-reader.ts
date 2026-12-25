@@ -1,6 +1,6 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import type { SessionReader } from './live-session-reads';
 
 export function readerOf(ctx: QueryCtx): SessionReader {

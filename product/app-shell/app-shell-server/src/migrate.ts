@@ -3,35 +3,35 @@
 
 import { hostname } from 'node:os';
 import { join } from 'node:path';
-import { assertNonProdDatabaseUrlForTooling } from '@libs/db-server-ts/database-url-policy-tooling';
-import { readDevVarsDatabaseUrl } from '@libs/db-server-ts/dev-vars';
-import { fetchSecret } from '@libs/db-server-ts/secret-io';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
-import { seedStarterContent } from '@libs/game-puzzle-shared-ts/starter-content';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { PRODUCTION_ENV_NAMES, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
-import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { createScriptSecretStore } from '@platform/secret-store-shared/create-script-secret-store';
+import { resolveSecretsScope } from '@platform/secrets-config-server/secrets-scope';
 import {
   createPgPool,
   openPgClient,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import { pingPostgres } from '@pkgs/sql-client-postgres-server-ts/ping';
-import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runWithSqlSavepoint } from '@pkgs/sql-client-root-shared-ts/statements';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/sql-client-postgres-server/connect';
+import { pingPostgres } from '@platform/sql-client-postgres-server/ping';
+import { postgresRejectsStartupSearchPathOption } from '@platform/sql-client-postgres-shared/session-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
+import sql from '@platform/sql-shared/sql';
+import { prepareTurnGames } from '@platform/turn-game-shared/game-rules';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
+import { assertNonProdDatabaseUrlForTooling } from '@product/infra-database-server/database-url-policy-tooling';
+import { readDevVarsDatabaseUrl } from '@product/infra-database-server/dev-vars';
+import { fetchSecret } from '@product/infra-database-server/secret-io';
+import { isProductionEnv } from '@product/infra-shared/env-file';
+import { PRODUCTION_ENV_NAMES, secretsEnv } from '@product/infra-shared/envs';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { migrationDeadline, remainingMigrationMs } from './index-deadline';
 import {
   disconnectAfterFailure,
@@ -49,7 +49,7 @@ import {
 import { type ClaimOutcome, claimDataRelease } from './release-order';
 import { seedBuiltInPacks } from './seed-built-in-packs';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const configStore = createRepoTreeObjectStore({ rootDir: REPO_ROOT });
 const now = wallClock.now;
 const timers = wallTimers;

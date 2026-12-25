@@ -1,12 +1,12 @@
-import { isArenaResignation } from '@libs/game-session-shared-ts/arena-fixture';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { isArenaResignation } from '@product/game-session-shared/arena-fixture';
 import {
   type GameSession,
   gameSessionAwaitingSetup,
   gameSessionPersonSide,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/game-session-shared/game-session-state';
+import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { framePlays } from './session-screen-view';
 import {
   followsSessionResult,

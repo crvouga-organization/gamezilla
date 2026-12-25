@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   nativeSsoCallbackUrl,
   oauthClientCallbackUrl,
-} from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
+} from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
 
 const SCHEME = 'myapp';
 

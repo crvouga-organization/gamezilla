@@ -1,22 +1,22 @@
-import type { Commentary } from '@pkgs/game-companion-client-ts/guidance';
+import type {
+  GameOptionGroup,
+  GameOutlineStep,
+} from '@platform/turn-game-shared/game-frame';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import type { PortraitPurpose } from '@platform/ui-semantic-client/semantic-identity';
+import type { Commentary } from '@product/game-companion-client/guidance';
 import type {
   NextActor,
   TurnOperation,
-} from '@pkgs/game-ui-client-ts/game-command';
+} from '@product/game-ui-client/game-command';
 import type {
   GamePlayerState,
   GameSeatStat,
   Participant,
-} from '@pkgs/game-ui-client-ts/participants';
-import type {
-  GameOptionGroup,
-  GameOutlineStep,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  BotDifficulty,
-  GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import type { FrameStartReason } from './game-frame-start-reason';
 

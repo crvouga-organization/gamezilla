@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/async-root-shared-ts#src",
-        "@pkgs/solid-context-client-ts#src"
+        "@platform/async-shared#src",
+        "@platform/solid-context-client#src"
       ]
     }
   }

@@ -5,31 +5,33 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/specs/conformance.yaml",
-        "$TURBO_ROOT$/specs/*/*.dmn"
+        "$TURBO_ROOT$/product/developer-tools/specs/conformance.yaml",
+        "$TURBO_ROOT$/product/*/specs/*.dmn",
+        "$TURBO_ROOT$/product/games/*/specs/*.dmn",
+        "$TURBO_ROOT$/platform/*/specs/*.dmn"
       ]
     },
     "src": {
       "dependsOn": [
-        "@libs/auth-client-ts#src",
-        "@libs/auth-shared-ts#src",
-        "@libs/permissions-client-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/auth-root-shared-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/dmn-shared-ts#src",
-        "@pkgs/permissions-shared-ts#src",
-        "@pkgs/secure-storage-root-client-ts#src",
-        "@pkgs/secure-storage-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-client-ts#src",
-        "@pkgs/sync-engine-harness-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/uuid-client-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/dmn-shared#src",
+        "@platform/policy-shared#src",
+        "@platform/secure-storage-client#src",
+        "@platform/secure-storage-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-harness#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-client#src",
+        "@platform/uuid-shared#src",
+        "@product/auth-client#src",
+        "@product/auth-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src"
       ]
     }
   }

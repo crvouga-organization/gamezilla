@@ -5,7 +5,7 @@ import {
   keyMoments,
   type MoveVerdict,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 
 function makeVerdict(overrides: Partial<MoveVerdict> = {}): MoveVerdict {
   return {

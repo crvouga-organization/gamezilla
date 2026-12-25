@@ -1,12 +1,12 @@
-import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleStatusKind } from '@product/game-puzzle-shared/status-kind';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

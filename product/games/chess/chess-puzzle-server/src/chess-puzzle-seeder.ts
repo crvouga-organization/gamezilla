@@ -1,22 +1,22 @@
 import { join } from 'node:path';
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { puzzleCatalogueChannels } from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
   type CatalogueLoadProgress,
   readCatalogueLoadProgress,
   recordCatalogueLoadProgress,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-progress';
-import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/puzzle-import-shared/catalogue-load-progress';
 import type { Cli } from './cli';
 import { parseCli } from './cli';
 import { PuzzleSnapshotIndexDeferral } from './defer-indexes';
@@ -32,7 +32,7 @@ import type { ResolvedSource } from './streaming';
 import { PuzzleArchiveCache } from './streaming';
 import { resolveToolingDatabaseUrl } from './tooling-database-url';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../../..');
 
 type StreamContext = {
   cli: Cli;

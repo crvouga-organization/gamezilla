@@ -4,11 +4,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   ARTIFACT_ORIGIN,
   artifactProtection,
-} from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+} from '@product/app-shell-vite-server/artifact-protection';
 import { build } from 'vite';
 
 type Provenance = {
@@ -52,7 +52,7 @@ test('minified builds retain origin, suppress indexing and describe emitted byte
     root: fileURLToPath(
       new URL(
         '.',
-        import.meta.resolve('@pkgs/tailwind-shared-ts/testing/document')
+        import.meta.resolve('@platform/tailwind-shared/testing/document')
       )
     ),
     configFile: false,

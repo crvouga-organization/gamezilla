@@ -1,12 +1,12 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { useMoveGradeLabel } from '@pkgs/game-ui-client-ts/move-strip';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type {
   MoveGrade,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/turn-game-shared/game-companion';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { useMoveGradeLabel } from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
 import styles from './evaluation-graph.module.css';

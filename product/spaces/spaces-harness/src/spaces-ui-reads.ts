@@ -1,11 +1,14 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { actorHtml, bringToFront } from '@libs/harness-ts/observations';
-import { otherDevice } from '@libs/harness-ts/other-device';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import {
+  actorHtml,
+  bringToFront,
+} from '@product/test-world-harness/observations';
+import { otherDevice } from '@product/test-world-harness/other-device';
 
 async function frontUi(s: ProductHarness, actorId: string) {
   await bringToFront(s, actorId);

@@ -1,9 +1,9 @@
-import { installPingAutoResponse } from '@pkgs/room-adapter-durable-object-server-ts/ping-auto-response';
+import { installPingAutoResponse } from '@platform/room-adapter-durable-object-server/ping-auto-response';
 import type {
   DurableObjectClass,
   DurableObjectInstance,
   DurableObjectInstanceState,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/types';
 
 export type {
   DurableObjectClass,

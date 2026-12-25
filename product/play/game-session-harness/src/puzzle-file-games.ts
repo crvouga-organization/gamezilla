@@ -1,8 +1,15 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { type OpenHarness, openHarness } from '@libs/harness-ts/open-harness';
-import { PUZZLE_CATALOGUE_PATH } from '@libs/observatory-shared-ts/observatory-routes';
+import { PUZZLE_CATALOGUE_PATH } from '@product/observatory-shared/observatory-routes';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  type OpenHarness,
+  openHarness,
+} from '@product/test-world-harness/open-harness';
 import { joinPuzzleTeam, puzzleTeamOf } from './catalogue-load';
 import { gameSystem } from './game-system';
 import type { HarnessGame } from './harness-game';

@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process
 import { writeFileSync } from 'node:fs';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { assertEvolvable } from '@pkgs/db-schema-root-shared-ts/schema-evolution';
+import { assertEvolvable } from '@platform/db-schema-shared/schema-evolution';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 import {
   readSnapshotFile,
   SNAPSHOT_PATH,

@@ -9,9 +9,9 @@ import {
   workspaceCategory,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { isComponentPackage } from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { isComponentPackage } from '@product/ui-quality-shared/component-packages';
 import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
 import { visualScenarios } from '../storybook/scenarios';
@@ -41,7 +41,7 @@ import {
 } from './storybook-source';
 
 const root = slashPath(findWorkspaceRoot(import.meta.dirname));
-const harness = 'pkgs/ui-root-harness-ts/';
+const harness = 'product/developer-tools/storybook-harness/';
 const workspaces = readWorkspaces(root);
 const ownerOf = workspaceOwner(workspaces, root);
 const libraryFiles = workspaces
@@ -105,18 +105,18 @@ const indexedStories = indexedStoryEntries(
 const errors = manifestErrors(resolve(root, harness, '.cache/storybook'));
 const edges = new Map<string, Set<string>>();
 const privateSourceOwners = [
-  'pkgs/ui-root-client-ts',
-  'pkgs/game-ui-client-ts',
-  'pkgs/game-board-ui-client-ts',
-  'pkgs/space-ui-client-ts',
+  'platform/ui/ui-client',
+  'product/play/game-ui-client',
+  'product/play/game-board-ui-client',
+  'product/spaces/space-ui-client',
 ].map((path) => ownerOf(path));
 const singleEntryOwners = [
-  '@pkgs/ui-root-client-ts',
-  '@pkgs/ui-catalog-client-ts',
-  '@pkgs/ui-devtools-client-ts',
-  '@pkgs/chess-board-root-client-ts',
-  '@pkgs/collab-ui-client-ts',
-  '@pkgs/feedback-client-ts',
+  '@platform/ui-client',
+  '@platform/ui-catalog-client',
+  '@platform/ui-devtools-client',
+  '@product/chess-board-client',
+  '@product/collab-ui-client',
+  '@product/feedback-client',
 ];
 
 for (const ref of references) {

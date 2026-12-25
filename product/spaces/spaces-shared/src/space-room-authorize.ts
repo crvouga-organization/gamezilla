@@ -1,17 +1,17 @@
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { isMessageEnvelope } from '@platform/message-shared/message';
 import {
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
-} from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/room-shared/builtin';
 import {
   ROOM_SERVICE_GRANT,
   ROOM_SERVICE_IDENTITY,
-} from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomCommand } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/service-identity';
+import type { RoomCommand } from '@platform/room-shared/types';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameDefinition } from './game';
 import { gameModules } from './game-modules';
 import {

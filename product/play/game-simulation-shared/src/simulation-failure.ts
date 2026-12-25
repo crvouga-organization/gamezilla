@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
 import type {
   BotDifficulty,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type {
   SimulationInput,
   SimulationOptions,
   SimulationSnapshot,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 
 export type SimulationReproduction<S, I> = {
   readonly options: SimulationOptions;

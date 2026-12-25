@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { LookupIdentityResolver } from '@pkgs/observability-root-shared-ts/identity-resolver';
+import { LookupIdentityResolver } from '@platform/observability-shared/identity-resolver';
 
 describe('operator query sources', () => {
   test('identity lookup normalizes facts and returns only durable user ids', async () => {

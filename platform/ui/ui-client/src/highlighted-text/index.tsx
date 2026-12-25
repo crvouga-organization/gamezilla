@@ -1,5 +1,5 @@
-import type { MatchRange } from '@pkgs/ui-root-shared-ts/fuzzy-match';
-import { mergeRanges } from '@pkgs/ui-root-shared-ts/fuzzy-match';
+import type { MatchRange } from '@platform/ui-shared/fuzzy-match';
+import { mergeRanges } from '@platform/ui-shared/fuzzy-match';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { TextRole } from '../text/index';

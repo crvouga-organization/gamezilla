@@ -1,4 +1,4 @@
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
 export type HarnessFaultOptions = {
   readonly latencyMeanMs: number;

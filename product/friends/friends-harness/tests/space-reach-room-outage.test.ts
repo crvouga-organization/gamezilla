@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import {
   cutRoomConnection,
   restoreRoomConnection,
-} from '@libs/spaces-harness-ts/space-unreachable';
+} from '@product/spaces-harness/space-unreachable';
 import {
   activeSpaceVisible,
   spaceUnreachableShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openHarness } from './open-friends-harness';
 
 const OUTAGE_MS = 45_000;

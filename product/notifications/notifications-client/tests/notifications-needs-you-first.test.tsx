@@ -1,17 +1,17 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { NotificationsScreenView } from '@libs/notifications-client-ts/notifications-screen-view';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import type {
   Notification,
   NotificationSection,
-} from '@libs/notifications-shared-ts/notification';
-import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/notifications-shared/notification';
+import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notifications-sections';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 

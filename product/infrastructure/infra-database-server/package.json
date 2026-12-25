@@ -1,5 +1,5 @@
 {
-  "name": "@libs/db-server-ts",
+  "name": "@product/infra-database-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/db-shared-ts": "workspace:*",
-    "@pkgs/database-url-policy-server-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/logger-shared-ts": "workspace:*",
-    "@pkgs/sql-client-postgres-server-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*"
+    "@platform/database-url-policy-server": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@product/infra-storage-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",

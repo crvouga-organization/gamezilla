@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { resignation } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given } from '@libs/harness-ts/define';
+import { resignation } from '@product/game-matchmaking-harness/matched-game-world';
+import { Given } from '@product/test-world-harness/define';
 import { firstMoves, pairedAt } from './matched-game';
 import { deviceOffline } from './matched-game-connection';
 

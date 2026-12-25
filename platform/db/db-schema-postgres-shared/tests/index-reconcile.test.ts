@@ -1,24 +1,24 @@
 import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { readPostgresCatalogForTables } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { isLockTimeoutError } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createRecordingPostgresClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
+import { present } from '@platform/assert-shared/present';
+import { readPostgresCatalogForTables } from '@platform/db-schema-postgres-shared/catalog';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { isLockTimeoutError } from '@platform/db-schema-postgres-shared/locked-table-phase';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createRecordingPostgresClient } from '@platform/db-schema-shared/fake-sql-client';
 import {
   fingerprintForIndexDef,
   indexFingerprintName,
-} from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+} from '@platform/db-schema-shared/index-fingerprint';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type {
   IntrospectedCatalog,
   IntrospectedTable,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { notesDatabase } from './notes-database';
 
 const notesTable: IntrospectedTable = {

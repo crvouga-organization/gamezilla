@@ -1,7 +1,7 @@
 import {
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
-} from '@libs/sub-shared-ts/room-schema';
+} from '@product/app-module-shared/room-schema';
 
 export type SpaceRoomWebSocketUrlArgs = {
   apiUrl: string;

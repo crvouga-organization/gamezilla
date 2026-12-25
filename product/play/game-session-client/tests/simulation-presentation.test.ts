@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { SimulationPresentation } from '@libs/game-session-client-ts/simulation-presentation-session';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { SimulationPresentation } from '@product/game-session-client/simulation-presentation-session';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import { connectRaceCourt } from './race-court';
 import { raceGame } from './reference-race-game';
 

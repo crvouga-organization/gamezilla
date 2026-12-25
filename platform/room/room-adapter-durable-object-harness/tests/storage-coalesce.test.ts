@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import {
   DurableObjectRoomStorage,
   isFlushableRoomStorage,
-} from '@pkgs/room-adapter-durable-object-shared-ts/storage';
+} from '@platform/room-adapter-durable-object-shared/storage';
 import {
   eventKey,
   roomDoKeyNs,
-} from '@pkgs/room-adapter-durable-object-shared-ts/storage-keys';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-adapter-durable-object-shared/storage-keys';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import {
   type LogEntry,
   ROOM_ERROR_TYPE,
   type RoomEvent,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import { MemoryKv } from './memory-kv';
 
 type EventType = RoomEvent['type'];

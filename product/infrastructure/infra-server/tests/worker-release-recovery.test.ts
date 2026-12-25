@@ -3,7 +3,7 @@ import {
   goLive,
   type ReleasePorts,
   type WranglerResult,
-} from '@libs/infra-server-ts/worker-release';
+} from '@product/infra-server/worker-release';
 
 const PREVIOUS = '228f6e90-36b0-4e69-994e-c4e3e95309a4';
 const NEXT = '5ed62ede-8b9b-4ee4-8919-e0dcec244e49';

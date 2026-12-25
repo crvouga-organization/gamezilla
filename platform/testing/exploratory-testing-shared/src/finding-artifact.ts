@@ -1,12 +1,12 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
 import {
   REPLAY_VERSION,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
 import type { FindingKind } from './classify';
 import type { ExploratoryFinding } from './exploratory-finding';

@@ -1,37 +1,36 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
-import { matchPresence } from '@libs/game-matchmaking-shared-ts/match-presence';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useKv } from '@platform/kv-client/solid';
+import type { Message } from '@platform/message-shared/message';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { RoomClient } from '@platform/room-client/room-client';
+import { createRoomConnectionKey } from '@platform/room-client/room-connection-key';
+import { createRoomSnapshot } from '@platform/room-client/room-signals';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import type { RoomState } from '@platform/room-shared/types';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useCreateId, useRandom } from '@platform/uuid-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
+import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
+import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,
   matchRoomModule,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { SubmitMatchSimulationInput } from '@libs/game-session-shared-ts/simulation-match-input';
+} from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchSimulationInput } from '@product/game-session-shared/simulation-match-input';
 import {
   RequestSimulationSnapshot,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { useCreateRoomTransport } from '@libs/spaces-client-ts/room-transport-factory';
+} from '@product/game-simulation-shared/simulation-messages';
+import { useCreateRoomTransport } from '@product/spaces-client/room-transport-factory';
 import {
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
-} from '@libs/spaces-client-ts/space-room-context';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useKv } from '@pkgs/kv-root-client-ts/solid';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { createRoomConnectionKey } from '@pkgs/room-root-client-ts/room-connection-key';
-import { createRoomSnapshot } from '@pkgs/room-root-client-ts/room-signals';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-
-import { useCreateId, useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/space-room-context';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export type MatchRoomClient = RoomClient<RoomState, Message, Message, string>;

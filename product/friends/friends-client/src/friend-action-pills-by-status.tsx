@@ -1,6 +1,6 @@
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
-import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { renderFriendActionPillsForStatus } from './friend-action-status-renderers';

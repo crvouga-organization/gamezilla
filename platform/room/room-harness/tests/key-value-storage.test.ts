@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   committedSegmentKeyword,
   keyValueRoomClientKeywords,
-} from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import { AddOne, TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import { COMMITTED_LOG_SEGMENT_SIZE } from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import { AddOne, TallyChanged } from '@platform/room-harness/game-room';
+import { COMMITTED_LOG_SEGMENT_SIZE } from '@platform/room-shared/segmented-committed-log';
+import type { LogEntry } from '@platform/room-shared/types';
 
 function entry(seq: number): LogEntry {
   return { seq, event: TallyChanged({ by: seq }), ts: seq };

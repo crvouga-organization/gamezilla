@@ -1,9 +1,9 @@
 import { mock, spyOn } from 'bun:test';
-import type { createServer } from '@libs/app-root-server-ts/create-server';
-import { setOutboxConsumerRegistry } from '@libs/app-root-server-ts/outbox-drain';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { createServer } from '@product/app-root-server/create-server';
+import { setOutboxConsumerRegistry } from '@product/app-root-server/outbox-drain';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
@@ -28,7 +28,7 @@ const db: SqlClient = {
     throw new Error('unexpected prepared statement');
   },
 };
-await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
+await mock.module('@product/app-root-server/open-request-db-postgres', () => ({
   openRequestDb: async () => {
     handoff.opened++;
     if (!handoff.active) handoff.openedOutside++;
@@ -43,13 +43,13 @@ await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
     };
   },
 }));
-await mock.module('@libs/app-root-server-ts/object-store', () => ({
+await mock.module('@product/app-root-server/object-store', () => ({
   createApiObjectStore: async () => {
     counts.objectStores++;
     return {};
   },
 }));
-await mock.module('@libs/app-root-server-ts/create-server', () => ({
+await mock.module('@product/app-root-server/create-server', () => ({
   createServer: async (
     _env: unknown,
     args: Parameters<typeof createServer>[1]
@@ -60,7 +60,7 @@ await mock.module('@libs/app-root-server-ts/create-server', () => ({
   },
 }));
 const archive = new ObjectStoreImplInMemory();
-await mock.module('@libs/app-root-server-ts/telemetry-archive-store', () => ({
+await mock.module('@product/app-root-server/telemetry-archive-store', () => ({
   missingTelemetryArchiveSettings: () => [],
   telemetryArchiveStore: () => archive,
 }));
@@ -90,7 +90,7 @@ const hubNamespace = {
     },
   }),
 };
-const { default: worker } = await import('@apps/product-api-ts/worker');
+const { default: worker } = await import('@apps/api/worker');
 const background: Promise<unknown>[] = [];
 const ctx = {
   waitUntil: (work: Promise<unknown>) => {

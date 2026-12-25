@@ -1,14 +1,14 @@
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { isHiddenFromAt } from '@platform/a11y-shared/visibility';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorPage,
   keyboardElement,
   pressTab,
-} from '@libs/harness-ts/actor-page';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { isHiddenFromAt } from '@pkgs/a11y-shared-ts/visibility';
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
+} from '@product/test-world-harness/actor-page';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readPuzzleBoardProbe } from './chess-puzzle-solve-ui';
 
 const MAX_ARROWS = 16;

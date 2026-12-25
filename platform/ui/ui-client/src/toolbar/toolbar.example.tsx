@@ -1,9 +1,9 @@
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { PlayIcon, PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { Toolbar } from '@pkgs/ui-root-client-ts/toolbar';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { PlayIcon, PlusIcon } from '@platform/ui-client/icons';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
+import { Toolbar } from '@platform/ui-client/toolbar';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   downloadArtifact,
   githubArtifactsApi,
@@ -297,8 +297,8 @@ async function downloadRunSummaries(runId: string): Promise<string[]> {
 }
 
 const USAGE = [
-  'usage: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun run libs/tools-harness-ts/scripts/verify-task-costs.ts --harvest <Verify run id>',
-  '       bun run libs/tools-harness-ts/scripts/verify-task-costs.ts --write-costs <turbo run summary.json>…',
+  'usage: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bun run platform/build/workspace-cli-harness/scripts/verify-task-costs.ts --harvest <Verify run id>',
+  '       bun run platform/build/workspace-cli-harness/scripts/verify-task-costs.ts --write-costs <turbo run summary.json>…',
   'Set VERIFY_PROFILE=nightly to record a nightly run in verify-task-costs.nightly.json.',
 ].join('\n');
 

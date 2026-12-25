@@ -1,8 +1,8 @@
 import type {
   NotificationReading,
   NotificationReceipt,
-} from '@pkgs/notification-adapter-shared-ts/notification-route';
-import { defineNotificationRoute } from '@pkgs/notification-adapter-shared-ts/notification-route';
+} from '@platform/notification-adapter-shared/notification-route';
+import { defineNotificationRoute } from '@platform/notification-adapter-shared/notification-route';
 import type { AppleNotification } from './apple-notifications';
 import { verifyAppleNotification } from './apple-notifications';
 import type { AppleProvider } from './apple-oauth';

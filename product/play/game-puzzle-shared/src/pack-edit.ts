@@ -1,7 +1,7 @@
 import {
   type MutationCtx,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { reorderPack } from './content-pack';
 import { readContentDocument } from './content-store';

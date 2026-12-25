@@ -2,7 +2,7 @@
 // @io-wall-ok random process environment
 import { spawnSync } from 'node:child_process';
 import { join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { discoverSeededTests } from './discover';
 import { formatShard, nightlyShard, shareOf } from './nightly-shard';
 import { readPackageScripts } from './package-scripts';

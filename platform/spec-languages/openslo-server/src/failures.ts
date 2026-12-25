@@ -8,9 +8,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { evidenceKey, sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
-import { failureId, isObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+import { evidenceKey, sha256 } from '@platform/conformance-shared/evidence';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
+import {
+  failureId,
+  isObjectiveFailure,
+} from '@platform/openslo-shared/failure';
 
 function failuresDir(reportDir: string): string {
   return join(reportDir, 'failures');

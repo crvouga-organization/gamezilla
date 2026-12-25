@@ -1,7 +1,7 @@
 import {
   defineScreenPlaces,
   stageShows,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 
 export type ContentSection = 'play' | 'build' | 'history';
 

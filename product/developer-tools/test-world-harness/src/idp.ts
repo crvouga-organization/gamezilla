@@ -1,6 +1,7 @@
 // @io-wall-ok random
 
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import type { Clock } from '@platform/clock-shared/types';
+import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
 import {
   HARNESS_APPLE_CLIENT_ID,
   HARNESS_APPLE_IDP_URL,
@@ -11,10 +12,9 @@ import {
   HARNESS_GOOGLE_CLIENT_SECRET,
   HARNESS_IDP_URL,
   HARNESS_SERVER_URL,
-} from '@libs/sub-shared-ts/harness-constants';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { INHOUSE_AUTH_SECRET } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+} from '@product/app-module-shared/harness-constants';
+import type { ServerHttp } from '@product/app-module-shared/sync';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import {
   createRuntime,
   type OAuthRuntime,

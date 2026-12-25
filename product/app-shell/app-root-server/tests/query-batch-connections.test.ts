@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
 import {
   createRequestDbMiddleware,
   QUERY_DB_OPEN_HEDGE_AFTER_MS,
-} from '@libs/app-root-server-ts/request-db-middleware';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/app-root-server/request-db-middleware';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { AuthContext } from '@product/auth-shared/types';
 import { Hono } from 'hono';
 
 function unused(): never {

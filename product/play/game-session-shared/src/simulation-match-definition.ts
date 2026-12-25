@@ -1,20 +1,38 @@
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import type { Message } from '@platform/message-shared/message';
+import type {
+  LiveRoomPorts,
+  LiveRoomRuntime,
+} from '@platform/room-shared/runtime';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type {
+  HandleResult,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type {
+  GameSide,
+  TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import {
   bothHaveMoved,
   type MultiplayerGame,
   type MultiplayerOutcome,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   DecideMultiplayerGame,
   decideMatchIntent,
   encodePgnDelta,
   isDoAuthoritativeTurnGame,
   multiplayerGameFromRoom,
-} from '@libs/game-matchmaking-shared-ts/match-intent';
+} from '@product/game-matchmaking-shared/match-intent';
 import {
   type MatchPresence,
   matchPresence,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
@@ -24,32 +42,17 @@ import {
   matchRoomGame,
   matchRoomModule,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
+} from '@product/game-matchmaking-shared/match-room';
 import {
   settleMultiplayerClock,
   stopMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { RequestSimulationSnapshot } from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type {
-  LiveRoomPorts,
-  LiveRoomRuntime,
-} from '@pkgs/room-root-shared-ts/runtime';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type {
-  HandleResult,
-  RoomModule,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { GameSide, TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
 import {
   checkpointMatchSimulation,
   expireMatchSimulation,

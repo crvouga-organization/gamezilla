@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { parseActFailures } from '@pkgs/ui-quality-shared-ts/browser-probes';
+import { parseActFailures } from '@product/ui-quality-shared/browser-probes';
 import { buildAuditTreeInitScript } from '../src/page-audit';
 
 test('the production minified accessibility bundle detects an unnamed image and propagates audit faults', async () => {

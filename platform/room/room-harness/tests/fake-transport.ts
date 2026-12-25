@@ -1,7 +1,7 @@
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 
 export class FakeTransport implements ClientTransport {
   readonly sent: unknown[] = [];

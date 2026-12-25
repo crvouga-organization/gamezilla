@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
+import { present } from '@platform/assert-shared/present';
+import type { MatchmakingHarnessBackend } from '@platform/matchmaking-harness/api';
 import {
   exampleAppSchema,
   NameAttr,
   RatingAttr,
   ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
-import { openHarnessStore } from '@pkgs/matchmaking-root-harness-ts/store';
-import type { MatchmakingImplSqlOptions } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
-import { MatchmakingImplSql } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
+} from '@platform/matchmaking-harness/attrs';
+import { openHarnessStore } from '@platform/matchmaking-harness/store';
+import type { MatchmakingImplSqlOptions } from '@platform/matchmaking-sql-server/matchmaking';
+import { MatchmakingImplSql } from '@platform/matchmaking-sql-server/matchmaking';
 
 const begin = (ownerId: string, requestId: string) => ({
   ownerId,

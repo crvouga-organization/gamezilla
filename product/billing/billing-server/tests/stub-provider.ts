@@ -1,6 +1,6 @@
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 export function stubProvider(
   overrides: Partial<SubscriptionBilling> = {}

@@ -1,5 +1,5 @@
-import { FRAMEWORK_MUTATIONS } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { FRAMEWORK_MUTATIONS } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import type { HarnessClient, HarnessSubscription } from './client';
 import type { SyncHarness } from './scenario-system';
 

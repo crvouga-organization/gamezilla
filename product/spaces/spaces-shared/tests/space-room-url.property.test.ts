@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   apiUrlToRoomAdmissionUrl,
   apiUrlToRoomWebSocketUrl,
   type SpaceRoomWebSocketUrlArgs,
-} from '@libs/spaces-shared-ts/space-room-url';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/spaces-shared/space-room-url';
 import fc from 'fast-check';
 
 const arbOptionalText = fc.option(

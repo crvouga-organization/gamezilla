@@ -1,45 +1,45 @@
 import { describe, expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@libs/game-puzzle-shared-ts/feed-config';
-import { buildPuzzleCandidatesSql } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@product/game-puzzle-shared/feed-config';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
   chessPuzzleNearest,
   chessPuzzlePool,
-} from '@libs/game-puzzle-shared-ts/pool-query';
-import type { CataloguePuzzle } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+} from '@product/game-puzzle-shared/pool-query';
+import type { CataloguePuzzle } from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
   upsertCatalogueRows,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
   isPuzzleNamespace,
   puzzleNamespaceOf,
   puzzleOwnerKey,
-} from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+} from '@product/game-puzzle-shared/puzzle-namespace';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   chessPuzzlePlayerMoves,
   ratePuzzleAttemptMutation,
-} from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { PUZZLE_SCORE_PERMILLE } from '@libs/game-puzzle-shared-ts/rating';
-import { savePuzzleFeedSettingsMutation } from '@libs/game-puzzle-shared-ts/save-puzzle-feed-settings-mutation';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { PUZZLE_SCORE_PERMILLE } from '@product/game-puzzle-shared/rating';
+import { savePuzzleFeedSettingsMutation } from '@product/game-puzzle-shared/save-puzzle-feed-settings-mutation';
+import { uniqueTables } from '@product/permissions-shared/world';
 import { pilePuzzles, pileRules } from './pile-game';
 import { rowsOf } from './query-rows';
 

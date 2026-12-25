@@ -1,5 +1,5 @@
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type { MultiplayerGame } from './game-state';
 import {
   DecideMultiplayerGame,

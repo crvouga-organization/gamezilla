@@ -1,6 +1,6 @@
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
-import { compactExplorationCorpus } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
+import { compactExplorationCorpus } from '@platform/exploratory-testing-shared/exploration-corpus';
 import * as z from 'zod';
 import type { ExplorationHistory } from './exploration-history';
 import { HISTORY, withGeneration } from './exploration-history';

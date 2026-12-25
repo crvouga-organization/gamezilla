@@ -1,17 +1,17 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import {
   resultScopeQualifier,
   scopeHash,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/canonical';
+import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type {
   QueryRequestItem,
   QueryResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+} from '@platform/sync-engine-shared/v2';
+import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { MergeApplierDeps } from './merge';
 import type * as queryRetry from './query-network-retry';
 

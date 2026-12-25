@@ -1,13 +1,13 @@
+import { useOptionalFramePort, useTimers } from '@platform/clock-client/solid';
+import { getLayoutMode } from '@platform/ui-client/layout-props';
+import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
+import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import type {
   CellHighlight,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { useOptionalFramePort, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
-import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
-import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@product/chess-board-core-shared/types';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SimulationStateChanged } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import { deviceSimulation } from './reference-device-simulation';
 
 test('a follower observes the shared court without starting a runner or accepting input', async () => {

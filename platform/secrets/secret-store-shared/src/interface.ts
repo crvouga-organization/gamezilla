@@ -1,4 +1,4 @@
-import type { SecretString } from '@pkgs/secret-string-shared-ts/secret-string';
+import type { SecretString } from '@platform/secret-string-shared/secret-string';
 
 export type SecretStoreGetInit = {
   signal?: AbortSignal;

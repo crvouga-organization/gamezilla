@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   DurableObjectKvStorage,
   DurableObjectKvTransaction,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
+} from '@platform/room-adapter-durable-object-shared/types';
 
 const KV_MULTI_KEY_LIMIT = 128;
 

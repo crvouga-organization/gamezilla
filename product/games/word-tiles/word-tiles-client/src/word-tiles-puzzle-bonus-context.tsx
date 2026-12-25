@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import type { LetterCell } from '@pkgs/game-board-ui-client-ts/letters';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { LetterCell } from '@product/game-board-ui-client/letters';
 
 function bonusText(cell: LetterCell): string {
   const description = {

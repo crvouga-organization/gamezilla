@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { dailyPuzzleLimitClientLayer } from '@libs/permissions-harness-ts/client-layers';
+import { dailyPuzzleLimitClientLayer } from '@product/permissions-harness/client-layers';
 import { billingSubscriptionsFixture } from './billing-fixture';
 
 test('privacy decisions do not prevent an ordinary quota decision from mounting', async () => {

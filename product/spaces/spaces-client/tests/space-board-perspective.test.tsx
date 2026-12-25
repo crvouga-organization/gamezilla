@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { usePerspective } from '@pkgs/space-ui-client-ts/visit';
+import { usePerspective } from '@product/space-ui-client/visit';
 import { createRoot } from 'solid-js';
 
 // regression: perspective-judged-position-on-every-square

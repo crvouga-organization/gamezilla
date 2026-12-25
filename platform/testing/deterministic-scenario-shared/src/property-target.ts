@@ -1,6 +1,6 @@
-import type { Awaitable } from '@pkgs/harness-root-shared-ts/awaitable';
-import { NO_DECISIONS } from '@pkgs/harness-root-shared-ts/decisions';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import type { Awaitable } from '@platform/test-runtime-shared/awaitable';
+import { NO_DECISIONS } from '@platform/test-runtime-shared/decisions';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Arbitrary } from 'fast-check';
 import type { ScenarioFailure } from './failure';
 import { describeFailure } from './failure';

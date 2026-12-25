@@ -1,4 +1,4 @@
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { scenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import type { Place, SearchEffort } from './detection-budget';
 import { budgetFor } from './detection-budget';
 import type {

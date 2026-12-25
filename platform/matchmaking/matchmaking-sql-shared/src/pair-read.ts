@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import { pairMatch } from '@pkgs/matchmaking-root-shared-ts/compatibility';
-import type { RadiusOptions } from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import { pairMatch } from '@platform/matchmaking-shared/compatibility';
+import type { RadiusOptions } from '@platform/matchmaking-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import type { FormationPorts } from './match-pass';
 import { epochMs, parseJsonObject } from './matchmaker-internals';
 import { lockOwners } from './owner-repository';

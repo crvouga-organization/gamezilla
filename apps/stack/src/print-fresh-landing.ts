@@ -1,8 +1,9 @@
 // @io-wall-ok process
-import { publicDocuments } from '@libs/app-root-client-ts/public-documents';
-import { FreshLandingHome } from '@libs/runtime-client-ts/fresh-landing-home';
-import { renderMarkup } from '@pkgs/bun-test-solid-client-ts/render';
-import { loadGamePictures } from '@pkgs/collab-ui-client-ts/game-picture';
+
+import { renderMarkup } from '@platform/bun-test-solid-client/render';
+import { publicDocuments } from '@product/app-root-client/public-documents';
+import { FreshLandingHome } from '@product/app-shell-client/fresh-landing-home';
+import { loadGamePictures } from '@product/collab-ui-client/game-picture';
 import { createComponent } from 'solid-js';
 
 const ready = (container: HTMLElement): boolean =>

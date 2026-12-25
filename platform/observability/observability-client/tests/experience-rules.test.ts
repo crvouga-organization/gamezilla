@@ -12,7 +12,7 @@ import {
   requestOutcome,
   startupCodeBytes,
   unreportedInputs,
-} from '@pkgs/observability-root-client-ts/experience-rules';
+} from '@platform/observability-client/experience-rules';
 
 describe('request outcome', () => {
   test('any answer below 500 is an answer, a refusal included', () => {

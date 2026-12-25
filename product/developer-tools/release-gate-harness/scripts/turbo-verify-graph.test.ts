@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   arrayOf,
   isString,
@@ -6,9 +7,8 @@ import {
   optional,
   parseChecked,
   recordOf,
-} from '@libs/tools-harness-ts/checked-shape';
-import { flattenVerifyAggregators } from '@libs/tools-harness-ts/turbo-ci-run';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@platform/workspace-cli-harness/checked-shape';
+import { flattenVerifyAggregators } from '@platform/workspace-cli-harness/turbo-ci-run';
 import {
   configFor,
   loadRootScripts,
@@ -67,12 +67,12 @@ describe('turbo verify/deploy graph invariants', () => {
         !Object.hasOwn(UNCACHED_VERIFY_TASKS, task)
     );
     expect(uncached).toEqual([]);
-    expect(tasks['@libs/tools-harness-ts#ci:audit']?.inputs).toContain(
+    expect(tasks['@platform/workspace-cli-harness#ci:audit']?.inputs).toContain(
       '$TURBO_ROOT$/.cache/verify-ci/audit.json'
     );
-    expect(readText('libs/tools-harness-ts/scripts/verify-plan.ts')).toContain(
-      'captureAudit(ROOT)'
-    );
+    expect(
+      readText('platform/build/workspace-cli-harness/scripts/verify-plan.ts')
+    ).toContain('captureAudit(ROOT)');
   });
 
   // regression: verify-tools-external-cache-inputs
@@ -81,18 +81,21 @@ describe('turbo verify/deploy graph invariants', () => {
       objectOf({
         tasks: objectOf({ test: objectOf({ inputs: arrayOf(isString) }) }),
       }),
-      readText('libs/tools-harness-ts/turbo.json'),
-      'libs/tools-harness-ts/turbo.json'
+      readText('platform/build/workspace-cli-harness/turbo.json'),
+      'platform/build/workspace-cli-harness/turbo.json'
     );
     for (const input of [
       '$TURBO_ROOT$/.github/**',
-      '$TURBO_ROOT$/specs/**',
+      '$TURBO_ROOT$/product/*/specs/**',
+      '$TURBO_ROOT$/product/games/*/specs/**',
+      '$TURBO_ROOT$/platform/*/specs/**',
       '$TURBO_ROOT$/apps/*/package.json',
-      '$TURBO_ROOT$/libs/*/turbo.json',
+      '$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json',
+      '$TURBO_ROOT$/platform/*/*/turbo.json',
     ])
       expect(tools.tasks.test.inputs).toContain(input);
     expect(
-      loadTasks()['@libs/tools-harness-ts#verify:actionlint']?.inputs
+      loadTasks()['@platform/workspace-cli-harness#verify:actionlint']?.inputs
     ).toContain('$TURBO_ROOT$/.github/actionlint.yaml');
   });
 });
@@ -105,8 +108,8 @@ describe('turbo verify/deploy graph invariants', () => {
       objectOf({
         tasks: recordOf(objectOf({ inputs: optional(arrayOf(isString)) })),
       }),
-      readText('libs/tools-harness-ts/turbo.json'),
-      'libs/tools-harness-ts/turbo.json'
+      readText('platform/build/workspace-cli-harness/turbo.json'),
+      'platform/build/workspace-cli-harness/turbo.json'
     );
     for (const task of ['src', 'tc'])
       expect(present(tools.tasks[task], task).inputs).toContain(
@@ -124,7 +127,8 @@ describe('turbo verify/deploy graph invariants', () => {
 describe('turbo verify/deploy graph invariants', () => {
   test('verifications run locally while health and release dispatch their workflows', () => {
     const scripts = loadRootScripts();
-    const dispatch = 'libs/release-gate-harness-ts/scripts/workflow-remote.ts';
+    const dispatch =
+      'product/developer-tools/release-gate-harness/scripts/workflow-remote.ts';
     for (const retired of ['check', 'check-pr', 'check-nightly', 'check:local'])
       expect(scripts[retired]).toBeUndefined();
     for (const workflow of ['health', 'deploy']) {
@@ -151,7 +155,7 @@ describe('turbo verify/deploy graph invariants', () => {
   });
 
   test('health probes live resources: never cached, never releasing anything', () => {
-    for (const name of ['health', '@apps/product-ts#health:release']) {
+    for (const name of ['health', '@apps/stack#health:release']) {
       const health = loadTasks()[name];
       expect(health?.cache, name).toBe(false);
       expect(health?.dependsOn, name).toBeUndefined();

@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { formatOrdinal } from '@platform/intl-format-client/intl-format';
+import { Badge } from '@platform/ui-client/badge';
+import { GameActionBar } from '@product/game-ui-client/game-action-bar';
+import { GamePlayerBar } from '@product/game-ui-client/game-player-bar';
 import {
   GamePlayerChip,
   GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
+} from '@product/game-ui-client/game-player-rail';
 import {
   type GameStandingRow,
   GameStandings,
-} from '@pkgs/game-ui-client-ts/game-result';
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
+} from '@product/game-ui-client/game-result';
+import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
 import {
   GameWatcherCount,
   GameWatchingFooter,
-} from '@pkgs/game-ui-client-ts/game-watching';
-import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
-import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+} from '@product/game-ui-client/game-watching';
+import { SpectatorIndicator } from '@product/game-ui-client/spectator-indicator';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, Show } from 'solid-js';
 import { mustQuery, renderUi } from './render';

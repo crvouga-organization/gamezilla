@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import type { RankedScreen } from '@pkgs/experience-coverage-harness-ts/report';
+import type { RankedScreen } from '@product/experience-coverage-harness/report';
 
 export type Candidate = Pick<
   RankedScreen,

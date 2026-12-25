@@ -1,4 +1,4 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 
 export function testPorts(startMs = 1_000): {
   clock: Clock & { advance: (ms: number) => void };

@@ -1,23 +1,23 @@
+import type { TableCue } from '@platform/turn-game-shared/game-cue';
+import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   awaitingSetups,
   type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   matchDrawn,
   matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+} from '@product/game-matchmaking-shared/match-winners';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
   type GameCueEnding,
   type GameCueMoment,
   type GameCuePhase,
   IDLE_MOMENT,
-} from '@pkgs/turn-game-client-ts/game-cue-moments';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
-import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/game-cue-moments';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
+import { useGameCues } from '@product/turn-game-client/use-game-cues';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { OwnBoard } from './use-own-board';

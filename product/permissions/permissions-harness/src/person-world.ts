@@ -1,20 +1,20 @@
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import sql from '@platform/sql-shared/sql';
 import type {
   AccessScope,
   PersonRelation,
   ProfileSection,
-} from '@libs/permissions-shared-ts/access-scope';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
+} from '@product/permissions-shared/access-scope';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import type { CaseInput } from '@product/permissions-shared/people';
 import {
   capabilityOf,
   identityFor,
   personOf,
-} from '@libs/permissions-shared-ts/people';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/people';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { ServerCase } from '@product/permissions-shared/server';
 import { scopedApplicationLayer } from './application';
 
 const PERSON_INPUT = {

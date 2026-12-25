@@ -1,12 +1,12 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   ACTIVITY_PETAL_SHAPES,
   ACTIVITY_VIEWBOX,
   petalTransform,
-} from '@pkgs/ui-root-shared-ts/activity-indicator';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { ColorTone } from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-shared/activity-indicator';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { ColorTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { spaced } from '../layout-classes';

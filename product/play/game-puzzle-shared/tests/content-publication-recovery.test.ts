@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { readContentRevision } from '@libs/game-puzzle-shared-ts/content-store';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { readContentRevision } from '@product/game-puzzle-shared/content-store';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { savePuzzleContentDraftMutation } from '@product/game-puzzle-shared/save-content-draft-mutation';
 import {
   CONTENT_BODY,
   type ContentFixture,

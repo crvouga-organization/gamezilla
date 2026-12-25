@@ -1,8 +1,8 @@
 import type {
   BurnReading,
   ObjectiveFailure,
-} from '@pkgs/openslo-shared-ts/failure';
-import { failureId } from '@pkgs/openslo-shared-ts/failure';
+} from '@platform/openslo-shared/failure';
+import { failureId } from '@platform/openslo-shared/failure';
 import { failingSpanSite, type SiteSpan } from './failing-span-site';
 import {
   isNumber,
@@ -424,7 +424,7 @@ function provesFixed(
     ),
   ];
   return [
-    `SECRETS_ENV=${item.environment} bun run --filter @apps/product-ts health:objectives ${item.specUri}   # every check of the objective passes`,
+    `SECRETS_ENV=${item.environment} bun run --filter @apps/stack health:objectives ${item.specUri}   # every check of the objective passes`,
     `gh workflow run health.yml --ref main, then bun alerts --env ${item.environment}   # ${item.id} is no longer listed`,
     windows.length === 0
       ? `The objective recovers as bad events age out of its ${failures[0]?.window ?? ''} window.`

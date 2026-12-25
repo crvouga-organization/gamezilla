@@ -2,8 +2,8 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   type ClockContextValue,
   ClockProvider,
-} from '@pkgs/clock-client-ts/solid';
-import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
+} from '@platform/clock-client/solid';
+import { useResultReveal } from '@product/game-ui-client/game-activity';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

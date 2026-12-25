@@ -9,8 +9,8 @@ import {
   workspaceFiles,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@platform/fs-server/workspaces';
+import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
 import ts from 'typescript';
 import { discoverRoutes } from './inventory-routes';
 import type { StoryCatalogEntry } from './scoring';
@@ -164,7 +164,7 @@ function storyIndex(stories: readonly StoryCatalogEntry[]) {
   for (const story of stories) {
     if (story.type !== 'story') continue;
     const path = posix.join(
-      'pkgs/ui-root-harness-ts',
+      'product/developer-tools/storybook-harness',
       story.importPath.replaceAll('\\', '/')
     );
     if (ownerOf(path) === undefined) continue;
@@ -323,11 +323,11 @@ function registrations(path: string, registry: string) {
 
 function discoverGames(ids: ReadonlySet<string>, gaps: string[]) {
   const shared = registrations(
-    'libs/games-shared-ts/src/game-plugins.ts',
+    'product/game-catalog/game-plugins-shared/src/game-plugins.ts',
     'GAME_DEFINITIONS'
   );
   const clients = registrations(
-    'libs/games-client-ts/src/game-plugins.client.ts',
+    'product/game-catalog/game-plugins-client/src/game-plugins.client.ts',
     'GAME_CLIENT_DEFINITIONS'
   );
   const games: string[] = [];

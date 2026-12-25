@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import type { WorkItem, WorkItemsDocument } from '../src/alert-work-items';
 import { isWorkItemsDocument } from '../src/alert-work-items-render';
 import {
@@ -22,7 +22,7 @@ import {
   sloIssueTitle,
 } from '../src/slo-failure-issues';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const LIST_LIMIT = '200';
 const GH_MAX_BUFFER = 256 * 1_048_576;
 

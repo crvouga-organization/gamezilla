@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
-import { acceptFleet } from '@libs/battleship-shared-ts/battleship-fleet';
+import type { GameAmbienceTheme } from '@platform/turn-game-shared/game-cue';
+import { BattleshipSetupBoard } from '@product/battleship-client/battleship-setup-board';
+import { acceptFleet } from '@product/battleship-shared/battleship-fleet';
 import {
   type GameCuePort,
   GameCuePortProvider,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameAmbienceTheme } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/turn-game-client/game-cue-port';
 import { fireEvent } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';

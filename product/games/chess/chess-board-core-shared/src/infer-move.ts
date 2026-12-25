@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { indexFromSquare, squareFromIndex } from './geometry';
 import { pieceEq } from './position';
 import type { Move, Piece, PieceType, Position, Square } from './types';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { joinSpaceFromLink } from '@libs/spaces-harness-ts/space-link';
-import { showSpacesTab } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
+import { showSpacesTab } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 test('joining a space link already open on the device does not trigger a full openLink reload', async () => {

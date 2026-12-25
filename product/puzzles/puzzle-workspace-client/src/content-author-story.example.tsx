@@ -1,9 +1,9 @@
-import { contentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
+import { contentBuilderStanding } from '@product/puzzle-publication-client/content-builder-standing';
 import {
   ContentPublicationControlsView,
   type ContentPublicationControlsViewProps,
-} from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
-import { ContentRefusalNotice } from '@libs/puzzle-publication-client-ts/content-publication-refusal';
+} from '@product/puzzle-publication-client/content-publication-controls-view';
+import { ContentRefusalNotice } from '@product/puzzle-publication-client/content-publication-refusal';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import { createSignal } from 'solid-js';

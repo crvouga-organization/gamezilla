@@ -1,5 +1,5 @@
-import type { EmailLinkMail } from '@pkgs/auth-inhouse-server-ts/email-link-delivery';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
+import type { EmailLinkMail } from '@platform/sign-in-inhouse-server/email-link-delivery';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 import { runClient } from './actor';
 import { expectOutcome, violate } from './checks';

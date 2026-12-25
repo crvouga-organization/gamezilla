@@ -1,16 +1,16 @@
-import { reportSolidBoundaryError } from '@libs/app-env-client-ts/browser-boundaries';
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import { useClock } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { createLogger } from '@platform/logger-shared/logger';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { reportSolidBoundaryError } from '@product/app-env-client/browser-boundaries';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import {
   APP_VERSION,
   getShortCommitHash,
   hasCommitProvenance,
-} from '@libs/app-root-shared-ts/app-metadata';
-import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@product/app-root-shared/app-metadata';
+import { reloadApp } from '@product/app-root-shared/reload-app';
+import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { crashRecovery } from './crash-recovery';

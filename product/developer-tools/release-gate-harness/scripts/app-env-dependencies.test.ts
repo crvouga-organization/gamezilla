@@ -6,22 +6,28 @@ import {
   objectOf,
   parseChecked,
   recordOf,
-} from '@libs/tools-harness-ts/checked-shape';
+} from '@platform/workspace-cli-harness/checked-shape';
 
 // regression: app-env-identity-context-dependency-missing
 test('the extracted identity context declares its Solid context dependency', () => {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const manifest = parseChecked(
     objectOf({ dependencies: recordOf(isString) }),
-    readFileSync(join(root, 'libs/app-env-client-ts/package.json'), 'utf8'),
-    'app-env-client-ts package.json'
+    readFileSync(
+      join(root, 'product/app-shell/app-env-client/package.json'),
+      'utf8'
+    ),
+    'app-env-client package.json'
   );
   const identity = readFileSync(
-    join(root, 'libs/app-env-client-ts/src/global-menu-identity-context.tsx'),
+    join(
+      root,
+      'product/app-shell/app-env-client/src/global-menu-identity-context.tsx'
+    ),
     'utf8'
   );
-  expect(identity).toContain('@pkgs/solid-context-client-ts/define-context');
-  expect(manifest.dependencies['@pkgs/solid-context-client-ts']).toBe(
+  expect(identity).toContain('@platform/solid-context-client/define-context');
+  expect(manifest.dependencies['@platform/solid-context-client']).toBe(
     'workspace:*'
   );
 });

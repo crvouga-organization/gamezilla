@@ -1,9 +1,9 @@
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   advancePuzzleMove,
   judgePuzzleAction,
-} from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/puzzle-judge';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 
 export type SprintMode = 'timed' | 'survival';
 export type RunMode = SprintMode | 'retry' | 'practice';

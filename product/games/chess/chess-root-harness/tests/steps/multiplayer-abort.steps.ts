@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { bothBoards } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { bothBoards } from '@product/game-matchmaking-harness/matched-game-world';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1000;
 

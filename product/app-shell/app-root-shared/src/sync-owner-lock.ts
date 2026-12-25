@@ -1,6 +1,6 @@
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   OWNER_WITHOUT_LOCK,
   type SyncLeasePort,

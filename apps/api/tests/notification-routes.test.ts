@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { auditNotificationRoutes } from '@pkgs/notification-adapter-shared-ts/notification-route';
+import { auditNotificationRoutes } from '@platform/notification-adapter-shared/notification-route';
 import { mountedApi } from './mounted-api.fixture';
 
 const audit = auditNotificationRoutes((await mountedApi()).routes);

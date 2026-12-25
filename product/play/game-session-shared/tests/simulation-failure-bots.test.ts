@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { LocalSimulationSession } from '@libs/game-session-shared-ts/simulation-local-session';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationFailure } from '@libs/game-simulation-shared-ts/simulation-failure';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   createTurnGames,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { LocalSimulationSession } from '@product/game-session-shared/simulation-local-session';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationFailure } from '@product/game-simulation-shared/simulation-failure';
 import { continuousRaceGame } from './reference-continuous-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { parseSavedReproduction } from './saved-simulation-reproduction';

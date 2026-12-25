@@ -3,7 +3,7 @@ import {
   type AnalyticsEvent,
   activeSubjects,
   logicalEvents,
-} from '@pkgs/observability-root-shared-ts/event-analytics';
+} from '@platform/observability-shared/event-analytics';
 
 const window = { fromMs: 1000, untilMs: 2000 };
 const event: AnalyticsEvent = {

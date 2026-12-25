@@ -10,7 +10,7 @@ request or discussion about it.
 - **Or email:** crvouga@gmail.com, with "Security" in the subject. The same
   contact is published as `/.well-known/security.txt` on the production web
   client, `https://www.<domain>` (the domain is `brand.domain` in
-  [`product-identity.json`](libs/product-identity/product-identity.json)).
+  [`product-identity.json`](product/brand/product-identity-shared-neutral/product-identity.json)).
 
 Include what you found, where (a URL, file or commit), how to reproduce it,
 and what an attacker could do with it. Do not include real people's data.

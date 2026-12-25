@@ -1,4 +1,4 @@
-import { FOUNDATION_SECRETS } from '@libs/infra-shared-ts/foundation-secrets';
+import { FOUNDATION_SECRETS } from '@product/infra-shared/foundation-secrets';
 
 export const SHARED_SECRETS_ENV = 'shared';
 

@@ -1,4 +1,4 @@
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
 import type { AlertEvidence, WorkItemsDocument } from './alert-work-items';
 import {
   buildWorkItem,

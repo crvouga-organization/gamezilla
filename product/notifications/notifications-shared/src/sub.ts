@@ -1,4 +1,4 @@
-import { defineSub } from '@libs/sub-shared-ts/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import { NOTIFICATIONS_PRIVACY } from './account-privacy';
 import { INBOX_CHOICE_MUTATIONS } from './notification-mutations';
 import { NOTIFICATIONS_QUERIES } from './notifications-active-query';

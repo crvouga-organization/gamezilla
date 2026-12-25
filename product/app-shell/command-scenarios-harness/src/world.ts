@@ -1,8 +1,8 @@
 // @io-wall-ok process
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { type Fields, fieldsIn } from './commands';
 import type { Contents, Trace, Trouble } from './database';
 import type { Moment } from './moments';

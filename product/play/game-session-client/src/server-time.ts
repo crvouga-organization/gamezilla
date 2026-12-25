@@ -1,5 +1,5 @@
-import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useServerAheadMs(): Accessor<number> {

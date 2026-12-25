@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { withdrawJourneyPublications } from '@libs/game-puzzle-harness-ts/content-journey-withdraw';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
 import {
   type JourneyScreens,
   journeyScreensDriver,

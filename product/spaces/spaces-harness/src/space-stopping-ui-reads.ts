@@ -1,6 +1,6 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { visible } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { visible } from '@product/test-world-harness/observations';
 
 export function stopOffered(
   s: ProductHarness,

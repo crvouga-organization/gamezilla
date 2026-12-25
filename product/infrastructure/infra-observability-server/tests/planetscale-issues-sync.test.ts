@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   type PlanetscaleIo,
   syncPlanetscaleIssues,
-} from '@libs/observability-server-ts/planetscale-issue-sync';
+} from '@product/infra-observability-server/planetscale-issue-sync';
 
 const ENV = {
   GITHUB_REPOSITORY: 'owner/repo',

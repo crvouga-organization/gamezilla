@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
 import type { Person, Statement } from './account-deletion-fixture';
 import {
   deletionWorld,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { PubSubNotSupportedError } from '@platform/pubsub-shared/pubsub-not-supported-error';
 import {
   awaitSubscriptionLive,
   collect,

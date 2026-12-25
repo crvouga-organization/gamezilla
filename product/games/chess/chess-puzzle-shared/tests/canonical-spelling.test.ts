@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chessPuzzles } from '@libs/chess-puzzle-shared-ts/chess-puzzles';
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 
 const canonical = chessPuzzles.judge?.canonical;
 if (canonical === undefined) throw new Error('chess spells its moves');

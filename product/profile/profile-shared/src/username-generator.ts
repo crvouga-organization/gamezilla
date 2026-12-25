@@ -1,8 +1,8 @@
 import {
   type ContentRules,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/sync-engine-shared/mutations-types';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { validateUsername } from './username';
 
 const adjectives = `agile amber arctic artistic autumn azure bold brave breezy

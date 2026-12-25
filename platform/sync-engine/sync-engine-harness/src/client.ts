@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type {
   MutateResult,
   Mutation,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type { HarnessHttpClient } from './http-bridge';
 
 export type HarnessClientLifecycle = ReturnType<

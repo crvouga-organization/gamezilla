@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import { HttpResponseScope } from '@platform/http-client-shared/response-scope';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 
 test('one unread body fails at the request boundary and excludes URL secrets', async () => {
   const scope = new HttpResponseScope({

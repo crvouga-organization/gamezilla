@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { NEW_MULTIPLAYER_RATING } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { rateFinishedGame } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
-import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { NEW_MULTIPLAYER_RATING } from '@product/game-matchmaking-shared/multiplayer-rating';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished-game';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const FINISHED: MultiplayerGame = {
   id: 'game-1',

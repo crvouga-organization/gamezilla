@@ -1,19 +1,16 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/message-shared/message';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { OutboxConsumerDef } from '@platform/outbox-shared/types';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 
 export const NOW = Date.parse('2026-10-01T00:00:00.000Z');
 const ns = createMessageNamespace('outbox', 'due-work');

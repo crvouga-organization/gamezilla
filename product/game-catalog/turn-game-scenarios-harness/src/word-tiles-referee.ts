@@ -1,13 +1,13 @@
+import { present } from '@platform/assert-shared/present';
 import {
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { decodeHidden } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
-import { requireLexicon } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { generateMoves } from '@libs/word-tiles-shared-ts/word-tiles-moves';
-import { decodePosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-scenarios-harness/draws';
+import { decodeHidden } from '@product/word-tiles-shared/word-tiles-hidden';
+import { requireLexicon } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { generateMoves } from '@product/word-tiles-shared/word-tiles-moves';
+import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import { columnOf, rowOf } from './counting';
 import type { Referee } from './referee';
 import type { Secret } from './secret-play';

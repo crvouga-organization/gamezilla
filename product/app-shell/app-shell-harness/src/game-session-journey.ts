@@ -1,6 +1,6 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { chessBoardSquareTestId } from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
+import { Handles } from '@product/test-ids-shared/handles';
 import { Chess } from 'chess.js';
 import { OWN_BLACK_SEAT, takeBlack } from './game-session-readiness-wait';
 import { attemptSucceeds } from './journey-attempt';

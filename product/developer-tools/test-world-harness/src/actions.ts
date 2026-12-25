@@ -1,8 +1,8 @@
-import { originAvailabilityFor } from '@libs/app-root-client-ts/origin-availability-for-env';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { UiOp } from '@pkgs/ui-testing-root-shared-ts/ui-op';
-import { performUiOp } from '@pkgs/ui-testing-root-shared-ts/ui-op';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { UiOp } from '@platform/ui-testing-shared/ui-op';
+import { performUiOp } from '@platform/ui-testing-shared/ui-op';
+import { originAvailabilityFor } from '@product/app-root-client/origin-availability-for-env';
 import { type ActorHarness, ensureActor, pollUntil } from './actor-ui';
 import type { Harness } from './create-harness';
 import type { ProductHarness, ProductSession } from './harness';

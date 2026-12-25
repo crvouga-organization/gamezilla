@@ -1,8 +1,8 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { CommitArgs } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomEvent, RoomState } from '@pkgs/room-root-shared-ts/types';
+import { Assert } from '@platform/assert-shared/assert';
+import type { CommitArgs } from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomEvent, RoomState } from '@platform/room-shared/types';
 import type { RoomDispatch } from './room-server-dispatch';
 
 const crash: Assert = Assert.crash();

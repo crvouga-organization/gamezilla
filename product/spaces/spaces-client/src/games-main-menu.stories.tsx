@@ -1,5 +1,5 @@
-import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type { GameClientDefinition } from '@product/spaces-shared/game';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { seedFriends } from './example-friendships.example';

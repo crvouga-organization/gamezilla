@@ -1,4 +1,4 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 
 export type ClientFrame =
   | { readonly op: 'sub'; readonly topic: Topic }

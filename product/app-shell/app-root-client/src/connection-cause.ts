@@ -1,5 +1,5 @@
-import type { OriginAvailabilityPhase } from '@pkgs/http-client-shared-ts/origin-availability';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { OriginAvailabilityPhase } from '@platform/http-client-shared/origin-availability';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 
 export type ConnectionCause =
   | 'connected'

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   defineScreenPlaces,
   type OpenedPlace,
   placeBehind,
   placeIn,
   stageShows,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
 type Stage = 'setup' | 'play' | 'over';

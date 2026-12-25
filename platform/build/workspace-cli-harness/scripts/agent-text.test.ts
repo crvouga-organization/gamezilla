@@ -48,11 +48,11 @@ const FORBIDDEN_SAMPLE_PATHS = [
   'docs/competitive-intelligence/images/ours.png',
   'docs/ui-inspo/board.png',
   'docs/social-review/round-seventeen/tile.png',
-  'libs/games-shared-ts/docs/ADDING_A_GAME.md',
-  'libs/games-shared-ts/docs/screenshot.png',
-  'pkgs/observability-root-shared-ts/configs/production-error-alert.txt',
-  'pkgs/ui-root-client-ts/README.md',
-  'pkgs/ui-root-harness-ts/storybook/introduction.mdx',
+  'product/game-catalog/game-plugins-shared/docs/ADDING_A_GAME.md',
+  'product/game-catalog/game-plugins-shared/docs/screenshot.png',
+  'platform/observability/observability-shared/configs/production-error-alert.txt',
+  'platform/ui/ui-client/README.md',
+  'product/developer-tools/storybook-harness/storybook/introduction.mdx',
   'platform/db/a/NOTES.txt',
   'platform/db/a/DESIGN.rst',
   'platform/db/a/SPEC.adoc',
@@ -72,15 +72,15 @@ const ALLOWED_SAMPLE_PATHS = [
   '.serena/project.yml',
   '.gemini/settings.json',
   'opencode.json',
-  'libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt',
-  'pkgs/ui-root-client-ts/src/social-sign-in-button/license.txt',
-  'pkgs/sync-engine-harness-ts/api-reports/shared.txt',
+  'product/games/sokoban/sokoban-shared/src/catalog/boxoban-levels-license.txt',
+  'platform/ui/ui-client/src/social-sign-in-button/license.txt',
+  'platform/sync-engine/sync-engine-harness/api-reports/shared.txt',
   'docs/competitive-intelligence/INDEX.md',
   'docs/competitive-intelligence/rivals/CHESS_COM.md',
   'docs/competitive-intelligence/images/ours-0123456789abcdef.webp',
   'docs/competitive-intelligence/images/chess-com-0123456789abcdef.mp4',
   'platform/db/a/src/index.ts',
-  'specs/app-shell/open.feature',
+  'product/app-shell/specs/open.feature',
 ] as const;
 
 test('unstructured text, docs, skills and instruction files are forbidden by default', () => {
@@ -180,14 +180,17 @@ test('dangling references to removed docs are detected in non-test sources', () 
         text: "const x = 'docs/POLYGLOT.md';",
       },
       {
-        path: 'libs/release-gate-harness-ts/goal/known-bugs/example.json',
+        path: 'product/developer-tools/release-gate-harness/goal/known-bugs/example.json',
         text: '{"note": "docs/CI_REQUIREMENTS.md"}',
       },
       {
-        path: 'libs/tools-harness-ts/scripts/spec-ownership.ts',
+        path: 'platform/build/workspace-cli-harness/scripts/spec-ownership.ts',
         text: "const x = 'specs/README.md';",
       },
-      { path: 'specs/product.machine.json', text: '"specs/README.md"' },
+      {
+        path: 'product/developer-tools/specs/product.machine.json',
+        text: '"specs/README.md"',
+      },
     ])
   ).toEqual([]);
 
@@ -197,7 +200,7 @@ test('dangling references to removed docs are detected in non-test sources', () 
         path: 'product/play/a/src/a.ts',
         text: [
           'docs/DETERMINISM.md',
-          'pkgs/sync-engine-server-ts/README.md',
+          'platform/sync-engine/sync-engine-server/README.md',
           'product/play/foo/docs/BAR.md',
           'specs/README.md',
           'formal/README.md',
@@ -209,7 +212,7 @@ test('dangling references to removed docs are detected in non-test sources', () 
     ])
   ).toEqual([
     'product/play/a/src/a.ts:1: dangling reference to removed doc "docs/DETERMINISM.md"',
-    'product/play/a/src/a.ts:2: dangling reference to removed doc "pkgs/sync-engine-server-ts/README.md"',
+    'product/play/a/src/a.ts:2: dangling reference to removed doc "platform/sync-engine/sync-engine-server/README.md"',
     'product/play/a/src/a.ts:3: dangling reference to removed doc "product/play/foo/docs/BAR.md"',
     'product/play/a/src/a.ts:4: dangling reference to removed doc "specs/README.md"',
     'product/play/a/src/a.ts:5: dangling reference to removed doc "formal/README.md"',

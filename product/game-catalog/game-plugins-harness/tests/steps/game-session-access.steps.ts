@@ -3,23 +3,23 @@ import {
   observeMembership,
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { membershipShown } from '@libs/billing-harness-ts/billing-reads';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/billing-harness/billing-actions';
+import { membershipShown } from '@product/billing-harness/billing-reads';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import {
   attemptGameSessionBoundary,
   readGameSessionBoundary,
-} from '@libs/game-session-harness-ts/game-session-boundary';
-import { joinGameSessionsAsGuest } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import { readGameSessionRefusal } from '@libs/game-session-harness-ts/game-session-screen';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { openSpaceLink } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/game-session-boundary';
+import { joinGameSessionsAsGuest } from '@product/game-session-harness/game-session-lineup';
+import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import { readGameSessionRefusal } from '@product/game-session-harness/game-session-screen';
+import { openSpaceLink } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { inSpace, toldOf } from './game-session-set-up-world';
 import { backToGameSessions, gameOf, hostOf, spaceLinkOf } from './game-world';
 

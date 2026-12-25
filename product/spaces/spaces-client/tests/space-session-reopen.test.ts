@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
-import { SpaceRoomFactory } from '@libs/spaces-client-ts/create-space-room';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
+import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
 import {
   SpaceDeviceControlChanged,
   SpaceDeviceRosterChanged,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import { CounterRoomAttr, Increment } from '@libs/spaces-shared-ts/counter';
+} from '@product/spaces-device-shared/space-device-state';
+import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {
   SpaceDeviceCommand,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { SpaceOpenSessionStore } from '@libs/spaces-shared-ts/space-open-session-store';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
-import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+} from '@product/spaces-shared/space-device-control';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { SpaceOpenSessionStore } from '@product/spaces-shared/space-open-session-store';
 import { queueTransport } from './space-queue-transport';
 
 function persistentIdentities() {

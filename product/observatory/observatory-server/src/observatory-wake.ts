@@ -1,8 +1,8 @@
-import { OBSERVATORY_TOPIC } from '@libs/observatory-shared-ts/live-session';
-import { observatoryLiveSessions } from '@libs/observatory-shared-ts/tables';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { OBSERVATORY_TOPIC } from '@product/observatory-shared/live-session';
+import { observatoryLiveSessions } from '@product/observatory-shared/tables';
 
 export type ObservatoryWake = {
   readonly pubsub: PubSub;

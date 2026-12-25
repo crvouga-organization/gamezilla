@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  ANY_POLICY_KEYS,
-  parsePolicy,
-} from '@pkgs/permissions-shared-ts/parse';
+import { ANY_POLICY_KEYS, parsePolicy } from '@platform/policy-shared/parse';
 
 const VALID = {
   roles: {

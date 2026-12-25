@@ -1,17 +1,17 @@
 import {
   readWorkspaces,
   workspaceCategory,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { REPOSITORY } from './catalog-files';
 
 const WORKSPACES = readWorkspaces(REPOSITORY);
 const MAIN_RULE_PACKAGES: Readonly<Record<string, readonly string[]>> = {
   chess: [
-    'libs/chess-game-shared-ts',
-    'libs/chess-rules-shared-ts',
-    'pkgs/chess-rules-shared-ts',
+    'product/games/chess/chess-game-shared',
+    'product/games/chess/chess-match-shared',
+    'product/games/chess/chess-rules-shared',
   ],
-  sokoban: ['libs/sokoban-shared-ts'],
+  sokoban: ['product/games/sokoban/sokoban-shared'],
 };
 
 export function gameRulePackages(game: string): readonly string[] {

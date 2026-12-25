@@ -1,6 +1,6 @@
 // @io-wall-ok process
 import { join } from 'node:path';
-import { capture } from '@pkgs/os-server-ts/command';
+import { capture } from '@platform/os-server/command';
 
 export type TaskToolchain = {
   readonly taskId: string;
@@ -10,7 +10,7 @@ export type TaskToolchain = {
 
 export const TASK_TOOLCHAINS: readonly TaskToolchain[] = [
   {
-    taskId: '@pkgs/experience-coverage-harness-ts#test',
+    taskId: '@product/experience-coverage-harness#test',
     directory: '.',
     tools: ['http:chrome-for-testing'],
   },
@@ -20,72 +20,72 @@ export const TASK_TOOLCHAINS: readonly TaskToolchain[] = [
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/db-schema-root-harness-ts#test',
-    directory: 'pkgs/db-schema-root-harness-ts',
+    taskId: '@platform/db-schema-harness#test',
+    directory: 'platform/db/db-schema-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/db-schema-root-harness-ts#formal-nightly',
-    directory: 'pkgs/db-schema-root-harness-ts',
+    taskId: '@platform/db-schema-harness#formal-nightly',
+    directory: 'platform/db/db-schema-harness',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/db-indexes-formal-harness-ts#test',
-    directory: 'pkgs/db-indexes-formal-harness-ts',
+    taskId: '@platform/db-indexes-formal-harness#test',
+    directory: 'platform/db/db-indexes-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/db-indexes-formal-harness-ts#formal-nightly',
-    directory: 'pkgs/db-indexes-formal-harness-ts',
+    taskId: '@platform/db-indexes-formal-harness#formal-nightly',
+    directory: 'platform/db/db-indexes-formal-harness',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@libs/game-session-formal-harness-ts#test',
-    directory: 'libs/game-session-formal-harness-ts',
+    taskId: '@product/game-session-formal-harness#test',
+    directory: 'product/play/game-session-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/matchmaking-formal-harness-ts#test',
-    directory: 'pkgs/matchmaking-formal-harness-ts',
+    taskId: '@platform/matchmaking-formal-harness#test',
+    directory: 'platform/matchmaking/matchmaking-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/outbox-formal-harness-ts#test',
-    directory: 'pkgs/outbox-formal-harness-ts',
+    taskId: '@platform/outbox-formal-harness#test',
+    directory: 'platform/outbox/outbox-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/room-formal-harness-ts#test',
-    directory: 'pkgs/room-formal-harness-ts',
+    taskId: '@platform/room-formal-harness#test',
+    directory: 'platform/room/room-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/room-formal-harness-ts#formal-nightly',
-    directory: 'pkgs/room-formal-harness-ts',
+    taskId: '@platform/room-formal-harness#formal-nightly',
+    directory: 'platform/room/room-formal-harness',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/sync-engine-harness-ts#test',
+    taskId: '@platform/sync-engine-harness#test',
     directory: '.',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/sync-engine-harness-ts#formal-nightly',
+    taskId: '@platform/sync-engine-harness#formal-nightly',
     directory: '.',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@pkgs/quint-server-ts#test',
+    taskId: '@platform/quint-server#test',
     directory: '.',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@libs/billing-harness-ts#test',
+    taskId: '@product/billing-harness#test',
     directory: '.',
     tools: ['http:apalache', 'java'],
   },
   {
-    taskId: '@libs/billing-harness-ts#formal-nightly',
+    taskId: '@product/billing-harness#formal-nightly',
     directory: '.',
     tools: ['http:apalache', 'java'],
   },
@@ -101,7 +101,7 @@ export function executionToolchainsFor(
   taskIds: readonly string[]
 ): readonly TaskToolchain[] {
   const formal = toolchainsFor(taskIds);
-  const taskId = '@libs/infra-server-ts#test';
+  const taskId = '@product/infra-server#test';
   return taskIds.includes(taskId)
     ? [...formal, { taskId, directory: '.', tools: ['opentofu', 'conftest'] }]
     : formal;

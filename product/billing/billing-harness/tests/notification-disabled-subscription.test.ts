@@ -1,14 +1,14 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
+import { SUPPRESS_EVERY_NOTIFICATION } from '@platform/test-runtime-shared/notification-policy';
 import {
   openBilling,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { setNotificationPolicy } from '@libs/harness-ts/notification-actions';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { SUPPRESS_EVERY_NOTIFICATION } from '@pkgs/harness-root-shared-ts/notification-policy';
+} from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { setNotificationPolicy } from '@product/test-world-harness/notification-actions';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import { openHarness } from './open-billing-harness';
 
 test(

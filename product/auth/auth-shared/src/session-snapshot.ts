@@ -1,4 +1,4 @@
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
 
 export function isAuthSessionSignedIn(state: AuthSessionState): boolean {
   return state.isHydrated && state.error === null && state.session !== null;

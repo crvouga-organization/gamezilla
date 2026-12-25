@@ -1,22 +1,22 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { useClipboard } from '@platform/device-client/solid';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { UserUsername } from '@product/profile-client/user-username';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   DefineBackButton,
   DefineSpaceTitle,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
-import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { useClipboard } from '@pkgs/device-client-ts/solid';
+} from '@product/spaces-client/spaces-nav-context';
+import { useSpaceDecision } from '@product/spaces-client/use-space-decision';
+import { useSpacePeople } from '@product/spaces-client/use-space-people';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,

@@ -1,9 +1,10 @@
 // @io-wall-ok environment
-import { setSecret } from '@libs/secrets-server-ts/secrets-io';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createCachingSecretStore } from '@pkgs/secret-store-shared-ts/caching-secret-store';
-import { createEnvSecretStore } from '@pkgs/secret-store-shared-ts/impl-env';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createCachingSecretStore } from '@platform/secret-store-shared/caching-secret-store';
+import { createEnvSecretStore } from '@platform/secret-store-shared/impl-env';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import { setSecret } from '@product/infra-secrets-server/secrets-io';
 
 export type CreateBillingScriptSecretStoreOptions = {
   readonly fetchFn: HttpClient['fetch'];

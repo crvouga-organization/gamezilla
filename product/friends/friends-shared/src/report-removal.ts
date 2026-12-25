@@ -1,9 +1,9 @@
-import { assignUniqueUsernameIfEmpty } from '@libs/profile-shared-ts/assign-unique-username';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import type {
   ContentRules,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { assignUniqueUsernameIfEmpty } from '@product/profile-shared/assign-unique-username';
 import type { ReportRow } from './report-queue-query';
 import type { reportEvidence } from './report-target';
 

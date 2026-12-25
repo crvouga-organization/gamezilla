@@ -1,12 +1,12 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useAuthClientPort } from '@libs/auth-client-ts/auth-client-provider';
-import { SIGN_IN_PENDING_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import { useClock } from '@platform/clock-client/solid';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useAuthClientPort } from '@product/auth-client/auth-client-provider';
+import { SIGN_IN_PENDING_KEY } from '@product/auth-shared/auth-storage-keys';
 import {
   parseSignInPending,
   signInReturnHrefFromPending,
-} from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/auth-shared/sign-in-pending-parse';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 import { SsoCallbackScreenView } from './sso-callback-screen-view';

@@ -1,21 +1,21 @@
+import { t } from '@lingui/core/macro';
 import {
   decodeConnectFour,
   dropDisc,
   encodeConnectFour,
   legalColumns,
   winningDrops,
-} from '@libs/connect-four-shared-ts/connect-four';
+} from '@product/connect-four-shared/connect-four';
 import {
   defendingColumn,
   forceWin,
   type Horizon,
-} from '@libs/connect-four-shared-ts/connect-four-practice';
-import { parseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-rules';
+} from '@product/connect-four-shared/connect-four-practice';
+import { parseConnectFourColumn } from '@product/connect-four-shared/connect-four-rules';
 import {
   type LessonStep,
   practiceBoard,
-} from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
+} from '@product/how-to-play-client/lesson';
 import { createMemo } from 'solid-js';
 import { ConnectFourGameBoard } from './connect-four-presentation';
 

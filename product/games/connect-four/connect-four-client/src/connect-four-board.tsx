@@ -1,17 +1,17 @@
 import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import {
   type ConnectFour,
   decodeConnectFour,
   landingCell,
   playStep,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { poppableColumns } from '@libs/connect-four-shared-ts/connect-four-variants';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { FourInLine } from '@pkgs/game-board-ui-client-ts/four-in-line';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@product/connect-four-shared/connect-four';
+import { poppableColumns } from '@product/connect-four-shared/connect-four-variants';
+import { FourInLine } from '@product/game-board-ui-client/four-in-line';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import {

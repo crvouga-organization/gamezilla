@@ -1,5 +1,5 @@
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 import type { TtsClient } from './tts-client';
 
 type OpenRecording = Awaited<ReturnType<TtsClient['preloadRecording']>>;
@@ -52,7 +52,7 @@ async function download(
 }
 
 const script = deferredModule(
-  () => import('@pkgs/tts-root-shared-ts/companion-script')
+  () => import('@platform/tts-shared/companion-script')
 );
 
 export function createCompanionDownload(

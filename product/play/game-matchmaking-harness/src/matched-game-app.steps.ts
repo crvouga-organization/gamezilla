@@ -1,6 +1,6 @@
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { pairOf } from './matched-game-world';
 import { closeMultiplayerApp, reopenMultiplayerApp } from './multiplayer-app';
 import { passMultiplayerDays } from './multiplayer-time';

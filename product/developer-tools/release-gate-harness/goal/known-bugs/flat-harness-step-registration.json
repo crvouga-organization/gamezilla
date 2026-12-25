@@ -1,4 +1,4 @@
 {
   "summary": "Step modules flattened into harness src must be registered by their owning suite, not only by importing suites.",
-  "regressionTest": "libs/profile-harness-ts/tests/step-registration.test.ts"
+  "regressionTest": "product/profile/profile-harness/tests/step-registration.test.ts"
 }

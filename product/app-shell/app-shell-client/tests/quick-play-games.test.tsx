@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { gameFamily } from '@platform/turn-game-shared/game-rules';
+import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   type QuickPlayGame,
   useQuickPlayGames,
-} from '@libs/quick-play-client-ts/quick-play-games';
-import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
-import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { gameFamily } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/quick-play-client/quick-play-games';
+import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 
 type Registered = (typeof GAME_DEFINITIONS)[number];
 

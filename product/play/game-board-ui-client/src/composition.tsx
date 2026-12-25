@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { FilePicker } from '@pkgs/ui-root-client-ts/file-picker';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { EditorWorkbench } from '@platform/ui-client/editor-workbench';
+import { FilePicker } from '@platform/ui-client/file-picker';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { PuzzleGrid, type PuzzleGridTile } from './puzzle-grid';

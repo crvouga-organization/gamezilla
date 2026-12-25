@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { movedScreens } from '@libs/runtime-harness-ts/moved-screens';
+import { movedScreens } from '@product/app-shell-harness/moved-screens';
 
 const still = { layoutShift: 0, moved: [], settled: true };
 

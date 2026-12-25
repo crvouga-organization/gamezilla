@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chessPositionInCheck } from '@libs/chess-rules-shared-ts/chess-rules';
+import { chessPositionInCheck } from '@product/chess-match-shared/chess-rules';
 
 test('only the side to move being attacked counts as check', () => {
   expect(chessPositionInCheck('4k3/8/8/8/8/8/4R3/4K3 b - - 0 1')).toBe(true);

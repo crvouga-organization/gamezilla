@@ -4,12 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/attribute-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/db-schema-sqlite-shared-ts#src",
-        "@pkgs/keyword-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/sql-client-shared#src"
       ]
     }
   }

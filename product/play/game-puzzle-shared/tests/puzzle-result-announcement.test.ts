@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import { puzzleResultAnnouncement } from '@libs/game-puzzle-shared-ts/puzzle-result-announcement';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import { puzzleResultAnnouncement } from '@product/game-puzzle-shared/puzzle-result-announcement';
 
 const COMPLETION: PuzzleCompletion = {
   outcome: 'solved',

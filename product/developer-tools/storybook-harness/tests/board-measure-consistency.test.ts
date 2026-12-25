@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 
 const source = (file: string): string =>
   readFileSync(
     join(
       findWorkspaceRoot(import.meta.dirname),
-      'pkgs/game-ui-client-ts/src',
+      'product/play/game-ui-client/src',
       file
     ),
     'utf8'

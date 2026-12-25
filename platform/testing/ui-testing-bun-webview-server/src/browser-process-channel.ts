@@ -1,10 +1,10 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import { NotImplementedError } from '@pkgs/ui-testing-root-shared-ts/not-implemented-error';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+import type { Timers } from '@platform/clock-shared/types';
+import { LayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { NotImplementedError } from '@platform/ui-testing-shared/not-implemented-error';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import { MainThreadFreezeError } from './chrome-frame-watch';
 import {
   type BrowserCall,

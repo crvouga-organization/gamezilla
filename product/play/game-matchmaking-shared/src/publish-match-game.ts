@@ -1,5 +1,5 @@
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { OutboxSendCtx } from '@pkgs/outbox-shared-ts/types';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { OutboxSendCtx } from '@platform/outbox-shared/types';
 import type { MultiplayerGame } from './game-state';
 import { MultiplayerGameChanged, matchRoomGameSchema } from './match-room';
 

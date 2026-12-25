@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { i18n } from '@lingui/core';
 import {
   attemptFigures,
   attemptStatusLine,
   type FigureSource,
-} from '@libs/game-puzzle-client-ts/content-attempt-figures';
-import { i18n } from '@lingui/core';
+} from '@product/game-puzzle-client/content-attempt-figures';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 

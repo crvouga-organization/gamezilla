@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export function assertDatabaseName(name: unknown): asserts name is string {
   assert.string(name, 'Database name must be a string');

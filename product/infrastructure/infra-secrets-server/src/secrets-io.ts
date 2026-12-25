@@ -1,9 +1,9 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
-import { SECRETS_ENVS } from '@libs/infra-shared-ts/envs';
-import { FOUNDATION_SECRETS } from '@libs/infra-shared-ts/foundation-secrets';
-import { GITHUB_REPOSITORY } from '@libs/infra-shared-ts/global';
-import { activeSecretsEnv } from '@libs/secrets-shared-ts/secret';
+import { activeSecretsEnv } from '@product/infra-secrets-shared/secret';
+import { SECRETS_ENVS } from '@product/infra-shared/envs';
+import { FOUNDATION_SECRETS } from '@product/infra-shared/foundation-secrets';
+import { GITHUB_REPOSITORY } from '@product/infra-shared/global';
 import { REPO_ROOT } from './paths';
 
 const REPO_LEVEL_SECRETS = new Set<string>(['TURBO_TOKEN']);

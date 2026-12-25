@@ -1,13 +1,13 @@
-import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
-import { dailyNumberOfParam } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import {
   dailyDayOf,
   dailyPuzzleIdOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
+import { dailyNumberOfParam } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { PuzzleLinkOpener, PuzzleLinkOutcome } from './puzzle-link-screen';

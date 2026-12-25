@@ -1,5 +1,5 @@
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { useHostingInvite } from './hosting-invite';
 
 export function useStopSpace() {

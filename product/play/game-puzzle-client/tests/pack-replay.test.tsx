@@ -1,5 +1,5 @@
 import { afterEach, test } from 'bun:test';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import { cleanup } from '@solidjs/testing-library';
 import { verifyHistory, verifyReplay } from './pack-replay-fixture';
 

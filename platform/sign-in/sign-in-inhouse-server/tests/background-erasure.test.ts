@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import sql from '@platform/sql-shared/sql';
 import { emailLinkFixture } from './email-link-fixture';
 
 const ALICE = 'alice@example.com';

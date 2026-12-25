@@ -4,10 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const CHESS_PACKAGE_ROOT = resolve(
-  SCRIPT_DIR,
-  '../../chess-puzzle-client-ts/src'
-);
+const CHESS_PACKAGE_ROOT = resolve(SCRIPT_DIR, '../../chess-puzzle-client/src');
 
 const DEFAULT_PUZZLE_URL =
   'https://database.lichess.org/lichess_db_puzzle.csv.zst';

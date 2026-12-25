@@ -1,5 +1,5 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { PortraitPurpose } from '@platform/ui-semantic-client/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal } from 'solid-js';
 

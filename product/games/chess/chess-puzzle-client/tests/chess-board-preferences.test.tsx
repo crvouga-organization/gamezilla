@@ -3,7 +3,7 @@ import {
   chessBoardLookProps,
   chessSlide,
   FAST_SLIDE_MS,
-} from '@pkgs/chess-board-root-client-ts/testing';
+} from '@product/chess-board-client/testing';
 import {
   type ChessBoardLook,
   CLASSROOM_LOOK,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
+import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
 import { providerBrowser, providerHarness } from './provider-harness-fixture';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 

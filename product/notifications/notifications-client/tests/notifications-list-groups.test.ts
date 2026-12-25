@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import {
   type ListRow,
   notificationRows,
-} from '@libs/notifications-client-ts/notifications-list';
+} from '@product/notifications-client/notifications-list';
 import type {
   Notification,
   NotificationSection,
-} from '@libs/notifications-shared-ts/notification';
-import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
+} from '@product/notifications-shared/notification';
+import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notifications-sections';
 
 function item(id: string): Notification {
   return {

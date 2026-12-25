@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { PaginationControls } from '@pkgs/ui-root-client-ts/pagination-controls';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { PaginationControls } from '@platform/ui-client/pagination-controls';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

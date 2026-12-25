@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
-    "!**/pkgs/alloy-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/spec-languages/alloy-server/src/**"
   ]
 }

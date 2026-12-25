@@ -1,16 +1,16 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { RoomActor } from '@platform/room-shared/types';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { SessionStatus } from '@platform/ui-semantic-client/semantic-status';
 import {
   Presence,
   type PresenceEntry,
-} from '@pkgs/collab-ui-client-ts/presence';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { SessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/collab-ui-client/presence';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, mapArray, Show, Switch } from 'solid-js';

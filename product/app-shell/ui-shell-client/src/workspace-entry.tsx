@@ -1,12 +1,12 @@
 import { contentHost } from './private-content-host';
 import './browser-entry';
 import './private-workspace.css';
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { DismissibleBannerPortalProvider } from '@platform/ui-client/dismissible-top-banner';
+import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
+import { StackVertical } from '@platform/ui-client/stack';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
 import type { JSX } from '@solidjs/web';
 import {
   mountSystemHarness,

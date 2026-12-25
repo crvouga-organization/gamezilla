@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { createRoomClientPersist } from '@pkgs/room-root-client-ts/room-client-persist';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { createRoomClientPersist } from '@platform/room-client/room-client-persist';
 
 test('a failed recovery read can be retried without a new queued choice', async () => {
   // regression: client-live-recovery-read-error-blocks-retry

@@ -1,20 +1,20 @@
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Profile } from '@platform/ui-semantic-client/semantic-profile';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
+import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import type {
   FriendProfile,
   FriendshipStatus,
-} from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { ProfileBioMetaView } from '@libs/profile-client-ts/profile-bio-meta-view';
-import type { ProfileTabKey } from '@libs/profile-client-ts/social-profile-tabs-view';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { storedText } from '@product/moderation-shared/user-written';
+import { ProfileBioMetaView } from '@product/profile-client/profile-bio-meta-view';
+import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';

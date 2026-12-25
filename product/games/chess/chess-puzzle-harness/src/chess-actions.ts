@@ -1,15 +1,18 @@
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   openPuzzleLink,
   puzzleLinkTo,
-} from '@libs/game-session-harness-ts/puzzle-link';
+} from '@product/game-session-harness/puzzle-link';
 import {
   readPuzzleBoardPosition,
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/game-session-harness/puzzle-probe';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   dragPuzzleUci,
   pickPuzzlePromotion,

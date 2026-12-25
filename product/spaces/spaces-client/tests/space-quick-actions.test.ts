@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   type SpaceActionGame,
   spaceQuickActions,
-} from '@libs/spaces-client-ts/space-home-actions';
+} from '@product/spaces-client/space-home-actions';
 
 const BOARD: SpaceActionGame = {
   id: 'board',

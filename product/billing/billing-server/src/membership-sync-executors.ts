@@ -1,9 +1,9 @@
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
 import {
   BILLING_OPERATION_REJECTIONS,
   confirmCheckoutReturn,
   refreshMembership,
-} from '@libs/billing-shared-ts/billing-operations';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
+} from '@product/billing-shared/billing-operations';
 import type { BillingServices } from './billing-execution';
 import { billingRun, refuse } from './billing-execution';
 import { confirmPaidCheckout } from './confirm-paid-checkout';

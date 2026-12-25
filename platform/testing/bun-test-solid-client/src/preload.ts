@@ -3,7 +3,7 @@
 import './register';
 import { afterEach, expect, mock } from 'bun:test';
 import * as linguiCore from '@lingui/core';
-import { setHarnessTaskCheckpoint } from '@pkgs/clock-shared-ts/harness-clock';
+import { setHarnessTaskCheckpoint } from '@platform/clock-shared/harness-clock';
 
 process.env['VITE_TEST_HOOKS'] = process.env['VITE_TEST_HOOKS'] ?? '1';
 

@@ -1,5 +1,5 @@
 import { Card } from '@heroui/react';
-import { commands, sections } from '@pkgs/experience-harness-ts/guide';
+import { commands, sections } from '@product/experience-harness/guide';
 export function Guide({ empty }: { empty: boolean }) {
   return (
     <details className="guide" open={empty}>

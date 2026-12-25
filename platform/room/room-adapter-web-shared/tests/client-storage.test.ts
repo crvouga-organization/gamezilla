@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   acceptUnknownPayload,
   createMessageNamespace,
-} from '@pkgs/message-shared-ts/message';
-import { WebClientStorage } from '@pkgs/room-adapter-web-shared-ts/client-storage';
-import { COMMITTED_LOG_SEGMENT_SIZE } from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/message-shared/message';
+import { WebClientStorage } from '@platform/room-adapter-web-shared/client-storage';
+import { COMMITTED_LOG_SEGMENT_SIZE } from '@platform/room-shared/segmented-committed-log';
+import type { LogEntry } from '@platform/room-shared/types';
 
 class MapStorage {
   readonly map = new Map<string, string>();

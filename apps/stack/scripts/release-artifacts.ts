@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem process
 import { cpSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { readEvidence } from '@platform/conformance-server/evidence-store';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { writeFeatureStubs } from './health-stubs';
 import { RELEASE_ENVIRONMENT } from './release-selection';
 

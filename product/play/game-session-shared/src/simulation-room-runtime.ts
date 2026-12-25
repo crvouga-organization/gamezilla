@@ -1,24 +1,27 @@
-import {
-  RequestSimulationSnapshot,
-  SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import {
-  SpaceDeviceControlAttr,
-  type SpaceDeviceControls,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
 import type {
   LiveRoomPorts,
   LiveRoomRuntime,
-} from '@pkgs/room-root-shared-ts/runtime';
+} from '@platform/room-shared/runtime';
 import {
   ROOM_ERROR_TYPE,
   type RoomActor,
   type RoomCommand,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { GameSide, TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-shared/types';
+import type {
+  GameSide,
+  TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import {
+  RequestSimulationSnapshot,
+  SubmitSimulationInput,
+} from '@product/game-simulation-shared/simulation-messages';
+import {
+  SpaceDeviceControlAttr,
+  type SpaceDeviceControls,
+} from '@product/spaces-shared/space-device-control';
 import { LocalSimulationRelay } from './simulation-local-relay';
 import {
   projectRoomSimulation,

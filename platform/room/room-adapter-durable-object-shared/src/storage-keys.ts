@@ -1,6 +1,6 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { RoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { RoomModuleName } from '@platform/room-shared/types';
 
 const SEQ_KEY_PAD = 16;
 

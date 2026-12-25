@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
-import { wallOsFs } from '@pkgs/fs-server-ts/wall-os-fs';
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { wallOsFs } from '@platform/fs-server/wall-os-fs';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import type { Plugin } from 'vite';
 import { walkDepthFirst } from './depth-first.ts';
 

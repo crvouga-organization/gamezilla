@@ -4,7 +4,7 @@ import {
   contextSpecAt,
   isSpecPath,
   specKey,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 
 const ROOT = 'specs';
 
@@ -30,7 +30,7 @@ describe('a repo path', () => {
   });
 
   test.each([
-    'libs/pong-shared-ts/src/pong.ts',
+    'product/games/pong/pong-shared/src/pong.ts',
     'product/games/pong/client-ts/specs/notes.md',
     'product/games/specs.ts',
     'docs/BDD.md',

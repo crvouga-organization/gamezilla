@@ -1,11 +1,11 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type GameRecordMetadata,
   type GameSide,
   gameClockTime,
   winningSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { replayHearts, replayStart } from './hearts-actions';
 import { chooseHeartsDecision, heartsBots } from './hearts-bot';
 import { DECK, parseCards } from './hearts-cards';

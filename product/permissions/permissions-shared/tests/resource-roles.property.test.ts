@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { decideResourceGrant } from '@libs/permissions-shared-ts/decide-resource-grant';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
 import {
   PERMISSION,
   ROLE,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { resolveResourceRoles } from '@libs/permissions-shared-ts/resource-roles';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/permissions-shared/permission-catalog';
+import { resolveResourceRoles } from '@product/permissions-shared/resource-roles';
 import fc from 'fast-check';
 
 test('only a nonempty matching actor holds the target-specific puzzle roles', () => {

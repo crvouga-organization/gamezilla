@@ -23,7 +23,7 @@ import { visibleDirectories } from './src-task-edges';
 import { readTurboTasks } from './turbo-config';
 import { cacheHygieneViolations, readPolicy } from './verify-cache-hygiene';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const POLICY: Policy = {
   limits: {
@@ -254,9 +254,11 @@ test('a glob over every package is broad; a list of named packages is not', () =
     expect(isBroadInput(broad), broad).toBe(true);
   for (const narrow of [
     '$TURBO_ROOT$/libs/{a,b}/package.json',
-    '$TURBO_ROOT$/pkgs/os-shared-ts/src/**',
-    '$TURBO_ROOT$/{libs/harness-ts,apps/product-ts}/scripts/**',
-    '$TURBO_ROOT$/specs/**',
+    '$TURBO_ROOT$/platform/system/os-shared/src/**',
+    '$TURBO_ROOT$/{product/developer-tools/test-world-harness,apps/stack}/scripts/**',
+    '$TURBO_ROOT$/product/*/specs/**',
+    '$TURBO_ROOT$/product/games/*/specs/**',
+    '$TURBO_ROOT$/platform/*/specs/**',
     '$TURBO_ROOT$/product/*/specs/**',
     '$TURBO_ROOT$/product/games/*/specs/**',
     '$TURBO_ROOT$/product/games/pong/pong-shared/src/**',
@@ -271,7 +273,7 @@ test('a glob over every package is broad; a list of named packages is not', () =
 
 test('a task with a broad glob fails unless allowed, and only up to its count', () => {
   const task = {
-    task: '@apps/product-client-ts#test',
+    task: '@apps/client#test',
     inputs: ['$TURBO_DEFAULT$', '$TURBO_ROOT$/libs/*/package.json'],
   };
   const [violation] = broadInputViolations([task], POLICY);
@@ -282,7 +284,7 @@ test('a task with a broad glob fails unless allowed, and only up to its count', 
   const allowed: Policy = {
     ...POLICY,
     broadInputs: {
-      '@apps/product-client-ts#test': {
+      '@apps/client#test': {
         patterns: 1,
         reason: 'reads every manifest',
       },
@@ -297,31 +299,29 @@ test('a task with a broad glob fails unless allowed, and only up to its count', 
 // regression: gate-inputs-name-missing-files
 test('an input naming a file that does not exist fails; globs and present files pass', () => {
   const task = {
-    task: '@libs/release-gate-harness-ts#ci:i18n',
+    task: '@product/release-gate-harness#ci:i18n',
     inputs: [
       '$TURBO_DEFAULT$',
       '$TURBO_ROOT$/product/play/a-client/src/**/*.{ts,tsx}',
-      '$TURBO_ROOT$/apps/product-client-ts/babel.config.js',
-      '$TURBO_ROOT$/apps/product-client-ts/vite.config.mts',
+      '$TURBO_ROOT$/apps/client/babel.config.js',
+      '$TURBO_ROOT$/apps/client/vite.config.mts',
       '!$TURBO_ROOT$/apps/gone.ts',
       'src/**',
     ],
   };
   expect(namedInputs(task.inputs)).toEqual([
-    'apps/product-client-ts/babel.config.js',
-    'apps/product-client-ts/vite.config.mts',
+    'apps/client/babel.config.js',
+    'apps/client/vite.config.mts',
   ]);
-  const present = new Set(['apps/product-client-ts/vite.config.mts']);
+  const present = new Set(['apps/client/vite.config.mts']);
   const [violation, ...rest] = missingInputViolations([task], (path) =>
     present.has(path)
   );
   expect(rest).toEqual([]);
   expect(violation?.rule).toBe('missing-input');
-  expect(violation?.message).toContain(
-    '`apps/product-client-ts/babel.config.js`'
-  );
+  expect(violation?.message).toContain('`apps/client/babel.config.js`');
   expect(violation?.message).not.toContain('vite.config.mts');
-  present.add('apps/product-client-ts/babel.config.js');
+  present.add('apps/client/babel.config.js');
   expect(missingInputViolations([task], (path) => present.has(path))).toEqual(
     []
   );
@@ -451,10 +451,10 @@ test('the blast radius computed here matches the packages Turborepo reruns', () 
   const packages = readGraph(ROOT);
   const blast = blastRadii(packages);
   for (const name of [
-    '@pkgs/os-shared-ts',
-    '@pkgs/fs-server-ts',
-    '@pkgs/dev-owner-server-ts',
-    '@pkgs/turn-game-shared-ts',
+    '@platform/os-shared',
+    '@platform/fs-server',
+    '@platform/dev-owner-server',
+    '@platform/turn-game-shared',
   ]) {
     const seen = new Set([`${name}#src`]);
     for (const next of seen)
@@ -484,8 +484,8 @@ test('the gate and the tools tests hash every directory a package exports', () =
   const inputsOf = (task: string): string[] =>
     tasks[task]?.inputs?.map((input) => input.replace('$TURBO_ROOT$/', '')) ??
     [];
-  const gate = inputsOf('@libs/tools-harness-ts#ci:cache-hygiene');
-  const tests = inputsOf('@libs/tools-harness-ts#test');
+  const gate = inputsOf('@platform/workspace-cli-harness#ci:cache-hygiene');
+  const tests = inputsOf('@platform/workspace-cli-harness#test');
   const missing: string[] = [];
   for (const pkg of readGraph(ROOT)) {
     const manifest: unknown = JSON.parse(
@@ -505,6 +505,6 @@ test('the gate and the tools tests hash every directory a package exports', () =
   }
   expect(
     missing,
-    'add the directory to the inputs of both tasks in libs/tools-harness-ts/turbo.json'
+    'add the directory to the inputs of both tasks in platform/build/workspace-cli-harness/turbo.json'
   ).toEqual([]);
 });

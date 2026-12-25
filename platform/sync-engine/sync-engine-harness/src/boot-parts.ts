@@ -1,5 +1,5 @@
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { SyncBootDeps } from './boot-deps';
 import { createClockSkewTable } from './clock-skew';
 import type { EdgeFaultController } from './edge-faults';

@@ -1,20 +1,20 @@
-import type { Awaitable } from '@pkgs/harness-root-shared-ts/awaitable';
+import type { Awaitable } from '@platform/test-runtime-shared/awaitable';
 import type {
   ActionDef,
   CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
-import type { RunEvidence } from '@pkgs/harness-root-shared-ts/evidence';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+} from '@platform/test-runtime-shared/effect';
+import type { RunEvidence } from '@platform/test-runtime-shared/evidence';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type {
   ActionSlice,
   SystemCore,
-} from '@pkgs/harness-root-shared-ts/registry';
+} from '@platform/test-runtime-shared/registry';
 import {
   getSystemRegistry,
   resolveActions,
-} from '@pkgs/harness-root-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+} from '@platform/test-runtime-shared/registry';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import type { Arbitrary } from 'fast-check';
 import type { Observation } from './features';
 import type { TimelineEntry } from './outcome';

@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 
 const COMMAND_HISTORY_DEFAULT_KEY = asKeyword('ui.prefs/command-history');
 const VALUE_ATTR = asKeyword('ui.prefs/value');

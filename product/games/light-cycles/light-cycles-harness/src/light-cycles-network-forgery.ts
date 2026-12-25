@@ -1,12 +1,12 @@
-import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   ROOM_SERVER_ENDPOINT,
   roomClientEndpoint,
   roomNetKey,
-} from '@pkgs/room-root-harness-ts/network';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-harness/network';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import {
   FORGED_SEQUENCE_BASE,
   LIGHT_CYCLES_INTRUDER,

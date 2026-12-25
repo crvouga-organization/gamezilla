@@ -2,9 +2,9 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { names } from '@pkgs/experience-harness-ts/catalog';
-import type { Scenario } from '@pkgs/experience-harness-ts/contracts';
-import { decodeVideos } from '@pkgs/experience-harness-ts/media';
+import { names } from '@product/experience-harness/catalog';
+import type { Scenario } from '@product/experience-harness/contracts';
+import { decodeVideos } from '@product/experience-harness/media';
 import type { Options, Plan } from './capture';
 import { browserPath, root, storage } from './environment';
 import { clean, readLibrary, report, review } from './library';
@@ -61,7 +61,7 @@ function invoke(command: string, args: string[], cwd = root) {
   execFileSync(command, args, { cwd, stdio: 'inherit' });
 }
 function build() {
-  invoke('bun', ['run', 'build'], join(root, 'apps/review-harness-ts'));
+  invoke('bun', ['run', 'build'], join(root, 'apps/review-console'));
 }
 function serve(specs: Scenario[]) {
   build();
@@ -75,7 +75,7 @@ function serve(specs: Scenario[]) {
 async function check() {
   if (cmd === 'setup') {
     invoke('bun', ['run', 'generate:runtime']);
-    invoke(join(root, 'apps/harness-ts/node_modules/.bin/playwright'), [
+    invoke(join(root, 'apps/developer-console/node_modules/.bin/playwright'), [
       'install',
       'chromium',
       '--only-shell',
@@ -230,7 +230,7 @@ async function record(plans: Plan[], specs: Scenario[]) {
 async function main() {
   if (v.help) {
     const { commands, sections } = await import(
-      '@pkgs/experience-harness-ts/guide'
+      '@product/experience-harness/guide'
     );
     return output({
       schema: 1,
@@ -252,7 +252,7 @@ async function main() {
       return clean(
         readLibrary(specs),
         number(v.days, 30, 1, 36500),
-        (await import('@libs/walkthrough-harness-ts/director')).calendar()
+        (await import('@product/walkthrough-harness/director')).calendar()
       );
     case 'coverage':
       return counts(specs);
@@ -282,7 +282,7 @@ export async function workers(
           const child = spawn(
             'bun',
             [
-              'apps/harness-ts/scripts/walkthroughs/cli.ts',
+              'apps/developer-console/scripts/walkthroughs/cli.ts',
               'run',
               ...group,
               ...extra,

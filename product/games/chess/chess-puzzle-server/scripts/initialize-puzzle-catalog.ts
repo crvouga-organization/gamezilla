@@ -1,21 +1,21 @@
 import { fileURLToPath } from 'node:url';
-import { runInitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
-import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
-import { resolveToolingDatabaseUrl } from '@libs/chess-puzzle-server-ts/tooling-database-url';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { refreshSecretsIntoEnv } from '@libs/secrets-server-ts/secrets';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { runInitializePuzzleCatalog } from '@product/chess-puzzle-server/initialize-puzzle-catalog';
+import { chessPackageRootFromLoadFileModule } from '@product/chess-puzzle-server/load-file';
+import { resolveToolingDatabaseUrl } from '@product/chess-puzzle-server/tooling-database-url';
+import { refreshSecretsIntoEnv } from '@product/infra-secrets-server/secrets';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const CATALOG_CONNECT_TIMEOUT_MS = 10_000;
 const CATALOG_QUERY_TIMEOUT_MS = 30_000;
 
-const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../../../..', import.meta.url));
 const logger = createLogger({ name: 'puzzle-catalog', now: wallClock.now });
 await refreshSecretsIntoEnv();
 const { databaseUrl } = await resolveToolingDatabaseUrl({

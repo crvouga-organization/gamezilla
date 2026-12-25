@@ -1,16 +1,16 @@
-import type { GlobalMenuIdentity } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { usePreferenceTasks } from '@pkgs/design-system-client-ts/design-system-commands';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { usePreferenceTasks } from '@platform/design-system-client/design-system-commands';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type Option,
   Options,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-identity';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
+import type { GlobalMenuIdentity } from '@product/app-env-client/global-menu-identity-context';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';

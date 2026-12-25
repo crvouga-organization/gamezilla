@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'bun:test';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StatusIconSlot } from '@pkgs/ui-root-client-ts/status-icon-slot';
+import { AppFrameChromeProvider } from '@platform/ui-client/app-frame-chrome';
+import { WifiOffIcon } from '@platform/ui-client/icons';
+import { StatusIconSlot } from '@platform/ui-client/status-icon-slot';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

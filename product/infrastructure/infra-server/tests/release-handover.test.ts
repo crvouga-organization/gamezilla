@@ -9,12 +9,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   DEFAULT_CANARY_POLICY,
   isReadinessBody,
-} from '@libs/infra-server-ts/canary';
-import { artifactDigest, sha256 } from '@libs/infra-server-ts/cloudflare-wire';
-import { promote, verifiedUpload } from '@libs/infra-server-ts/promote';
+} from '@product/infra-server/canary';
+import { artifactDigest, sha256 } from '@product/infra-server/cloudflare-wire';
+import { promote, verifiedUpload } from '@product/infra-server/promote';
 import {
   PROMOTION_SMOKE_POLICY,
   ROLLBACK_BUDGET_SECONDS,
@@ -22,23 +24,21 @@ import {
   ROLLBACK_SWITCH_TIMEOUT_MS,
   smokeWorstCaseSeconds,
   trafficWindowMs,
-} from '@libs/infra-server-ts/release-health';
-import { healthy } from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/release-health';
+import { healthy } from '@product/infra-server/rollback';
 import {
   buildEvidence,
   releaseFiles,
   releaseSbom,
   uploadPrebuilt,
   verifyBuildEvidence,
-} from '@libs/infra-server-ts/worker-deploy';
-import type { ReleasePorts } from '@libs/infra-server-ts/worker-release';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@product/infra-server/worker-deploy';
+import type { ReleasePorts } from '@product/infra-server/worker-release';
 import { NEW_VERSION, OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 import { workflowJobs } from './workflow-jobs.ts';
 
 const jobs = workflowJobs('deploy.yml');
-const root = resolve(import.meta.dir, '../../..');
+const root = resolve(import.meta.dir, '../../../..');
 const files = {
   worker: sha256('worker'),
   assets: sha256('assets'),

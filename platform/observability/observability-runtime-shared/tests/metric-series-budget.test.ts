@@ -8,7 +8,7 @@ import {
   type PushMetricExporter,
   type ResourceMetrics,
 } from '@opentelemetry/sdk-metrics';
-import { createSignals } from '@pkgs/observability-runtime-shared-ts/signals';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
 
 function metricSink() {
   const exported: ResourceMetrics[] = [];

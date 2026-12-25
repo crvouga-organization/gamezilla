@@ -1,18 +1,18 @@
 // @io-wall-ok process
 import { dirname, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   NodeFs,
   NodeFsDirent,
-} from '@pkgs/object-store-node-fs-shared-ts/node-fs';
-import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
+} from '@platform/object-store-node-fs-shared/node-fs';
+import { ObjectStoreWithPrefix } from '@platform/object-store-shared/impl-with-prefix';
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
-import { assertLogicalObjectKey } from '@pkgs/object-store-root-shared-ts/namespace-guard';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/object-store-shared/interface';
+import { assertLogicalObjectKey } from '@platform/object-store-shared/namespace-guard';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const META_SUFFIX = '.meta.json';
 const DEFAULT_CONTENT_TYPE = 'application/octet-stream';

@@ -1,12 +1,12 @@
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { rulesPackages } from './rules-packages';
 import type { Table } from './table';
 import { currentGame, openTable } from './table';
@@ -59,9 +59,9 @@ export function tableTarget(
     title: `${game.label}: everyone at one table keeps to the rules of play`,
     domain: 'gameplay',
     sources: [
-      'libs/game-session-shared-ts',
-      'libs/permissions-shared-ts',
-      'pkgs/turn-game-shared-ts',
+      'product/play/game-session-shared',
+      'product/permissions/permissions-shared',
+      'platform/turn-game/turn-game-shared',
       ...rulesPackages(game.shared.turnGame.rules),
     ],
     mechanisms: ['invariant', 'model-based', 'metamorphic', 'differential'],

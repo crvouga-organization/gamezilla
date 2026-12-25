@@ -1,16 +1,19 @@
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { confirmGameSessionChoice } from '@libs/game-session-client-ts/confirm-game-session-choice';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { answerOfRoomCommand } from '@libs/spaces-harness-ts/room-command-probe';
-import { roomHistoryDisclosed } from '@libs/spaces-harness-ts/room-history-observation';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/auth-shared/auth-storage-keys';
+import { confirmGameSessionChoice } from '@product/game-session-client/confirm-game-session-choice';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
+import { roomHistoryDisclosed } from '@product/spaces-harness/room-history-observation';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readGameSessionIdentity } from './game-session-identity';
 
 type Reply = { readonly reason: string; readonly disclosed: boolean };

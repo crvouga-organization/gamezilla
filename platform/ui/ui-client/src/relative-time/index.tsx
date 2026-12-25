@@ -1,9 +1,9 @@
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   RELATIVE_TIME_TICK_MS,
   relativeTimeParts,
-} from '@pkgs/ui-root-shared-ts/relative-time-format';
+} from '@platform/ui-shared/relative-time-format';
 import {
   type Accessor,
   createEffect,

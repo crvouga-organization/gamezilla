@@ -2,7 +2,7 @@ import type {
   Cell,
   NumberlinkDefinition,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 
 export const TWO_ROWS: NumberlinkDefinition = {
   format: 1,

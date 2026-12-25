@@ -1,5 +1,5 @@
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import type { BrowserCall } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
+import type { BrowserCall } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
 
 export type WorkerRequest = {
   readonly id: number;

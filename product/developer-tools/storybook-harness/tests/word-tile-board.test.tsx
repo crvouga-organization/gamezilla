@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   WordTileBoard,
   type WordTileBoardCell,
-} from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import WordTileBoardExample from '@pkgs/game-board-ui-client-ts/word-tile-board/word-tile-board.example';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/word-tile-board';
+import WordTileBoardExample from '@product/game-board-ui-client/word-tile-board/word-tile-board.example';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

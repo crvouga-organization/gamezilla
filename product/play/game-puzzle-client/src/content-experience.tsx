@@ -1,6 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { ContentWatchAttr } from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-action';
+import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { ContentWatchAttr } from '@product/game-puzzle-shared/content-trail-selection';
+import { RoomPuzzleStage } from '@product/game-ui-client/game-activity';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   CONTENT_PLACES,
   type ContentSection,
@@ -9,34 +17,26 @@ import {
   decodeContentTrail,
   encodeContentTrail,
   openContentSubject,
-} from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/puzzle-draft-client/content-places';
 import {
   type ContentGame,
   ContentGameProvider,
   ContentPlaceProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
-import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+} from '@product/puzzle-draft-client/game-context';
+import { ContentLibraryProvider } from '@product/puzzle-draft-client/library-context';
+import type { PuzzleContentClient } from '@product/puzzle-draft-client/puzzle-content-client';
+import { useContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import {
   useHasSpaceRoomSession,
   useSpaceRoomSessionId,
-} from '@libs/spaces-client-ts/space-room-context';
+} from '@product/spaces-client/space-room-context';
 import {
   DefineBackButton,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { useSpaceAccess } from '@libs/spaces-client-ts/use-space-can';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { useConfirmNavigation } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/spaces-client/spaces-nav-context';
+import { useSpaceAccess } from '@product/spaces-client/use-space-can';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

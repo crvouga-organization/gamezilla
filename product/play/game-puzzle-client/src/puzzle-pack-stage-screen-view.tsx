@@ -1,44 +1,44 @@
-import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
-import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
-import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
-  ContentDenied,
-  ContentUnavailable,
-} from '@libs/puzzle-publication-client-ts/content-unavailable';
-import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import {
+  Activity,
+  type ProgressSegmentState,
+  useSpaceSessionStatus,
+} from '@platform/ui-semantic-client/semantic-session';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Failure,
+  Loading,
+} from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { PuzzleScore } from '@product/game-board-ui-client/composition';
 import {
   type CompanionPrompt,
   Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
-import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
+} from '@product/game-companion-client/guidance';
+import { PuzzleFinish } from '@product/game-companion-client/puzzle-tasks';
+import { solveStars } from '@product/game-puzzle-shared/puzzle-stars';
 import {
   Audience,
   GameActivity,
   Playfield,
   PlaySession,
   useResultReveal,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@product/game-ui-client/game-activity';
+import { Achievement } from '@product/game-ui-client/game-result/completion';
+import type { ContentAttemptPlace } from '@product/puzzle-draft-client/content-places';
+import type { PuzzleContentFrame } from '@product/puzzle-draft-client/puzzle-content-client';
 import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import {
-  Activity,
-  type ProgressSegmentState,
-  useSpaceSessionStatus,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Alert,
-  Alerts,
-  Failure,
-  Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+  ContentDenied,
+  ContentUnavailable,
+} from '@product/puzzle-publication-client/content-unavailable';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';

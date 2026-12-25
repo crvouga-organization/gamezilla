@@ -1,20 +1,20 @@
-import { PUBSUB_HEALTH_TOPIC } from '@libs/app-root-server-ts/pubsub-health-topic';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
+import { PUBSUB_HEALTH_TOPIC } from '@product/app-root-server/pubsub-health-topic';
 import {
   HEALTH_HEADERS,
   readinessWithDatabase,
-} from '@libs/app-root-server-ts/readiness';
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+} from '@product/app-root-server/readiness';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
   assertSecretsEnvBinding,
   ConfigurationError,
   readDeploymentProtection,
   readOptionalDatabaseUrlOverride,
-} from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
+} from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   corsAllowedOriginsForEnv,
   corsHeadersForRequest,

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-device-shared-ts/space-device-state';
+} from '@product/spaces-device-shared/space-device-state';
 import { mutationControl } from '../src/use-space-mutation-control';
 
 test('matchmaking sends the first device proof only after room confirmation for this member', () => {

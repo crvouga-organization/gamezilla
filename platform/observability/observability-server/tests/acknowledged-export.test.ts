@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import { AcknowledgedLogExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-log-exporter';
+import type { Timers } from '@platform/clock-shared/types';
+import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
+import { createEventDelivery } from '@platform/observability-server/event-delivery';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
 
 const contract = defineEvent({
   name: 'example.work.completed',

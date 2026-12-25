@@ -1,8 +1,8 @@
-import type { PuzzleResultPart } from '@libs/game-puzzle-shared-ts/puzzle-result-announcement';
-import { puzzleResultAnnouncement } from '@libs/game-puzzle-shared-ts/puzzle-result-announcement';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import type { PuzzleResultPart } from '@product/game-puzzle-shared/puzzle-result-announcement';
+import { puzzleResultAnnouncement } from '@product/game-puzzle-shared/puzzle-result-announcement';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';

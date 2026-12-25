@@ -1,6 +1,6 @@
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import { OpponentRetryDue } from './opponent-requested';
 

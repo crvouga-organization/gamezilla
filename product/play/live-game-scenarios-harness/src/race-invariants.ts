@@ -1,7 +1,7 @@
-import { RACE_VIEWERS } from '@libs/game-session-harness-ts/live-network-system';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { RACE_VIEWERS } from '@product/game-session-harness/live-network-system';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import type { RaceRule } from './race-record';
 import type { RaceWorld } from './race-world';
 import { raceIn } from './race-world';
@@ -35,7 +35,7 @@ const INPUTS: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every input in every race a device was shown',
     severity: 'critical',
     evidence: 'the input nobody chose',
-    basis: 'specs/pong/pong-shared-control.feature',
+    basis: 'product/games/pong/specs/pong-shared-control.feature',
     ...keepsRule(
       'only-chosen-inputs',
       'an input counted that its player never chose'
@@ -51,7 +51,7 @@ const INPUTS: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every input in every race a device was shown',
     severity: 'high',
     evidence: 'the input that counted without being sent once more',
-    basis: 'specs/play/game-session-connection.feature',
+    basis: 'product/play/specs/game-session-connection.feature',
     ...keepsRule('inputs-count-once', 'an input counted twice or out of turn'),
   },
 ];
@@ -67,7 +67,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every race the room sent to a device',
     severity: 'critical',
     evidence: 'the two moments that contradict each other',
-    basis: 'specs/play/game-sessions.feature',
+    basis: 'product/play/specs/game-sessions.feature',
     ...keepsRule(
       'confirmed-is-kept',
       'the race a device was shown is no longer part of the race'
@@ -83,7 +83,8 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'what each device shows between two pauses',
     severity: 'medium',
     evidence: 'the viewer and the two distances',
-    basis: 'libs/game-session-harness-ts/tests/live-network-regression.test.ts',
+    basis:
+      'product/play/game-session-harness/tests/live-network-regression.test.ts',
     ...keepsRule('never-backwards', 'the shown race ran backwards'),
   },
   {
@@ -96,7 +97,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the race in the room after it ended',
     severity: 'critical',
     evidence: 'the first result and the later one',
-    basis: 'specs/play/game-session-connection.feature',
+    basis: 'product/play/specs/game-session-connection.feature',
     ...keepsRule('finished-stays', 'a finished race changed'),
   },
   {
@@ -109,7 +110,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the moment the race ends in the room',
     severity: 'high',
     evidence: 'the result and what was missing for it',
-    basis: 'specs/light-cycles/light-cycles-connection.feature',
+    basis: 'product/games/light-cycles/specs/light-cycles-connection.feature',
     trust: 'provisional',
     check: ({ surface: { record } }) => {
       const claim = record.brokenBy('result-is-earned');
@@ -128,7 +129,8 @@ const TRAFFIC: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every moment the room hands to its connections',
     severity: 'medium',
     evidence: 'the part of the game and the number of the moment',
-    basis: 'libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts',
+    basis:
+      'product/play/game-session-harness/tests/concurrent-live-rooms.test.ts',
     ...keepsRule('moments-sent-once', 'the room sent one moment twice'),
   },
   {
@@ -141,7 +143,8 @@ const TRAFFIC: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every moment the room sends to one device alone',
     severity: 'medium',
     evidence: 'the device and the moment it did not ask for',
-    basis: 'libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts',
+    basis:
+      'product/play/game-session-harness/tests/concurrent-live-rooms.test.ts',
     ...keepsRule(
       'one-answer-each',
       'a device got an answer without a question'
@@ -178,7 +181,7 @@ const ROOM: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the log, the command outcomes and the durable queues',
     severity: 'critical',
     evidence: 'the broken law and the values that differ',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     id: 'live-games.viewers-agree-after-recovery',
@@ -192,7 +195,7 @@ const ROOM: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every device and the room',
     severity: 'high',
     evidence: 'the viewers that differ and how',
-    basis: 'specs/pong/pong-shared-control.feature',
+    basis: 'product/games/pong/specs/pong-shared-control.feature',
     check: async ({ run }) => {
       await run.until(viewersBehind, { pred: (behind) => behind === '' });
     },

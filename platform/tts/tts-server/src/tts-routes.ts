@@ -1,5 +1,5 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ObjectStorePrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 import { Hono } from 'hono';
 
 const audioPrefix = `shared/${ObjectStorePrefix.ttsAudio}elevenlabs/`;

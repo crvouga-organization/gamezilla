@@ -1,13 +1,13 @@
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { requireAction } from '@platform/sync-engine-results-shared/mutation-executor';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
 import {
   BILLING_OPERATION_REJECTIONS,
   openBillingPortal,
-} from '@libs/billing-shared-ts/billing-operations';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { requireAction } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
+} from '@product/billing-shared/billing-operations';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { MembershipRepository } from '@product/billing-shared/membership-repository';
 import type { BillingServices } from './billing-execution';
 import { billingRun, providerStep, refuse } from './billing-execution';
 import { portalSchema } from './membership-change-schema';

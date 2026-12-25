@@ -1,41 +1,41 @@
 // @io-wall-ok environment
 
 import { resolve } from 'node:path';
-import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
-import {
-  CLIENT_BOOT_ENTRIES,
-  CLIENT_STAGES,
-  clientOpeningGroups,
-  DEFERRED_SCREEN_ENTRIES,
-} from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
-import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceCategory,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import {
   hashedSqliteWorker,
   sqliteWebAssets,
-} from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
-import { artifactProtection } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
-import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
+} from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
+import {
+  CLIENT_BOOT_ENTRIES,
+  CLIENT_STAGES,
+  clientOpeningGroups,
+  DEFERRED_SCREEN_ENTRIES,
+} from '@product/app-shell-client/game-chunks';
+import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
+import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
 import {
   compileDesignSystem,
   designSystemViteSetup,
-} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
-import { freshLandingHtml } from '@pkgs/vite-workspace-resolver-server-ts/fresh-landing';
-import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
-import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
-import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
-import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
-import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
-import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
+} from '@product/app-shell-vite-server/design-system-plugins';
+import { devFastReload } from '@product/app-shell-vite-server/dev-fast-reload';
+import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
+import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
+import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
+import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
+import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
+import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
+import { feedbackDevPlugin } from '@product/feedback-server/vite';
+import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
@@ -74,16 +74,16 @@ const designSystem = designSystemViteSetup({
 });
 
 const BOOT_LEAF_ENTRIES: readonly string[] = [
-  '/a11y-shared-ts/src/accessible-name.ts',
-  '/a11y-shared-ts/src/roles.ts',
-  '/object-store-opfs-shared-ts/src/impl-cache-api.ts',
-  '/object-store-root-shared-ts/src/impl-in-memory.ts',
-  '/ui-root-client-ts/src/icons.ts',
-  '/feedback-shared-ts/src/context.ts',
-  '/product-identity-shared-ts/src/technical-names.ts',
-  '/app-root-client-ts/src/local-db-boot-marker.ts',
-  '/app-root-client-ts/src/wall-offline-network.ts',
-  '/app-root-client-ts/src/wall-startup.ts',
+  '/a11y-shared/src/accessible-name.ts',
+  '/a11y-shared/src/roles.ts',
+  '/object-store-opfs-shared/src/impl-cache-api.ts',
+  '/object-store-shared/src/impl-in-memory.ts',
+  '/ui-client/src/icons.ts',
+  '/feedback-shared/src/context.ts',
+  '/product-identity-shared/src/technical-names.ts',
+  '/app-root-client/src/local-db-boot-marker.ts',
+  '/app-root-client/src/wall-offline-network.ts',
+  '/app-root-client/src/wall-startup.ts',
 ];
 
 function publicDocumentsDev(): Plugin {
@@ -97,7 +97,7 @@ function publicDocumentsDev(): Plugin {
           return next();
         try {
           const mod = await server.ssrLoadModule(
-            '@libs/app-root-client-ts/public-documents'
+            '@product/app-root-client/public-documents'
           );
           const render: unknown = mod['publicDocuments'];
           if (typeof render !== 'function')
@@ -133,9 +133,9 @@ function devPlugins(): PluginOption[] {
     openingChunks({
       bootEntries: [
         ...BOOT_LEAF_ENTRIES,
-        '/ui-semantic-client-ts/src/semantic-page.tsx',
-        '/app-root-client-ts/src/wall-client-env.ts',
-        '/runtime-client-ts/src/app-sub-clients.ts',
+        '/ui-semantic-client/src/semantic-page.tsx',
+        '/app-root-client/src/wall-client-env.ts',
+        '/app-shell-client/src/app-sub-clients.ts',
         '/src/full-browser-runtime.tsx',
         ...CLIENT_BOOT_ENTRIES,
       ],
@@ -186,10 +186,10 @@ function devServer() {
             clientFiles: [
               './src/root.ts',
               './src/main.tsx',
-              '../../pkgs/feedback-client-ts/src/wall.ts',
+              '../../product/feedback/feedback-client/src/wall.ts',
               ...designSystem.warmup,
-              '../../libs/runtime-shared-ts/src/app-subs.ts',
-              '../../libs/spaces-client-ts/src/spaces-screen.tsx',
+              '../../product/app-shell/app-shell-shared/src/app-subs.ts',
+              '../../product/spaces/spaces-client/src/spaces-screen.tsx',
             ],
           },
     ...(FROZEN ? { hmr: false, watch: null } : {}),
@@ -221,13 +221,16 @@ export default defineConfig(({ mode }) => ({
       'index.html',
       'src/root.ts',
       'src/main.tsx',
-      resolve(repoRoot, 'libs/runtime-shared-ts/src/app-subs.ts'),
-      resolve(repoRoot, 'libs/runtime-client-ts/src/app-sub-clients.ts'),
+      resolve(repoRoot, 'product/app-shell/app-shell-shared/src/app-subs.ts'),
       resolve(
         repoRoot,
-        'libs/app-root-client-ts/src/boot-browser-observability.ts'
+        'product/app-shell/app-shell-client/src/app-sub-clients.ts'
       ),
-      resolve(repoRoot, 'libs/spaces-client-ts/src/spaces-screen.tsx'),
+      resolve(
+        repoRoot,
+        'product/app-shell/app-root-client/src/boot-browser-observability.ts'
+      ),
+      resolve(repoRoot, 'product/spaces/spaces-client/src/spaces-screen.tsx'),
     ],
     exclude: ['@sqlite.org/sqlite-wasm', '@ui-sdk/core'],
   },

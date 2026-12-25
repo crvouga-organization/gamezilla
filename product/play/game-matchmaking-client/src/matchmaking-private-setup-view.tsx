@@ -1,4 +1,4 @@
-import { PlaySession } from '@pkgs/game-ui-client-ts/game-activity';
+import { PlaySession } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import type {
   MatchmakingScreenViewProps,

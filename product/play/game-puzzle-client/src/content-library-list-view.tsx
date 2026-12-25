@@ -1,22 +1,22 @@
-import {
-  ContentKindChip,
-  ContentRowCaption,
-  ContentStatusChip,
-} from '@libs/puzzle-publication-client-ts/content-chips';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Library } from '@pkgs/ui-records-client-ts/library';
-import { Continuation } from '@pkgs/ui-records-client-ts/listing';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   type DenialView,
   Empty,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import {
+  ContentKindChip,
+  ContentRowCaption,
+  ContentStatusChip,
+} from '@product/puzzle-publication-client/content-chips';
+import { Library } from '@product/ui-records-client/library';
+import { Continuation } from '@product/ui-records-client/listing';
+import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import {

@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleStatusHeader } from '@libs/game-puzzle-client-ts/puzzle-status-header';
-import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
 import { setupI18n } from '@lingui/core';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PuzzleStatusHeader } from '@product/game-puzzle-client/puzzle-status-header';
+import type { PuzzleStatusKind } from '@product/game-puzzle-shared/status-kind';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 

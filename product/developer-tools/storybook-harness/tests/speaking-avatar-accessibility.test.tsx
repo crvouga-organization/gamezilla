@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, untrack } from 'solid-js';
 import { renderUi } from './render';

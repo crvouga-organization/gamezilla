@@ -1,6 +1,6 @@
 {
   "toolchain": "4.36.0",
-  "model": "Candidates are a list of distinct values of any type and acceptsPair is an arbitrary boolean relation (not assumed symmetric or transitive). completeGroup extends a one-member group depth first, filtering the remaining candidates by acceptance with the newest member and skipping a branch when too few remain, and planGroups walks the candidates in order, skipping taken ones, completing a group for each from the later untaken candidates it accepts, until maxGroups groups are planned. This mirrors planGroups and completeGroup in @pkgs/matchmaking-root-shared-ts/groups.",
+  "model": "Candidates are a list of distinct values of any type and acceptsPair is an arbitrary boolean relation (not assumed symmetric or transitive). completeGroup extends a one-member group depth first, filtering the remaining candidates by acceptance with the newest member and skipping a branch when too few remain, and planGroups walks the candidates in order, skipping taken ones, completing a group for each from the later untaken candidates it accepts, until maxGroups groups are planned. This mirrors planGroups and completeGroup in @platform/matchmaking-shared/groups.",
   "theorems": [
     {
       "id": "MM-LEAN-01",
@@ -73,7 +73,7 @@
       "claim": "planGroups with a frame bound of at least one returns a group whenever the candidates contain a pairwise-accepted set of the requested size."
     }
   ],
-  "conformance": "mmproofs/vectors.lean enumerates every acceptance relation over up to five candidates (every bit mask of ordered pairs), group sizes two to four and frame bounds zero to three, 13,200 cases in all, and the TypeScript test checks that planGroups in @pkgs/matchmaking-root-shared-ts returns exactly the groups the Lean definition does on every one.",
+  "conformance": "mmproofs/vectors.lean enumerates every acceptance relation over up to five candidates (every bit mask of ordered pairs), group sizes two to four and frame bounds zero to three, 13,200 cases in all, and the TypeScript test checks that planGroups in @platform/matchmaking-shared returns exactly the groups the Lean definition does on every one.",
   "notProved": [
     "That acceptsPair encodes the product rules (same game and mode, rating window, restrictions): pairMatch and its floating-point radius arithmetic are tested, not proved.",
     "The search-work frame bound and throw path in the TypeScript planner for large inputs: the Lean model has no step budget, and the vectors only reach five candidates.",

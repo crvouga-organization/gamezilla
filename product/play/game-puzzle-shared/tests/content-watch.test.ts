@@ -1,4 +1,8 @@
 import { expect, test } from 'bun:test';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   ClearContentAttempt,
   CONTENT_TRAILS,
@@ -7,18 +11,14 @@ import {
   ContentWatchAttr,
   PublishContentAttempt,
   type WatchedContentAttempt,
-} from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Increment } from '@libs/spaces-shared-ts/counter';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { SelectGame, ShowGameScreen } from '@libs/spaces-shared-ts/games';
-import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/content-trail-selection';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { Increment } from '@product/spaces-shared/counter';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { SelectGame, ShowGameScreen } from '@product/spaces-shared/games';
+import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 
 const SAMPLE_ATTEMPT: WatchedContentAttempt = {
   game: 'pack-game',

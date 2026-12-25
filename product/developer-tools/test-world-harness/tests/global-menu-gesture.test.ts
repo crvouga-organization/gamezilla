@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 
 // regression: global-menu-late-open-backdrop
 test('waits for Account when its open menu arrives after the visibility read', async () => {

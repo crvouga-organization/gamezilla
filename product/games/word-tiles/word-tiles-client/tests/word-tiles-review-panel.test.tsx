@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { WORD_TILES_RULES } from '@libs/word-tiles-shared-ts/word-tiles-rules';
-import type { WordTilesSeatCount } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { WORD_TILES_RULES } from '@product/word-tiles-shared/word-tiles-rules';
+import type { WordTilesSeatCount } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush, Loading } from 'solid-js';
 import {

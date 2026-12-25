@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   appTraceIsReadable,
   readDatabaseOpenMs,
   requestAppTrace,
   requestDatabaseTrace,
-} from '@libs/observability-server-ts/app-trace-probe';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/infra-observability-server/app-trace-probe';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 import {
   type ArchivedSpan,
   archiveSpans,

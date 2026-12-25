@@ -1,14 +1,14 @@
-import { setOutboxDrainPreparation } from '@libs/app-root-server-ts/outbox-drain';
-import { registerTelemetryConsumers } from '@libs/app-root-server-ts/telemetry-consumers';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { setOutboxDrainPreparation } from '@product/app-root-server/outbox-drain';
+import { registerTelemetryConsumers } from '@product/app-root-server/telemetry-consumers';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import {
   type AppSubServerDeps,
   appSubServerCore,
   productServerApp,
-} from '@libs/runtime-server-ts/app-sub-servers-core';
-import { createDeferredGameServers } from '@libs/runtime-server-ts/deferred-game-servers';
-import { APP as BOOT_APP } from '@libs/runtime-shared-ts/app-subs-boot';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
+} from '@product/app-shell-server/app-sub-servers-core';
+import { createDeferredGameServers } from '@product/app-shell-server/deferred-game-servers';
+import { APP as BOOT_APP } from '@product/app-shell-shared/app-subs-boot';
 
 export function mountProductApp(
   deps: AppSubServerDeps & { readonly serverEnv: ServerEnv }

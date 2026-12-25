@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { playReplays } from '../src/play-replays';
 import type { RequestedReplay } from '../src/replay-request';
 import { withScratchFolder } from '../src/scratch-folder';
 
 const DICE: ScenarioGroup = {
   name: 'dice',
-  home: 'libs/scenario-player-harness-ts/tests/dice-group',
+  home: 'product/developer-tools/scenario-player-harness/tests/dice-group',
   targets: 'DICE_TARGETS',
   preloads: [],
 };

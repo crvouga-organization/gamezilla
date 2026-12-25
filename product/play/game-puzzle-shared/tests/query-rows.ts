@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { retypeSql, type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { retypeSql, type Sql, type Value } from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export function rowQuery(query: Sql<unknown>): Sql<QueryRow> {
   return retypeSql<QueryRow>(query);

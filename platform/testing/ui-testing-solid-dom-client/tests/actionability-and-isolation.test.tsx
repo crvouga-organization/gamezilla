@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { MultiAppSolidDomSession } from '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session';
-import { createMultiAppSolidDomSession } from '@pkgs/ui-testing-solid-dom-client-ts/multi-app-solid-dom-session';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
+import { createMultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { createDemoClock } from './demo-app';

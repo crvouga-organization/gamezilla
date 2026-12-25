@@ -1,8 +1,8 @@
-import { gameSessionSeatName } from '@libs/game-session-harness-ts/game-session-reads';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   LIGHT_CYCLES_RIDER_NAMES,
   type LightCyclesRiderName,

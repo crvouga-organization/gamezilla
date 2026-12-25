@@ -3,18 +3,19 @@ import { layoutGeometryViolations } from './layout-geometry';
 
 function css(text: string): readonly string[] {
   return layoutGeometryViolations([
-    { path: 'pkgs/device-client-ts/src/x.css', text },
+    { path: 'platform/device/device-client/src/x.css', text },
   ]);
 }
 
 function tsx(
   text: string,
-  path = 'libs/friends-client-ts/src/x.tsx'
+  path = 'product/friends/friends-client/src/x.tsx'
 ): readonly string[] {
   return layoutGeometryViolations([{ path, text }]);
 }
 
-const CHECK = 'pkgs/ui-root-harness-ts/tests/storybook/x/integration.checks.ts';
+const CHECK =
+  'product/developer-tools/storybook-harness/tests/storybook/x/integration.checks.ts';
 
 test.each([
   '.a { transition: width 200ms; }',

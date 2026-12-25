@@ -1,13 +1,13 @@
-import { LICHESS_FILE_FIXTURES as sample } from '@libs/chess-root-harness-ts/lichess-file-fixtures';
-import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { expect } from '@playwright/test';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
+import { LICHESS_FILE_FIXTURES as sample } from '@product/chess-root-harness/lichess-file-fixtures';
+import { journey } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 
 const hub = '/admin/puzzles';

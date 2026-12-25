@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { inMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { remember } from '@libs/harness-ts/spec-world';
-import { leaveSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { inMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { leaveSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { remember } from '@product/test-world-harness/spec-world';
 import {
   choose,
   chosen,

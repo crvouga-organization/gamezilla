@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   solveKnownPuzzle,
   theKnownPuzzle,
-} from '@libs/game-session-harness-ts/puzzle-moves';
-import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
-import { puzzleStarts } from '@libs/game-session-harness-ts/puzzle-records';
+} from '@product/game-session-harness/puzzle-moves';
+import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { puzzleStarts } from '@product/game-session-harness/puzzle-records';
 import {
   closePuzzleApp,
   readLocalPuzzleResult,
   readRecordedPuzzleResult,
   reopenPuzzleApp,
-} from '@libs/game-session-harness-ts/puzzle-result-recovery';
+} from '@product/game-session-harness/puzzle-result-recovery';
 import {
   leavePuzzleForGameChoices,
   openGamePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openChessPuzzleSetup } from './chess-puzzles/open-chess-puzzle-setup';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
 
 // regression: pong-position-decoded-per-reader
 test('one position is decoded once for every reader of the same tick', () => {

@@ -1,13 +1,16 @@
 import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import {
   GameScreenProvider,
   useOpenSpaceGameScreen,
   useVisitedGameScreen,
-} from '@libs/spaces-client-ts/use-game-screen';
+} from '@product/spaces-client/use-game-screen';
 import type {
   GameClientAction,
   GameClientDefinition,
-} from '@libs/spaces-shared-ts/game';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@product/spaces-shared/game';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
 

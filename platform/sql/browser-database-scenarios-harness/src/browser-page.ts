@@ -1,8 +1,8 @@
-import type { Browser } from '@pkgs/browser-model-harness-ts/browser';
-import { timersOf } from '@pkgs/browser-model-harness-ts/browser-globals';
-import type { ModelPage } from '@pkgs/browser-model-harness-ts/browser-page';
-import { openPage } from '@pkgs/browser-model-harness-ts/browser-page';
-import type { SharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
+import type { Browser } from '@platform/browser-model-harness/browser';
+import { timersOf } from '@platform/browser-model-harness/browser-globals';
+import type { ModelPage } from '@platform/browser-model-harness/browser-page';
+import { openPage } from '@platform/browser-model-harness/browser-page';
+import type { SharedWorkers } from '@platform/browser-model-harness/browser-workers';
 import type { startPage } from './page-script';
 import type { ProductScripts } from './product-scripts';
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { quintNames } from '@pkgs/quint-shared-ts/names';
+import { quintNames } from '@platform/quint-shared/names';
 
 const SOURCE = `// A game between two players.
 module play {

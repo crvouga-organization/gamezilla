@@ -1,12 +1,12 @@
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { createArchiveMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import type { TelemetryStore } from '@platform/observability-archive-shared/telemetry-archive';
 import {
   missingTelemetryArchiveSettings,
   type TelemetryArchiveEnv,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import type { TelemetryStore } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+} from '@product/app-root-server/telemetry-archive-store';
 import { cachedMetricSource } from './metric-cache';
 
 class TelemetryArchiveSettingsError extends Error {

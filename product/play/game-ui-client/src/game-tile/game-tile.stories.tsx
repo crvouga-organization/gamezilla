@@ -1,4 +1,4 @@
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { StackHorizontal } from '@platform/ui-client/stack';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import Example from './game-tile.example';
 import { GameTile } from './index';

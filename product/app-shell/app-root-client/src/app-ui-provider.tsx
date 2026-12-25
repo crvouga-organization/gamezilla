@@ -1,6 +1,6 @@
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { TaskScope } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { TaskScope } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AppUpdateRequiredBanner } from './app-update-required';

@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import { present } from '@platform/assert-shared/present';
 import {
   LIGHT_CYCLES_RIDER_NAMES,
   type LightCyclesDirection,
   type LightCyclesRiderName,
   lightCyclesBoard,
   lightCyclesBoardShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   findPlayers,
   pairPeopleUp,
   riderFoundFor,
-} from '@libs/light-cycles-harness-ts/light-cycles-modes';
-import { steerLightCyclesRider } from '@libs/light-cycles-harness-ts/light-cycles-person-steering';
+} from '@product/light-cycles-harness/light-cycles-modes';
+import { steerLightCyclesRider } from '@product/light-cycles-harness/light-cycles-person-steering';
 import {
   gameSeenBy,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-harness/light-cycles-reads';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openHarness } from './open-light-cycles-harness';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;

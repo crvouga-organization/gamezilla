@@ -1,17 +1,17 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { useClock } from '@platform/clock-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { useCreateId } from '@platform/uuid-client/solid';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import type { JSX } from '@solidjs/web';
 import { onCleanup, type ParentProps, untrack } from 'solid-js';
 
@@ -26,13 +26,13 @@ type DeferredMutationClientOptions = {
 };
 
 const CREATE_MUTATION_CLIENT = deferredModule(
-  () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
+  () => import('@platform/sync-engine-client/create-mutation-client')
 );
 const MUTATION_STATUS = deferredModule(
-  () => import('@pkgs/sync-engine-client-ts/mutation-status')
+  () => import('@platform/sync-engine-client/mutation-status')
 );
 const WITH_FRAMEWORK_MUTATIONS = deferredModule(
-  () => import('@pkgs/sync-engine-shared-ts/with-framework-mutations')
+  () => import('@platform/sync-engine-shared/with-framework-mutations')
 );
 
 function createDeferredMutationClient(

@@ -1,6 +1,6 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   cellName,
   LIGHT_CYCLES_RIDER_NAMES,

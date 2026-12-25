@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   createSyncHttpClient,
   SyncApiAuthError,
-} from '@pkgs/sync-engine-client-ts/sync-http-client';
+} from '@platform/sync-engine-client/sync-http-client';
 import fc from 'fast-check';
 
 async function refusedRequest(reason: string, token = 'stored-token') {

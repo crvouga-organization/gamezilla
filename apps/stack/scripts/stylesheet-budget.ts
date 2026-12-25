@@ -36,7 +36,7 @@ function repeatedStylesheets(sheets: readonly Stylesheet[]) {
   }
   return [...repeats].map(
     ([path, owner]) =>
-      `${path} registers custom properties that ${owner} already registers: adding the second copy restyles the whole page and slows every tap after it — import '@pkgs/ui-root-client-ts/application.css' instead of building the stylesheet again`
+      `${path} registers custom properties that ${owner} already registers: adding the second copy restyles the whole page and slows every tap after it — import '@platform/ui-client/application.css' instead of building the stylesheet again`
   );
 }
 

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   sqlDbHostSharedWorkerName,
   sqlDbHostSharedWorkerUrl,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
+} from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
 
 test('the broker script changes its address only together with its name', () => {
   expect(sqlDbHostSharedWorkerUrl(1)).toBe(

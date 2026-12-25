@@ -2,7 +2,7 @@ import type {
   LabeledExpression,
   MacroMessageDescriptor,
 } from '@lingui/core/macro';
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { JSX } from '@solidjs/web';
 import type { I18nContext } from './runtime';
 

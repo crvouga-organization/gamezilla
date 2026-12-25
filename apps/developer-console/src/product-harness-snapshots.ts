@@ -1,10 +1,10 @@
-import type { CheckpointSessionCtx } from '@libs/harness-ts/checkpoint-state';
-import type { HarnessCheckpoint } from '@pkgs/harness-console-shared-ts/checkpoint';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { HarnessCheckpoint } from '@platform/test-console-shared/checkpoint';
 import type {
   ProductHarnessSnapshotInfo,
   ProductHarnessSnapshotManifest,
-} from '@pkgs/harness-console-shared-ts/ports';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/test-console-shared/ports';
+import type { CheckpointSessionCtx } from '@product/test-world-harness/checkpoint-state';
 import {
   captureCheckpoint,
   restoreCheckpoint,

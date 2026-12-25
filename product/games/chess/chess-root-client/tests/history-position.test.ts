@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { chessPresentation } from '../src/chess-game-presentation';
 
 function key(...actions: string[]) {

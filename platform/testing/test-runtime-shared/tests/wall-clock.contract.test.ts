@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { realTimeRuntime } from '@pkgs/harness-root-shared-ts/real-time-runtime';
-import { CapabilityError } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { realTimeRuntime } from '@platform/test-runtime-shared/real-time-runtime';
+import { CapabilityError } from '@platform/test-runtime-shared/runtime-types';
 
 test('a wall session clock progresses without advancing its scheduler', async () => {
   // regression: wall-session-clock-stalls

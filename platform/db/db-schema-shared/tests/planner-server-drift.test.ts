@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { classifyDelta } from '@pkgs/db-schema-root-shared-ts/compatibility';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { POSTGRES_CAPS } from '@pkgs/db-schema-root-shared-ts/dialect-caps';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { classifyDelta } from '@platform/db-schema-shared/compatibility';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { POSTGRES_CAPS } from '@platform/db-schema-shared/dialect-caps';
+import { planServer } from '@platform/db-schema-shared/plan-server';
 import { addedColumns, catalog, declared, table } from './planner-fixtures';
 
 describe('planServer — fail-closed drift on extra and retired columns', () => {

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { packageSpecs } from '@libs/harness-ts/spec-sources';
-import { parseChecked } from '@libs/tools-harness-ts/checked-shape';
-import { SECRETS_RANGE_ENV } from '@libs/tools-harness-ts/secrets-scan-range';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
+import { SECRETS_RANGE_ENV } from '@platform/workspace-cli-harness/secrets-scan-range';
+import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { MAX_CONTRACT_PARTS, REPO_ROOT } from './spec-constants';
 import { packageDirs, readManifest } from './spec-manifests';
 import { specPartProblems } from './spec-part-problems';
@@ -23,7 +23,7 @@ import {
 
 test('spec ownership caches the exact commit range it verifies', () => {
   expect(
-    loadTasks()['@libs/release-gate-harness-ts#ci:spec-ownership']?.env
+    loadTasks()['@product/release-gate-harness#ci:spec-ownership']?.env
   ).toContain(SECRETS_RANGE_ENV);
 });
 
@@ -39,18 +39,20 @@ function turboCiRunTaskArgs(script: string): string[] {
 
 // regression: friends-spec-task-budget
 test('slow spec suites split into independently cached parts that all gate Verification', () => {
-  expectSpecParts('libs/friends-harness-ts', 19, ['friends', 'spaces']);
-  expectSpecParts('pkgs/sync-engine-harness-ts', 4, ['sync-engine']);
+  expectSpecParts('product/friends/friends-harness', 19, ['friends', 'spaces']);
+  expectSpecParts('platform/sync-engine/sync-engine-harness', 4, [
+    'sync-engine',
+  ]);
   // regression: chess-spec-task-budget
-  expectSpecParts('libs/chess-root-harness-ts', 10, ['chess']);
+  expectSpecParts('product/games/chess/chess-root-harness', 10, ['chess']);
   // regression: games-spec-parts-exceed-capacity-pole
-  expectSpecParts('libs/games-harness-ts', 173, ['play']);
+  expectSpecParts('product/game-catalog/game-plugins-harness', 173, ['play']);
 });
 
 // regression: ci-chess-board-omits-inherited-spec-inputs
 test('every spec package retains its inherited runner and exact source inputs', () => {
   expect(
-    loadTasks()['@libs/release-gate-harness-ts#ci:specs']?.inputs
+    loadTasks()['@product/release-gate-harness#ci:specs']?.inputs
   ).toContain('$TURBO_ROOT$/turbo.json');
   for (const dir of packageDirs()) {
     const { specParts, specDomains } = readManifest(dir);
@@ -131,11 +133,11 @@ describe('turbo verify/deploy graph invariants', () => {
     const scripts = loadRootScripts();
     for (const profile of ['release', 'nightly'])
       expect(scripts[profile === 'release' ? 'verify' : 'verify-nightly']).toBe(
-        `VERIFY_PROFILE=${profile} bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run libs/tools-harness-ts/scripts/verify-local.ts`
+        `VERIFY_PROFILE=${profile} bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture --isolated -- bun run platform/build/workspace-cli-harness/scripts/verify-local.ts`
       );
     expect(scripts['deploy:local']).toBe('turbo run //#task:deploy:local --');
     expect(scripts['task:deploy:local']).toBe(
-      'bun run apps/product-ts/scripts/release.ts'
+      'bun run apps/stack/scripts/release.ts'
     );
     expect(loadTasks()['//#task:deploy:local']?.dependsOn).toBeUndefined();
     expect(loadTasks()['//#task:deploy:local']?.cache).toBe(false);

@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import {
   gameHistoryStatistics,
   openGameHistory,
-} from '@libs/game-session-harness-ts/game-history-actions';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
+} from '@product/game-session-harness/game-history-actions';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryGame } from '../game-suite';
 

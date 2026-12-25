@@ -1,26 +1,26 @@
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import {
   type AttemptLibrary,
   newestFirst,
   projectAttemptPosition,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+} from '@product/game-puzzle-shared/attempt-library';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import {
   BUNDLED_OWNER_ID,
   isBundledContent,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
+} from '@product/game-puzzle-shared/bundled-content';
 import {
   type ContentLibrary,
   discoverContent,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
   indexedPackProgress,
   indexPacks,
   type PackIndex,
   type PackPuzzleProgress,
-} from '@libs/game-puzzle-shared-ts/pack-progress';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/pack-progress';
 
 function byCodeUnit(a: string, b: string): number {
   if (a === b) return 0;

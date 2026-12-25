@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { evidenceFile } from '@libs/exploratory-findings-server-ts/resolve-findings';
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
+import { evidenceFile } from '@product/exploratory-findings-server/resolve-findings';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 import type { CorpusVerdict } from '../src/regression-corpus';
 import {
   awaitsEvidence,

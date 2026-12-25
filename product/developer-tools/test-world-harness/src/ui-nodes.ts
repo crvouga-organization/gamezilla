@@ -1,7 +1,4 @@
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 
 export type UiNodeHarness = {
   readonly actors: ReadonlyMap<string, { readonly ui: Driver }>;

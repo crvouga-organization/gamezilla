@@ -1,21 +1,21 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { present } from '@platform/assert-shared/present';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { readSqliteCatalog } from '@platform/db-schema-sqlite-shared/catalog';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import {
   createFaultController,
@@ -357,9 +357,9 @@ export const RECONCILE_TARGET = systemTarget<World>({
   title: 'Deploy and roll back versions against the same schema',
   domain: 'persistence',
   sources: [
-    'pkgs/db-schema-root-harness-ts',
-    'pkgs/db-schema-postgres-shared-ts',
-    'pkgs/db-schema-sqlite-shared-ts',
+    'platform/db/db-schema-harness',
+    'platform/db/db-schema-postgres-shared',
+    'platform/db/db-schema-sqlite-shared',
   ],
   mechanisms: ['model-based', 'invariant', 'fault-injection'],
   simulation:
@@ -376,7 +376,7 @@ export const RECONCILE_TARGET = systemTarget<World>({
     severity: 'critical',
     evidence:
       'catalogs, statements and acknowledged rows before and after each operation',
-    basis: 'pkgs/db-schema-root-harness-ts/formal/assurance-case.json',
+    basis: 'platform/db/db-schema-harness/formal/assurance-case.json',
     needs: [],
     trust: 'proven',
   })),

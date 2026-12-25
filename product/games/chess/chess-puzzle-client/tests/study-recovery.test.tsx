@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { startRun } from '@libs/chess-puzzle-shared-ts/study-run';
-import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { startRun } from '@product/chess-puzzle-shared/study-run';
+import { importPgn } from '@product/chess-study-client/study-pgn';
 import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

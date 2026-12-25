@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { defineOutboxPassOn } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineOutboxPassOn } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import sql from '@platform/sql-shared/sql';
 import { openDueWork, Ping } from './due-work-fixture';
 import { interceptClient } from './intercept-client';
 

@@ -1,13 +1,13 @@
-import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
+import type { ScenarioFailure } from '@platform/deterministic-scenario-shared/failure';
 import {
   isTestInfrastructureFrame,
   productFrame,
-} from '@pkgs/deterministic-scenario-shared-ts/failure';
+} from '@platform/deterministic-scenario-shared/failure';
 import type {
   InvariantSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Severity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/target';
+import type { Severity } from '@platform/deterministic-scenario-shared/taxonomy';
 import type { Confirmation } from './confirm';
 
 export const FINDING_KINDS = [

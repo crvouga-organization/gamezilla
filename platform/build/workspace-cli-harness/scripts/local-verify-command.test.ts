@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { admittedEnv, needsAdmission } from './local-verify-command';
 import { openLocalVerifyLease } from './local-verify-lease';
 import { localVerifyLeasePath } from './local-verify-path';
@@ -21,7 +21,7 @@ test('CI and nested jobs keep their admission, dead owners do not', () => {
   expect(admittedEnv({ GOMAXPROCS: '2' })['GOMAXPROCS']).toBe('2');
 });
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 
 function localEnv(home: string) {
   return {

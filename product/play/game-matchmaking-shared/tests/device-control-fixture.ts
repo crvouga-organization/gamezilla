@@ -1,30 +1,30 @@
-import { authUsers } from '@libs/auth-shared-ts/tables';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import {
-  mutationEnvFor,
-  openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import {
-  type SpaceDeviceControl,
-  SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import {
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import { authUsers } from '@product/auth-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import {
+  type SpaceDeviceControl,
+  SpaceDeviceControlAttr,
+} from '@product/spaces-shared/space-device-control';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 

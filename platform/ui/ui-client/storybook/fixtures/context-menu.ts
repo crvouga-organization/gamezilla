@@ -1,7 +1,7 @@
 import type {
   ContextMenuGroup,
   ContextMenuItem,
-} from '@pkgs/ui-root-client-ts/context-menu';
+} from '@platform/ui-client/context-menu';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -19,7 +19,7 @@ import {
   SearchIcon,
   TextCursorInputIcon,
   UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
 
 const none = (): void => undefined;
 

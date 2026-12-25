@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createPongLiveInputs } from '@libs/pong-client-ts/pong-live-inputs.example';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { createPongStep } from '@libs/pong-shared-ts/pong-step';
+import { createPongLiveInputs } from '@product/pong-client/pong-live-inputs.example';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { initialPongState } from '@product/pong-shared/pong-state';
+import { createPongStep } from '@product/pong-shared/pong-step';
 
 // regression: pong-live-story-held-input-expires
 test('live story refreshes a held key beyond its lease and releases it', () => {

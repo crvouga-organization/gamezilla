@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createSpaceFeed } from '@libs/spaces-shared-ts/space-feed';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { HandleResult } from '@pkgs/room-root-shared-ts/types';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { HandleResult } from '@platform/room-shared/types';
+import { createSpaceFeed } from '@product/spaces-shared/space-feed';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { gameSessionFeedProjector } from '../src/game-session-feed';
 import {
   GameSessionWithdrawalsAttr,

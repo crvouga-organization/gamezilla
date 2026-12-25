@@ -4,20 +4,20 @@ import {
   InMemorySpanExporter,
   type ReadableSpan,
 } from '@opentelemetry/sdk-trace-base';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
-import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
+import { present } from '@platform/assert-shared/present';
+import type { BrowserTelemetry } from '@platform/observability-client/browser';
+import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import {
   installInteractionTiming,
   recordInteractionTiming,
   type TimedFrame,
   type TimedInput,
-} from '@pkgs/observability-root-client-ts/interaction-timing';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+} from '@platform/observability-client/interaction-timing';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 const TIME_ORIGIN_MS = 1_700_000_000_000;
 const SCRIPT_FILE =
-  'pkgs/chess-board-root-client-ts/src/chess-board-pointer.ts';
+  'product/games/chess/chess-board-client/src/chess-board-pointer.ts';
 
 const DROP: TimedInput = {
   name: 'pointerup',

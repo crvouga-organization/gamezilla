@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createBrowserRequestHandler } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
-import { chromeDocumentLoad } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-document-load';
+import { createBrowserRequestHandler } from '@platform/ui-testing-bun-webview-server/browser-process-server';
+import { chromeDocumentLoad } from '@platform/ui-testing-bun-webview-server/chrome-document-load';
 import {
   fakeDriver,
   messageField,

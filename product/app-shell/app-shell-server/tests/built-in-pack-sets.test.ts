@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { builtInPackSets } from '@libs/runtime-server-ts/seed-built-in-packs';
+import { builtInPackSets } from '@product/app-shell-server/seed-built-in-packs';
 
 test('every puzzle game that ships packs publishes its starter pack', () => {
   const sets = builtInPackSets();

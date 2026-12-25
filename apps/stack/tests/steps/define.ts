@@ -1,4 +1,4 @@
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import type { LiveWorld } from './live-world';
 
 export const { Given, When, Then, Step } = stepsFor<LiveWorld>();

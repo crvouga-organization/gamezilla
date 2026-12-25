@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { SpaceRoomFactory } from '@libs/spaces-client-ts/create-space-room';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 
 const offline: ClientTransport = {
   isConnected: false,

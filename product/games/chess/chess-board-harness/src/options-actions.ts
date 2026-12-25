@@ -1,5 +1,5 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Square } from '@product/chess-board-core-shared/types';
 import type { BoardWorld } from './board-world';
 
 export const setAvailableWidth = defineAction({

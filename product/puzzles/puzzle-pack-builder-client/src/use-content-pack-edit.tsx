@@ -1,19 +1,18 @@
-import { createPuzzleFromPackMutation } from '@libs/game-puzzle-shared-ts/create-pack-puzzle-mutation';
-import { editPuzzlePackMutation } from '@libs/game-puzzle-shared-ts/edit-pack-mutation';
-import type { PackEdit } from '@libs/game-puzzle-shared-ts/pack-edit';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { createAsync } from '@pkgs/async-root-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { createAsync } from '@platform/async-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   type OperationLabels,
   useOperation,
   useOutcome,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/ui-semantic-client/semantic-action';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { createPuzzleFromPackMutation } from '@product/game-puzzle-shared/create-pack-puzzle-mutation';
+import { editPuzzlePackMutation } from '@product/game-puzzle-shared/edit-pack-mutation';
+import type { PackEdit } from '@product/game-puzzle-shared/pack-edit';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 import { createSignal } from 'solid-js';
 
 function useCreateLabels(): OperationLabels {

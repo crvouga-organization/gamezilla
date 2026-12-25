@@ -1,18 +1,5 @@
-import {
-  ANNOTATION_INKS,
-  ANNOTATION_TOOLS,
-  type AnnotationInk,
-  type AnnotationStroke,
-  type AnnotationTool,
-} from '@pkgs/feedback-shared-ts/annotation';
-import { MAX_ANNOTATIONS } from '@pkgs/feedback-shared-ts/bug-report';
-import type {
-  BugReportAnnotation,
-  BugReportSubject,
-  ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
+import { Button } from '@platform/ui-client/button';
+import { FocusTrap } from '@platform/ui-client/focus-trap';
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -25,7 +12,20 @@ import {
   Trash2Icon,
   UndoIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/icons';
+import {
+  ANNOTATION_INKS,
+  ANNOTATION_TOOLS,
+  type AnnotationInk,
+  type AnnotationStroke,
+  type AnnotationTool,
+} from '@product/feedback-shared/annotation';
+import { MAX_ANNOTATIONS } from '@product/feedback-shared/bug-report';
+import type {
+  BugReportAnnotation,
+  BugReportSubject,
+  ScreenshotFile,
+} from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Show } from 'solid-js';
 import {

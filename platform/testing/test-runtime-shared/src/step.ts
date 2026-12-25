@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { present } from '@platform/assert-shared/present';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { TraceRecorder } from './trace';
 
 export function choose<T>(

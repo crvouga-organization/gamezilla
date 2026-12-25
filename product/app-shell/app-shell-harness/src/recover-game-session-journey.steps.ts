@@ -1,6 +1,6 @@
-import { pressBackUntilVisible } from '@libs/harness-ts/driver-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { Handles } from '@product/test-ids-shared/handles';
+import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 import {
   check,
   expectVisible,

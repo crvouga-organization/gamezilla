@@ -1,14 +1,14 @@
 // @io-wall-ok random
 
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import { createOnceCell } from './once-cell';
 import { runWorkerHttp } from './worker-http';
 import { type DbOpenObserver, ensureWorkerTelemetry } from './worker-telemetry';
 
-export { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
+export { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
 
 type ScopedHealthHttp = ReturnType<typeof createScopedHttpClient>;
 
@@ -54,7 +54,7 @@ export function traceRootHealthFetch(args: {
   return telemetry.traceFetch({
     request: args.request,
     ctx: args.ctx,
-    codeFilePath: 'apps/product-api-ts/src/root-health-boot.ts',
+    codeFilePath: 'apps/api/src/root-health-boot.ts',
     run: args.run,
   });
 }

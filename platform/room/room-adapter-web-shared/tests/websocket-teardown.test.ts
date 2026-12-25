@@ -1,7 +1,7 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { WebSocketRoomTransport } from '@platform/room-adapter-web-shared/websocket-transport';
 
 class Socket {
   static readonly OPEN = 1;

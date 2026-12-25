@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { plugin } from 'bun';
 import { readPackageManifest } from '../package-manifest';
 import { pathPattern } from './path-pattern';
@@ -11,11 +11,11 @@ import { pathPattern } from './path-pattern';
 const ROOT = realpathSync(findWorkspaceRoot(import.meta.dir));
 const CONSUMER = join(import.meta.dir, '../probes/setup-race-game.ts');
 const REGISTRIES: Readonly<Record<string, string>> = {
-  'libs/games-harness-ts/src/harness-games.ts':
+  'product/game-catalog/game-plugins-harness/src/harness-games.ts':
     'export const HARNESS_GAMES = [SETUP_RACE_GAME];',
-  'libs/games-shared-ts/src/game-plugins.ts':
+  'product/game-catalog/game-plugins-shared/src/game-plugins.ts':
     'export const GAME_DEFINITIONS = [SETUP_RACE_GAME.shared];\nexport const PLAYABLE_GAME_DEFINITIONS = GAME_DEFINITIONS;',
-  'libs/games-client-ts/src/game-plugins.client.ts':
+  'product/game-catalog/game-plugins-client/src/game-plugins.client.ts':
     'export const GAME_CLIENT_DEFINITIONS = [SETUP_RACE_GAME.client];',
 };
 

@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { captureDryRun } from './turbo-dry-run';
 import {
@@ -14,11 +14,11 @@ import {
 import { planFromDryRun } from './turbo-preflight';
 
 const TASK = {
-  taskId: '@libs/games-harness-ts#test:spec:1',
+  taskId: '@product/game-plugins-harness#test:spec:1',
   hash: '1234abcd',
   command: 'bun test "quoted\\path" 🐈',
-  directory: 'libs/games-harness-ts',
-  dependencies: ['@libs/games-harness-ts#prepare:spec'],
+  directory: 'product/game-catalog/game-plugins-harness',
+  dependencies: ['@product/game-plugins-harness#prepare:spec'],
   cache: { status: 'HIT', source: 'LOCAL' },
   resolvedTaskDefinition: { cache: true },
 };

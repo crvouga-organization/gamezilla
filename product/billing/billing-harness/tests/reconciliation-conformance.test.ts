@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { simulateTraces } from '@libs/billing-harness-ts/reconciliation-tlc';
+import { simulateTraces } from '@product/billing-harness/reconciliation-tlc';
 import {
   parseCounterexample,
   parseSimulationTrace,
   type TlaState,
-} from '@libs/billing-harness-ts/tla-trace';
+} from '@product/billing-harness/tla-trace';
 import { modelSteps, type ReplayReport, replay } from './reconciliation-replay';
 import { manifest, pullRequestRun } from './reconciliation-runs';
 

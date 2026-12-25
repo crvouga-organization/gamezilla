@@ -1,24 +1,24 @@
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import { EXAMPLE_ACCOUNT_ID } from '@libs/app-root-client-ts/app-session.example';
-import { AppStory } from '@libs/app-root-client-ts/app-story.example';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { createGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import { seedPeople } from '@libs/spaces-client-ts/example-people.example';
-import { exampleRoomTransport } from '@libs/spaces-client-ts/example-room.example';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { EXAMPLE_ACCOUNT_ID } from '@product/app-root-client/app-session.example';
+import { AppStory } from '@product/app-root-client/app-story.example';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { BILLING_SUB } from '@product/billing-shared/sub';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import { seedPeople } from '@product/spaces-client/example-people.example';
+import { exampleRoomTransport } from '@product/spaces-client/example-room.example';
 import {
   MY_SPACE,
   seedOpenSession,
   seedSpace,
-} from '@libs/spaces-client-ts/example-spaces.example';
-import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+} from '@product/spaces-client/example-spaces.example';
+import { createSpacesClient } from '@product/spaces-client/sub-client';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
 import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameMenu } from './game-menu';

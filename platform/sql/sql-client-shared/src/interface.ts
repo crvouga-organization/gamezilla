@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type { PostgresDbScope } from './postgres-db-scope';
 
 export interface RunResult {
@@ -48,7 +48,7 @@ export interface PostgresSqlClient extends SqlClient {
 }
 
 const PIPELINED_COMMIT_SYMBOL = Symbol.for(
-  '@pkgs/sql-client-root-shared-ts/pipelined-commit'
+  '@platform/sql-client-shared/pipelined-commit'
 );
 
 class PipelinedCommitBox {

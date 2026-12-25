@@ -1,18 +1,19 @@
 // @io-wall-ok random network filesystem environment
-import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
-import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
-import { realTimeRuntime } from '@pkgs/harness-root-shared-ts/real-time-runtime';
+
+import { globalHttpFetch } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createStripeClient } from '@platform/payments-stripe-server/stripe-subscription';
+import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
+import { platformSocket } from '@platform/pubsub-websocket-shared/socket';
+import { timerBackoff } from '@platform/sql-client-shared/conflict-retry';
+import { realTimeRuntime } from '@platform/test-runtime-shared/real-time-runtime';
 import type {
   Ports,
   Runtime,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
-import { platformSocket } from '@pkgs/pubsub-websocket-shared-ts/socket';
-import { timerBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+} from '@platform/test-runtime-shared/runtime-types';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { localRoomService } from '@product/room-app-shared/local-room-service';
 import type { HarnessComposition } from './composition';
 import type { ProductExtra } from './ports';
 import { ensureRealStack } from './real-stack';
@@ -35,7 +36,7 @@ function resolveMode(): WebviewMode {
 async function openSeededServerSql(
   composition: HarnessComposition
 ): Promise<HarnessSql> {
-  const { wallClock } = await import('@pkgs/clock-shared-ts/wall');
+  const { wallClock } = await import('@platform/clock-shared/wall');
   const { ensureHarnessEmulatesPostgresSeed } = await import(
     './boot-harness-emulates-postgres'
   );

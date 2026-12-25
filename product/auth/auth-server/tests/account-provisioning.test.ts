@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { AUTH_SERVER } from '@libs/auth-server-ts/sub-server';
-import { EnsureInternalAccountUseCase } from '@libs/auth-shared-ts/ensure-internal-account-use-case';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import {
   defineOutboxPassOn,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AUTH_SERVER } from '@product/auth-server/sub-server';
+import { EnsureInternalAccountUseCase } from '@product/auth-shared/ensure-internal-account-use-case';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 const adapters = createHarnessAdapters({ seed: 1 });
 

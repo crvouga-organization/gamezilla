@@ -1,5 +1,5 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 
 const BREATH_EVERY_MS = 8;
 

@@ -3,16 +3,13 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db/*.qnt"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/platform/db/specs/*.qnt"]
     },
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db/**"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/platform/db/specs/**"]
     },
     "src": {
-      "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/clock-shared-ts#src"
-      ]
+      "dependsOn": ["@platform/assert-shared#src", "@platform/clock-shared#src"]
     },
     "mutants": {
       "cache": false,

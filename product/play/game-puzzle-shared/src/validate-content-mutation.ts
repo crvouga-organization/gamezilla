@@ -1,11 +1,11 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/define-mutation';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import * as z from 'zod';
 import {
   requireAuthorOfDocument,

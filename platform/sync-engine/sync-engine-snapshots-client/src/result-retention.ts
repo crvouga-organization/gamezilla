@@ -1,9 +1,9 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import {
   MAX_RETAINED_RESULT_BYTES,
   MAX_RETAINED_RESULT_SCOPES,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 
 export type RetentionLimits = {
   readonly maxScopes: number;

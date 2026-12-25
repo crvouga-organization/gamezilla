@@ -1,13 +1,13 @@
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { SYNTHETIC_MONITOR_CODE_PATH } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
 import {
   createHarnessClock,
   type HarnessClock,
-} from '@pkgs/clock-shared-ts/harness-clock';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/clock-shared/harness-clock';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { SYNTHETIC_MONITOR_CODE_PATH } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import { Hono } from 'hono';
 import { stringFieldOf } from './json-body';
 

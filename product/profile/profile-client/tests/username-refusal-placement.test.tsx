@@ -1,31 +1,31 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { ProfileHandleScreen } from '@libs/profile-client-ts/profile-handle-screen';
-import { ProfileScreen } from '@libs/profile-client-ts/profile-screen';
-import type { ProfileRow } from '@libs/profile-shared-ts/profile-row-sql';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
 import {
   createSecureStorageStore,
   SecureStorageStoreProvider,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import type { MutationFeedback } from '@pkgs/sync-engine-client-ts/mutation-status';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@pkgs/sync-engine-client-ts/sync-status';
-import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/sync-engine-client/sync-status';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { ProfileHandleScreen } from '@product/profile-client/profile-handle-screen';
+import { ProfileScreen } from '@product/profile-client/profile-screen';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';

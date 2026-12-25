@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { postMutationBatch } from '@libs/app-env-client-ts/sync-api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import { postMutationBatch } from '@product/app-env-client/sync-api';
 
 const RENAME = {
   id: 'write-1',

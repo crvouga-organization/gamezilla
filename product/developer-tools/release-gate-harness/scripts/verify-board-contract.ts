@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 import { permittedBoardImport } from './board-import-contract';
 import { boardSoundIssues } from './board-sound-contract';
@@ -9,9 +9,9 @@ import { boardSoundIssues } from './board-sound-contract';
 const ROOT = resolve(process.cwd(), 'src');
 
 function boardImport(path: string, name: string) {
-  if (name.startsWith('@pkgs/chess-board')) return true;
+  if (name.startsWith('@product/chess-board')) return true;
   return slashPath(resolve(dirname(resolve(ROOT, path)), name)).includes(
-    '/pkgs/chess-board'
+    '/product/games/chess/chess-board'
   );
 }
 

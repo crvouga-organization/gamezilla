@@ -1,35 +1,35 @@
 import {
   deferredComponent,
   deferredModule,
-} from '@pkgs/async-root-client-ts/deferred-component';
+} from '@platform/async-client/deferred-component';
 import {
   HapticsProvider,
   useOptionalHaptics,
-} from '@pkgs/device-client-ts/solid';
+} from '@platform/device-client/solid';
 import {
   createGatedHaptics,
   type HapticsPort,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineContext,
   SoundsPreferenceProvider,
   useOptionalAudioPlaybackPort,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/contexts';
-import type { FeedbackDecision } from '@pkgs/sounds-shared-ts/feedback-decision';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import type { SoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
-import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
-import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
+} from '@platform/sounds-client/contexts';
+import type { FeedbackDecision } from '@platform/sounds-shared/feedback-decision';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import type { SoundEngine } from '@platform/sounds-shared/sound-engine';
+import { usePendingNavigation } from '@platform/ui-client/pending-navigation';
+import { SpinnerProvider } from '@platform/ui-client/spinner-context';
 import {
   ThemeProvider,
   type UiCuePort,
   UiCueProvider,
   useOptionalColorScheme,
   useOptionalReducedMotion,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-client/theme-context';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
@@ -276,7 +276,7 @@ export function DeviceFeedback(props: {
 }
 
 const DeferredPendingNavigationConfirmation = deferredComponent(
-  () => import('@pkgs/ui-root-client-ts/pending-navigation-provider'),
+  () => import('@platform/ui-client/pending-navigation-provider'),
   'PendingNavigationConfirmation',
   { fallback: () => null }
 );

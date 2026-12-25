@@ -4,15 +4,15 @@ import {
   SEMANTIC_SOUND_TIERS,
   type SemanticSoundDomain,
   type SemanticSoundTier,
-} from '@pkgs/sounds-shared-ts/semantic-sound';
-import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/semantic-sound';
+import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import {
   type FeedbackEventId,
   type SoundId,
   sounds,
-} from '@pkgs/sounds-shared-ts/sounds.generated';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+} from '@platform/sounds-shared/sounds.generated';
+import { Button } from '@platform/ui-client/button';
+import { MenuSection } from '@platform/ui-client/menu-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {

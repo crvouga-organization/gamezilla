@@ -1,11 +1,11 @@
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/game-session-shared/game-session-state';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 export async function activeGameSessionsOf(
   tx: Pick<MutationDb, 'query'>,

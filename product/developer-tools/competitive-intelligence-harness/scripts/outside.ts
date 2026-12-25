@@ -5,13 +5,13 @@ import {
   landscape,
   mergeCandidates,
   parseStoreResults,
-} from '@libs/competitive-intelligence-shared-ts/discovery';
+} from '@product/competitive-intelligence-shared/discovery';
 import {
   type KnownIssue,
   type PlannedIssue,
   planIssues,
-} from '@libs/competitive-intelligence-shared-ts/issue-plan';
-import type { Knowledge } from '@libs/competitive-intelligence-shared-ts/knowledge-model';
+} from '@product/competitive-intelligence-shared/issue-plan';
+import type { Knowledge } from '@product/competitive-intelligence-shared/knowledge-model';
 import * as z from 'zod';
 import { writeJson } from '../src/repository-files';
 import { KNOWLEDGE, REPO } from './workspace';

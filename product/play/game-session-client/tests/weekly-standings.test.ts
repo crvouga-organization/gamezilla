@@ -5,11 +5,11 @@ import {
   WEEK,
   weeklyResults,
   weekStart,
-} from '@libs/game-session-client-ts/weekly-standings';
+} from '@product/game-session-client/weekly-standings';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 
 const monday = Date.parse('2026-12-28T00:00:00Z');
 const person = (id: string) => ({ kind: 'person' as const, person: id });

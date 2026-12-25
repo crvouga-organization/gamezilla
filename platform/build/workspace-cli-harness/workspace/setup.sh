@@ -18,4 +18,4 @@ fi
 if ! workspace_install_is_current || workspace_needs_full_generation; then
   workspace_install
 fi
-echo "==> setup complete; run ./libs/tools-harness-ts/workspace/run.sh"
+echo "==> setup complete; run ./platform/build/workspace-cli-harness/workspace/run.sh"

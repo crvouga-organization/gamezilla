@@ -1,8 +1,8 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import type { QueryInsert as CellInsertApi } from '@pkgs/ui-devtools-client-ts/notebook';
-import { QueryCell } from '@pkgs/ui-devtools-client-ts/notebook';
+import { useClock } from '@platform/clock-client/solid';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { executeSqlStatements } from '@platform/sql-client-shared/statements';
+import type { QueryInsert as CellInsertApi } from '@platform/ui-devtools-client/notebook';
+import { QueryCell } from '@platform/ui-devtools-client/notebook';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, onCleanup, Show } from 'solid-js';
 import type { SqlNotebookCell } from './notebook-doc';

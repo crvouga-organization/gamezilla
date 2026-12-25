@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { selectedPlay } from './attempt-actions';
 import { closeBuilders } from './builder-session';
 import { openLibraryEntry } from './content-screen-places';

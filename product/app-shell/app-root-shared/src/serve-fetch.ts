@@ -1,5 +1,5 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
 const MAX_RESPONSE_BODY_BYTES = 100 * 1024 * 1024;

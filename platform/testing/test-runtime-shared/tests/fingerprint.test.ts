@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { fingerprint } from '@pkgs/harness-root-shared-ts/fingerprint';
+import { fingerprint } from '@platform/test-runtime-shared/fingerprint';
 
 // regression: fingerprint-rejects-null-field
 test('a value with a null field has a fingerprint that ignores key order', () => {

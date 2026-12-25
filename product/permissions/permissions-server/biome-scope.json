@@ -1,17 +1,17 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary.grit": [
-    "!**/libs/permissions-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/permissions/permissions-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary-string.grit": [
-    "!**/libs/permissions-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/permissions/permissions-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-access-facts.grit": [
-    "!**/libs/permissions-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/permissions/permissions-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-access-model.grit": [
-    "!**/libs/permissions-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/permissions/permissions-server/src/**"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
-    "!**/libs/permissions-server-ts/src/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/permissions/permissions-server/src/**"
   ]
 }

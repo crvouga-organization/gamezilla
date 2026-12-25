@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES } from '@pkgs/billing-stripe-shared-ts/callback-events';
-import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
+import { STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES } from '@platform/payments-stripe-shared/callback-events';
+import { reconcileStripeOffer } from '@platform/payments-stripe-shared/offer-reconcile';
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 import Stripe from 'stripe';
 
 const product = {

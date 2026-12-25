@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { AUTH_SESSION_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { IDP_PROVIDER_LABEL } from '@pkgs/auth-inhouse-shared-ts/provider-label';
-import type { LinkedSessionAccount } from '@pkgs/auth-root-shared-ts/verified-session';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock } from '@platform/clock-shared/types';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { AUTH_SESSION_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import type { LinkedSessionAccount } from '@platform/sign-in-shared/verified-session';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 const SECRET = 'linked-session-account-test-secret';
 

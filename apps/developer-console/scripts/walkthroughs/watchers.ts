@@ -1,11 +1,14 @@
-import { PLAY_E4, PLAY_E5 } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import {
+  PLAY_E4,
+  PLAY_E5,
+} from '@product/app-shell-harness/multiplayer-journey';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
+} from '@product/walkthrough-harness/director';
 import { formMatch, join, queue } from './actions/play';
 import { hosting } from './actions/variants';
 

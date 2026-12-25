@@ -1,13 +1,13 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { createBugReportHttpApp } from '@pkgs/feedback-server-ts/bug-report-http-app';
-import { GitHubBugReportRecords } from '@pkgs/feedback-server-ts/github-bug-report-records';
-import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createBugReportHttpApp } from '@product/feedback-server/bug-report-http-app';
+import { GitHubBugReportRecords } from '@product/feedback-server/github-bug-report-records';
+import { objectStoreBugReportAttachments } from '@product/feedback-server/object-store-bug-reports';
 import type {
   BugReport,
   BugReportRecords,
-} from '@pkgs/feedback-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@product/feedback-shared/types';
 import { createRuntime } from 'emulates/github';
 
 export const EXAMPLE_ORIGIN = 'http://local';

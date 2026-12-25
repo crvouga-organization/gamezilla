@@ -1,1 +1,1 @@
-export { loadGamePluginsAcrossTurns } from '@libs/games-client-ts/load-game-plugins-across-turns';
+export { loadGamePluginsAcrossTurns } from '@product/game-plugins-client/load-game-plugins-across-turns';

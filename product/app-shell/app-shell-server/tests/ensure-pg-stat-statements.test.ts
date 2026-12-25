@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   type EnsurePgStatStatementsDb,
   ensurePgStatStatements,
-} from '@libs/runtime-server-ts/ensure-pg-stat-statements';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@product/app-shell-server/ensure-pg-stat-statements';
 
 test('creates pg_stat_statements in public when absent and available', async () => {
   const executed: string[] = [];

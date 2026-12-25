@@ -1,21 +1,21 @@
 import { expect } from 'bun:test';
-import type { GameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionProbe } from '@product/game-session-harness/game-session-probe';
 import {
   gameSessionView,
   readGameSessionProbe,
-} from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-session-probe';
 import {
   makeGameSessionSecretChoice,
   ownGameSessionSecretChoiceShown,
   secretChoiceOnScreen,
-} from '@libs/game-session-harness-ts/game-session-secret-choice';
-import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-setup-reach';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { restoreActorConnection } from '@libs/harness-ts/actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/game-session-secret-choice';
+import { privateSetupsReaching } from '@product/game-session-harness/private-setup-reach';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
+import { restoreActorConnection } from '@product/test-world-harness/actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import { current } from './game-session-set-up-world';
 import { rememberGameSession, turnGameOf, view } from './game-world';

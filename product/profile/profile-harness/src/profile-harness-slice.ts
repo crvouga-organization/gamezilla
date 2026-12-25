@@ -1,7 +1,6 @@
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import { PROFILE_HARNESS_ACTIONS } from './profile-actions';
 
 export const PROFILE_HARNESS_SLICE: HarnessSlice = {

@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show } from 'solid-js';

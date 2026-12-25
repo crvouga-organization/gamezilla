@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { passHeartsCards } from '@libs/hearts-harness-ts/hearts-actions';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { passHeartsCards } from '@product/hearts-harness/hearts-actions';
 import {
   awaitingPassesIn,
   fourthDealStarted,
-} from '@libs/hearts-harness-ts/hearts-later-deals';
-import type { HeartsView } from '@libs/hearts-harness-ts/hearts-view';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-later-deals';
+import type { HeartsView } from '@product/hearts-harness/hearts-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   chosen,
   guard,

@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesConfig,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import type { LightCyclesInput } from '@libs/light-cycles-shared-ts/light-cycles-input';
+} from '@product/light-cycles-shared/light-cycles-config';
+import type { LightCyclesInput } from '@product/light-cycles-shared/light-cycles-input';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import fc from 'fast-check';
 import {
   playLightCycles,

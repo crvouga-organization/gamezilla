@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-world-objects.grit": [
-    "!**/pkgs/quint-shared-ts/**"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-world-objects.grit": [
+    "!**/platform/spec-languages/quint-shared/**"
   ]
 }

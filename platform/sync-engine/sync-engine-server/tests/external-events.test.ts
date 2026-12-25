@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   MAX_EXTERNAL_EVENT_ATTEMPTS,
   MAX_EXTERNAL_EVENT_BYTES,
   processExternalEvents,
   recordExternalEvent,
-} from '@pkgs/sync-engine-server-ts/external-events';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-server/external-events';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 
 type World = {
   readonly db: SqlClient;

@@ -1,11 +1,11 @@
-import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { PuzzleReviewBoard } from './puzzle-review-board';

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
-import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
+import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
+import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 
 async function runWorker(...args: string[]) {
   const child = spawnOwned(

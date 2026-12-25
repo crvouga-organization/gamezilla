@@ -1,10 +1,10 @@
-import type { GameFixtures } from '@libs/game-session-harness-ts/harness-game';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { GameFixtures } from '@product/game-session-harness/harness-game';
 import type {
   KnownPuzzles,
   PuzzleFixture,
-} from '@libs/game-session-harness-ts/known-puzzles';
-import { extraPuzzleRating } from '@libs/game-session-harness-ts/known-puzzles';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/game-session-harness/known-puzzles';
+import { extraPuzzleRating } from '@product/game-session-harness/known-puzzles';
 import type { CAPABILITIES } from './counting-race-game';
 import { FINISH } from './counting-race-track';
 

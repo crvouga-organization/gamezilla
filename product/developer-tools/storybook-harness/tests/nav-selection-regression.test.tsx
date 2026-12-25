@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { AppBar, type AppNavItem } from '@pkgs/ui-root-client-ts/app-bar';
+import { AppBar, type AppNavItem } from '@platform/ui-client/app-bar';
 import {
   BottomTabBar,
   type BottomTabBarItem,
-} from '@pkgs/ui-root-client-ts/bottom-tab-bar';
-import { HouseIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/bottom-tab-bar';
+import { HouseIcon, SearchIcon } from '@platform/ui-client/icons';
 import { createSignal, flush } from 'solid-js';
 import { mustQuery, renderUi } from './render';
 

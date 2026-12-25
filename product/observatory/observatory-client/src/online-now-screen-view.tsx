@@ -1,27 +1,27 @@
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import { useEventTime } from '@platform/ui-semantic-client/semantic-status';
 import {
   ADMINISTRATION_PATH,
   OBSERVATORY_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/observatory-shared/observatory-routes';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import {
   type NoResults,
   type Query,
   Register,
   retrieval,
   type Schema,
-} from '@pkgs/ui-records-client-ts/register';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/ui-records-client/register';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';

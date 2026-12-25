@@ -1,9 +1,9 @@
 import {
   contrastRatio as contrastRatioUnit,
   relativeLuminance as relativeLuminanceUnit,
-} from '@pkgs/colors-shared-ts/luminance';
-import type { Rgba } from '@pkgs/colors-shared-ts/types';
-import { clamp01, rgba } from '@pkgs/colors-shared-ts/types';
+} from '@platform/colors-shared/luminance';
+import type { Rgba } from '@platform/colors-shared/types';
+import { clamp01, rgba } from '@platform/colors-shared/types';
 
 import type { CssRgb8 } from './css-color';
 import { parseCssColor, rgb8ToRgba, rgbaToRgb8 } from './css-color';

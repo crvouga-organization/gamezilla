@@ -2,8 +2,8 @@ import { t } from '@lingui/core/macro';
 import {
   isRegretted,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-companion';
+import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
 import type { GameHistoryRecord } from './use-game-records';
 
 export function retryLines(

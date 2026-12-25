@@ -1,12 +1,12 @@
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
+} from '@product/light-cycles-shared/light-cycles-state';
 import { playFrom, runningLightCycles } from './light-cycles-fixture';
 
 export type StatePair = readonly [LightCyclesState, LightCyclesState];

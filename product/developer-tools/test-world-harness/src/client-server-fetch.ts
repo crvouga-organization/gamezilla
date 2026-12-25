@@ -1,7 +1,7 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
+import type { HttpFetch } from '@platform/http-client-shared/types';
 
 export function harnessClientServerFetch(args: {
   readonly serverUrl: string;

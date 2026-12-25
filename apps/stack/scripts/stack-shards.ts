@@ -1,14 +1,14 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { packageSpecInventory } from '@libs/harness-ts/replay-plans';
-import type { Part, SpecUnit } from '@libs/harness-ts/spec-parts';
-import { partsOf } from '@libs/harness-ts/spec-parts';
+import { packageSpecInventory } from '@product/test-world-harness/replay-plans';
+import type { Part, SpecUnit } from '@product/test-world-harness/spec-parts';
+import { partsOf } from '@product/test-world-harness/spec-parts';
 import {
   packageSpecManifest,
   packageSpecs,
   specWorkers,
-} from '@libs/harness-ts/spec-sources';
+} from '@product/test-world-harness/spec-sources';
 import type { NightlyShard } from './nightly-shard';
 
 export type StackRun = {
@@ -36,31 +36,31 @@ export const SHARD_SECONDS = 1440;
 const UNMEASURED_SECONDS_PER_WEIGHT = 120;
 
 const STACK_SECONDS_PER_WEIGHT: Readonly<Record<string, number>> = {
-  'apps/product-ts': 60,
-  'libs/battleship-harness-ts': 75,
-  'libs/billing-harness-ts': 30,
-  'libs/chess-root-harness-ts': 40,
-  'libs/connect-four-harness-ts': 235,
-  'libs/friends-harness-ts': 50,
-  'libs/game-puzzle-harness-ts': 1.5,
-  'libs/games-harness-ts': 61,
-  'libs/hearts-harness-ts': 120,
-  'libs/light-cycles-harness-ts': 45,
-  'libs/numberlink-harness-ts': 0.5,
-  'libs/observatory-harness-ts': 11,
-  'libs/pong-harness-ts': 15,
-  'libs/profile-harness-ts': 18,
-  'libs/quoridor-harness-ts': 110,
-  'libs/runtime-harness-ts': 22,
-  'libs/sokoban-harness-ts': 0.5,
-  'libs/word-tiles-harness-ts': 0.5,
-  'pkgs/auth-root-harness-ts': 0.5,
-  'pkgs/chess-board-root-harness-ts': 1,
-  'pkgs/db-indexes-root-harness-ts': 0.5,
-  'pkgs/feedback-harness-ts': 0.5,
-  'pkgs/matchmaking-root-harness-ts': 0.6,
-  'pkgs/room-root-harness-ts': 0.5,
-  'pkgs/sync-engine-harness-ts': 2.6,
+  'apps/stack': 60,
+  'product/games/battleship/battleship-harness': 75,
+  'product/billing/billing-harness': 30,
+  'product/games/chess/chess-root-harness': 40,
+  'product/games/connect-four/connect-four-harness': 235,
+  'product/friends/friends-harness': 50,
+  'product/play/game-puzzle-harness': 1.5,
+  'product/game-catalog/game-plugins-harness': 61,
+  'product/games/hearts/hearts-harness': 120,
+  'product/games/light-cycles/light-cycles-harness': 45,
+  'product/games/numberlink/numberlink-harness': 0.5,
+  'product/observatory/observatory-harness': 11,
+  'product/games/pong/pong-harness': 15,
+  'product/profile/profile-harness': 18,
+  'product/games/quoridor/quoridor-harness': 110,
+  'product/app-shell/app-shell-harness': 22,
+  'product/games/sokoban/sokoban-harness': 0.5,
+  'product/games/word-tiles/word-tiles-harness': 0.5,
+  'platform/sign-in/sign-in-harness': 0.5,
+  'product/games/chess/chess-board-harness': 1,
+  'platform/db/db-indexes-harness': 0.5,
+  'product/feedback/feedback-harness': 0.5,
+  'platform/matchmaking/matchmaking-harness': 0.6,
+  'platform/room/room-harness': 0.5,
+  'platform/sync-engine/sync-engine-harness': 2.6,
 };
 
 export function readStackPackages(

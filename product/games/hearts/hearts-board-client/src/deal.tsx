@@ -1,3 +1,5 @@
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import {
   type CardSuit,
   CardTable,
@@ -7,9 +9,7 @@ import {
   type CardTablePass,
   type CardTableProps,
   type CardTableSeat,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/game-board-ui-client/card-table';
 import './guide.css';
 import { createMemo, For, Show } from 'solid-js';
 import { createHeartsInput } from './input';

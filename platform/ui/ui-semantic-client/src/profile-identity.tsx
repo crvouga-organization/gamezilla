@@ -1,11 +1,11 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { AvatarHero } from '@pkgs/ui-root-client-ts/avatar-hero';
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { AvatarHero } from '@platform/ui-client/avatar-hero';
+import { Combobox } from '@platform/ui-client/combobox';
 import {
   HighlightedText,
   rangesOfMatch,
-} from '@pkgs/ui-root-client-ts/highlighted-text';
-import { SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
+} from '@platform/ui-client/highlighted-text';
+import { SquarePenIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { portraitPolicy } from './content-policy';
@@ -20,7 +20,7 @@ export function PortraitPreview(props: { children: JSX.Element }): JSX.Element {
   );
 }
 
-import { Layer } from '@pkgs/ui-root-client-ts/layer';
+import { Layer } from '@platform/ui-client/layer';
 
 /** Identify whose portrait will change and provide the action that starts editing. */
 export function EditPortrait(props: {

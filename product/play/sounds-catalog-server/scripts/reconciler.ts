@@ -229,7 +229,7 @@ async function loadLockOrFail(
     failure: failResult(mode, [
       {
         code: 'INVALID_LOCKFILE',
-        path: 'pkgs/sounds-shared-ts/sounds.lock.json',
+        path: 'platform/sounds/sounds-shared/sounds.lock.json',
         outcome: 'error',
         reason: 'sounds.lock.json could not be parsed.',
         next: 'Restore sounds.lock.json from Git or run bun run sounds:warm.',
@@ -256,17 +256,17 @@ async function loadCatalogAndLock(
       failure: failResult(mode, [
         {
           code: 'MISSING_CATALOG',
-          path: 'pkgs/sounds-shared-ts/sounds.yaml',
+          path: 'platform/sounds/sounds-shared/sounds.yaml',
           outcome: 'error',
           reason: 'Catalog file sounds.yaml does not exist.',
-          next: 'Create pkgs/sounds-shared-ts/sounds.yaml.',
+          next: 'Create platform/sounds/sounds-shared/sounds.yaml.',
         },
       ]),
     };
   }
   const validation = validateCatalogYaml(
     yamlText,
-    'pkgs/sounds-shared-ts/sounds.yaml'
+    'platform/sounds/sounds-shared/sounds.yaml'
   );
   if (!validation.ok) {
     return {
@@ -329,10 +329,10 @@ async function appendFilesystemChecks(
   for (const orphan of orphans) {
     ctx.issues.push({
       code: 'ORPHAN_AUDIO_FILE',
-      path: `pkgs/sounds-shared-ts/${orphan}`,
+      path: `platform/sounds/sounds-shared/${orphan}`,
       outcome: ctx.mode === 'check' ? 'error' : 'warning',
       reason: `Audio file "${orphan}" is not referenced by sounds.lock.json.`,
-      next: `Delete unused audio file "pkgs/sounds-shared-ts/${orphan}" or bind it through sounds.yaml.`,
+      next: `Delete unused audio file "platform/sounds/sounds-shared/${orphan}" or bind it through sounds.yaml.`,
     });
   }
   const untracked = findUntrackedRequiredAssets({
@@ -348,10 +348,10 @@ async function appendFilesystemChecks(
   for (const item of untracked) {
     ctx.issues.push({
       code: 'UNTRACKED_ASSET',
-      path: `pkgs/sounds-shared-ts/${item.relPath}`,
+      path: `platform/sounds/sounds-shared/${item.relPath}`,
       outcome: ctx.mode === 'check' ? 'error' : 'warning',
       reason: item.reason,
-      next: `Track "pkgs/sounds-shared-ts/${item.relPath}" in Git with git add before packaging.`,
+      next: `Track "platform/sounds/sounds-shared/${item.relPath}" in Git with git add before packaging.`,
     });
   }
 }

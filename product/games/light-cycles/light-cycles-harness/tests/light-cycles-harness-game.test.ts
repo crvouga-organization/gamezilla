@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   LIGHT_CYCLES_DUEL_HARNESS_GAME,
   LIGHT_CYCLES_QUAD_HARNESS_GAME,
   LIGHT_CYCLES_TRIO_HARNESS_GAME,
-} from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
-import { readLightCyclesRecord } from '@libs/light-cycles-harness-ts/light-cycles-record-reading';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-harness/light-cycles-harness-game';
+import { readLightCyclesRecord } from '@product/light-cycles-harness/light-cycles-record-reading';
 
 test('every mode is a simulation harness game whose literal examples hold', () => {
   for (const game of [

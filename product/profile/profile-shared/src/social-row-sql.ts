@@ -1,4 +1,4 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 
 export function profileDetailsByOwnerSql(ownerId: string) {
   return sql<Record<string, unknown>>`

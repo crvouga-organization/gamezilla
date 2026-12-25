@@ -1,4 +1,4 @@
-import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import type { PathTone } from '@product/game-ui-client/game-tile/board-art';
 import type { PathTerrain } from './geometry';
 import type { LiveStroke } from './live-stroke';
 

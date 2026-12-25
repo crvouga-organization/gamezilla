@@ -2,15 +2,15 @@ import type {
   CompanionSuggestion,
   GameCompanion,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-companion';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
   GameBotChoices,
   GameRules,
   GameSide,
   PlayedPosition,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';

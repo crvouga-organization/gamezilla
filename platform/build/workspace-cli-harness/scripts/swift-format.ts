@@ -11,7 +11,7 @@ import {
 } from './native-toolchain';
 import { spawnInherit } from './swift-task';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const SWIFT_CONTROL =
   /^(?:Text|Label|Button|Menu|VStack|HStack|ZStack|LazyVStack|LazyHStack|LazyVGrid|LazyHGrid|Grid|List|Form|GroupBox|ScrollView|NavigationStack|NavigationSplitView|TabView|Spacer|Divider|Image|Color|Font|LinearGradient|RadialGradient|AngularGradient|Canvas|Rectangle|RoundedRectangle|Circle|GeometryReader|ViewThatFits|Toggle|Stepper|Picker|TextField|SecureField|TextEditor|ProgressView|Alert|UI[A-Z]\w*|NSView|NSButton|WKWebView)$/;

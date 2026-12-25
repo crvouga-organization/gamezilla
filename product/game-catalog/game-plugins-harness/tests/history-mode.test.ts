@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
 import {
   goBackInGame,
   openGameChoice,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-navigation';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   finishingSimulationExample,
   restoreSharedSimulationAt,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { selectedSetupMode } from '@libs/harness-ts/game-tiles';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-harness/simulation-fixtures';
+import { LIGHT_CYCLES_DUEL_HARNESS_GAME } from '@product/light-cycles-harness/light-cycles-harness-game';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { selectedSetupMode } from '@product/test-world-harness/game-tiles';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

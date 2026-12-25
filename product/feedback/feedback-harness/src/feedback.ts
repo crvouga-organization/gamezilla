@@ -1,8 +1,8 @@
 // @io-wall-ok platform
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { MAX_RETRY_MS } from '@pkgs/feedback-client-ts/controller';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { MAX_RETRY_MS } from '@product/feedback-client/controller';
 import {
   type ApplicationCondition,
   EXAMPLE_ACCOUNT,

@@ -1,12 +1,12 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Empty,
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';

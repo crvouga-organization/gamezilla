@@ -1,3 +1,19 @@
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { readOverdueOutboxWork } from '@platform/outbox-shared/overdue';
+import { defineRecurringOutboxConsumer } from '@platform/outbox-shared/recurring';
+import type {
+  OutboxConsumerCtx,
+  OutboxConsumerResult,
+  OutboxPrepareCtx,
+} from '@platform/outbox-shared/types';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  Subscription,
+  SubscriptionBilling,
+  SubscriptionListing,
+} from '@platform/payments-shared/subscription';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
 import {
   CLOSED_CUSTOMERS_CHECKED_PER_RUN,
   MEMBERSHIP_DISCOVERY_EVERY_MS,
@@ -6,25 +22,9 @@ import {
   MEMBERSHIP_FULL_SCAN_INTERVAL_MS,
   membershipDiscoveryBackoffMs,
   membershipDiscoveryDue,
-} from '@libs/billing-shared-ts/membership-discovery';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { readBillingGracePeriodMs } from '@libs/permissions-shared-ts/read-access';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  Subscription,
-  SubscriptionBilling,
-  SubscriptionListing,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { readOverdueOutboxWork } from '@pkgs/outbox-shared-ts/overdue';
-import { defineRecurringOutboxConsumer } from '@pkgs/outbox-shared-ts/recurring';
-import type {
-  OutboxConsumerCtx,
-  OutboxConsumerResult,
-  OutboxPrepareCtx,
-} from '@pkgs/outbox-shared-ts/types';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/membership-discovery';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
+import { readBillingGracePeriodMs } from '@product/permissions-shared/read-access';
 import {
   type Transact,
   transactWith,

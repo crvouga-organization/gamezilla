@@ -2,148 +2,163 @@ import type {
   EvidenceMap,
   Proof,
   ProofTable,
-} from '@pkgs/conformance-shared-ts/proofs';
+} from '@platform/conformance-shared/proofs';
 
 import { LINES } from './lines';
 
 const ENVIRONMENTS: ProofTable = {
   "a phone's web browser": [
-    { live: 'specs/journeys/critical-journeys.feature' },
-    { spec: 'specs/journeys/critical-journeys.feature' },
+    { live: 'product/journeys/specs/critical-journeys.feature' },
+    { spec: 'product/journeys/specs/critical-journeys.feature' },
     { kind: 'behavior' },
   ],
   "a tablet's web browser": [
-    { spec: 'specs/app-shell/device-layouts.feature' },
+    { spec: 'product/app-shell/specs/device-layouts.feature' },
     { kind: 'behavior' },
   ],
   "a computer's web browser": [
-    { spec: 'specs/app-shell/device-layouts.feature' },
+    { spec: 'product/app-shell/specs/device-layouts.feature' },
     { kind: 'behavior' },
   ],
   'touch and pointer': [
-    { spec: 'specs/app-shell/device-layouts.feature' },
-    { spec: 'specs/app-shell/accessibility.feature' },
+    { spec: 'product/app-shell/specs/device-layouts.feature' },
+    { spec: 'product/app-shell/specs/accessibility.feature' },
   ],
   'portrait and landscape': [
-    { spec: 'specs/app-shell/device-layouts.feature' },
+    { spec: 'product/app-shell/specs/device-layouts.feature' },
   ],
-  'keyboard and listening': [{ spec: 'specs/app-shell/accessibility.feature' }],
+  'keyboard and listening': [
+    { spec: 'product/app-shell/specs/accessibility.feature' },
+  ],
   online: [
-    { spec: 'specs/sync-engine/notes-across-devices.feature' },
-    { spec: 'specs/sync-engine/notes-arrive-quickly.feature' },
-    { spec: 'specs/spaces/space-live-presence.feature' },
-    { spec: 'specs/app-shell/connection-restore.feature' },
+    { spec: 'platform/sync-engine/specs/notes-across-devices.feature' },
+    { spec: 'platform/sync-engine/specs/notes-arrive-quickly.feature' },
+    { spec: 'product/spaces/specs/space-live-presence.feature' },
+    { spec: 'product/app-shell/specs/connection-restore.feature' },
   ],
   offline: [
-    { spec: 'specs/app-shell/offline-open.feature' },
-    { spec: 'specs/sync-engine/notes-offline.feature' },
-    { spec: 'specs/sync-engine/a-long-time-offline.feature' },
-    { spec: 'specs/sync-engine/online-only-actions.feature' },
-    { spec: 'specs/play/puzzle-offline.feature' },
-    { spec: 'specs/billing/billing-offline-grace.feature' },
-    { spec: 'specs/profile/offline-sign-in.feature' },
-    { spec: 'specs/friends/social-needs-connection.feature' },
-    { spec: 'specs/spaces/space-needs-connection.feature' },
+    { spec: 'product/app-shell/specs/offline-open.feature' },
+    { spec: 'platform/sync-engine/specs/notes-offline.feature' },
+    { spec: 'platform/sync-engine/specs/a-long-time-offline.feature' },
+    { spec: 'platform/sync-engine/specs/online-only-actions.feature' },
+    { spec: 'product/play/specs/puzzle-offline.feature' },
+    { spec: 'product/billing/specs/billing-offline-grace.feature' },
+    { spec: 'product/profile/specs/offline-sign-in.feature' },
+    { spec: 'product/friends/specs/social-needs-connection.feature' },
+    { spec: 'product/spaces/specs/space-needs-connection.feature' },
   ],
   'an app one version behind': [
-    { spec: 'specs/app-shell/app-updates.feature' },
-    { spec: 'specs/sync-engine/notes-across-app-updates.feature' },
+    { spec: 'product/app-shell/specs/app-updates.feature' },
+    { spec: 'platform/sync-engine/specs/notes-across-app-updates.feature' },
   ],
-  English: [{ task: '@libs/release-gate-harness-ts#ci:i18n' }],
+  English: [{ task: '@product/release-gate-harness#ci:i18n' }],
   UTC: [
-    { spec: 'specs/play/daily-puzzle-limit.dmn' },
-    { spec: 'specs/play/puzzle-limits-by-kind.feature' },
+    { spec: 'product/play/specs/daily-puzzle-limit.dmn' },
+    { spec: 'product/play/specs/puzzle-limits-by-kind.feature' },
   ],
 };
 
 const PUBLIC_CONTRACTS: ProofTable = {
   'durable matchmaking outcomes': [
-    { spec: 'specs/matchmaking/search-identity.feature' },
-    { spec: 'specs/matchmaking/lasting-outcomes.feature' },
-    { spec: 'specs/matchmaking/waits-after-time-away.feature' },
-    { spec: 'specs/matchmaking/competing-waits.feature' },
+    { spec: 'platform/matchmaking/specs/search-identity.feature' },
+    { spec: 'platform/matchmaking/specs/lasting-outcomes.feature' },
+    { spec: 'platform/matchmaking/specs/waits-after-time-away.feature' },
+    { spec: 'platform/matchmaking/specs/competing-waits.feature' },
   ],
   'private matched games': [
-    { spec: 'specs/play/matched-game-turns.feature' },
-    { spec: 'specs/play/matched-game-recovery.feature' },
-    { spec: 'specs/play/matched-game-ownership.feature' },
-    { spec: 'specs/play/matched-game-ready.openslo.yaml' },
+    { spec: 'product/play/specs/matched-game-turns.feature' },
+    { spec: 'product/play/specs/matched-game-recovery.feature' },
+    { spec: 'product/play/specs/matched-game-ownership.feature' },
+    { spec: 'product/play/specs/matched-game-ready.openslo.yaml' },
   ],
   'reusable chessboard': [
-    { spec: 'specs/chess/board-authority.feature' },
-    { spec: 'specs/chess/board-sound.feature' },
-    { spec: 'specs/chess/board-motion.feature' },
-    { spec: 'specs/chess/board-accessibility.feature' },
-    { spec: 'specs/chess/board-opening.feature' },
-    { spec: 'specs/chess/board-feedback.feature' },
-    { spec: 'specs/chess/board-interaction.feature' },
-    { spec: 'specs/chess/board-special-moves.feature' },
-    { spec: 'specs/chess/board-promotion.feature' },
-    { spec: 'specs/chess/board-black-promotion.feature' },
-    { spec: 'specs/chess/board-options.feature' },
-    { spec: 'specs/chess/board-annotations.feature' },
-    { spec: 'specs/chess/board-premoves.feature' },
-    { spec: 'specs/chess/board-independence.feature' },
-    { spec: 'specs/chess/puzzle-sound.feature' },
-    { task: '@pkgs/chess-board-root-client-ts#test' },
-    { task: '@pkgs/chess-board-root-harness-ts#test:contract' },
-    { task: '@pkgs/chess-board-core-shared-ts#test' },
-    { task: '@libs/game-session-client-ts#verify:board-contract' },
-    { task: '@libs/game-matchmaking-client-ts#verify:board-contract' },
-    { task: '@libs/chess-puzzle-client-ts#verify:board-contract' },
+    { spec: 'product/games/chess/specs/board-authority.feature' },
+    { spec: 'product/games/chess/specs/board-sound.feature' },
+    { spec: 'product/games/chess/specs/board-motion.feature' },
+    { spec: 'product/games/chess/specs/board-accessibility.feature' },
+    { spec: 'product/games/chess/specs/board-opening.feature' },
+    { spec: 'product/games/chess/specs/board-feedback.feature' },
+    { spec: 'product/games/chess/specs/board-interaction.feature' },
+    { spec: 'product/games/chess/specs/board-special-moves.feature' },
+    { spec: 'product/games/chess/specs/board-promotion.feature' },
+    { spec: 'product/games/chess/specs/board-black-promotion.feature' },
+    { spec: 'product/games/chess/specs/board-options.feature' },
+    { spec: 'product/games/chess/specs/board-annotations.feature' },
+    { spec: 'product/games/chess/specs/board-premoves.feature' },
+    { spec: 'product/games/chess/specs/board-independence.feature' },
+    { spec: 'product/games/chess/specs/puzzle-sound.feature' },
+    { task: '@product/chess-board-client#test' },
+    { task: '@product/chess-board-harness#test:contract' },
+    { task: '@product/chess-board-core-shared#test' },
+    { task: '@product/game-session-client#verify:board-contract' },
+    { task: '@product/game-matchmaking-client#verify:board-contract' },
+    { task: '@product/chess-puzzle-client#verify:board-contract' },
   ],
   'account privacy': [
-    { spec: 'specs/profile/account-deletion.feature' },
-    { spec: 'specs/profile/personal-data-export.feature' },
-    { spec: 'specs/profile/personal-data-retention.feature' },
-    { spec: 'specs/billing/deleted-account-payments.feature' },
-    { spec: 'specs/app-shell/privacy-retention.feature' },
+    { spec: 'product/profile/specs/account-deletion.feature' },
+    { spec: 'product/profile/specs/personal-data-export.feature' },
+    { spec: 'product/profile/specs/personal-data-retention.feature' },
+    { spec: 'product/billing/specs/deleted-account-payments.feature' },
+    { spec: 'product/app-shell/specs/privacy-retention.feature' },
   ],
   'test worlds and checkpoints': [
-    { spec: 'specs/developer-tools/test-world-views.feature' },
-    { spec: 'specs/developer-tools/checkpoints.feature' },
+    { spec: 'product/developer-tools/specs/test-world-views.feature' },
+    { spec: 'product/developer-tools/specs/checkpoints.feature' },
   ],
-  'data notebooks': [{ spec: 'specs/developer-tools/data-notebook.feature' }],
-  'release checks': [{ spec: 'specs/developer-tools/release-check.feature' }],
+  'data notebooks': [
+    { spec: 'product/developer-tools/specs/data-notebook.feature' },
+  ],
+  'release checks': [
+    { spec: 'product/developer-tools/specs/release-check.feature' },
+  ],
   'space links': [
-    { spec: 'specs/spaces/space-links.feature' },
-    { spec: 'specs/spaces/space-guest-link-join.feature' },
+    { spec: 'product/spaces/specs/space-links.feature' },
+    { spec: 'product/spaces/specs/space-guest-link-join.feature' },
   ],
   'app addresses': [
-    { spec: 'specs/app-shell/app-addresses.feature' },
-    { live: 'specs/app-shell/reaching-the-app.feature' },
+    { spec: 'product/app-shell/specs/app-addresses.feature' },
+    { live: 'product/app-shell/specs/reaching-the-app.feature' },
   ],
   'older apps': [
-    { spec: 'specs/app-shell/app-updates.feature' },
-    { spec: 'specs/sync-engine/notes-across-app-updates.feature' },
+    { spec: 'product/app-shell/specs/app-updates.feature' },
+    { spec: 'platform/sync-engine/specs/notes-across-app-updates.feature' },
   ],
   'health report': [
-    { live: 'specs/app-shell/serving-people.feature' },
-    { live: 'specs/app-shell/availability.openslo.yaml' },
+    { live: 'product/app-shell/specs/serving-people.feature' },
+    { live: 'product/app-shell/specs/availability.openslo.yaml' },
   ],
 };
 
 const RELEASE_GATES: ProofTable = {
-  'dependency vulnerabilities': [{ task: '@libs/tools-harness-ts#ci:audit' }],
-  'dependency consistency': [{ task: '@libs/tools-harness-ts#ci:syncpack' }],
-  'leaked secrets': [{ task: '@libs/tools-harness-ts#verify:secrets' }],
+  'dependency vulnerabilities': [
+    { task: '@platform/workspace-cli-harness#ci:audit' },
+  ],
+  'dependency consistency': [
+    { task: '@platform/workspace-cli-harness#ci:syncpack' },
+  ],
+  'leaked secrets': [
+    { task: '@platform/workspace-cli-harness#verify:secrets' },
+  ],
   'settings the app needs': [
-    { task: '@libs/secrets-shared-ts#test' },
-    { live: 'specs/app-shell/connected-services.feature' },
+    { task: '@product/infra-secrets-shared#test' },
+    { live: 'product/app-shell/specs/connected-services.feature' },
   ],
-  'release artifact limits': [
-    { task: '@apps/product-ts#verify:worker-bundle' },
-  ],
+  'release artifact limits': [{ task: '@apps/stack#verify:worker-bundle' }],
   'retirement of old app versions': [
-    { task: '@apps/product-ts#verify:worker-retirement' },
+    { task: '@apps/stack#verify:worker-retirement' },
   ],
   'database evolution': [
-    { task: '@libs/runtime-server-ts#verify:schema-evolution' },
+    { task: '@product/app-shell-server#verify:schema-evolution' },
   ],
-  'infrastructure policy': [{ task: '@libs/infra-shared-ts#lint' }],
-  'workflow validity': [{ task: '@libs/tools-harness-ts#verify:actionlint' }],
+  'infrastructure policy': [{ task: '@product/infra-shared#lint' }],
+  'workflow validity': [
+    { task: '@platform/workspace-cli-harness#verify:actionlint' },
+  ],
   'type safety': [{ task: 'tc' }],
-  lint: [{ task: 'lint' }, { task: '@libs/tools-harness-ts#verify:root-lint' }],
+  lint: [
+    { task: 'lint' },
+    { task: '@platform/workspace-cli-harness#verify:root-lint' },
+  ],
 };
 
 const line = (id: keyof typeof LINES): Proof => ({ line: id });
@@ -177,8 +192,8 @@ const PRODUCTION_READINESS: ProofTable = {
 };
 
 const ACCESSIBILITY: readonly string[] = [
-  'specs/app-shell/accessibility.feature',
-  'specs/chess/puzzle-assistant-accessibility.feature',
+  'product/app-shell/specs/accessibility.feature',
+  'product/games/chess/specs/puzzle-assistant-accessibility.feature',
 ];
 
 export const RELEASE_GATE_TASKS: readonly string[] = [

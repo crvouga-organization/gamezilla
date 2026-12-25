@@ -11,15 +11,15 @@ import {
   strongest,
   tlaCheckGuard,
   wallSource,
-} from '@pkgs/room-formal-harness-ts/assurance-case';
-import { FORMAL_DIR } from '@pkgs/room-formal-harness-ts/formal-tools';
+} from '@platform/room-formal-harness/assurance-case';
+import { FORMAL_DIR } from '@platform/room-formal-harness/formal-tools';
 import {
   list,
   parseWith,
   shape,
   text,
-} from '@pkgs/room-formal-harness-ts/json-guard';
-import { required } from '@pkgs/room-formal-harness-ts/required';
+} from '@platform/room-formal-harness/json-guard';
+import { required } from '@platform/room-formal-harness/required';
 
 const leanDir = join(FORMAL_DIR, 'lean');
 const proofDir = join(leanDir, 'roomproofs');
@@ -116,7 +116,7 @@ describe('the machine-readable assurance case: claims against evidence', () => {
             {
               kind: 'test' as const,
               role: 'unit' as const,
-              file: 'pkgs/room-formal-harness-ts/package.json',
+              file: 'platform/room/room-formal-harness/package.json',
               name: 'a test name that appears nowhere 9f3b',
               classification: 'empirical' as const,
             },

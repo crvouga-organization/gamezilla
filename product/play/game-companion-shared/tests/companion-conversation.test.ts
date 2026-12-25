@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CompanionRemark } from '@platform/turn-game-shared/game-companion';
 import {
   type CompanionConversation,
   isCompanionMemory,
@@ -10,8 +11,7 @@ import {
   selectRemark,
   standingWords,
   startingGame,
-} from '@pkgs/game-companion-shared-ts/companion-conversation';
-import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/game-companion-shared/companion-conversation';
 
 function remark(over: Partial<CompanionRemark> = {}): CompanionRemark {
   return {

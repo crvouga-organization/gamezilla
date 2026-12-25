@@ -1,4 +1,4 @@
-import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { ident } from '@platform/sql-shared/sql';
 
 import type { MutationDb } from './mutations-types';
 

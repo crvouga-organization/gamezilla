@@ -1,11 +1,11 @@
-import { clearProductHarnessClientDurable } from '@libs/harness-ts/client-durable';
-import type { Harness } from '@libs/harness-ts/create-harness';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   ProductHarnessLoadBalancerNode,
   ProductHarnessPaletteCommand,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/test-console-shared/ports';
+import { clearProductHarnessClientDurable } from '@product/test-world-harness/client-durable';
+import type { Harness } from '@product/test-world-harness/create-harness';
 import type { BestEffortFailures } from './product-harness-best-effort';
 import type { createProductHarnessChessCommands } from './product-harness-chess-seed';
 import type { ProductHarnessSessionBuildArgs } from './product-harness-session';

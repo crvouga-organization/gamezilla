@@ -1,4 +1,4 @@
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import { CORRUPTION_VARIANTS } from './catalog';
 import type { FaultMove } from './fault-adversary';
 import type { BoundaryFault } from './fault-profiles';

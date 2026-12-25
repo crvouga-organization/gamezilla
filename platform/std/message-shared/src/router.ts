@@ -1,6 +1,6 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { Assert } from '@platform/assert-shared/assert';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { present } from '@platform/assert-shared/present';
 import type {
   Message,
   MessageNamespace,

@@ -1,7 +1,7 @@
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { dropTables } from './drop-tables';
 import { harnessLogger } from './harness-helpers';
 import type { BackendFactory, MatrixBackend } from './types';
@@ -94,7 +94,7 @@ export const EMULATES_POSTGRES_FACTORY: BackendFactory = {
 async function trySqliteWasm(): Promise<BackendFactory | null> {
   try {
     const { SqlClientImplSqliteWasm } = await import(
-      '@pkgs/sql-client-sqlite-root-client-ts/impl-sqlite-wasm'
+      '@platform/sql-client-sqlite-client/impl-sqlite-wasm'
     );
     return {
       kind: 'sqlite-wasm',

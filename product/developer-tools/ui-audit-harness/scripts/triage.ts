@@ -10,30 +10,30 @@ import {
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
   openWorkerPage,
   startStaticStorybook,
-} from '@pkgs/experience-coverage-harness-ts/browser-pool';
-import { storyIframeUrl } from '@pkgs/experience-coverage-harness-ts/manifest';
-import { buildAuditTreeInitScript } from '@pkgs/experience-coverage-harness-ts/page-audit';
-import type { ScreenScenarioSpec } from '@pkgs/experience-coverage-harness-ts/scoring';
+} from '@product/experience-coverage-harness/browser-pool';
+import { storyIframeUrl } from '@product/experience-coverage-harness/manifest';
+import { buildAuditTreeInitScript } from '@product/experience-coverage-harness/page-audit';
+import type { ScreenScenarioSpec } from '@product/experience-coverage-harness/scoring';
 import {
   decodePixels,
   runStage1ForFrame,
-} from '@pkgs/experience-coverage-harness-ts/screen-frame';
+} from '@product/experience-coverage-harness/screen-frame';
 import {
   collectScenarios,
   storyCatalog,
-} from '@pkgs/experience-coverage-harness-ts/story-catalog';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+} from '@product/experience-coverage-harness/story-catalog';
 import {
   evaluateUxStructure,
   type UxFinding,
   uxPriority,
-} from '@pkgs/ui-quality-shared-ts/ux-structure';
+} from '@product/ui-quality-shared/ux-structure';
 import { storyDigests } from '../src/story-digest';
 import { auditSession, auditWorkers, runBrowsers } from './audit-session';
 import {
@@ -122,9 +122,9 @@ const importPaths = new Map(
 );
 const checker = Bun.SHA256.hash(
   [
-    'pkgs/ui-quality-shared-ts/src',
-    'pkgs/a11y-shared-ts/src',
-    'pkgs/experience-coverage-harness-ts/src',
+    'product/developer-tools/ui-quality-shared/src',
+    'platform/ui/a11y-shared/src',
+    'product/developer-tools/experience-coverage-harness/src',
   ]
     .flatMap((from) =>
       [...new Bun.Glob('*.ts').scanSync(join(root, from))]

@@ -13,8 +13,9 @@ import {
 } from './technology-footprint';
 import { workspaceDirectories } from './workspace-globs';
 
-const ROOT = join(import.meta.dirname, '../../..');
-const POLICY_FILE = 'libs/tools-harness-ts/technology-footprint.json';
+const ROOT = join(import.meta.dirname, '../../../..');
+const POLICY_FILE =
+  'platform/build/workspace-cli-harness/technology-footprint.json';
 const MANIFEST_SECTIONS = [
   'dependencies',
   'devDependencies',

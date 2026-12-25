@@ -1,15 +1,15 @@
 import { expect, mock, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Subject } from '@platform/ui-semantic-client/semantic-state';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   GameHomeScreenView,
   type GameMenuChoiceView,
-} from '@libs/game-menu-client-ts/game-home-screen-view';
-import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-menu-client/game-home-screen-view';
+import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
 
 const PROMPT = 'Drop your disc in the middle column.';
 const step = {

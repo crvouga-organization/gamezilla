@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
 import { REPO_ROOT } from '../scripts/health-paths';
 import {
   parseReleasePart,
@@ -22,15 +22,15 @@ test('the release browser measures every opening contract exactly once', () => {
 });
 
 const WEIGHTS: Record<string, number> = {
-  'specs/journeys/numberlink-packs.feature': 4,
-  'specs/journeys/game-session.feature': 4,
-  'specs/journeys/join-and-offline.feature': 3,
-  'specs/journeys/multiplayer-game.feature': 3,
-  'specs/journeys/sokoban-packs.feature': 3,
-  'specs/journeys/quoridor-game.feature': 2,
-  'specs/quoridor/quoridor-health.feature': 2,
-  'specs/journeys/pong-game.feature': 1,
-  'specs/battleship/battleship-health.feature': 1,
+  'product/journeys/specs/numberlink-packs.feature': 4,
+  'product/journeys/specs/game-session.feature': 4,
+  'product/journeys/specs/join-and-offline.feature': 3,
+  'product/journeys/specs/multiplayer-game.feature': 3,
+  'product/journeys/specs/sokoban-packs.feature': 3,
+  'product/journeys/specs/quoridor-game.feature': 2,
+  'product/games/quoridor/specs/quoridor-health.feature': 2,
+  'product/journeys/specs/pong-game.feature': 1,
+  'product/games/battleship/specs/battleship-health.feature': 1,
 };
 const SPECS = Object.keys(WEIGHTS);
 const weigh = (spec: string) => WEIGHTS[spec] ?? 1;
@@ -50,8 +50,8 @@ test('the parts weigh about the same, and the two heaviest features never share 
   );
   expect(Math.max(...weights) - Math.min(...weights)).toBeLessThanOrEqual(1);
   const holding = (spec: string) => shares.findIndex((s) => s.includes(spec));
-  expect(holding('specs/journeys/numberlink-packs.feature')).not.toBe(
-    holding('specs/journeys/game-session.feature')
+  expect(holding('product/journeys/specs/numberlink-packs.feature')).not.toBe(
+    holding('product/journeys/specs/game-session.feature')
   );
 });
 
@@ -68,7 +68,9 @@ test('--part=<k>/<n> selects a share, and an impossible one is refused', () => {
     part: 2,
     parts: 3,
   });
-  expect(parseReleasePart(['specs/journeys/pong-game.feature'])).toBeNull();
+  expect(
+    parseReleasePart(['product/journeys/specs/pong-game.feature'])
+  ).toBeNull();
   expect(() => parseReleasePart(['--part=3/3'])).toThrow();
   expect(() => parseReleasePart(['--part=0/0'])).toThrow();
 });

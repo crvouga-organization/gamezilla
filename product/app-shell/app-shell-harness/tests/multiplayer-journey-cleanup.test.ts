@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
+import { parseFeature } from '@platform/gherkin-shared/parse';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import type {
   JourneyGestures,
   JourneyHost,
-} from '@libs/runtime-harness-ts/journey-types';
-import { stopMultiplayerSpace } from '@libs/runtime-harness-ts/multiplayer-search-recovery';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/app-shell-harness/journey-types';
+import { stopMultiplayerSpace } from '@product/app-shell-harness/multiplayer-search-recovery';
 import './steps/index';
 
-const uri = 'specs/journeys/multiplayer-game.feature';
-const path = resolve(import.meta.dirname, '../../..', uri);
+const uri = 'product/journeys/specs/multiplayer-game.feature';
+const path = resolve(import.meta.dirname, '../../../..', uri);
 
 type Device = 'host' | 'guest';
 

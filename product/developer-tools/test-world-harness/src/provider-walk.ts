@@ -1,6 +1,6 @@
-import type { DocumentControls } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import type { DocumentControls } from '@platform/ui-testing-bun-webview-server/remote-browser-driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
 import { type PollHarness, pollUntil } from './actor-ui';
 import type { HarnessActor } from './harness';
 import type { HarnessIdpProvider } from './idp';

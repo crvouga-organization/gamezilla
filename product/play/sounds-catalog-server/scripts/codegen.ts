@@ -1,4 +1,4 @@
-import { SOUND_PRESETS } from '@pkgs/sounds-shared-ts/sound-presets';
+import { SOUND_PRESETS } from '@platform/sounds-shared/sound-presets';
 import {
   REQUIRED_EVENTS,
   type SoundCatalog,
@@ -111,7 +111,7 @@ function formatClientHeader(hasSounds: boolean): readonly string[] {
     '',
     'export const SOUNDS_GENERATED_META = {',
     "  command: 'bun run sounds:warm',",
-    "  catalog: 'pkgs/sounds-shared-ts/sounds.yaml',",
+    "  catalog: 'platform/sounds/sounds-shared/sounds.yaml',",
     '} as const;',
     '',
   ];

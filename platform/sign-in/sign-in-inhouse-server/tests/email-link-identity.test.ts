@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import type { ProviderIdentity } from '@pkgs/auth-inhouse-server-ts/provider-identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import type { ProviderIdentity } from '@platform/sign-in-inhouse-server/provider-identity';
+import sql from '@platform/sql-shared/sql';
 import type { SessionJson } from './email-link-fixture';
 import {
   emailLinkFixture,

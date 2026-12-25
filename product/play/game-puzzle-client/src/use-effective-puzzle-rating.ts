@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
-import { resolveEffectivePuzzleRating } from '@libs/game-puzzle-shared-ts/feed-config';
-import { resolveProfilePuzzleRating } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { puzzleOwnerKey } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import { resolveEffectivePuzzleRating } from '@product/game-puzzle-shared/feed-config';
+import { resolveProfilePuzzleRating } from '@product/game-puzzle-shared/next-puzzle-selection';
+import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';

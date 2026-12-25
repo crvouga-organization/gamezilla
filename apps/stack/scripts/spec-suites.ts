@@ -6,12 +6,12 @@ import { join, relative, resolve } from 'node:path';
 import {
   claimsSpecFile,
   contextSpecAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { isJsonRecord, stringsOf } from './json-shape';
 import { specProcessExit } from './spec-process';
 

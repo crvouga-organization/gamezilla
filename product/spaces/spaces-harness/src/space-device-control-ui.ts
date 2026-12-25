@@ -1,11 +1,14 @@
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   bringToFront,
   nodeAttribute,
   shownText,
-} from '@libs/harness-ts/observations';
-import { nodeAt } from '@libs/harness-ts/ui-nodes';
+} from '@product/test-world-harness/observations';
+import { nodeAt } from '@product/test-world-harness/ui-nodes';
 
 const STATUS = 'space-device-control-status';
 const USE_DEVICE = 'space-use-this-device';

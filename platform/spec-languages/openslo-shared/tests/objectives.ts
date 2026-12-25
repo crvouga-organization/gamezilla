@@ -3,7 +3,7 @@ import type {
   Sli,
   Slo,
   TimeWindow,
-} from '@pkgs/openslo-shared-ts/model';
+} from '@platform/openslo-shared/model';
 
 const source = { type: 'product', spec: { event: 'note saved' } };
 

@@ -1,33 +1,33 @@
-import { battleshipGameClient } from '@libs/battleship-client-ts/battleship-game-client';
-import { chessGameClient } from '@libs/chess-root-client-ts/chess-game-client';
-import { connectFourGameClient } from '@libs/connect-four-client-ts/connect-four-game-client';
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { assertGameClientDefinitions } from '@libs/game-menu-client-ts/game-client';
-import { assertGameModes } from '@libs/game-menu-client-ts/game-frame-contract';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { heartsGameClient } from '@libs/hearts-client-ts/hearts-game-client';
+import { battleshipGameClient } from '@product/battleship-client/battleship-game-client';
+import { chessGameClient } from '@product/chess-root-client/chess-game-client';
+import { connectFourGameClient } from '@product/connect-four-client/connect-four-game-client';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
+import { assertGameModes } from '@product/game-menu-client/game-frame-contract';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { heartsGameClient } from '@product/hearts-client/hearts-game-client';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
   lightCyclesTrioClient,
-} from '@libs/light-cycles-client-ts/light-cycles-game-client';
-import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
-import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
+} from '@product/light-cycles-client/light-cycles-game-client';
+import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
 import {
   quoridorFourGameClient,
   quoridorGameClient,
   quoridorHillGameClient,
-} from '@libs/quoridor-client-ts/quoridor-game-client';
-import { sokobanGameClient } from '@libs/sokoban-client-ts/sokoban-game-client';
+} from '@product/quoridor-client/quoridor-game-client';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
 import {
   assertGameRegistry,
   assertMatchingGameIds,
-} from '@libs/spaces-shared-ts/load-game-plugins';
+} from '@product/spaces-shared/load-game-plugins';
 import {
   wordTiles3GameClient,
   wordTiles4GameClient,
   wordTilesGameClient,
-} from '@libs/word-tiles-client-ts/word-tiles-game-client';
+} from '@product/word-tiles-client/word-tiles-game-client';
 
 export const GAME_CLIENT_DEFINITIONS = [
   chessGameClient,

@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import {
   establishQuoridor,
   preferQuoridorReducedMotion,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
+} from '@product/quoridor-harness/quoridor-actions';
 import {
   QUORIDOR_HILL_PLAYABLE,
   QUORIDOR_PLAYABLE,
-} from '@libs/quoridor-harness-ts/quoridor-playable';
+} from '@product/quoridor-harness/quoridor-playable';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { setupQuoridor, viewQuoridor } from './quoridor-world';
 
 Given('Alice has chosen Classic Quoridor with two ready players', (w) =>

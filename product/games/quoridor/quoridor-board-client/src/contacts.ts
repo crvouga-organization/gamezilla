@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import { type Point, type WallReach, wallAtPoint } from './wall-at-point';
 
 export type BoardInput = {

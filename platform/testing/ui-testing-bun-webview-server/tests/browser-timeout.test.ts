@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
-import { browserProcessChannel } from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-channel';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
+import { browserProcessChannel } from '@platform/ui-testing-bun-webview-server/browser-process-channel';
 import { asError } from './browser-driver.fixture';
 
 function fixture() {

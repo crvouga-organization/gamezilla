@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
-import { useProfileScreenSlots } from '@libs/profile-client-ts/profile-screen-slots';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import { useProfileScreenSlots } from '@product/profile-client/profile-screen-slots';
 import { cleanup, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 

@@ -3,13 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gcDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-gc';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { gcDevOwner } from '@platform/dev-owner-server/dev-owner-gc';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 // regression: owned-command-package-cwd
 test('owned package command resolves its relative Storybook configuration after reexec', async () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'owned-package-cwd-')));
-  const cwd = join(root, 'pkgs/ui-root-harness-ts');
+  const cwd = join(root, 'product/developer-tools/storybook-harness');
   mkdirSync(join(cwd, 'storybook'), { recursive: true });
   writeFileSync(
     join(cwd, 'storybook/main.cjs'),

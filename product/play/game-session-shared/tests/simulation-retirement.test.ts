@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SimulationRetirement } from '@libs/game-session-shared-ts/simulation-retirement';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { SimulationRetirement } from '@product/game-session-shared/simulation-retirement';
 import {
   ARENA_GRACE_MS,
   type ArenaState,

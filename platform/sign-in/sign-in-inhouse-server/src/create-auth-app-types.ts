@@ -1,8 +1,8 @@
-import type { AuthProviderEnv } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { AuthProviderEnv } from '@platform/sign-in-shared/auth-provider-module';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { EmailLinkDelivery } from './email-link-delivery';
 import type { OauthProviders, OauthProvidersConfig } from './registry';
 import type { SyntheticMonitorConfig } from './synthetic-monitor';

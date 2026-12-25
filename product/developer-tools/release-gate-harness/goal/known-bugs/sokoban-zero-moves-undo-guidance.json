@@ -1,4 +1,4 @@
 {
   "summary": "Blocked initial position suggested undo without history",
-  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/board-regressions-games.checks.ts"
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-regressions-games.checks.ts"
 }

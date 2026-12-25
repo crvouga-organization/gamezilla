@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceOwner,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { build, type Plugin } from 'vite';
 
 const CLIENT = realpathSync(join(import.meta.dir, '..'));
@@ -60,8 +60,7 @@ function withoutProductionGames(): Plugin {
       const directory = ownerOf(path)?.path;
       if (directory === undefined) return;
       const owner = owners.get(directory);
-      if (path === 'apps/product-client-ts/tests/isolated-game-framework.ts')
-        return;
+      if (path === 'apps/client/tests/isolated-game-framework.ts') return;
       if (owner !== undefined)
         throw new Error(`ISOLATED_CLIENT_FORBIDDEN_GAME: ${owner}`);
     },
@@ -102,13 +101,13 @@ test('the shared game screens compile with the production web toolchain and no g
     'module ids are `/`-separated on every OS'
   ).toEqual([]);
   for (const screen of [
-    '/libs/game-menu-client-ts/src/game-menu.tsx',
-    '/libs/game-session-client-ts/src/game-session-screen.tsx',
-    '/libs/game-session-client-ts/src/game-history.tsx',
-    '/libs/game-matchmaking-client-ts/src/multiplayer-screen.tsx',
-    '/libs/game-puzzle-client-ts/src/puzzle-play-screen.tsx',
-    '/libs/game-puzzle-client-ts/src/puzzle-review-screen.tsx',
-    '/libs/game-puzzle-client-ts/src/puzzle-stats-screen.tsx',
+    '/product/play/game-menu-client/src/game-menu.tsx',
+    '/product/play/game-session-client/src/game-session-screen.tsx',
+    '/product/play/game-session-client/src/game-history.tsx',
+    '/product/play/game-matchmaking-client/src/multiplayer-screen.tsx',
+    '/product/play/game-puzzle-client/src/puzzle-play-screen.tsx',
+    '/product/play/game-puzzle-client/src/puzzle-review-screen.tsx',
+    '/product/play/game-puzzle-client/src/puzzle-stats-screen.tsx',
   ])
     expect(
       modules.some((id) => id.endsWith(screen)),
@@ -139,6 +138,13 @@ test('the production web build rejects a game implementation without going throu
 
 test('the production web build rejects a concrete registry before tree-shaking', async () => {
   await expect(
-    isolatedBuild(join(ROOT, 'libs/games-client-ts/src/game-plugins.client.ts'))
-  ).rejects.toThrow('ISOLATED_CLIENT_FORBIDDEN_GAME: @libs/games-client-ts');
+    isolatedBuild(
+      join(
+        ROOT,
+        'product/game-catalog/game-plugins-client/src/game-plugins.client.ts'
+      )
+    )
+  ).rejects.toThrow(
+    'ISOLATED_CLIENT_FORBIDDEN_GAME: @product/game-plugins-client'
+  );
 }, 120_000);

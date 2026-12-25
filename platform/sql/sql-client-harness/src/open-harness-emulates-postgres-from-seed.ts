@@ -1,10 +1,10 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   adaptEmulatesPostgresAsPool,
   SqlClientImplEmulatesPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 export type OpenHarnessEmulatesPostgresFromSeedArgs = {
   readonly seedBytes: Uint8Array;

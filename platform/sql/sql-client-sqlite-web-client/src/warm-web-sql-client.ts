@@ -1,12 +1,12 @@
 import {
   hasSharedWorkers,
   joinSharedWorker,
-} from '@pkgs/browser-client-ts/web-tab-workers';
+} from '@platform/browser-client/web-tab-workers';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostSharedWorkerName,
   sqlDbHostSharedWorkerUrl,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
+} from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
 import { warmSqliteWorker } from './spawn-sqlite-worker';
 
 export const DEFAULT_DB_HOST_SHARED_WORKER_URL = sqlDbHostSharedWorkerUrl();

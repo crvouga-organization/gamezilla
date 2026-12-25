@@ -1,9 +1,10 @@
-import { keptContracts } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { keptContracts } from '@platform/storage-scenarios-harness/kept-contracts';
 import type { DeviceWorld } from './device-world';
 import { judgeDevice } from './device-world';
 
-const LEASE_TESTS = 'libs/app-root-shared-ts/tests/sync-owner-lock.test.ts';
-const SECURE_TESTS = 'pkgs/secure-storage-web-client-ts/tests';
+const LEASE_TESTS =
+  'product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts';
+const SECURE_TESTS = 'platform/secrets/secure-storage-web-client/tests';
 
 export const DEVICE_INVARIANTS = keptContracts(
   {
@@ -22,7 +23,7 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every choice in the device area',
       severity: 'critical',
       evidence: 'the choices that are gone',
-      basis: 'pkgs/kv-root-client-ts/tests/device-transaction.test.ts',
+      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
       trust: 'proven',
     },
     {
@@ -34,7 +35,7 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every choice in the device area',
       severity: 'high',
       evidence: 'the list with the repeated choice',
-      basis: 'pkgs/kv-root-client-ts/tests/device-transaction.test.ts',
+      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
       trust: 'proven',
     },
     {
@@ -73,7 +74,7 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every open page',
       severity: 'high',
       evidence: 'what still waits',
-      basis: 'pkgs/kv-root-client-ts/tests/device-transaction.test.ts',
+      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
       trust: 'provisional',
     },
     {
@@ -125,7 +126,7 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every open tab and a new one',
       severity: 'critical',
       evidence: 'how much is unsaved',
-      basis: 'pkgs/kv-root-client-ts/tests/device-transaction.test.ts',
+      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
       trust: 'provisional',
     },
   ]

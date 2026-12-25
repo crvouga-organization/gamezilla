@@ -1,5 +1,5 @@
-import '@libs/runtime-harness-ts/journeys.steps';
-import '@libs/runtime-harness-ts/quoridor-journey.steps';
+import '@product/app-shell-harness/journeys.steps';
+import '@product/app-shell-harness/quoridor-journey.steps';
 import './api.steps';
 import './battleship.steps';
 import './billing.steps';

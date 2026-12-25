@@ -1,22 +1,22 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import type { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import type { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomServer } from '@platform/room-server/room-server';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomActor,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/room-shared/types';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
 import type { RoomCrashEvent } from './edge-faults';
 import type { RoomHarnessClient, RoomHarnessNode } from './handles';

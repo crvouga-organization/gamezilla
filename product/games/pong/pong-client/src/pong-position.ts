@@ -1,5 +1,5 @@
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 
 function positionReader(): (position: string) => PongState | null {
   let latest: { position: string; state: PongState } | undefined;

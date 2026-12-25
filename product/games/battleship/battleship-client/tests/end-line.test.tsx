@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
-import { statusText } from '@libs/battleship-client-ts/battleship-status';
+import type { GameSetups } from '@platform/turn-game-shared/game-rules';
+import { BattleshipBoard } from '@product/battleship-client/battleship-board';
+import { statusText } from '@product/battleship-client/battleship-status';
 import {
   encodeBattleshipPosition,
   readBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { resolveBattleshipShot } from '@libs/battleship-shared-ts/battleship-rules';
-import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/battleship-shared/battleship-position';
+import { resolveBattleshipShot } from '@product/battleship-shared/battleship-rules';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { renderBoard } from './render';
 

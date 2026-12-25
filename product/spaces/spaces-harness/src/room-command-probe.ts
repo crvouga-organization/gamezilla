@@ -1,22 +1,22 @@
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import { initialSpaceDeviceToken } from '@libs/spaces-device-shared-ts/space-device-state';
-import {
-  isSpaceDevicePassiveCommand,
-  SpaceDeviceCommand,
-  SpaceDeviceControlAttr,
-  UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { RoomError } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { RoomError } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
+import { initialSpaceDeviceToken } from '@product/spaces-device-shared/space-device-state';
+import {
+  isSpaceDevicePassiveCommand,
+  SpaceDeviceCommand,
+  SpaceDeviceControlAttr,
+  UseSpaceDevice,
+} from '@product/spaces-shared/space-device-control';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 
 export type RoomAnswer =
   | { readonly kind: 'committed' }

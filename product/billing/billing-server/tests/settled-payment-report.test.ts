@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { settledPaymentReport } from '@libs/billing-server-ts/settled-payment-report';
-import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { settledPaymentReport } from '@product/billing-server/settled-payment-report';
+import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 const payments = [
   {

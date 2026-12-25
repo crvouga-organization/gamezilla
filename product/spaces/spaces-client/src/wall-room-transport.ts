@@ -1,16 +1,16 @@
-import type { CreateRoomTransport } from '@libs/app-env-client-ts/client-env';
-import type { RoomTicketPost } from '@libs/spaces-shared-ts/space-room-url';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
+import type { CreateRoomTransport } from '@product/app-env-client/client-env';
+import type { RoomTicketPost } from '@product/spaces-shared/space-room-url';
 
 const SPACE_ROOM_URL = deferredModule(
-  () => import('@libs/spaces-shared-ts/space-room-url')
+  () => import('@product/spaces-shared/space-room-url')
 );
 const WEBSOCKET_ROOM_TRANSPORT = deferredModule(
-  () => import('@pkgs/room-adapter-web-shared-ts/websocket-transport')
+  () => import('@platform/room-adapter-web-shared/websocket-transport')
 );
 const ROOM_TRANSPORT_MEASURES = deferredModule(
   () => import('./room-transport-measures')

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { boundedOperation } from '@libs/infra-shared-ts/bounded-operation';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { boundedOperation } from '@product/infra-shared/bounded-operation';
 
 // regression: infra-drift-operation-hang
 test('a foundation credential read that never settles names the blocked operation and aborts', async () => {

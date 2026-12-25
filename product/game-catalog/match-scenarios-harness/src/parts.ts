@@ -1,22 +1,22 @@
-import type { CommandServerParts } from '@libs/command-server-harness-ts/command-server';
-import { consumersFrom } from '@libs/command-server-harness-ts/command-server';
+import { present } from '@platform/assert-shared/present';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { APP } from '@product/app-shell-shared/app-subs';
+import type { CommandServerParts } from '@product/command-server-harness/command-server';
+import { consumersFrom } from '@product/command-server-harness/command-server';
 import type {
   RoomRules,
   ServerRoomModule,
   ServerRooms,
-} from '@libs/command-server-harness-ts/server-rooms';
-import { withRoom } from '@libs/game-matchmaking-client-ts/multiplayer-room-game';
-import { multiplayerSettleDue } from '@libs/game-matchmaking-client-ts/multiplayer-settle-due';
-import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { simulationMatchRoom } from '@libs/game-session-shared-ts/simulation-match-definition';
-import { withSimulationGameSessions } from '@libs/game-session-shared-ts/simulation-room-definition';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/command-server-harness/server-rooms';
+import { withRoom } from '@product/game-matchmaking-client/multiplayer-room-game';
+import { multiplayerSettleDue } from '@product/game-matchmaking-client/multiplayer-settle-due';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
+import { withSimulationGameSessions } from '@product/game-session-shared/simulation-room-definition';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 
 type Rooms = ServerRooms['port'];
 

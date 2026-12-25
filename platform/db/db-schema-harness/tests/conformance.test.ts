@@ -9,19 +9,19 @@ import {
   postColumns,
   postIndexSummary,
   type ResultJson,
-} from '@pkgs/db-schema-root-harness-ts/conformance';
+} from '@platform/db-schema-harness/conformance';
 import {
   buildLean,
   runVectorGenerator,
-} from '@pkgs/db-schema-root-harness-ts/lean-proofs';
+} from '@platform/db-schema-harness/lean-proofs';
 import {
   FORMAL_ROOT,
   resolveToolchain,
-} from '@pkgs/db-schema-root-harness-ts/toolchain';
-import { parseVectorFile } from '@pkgs/db-schema-root-harness-ts/vector-file-parse';
-import { POSTGRES_CAPS } from '@pkgs/db-schema-root-shared-ts/dialect-caps';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { simulatePlan } from '@pkgs/db-schema-root-shared-ts/simulate-plan';
+} from '@platform/db-schema-harness/toolchain';
+import { parseVectorFile } from '@platform/db-schema-harness/vector-file-parse';
+import { POSTGRES_CAPS } from '@platform/db-schema-shared/dialect-caps';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { simulatePlan } from '@platform/db-schema-shared/simulate-plan';
 
 const VECTORS = join(FORMAL_ROOT, 'vectors', 'server-plan.json');
 const committed = readFileSync(VECTORS, 'utf8');

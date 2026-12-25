@@ -16,7 +16,7 @@ test('id, date and random libraries are refused in every package and dependency 
 
 test('a driver with a clock of its own is confined to the package that wraps it', () => {
   expect(
-    dependencyViolations('pkgs/auth-inhouse-server-ts', {
+    dependencyViolations('platform/sign-in/sign-in-inhouse-server', {
       dependencies: { jose: '6' },
     })
   ).toEqual([]);
@@ -24,13 +24,18 @@ test('a driver with a clock of its own is confined to the package that wraps it'
     dependencyViolations('product/play/chess-shared', {
       dependencies: { jose: '6' },
     })
-  ).toEqual([expect.stringContaining('only pkgs/auth-inhouse-server-ts')]);
+  ).toEqual([
+    expect.stringContaining('only platform/sign-in/sign-in-inhouse-server'),
+  ]);
 });
 
 test('ordinary dependencies and workspace packages pass', () => {
   expect(
     dependencyViolations('platform/db/a-shared', {
-      dependencies: { '@pkgs/clock-shared-ts': 'workspace:*', 'solid-js': '2' },
+      dependencies: {
+        '@platform/clock-shared': 'workspace:*',
+        'solid-js': '2',
+      },
     })
   ).toEqual([]);
 });

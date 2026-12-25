@@ -1,27 +1,27 @@
 import { SpanStatusCode } from '@opentelemetry/api';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { isHttpAbortError } from '@pkgs/http-client-shared-ts/errors';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { events } from '@pkgs/observability-root-shared-ts/events';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
-import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
+import { assert } from '@platform/assert-shared/singleton';
+import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
+import type { Timers } from '@platform/clock-shared/types';
+import { isHttpAbortError } from '@platform/http-client-shared/errors';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { events } from '@platform/observability-shared/events';
+import { withSpan } from '@platform/observability-shared/span';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { MAX_MUTATIONS_BATCH } from '@platform/sync-engine-shared/bounds';
+import { mutationOriginLink } from '@platform/sync-engine-shared/mutation-observability';
 import type {
   MutationBatchResponse,
   MutationRequestItem,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
+} from '@platform/sync-engine-shared/v2';
+import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
 import {
   readPending,
   type StoredMutation,
   toWireRow,
-} from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
+} from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
 import { MutationRetries } from './cancel-unaccepted-mutation';
 import {
   buildUploadAckStatements,

@@ -1,22 +1,22 @@
-import {
-  CHESS_TURN_GAMES,
-  chessGameShared,
-} from '@libs/chess-game-shared-ts/chess-game';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { mergeGameRouterEntries } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { createComposedMessageRouter } from '@pkgs/message-shared-ts/router';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
+import type { Message } from '@platform/message-shared/message';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { createComposedMessageRouter } from '@platform/message-shared/router';
+import { defineRoom } from '@platform/room-shared/module';
 import type {
   HandleResult,
   RoomCommand,
   RoomError,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { Random } from '@platform/uuid-shared/create-id';
+import {
+  CHESS_TURN_GAMES,
+  chessGameShared,
+} from '@product/chess-game-shared/chess-game';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { mergeGameRouterEntries } from '@product/spaces-shared/game';
 
 function reject(error: RoomError): HandleResult {
   return { ok: false, error };

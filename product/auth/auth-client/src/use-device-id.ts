@@ -1,11 +1,11 @@
-import { DEVICE_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import {
   createSecureStorageItem,
   useSecureStorageStore,
-} from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@platform/secure-storage-client/solid';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { isUuid } from '@platform/uuid-shared/uuid';
+import { DEVICE_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 
 const mintedIds = new WeakMap<SecureStorageStore, string>();

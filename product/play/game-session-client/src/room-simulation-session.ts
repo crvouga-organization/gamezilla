@@ -1,40 +1,40 @@
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import { gameSessionCreatorCan } from '@libs/game-session-shared-ts/game-session-creator-permission';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+import { present } from '@platform/assert-shared/present';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type {
+  FrameScheduler,
+  PresentationVisibility,
+} from '@product/game-sensory-client/live-position';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
+import { gameSessionCreatorCan } from '@product/game-session-shared/game-session-creator-permission';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   type GameSession,
   GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   type LocalSimulationRoom,
   LocalSimulationSession,
-} from '@libs/game-session-shared-ts/simulation-local-session';
-import { simulationBotsOf } from '@libs/game-session-shared-ts/simulation-room-selection';
-import { SimulationSteeringChanged } from '@libs/game-session-shared-ts/simulation-steering';
+} from '@product/game-session-shared/simulation-local-session';
+import { simulationBotsOf } from '@product/game-session-shared/simulation-room-selection';
+import { SimulationSteeringChanged } from '@product/game-session-shared/simulation-steering';
 import {
   simulationFrameMeasures,
   simulationReplicaMeasures,
-} from '@libs/game-session-shared-ts/simulation-telemetry';
+} from '@product/game-session-shared/simulation-telemetry';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
+} from '@product/game-simulation-shared/simulation-messages';
 import {
   type SimulationOrigin,
   UNKNOWN_SIMULATION_ORIGIN,
-} from '@libs/game-simulation-shared-ts/simulation-replica-origin';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type {
-  FrameScheduler,
-  PresentationVisibility,
-} from '@pkgs/game-sensory-client-ts/live-position';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/game-simulation-shared/simulation-replica-origin';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { forwardLocalSimulation } from './local-simulation-forwarding';
 import { connectSimulationPresentation } from './simulation-presentation-session';
 

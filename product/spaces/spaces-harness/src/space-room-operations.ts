@@ -1,18 +1,18 @@
-import type { HarnessRoomGateway } from '@libs/harness-ts/composition';
-import type { ServerOperation } from '@libs/permissions-shared-ts/server';
-import { OperationRefused } from '@libs/permissions-shared-ts/server';
-import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
-import { Increment } from '@libs/spaces-shared-ts/counter';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import type { ServerOperation } from '@product/permissions-shared/server';
+import { OperationRefused } from '@product/permissions-shared/server';
+import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
+import { Increment } from '@product/spaces-shared/counter';
+import type { GameDefinition } from '@product/spaces-shared/game';
 import {
   CLASSROOM_SCREEN,
   SelectGame,
   ShowGameScreen,
-} from '@libs/spaces-shared-ts/games';
-import { spaceConnectionView } from '@libs/spaces-shared-ts/space-module';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
+} from '@product/spaces-shared/games';
+import { spaceConnectionView } from '@product/spaces-shared/space-module';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import type { HarnessRoomGateway } from '@product/test-world-harness/composition';
 import { createInProcessRoomNode } from './in-process-room-node';
 import { answerOfRoomCommand } from './room-command-probe';
 import { memberIdOf, SPACE_ID } from './space-decision-world';

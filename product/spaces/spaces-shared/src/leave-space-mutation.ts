@@ -1,14 +1,14 @@
-import { decideInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { settleAll } from '@platform/async-shared/settle-all';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationReadAheadAuth,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import { decideInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 
 import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';

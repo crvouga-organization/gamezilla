@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { contentDeviceOnline } from '@libs/game-puzzle-harness-ts/offline-actions';
-import { arrangeOfflineDraft } from '@libs/game-puzzle-harness-ts/offline-fixtures';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { outcome } from '@pkgs/sync-engine-harness-ts/sync-observations';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { outcome } from '@platform/sync-engine-harness/sync-observations';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { contentDeviceOnline } from '@product/game-puzzle-harness/offline-actions';
+import { arrangeOfflineDraft } from '@product/game-puzzle-harness/offline-fixtures';
 
 // regression: mutation-upload-offline-request-stalls-reconnect
 test('the online lifecycle port releases queued content writes without an offline request timeout', async () => {

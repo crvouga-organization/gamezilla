@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { OUTBOX_DELIVERY_LEASE_MS } from '@pkgs/outbox-shared-ts/delivery-claim';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+} from '@platform/message-shared/message';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { OUTBOX_DELIVERY_LEASE_MS } from '@platform/outbox-shared/delivery-claim';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 
 const Ping = createMessageNamespace('outbox', 'postgres-leases')(
   'ping',

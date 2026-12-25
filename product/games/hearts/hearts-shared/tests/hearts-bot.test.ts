@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { heartsBots } from '@libs/hearts-shared-ts/hearts-bot';
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
+import { heartsBots } from '@product/hearts-shared/hearts-bot';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
 
 describe('heartsBots', () => {
   test('leading never picks Queen of Spades when an equal-rank safe card is legal', () => {

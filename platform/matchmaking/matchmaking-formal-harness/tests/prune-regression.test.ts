@@ -3,13 +3,13 @@ import {
   ENGINES,
   joinInput,
   openLobby,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby';
-import { waitingRows } from '@pkgs/matchmaking-formal-harness-ts/lobby-rows';
+} from '@platform/matchmaking-formal-harness/lobby';
+import { waitingRows } from '@platform/matchmaking-formal-harness/lobby-rows';
 import {
   type RecordedStatement,
   recording,
-} from '@pkgs/matchmaking-formal-harness-ts/recording-client';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-formal-harness/recording-client';
+import sql from '@platform/sql-shared/sql';
 
 const PRUNE = /UPDATE\s+matchmaking_active_partitions\s+AS\s+ap/i;
 

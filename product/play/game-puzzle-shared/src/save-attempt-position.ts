@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
 import {
   type MutationCtx,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+} from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 
 type SaveAttemptPositionArgs = {

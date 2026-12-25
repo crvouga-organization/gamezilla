@@ -1,5 +1,5 @@
-import type { BoardInteraction } from '@pkgs/chess-board-core-shared-ts/interaction';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { BoardInteraction } from '@product/chess-board-core-shared/interaction';
+import type { Square } from '@product/chess-board-core-shared/types';
 
 export const MOUSE_DRAG_THRESHOLD_PX = 4;
 export const TOUCH_DRAG_THRESHOLD_PX = 8;

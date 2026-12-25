@@ -1,10 +1,10 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
-import { heartsSideLabel } from '@libs/hearts-shared-ts/hearts-game';
-import { HEARTS_SIDES } from '@libs/hearts-shared-ts/hearts-position';
 import {
   type GameWinner,
   plainWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
+import { heartsSideLabel } from '@product/hearts-shared/hearts-game';
+import { HEARTS_SIDES } from '@product/hearts-shared/hearts-position';
 
 function winnersNamed(result: string): GameWinner {
   const names = result.split(', ');

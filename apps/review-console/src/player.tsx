@@ -1,6 +1,6 @@
 import { Button } from '@heroui/react';
 import { Timeline } from '@heroui-pro/react/timeline';
-import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
+import type { Library, Manifest } from '@product/experience-harness/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Choice, clock, media, Switcher } from './controls';
 

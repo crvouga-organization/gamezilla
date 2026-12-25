@@ -1,4 +1,4 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import {
@@ -6,8 +6,8 @@ import {
   openPrivacy,
   privacyTimePasses,
   proveAccount,
-} from '@libs/account-privacy-harness-ts/privacy-actions';
-import { privacyNotice } from '@libs/account-privacy-harness-ts/privacy-reads';
+} from '@product/account-privacy-harness/privacy-actions';
+import { privacyNotice } from '@product/account-privacy-harness/privacy-reads';
 import { openHarness } from './open-profile-harness';
 
 // regression: overdue-export-retry-requires-fresh-proof

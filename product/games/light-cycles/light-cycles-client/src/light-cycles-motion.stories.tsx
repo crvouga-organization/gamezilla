@@ -1,11 +1,11 @@
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { LIGHT_CYCLES_SEATS } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/game-session-client/game-frame-table.example';
+import { LIGHT_CYCLES_SEATS } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import { createMemo } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LightCyclesBoardView } from './light-cycles-board-view';

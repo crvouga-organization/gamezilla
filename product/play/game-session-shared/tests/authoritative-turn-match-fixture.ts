@@ -1,51 +1,51 @@
 import { expect } from 'bun:test';
-import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import {
-  MultiplayerGameChanged,
-  matchRoomModule,
-  matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import {
-  defineGame,
-  type TurnGameDefinition,
-} from '@libs/game-session-shared-ts/game-definition';
-import { simulationMatchRoom } from '@libs/game-session-shared-ts/simulation-match-definition';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { LoopbackRoomTransport } from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { matchmakingSchema } from '@platform/matchmaking-sql-shared/tables';
+import type { Message } from '@platform/message-shared/message';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { LoopbackRoomTransport } from '@platform/room-adapter-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/room-shared/wire';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import {
   createTurnGames,
   type GameRules,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import {
+  MultiplayerGameChanged,
+  matchRoomModule,
+  matchRoomTopic,
+} from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import {
+  defineGame,
+  type TurnGameDefinition,
+} from '@product/game-session-shared/game-definition';
+import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 export type MatchServer = RoomServer<RoomState, Message, Message, string>;
 

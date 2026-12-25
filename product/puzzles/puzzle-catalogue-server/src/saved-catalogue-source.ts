@@ -1,13 +1,13 @@
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
 import {
   catalogueSourceFilePrefix,
   catalogueSourcePartKey,
   type SavedCatalogueSource,
   savedCatalogueSourceKey,
   savedCatalogueSourceSchema,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/puzzle-import-shared/catalogue-load';
 
 export class SavedCatalogueSourceStore {
   constructor(

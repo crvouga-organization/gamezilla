@@ -1,20 +1,20 @@
-import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   Related,
   Section,
   Task,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { PreferenceSelection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-section';
+import { PreferenceSelection } from '@platform/ui-semantic-client/semantic-selection';
+import type { PlayStyle } from '@product/profile-shared/social-types';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

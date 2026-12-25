@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { PreloadChunk } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
-import { dynamicEntryPreloadTags } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
+import type { PreloadChunk } from '@product/app-shell-vite-server/preload-dynamic-entry';
+import { dynamicEntryPreloadTags } from '@product/app-shell-vite-server/preload-dynamic-entry';
 
 function chunk(
   fileName: string,
@@ -19,12 +19,12 @@ function chunk(
 
 const bundle = {
   'assets/index.js': chunk('assets/index.js', {
-    facadeModuleId: '/repo/apps/product-client-ts/index.html',
+    facadeModuleId: '/repo/apps/client/index.html',
     isEntry: true,
     imports: ['assets/runtime.js'],
   }),
   'assets/main.js': chunk('assets/main.js', {
-    facadeModuleId: '/repo/apps/product-client-ts/src/main.tsx',
+    facadeModuleId: '/repo/apps/client/src/main.tsx',
     isDynamicEntry: true,
     imports: ['assets/index.js', 'assets/runtime.js'],
     viteMetadata: { importedCss: new Set(['assets/main.css']) },

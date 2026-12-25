@@ -1,4 +1,4 @@
-import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
+import type { UserWritten } from '@product/moderation-shared/user-written';
 import { type AttemptLibrary, newestFirst } from './attempt-library';
 import type { ContentAttempt, ContentCompletion } from './attempt-types';
 import type { ContentLibrary } from './content-library';

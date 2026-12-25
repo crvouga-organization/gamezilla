@@ -1,12 +1,12 @@
 // @io-wall-ok process environment
 
 import { join } from 'node:path';
-import { writeGenerated } from '@libs/tools-harness-ts/write-generated';
+import { writeGenerated } from '@platform/workspace-cli-harness/write-generated';
 import { materializedIdentity } from './materialize-product-identity-input';
 
 const path = join(
   import.meta.dirname,
-  '../../product-identity/product-identity.json'
+  '../../../brand/product-identity-shared-neutral/product-identity.json'
 );
 export function materializeIdentity(development: boolean) {
   const raw = process.env['PRODUCT_IDENTITY_JSON'];

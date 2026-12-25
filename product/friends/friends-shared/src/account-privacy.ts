@@ -1,6 +1,6 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import sql from '@platform/sql-shared/sql';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { FriendRequestClosed } from './friends-outbox-messages';
 
 export const FRIENDS_PRIVACY = {

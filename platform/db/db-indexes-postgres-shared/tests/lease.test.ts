@@ -1,8 +1,8 @@
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
-import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import { createStubClient } from './pg-fixture';
 
 function bind(value: Value) {

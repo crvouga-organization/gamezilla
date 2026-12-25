@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   decodeSokobanBoard,
   encodeSokobanBoard,
@@ -6,12 +7,11 @@ import {
   sokobanBoardRows,
   sokobanCorrections,
   validateSokobanDefinition,
-} from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-shared/sokoban-definition';
 import {
   parseSquareName,
   squareName,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/sokoban-shared/sokoban-types';
 import fc from 'fast-check';
 import { boardOf, draftBoardArb, rowsText } from './sokoban-fixtures';
 

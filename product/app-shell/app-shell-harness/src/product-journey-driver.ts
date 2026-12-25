@@ -1,13 +1,12 @@
 // @io-wall-ok filesystem
 import { join, resolve } from 'node:path';
+import { productSpecFile } from '@platform/conformance-server/spec-locations';
+import type { ProductSpecFile } from '@platform/conformance-shared/spec-paths';
+import { observeCase } from '@platform/gherkin-shared/observed-cases';
 import {
   type DrivenRoute,
   productTrace,
-} from '@libs/harness-ts/product-journey';
-
-import { productSpecFile } from '@pkgs/conformance-server-ts/spec-locations';
-import type { ProductSpecFile } from '@pkgs/conformance-shared-ts/spec-paths';
-import { observeCase } from '@pkgs/gherkin-shared-ts/observed-cases';
+} from '@product/test-world-harness/product-journey';
 
 type Actions = Readonly<Record<string, () => Promise<void>>>;
 type Driver = { events: Actions; observations: Actions };
@@ -18,7 +17,7 @@ function required(actions: Actions, label: string) {
   return action;
 }
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export async function readProductTrace(name: DrivenRoute) {
   const text = (file: ProductSpecFile) =>

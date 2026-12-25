@@ -1,21 +1,21 @@
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
 import {
   Emblem,
   People,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Subject } from '@platform/ui-semantic-client/semantic-state';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';

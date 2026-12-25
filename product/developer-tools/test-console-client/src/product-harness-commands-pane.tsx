@@ -1,11 +1,11 @@
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
 import {
   Action,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert, Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert, Empty } from '@platform/ui-semantic-client/semantic-state';
 
 import { For, Show } from 'solid-js';
 

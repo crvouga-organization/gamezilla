@@ -1,13 +1,13 @@
 // @io-wall-ok timers
 
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient, HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { warmWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/warm-web-sql-client';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient, HttpFetch } from '@platform/http-client-shared/types';
+import { warmWebSqlClient } from '@platform/sql-client-sqlite-web-client/warm-web-sql-client';
 import {
   pendingInteractionRequestTraceparent,
   runInInteractionRequestContext,
-} from '@pkgs/sync-engine-shared-ts/interaction-correlation';
-import { preloadOpening } from '@pkgs/ui-recovery-client-ts/opening';
+} from '@platform/sync-engine-shared/interaction-correlation';
+import { preloadOpening } from '@platform/ui-recovery-client/opening';
 import { evaluateOpeningStages } from './evaluate-opening-stages';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineHttp } from './offline-network-http';

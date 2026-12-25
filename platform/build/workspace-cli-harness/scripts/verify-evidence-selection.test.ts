@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { archiveEntries, extractEvidence } from './verify-evidence-archive';
 import { evidencePaths } from './verify-evidence-selection';
@@ -24,7 +24,7 @@ function planTask(
     source: null,
     dependencies,
     command: 'bun test',
-    directory: 'libs/tools-harness-ts',
+    directory: 'platform/build/workspace-cli-harness',
     seconds: 1,
     durationSource: 'fallback',
   };
@@ -45,7 +45,7 @@ const result = '.cache/verify-ci/results/shard-0.json';
 const needed = `.turbo/cache/${hash}.tar.zst`;
 const irrelevant = `.turbo/cache/${otherHash}.tar.zst`;
 const report =
-  '.cache/verify-ci/failed-reports/apps/product-ts/.cache/harness-report/part-0/complete.json';
+  '.cache/verify-ci/failed-reports/apps/stack/.cache/harness-report/part-0/complete.json';
 
 test('verdict and consumer extraction omit failed report payloads and unrelated caches', () => {
   const fixture = mkdtempSync(join(tmpdir(), 'evidence-'));

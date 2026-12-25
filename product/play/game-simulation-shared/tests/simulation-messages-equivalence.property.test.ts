@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-simulation-shared/simulation-messages';
 import fc from 'fast-check';
 import * as z from 'zod';
 

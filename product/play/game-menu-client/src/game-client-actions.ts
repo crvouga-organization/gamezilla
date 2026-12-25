@@ -1,7 +1,7 @@
 import type {
   GameClientAction,
   GameQuickActionKind,
-} from '@libs/spaces-shared-ts/game';
+} from '@product/spaces-shared/game';
 import type { GameClient } from './game-client';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 

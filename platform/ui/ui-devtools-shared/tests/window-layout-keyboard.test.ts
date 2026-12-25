@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createWindowLayout } from '@pkgs/ui-devtools-shared-ts/window-layout';
+import { createWindowLayout } from '@platform/ui-devtools-shared/window-layout';
 import {
   windowFlatTabKeyCommand,
   windowSeparatorKeyCommand,
   windowTabKeyCommand,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-keyboard';
+} from '@platform/ui-devtools-shared/window-layout-keyboard';
 
 const LAYOUT = createWindowLayout({
   direction: 'row',

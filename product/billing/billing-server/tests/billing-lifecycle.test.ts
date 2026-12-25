@@ -1,24 +1,24 @@
 import { afterEach, expect, test } from 'bun:test';
-import { startCheckout } from '@libs/billing-shared-ts/billing-operations';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { BILLING_LIFECYCLE_METRICS } from '@platform/observability-shared/billing-metrics';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   StartCheckoutInput,
   SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { startCheckout } from '@product/billing-shared/billing-operations';
 import { registerBillingPrivacyConsumers } from '../src/account-privacy-consumers';
 import { applyMembershipChange } from '../src/apply-membership-change';
 import { confirmPaidCheckout } from '../src/confirm-paid-checkout';

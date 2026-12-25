@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GameSeatStatInline } from '@pkgs/game-ui-client-ts/game-player-parts';
+import { GameSeatStatInline } from '@product/game-ui-client/game-player-parts';
 import { render } from '@solidjs/testing-library';
 import styles from '../src/game-ui.module.css';
 

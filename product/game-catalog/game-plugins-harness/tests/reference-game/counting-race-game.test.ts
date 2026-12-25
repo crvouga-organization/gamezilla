@@ -2,18 +2,18 @@ import { expect, test } from 'bun:test';
 import {
   gameHistoryStatistics,
   openGameHistory,
-} from '@libs/game-session-harness-ts/game-history-actions';
+} from '@product/game-session-harness/game-history-actions';
 import {
   goBackInGame,
   offeredGameChoices,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-navigation';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
+} from '@product/game-session-harness/game-system';
 import { COUNTING_RACE_GAME } from './counting-race-game';
 
 const RACE_SYSTEM = gameSystem('counting-race', [COUNTING_RACE_GAME]);

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import {
   commutes,
   exploreSchedules,
-} from '@pkgs/exploratory-testing-shared-ts/schedule-exploration';
+} from '@platform/exploratory-testing-shared/schedule-exploration';
 import type { AuctionDefect } from './auction-fixture';
 import { auctionTarget, BID_WHILE_CLOSING } from './auction-fixture';
 

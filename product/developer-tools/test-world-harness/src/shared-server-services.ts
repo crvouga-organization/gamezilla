@@ -1,9 +1,9 @@
-import { SharedObjectStore } from '@libs/app-root-server-ts/shared-object-store';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import type { Clock } from '@platform/clock-shared/types';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import { SharedObjectStore } from '@product/app-root-server/shared-object-store';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import { createHarnessObjectStore } from './emulates-object-store';
 import type { HarnessEmulator } from './emulators';
 import { type AppleClientKeys, harnessIdpSecrets } from './idp';

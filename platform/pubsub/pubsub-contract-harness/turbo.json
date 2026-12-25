@@ -3,10 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": [
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/pubsub-root-shared-ts#src"
-      ]
+      "dependsOn": ["@platform/clock-shared#src", "@platform/pubsub-shared#src"]
     }
   }
 }

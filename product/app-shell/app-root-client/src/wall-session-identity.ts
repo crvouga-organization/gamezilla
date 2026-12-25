@@ -1,15 +1,15 @@
-import { tryAcquireSyncOwnerLease } from '@libs/app-root-shared-ts/sync-owner-lock';
 import {
   deviceStorageArea,
   tabStorageArea,
-} from '@pkgs/browser-client-ts/web-storage-area';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { StorageArea } from '@pkgs/browser-root-shared-ts/storage-area';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@platform/browser-client/web-storage-area';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { StorageArea } from '@platform/browser-shared/storage-area';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   createSessionIdentityPort,
   type IdentityStorage,
-} from '@pkgs/uuid-shared-ts/session-identity';
+} from '@platform/uuid-shared/session-identity';
+import { tryAcquireSyncOwnerLease } from '@product/app-root-shared/sync-owner-lock';
 
 function browserStorage(area: StorageArea): IdentityStorage {
   return {

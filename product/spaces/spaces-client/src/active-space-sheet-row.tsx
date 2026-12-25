@@ -1,4 +1,4 @@
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import type { RequestLeaveSpaceOptions } from './leave-space-modal-provider';
 import { MiniplayerOpenSpacePressable } from './miniplayer-open-space-pressable';

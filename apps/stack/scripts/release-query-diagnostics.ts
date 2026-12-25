@@ -1,8 +1,8 @@
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import { spansFromDocument } from '@pkgs/observability-root-shared-ts/normalize';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
+import { spansFromDocument } from '@platform/observability-shared/normalize';
 
 function summarizeTrace(spans: readonly NarrateSpan[], mutation: NarrateSpan) {
   const trace = spans.filter((span) => span.traceId === mutation.traceId);

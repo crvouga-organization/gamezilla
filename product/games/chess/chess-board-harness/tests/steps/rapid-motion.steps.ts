@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { readActivityMoves } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+import { readActivityMoves } from '@product/chess-board-harness/interaction-reads';
 import {
   prepareRapidCapture,
   RAPID_CAPTURE_FINAL,
   RAPID_CAPTURE_LINE,
   readSettledMotion,
-} from '@pkgs/chess-board-root-harness-ts/motion-setup';
+} from '@product/chess-board-harness/motion-setup';
 
 import { Given, Then } from './world';
 

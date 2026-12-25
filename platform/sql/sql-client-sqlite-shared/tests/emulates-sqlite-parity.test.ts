@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw, type Sql } from '@platform/sql-shared/sql';
 
 function bindQuery(value: unknown): Sql<Record<string, unknown>> {
   const base = sql<Record<string, unknown>>`SELECT ${0} AS v`;

@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createSpaceRoomSession } from '@libs/spaces-client-ts/space-room-session';
-import { spaceStageLoading } from '@libs/spaces-client-ts/space-stage-loading';
-import type { SpaceRoomConnectionBootstrap } from '@libs/spaces-device-shared-ts/space-room-connection-bootstrap';
-import { GameSelected, GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import { createSpaceRoomSession } from '@product/spaces-client/space-room-session';
+import { spaceStageLoading } from '@product/spaces-client/space-stage-loading';
+import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
+import { GameSelected, GamesRoomAttr } from '@product/spaces-shared/games';
 import { waitFor } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';

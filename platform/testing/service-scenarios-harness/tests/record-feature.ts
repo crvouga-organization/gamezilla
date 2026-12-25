@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { present } from '@platform/assert-shared/present';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import type { WorldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
+} from '@platform/deterministic-scenario-shared/replay';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import type { WorldLifecycle } from '@platform/gherkin-shared/registry';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
 
 export async function loadStory(
   packageName: string,
@@ -24,7 +24,9 @@ export async function loadStory(
   const cases = new Map<string, () => Promise<void>>();
   runFeature(
     edit(
-      await Bun.file(new URL(`../../../${featureUri}`, import.meta.url)).text()
+      await Bun.file(
+        new URL(`../../../../${featureUri}`, import.meta.url)
+      ).text()
     ),
     { packageName, featureUri, tags: '' },
     (name, run) => cases.set(name, run)

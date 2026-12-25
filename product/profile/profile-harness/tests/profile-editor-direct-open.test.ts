@@ -1,14 +1,14 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { setAvatarSeed } from '@libs/profile-harness-ts/profile-actions';
+import { setAvatarSeed } from '@product/profile-harness/profile-actions';
 import {
   openProfileAddress,
   pressProfileControl,
   profileAddress,
   profileEditShown,
-} from '@libs/profile-harness-ts/profile-direct-open';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/profile-harness/profile-direct-open';
+import { Handles } from '@product/test-ids-shared/handles';
 import { openHarness } from './open-profile-harness';
 
 const WAYS_OUT = [

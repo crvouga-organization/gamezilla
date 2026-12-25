@@ -1,17 +1,17 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   bonusSquareAt,
   cellName,
   neighbours,
-} from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/word-tiles-shared/word-tiles-board';
 import {
   boardTileCount,
   decodePosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { RULESET, seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/word-tiles-shared/word-tiles-position';
+import { RULESET, seatOf } from '@product/word-tiles-shared/word-tiles-ruleset';
 
 function crossingSquares(board: string): number[] {
   if (board.length === 0) return [];

@@ -1,9 +1,9 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { openInbox } from '@libs/notifications-harness-ts/notifications-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openInbox } from '@product/notifications-harness/notifications-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorUsername } from '@product/test-world-harness/run-scope';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 
 const WAIT_MS = 15_000;
 

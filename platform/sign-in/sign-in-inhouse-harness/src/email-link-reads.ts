@@ -1,8 +1,8 @@
-import type { EmailLinkMail } from '@pkgs/auth-inhouse-server-ts/email-link-delivery';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import type { EmailLinkMail } from '@platform/sign-in-inhouse-server/email-link-delivery';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
+import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 
 import { mailboxAddress } from './email-link-model';
 import type { AuthSurface } from './types';

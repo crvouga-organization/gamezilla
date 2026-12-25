@@ -1,25 +1,25 @@
-import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
 import {
   type GameLesson,
   puzzleLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
+} from '@product/how-to-play-client/lesson';
+import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
+import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { INITIAL_RELAY } from '@libs/word-tiles-shared-ts/word-tiles-relay';
-import { THREE_RACK_RELAY_PACK } from '@libs/word-tiles-shared-ts/word-tiles-relay-starter';
-import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { INITIAL_RELAY } from '@product/word-tiles-shared/word-tiles-relay';
+import { THREE_RACK_RELAY_PACK } from '@product/word-tiles-shared/word-tiles-relay-starter';
+import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 
 const WordTilesPuzzlePlayerView = deferredComponent(async () => {

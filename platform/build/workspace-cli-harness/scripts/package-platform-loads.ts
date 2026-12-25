@@ -8,7 +8,7 @@ const CLIENT_ONLY =
 const SERVER_ONLY =
   /^(node:|bun$|bun:sqlite|pg$|better-sqlite3|hono(?:$|\/(?!client$))|@hono\/|stripe$|@aws-sdk\/|embedded-postgres|ffmpeg-static|sharp$|onnxruntime-node|cloudflare:)/;
 const CLIENT_TEST_PRELOAD_PACKAGES: ReadonlySet<string> = new Set([
-  '@pkgs/bun-test-solid-client-ts',
+  '@platform/bun-test-solid-client',
 ]);
 
 function isNodeBuiltinSpecifier(spec: string): boolean {
@@ -54,7 +54,7 @@ function isAllowedCapacitorImport(
   context: { readonly packageName: string; readonly path: string }
 ): boolean {
   if (
-    context.packageName === '@pkgs/device-capacitor-client-ts' &&
+    context.packageName === '@platform/device-capacitor-client' &&
     CAPACITOR_WALL_FILE.test(context.path)
   )
     return true;
@@ -62,7 +62,7 @@ function isAllowedCapacitorImport(
     reference.typeOnly &&
     reference.specifier === '@capacitor/cli' &&
     context.path === 'capacitor.config.ts' &&
-    context.packageName === '@apps/product-client-ts'
+    context.packageName === '@apps/client'
   );
 }
 

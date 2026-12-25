@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import { openingDocument } from '@product/app-shell-vite-server/design-system-plugins';
 
 const CLIENT_DIR = join(import.meta.dirname, '..');
 

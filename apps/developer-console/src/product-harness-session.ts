@@ -1,24 +1,24 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import { readEmbeddedHref } from '@libs/app-root-shared-ts/embedded-href';
-import type { HarnessBrowser } from '@libs/harness-ts/browser';
-import type { Harness } from '@libs/harness-ts/create-harness';
-import {
-  nextHarnessNodeId,
-  normalizeHarnessNodeId,
-} from '@libs/harness-ts/node-name';
-import { harnessActorApp } from '@libs/harness-ts/solid-actor-root';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { createInMemoryPublishOnlyPubSub } from '@platform/pubsub-shared/in-memory';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import type {
   ProductHarnessActor,
   ProductHarnessEmulatorElement,
   ProductHarnessMemoryHistory,
   ProductHarnessPaletteCommand,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { createProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/product-harness-log-buffer';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createInMemoryPublishOnlyPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+} from '@platform/test-console-shared/ports';
+import { createProductHarnessLogBuffer } from '@platform/test-console-shared/product-harness-log-buffer';
+import type { Client } from '@product/app-root-client/create-client';
+import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
+import type { HarnessBrowser } from '@product/test-world-harness/browser';
+import type { Harness } from '@product/test-world-harness/create-harness';
+import {
+  nextHarnessNodeId,
+  normalizeHarnessNodeId,
+} from '@product/test-world-harness/node-name';
+import { harnessActorApp } from '@product/test-world-harness/solid-actor-root';
 import { memoryHistory } from '@solidjs/router';
 import { sessionEmulators } from './notifications-emulator';
 import { bestEffortFailures } from './product-harness-best-effort';

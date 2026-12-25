@@ -1,17 +1,14 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { attachPush } from '@pkgs/sync-engine-client-ts/attach-push';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
-import type { MergeApplierDeps } from '@pkgs/sync-engine-client-ts/merge';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { attachPush } from '@platform/sync-engine-client/attach-push';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 const TICK_MS = 30_000;
 

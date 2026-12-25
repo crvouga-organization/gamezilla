@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { suggestChessMove } from '@pkgs/chess-companion-shared-ts/companion-suggestion';
+import { suggestChessMove } from '@product/chess-companion-shared/companion-suggestion';
 import {
   ChessGameReviewer,
   type ChessVerdict,
   moveAccuracy,
-} from '@pkgs/chess-companion-shared-ts/game-review';
+} from '@product/chess-companion-shared/game-review';
 import {
   faultsOf,
   gainfulCapture,
-} from '@pkgs/chess-companion-shared-ts/move-facts';
-import { ecoAt, openingName } from '@pkgs/chess-companion-shared-ts/openings';
+} from '@product/chess-companion-shared/move-facts';
+import { ecoAt, openingName } from '@product/chess-companion-shared/openings';
 import { Chess } from 'chess.js';
 
 const SHORT_SEARCH = { nodes: 2000 };

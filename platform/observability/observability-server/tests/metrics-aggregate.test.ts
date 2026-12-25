@@ -1,18 +1,18 @@
 // @io-wall-ok timers
 
 import { expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   buildAggregateOtlpExport,
   createEmptyAggregateState,
   parseStoredAggregateState,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-export';
+} from '@platform/observability-server/metrics-aggregate-export';
 import {
   AGGREGATE_INSTANCE_ID,
   ingestOtlpMetricsPayload,
   MAX_AGGREGATE_SERIES,
   type PageHighWaters,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-fold';
+} from '@platform/observability-server/metrics-aggregate-fold';
 import {
   createAggregateMetricExporter,
   createMetricsAggregator,
@@ -20,7 +20,7 @@ import {
   METRICS_INGEST_PATH,
   type MetricsAggregateStorage,
   sendMetricsAggregateRequest,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+} from '@platform/observability-server/metrics-aggregate-handler';
 
 function createMemoryStorage() {
   const store = new Map<string, unknown>();

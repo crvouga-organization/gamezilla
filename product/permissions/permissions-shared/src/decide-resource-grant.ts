@@ -1,5 +1,5 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
+import type { Decision } from '@platform/policy-shared/decision';
+import { policyAt } from '@platform/policy-shared/policy';
 import type { AccessScope } from './access-scope';
 import { decideGrant } from './decide-for-actor';
 import type { AppGrantKey } from './permission-catalog';

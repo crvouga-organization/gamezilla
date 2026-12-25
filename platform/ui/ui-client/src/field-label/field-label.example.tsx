@@ -1,6 +1,6 @@
-import { FieldLabel } from '@pkgs/ui-root-client-ts/field-label';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { FieldLabel } from '@platform/ui-client/field-label';
+import { StackVertical } from '@platform/ui-client/stack';
+import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

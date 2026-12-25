@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { trackAbortableResponse } from '@pkgs/http-client-shared-ts/abortable-response';
-import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
-import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware-fetch';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { trackAbortableResponse } from '@platform/http-client-shared/abortable-response';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
 
 function response204WithStreamBody(onCancel: () => void): Response {
   const response = new Response(null, { status: 204 });

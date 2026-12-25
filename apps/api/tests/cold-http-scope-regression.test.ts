@@ -1,6 +1,6 @@
-import '@apps/product-api-ts/worker';
+import '@apps/api/worker';
 import { expect, test } from 'bun:test';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 
 test('cold server entry isolates overlapping HTTP owners before lazy product boot', async () => {
   // regression: cold-server-http-scope-overlap

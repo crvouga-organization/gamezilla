@@ -1,17 +1,17 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type {
   OauthProviderId,
   SignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@platform/sign-in-shared/sign-in-method';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Page,
   type ScreenRefreshHandler,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-page';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

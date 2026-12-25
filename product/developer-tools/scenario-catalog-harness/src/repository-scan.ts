@@ -6,14 +6,14 @@ import {
   readWorkspaces,
   workspaceCategory,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import { REPOSITORY } from './catalog-files';
 import type { RepositoryFacts } from './participation';
 
 const SYSTEM = /\bdefine(?:System|Room)\s*[<(]/;
 const DEFINING = [
-  'pkgs/harness-root-shared-ts/',
-  'pkgs/room-root-shared-ts/src/module.ts',
+  'platform/testing/test-runtime-shared/',
+  'platform/room/room-shared/src/module.ts',
 ];
 const COMMAND = /\bdefineMutation\s*(?:<[^(]*>)?\(\{/;
 const COMMAND_NAME = /\bname:\s*'([^']+)'/;

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { sokobanGameClient } from '@libs/sokoban-client-ts/sokoban-game-client';
-import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 
 // regression: sokoban-unreadable-draft-offers-playtest
 test('an unreadable Sokoban draft is not offered for playtest', () => {

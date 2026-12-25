@@ -1,25 +1,25 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk, join } from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
   builtInEditions,
-} from '@libs/game-puzzle-shared-ts/bundled-content';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { BUILT_IN_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
+} from '@product/game-puzzle-shared/bundled-content';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import { BUILT_IN_PACK_LIMIT } from '@product/game-puzzle-shared/content-queries';
 import {
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
+} from '@product/game-puzzle-shared/content-topic-map';
 import type {
   ContentDocument,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/content-types';
 
 export type BuiltInPackSet = {
   readonly gameId: string;

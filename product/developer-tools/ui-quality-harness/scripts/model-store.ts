@@ -14,7 +14,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import {
   buildClipTextOnnx,
   buildClipVisionOnnx,

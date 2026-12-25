@@ -1,19 +1,19 @@
-import {
-  arenaPaused,
-  assignedToArena,
-} from '@libs/game-session-shared-ts/arena-membership';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  arenaPaused,
+  assignedToArena,
+} from '@product/game-session-shared/arena-membership';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import type { Tournament } from '@product/game-session-shared/space-tournament';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { createSignal, Show } from 'solid-js';
 import { createServerTimedValue } from './server-time';
 import type { Actions } from './use-tournament-actions';

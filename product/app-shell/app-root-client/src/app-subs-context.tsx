@@ -1,6 +1,6 @@
-import type { ComposedSubClients } from '@libs/sub-client-ts/compose-client';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { ComposedSubClients } from '@product/app-module-client/compose-client';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
 
 export type LoadComposedSubs = () => Promise<ComposedSubs>;
 

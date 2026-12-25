@@ -1,28 +1,27 @@
 import { expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { i18n } from '@lingui/core';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
 import {
   preloadSpacesList,
   SpacesLobbyView,
-} from '@libs/spaces-client-ts/spaces-lobby-view';
-import { useSpacesLobby } from '@libs/spaces-client-ts/use-spaces-lobby';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { i18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/spaces-lobby-view';
+import { useSpacesLobby } from '@product/spaces-client/use-spaces-lobby';
+import { Handles } from '@product/test-ids-shared/handles';
 import { render, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { flush } from 'solid-js';

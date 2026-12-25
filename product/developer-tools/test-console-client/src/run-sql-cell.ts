@@ -1,7 +1,7 @@
 import type {
   ExecuteSqlStatements,
   SqlStatementOutput,
-} from '@pkgs/sql-client-root-shared-ts/statements';
+} from '@platform/sql-client-shared/statements';
 
 import { classifySqlStatement, splitSqlStatements } from './sql-tokenize';
 

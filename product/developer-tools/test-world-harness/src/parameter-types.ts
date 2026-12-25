@@ -1,4 +1,4 @@
-import type { ParameterTypeSpec } from '@pkgs/gherkin-shared-ts/registry';
+import type { ParameterTypeSpec } from '@platform/gherkin-shared/registry';
 
 export const ACTOR_IDS = {
   Alice: 'alice',

@@ -4,7 +4,7 @@ import {
   modelParameterCases,
   modelParameterId,
   modelParameterNames,
-} from '@pkgs/quint-server-ts/model-parameters';
+} from '@platform/quint-server/model-parameters';
 
 const SOURCE = `module example {
   // const FAKE: bool

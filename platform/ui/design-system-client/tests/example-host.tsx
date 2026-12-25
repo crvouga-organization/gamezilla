@@ -1,16 +1,16 @@
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import {
   type AppRouter,
   StaticAppRouterProvider,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { storyReducedMotion } from '@pkgs/ui-root-client-ts/testing/examples/conditions';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+} from '@platform/ui-client/app-router';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { storyReducedMotion } from '@platform/ui-client/testing/examples/conditions';
+import { ToastProvider } from '@platform/ui-client/toaster';
 import type { JSX } from '@solidjs/web';
 import { DesignSystemProvider } from '../src/design-system-provider';
-import '@pkgs/ui-root-client-ts/fonts';
-import '@pkgs/ui-root-client-ts/application.css';
-import '@pkgs/ui-root-client-ts/social-sign-in-button/google-font.css';
+import '@platform/ui-client/fonts';
+import '@platform/ui-client/application.css';
+import '@platform/ui-client/social-sign-in-button/google-font.css';
 
 export type ScenarioRouter = AppRouter;
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 
 // regression: upsert-managed-bindings-reordered
 test('managed insert values precede the upsert clause parameters', async () => {

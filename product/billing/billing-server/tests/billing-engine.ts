@@ -1,28 +1,28 @@
-import type { BillingServices } from '@libs/billing-server-ts/billing-execution';
-import { billingExecutors } from '@libs/billing-server-ts/billing-executors';
-import { BILLING_OPERATIONS } from '@libs/billing-shared-ts/billing-operations';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { mutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import { assert } from '@platform/assert-shared/singleton';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { mutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
 import {
   operationWireSchema,
   outcomeFromWire,
   validateSync,
-} from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
-import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
-import { withFrameworkRunners } from '@pkgs/sync-engine-server-ts/operation-query-runner';
-import { createOperationWorker } from '@pkgs/sync-engine-server-ts/operation-worker';
-import { processMutationsBatch } from '@pkgs/sync-engine-server-ts/process-mutations-batch';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import type { ServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/sync-engine-results-shared/operation-outcome';
+import { operationOutcomeQuery } from '@platform/sync-engine-results-shared/operation-query';
+import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
+import { withFrameworkRunners } from '@platform/sync-engine-server/operation-query-runner';
+import { createOperationWorker } from '@platform/sync-engine-server/operation-worker';
+import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import type { ServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import type { BillingServices } from '@product/billing-server/billing-execution';
+import { billingExecutors } from '@product/billing-server/billing-executors';
+import { BILLING_OPERATIONS } from '@product/billing-shared/billing-operations';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import { offerBilling, openBillingDb } from './billing-db';
 
 export const NOW_MS = 1_800_000_000_000;

@@ -1,14 +1,14 @@
+import { useTimers } from '@platform/clock-client/solid';
 import {
   type GameSession,
   gameSessionTerminal,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   useQuickStart,
   useTellStillPlaying,
-} from '@libs/quick-play-client-ts/quick-start-context';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/quick-play-client/quick-start-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

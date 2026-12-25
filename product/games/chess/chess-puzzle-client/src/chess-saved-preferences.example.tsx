@@ -1,9 +1,9 @@
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import {
   booleanKvCodec,
   enumKvCodec,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@platform/kv-shared/kv-state-codec';
 import {
   chessAnimation,
   chessAutoQueen,

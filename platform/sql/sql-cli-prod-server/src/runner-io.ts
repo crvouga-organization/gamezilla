@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok process clock
-import { answerSealedRequest } from '@pkgs/sql-cli-prod-shared-ts/runner';
+import { answerSealedRequest } from '@platform/sql-cli-prod-shared/runner';
 import { openReadOnlySession } from './postgres-session';
 import { writeSealedResult } from './result-file-io';
 import { readRunnerEnv } from './runner-env-io';

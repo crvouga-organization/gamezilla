@@ -1,4 +1,4 @@
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import {
   moveSwipe,
   type SwipeDismissConfig,
@@ -11,7 +11,7 @@ import {
   swipeItemOpacity,
   swipeProgress,
   swipeTransformCss,
-} from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+} from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

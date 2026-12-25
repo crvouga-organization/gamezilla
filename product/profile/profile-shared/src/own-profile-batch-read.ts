@@ -1,12 +1,12 @@
 import {
   getRequestReadScope,
   requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import {
   DEFAULT_QUERY_LIMIT,
   type QueryCtx,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 
 type Row = Record<string, unknown>;
 

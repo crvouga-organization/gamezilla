@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { formatSpaceDisplayTitle } from '@libs/spaces-client-ts/format-space-display-title';
+import { formatSpaceDisplayTitle } from '@product/spaces-client/format-space-display-title';
 
 function mockT(strings: TemplateStringsArray, ...values: unknown[]): string {
   return strings.reduce(

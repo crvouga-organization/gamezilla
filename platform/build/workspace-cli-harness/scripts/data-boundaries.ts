@@ -39,9 +39,10 @@ export type DataUse = {
   readonly construct: string;
 };
 
-const POLICY_SOURCE = 'libs/tools-harness-ts/scripts/data-boundaries.ts';
+const POLICY_SOURCE =
+  'platform/build/workspace-cli-harness/scripts/data-boundaries.ts';
 export const DATA_TRANSPORT_REGISTRY =
-  'libs/tools-harness-ts/scripts/data-transport-owners.ts';
+  'platform/build/workspace-cli-harness/scripts/data-transport-owners.ts';
 
 const DESCRIPTIONS: Record<DataUseRule, string> = {
   'http-client': 'reaches the network through an http-client package',
@@ -55,20 +56,19 @@ const DESCRIPTIONS: Record<DataUseRule, string> = {
 
 const HTTP_CLIENT_MODULE = new RegExp(
   [
-    '^@(?:pkgs/http-client-server-ts|platform/http-client-server)(/|$)',
-    '^@pkgs/http-client-shared-ts/(types|global|deadline-fetch|fresh-connection|hono-http-client|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
+    '^@platform/http-client-server(/|$)',
+    '^@platform/http-client-shared/(types|global|deadline-fetch|fresh-connection|hono-http-client|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
   ].join('|')
 );
 const SOCKET_MODULE = new Set([
-  '@pkgs/room-adapter-web-shared-ts/websocket-transport',
-  '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub',
-  '@pkgs/pubsub-websocket-shared-ts/socket',
+  '@platform/room-adapter-web-shared/websocket-transport',
+  '@platform/pubsub-websocket-shared/create-websocket-pubsub',
+  '@platform/pubsub-websocket-shared/socket',
 ]);
 const HTTP_CLIENT_NAMES = new Set(['useHttpClient', 'HttpClientProvider']);
 const RPC_CLIENT_PACKAGE = /^(hono\/client|@hono\/[^/]*client[^/]*)$/;
 const PROVIDER_PACKAGE = new RegExp(
   [
-    '^@pkgs/billing-(stripe|paddle|providers)(-[a-z]+)*(/|$)',
     '^@platform/payments-(stripe|paddle|providers)(-[a-z]+)*(/|$)',
     '^stripe(/|$)',
     '^@stripe/',
@@ -146,7 +146,7 @@ function moduleUse(
   const name = specifier.text;
   const client =
     HTTP_CLIENT_MODULE.test(name) ||
-    (packageSpecifier(name) === '@pkgs/http-client-client-ts' &&
+    (packageSpecifier(name) === '@platform/http-context-client' &&
       importsHttpClientContext(node));
   if (client) return { rule: 'http-client', construct: `imports ${name}` };
   if (SOCKET_MODULE.has(name))
@@ -300,8 +300,7 @@ function injectedOnly(path: string, uses: readonly DataUse[]): string[] {
 }
 
 export function isDataGoverned(pkgDir: string): boolean {
-  if (pkgDir === 'apps/product-ts' || pkgDir === 'apps/product-client-ts')
-    return true;
+  if (pkgDir === 'apps/stack' || pkgDir === 'apps/client') return true;
   const pkg = sourceOwner(pkgDir);
   if (pkg?.language !== 'typescript' || pkg.tier === 'apps') return false;
   return (

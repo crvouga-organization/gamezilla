@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { composeSubs } from '@product/app-module-shared/compose';
 import {
   GAME_PUZZLE_SERVER,
   gamePuzzleServers,
-} from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
-import { gamePuzzleSubs } from '@libs/game-puzzle-shared-ts/sub';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
+} from '@product/game-puzzle-shared/puzzle-sub-server';
+import { gamePuzzleSubs } from '@product/game-puzzle-shared/sub';
 import { pileContent } from './pile-game';
 
 test('a puzzle-only registration mounts shared persistence and injects its rules without a turn game', () => {

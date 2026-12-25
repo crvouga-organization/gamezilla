@@ -1,11 +1,11 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import type {
   PuzzleAutoAdvance,
   PuzzleFeedHistoryFilter,
-} from '@libs/game-puzzle-shared-ts/feed-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/game-puzzle-shared/feed-config';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 

@@ -1,14 +1,14 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { assertNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import {
   assertKvRecord,
   parseKvRecordFromUnknown,
-} from '@pkgs/kv-root-shared-ts/assert-kv-record';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/kv-shared/assert-kv-record';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 function assertKvKey(key: string): asserts key is Keyword {
   assertNamespacedKeyword(hotAssert(), key);

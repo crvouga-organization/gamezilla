@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ContentPackOverviewView,
   PackPuzzleGrid,
   type ShownPackPuzzle,
-} from '@libs/game-puzzle-client-ts/content-pack-overview';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/content-pack-overview';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

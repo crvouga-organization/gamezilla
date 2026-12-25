@@ -1,23 +1,26 @@
 import { expect } from 'bun:test';
-import { returnToTabs } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
 import {
   inboxAsksToSignIn,
   openInbox,
-} from '@libs/notifications-harness-ts/notifications-actions';
-import { standInNameOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { rememberedUsername } from '@libs/profile-harness-ts/remembered-username';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
+} from '@product/notifications-harness/notifications-actions';
+import { standInNameOf } from '@product/profile-harness/profile-ui-reads';
+import { rememberedUsername } from '@product/profile-harness/remembered-username';
+import { searchUsername } from '@product/search-harness/search-actions';
 import {
   peopleSearchOpen,
   searchNeedsAccount,
-} from '@libs/search-harness-ts/search-ui-reads';
-import { joinFromPrompt } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/search-harness/search-ui-reads';
+import { joinFromPrompt } from '@product/spaces-harness/space-actions';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { actorUsername } from '@product/test-world-harness/run-scope';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
 import {
   accountId,
   block,

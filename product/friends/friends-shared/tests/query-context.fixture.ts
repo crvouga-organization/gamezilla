@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
   return retypeSql<Record<string, unknown>>(statement);

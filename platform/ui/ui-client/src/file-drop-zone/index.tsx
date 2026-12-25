@@ -1,7 +1,7 @@
 import {
   type ComponentDataSet,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createFileInputController, fileInput } from '@ui-sdk/core/file-input';
 import { createParts } from '@ui-sdk/solid/primitive';

@@ -1,6 +1,6 @@
-import { NAMED_PUZZLES } from '@libs/chess-puzzle-harness-ts/puzzle-fixtures';
-import { When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { NAMED_PUZZLES } from '@product/chess-puzzle-harness/puzzle-fixtures';
+import { When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { enterNamedPuzzle } from './puzzle-world';
 
 When('{actor} opens the two-rook clearance puzzle', async (w, actor: Actor) => {

@@ -1,4 +1,4 @@
-import raw from '@libs/product-identity/product-identity.json' with {
+import raw from '@product/product-identity-shared-neutral/product-identity.json' with {
   type: 'json',
 };
 

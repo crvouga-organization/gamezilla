@@ -1,4 +1,4 @@
-import { walkSyntax } from '@libs/tools-harness-ts/bounded-walk';
+import { walkSyntax } from '@platform/workspace-cli-harness/bounded-walk';
 import ts from 'typescript';
 
 const RAW_RUN =

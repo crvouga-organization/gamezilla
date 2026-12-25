@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SpaceFeedEvent } from '@libs/spaces-shared-ts/space-feed';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { SpaceFeedEvent } from '@product/spaces-shared/space-feed';
 import { cleanup } from '@solidjs/testing-library';
 import {
   type SpaceFeedLine,

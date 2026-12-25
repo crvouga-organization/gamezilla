@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { readNotation, writePgn } from '@pkgs/chess-rules-shared-ts/notation';
-import { variantLine } from '@pkgs/chess-rules-shared-ts/variant';
+import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
+import { variantLine } from '@product/chess-rules-shared/variant';
 
 const hill = 'King of the Hill';
 const checks = 'Three-check';

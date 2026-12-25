@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
-import { noteGameSessionSeatsMutation } from '@libs/game-session-sub-shared-ts/game-session-seats';
-import { createDeferredGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
-import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
-import { APP as FULL_APP } from '@libs/runtime-shared-ts/app-subs';
+import { createInMemorySqlClient } from '@platform/sql-client-shared/impl-in-memory';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { APP as FULL_APP } from '@product/app-shell-shared/app-subs';
 import {
   APP as BOOT_APP,
   GAME_SERVER_MUTATIONS_BEFORE_ACCEPT,
   SURFACED_MUTATION_NAMES,
   uploadCatalogueSource,
-} from '@libs/runtime-shared-ts/app-subs-boot';
-import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/app-shell-shared/app-subs-boot';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { noteGameSessionSeatsMutation } from '@product/game-session-app-module-shared/game-session-seats';
+import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 
 describe('app-subs-boot parity with app-subs', () => {
   test('declares the exact same subs, tables, domains, queries, sessionQueries, and topicMap', () => {

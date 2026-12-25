@@ -1,16 +1,16 @@
-import { anyPick, nextPick } from '@libs/game-scenarios-harness-ts/draws';
-import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { anyPick, nextPick } from '@product/game-scenarios-harness/draws';
+import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
 import { prepare, reread } from './records';
 import type { Doubt, Playout, PlayoutInput, Referee } from './referee';
@@ -166,7 +166,7 @@ function actionsOf<M>(referee: Referee<M>) {
   ];
 }
 
-const RULES_LAWS = 'libs/game-session-harness-ts/src/game-rules-laws.ts';
+const RULES_LAWS = 'product/play/game-session-harness/src/game-rules-laws.ts';
 
 const ASPECTS: Readonly<
   Record<
@@ -216,7 +216,7 @@ const ASPECTS: Readonly<
       'A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.',
     evidence: 'the record, the wrong step and who accepted it',
     trust: 'proven',
-    laws: `${RULES_LAWS}, "replaying the accepted actions reproduces every position" and "only a legal action is accepted, and a finished game accepts none"; libs/game-session-shared-ts/src/game-session-position.ts, "The retained game position does not match its action history"`,
+    laws: `${RULES_LAWS}, "replaying the accepted actions reproduces every position" and "only a legal action is accepted, and a finished game accepts none"; product/play/game-session-shared/src/game-session-position.ts, "The retained game position does not match its action history"`,
   },
   positions: {
     claim: 'refuses-positions-the-game-cannot-have',

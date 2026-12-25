@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatHarnessNodeLabel } from '@pkgs/harness-console-shared-ts/node';
+import { formatHarnessNodeLabel } from '@platform/test-console-shared/node';
 
 describe('formatHarnessNodeLabel', () => {
   test('shortens bare room topic UUIDs', () => {

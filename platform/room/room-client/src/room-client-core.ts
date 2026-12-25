@@ -1,12 +1,12 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { isNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import type { QueuedCommand } from '@pkgs/room-root-shared-ts/core-storage';
-import { plainDeepEqual } from '@pkgs/room-root-shared-ts/plain-deep-equal';
-import { RoomEventWithheld } from '@pkgs/room-root-shared-ts/private-events';
+import type { Assert } from '@platform/assert-shared/assert';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { present } from '@platform/assert-shared/present';
+import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { QueuedCommand } from '@platform/room-shared/core-storage';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
+import { RoomEventWithheld } from '@platform/room-shared/private-events';
 import type {
   HandleResult,
   LogEntry,
@@ -15,7 +15,7 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import type { OptimisticEffectSession } from './room-optimistic-effects';
 
 export type ClientCore<

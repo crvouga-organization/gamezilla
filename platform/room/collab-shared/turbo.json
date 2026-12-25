@@ -4,10 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/i18n-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/room-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/i18n-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-shared#src"
       ]
     }
   }

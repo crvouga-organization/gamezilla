@@ -1,16 +1,16 @@
-import { chooseAttemptOpening } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { chooseAttemptOpening } from '@product/game-puzzle-shared/attempt-library';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { useDecision } from '@product/permissions-client/use-can';
 import {
   type Refusal,
   useRefusalWords,
-} from '@libs/permissions-client-ts/use-refusal-words';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/permissions-client/use-refusal-words';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { type Accessor, createSignal } from 'solid-js';
 
 type ContentPlayFailure = {

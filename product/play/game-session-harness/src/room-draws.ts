@@ -1,6 +1,9 @@
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
+import { hostLimit } from '@platform/gherkin-shared/registry';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
 import { readGameSessionProbe } from './game-session-probe';
 import { isTurnHarnessGame } from './harness-game';
 import { harnessGameAt } from './harness-game-of';

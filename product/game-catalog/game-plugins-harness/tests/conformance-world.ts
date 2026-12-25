@@ -1,28 +1,28 @@
 import { join, relative } from 'node:path';
-import {
-  gameSystem,
-  openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import type {
-  HarnessGame,
-  TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { recordVariantRequirements } from '@platform/conformance-server/evidence-store';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   requiredGames,
   SHARED_SPECIFICATION_KINDS,
   specificationGames,
-} from '@libs/games-harness-ts/game-conformance';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+} from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  gameSystem,
+  openGameHarness,
+} from '@product/game-session-harness/game-system';
+import type {
+  HarnessGame,
+  TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   isLiveBrowserMode,
   type OpenHarnessOptions,
   resolveHarnessMode,
-} from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { packageSpecs } from '@libs/harness-ts/spec-sources';
-import { recordVariantRequirements } from '@pkgs/conformance-server-ts/evidence-store';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { SOLO_COUNT_GAME } from './probes/solo-count-game';
 import { COUNTING_RACE_GAME } from './reference-game/counting-race-game';
 import { SECRET_PICK_GAME } from './reference-game/secret-pick-game';
@@ -45,7 +45,7 @@ export function turnGamesHeldTo(specUri: string): readonly TurnHarnessGame[] {
   });
 }
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
 export function sharedSpecifications(): readonly string[] {
   return packageSpecs(join(import.meta.dir, '..'), ROOT)
@@ -59,7 +59,7 @@ export function declareRequiredGames(): void {
   const reportDir = process.env['HARNESS_REPORT_DIR'];
   if (reportDir === undefined || reportDir === '') return;
   recordVariantRequirements(reportDir, {
-    packageName: '@libs/games-harness-ts',
+    packageName: '@product/game-plugins-harness',
     ...requiredGames(sharedSpecifications(), CONFORMANCE_GAMES),
   });
 }

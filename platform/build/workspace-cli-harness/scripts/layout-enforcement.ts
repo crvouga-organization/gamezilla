@@ -6,7 +6,7 @@ export type EnforcementPoint = {
 
 export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
   {
-    file: 'pkgs/ui-root-harness-ts/storybook/browser-test.ts',
+    file: 'product/developer-tools/storybook-harness/storybook/browser-test.ts',
     holds: [
       'trackBrowserLayout(browser)',
       "{ scope: 'worker', auto: true }",
@@ -18,7 +18,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'every browser check measures layout and fails on any shift',
   },
   {
-    file: 'pkgs/ui-root-harness-ts/storybook/layout-stability-tracker.ts',
+    file: 'product/developer-tools/storybook-harness/storybook/layout-stability-tracker.ts',
     holds: [
       'context.addInitScript({ content: layoutStabilityScript() })',
       'LAYOUT_STABILITY_BINDING',
@@ -29,24 +29,24 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'the monitor starts before any page script and a page without it fails',
   },
   {
-    file: 'pkgs/ui-root-harness-ts/storybook/playwright.config.ts',
+    file: 'product/developer-tools/storybook-harness/storybook/playwright.config.ts',
     holds: ["'./layout-stability-reporter.ts'", 'layout-stability.checks.ts'],
     why: 'a check that passes without measuring fails the run, and the negative controls run',
   },
   {
-    file: 'pkgs/ui-root-harness-ts/storybook/main.ts',
+    file: 'product/developer-tools/storybook-harness/storybook/main.ts',
     holds: ['realPlayInput,', "name: 'real-play-input'"],
     why: 'stories press and type with real browser input, so Chrome alone decides what followed input',
   },
   {
-    file: 'pkgs/ui-root-harness-ts/package.json',
+    file: 'product/developer-tools/storybook-harness/package.json',
     holds: [
       "playwright test -c storybook/playwright.config.ts --grep 'storybook integration|",
     ],
     why: 'the negative controls run on every pull request',
   },
   {
-    file: 'pkgs/ui-testing-bun-webview-server-ts/src/chrome-layout-watch.ts',
+    file: 'platform/testing/ui-testing-bun-webview-server/src/chrome-layout-watch.ts',
     holds: [
       'Page.addScriptToEvaluateOnNewDocument',
       'source: layoutStabilityScript()',
@@ -55,7 +55,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'the running app is measured from its first script',
   },
   {
-    file: 'apps/product-ts/src/live-browser-tab.ts',
+    file: 'apps/stack/src/live-browser-tab.ts',
     holds: [
       'const layout = await watchViewLayout(',
       'return watchChromeLayout(',
@@ -64,7 +64,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'every live browser tab is measured',
   },
   {
-    file: 'pkgs/ui-testing-bun-webview-server-ts/src/chrome-frame-monitor.ts',
+    file: 'platform/testing/ui-testing-bun-webview-server/src/chrome-frame-monitor.ts',
     holds: [
       'export const FROZEN_FRAME_MS = 100;',
       "['long-animation-frame', 'longtask']",
@@ -73,7 +73,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'every frame of a tenth of a second or more is seen, from the first script on',
   },
   {
-    file: 'pkgs/ui-testing-bun-webview-server-ts/src/chrome-frame-watch.ts',
+    file: 'platform/testing/ui-testing-bun-webview-server/src/chrome-frame-watch.ts',
     holds: [
       'Page.addScriptToEvaluateOnNewDocument',
       'if (frame.durationMs < FROZEN_FRAME_MS) return;',
@@ -83,7 +83,7 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'any frame that blocks the main thread for a tenth of a second fails the browser test',
   },
   {
-    file: 'pkgs/ui-testing-bun-webview-server-ts/src/browser-process-server.ts',
+    file: 'platform/testing/ui-testing-bun-webview-server/src/browser-process-server.ts',
     holds: [
       'throwFrameProblems(device.frames);',
       'if (continuesTheTest(call)) throwWatchedProblems(current);',
@@ -91,32 +91,32 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'a freeze fails the next step and the close of every browser test',
   },
   {
-    file: 'pkgs/ui-testing-bun-webview-server-ts/src/native-browser-boot.ts',
+    file: 'platform/testing/ui-testing-bun-webview-server/src/native-browser-boot.ts',
     holds: ['await openFrames(view, serializedOpener, options.initialUrl)'],
     why: 'every spec browser watches main-thread frames',
   },
   {
-    file: 'apps/product-ts/src/live-browser-tab.ts',
+    file: 'apps/stack/src/live-browser-tab.ts',
     holds: ['const frames = await watchViewFrames(', '\n    frames,\n'],
     why: 'every live journey browser tab watches main-thread frames',
   },
   {
-    file: 'libs/app-root-client-ts/src/perf-assertions.ts',
+    file: 'product/app-shell/app-root-client/src/perf-assertions.ts',
     holds: ['frozenFrame: 100,'],
     why: 'development builds crash on a frame that blocks the main thread for a tenth of a second',
   },
   {
-    file: 'libs/app-root-client-ts/src/long-frame-assertion.ts',
+    file: 'product/app-shell/app-root-client/src/long-frame-assertion.ts',
     holds: ["'long-animation-frame'"],
     why: 'development builds crash on a frame that blocks the main thread for a tenth of a second',
   },
   {
-    file: 'apps/product-ts/src/root.ts',
+    file: 'apps/stack/src/root.ts',
     holds: ['installLayoutStabilityMonitor(\n  window,'],
     why: 'the app is measured before it starts',
   },
   {
-    file: 'apps/product-ts/scripts/lighthouse-audit.ts',
+    file: 'apps/stack/scripts/lighthouse-audit.ts',
     holds: [
       '...layoutShiftFailures(audited)',
       'lighthouse@13.7.0',
@@ -127,12 +127,12 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'Lighthouse fails on any raw layout shift in any run',
   },
   {
-    file: 'apps/product-ts/scripts/lighthouse-layout-shift.ts',
+    file: 'apps/stack/scripts/lighthouse-layout-shift.ts',
     holds: ['return shift === 0\n', 'did not measure', 'was never audited'],
     why: 'Lighthouse fails on any raw layout shift in any run',
   },
   {
-    file: 'apps/product-ts/scripts/lighthouse-route-shift.ts',
+    file: 'apps/stack/scripts/lighthouse-route-shift.ts',
     holds: [
       'await openBrowserTab(',
       'await tab.layout.settle();',
@@ -142,12 +142,12 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'every route of the built app loads without a layout shift',
   },
   {
-    file: 'apps/product-ts/package.json',
+    file: 'apps/stack/package.json',
     holds: ['"lighthouse": "bun run scripts/lighthouse-audit.ts"'],
     why: 'the Lighthouse task runs the audit',
   },
   {
-    file: 'libs/harness-ts/src/launch-actor.ts',
+    file: 'product/developer-tools/test-world-harness/src/launch-actor.ts',
     holds: [
       'failures.find(isLayoutStabilityError)',
       'if (shifted !== undefined) throw shifted;',
@@ -156,17 +156,17 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'a live spec fails when a page it opened shifted',
   },
   {
-    file: 'libs/app-root-client-ts/src/start-browser-observability.ts',
+    file: 'product/app-shell/app-root-client/src/start-browser-observability.ts',
     holds: ['reportLayoutStability({', 'installLayoutStabilityMonitor(window'],
     why: 'production reports layout shifts',
   },
   {
-    file: 'libs/tools-harness-ts/scripts/lint-package.ts',
+    file: 'platform/build/workspace-cli-harness/scripts/lint-package.ts',
     holds: ['layoutStabilityOk(pkg, [...sources, ...stylesheets])'],
     why: 'every package lint checks layout stability',
   },
   {
-    file: 'libs/tools-harness-ts/scripts/lint-package-source-rules.ts',
+    file: 'platform/build/workspace-cli-harness/scripts/lint-package-source-rules.ts',
     holds: [
       '...layoutStabilityViolations(files)',
       '...layoutGeometryViolations(files)',
@@ -175,8 +175,8 @@ export const LAYOUT_ENFORCEMENT: readonly EnforcementPoint[] = [
     why: 'every package lint checks layout stability',
   },
   {
-    file: 'libs/tools-harness-ts/scripts/verify-profile.ts',
-    holds: ["'@apps/product-ts#lighthouse'"],
+    file: 'platform/build/workspace-cli-harness/scripts/verify-profile.ts',
+    holds: ["'@apps/stack#lighthouse'"],
     why: 'the nightly performance suite audits layout shift',
   },
 ];

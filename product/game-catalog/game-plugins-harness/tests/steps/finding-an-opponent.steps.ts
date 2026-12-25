@@ -4,35 +4,35 @@ import {
   openBilling,
   providerEvent,
   subscribeToPlus,
-} from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
+} from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
 import {
   drawnByAgreement,
   gameForPairedSearch,
   matchedGameOf,
   sameBoards,
   searchFor,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   multiplayerCommandReply,
   multiplayerRefusalCode,
   multiplayerSignInInvited,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { opponentSearchPresentation } from '@libs/game-matchmaking-harness-ts/multiplayer-presentation';
+} from '@product/game-matchmaking-harness/multiplayer-commands';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { opponentSearchPresentation } from '@product/game-matchmaking-harness/multiplayer-presentation';
 import {
   multiplayerText,
   multiplayerView,
   waitingSearchCount,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   openFindingAnOpponent,
   opponentSearchView,
   seekGameOpponent,
   stopSeekingOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   daily,
   notWaiting,

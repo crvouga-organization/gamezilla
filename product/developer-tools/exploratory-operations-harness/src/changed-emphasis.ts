@@ -1,4 +1,4 @@
-import { coveringTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
+import { coveringTargets } from '@product/exploratory-testing-harness/catalog-targets';
 
 export type CoveredTarget = {
   readonly id: string;

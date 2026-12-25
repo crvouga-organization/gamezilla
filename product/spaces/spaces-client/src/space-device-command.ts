@@ -1,15 +1,15 @@
-import { initialSpaceDeviceToken } from '@libs/spaces-device-shared-ts/space-device-state';
+import type { RoomStatus } from '@platform/room-client/room-client';
+import type {
+  RoomCommandPayload,
+  RoomState,
+} from '@platform/room-shared/types';
+import { initialSpaceDeviceToken } from '@product/spaces-device-shared/space-device-state';
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import type { RoomStatus } from '@pkgs/room-root-client-ts/room-client';
-import type {
-  RoomCommandPayload,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-device-control';
 
 export function prepareSpaceDeviceCommand(
   state: RoomState,

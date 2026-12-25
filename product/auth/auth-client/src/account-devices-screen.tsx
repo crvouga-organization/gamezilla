@@ -1,5 +1,5 @@
-import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useClipboard } from '@platform/device-client/solid';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { useIsSignedIn } from './access-facts';

@@ -1,6 +1,6 @@
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from './game-seat-swatch.module.css';

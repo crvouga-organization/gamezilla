@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import {
   type CommandFrame,
   type CommitArgs,
@@ -9,24 +9,24 @@ import {
   type RoomConnection,
   type RoomPeer,
   type RoomServerConfig,
-} from '@pkgs/room-root-shared-ts/room-server-types';
+} from '@platform/room-shared/room-server-types';
 import type {
   RoomIdentityErasure,
   RoomServiceReceipt,
-} from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-shared/room-service';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import {
   ROOM_SERVICE_GRANT,
   ROOM_SERVICE_IDENTITY,
   withoutServiceGrant,
-} from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/service-identity';
 import type {
   RoomActor,
   RoomCommandPayload,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { planAvailabilityCommit } from './room-server-availability';
 import {
   createCommandRejector,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { formatChessPuzzleThemeLabel } from '@libs/chess-puzzle-shared-ts/chess-puzzle-theme-label';
-import { CHESS_PUZZLE_THEMES } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
+import { formatChessPuzzleThemeLabel } from '@product/chess-puzzle-shared/chess-puzzle-theme-label';
+import { CHESS_PUZZLE_THEMES } from '@product/chess-puzzle-shared/chess-puzzle-themes';
 
 test('theme labels read in sentence case, with move counts apart', () => {
   expect(formatChessPuzzleThemeLabel('kingsideAttack')).toBe('Kingside attack');

@@ -1,16 +1,16 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { SignInMethods } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Prompt } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-content';
+import { SignInMethods } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Prompt } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { providerName } from './auth-flow-messages';

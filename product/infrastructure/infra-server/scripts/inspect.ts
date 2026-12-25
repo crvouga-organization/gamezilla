@@ -3,9 +3,9 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
+import { ENV_FILES } from '@product/infra-shared/envs';
 import type {
   EnvBundle,
   PgVars,

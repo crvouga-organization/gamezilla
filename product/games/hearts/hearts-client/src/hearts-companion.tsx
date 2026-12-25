@@ -1,3 +1,7 @@
+import { plural, t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   type Card,
   cardLabel,
@@ -7,7 +11,7 @@ import {
   rankOf,
   type Suit,
   suitOf,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -16,17 +20,13 @@ import {
   seatAfter,
   seatOfSide,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   currentTrick,
   legalCards,
   seatToPlay,
   trickPoints,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { plural, t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-tricks';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 function passing(game: HeartsPosition): string {

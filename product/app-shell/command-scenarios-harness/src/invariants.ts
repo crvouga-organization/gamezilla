@@ -95,7 +95,7 @@ export const RIGHTS_INVARIANTS: readonly CommandInvariant[] = [
     scope: 'every command, sent by every kind of person',
     severity: 'critical',
     evidence: 'who sent the command, who may send it and what changed',
-    basis: 'specs/billing/access.dmn',
+    basis: 'product/billing/specs/access.dmn',
     trust: 'proven',
     ...atEveryMoment('somebody without the right has an effect', (moment) =>
       firstProblem(moment, effectWithoutTheRight)
@@ -110,7 +110,7 @@ export const RIGHTS_INVARIANTS: readonly CommandInvariant[] = [
     scope: 'account deletion and personal data export',
     severity: 'critical',
     evidence: 'the answer and what changed',
-    basis: 'specs/profile/privacy-access.dmn',
+    basis: 'product/profile/specs/privacy-access.dmn',
     trust: 'proven',
     ...atEveryMoment('an old sign-in was enough', (moment) =>
       firstProblem(moment, effectWithoutProof)
@@ -125,7 +125,7 @@ export const RIGHTS_INVARIANTS: readonly CommandInvariant[] = [
     scope: 'every command that needs a right',
     severity: 'medium',
     evidence: 'the expected reason and the answer',
-    basis: 'specs/billing/access.dmn',
+    basis: 'product/billing/specs/access.dmn',
     trust: 'proven',
     ...atEveryMoment('the refusal gives another reason', (moment) =>
       firstProblem(moment, wrongReason)
@@ -140,7 +140,7 @@ export const RIGHTS_INVARIANTS: readonly CommandInvariant[] = [
     scope: 'every command as the app sends it, by a person who may send it',
     severity: 'high',
     evidence: 'the answer to somebody who has the right',
-    basis: 'specs/billing/access.dmn',
+    basis: 'product/billing/specs/access.dmn',
     trust: 'proven',
     ...atEveryMoment('somebody with the right was turned away', (moment) =>
       firstProblem(moment, turnedAway)
@@ -274,7 +274,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every command with arguments its schema accepts',
     severity: 'high',
     evidence: 'the answer after four tries',
-    basis: 'specs/app-shell/request-success.openslo.yaml',
+    basis: 'product/app-shell/specs/request-success.openslo.yaml',
     trust: 'proven',
     ...atEveryMoment('a save got no declared answer', unexplained),
   },
@@ -287,7 +287,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every command with arguments the app never sends',
     severity: 'medium',
     evidence: 'the answer after four tries and what changed',
-    basis: 'specs/sync-engine/note-refused-edits.feature',
+    basis: 'platform/sync-engine/specs/note-refused-edits.feature',
     trust: 'provisional',
     ...atEveryMoment('an odd request did harm', (moment) =>
       firstProblem(moment, harmOfAnOddRequest, causeOf)
@@ -302,7 +302,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every command',
     severity: 'critical',
     evidence: 'the first and the later answer, or what changed',
-    basis: 'specs/sync-engine/notes-saved-once.feature',
+    basis: 'platform/sync-engine/specs/notes-saved-once.feature',
     trust: 'proven',
     ...atEveryMoment(
       'a command that arrived again had an effect or another answer',
@@ -319,7 +319,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every refused command',
     severity: 'critical',
     evidence: 'the refusal and what changed',
-    basis: 'specs/sync-engine/note-refused-edits.feature',
+    basis: 'platform/sync-engine/specs/note-refused-edits.feature',
     trust: 'proven',
     ...atEveryMoment('a refused command left a trace', traceOfARefusal),
   },
@@ -332,7 +332,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every accepted command',
     severity: 'critical',
     evidence: 'the changed rows and the people they name',
-    basis: 'specs/profile/personal-data-export.feature',
+    basis: 'product/profile/specs/personal-data-export.feature',
     trust: 'provisional',
     ...atEveryMoment('a command changed what belongs to others', strangersRow),
   },
@@ -364,7 +364,8 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'up to four commands at once',
     severity: 'high',
     evidence: 'the differences from the closest order',
-    basis: 'pkgs/sync-engine-server-ts/src/retry-mutation-transaction.ts',
+    basis:
+      'platform/sync-engine/sync-engine-server/src/retry-mutation-transaction.ts',
     trust: 'provisional',
     ...atEveryMoment(
       'saves at the same moment had an effect that no order has',
@@ -380,7 +381,7 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'every save and every background round that meets trouble once',
     severity: 'critical',
     evidence: 'the differences from the undisturbed course',
-    basis: 'specs/sync-engine/notes-saved-once.feature',
+    basis: 'platform/sync-engine/specs/notes-saved-once.feature',
     trust: 'proven',
     ...atEveryMoment(
       'trouble changed what a save or a background round does',
@@ -396,7 +397,7 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'work after the answer and every background round',
     severity: 'high',
     evidence: 'the errors',
-    basis: 'specs/app-shell/background-work.openslo.yaml',
+    basis: 'product/app-shell/specs/background-work.openslo.yaml',
     trust: 'proven',
     ...atEveryMoment(
       'work after the answer or in the background crashed',
@@ -412,7 +413,7 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'everything the server does',
     severity: 'low',
     evidence: 'the failures nobody waited for',
-    basis: 'specs/app-shell/request-success.openslo.yaml',
+    basis: 'product/app-shell/specs/request-success.openslo.yaml',
     trust: 'provisional',
     ...inTheEnd('a failure had nobody who waited for it', unheardFailure),
   },
@@ -428,7 +429,7 @@ const END: readonly CommandInvariant[] = [
     scope: 'deliveries of the outbox and commands the server carries out later',
     severity: 'high',
     evidence: 'the unfinished work',
-    basis: 'specs/app-shell/background-work.openslo.yaml',
+    basis: 'product/app-shell/specs/background-work.openslo.yaml',
     trust: 'proven',
     ...inTheEnd('accepted work is never done', ({ memory }) =>
       firstOf(memory.ending.unfinished)
@@ -443,7 +444,7 @@ const END: readonly CommandInvariant[] = [
     scope: 'every person whom no command concerned',
     severity: 'critical',
     evidence: 'the part of the export that differs',
-    basis: 'specs/profile/personal-data-export.feature',
+    basis: 'product/profile/specs/personal-data-export.feature',
     trust: 'provisional',
     ...inTheEnd('the data of a bystander changed', ({ memory }) =>
       firstOf(memory.ending.altered)
@@ -458,7 +459,7 @@ const END: readonly CommandInvariant[] = [
     scope: 'everything a person wrote with any command in the app',
     severity: 'high',
     evidence: 'the missing texts and where they are kept',
-    basis: 'specs/profile/personal-data-export.feature',
+    basis: 'product/profile/specs/personal-data-export.feature',
     trust: 'proven',
     ...inTheEnd('the copy lacks what the person wrote', ({ memory }) =>
       memory.ending.farewell === null
@@ -475,7 +476,7 @@ const END: readonly CommandInvariant[] = [
     scope: 'what the app itself sent, in the database, the files and the rooms',
     severity: 'critical',
     evidence: 'where the person is still named',
-    basis: 'specs/profile/personal-data-retention.feature',
+    basis: 'product/profile/specs/personal-data-retention.feature',
     trust: 'proven',
     ...inTheEnd('a deleted person is still named', ({ memory }) =>
       memory.ending.farewell === null

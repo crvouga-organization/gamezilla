@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 import {
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
@@ -13,10 +13,10 @@ import {
   ShuffleIcon,
   UndoIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/icons';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import {
@@ -330,7 +330,7 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
   );
 }
 
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { type Accessor, createContext, useContext } from 'solid-js';
 
 export const CommandSpace = createContext<Accessor<number>>(() => 0);

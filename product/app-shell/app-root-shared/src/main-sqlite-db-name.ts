@@ -1,4 +1,4 @@
-import { assertDatabaseName } from '@pkgs/sql-root-shared-ts/assert-database-name';
+import { assertDatabaseName } from '@platform/sql-shared/assert-database-name';
 
 function shortId(id: string): string {
   return id.replace(/-/g, '').slice(0, 12);

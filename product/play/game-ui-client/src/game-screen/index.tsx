@@ -1,9 +1,9 @@
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
+import { ScreenIntro } from '@platform/ui-client/screen-intro';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createContext, createEffect, Show, useContext } from 'solid-js';
 import styles from '../game-ui.module.css';

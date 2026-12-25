@@ -1,4 +1,4 @@
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
 
 export function subscriptionStatusOf(stripeStatus: string): SubscriptionStatus {
   switch (stripeStatus) {

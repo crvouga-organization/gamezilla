@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
-import { restartApp } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { pickGame } from '@product/game-session-harness/game-navigation';
 import {
   returnToOwnSpace,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import { restartApp } from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 
 test('resetting course progress from course settings clears saved completions and survives restart', async () => {

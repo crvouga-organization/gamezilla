@@ -1,9 +1,9 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { actorUsername } from '@libs/harness-ts/run-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
+import { actorUsername } from '@product/test-world-harness/run-scope';
 import { presentValue } from './present-value';
 
 export async function showKnownPerson(

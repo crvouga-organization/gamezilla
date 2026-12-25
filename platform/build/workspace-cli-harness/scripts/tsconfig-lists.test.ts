@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
   type AliasPackage,
@@ -93,10 +93,10 @@ describe('pathAliases', () => {
 
 const client = { category: 'client' };
 const ambient = (dirs: readonly [string, string, string, string, string]) => [
-  pkg(dirs[0], '@pkgs/ts-reset-shared-ts'),
-  pkg(dirs[1], '@pkgs/ui-root-client-ts', client),
-  pkg(dirs[2], '@libs/app-root-shared-ts'),
-  pkg(dirs[3], '@pkgs/bun-test-solid-client-ts', client),
+  pkg(dirs[0], '@platform/ts-reset-shared'),
+  pkg(dirs[1], '@platform/ui-client', client),
+  pkg(dirs[2], '@product/app-root-shared'),
+  pkg(dirs[3], '@platform/bun-test-solid-client', client),
   pkg(dirs[4], '@apps/client', client),
 ];
 
@@ -189,7 +189,7 @@ describe('a workspace with folders that hold no manifest', () => {
 
 test('the generated files match the workspace manifests', () => {
   expect(
-    tsconfigDrift(join(import.meta.dirname, '../../..')),
+    tsconfigDrift(join(import.meta.dirname, '../../../..')),
     'run `bun run cache:sync`'
   ).toEqual([]);
 });

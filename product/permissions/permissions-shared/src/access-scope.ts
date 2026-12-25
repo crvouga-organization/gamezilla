@@ -3,10 +3,10 @@ import {
   type RequestReadScope,
   requestReadSharing,
   requestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sql-client-shared/statement-cache';
+import type { Sql, SqlFragment } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
 import type { SpacePresenceRole } from './permission-catalog';
 import type { AccessReader } from './read-access';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';

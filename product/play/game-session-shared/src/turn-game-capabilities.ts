@@ -1,10 +1,10 @@
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { TurnGameCapabilities } from '@pkgs/turn-game-shared-ts/game-rules';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
 import {
   BOT_DIFFICULTIES,
   GAME_CAPABILITIES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 
 const CAPABILITY_NAMES: readonly string[] = GAME_CAPABILITIES;
 

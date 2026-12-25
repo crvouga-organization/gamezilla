@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SimulationInputProcessing } from '@libs/game-session-shared-ts/simulation-input-processing';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SimulationInputProcessing } from '@product/game-session-shared/simulation-input-processing';
 import fc from 'fast-check';
 
 const input = (playerId: string, sequence: number, tick = 1) => ({

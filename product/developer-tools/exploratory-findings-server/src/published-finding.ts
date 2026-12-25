@@ -1,17 +1,17 @@
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import {
   DOMAINS,
   FAULTS,
   GUARANTEES,
   MECHANISMS,
   SEVERITIES,
-} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { FINDING_KINDS } from '@pkgs/exploratory-testing-shared-ts/classify';
+} from '@platform/deterministic-scenario-shared/taxonomy';
+import { FINDING_KINDS } from '@platform/exploratory-testing-shared/classify';
 import {
   FINDING_SCHEMA,
   FINDING_VERSION,
-} from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
+} from '@platform/exploratory-testing-shared/finding-artifact';
 import * as z from 'zod';
 
 const COUNT = z.int().min(0);

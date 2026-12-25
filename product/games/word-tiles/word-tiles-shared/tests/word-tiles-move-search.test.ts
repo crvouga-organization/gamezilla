@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { sizeFor } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import { sha256Hex } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
+import { present } from '@platform/assert-shared/present';
+import { sizeFor } from '@product/word-tiles-shared/word-tiles-board';
+import { sha256Hex } from '@product/word-tiles-shared/word-tiles-lexicon-codec';
 import {
   type GeneratedMove,
   generateMoves,
-} from '@libs/word-tiles-shared-ts/word-tiles-moves';
+} from '@product/word-tiles-shared/word-tiles-moves';
 import {
   evaluatePlacement,
   unknownWords,
-} from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import { EMPTY_BOARD } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-placement';
+import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import { boardWith, idsOf, lexicon } from './word-tiles-fixtures';
 
 const RACKS = [

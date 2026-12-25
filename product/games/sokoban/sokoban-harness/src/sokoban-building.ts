@@ -1,15 +1,15 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   openBuilder,
   settleBuilder,
-} from '@libs/game-puzzle-harness-ts/builder-session';
-import { workingDefinitionOnDevice } from '@libs/game-puzzle-harness-ts/content-game-reads';
+} from '@product/game-puzzle-harness/builder-session';
+import { workingDefinitionOnDevice } from '@product/game-puzzle-harness/content-game-reads';
 import {
   type ContentScreenPlace,
   openContentPlace,
   showContentHome,
-} from '@libs/game-puzzle-harness-ts/content-screen-places';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-puzzle-harness/content-screen-places';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSokobanDraft } from './sokoban-fixtures';
 import { type LayoutTable, layoutDefinition } from './sokoban-layout';

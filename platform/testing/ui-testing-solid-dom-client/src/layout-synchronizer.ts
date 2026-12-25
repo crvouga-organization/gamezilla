@@ -1,4 +1,4 @@
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
 import { layoutDomTree } from './dom-tree-layout';
 
 function containerFrame(root: HTMLElement): {

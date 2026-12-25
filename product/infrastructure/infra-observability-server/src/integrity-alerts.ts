@@ -1,5 +1,5 @@
-import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
-import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
+import { alertedObjective } from '@platform/openslo-shared/alert-policy';
+import type { OpenSloDoc } from '@platform/openslo-shared/model';
 import type { AlertRule } from './alert-rule';
 import { ruleKey } from './alert-rule';
 import { slicesWhere } from './companion-alerts';

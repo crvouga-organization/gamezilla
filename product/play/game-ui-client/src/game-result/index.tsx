@@ -1,12 +1,12 @@
-import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
-import { VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { formatOrdinal } from '@platform/intl-format-client/intl-format';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Badge } from '@platform/ui-client/badge';
+import { iconPixels } from '@platform/ui-client/create-icon';
+import { VictoryArt } from '@platform/ui-client/illustration';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 

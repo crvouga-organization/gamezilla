@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { boardArgs } from '@libs/game-session-client-ts/game-frame-table.example';
-import { PongBoardView } from '@libs/pong-client-ts/pong-board-view';
-import { PongJourney } from '@libs/pong-client-ts/pong-journey.example';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { boardArgs } from '@product/game-session-client/game-frame-table.example';
+import { PongBoardView } from '@product/pong-client/pong-board-view';
+import { PongJourney } from '@product/pong-client/pong-journey.example';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { renderOnDevice } from './render';

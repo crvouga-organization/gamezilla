@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import {
   AuthApiRoutes,
   type ResolvedIdentityAuth,
-} from '@libs/auth-server-ts/auth-routes';
-import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+} from '@product/auth-server/auth-routes';
+import { prefetchSignedInAccountSubscriptions } from '@product/auth-server/prefetch-account-subscriptions';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   SYNTHETIC_DEVICE_PATH,
   SYNTHETIC_MONITOR_TOKEN_HEADER,
-} from '@libs/auth-shared-ts/synthetic-device';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { VerifiedSession } from '@pkgs/auth-root-shared-ts/verified-session';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/auth-shared/synthetic-device';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { Hono } from 'hono';
 
 const DEVICE = '11111111-1111-4111-8111-111111111111';

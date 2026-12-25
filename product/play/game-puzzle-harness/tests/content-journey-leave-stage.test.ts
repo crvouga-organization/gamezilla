@@ -3,7 +3,7 @@ import {
   leaveContentStage,
   openContentPlace,
   openContentSection,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const SCREENS = {

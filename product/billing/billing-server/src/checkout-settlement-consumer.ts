@@ -1,16 +1,16 @@
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@platform/payments-shared/subscription';
 import {
   CHECKOUT_OPEN_MS,
   checkoutSettlementDue,
   type PendingCheckout,
   recordPendingCheckout,
-} from '@libs/billing-shared-ts/checkout-settlement';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  SubscriptionBilling,
-  SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
+} from '@product/billing-shared/checkout-settlement';
 import { transactWithin } from './apply-membership-change';
 import {
   reconciledAccounts,

@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
 import {
-  BLUE_FLEET,
-  RED_FLEET,
-} from '@libs/battleship-harness-ts/battleship-fixtures';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import {
   assertRoomModuleName,
   ROOM_ERROR_TYPE,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import {
+  BLUE_FLEET,
+  RED_FLEET,
+} from '@product/battleship-harness/battleship-fixtures';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { present } from './present-value';
 
 const room = createSpaceModule(

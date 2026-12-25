@@ -1,6 +1,6 @@
-import { useRefusedChanges } from '@libs/app-env-client-ts/refused-change-notice';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useRefusedChanges } from '@product/app-env-client/refused-change-notice';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { ContentPublicationPending } from './content-publication-controls-view';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { activateControlWithKeyboard } from '@libs/game-matchmaking-harness-ts/multiplayer-keyboard';
+import { activateControlWithKeyboard } from '@product/game-matchmaking-harness/multiplayer-keyboard';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: multiplayer-keyboard-pressed-rematch-before-result-reveal

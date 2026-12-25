@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { ordinaryAttemptTitles } from '@libs/game-puzzle-harness-ts/attempt-observations';
-import { arrangePublishedContent } from '@libs/game-puzzle-harness-ts/content-publication-actions';
+import { ordinaryAttemptTitles } from '@product/game-puzzle-harness/attempt-observations';
+import { arrangePublishedContent } from '@product/game-puzzle-harness/content-publication-actions';
 import {
   changeGameRules,
   resumeAttemptThroughScreen,
   toldRulesChanged,
-} from '@libs/game-puzzle-harness-ts/edition-rules-actions';
-import { rememberedPositionRestored } from '@libs/game-puzzle-harness-ts/pack-progress-observations';
+} from '@product/game-puzzle-harness/edition-rules-actions';
+import { rememberedPositionRestored } from '@product/game-puzzle-harness/pack-progress-observations';
 import { Given, Then, When } from './world';
 
 Given(

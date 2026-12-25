@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { validateRuntime } from '@pkgs/db-schema-root-shared-ts/define-schema';
-import { asSchemaIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { identByteLength } from '@pkgs/db-schema-root-shared-ts/snake-case';
+import { validateRuntime } from '@platform/db-schema-shared/define-schema';
+import { asSchemaIdent } from '@platform/db-schema-shared/index-fingerprint';
+import { identByteLength } from '@platform/db-schema-shared/snake-case';
 
 function domainReads(tableCount: number): number {
   let reads = 0;

@@ -5,23 +5,23 @@ import {
   type MeterProvider,
   metrics,
 } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import {
   commitPendingPushSeqs,
   handlePush,
-} from '@pkgs/sync-engine-client-ts/attach-push-handle';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { createPushSubscriptions } from '@pkgs/sync-engine-client-ts/push-subscriptions';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { readLastPushSeq } from '@pkgs/sync-engine-shared-ts/push-applied';
-import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-client/attach-push-handle';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { createPushSubscriptions } from '@platform/sync-engine-client/push-subscriptions';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { readLastPushSeq } from '@platform/sync-engine-shared/push-applied';
+import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
 import { emptySql, unexpectedCall } from './engine-doubles';
 
 afterEach(() => metrics.disable());

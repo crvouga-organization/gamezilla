@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/alloy-server-ts",
+  "name": "@platform/alloy-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,15 +10,15 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/alloy-shared-ts": "workspace:*",
-    "@pkgs/conformance-server-ts": "workspace:*",
-    "@pkgs/conformance-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*"
+    "@platform/alloy-shared": "workspace:*",
+    "@platform/conformance-server": "workspace:*",
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

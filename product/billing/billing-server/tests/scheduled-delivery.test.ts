@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { registerBillingPrivacyConsumers } from '@libs/billing-server-ts/account-privacy-consumers';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { registerBillingPrivacyConsumers } from '@product/billing-server/account-privacy-consumers';
 import {
   CHECKOUT_SETTLEMENT_CONSUMER,
   registerCheckoutSettlement,
-} from '@libs/billing-server-ts/checkout-settlement-consumer';
+} from '@product/billing-server/checkout-settlement-consumer';
 import {
   MEMBERSHIP_RECHECK_CONSUMER,
   registerMembershipRecheck,
-} from '@libs/billing-server-ts/membership-recheck-consumer';
-import { registerPaymentAccessCheck } from '@libs/billing-server-ts/payment-access-consumer';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+} from '@product/billing-server/membership-recheck-consumer';
+import { registerPaymentAccessCheck } from '@product/billing-server/payment-access-consumer';
 
 function deliveryOf(registry: OutboxConsumerRegistry, id: string) {
   return registry.get(id)?.delivery;

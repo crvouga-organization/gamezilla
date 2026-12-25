@@ -5,7 +5,7 @@ import { detectContractRegressions } from './dbc-regression';
 import { DBC_RULE_IDS, DBC_RULES, type DbcRuleId } from './dbc-rules';
 import { analyzeDbcWithTypeChecker } from './dbc-type-check';
 
-const SRC = 'libs/pong-shared-ts/src/sample.ts';
+const SRC = 'product/games/pong/pong-shared/src/sample.ts';
 
 function rulesIn(source: string, path = SRC): readonly DbcRuleId[] {
   return analyzeDbc(path, source).map((f) => f.rule);
@@ -63,7 +63,7 @@ test('DBC-1 rejects competing assertion modules, console.assert, noop, and dupli
     rulesIn('function invariant(ok: boolean) { if (!ok) throw 1; }')
   ).toContain('DBC-1-CANONICAL-ASSERT');
   expect(
-    rulesIn("import { assert } from '@pkgs/assert-root-shared-ts/singleton';")
+    rulesIn("import { assert } from '@platform/assert-shared/singleton';")
   ).toEqual([]);
 });
 
@@ -113,17 +113,17 @@ test('DBC-3 rejects assertions containing side effects', () => {
   );
   expect(
     rulesIn(
-      "import { present } from '@pkgs/assert-root-shared-ts/present';\npresent(items.pop(), 'mutates items');"
+      "import { present } from '@platform/assert-shared/present';\npresent(items.pop(), 'mutates items');"
     )
   ).toContain('DBC-3-SIDE-EFFECT-ASSERT');
   expect(
     rulesIn(
-      "import { present } from '@pkgs/assert-root-shared-ts/present';\npresent(await fetchRow(), 'awaits inside assert');"
+      "import { present } from '@platform/assert-shared/present';\npresent(await fetchRow(), 'awaits inside assert');"
     )
   ).toContain('DBC-3-SIDE-EFFECT-ASSERT');
   expect(
     rulesIn(
-      "import { present } from '@pkgs/assert-root-shared-ts/present';\nconst head = items.pop(); present(head, 'popped item');"
+      "import { present } from '@platform/assert-shared/present';\nconst head = items.pop(); present(head, 'popped item');"
     )
   ).toEqual([]);
 });
@@ -131,12 +131,12 @@ test('DBC-3 rejects assertions containing side effects', () => {
 test('DBC-4 rejects swallowing invariant assertions inside try/catch', () => {
   expect(
     rulesIn(
-      "import { present } from '@pkgs/assert-root-shared-ts/present';\nfunction f(x: number | undefined) { try { return present(x, 'x'); } catch { return null; } }"
+      "import { present } from '@platform/assert-shared/present';\nfunction f(x: number | undefined) { try { return present(x, 'x'); } catch { return null; } }"
     )
   ).toContain('DBC-4-SWALLOWED-ASSERT');
   expect(
     rulesIn(
-      "import { present } from '@pkgs/assert-root-shared-ts/present';\nfunction f(x: number | undefined) { try { return present(x, 'x'); } catch (e) { throw e; } }"
+      "import { present } from '@platform/assert-shared/present';\nfunction f(x: number | undefined) { try { return present(x, 'x'); } catch (e) { throw e; } }"
     )
   ).toEqual([]);
 });
@@ -298,8 +298,8 @@ test('DBC-11 detects removed assertions and weakened predicates', () => {
       beforeText: CHARGE_BASE,
       afterText: removed,
       changedPaths: [
-        'specs/billing/charge.feature',
-        'libs/pong-shared-ts/tests/charge.test.ts',
+        'product/billing/specs/charge.feature',
+        'product/games/pong/pong-shared/tests/charge.test.ts',
       ],
     })
   ).toEqual([]);
@@ -308,7 +308,7 @@ test('DBC-11 detects removed assertions and weakened predicates', () => {
       path: SRC,
       beforeText: CHARGE_BASE,
       afterText: removed,
-      changedPaths: ['libs/pong-shared-ts/tests/charge.test.ts'],
+      changedPaths: ['product/games/pong/pong-shared/tests/charge.test.ts'],
     }).length
   ).toBeGreaterThan(0);
 });

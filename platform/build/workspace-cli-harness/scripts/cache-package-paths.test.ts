@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { arrayOf, isRecord, isString, parseJson } from './json-narrow';
 import { readTurboTasks } from './turbo-config';
 import { repositoryWorkspace } from './workspace-model';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 const model = repositoryWorkspace();
 const manifestsInTree = model.packages.map((pkg) => pkg.dir + '/package.json');
 
@@ -49,16 +49,16 @@ function inputsOf(definition: unknown): readonly string[] {
 // regression: game-lesson-story-cache-input
 test('editing the catalog walkthrough rebuilds the hosted Storybook', () => {
   const story =
-    'libs/game-menu-client-ts/src/game-home-how-to-play.stories.tsx';
+    'product/play/game-menu-client/src/game-home-how-to-play.stories.tsx';
   const build =
-    readTurboTasks(ROOT)['@pkgs/ui-root-harness-ts#storybook:build'];
+    readTurboTasks(ROOT)['@product/storybook-harness#storybook:build'];
   const files = (build?.inputs ?? []).map(
     (pattern) => new Bun.Glob(pattern.replace('$TURBO_ROOT$/', ''))
   );
   for (const file of [
     story,
-    'libs/games-client-ts/src/game-menu-preview.example.tsx',
-    'pkgs/chess-board-root-client-ts/src/chess-board/space-preview.example.tsx',
+    'product/game-catalog/game-plugins-client/src/game-menu-preview.example.tsx',
+    'product/games/chess/chess-board-client/src/chess-board/space-preview.example.tsx',
   ])
     expect(
       files.some((pattern) => pattern.match(file)),
@@ -68,7 +68,7 @@ test('editing the catalog walkthrough rebuilds the hosted Storybook', () => {
 
 test('the Storybook build cache includes every client story, example and fixture', () => {
   const build =
-    readTurboTasks(ROOT)['@pkgs/ui-root-harness-ts#storybook:build'];
+    readTurboTasks(ROOT)['@product/storybook-harness#storybook:build'];
   const inputs = (build?.inputs ?? [])
     .filter((input) => input.startsWith('$TURBO_ROOT$/'))
     .map((input) => new Bun.Glob(input.replace('$TURBO_ROOT$/', '')));
@@ -113,14 +113,14 @@ test('cache inputs reference existing package owners after package splits', () =
 });
 
 const GAME_MANIFEST_TASKS: readonly string[] = [
-  '@apps/product-client-ts#test',
-  '@libs/games-harness-ts#test',
-  '@libs/games-harness-ts#test:contract',
-  '@libs/games-harness-ts#test:contract:0',
-  '@libs/games-harness-ts#test:contract:1',
-  '@libs/games-harness-ts#test:contract:2',
-  '@libs/games-harness-ts#test:contract:3',
-  '@libs/games-harness-ts#test:contract:4',
+  '@apps/client#test',
+  '@product/game-plugins-harness#test',
+  '@product/game-plugins-harness#test:contract',
+  '@product/game-plugins-harness#test:contract:0',
+  '@product/game-plugins-harness#test:contract:1',
+  '@product/game-plugins-harness#test:contract:2',
+  '@product/game-plugins-harness#test:contract:3',
+  '@product/game-plugins-harness#test:contract:4',
 ];
 
 test('tests that scan manifests for game markers list every marked manifest and no others', () => {
@@ -182,7 +182,9 @@ test('every script lint-package.ts reaches is a lint input', () => {
     input.replace('$TURBO_ROOT$/', '')
   );
   const missing = [
-    ...relativeImportClosure('libs/tools-harness-ts/scripts/lint-package.ts'),
+    ...relativeImportClosure(
+      'platform/build/workspace-cli-harness/scripts/lint-package.ts'
+    ),
   ].filter((file) => !inputs.some((input) => new Bun.Glob(input).match(file)));
   expect(missing).toEqual([]);
 });

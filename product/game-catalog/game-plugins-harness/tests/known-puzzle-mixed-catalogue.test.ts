@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { readCataloguePuzzle } from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/game-system';
+import { readCataloguePuzzle } from '@product/game-session-harness/puzzle-pool';
 import {
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { readCataloguePuzzles } from '@libs/game-session-harness-ts/puzzle-records';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/puzzle-probe';
+import { readCataloguePuzzles } from '@product/game-session-harness/puzzle-records';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { enterKnownPuzzle, enterKnownPuzzleRated } from './steps/puzzle-world';
 
 const extra = admitCataloguePuzzle(
@@ -54,11 +54,11 @@ test('a catalogue containing 04ZkB opens 01Xbe by name and distinct puzzles at 1
     s,
     memo: new Map(),
     ctx: {
-      featureUri: 'specs/play/puzzle-rating.feature',
+      featureUri: 'product/play/specs/puzzle-rating.feature',
       featureName: 'Puzzle rating',
       scenarioName: 'Rated puzzles in a shared catalogue',
       scenarioLine: 58,
-      packageName: '@libs/games-harness-ts',
+      packageName: '@product/game-plugins-harness',
       tags: [],
       testId: 'known-puzzle-mixed-catalogue',
       variant: { id: 'chess', label: 'chess' },

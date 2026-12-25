@@ -1,18 +1,18 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
 import {
   FriendsTabView,
   SocialProfileTabs,
-} from '@libs/profile-client-ts/social-profile-tabs-view';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/profile-client/social-profile-tabs-view';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { fakeSyncEngine } from './fake-sync-engine';
 

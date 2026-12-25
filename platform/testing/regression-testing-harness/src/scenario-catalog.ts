@@ -1,11 +1,11 @@
-import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   FaultSpec,
   GapsByFidelity,
   InvariantSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+} from '@platform/deterministic-scenario-shared/target';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
 import type { RegressionCase } from './regression-case';
 import { activeRegressions } from './regression-replay';
 

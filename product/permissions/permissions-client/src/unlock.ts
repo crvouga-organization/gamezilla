@@ -1,4 +1,4 @@
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 import { unlockCtaLabel } from './unlock-copy';
 import { useUnlockRun, useUnlockTarget } from './unlock-run';
 

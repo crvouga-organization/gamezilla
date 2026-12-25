@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
-import { playJourneyMove } from '@libs/runtime-harness-ts/game-journey';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { playJourneyMove } from '@product/app-shell-harness/game-journey';
+import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-four-playable';
 
 function pendingOpponent(): { ui: Driver; gestures: string[] } {
   let received = false;

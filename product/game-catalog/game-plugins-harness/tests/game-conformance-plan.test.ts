@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type {
   ConformancePlan,
   PlannedCodeSuite,
-} from '@libs/games-harness-ts/game-conformance';
+} from '@product/game-plugins-harness/game-conformance';
 import {
   emptySuiteProblems,
   enrollmentProblems,
   planConformance,
   specificationTableProblems,
-} from '@libs/games-harness-ts/game-conformance';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+} from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { present } from './present-value';
 import {
   COUNTING_RACE_GAME,
@@ -35,7 +35,7 @@ const PUZZLES_SUITE: PlannedCodeSuite = {
   area: 'puzzles',
   registers: { 'counting-race': true },
 };
-const GAME_SESSIONS_FEATURE = 'specs/play/race-custom.feature';
+const GAME_SESSIONS_FEATURE = 'product/play/specs/race-custom.feature';
 
 const SOUND: ConformancePlan = {
   registered: [],
@@ -116,7 +116,7 @@ test('a registered game missing from the harness games fails, naming where to ad
   ).toEqual(
     PLAYABLE_GAME_DEFINITIONS.slice(1).map(
       (definition) =>
-        `"${definition.id}" is in PLAYABLE_GAME_DEFINITIONS but not HARNESS_GAMES — add its HarnessGame to HARNESS_GAMES (@libs/games-harness-ts/harness-games) so the shared suites hold it`
+        `"${definition.id}" is in PLAYABLE_GAME_DEFINITIONS but not HARNESS_GAMES — add its HarnessGame to HARNESS_GAMES (@product/game-plugins-harness/harness-games) so the shared suites hold it`
     )
   );
 });
@@ -149,7 +149,7 @@ test('an offered capability no suite requires a case of fails', () => {
   });
   expect(present(matrix[0], 'matrix[0]').cells.history.status).toBe('missing');
   expect(problems).toEqual([
-    'counting race offers history but no shared suite or specification requires a case of it — add a suite under tests/conformance/history/ or list a specs/play specification showing it in SHARED_SPECIFICATIONS',
+    'counting race offers history but no shared suite or specification requires a case of it — add a suite under tests/conformance/history/ or list a product/play/specs specification showing it in SHARED_SPECIFICATIONS',
   ]);
 });
 
@@ -184,9 +184,9 @@ test('a suite registering a case for only some of its games is not empty', () =>
 
 test('a specification table listing an unknown capability, nothing, or only a trait fails', () => {
   const uris = [
-    'specs/play/a.feature',
-    'specs/play/b.feature',
-    'specs/play/c.feature',
+    'product/play/specs/a.feature',
+    'product/play/specs/b.feature',
+    'product/play/specs/c.feature',
   ];
   expect(
     specificationTableProblems(
@@ -207,11 +207,11 @@ test('a specification table listing an unknown capability, nothing, or only a tr
 test('a specification without an entry, and an entry without a specification, fail', () => {
   expect(
     specificationTableProblems({ gone: ['vs-human'] }, [
-      'specs/play/new.feature',
+      'product/play/specs/new.feature',
     ])
   ).toEqual([
-    'specs/play/new.feature: list the capabilities it shows in SHARED_SPECIFICATIONS (@libs/games-harness-ts/game-conformance)',
-    'SHARED_SPECIFICATIONS["gone"] names no specification in specs/play — remove it, or restore the specification',
+    'product/play/specs/new.feature: list the capabilities it shows in SHARED_SPECIFICATIONS (@product/game-plugins-harness/game-conformance)',
+    'SHARED_SPECIFICATIONS["gone"] names no specification in product/play/specs — remove it, or restore the specification',
   ]);
 });
 
@@ -233,8 +233,8 @@ test('a shared specification added to the table reaches every game offering what
     games,
     codeSuites: [],
     specifications: [
-      'specs/play/new-custom.feature',
-      'specs/play/new-matched.feature',
+      'product/play/specs/new-custom.feature',
+      'product/play/specs/new-matched.feature',
     ],
     table: {
       'new-custom': ['vs-human'],
@@ -248,7 +248,7 @@ test('a shared specification added to the table reaches every game offering what
       return cell.status === 'bound' ? [[row.game, cell.suites] as const] : [];
     });
   expect(bound('vs-human')).toEqual(
-    games.map((game) => [game.label, ['specs/play/new-custom.feature']])
+    games.map((game) => [game.label, ['product/play/specs/new-custom.feature']])
   );
   expect(bound('matchmaking').map(([game]) => game)).toEqual(
     HARNESS_GAMES.filter(

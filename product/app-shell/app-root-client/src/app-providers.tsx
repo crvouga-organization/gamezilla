@@ -1,4 +1,4 @@
-import { ActiveJourney } from '@pkgs/design-system-client-ts/application-host';
+import { ActiveJourney } from '@platform/design-system-client/application-host';
 import type { JSX } from '@solidjs/web';
 import { AppAuthProvider } from './app-auth-provider';
 import { AppInfrastructureProvider } from './app-infrastructure-provider';

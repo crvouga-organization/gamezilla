@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createDebugBuffer,
   DEBUG_WINDOW_MS,
   MAX_BUFFERED_EVENTS,
   MAX_EVENT_TEXT,
-} from '@pkgs/feedback-shared-ts/debug-buffer';
+} from '@product/feedback-shared/debug-buffer';
 
 const START = Date.parse('2026-03-02T10:00:00.000Z');
 

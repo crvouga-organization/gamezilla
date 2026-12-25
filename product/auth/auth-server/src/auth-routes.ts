@@ -1,23 +1,23 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { isUuid } from '@platform/uuid-shared/uuid';
 import {
   type AuthRevocationPublisher,
   publishAuthRevocation,
-} from '@libs/auth-shared-ts/account-privacy';
-import { AnonUserService } from '@libs/auth-shared-ts/anon-user-service';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { BearerAuthResolver } from '@libs/auth-shared-ts/bearer-resolve';
-import { DEVICE_ATTRIBUTE_COLUMNS } from '@libs/auth-shared-ts/ensure-device-write';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+} from '@product/auth-shared/account-privacy';
+import { AnonUserService } from '@product/auth-shared/anon-user-service';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { BearerAuthResolver } from '@product/auth-shared/bearer-resolve';
+import { DEVICE_ATTRIBUTE_COLUMNS } from '@product/auth-shared/ensure-device-write';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   SYNTHETIC_DEVICE_PATH,
   SYNTHETIC_MONITOR_TOKEN_HEADER,
-} from '@libs/auth-shared-ts/synthetic-device';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@product/auth-shared/synthetic-device';
+import type { AuthContext } from '@product/auth-shared/types';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { EnsureAnonUserUseCase } from './ensure-anon-user-use-case';

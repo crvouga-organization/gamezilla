@@ -1,19 +1,19 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import {
-  idleMemberIds,
-  nextIdleChangeAt,
-  SpaceActivityAttr,
-} from '@libs/spaces-shared-ts/space-activity';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { createTimedValue } from '@platform/clock-client/solid';
 import {
   createRoomRoster,
   createRoomSnapshot,
   createRoomStatus,
-} from '@pkgs/room-root-client-ts/room-signals';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@platform/room-client/room-signals';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  idleMemberIds,
+  nextIdleChangeAt,
+  SpaceActivityAttr,
+} from '@product/spaces-shared/space-activity';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { type Accessor, createMemo } from 'solid-js';
 import { type PresencePerson, presencePeople } from './presence-people';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';

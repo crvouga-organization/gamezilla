@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createBunRoomHost } from '@pkgs/room-adapter-bun-server-ts/bun-room-host';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createBunRoomHost } from '@platform/room-adapter-bun-server/bun-room-host';
 import {
   gameRoomModule,
   readClocksPaused,
   readTimeLeftSeconds,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
+} from '@platform/room-harness/game-room';
 import { readAcceptedState, readRoomState } from './wire-json';
 
 test('the private host boundary pauses and resumes the retained match clock', async () => {

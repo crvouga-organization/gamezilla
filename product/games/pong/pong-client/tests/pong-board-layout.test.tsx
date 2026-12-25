@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PongBoardView } from '@libs/pong-client-ts/pong-board-view';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PongBoardView } from '@product/pong-client/pong-board-view';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderOnDevice } from './render';

@@ -1,10 +1,10 @@
-import { useCan } from '@libs/permissions-client-ts/use-can';
-import { usePermissionInputs } from '@libs/permissions-client-ts/use-permission-subject';
+import { decide } from '@platform/policy-shared/decision';
+import { useCan } from '@product/permissions-client/use-can';
+import { usePermissionInputs } from '@product/permissions-client/use-permission-subject';
 import type {
   AppPermission,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
+} from '@product/permissions-shared/permission-catalog';
 import { type Accessor, createMemo } from 'solid-js';
 
 import { useSpacePresence } from './public-use-space-presence';

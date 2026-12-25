@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
+import { assert } from '@platform/assert-shared/singleton';
+import { changedAt } from '@platform/payments-shared/changed-at';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import { isSubscriptionLive } from '@platform/payments-shared/precedence';
 import type {
   CallbackResult,
   OpenPortalInput,
@@ -14,12 +14,12 @@ import type {
   SubscriptionChange,
   SubscriptionListPage,
   SubscriptionListRequest,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { STRIPE_SUBSCRIPTION_CALLBACK_EVENTS } from '@pkgs/billing-stripe-shared-ts/callback-events';
+} from '@platform/payments-shared/subscription';
+import { STRIPE_SUBSCRIPTION_CALLBACK_EVENTS } from '@platform/payments-stripe-shared/callback-events';
 import {
   STRIPE_PORTAL_CONFIGURATION_ID,
   STRIPE_PORTAL_CONFIGURATION_METADATA_KEY,
-} from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
+} from '@platform/payments-stripe-shared/offer-reconcile';
 import Stripe from 'stripe';
 import {
   expireStripeCheckouts,

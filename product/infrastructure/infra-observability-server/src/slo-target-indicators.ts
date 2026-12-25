@@ -1,4 +1,4 @@
-import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { is } from '@platform/observability-archive-shared/metric-selector';
 import {
   EXPERIENCE_OS_DIMENSION,
   EXPERIENCE_TARGET_DIMENSION,
@@ -7,12 +7,12 @@ import {
   SERVICE_TARGET_DIMENSION,
   SERVICE_TARGET_METRIC,
   type ServiceTargetId,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 import {
   type SYNC_PERFORMANCE_TARGETS,
   SYNC_TARGET_METRIC,
   type SyncCohort,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 import type {
   CounterRatioIndicator,
   FailureCount,

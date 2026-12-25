@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createMultiplayerRefusals } from '@libs/game-matchmaking-client-ts/multiplayer-refusals';
+import { createMultiplayerRefusals } from '@product/game-matchmaking-client/multiplayer-refusals';
 import {
   runOptimisticBegin,
   runOptimisticStop,
-} from '@libs/game-matchmaking-client-ts/optimistic-commands';
+} from '@product/game-matchmaking-client/optimistic-commands';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { createRaceHarness } from './optimistic-search-fixture';
 

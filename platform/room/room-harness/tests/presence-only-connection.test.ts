@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import {
-  gameRoomModule,
-  readTally,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { gameRoomModule, readTally } from '@platform/room-harness/game-room';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import {
   addOneCommand,
   connectPerson,

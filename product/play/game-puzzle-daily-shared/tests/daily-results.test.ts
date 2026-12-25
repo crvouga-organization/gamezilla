@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
 import {
   countsForDay,
   type DailyResultRow,
   dailyScore,
   dailyStreak,
   NO_DAILY_STREAK,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@product/game-puzzle-daily-shared/daily-results';
 
 const DAY = Date.UTC(2026, 11, 20) / UTC_DAY_MS;
 const at = (day: number, time: string) =>

@@ -3,17 +3,17 @@ import {
   contentExpectText,
   contentTap,
   leaveContentStage,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import type { PublishedJourneyPack } from '@libs/game-puzzle-harness-ts/content-journey-pack';
+} from '@product/game-puzzle-harness/content-journey-device';
+import type { PublishedJourneyPack } from '@product/game-puzzle-harness/content-journey-pack';
 import {
   expectJourneyCompletion,
   openJourneyAttempt,
   startJourneyAttempt,
-} from '@libs/game-puzzle-harness-ts/content-journey-playing';
+} from '@product/game-puzzle-harness/content-journey-playing';
 import {
   observeSokobanJourneyCounts,
   pushSokobanJourneyRight,
-} from '@libs/sokoban-harness-ts/sokoban-journey-board';
+} from '@product/sokoban-harness/sokoban-journey-board';
 import { openContentSpace } from './content-library-navigation';
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';

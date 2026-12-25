@@ -1,4 +1,4 @@
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, untrack } from 'solid-js';

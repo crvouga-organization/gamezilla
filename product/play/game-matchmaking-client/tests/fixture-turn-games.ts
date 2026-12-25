@@ -1,4 +1,4 @@
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 
 function unused(): never {
   throw new Error('turn game rules are not used by this test');

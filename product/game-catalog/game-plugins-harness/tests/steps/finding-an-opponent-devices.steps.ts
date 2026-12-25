@@ -2,14 +2,14 @@ import { expect } from 'bun:test';
 import {
   matchedGameOf,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { returnToTabs } from '@libs/harness-ts/auth-actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { joinViaLink } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { sameSearch, seeking } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import { otherDevice, pairedAt, readyPeople, seenOn } from './matched-game';

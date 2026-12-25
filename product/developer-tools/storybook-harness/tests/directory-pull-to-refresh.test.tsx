@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
-import { ScreenRefreshProvider } from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { ScreenRefreshProvider } from '@platform/ui-client/pull-to-refresh';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Topics } from '@platform/ui-semantic-client/semantic-section';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { mustQuery, renderUi } from './render';

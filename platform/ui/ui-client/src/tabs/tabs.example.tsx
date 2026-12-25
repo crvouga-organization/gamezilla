@@ -1,7 +1,7 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { TabItem } from '@pkgs/ui-root-client-ts/tabs';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { StackVertical } from '@platform/ui-client/stack';
+import type { TabItem } from '@platform/ui-client/tabs';
+import { Tabs } from '@platform/ui-client/tabs';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

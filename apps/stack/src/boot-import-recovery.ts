@@ -1,4 +1,4 @@
-import { tabStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
+import { tabStorageArea } from '@platform/browser-client/web-storage-area';
 
 export function handleBootImportFailure(error: unknown): void {
   const normalized = error instanceof Error ? error : new Error(String(error));

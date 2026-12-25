@@ -1,19 +1,19 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import type {
-  GameClient,
-  GameClientRegistration,
-} from '@libs/game-menu-client-ts/game-client';
-import {
-  assertGameClientDefinitions,
-  defineGameClient,
-} from '@libs/game-menu-client-ts/game-client';
-import { assertGameModes } from '@libs/game-menu-client-ts/game-frame-contract';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   fixedPlayers,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
+import type {
+  GameClient,
+  GameClientRegistration,
+} from '@product/game-menu-client/game-client';
+import {
+  assertGameClientDefinitions,
+  defineGameClient,
+} from '@product/game-menu-client/game-client';
+import { assertGameModes } from '@product/game-menu-client/game-frame-contract';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import {
   client,
   content,

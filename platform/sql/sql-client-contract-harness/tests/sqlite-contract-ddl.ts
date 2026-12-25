@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import sql, { raw } from '@platform/sql-shared/sql';
 import type { SqliteClientGetter } from './sqlite-contract-helpers';
 import { applySchema, expectQuery, setup } from './sqlite-contract-helpers';
 

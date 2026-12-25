@@ -1,20 +1,20 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { SharingExample } from '@libs/spaces-client-ts/space-management.example';
-import { SpaceShareAddPeopleView } from '@libs/spaces-client-ts/space-share-add-people-view';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { SharingExample } from '@product/spaces-client/space-management.example';
+import { SpaceShareAddPeopleView } from '@product/spaces-client/space-share-add-people-view';
 import {
   type SpaceShareMode,
   SpaceSharingPanel,
-} from '@libs/spaces-client-ts/space-sharing-panel';
+} from '@product/spaces-client/space-sharing-panel';
 import {
   AVERY,
   JORDAN,
   MORGAN,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { waitTextMatches } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { waitTextMatches } from '@platform/ui-testing-shared/driver';
 
 test('one sample accepts either playable Pong announcement while the connection changes', () => {
   const playing = {

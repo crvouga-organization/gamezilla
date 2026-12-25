@@ -1,25 +1,25 @@
-import { endMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerGameFromRoom } from '@libs/game-matchmaking-shared-ts/match-intent';
-import {
-  type MatchRoomGame,
-  MultiplayerGameChanged,
-  matchRoomGame,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   CancelScheduleEffect,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type {
   HandleResult,
   RoomEffect,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { SimulationResult } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { SimulationResult } from '@platform/turn-game-shared/game-simulation';
+import { endMultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerGameFromRoom } from '@product/game-matchmaking-shared/match-intent';
+import {
+  type MatchRoomGame,
+  MultiplayerGameChanged,
+  matchRoomGame,
+} from '@product/game-matchmaking-shared/match-room';
+import { multiplayerSides } from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
   simulationAbsenceWinner,
   simulationAwaitsAbsence,

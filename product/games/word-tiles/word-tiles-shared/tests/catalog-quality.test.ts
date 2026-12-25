@@ -1,17 +1,17 @@
 import { beforeAll, expect, test } from 'bun:test';
-import {
-  decodePuzzle,
-  wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   assertPuzzleContent,
   type BundledPuzzle,
   type BundledPuzzlePack,
   replayPuzzleEvidence,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import {
+  decodePuzzle,
+  wordTilesPuzzleContent,
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
+import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
 import { lexicon } from './word-tiles-fixtures';
 
 const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([

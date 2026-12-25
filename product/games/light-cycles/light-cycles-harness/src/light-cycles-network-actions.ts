@@ -1,7 +1,7 @@
-import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import {
   type ForgeryKind,
   forgeLightCyclesCommand,

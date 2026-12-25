@@ -1,14 +1,14 @@
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { keptContracts } from './kept-contracts';
 import type { StoreParts } from './server-store';
@@ -35,7 +35,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   ...STORE_FAULTS,
 };
 
-const CONTRACTS = 'pkgs/sql-client-contract-harness-ts/tests';
+const CONTRACTS = 'platform/sql/sql-client-contract-harness/tests';
 
 const BANK_INVARIANTS = keptContracts(
   { findingsOf: ({ ledger }: BankWorld) => ledger.findings, judge: judgeStore },
@@ -89,7 +89,7 @@ const BANK_INVARIANTS = keptContracts(
       scope: 'every work',
       severity: 'critical',
       evidence: 'the work with several entries',
-      basis: 'pkgs/sql-client-root-shared-ts/tests/conflict-retry.test.ts',
+      basis: 'platform/sql/sql-client-shared/tests/conflict-retry.test.ts',
       trust: 'proven',
     },
     {
@@ -128,7 +128,7 @@ const BANK_INVARIANTS = keptContracts(
       scope: 'every failed request on a working connection',
       severity: 'high',
       evidence: 'the error that the caller got',
-      basis: 'pkgs/sql-client-root-shared-ts/src/interface.ts',
+      basis: 'platform/sql/sql-client-shared/src/interface.ts',
       trust: 'provisional',
     },
     {
@@ -245,10 +245,10 @@ export function transactionTarget(
     title: 'Transactions: several servers on one database',
     domain: 'persistence',
     sources: [
-      'pkgs/sql-client-root-shared-ts',
-      'pkgs/sql-client-postgres-shared-ts',
-      'pkgs/sql-client-postgres-server-ts',
-      'pkgs/sql-client-sqlite-root-shared-ts',
+      'platform/sql/sql-client-shared',
+      'platform/sql/sql-client-postgres-shared',
+      'platform/sql/sql-client-postgres-server',
+      'platform/sql/sql-client-sqlite-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

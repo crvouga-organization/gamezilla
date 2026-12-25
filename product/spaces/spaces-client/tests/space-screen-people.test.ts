@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   spaceScreenPeople,
   spaceScreenPresence,
-} from '@libs/spaces-client-ts/space-screen-people';
+} from '@product/spaces-client/space-screen-people';
 
 describe('spaceScreenPeople', () => {
   test('host first, the viewer marked, a quiet person away, art kept', () => {

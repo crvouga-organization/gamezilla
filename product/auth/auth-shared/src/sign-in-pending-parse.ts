@@ -1,5 +1,5 @@
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
 
 import { SIGN_IN_PENDING_KEY } from './auth-storage-keys';
 import { isJsonRecord } from './linked-account-providers';

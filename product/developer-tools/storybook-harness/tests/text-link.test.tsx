@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import { TextLink } from '@platform/ui-client/text-link';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

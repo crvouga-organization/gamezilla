@@ -1,19 +1,19 @@
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import type { WorldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import type { WorldLifecycle } from '@platform/gherkin-shared/registry';
 import {
   defineParameterType,
   setWorld,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
-import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
-import { requestArrivesAgain } from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
-import type { MatchmakingWorld } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+} from '@platform/gherkin-shared/registry';
+import { registerTestCrashHandler } from '@platform/matchmaking-harness/crash-handler';
+import { requestArrivesAgain } from '@platform/matchmaking-harness/matchmaking-actions';
+import type { MatchmakingWorld } from '@platform/matchmaking-harness/matchmaking-world';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
+} from '@platform/matchmaking-harness/system';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
 
 export type MatchmakingSteps = {
   readonly s: SystemScript<MatchmakingWorld>;

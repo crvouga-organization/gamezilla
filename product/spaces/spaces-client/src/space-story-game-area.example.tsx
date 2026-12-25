@@ -1,4 +1,4 @@
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 
 export function GameAreaExample(props: {

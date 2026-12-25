@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { observeBotGameJourney } from '@libs/runtime-harness-ts/bot-game-journey';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { observeBotGameJourney } from '@product/app-shell-harness/bot-game-journey';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 // regression: bot-journey-multiseat-name-wrapper

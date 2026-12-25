@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { RoomActor } from '@platform/room-shared/types';
 
 export type ParticipantPresence = {
   readonly id: string;

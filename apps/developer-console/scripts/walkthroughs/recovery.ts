@@ -1,39 +1,39 @@
-import { pageAppBuildScript } from '@libs/harness-ts/app-build';
-import { localDeviceDatabase } from '@libs/harness-ts/stack-database';
+import { expect } from '@playwright/test';
 import {
   expectGameSessionBotReply,
   expectGameSessionReady,
   playGameSessionE4,
   startGameSessionAgainstBot,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { readPublicGameSession } from '@libs/runtime-harness-ts/game-session-party-turn';
-import { passThreeHeartsCards } from '@libs/runtime-harness-ts/hearts-trick-journey';
+} from '@product/app-shell-harness/game-session-journey';
+import { readPublicGameSession } from '@product/app-shell-harness/game-session-party-turn';
+import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
 import {
   openGameSetupInSpace,
   openTab,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
-import { expectNextPuzzleReady } from '@libs/runtime-harness-ts/puzzle-gestures';
+} from '@product/app-shell-harness/journey-gestures';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { expectNextPuzzleReady } from '@product/app-shell-harness/puzzle-gestures';
 import {
   refuseStepSave,
   reopenAttempt,
-} from '@libs/runtime-harness-ts/sokoban-retry';
+} from '@product/app-shell-harness/sokoban-retry';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
-} from '@libs/runtime-harness-ts/space-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Director,
-  Plan,
-  Player,
-} from '@libs/walkthrough-harness-ts/director';
+} from '@product/app-shell-harness/space-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
-} from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { pageAppBuildScript } from '@product/test-world-harness/app-build';
+import { localDeviceDatabase } from '@product/test-world-harness/stack-database';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
 import { counts, starter } from './actions/content';
 import { accounts, authenticate } from './actions/people';
 import { host, join, presence } from './actions/play';

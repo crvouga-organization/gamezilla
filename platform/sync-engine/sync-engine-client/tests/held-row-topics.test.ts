@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { deriveScopeRowTopics } from '@pkgs/sync-engine-client-ts/attach-push-held-rows';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { deriveScopeRowTopics } from '@platform/sync-engine-client/attach-push-held-rows';
 import type {
   QueryDef,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/queries-types';
+import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
 
 async function seededDatabase() {
   const db = SqlClientImplEmulatesSqlite.open();

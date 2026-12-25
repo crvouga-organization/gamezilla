@@ -1,8 +1,8 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import type {
   ContentRules,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 
 import { normalizeUsername, validateUsername } from './username';
 

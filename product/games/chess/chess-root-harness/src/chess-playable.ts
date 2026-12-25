@@ -1,7 +1,7 @@
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import type { PuzzleFixture } from '@libs/game-session-harness-ts/known-puzzles';
-import { extraPuzzleRating } from '@libs/game-session-harness-ts/known-puzzles';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
+import { extraPuzzleRating } from '@product/game-session-harness/known-puzzles';
 import { GAME_SESSION_MATERIAL } from './game-session-histories';
 
 export const CHESS_GAME_ID = chessGameShared.id;

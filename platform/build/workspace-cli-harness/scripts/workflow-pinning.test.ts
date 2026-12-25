@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   isJsonRecord,
   jsonField,
@@ -10,7 +10,7 @@ import {
 } from './json-fields';
 import { type Fixture, isFixtureRecord, readYamlFixture } from './yaml-fixture';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 function workflowYamlNames(): string[] {
   return readdirSync(join(ROOT, '.github/workflows')).filter((file) =>

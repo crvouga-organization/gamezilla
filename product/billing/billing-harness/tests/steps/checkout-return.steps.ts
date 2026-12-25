@@ -4,14 +4,14 @@ import {
   holdPaymentConfirmations,
   leaveBilling,
   releasePaymentConfirmations,
-} from '@libs/billing-harness-ts/billing-actions';
+} from '@product/billing-harness/billing-actions';
 import {
   billingButtonVisible,
   billingNotice,
   membershipShown,
-} from '@libs/billing-harness-ts/billing-reads';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/billing-harness/billing-reads';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 const SHOWN_WAIT = { maxMs: 30_000, stepMs: 1_000 } as const;
 

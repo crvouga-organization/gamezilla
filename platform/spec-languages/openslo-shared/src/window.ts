@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Slo, TimeWindow } from './model';
 
 const UNIT_MS: ReadonlyMap<string, number> = new Map([

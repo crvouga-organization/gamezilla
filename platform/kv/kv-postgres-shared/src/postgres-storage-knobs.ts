@@ -1,9 +1,9 @@
 // @sql-vendor-ok
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { KV_TABLE as TABLE } from '@pkgs/kv-root-shared-ts/tables';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import { KV_TABLE as TABLE } from '@platform/kv-shared/tables';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { raw } from '@platform/sql-shared/sql';
 
 const STORAGE_PARAMS = `
   fillfactor = 70,

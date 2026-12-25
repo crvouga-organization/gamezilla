@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import { MAX_WORD_LENGTH, MIN_WORD_LENGTH } from './word-tiles-lexicon-codec';
 
 export type WordTrie = {

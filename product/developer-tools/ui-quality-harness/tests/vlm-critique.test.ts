@@ -4,7 +4,7 @@ import {
   buildVlmRubricPrompt,
   critiqueExperience,
   parseVlmCritiqueResponse,
-} from '@pkgs/experience-coverage-harness-ts/vlm-critique';
+} from '@product/experience-coverage-harness/vlm-critique';
 import { fixtureScore } from './report-fixture';
 
 const frame = {

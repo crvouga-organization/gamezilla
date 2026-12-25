@@ -1,4 +1,4 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { BROADCAST_TARGET, broadcastTarget } from '../src/broadcast-target';
 import type { BroadcastParts, Client } from '../src/invited-people';
 import { TOPICS } from '../src/invited-people';

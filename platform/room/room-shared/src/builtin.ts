@@ -1,9 +1,9 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 
 export const ROOM_SCHEDULER_IDENTITY = 'room:scheduler';
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { VirtualList } from '@pkgs/ui-root-client-ts/virtual-list';
+import { VirtualList } from '@platform/ui-client/virtual-list';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

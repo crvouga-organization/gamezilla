@@ -1,4 +1,4 @@
-import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
+import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
 
 export type HintedBoard = {
   readonly copies: (cell: string) => number;

@@ -1,12 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { present } from '@platform/assert-shared/present';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type {
   BundledPuzzle,
   PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
 
 export const STARTER_CONTENT_OWNER = 'starter-content';
 

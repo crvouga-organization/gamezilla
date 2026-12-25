@@ -1,12 +1,12 @@
 import {
   committedRetirements,
   RETIREMENTS_FILE,
-} from '@libs/scenario-catalog-harness-ts/catalog-decisions';
-import { committedCatalogs } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import type { EarlierCatalog } from '@libs/scenario-catalog-harness-ts/catalog-format';
-import { readEarlierCatalog } from '@libs/scenario-catalog-harness-ts/catalog-format';
-import type { Retirement } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
-import { coverageLosses } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
+} from '@product/scenario-catalog-harness/catalog-decisions';
+import { committedCatalogs } from '@product/scenario-catalog-harness/catalog-files';
+import type { EarlierCatalog } from '@product/scenario-catalog-harness/catalog-format';
+import { readEarlierCatalog } from '@product/scenario-catalog-harness/catalog-format';
+import type { Retirement } from '@product/scenario-catalog-harness/coverage-ratchet';
+import { coverageLosses } from '@product/scenario-catalog-harness/coverage-ratchet';
 import { filesBefore } from './checkout';
 
 const CATALOG = /\/catalog\.json$/;

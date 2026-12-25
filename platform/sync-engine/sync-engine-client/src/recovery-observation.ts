@@ -1,13 +1,13 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   captureSyncMeasurement,
   recordUnknownSyncMeasurement,
   SYNC_PERFORMANCE_TARGETS,
   type SyncMeasurement,
   syncPerformanceEnabled,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/observability-shared/metric-contract';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 type Recovery = {
   readonly scopes: Set<string>;

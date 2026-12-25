@@ -1,11 +1,11 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { reviewPhase } from '@pkgs/chess-companion-shared-ts/game-review';
+import { present } from '@platform/assert-shared/present';
 import type {
   GameReviewer,
   MoveGrade,
   MoveVerdict,
   ReviewRequest,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
+import { reviewPhase } from '@product/chess-companion-shared/game-review';
 import { chessCompanion } from './chess-companion';
 import { chessStanding } from './chess-standing';
 

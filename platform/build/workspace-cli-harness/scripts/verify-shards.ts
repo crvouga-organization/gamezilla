@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { PlannedTask } from './turbo-preflight';
 import { timingSensitiveTask } from './verify-shard-exclusive';
 import { transferable, verifyStages } from './verify-stages';
@@ -57,8 +57,8 @@ function groups(tasks: readonly VerifyTask[]): VerifyTask[][] {
 function solverTask(taskId: string): boolean {
   return (
     /#verify:models(?::\d+){0,2}$/.test(taskId) ||
-    taskId === '@apps/product-ts#test:contract' ||
-    /@apps\/product-ts#test:contract:\d+$/.test(taskId)
+    taskId === '@apps/stack#test:contract' ||
+    /@apps\/stack#test:contract:\d+$/.test(taskId)
   );
 }
 

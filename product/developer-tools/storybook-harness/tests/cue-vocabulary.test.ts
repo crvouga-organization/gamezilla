@@ -6,8 +6,8 @@ import {
   readWorkspaces,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/fs-server/workspaces';
+import { UI_CUES } from '@platform/ui-client/theme-context';
 
 const REPOSITORY_ROOT = findWorkspaceRoot(import.meta.dir);
 const WORKSPACES = readWorkspaces(REPOSITORY_ROOT).filter(
@@ -15,8 +15,8 @@ const WORKSPACES = readWorkspaces(REPOSITORY_ROOT).filter(
 );
 
 const SOUND_CONFIGURATION = new Set([
-  'pkgs/design-system-client-ts/src/ui-sound-theme.ts',
-  'pkgs/design-system-client-ts/src/ui-cue-policy.ts',
+  'platform/ui/design-system-client/src/ui-sound-theme.ts',
+  'platform/ui/design-system-client/src/ui-cue-policy.ts',
 ]);
 const VOCABULARY = /export const UI_CUES = \[[\s\S]*?\] as const;/;
 

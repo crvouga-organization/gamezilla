@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { TtsCacheKeyInput } from '@pkgs/tts-root-shared-ts/tts-cache-key';
-import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
-import { VOICES, Voices } from '@pkgs/tts-root-shared-ts/tts-voice';
+import type { TtsCacheKeyInput } from '@platform/tts-shared/tts-cache-key';
+import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
+import { VOICES, Voices } from '@platform/tts-shared/tts-voice';
 
 const baseInput: TtsCacheKeyInput = {
   providerId: 'elevenlabs',

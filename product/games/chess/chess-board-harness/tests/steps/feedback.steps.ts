@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { Side } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+import type { Square } from '@product/chess-board-core-shared/types';
+import type { Side } from '@product/chess-board-harness/interaction-fixtures';
 import {
   readAnnouncement,
   readCompletedFeedback,
   readInteraction,
   readPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { readSoundAuthority } from '@pkgs/chess-board-root-harness-ts/promotion-access';
+} from '@product/chess-board-harness/interaction-reads';
+import { readSoundAuthority } from '@product/chess-board-harness/promotion-access';
 
 import { Then } from './world';
 

@@ -1,7 +1,7 @@
 import {
   isSpecPath,
   productSpecFileAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 import { declaredSourceFolders } from './spec-location';
 
 export const ALLOWED_TAG_PREFIXES: readonly string[] = [

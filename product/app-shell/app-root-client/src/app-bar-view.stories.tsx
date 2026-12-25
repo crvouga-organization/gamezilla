@@ -1,4 +1,4 @@
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { renderBar } from './app-bar-story.example';

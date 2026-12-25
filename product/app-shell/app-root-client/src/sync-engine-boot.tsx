@@ -1,6 +1,6 @@
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { warmWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/warm-web-sql-client';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useTimers } from '@platform/clock-client/solid';
+import { warmWebSqlClient } from '@platform/sql-client-sqlite-web-client/warm-web-sql-client';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

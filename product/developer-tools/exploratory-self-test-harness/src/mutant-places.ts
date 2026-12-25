@@ -1,9 +1,9 @@
-import type { KnownTarget } from '@libs/exploratory-testing-harness-ts/catalog-targets';
+import { assert } from '@platform/assert-shared/singleton';
+import type { KnownTarget } from '@product/exploratory-testing-harness/catalog-targets';
 import {
   coveringTargets,
   selected,
-} from '@libs/exploratory-testing-harness-ts/catalog-targets';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/exploratory-testing-harness/catalog-targets';
 import type { Place } from './detection-budget';
 import type { Mutant } from './mutant';
 import type { PlacedMutant } from './search-mutant';

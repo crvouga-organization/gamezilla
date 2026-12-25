@@ -2,19 +2,19 @@ import { describe, expect, test } from 'bun:test';
 import {
   acceptsEventStream,
   eventStreamAcceptHeader,
-} from '@pkgs/ndjson-client-ts/accept-header';
-import { collectIndexedNdjsonStream } from '@pkgs/ndjson-client-ts/consume-stream';
-import { IndexedNdjsonStreamError } from '@pkgs/ndjson-client-ts/stream-error';
-import { encodeNdjsonReadableStream } from '@pkgs/ndjson-server-ts/encode-response';
-import { streamParallelIndexed } from '@pkgs/ndjson-server-ts/stream-parallel';
-import { EVENT_STREAM_CONTENT_TYPE } from '@pkgs/ndjson-shared-ts/content-type';
-import { NdjsonStreamDecoder } from '@pkgs/ndjson-shared-ts/decode';
+} from '@platform/ndjson-client/accept-header';
+import { collectIndexedNdjsonStream } from '@platform/ndjson-client/consume-stream';
+import { IndexedNdjsonStreamError } from '@platform/ndjson-client/stream-error';
+import { encodeNdjsonReadableStream } from '@platform/ndjson-server/encode-response';
+import { streamParallelIndexed } from '@platform/ndjson-server/stream-parallel';
+import { EVENT_STREAM_CONTENT_TYPE } from '@platform/ndjson-shared/content-type';
+import { NdjsonStreamDecoder } from '@platform/ndjson-shared/decode';
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
-} from '@pkgs/ndjson-shared-ts/frames';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
+} from '@platform/ndjson-shared/frames';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { arbJsonValue } from '@platform/property-shared/json';
 import fc from 'fast-check';
 import { arbNdjsonFrame } from './ndjson-frame-arbitraries';
 

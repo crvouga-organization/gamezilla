@@ -1,13 +1,13 @@
-import { workingContentDraft } from '@libs/game-puzzle-shared-ts/content-library';
-import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { workingContentDraft } from '@product/game-puzzle-shared/content-library';
+import { useContentText } from '@product/moderation-client/use-content-text';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   type ContentGame,
   useContentGame,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import type { JSX } from '@solidjs/web';
 import { ContentPackItemRow } from './content-pack-editor-view';
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { operateGameSessionControls } from '@libs/game-session-harness-ts/game-session-controls';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
+import { operateGameSessionControls } from '@product/game-session-harness/game-session-controls';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { fakeProductHarness } from './fake-product-harness';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

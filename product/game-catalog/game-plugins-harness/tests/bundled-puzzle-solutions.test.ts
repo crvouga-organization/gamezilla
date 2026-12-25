@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { assertPuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 
 const REPLAY_EVERY_SEEDED_WITNESS_MS = 60_000;
 

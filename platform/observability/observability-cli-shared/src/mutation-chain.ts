@@ -1,10 +1,10 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { MutationTraceIndex } from '@pkgs/observability-root-shared-ts/mutation-trace-index';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { MutationTraceIndex } from '@platform/observability-shared/mutation-trace-index';
 import type {
   TimeRange,
   Trace,
   TraceStore,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { stringFlag } from './args';
 import {

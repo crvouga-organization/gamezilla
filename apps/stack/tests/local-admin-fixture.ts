@@ -1,13 +1,13 @@
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { createInProcessOpenAuthSession } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 import {
   ADMIN_TEST_API as API,
   ADMIN_TEST_APPLE as APPLE,

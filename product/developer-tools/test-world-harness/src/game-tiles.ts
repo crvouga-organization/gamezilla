@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { DriverNode } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { DriverNode } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 import { pollUntil } from './actor-ui';
 import type { ProductHarness } from './harness';
 

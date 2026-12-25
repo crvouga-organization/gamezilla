@@ -2,7 +2,7 @@ import type {
   Cell,
   NumberlinkDefinition,
   NumberlinkPath,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 
 function cells(...points: readonly (readonly [number, number])[]): Cell[] {
   return points.map(([x, y]) => ({ x, y }));

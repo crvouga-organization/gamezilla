@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
 import { openDueWork } from './due-work-fixture';
 
 test('deliveries are claimed oldest first, and by id among those due together', async () => {

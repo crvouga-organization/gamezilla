@@ -1,13 +1,13 @@
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import {
   isPuzzleClockRunning,
   type PuzzleClockStretch,
   puzzleRestingElapsedMs,
   puzzleSpentMs,
   wholeSecondsMs,
-} from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+} from '@product/game-puzzle-shared/puzzle-clock';
+import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import {
   type Accessor,
   createEffect,

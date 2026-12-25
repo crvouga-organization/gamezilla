@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-WORKSPACE_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+WORKSPACE_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd -P)"
 export WORKSPACE_PATH
 
 git_common_dir="$(git -C "$WORKSPACE_PATH" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"

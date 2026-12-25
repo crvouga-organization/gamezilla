@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   NO_GRANTS,
   type RoomConnection,
-} from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/room-shared/room-server-types';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
 import type {
   RoomActor,
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import { changedPresence } from './room-server-connections';
 import type { RoomDispatch } from './room-server-dispatch';
 

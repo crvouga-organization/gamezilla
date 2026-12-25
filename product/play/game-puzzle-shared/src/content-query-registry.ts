@@ -1,4 +1,4 @@
-import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
+import { puzzleDailyResultsOwned } from '@product/game-puzzle-daily-shared/daily-results-query';
 import {
   puzzleContentAttemptsOwned,
   puzzleContentCompletionsOwned,

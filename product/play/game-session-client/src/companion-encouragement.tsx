@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
+import type { CompanionRemark } from '@platform/turn-game-shared/game-companion';
 
 function cheer(topic: string, lines: readonly string[]): CompanionRemark {
   return {

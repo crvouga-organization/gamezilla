@@ -6,7 +6,7 @@ import {
   layoutEnforcementViolations,
 } from './layout-enforcement';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
 function read(path: string): string | undefined {
   const full = join(ROOT, path);

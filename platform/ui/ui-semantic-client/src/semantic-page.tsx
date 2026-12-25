@@ -1,29 +1,25 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import {
-  HouseIcon,
-  PlusIcon,
-  RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { Button } from '@platform/ui-client/button';
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { ContentScreen } from '@platform/ui-client/content-screen';
+import { HouseIcon, PlusIcon, RefreshCwIcon } from '@platform/ui-client/icons';
+import { MenuScreen } from '@platform/ui-client/menu-screen';
+import { usePendingNavigation } from '@platform/ui-client/pending-navigation';
 import {
   type ScreenRefreshHandler,
   ScreenRefreshProvider,
   useScreenRefresh,
-} from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
-import { useScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-primary-action';
+} from '@platform/ui-client/pull-to-refresh';
+import { ScreenBase } from '@platform/ui-client/screen-base';
+import { useScreenBasePrimaryAction } from '@platform/ui-client/screen-base-primary-action';
 import type {
   ScreenBaseAction,
   ScreenBaseBreadcrumb,
   ScreenBasePrimaryAction,
-} from '@pkgs/ui-root-client-ts/screen-base-types';
-import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+} from '@platform/ui-client/screen-base-types';
+import { useScreenActive } from '@platform/ui-client/screen-focus';
+import { useBreadcrumbNav } from '@platform/ui-client/use-breadcrumb-nav';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import type { Href } from '@platform/ui-shared/href';
 import type { JSX } from '@solidjs/web';
 import { createContext, createMemo, Show, useContext } from 'solid-js';
 import { Section } from './semantic-section';
@@ -236,17 +232,14 @@ export function Directory(props: DirectoryProps): JSX.Element {
   );
 }
 
-import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import type {
-  IconComponent,
-  IconProps,
-} from '@pkgs/ui-root-client-ts/create-icon';
+import { BadgedIcon } from '@platform/ui-client/badged-icon';
+import type { IconComponent, IconProps } from '@platform/ui-client/create-icon';
 import {
   GamesArt,
   NotificationsArt,
   ProfileArt,
   SearchArt,
-} from '@pkgs/ui-root-client-ts/illustration-nav';
+} from '@platform/ui-client/illustration-nav';
 import { inboxCount } from './semantic-content';
 
 export type Place =
@@ -285,19 +278,19 @@ function navigationArt(place: Place): IconComponent {
   }
 }
 
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   AppBar,
   ApplicationNavigation,
   useActivityLocation,
-} from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+} from '@platform/ui-client/app-bar';
+import { AppFrame } from '@platform/ui-client/app-frame';
 import {
   AppFrameChromeProvider,
   useSetAppFrameHeader,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
-import { BottomTabBar } from '@pkgs/ui-root-client-ts/bottom-tab-bar';
+} from '@platform/ui-client/app-frame-chrome';
+import { AppLogo } from '@platform/ui-client/app-logo';
+import { BottomTabBar } from '@platform/ui-client/bottom-tab-bar';
 
 export function Application(
   props:
@@ -430,9 +423,9 @@ export function Navigation<T extends Route>(
   );
 }
 
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { BellIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Icon } from '@platform/ui-client/icon';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { BellIcon } from '@platform/ui-client/icons';
 import { namedCommand } from './action-policy';
 
 function NotificationsBellIcon(props: IconProps): JSX.Element {
@@ -495,11 +488,11 @@ export function Visit(props: {
   );
 }
 
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { AppRouterProvider } from '@platform/ui-client/app-router';
+import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
 export function Journey(props: {
   readonly history: 'document' | 'local';
   readonly children: JSX.Element;
@@ -543,9 +536,9 @@ export function InteractionHost(props: InteractionHostProps): JSX.Element {
   );
 }
 
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
+import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';
+import { KeyboardShortcutScope } from '@platform/ui-client/keyboard-shortcut-scope';
+import { useCommandPalette } from '@platform/ui-client/use-command-palette';
 
 type TaskOwner = { readonly children: JSX.Element } & (
   | { subject: 'embedded'; active: boolean }

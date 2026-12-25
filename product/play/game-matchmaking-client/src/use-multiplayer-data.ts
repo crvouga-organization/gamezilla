@@ -1,19 +1,19 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import sql, { idents } from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useShownInMode } from '@libs/spaces-client-ts/use-mode-visit';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/game-matchmaking-shared/game-state';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useShownInMode } from '@product/spaces-client/use-mode-visit';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   awaitsMatchRoom,

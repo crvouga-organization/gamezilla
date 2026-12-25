@@ -1,30 +1,30 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   attachRequestReadScope,
   createRequestReadScope,
   getRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
 import type {
   ComposedRunner,
   ExternalReads,
   ResultQueryRunner,
   SnapshotRunner,
-} from '@pkgs/sync-engine-results-shared-ts/result-runner';
+} from '@platform/sync-engine-results-shared/result-runner';
 import {
   canonicalJson,
   hashResultSnapshot,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/canonical';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import type {
   QueryResponse,
   ResultSnapshotWire,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import { enforceResultSql, toRowQuery } from './enforce-query-sql';
 import { inSnapshot, type SnapshotDb } from './in-snapshot';
 

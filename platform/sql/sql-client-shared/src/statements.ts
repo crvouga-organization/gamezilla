@@ -1,6 +1,6 @@
-import { assertSqlIdentifier } from '@pkgs/sql-root-shared-ts/assert-sql-identifier';
-import { raw, type Sql, unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier';
+import { raw, type Sql, unsafe } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { SqlClient, SqlTx } from './interface';
 
 export const SQL_BATCH_LIMIT = 32;

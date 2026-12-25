@@ -1,6 +1,6 @@
-import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { settleBeforePaint } from '@platform/ui-client/observe-element-resize';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,

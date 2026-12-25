@@ -1,16 +1,16 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   DAILY_PUZZLES_PATH,
   dailyPuzzleDaysPath,
   dailyPuzzlePath,
-} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import type { DailyStreak } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import type { DailyStreak } from '@product/game-puzzle-daily-shared/daily-results';
+import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { dailyStreakText } from './daily-result-text';

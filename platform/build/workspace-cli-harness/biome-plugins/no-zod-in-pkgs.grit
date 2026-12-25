@@ -8,6 +8,6 @@ file($body) where {
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
     $src <: r"^['\"]zod(?:/.*)?['\"]$",
-    register_diagnostic(span=$src, message="@pkgs must not import zod — use Standard Schema (@standard-schema/spec). Author with zod only in product code, apps and tests. The rule also applies to @platform.", severity="error")
+    register_diagnostic(span=$src, message="@platform must not import zod — use Standard Schema (@standard-schema/spec). Author with zod only in product code, apps and tests.", severity="error")
   }
 }

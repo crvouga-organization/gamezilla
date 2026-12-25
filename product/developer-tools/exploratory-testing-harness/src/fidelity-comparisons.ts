@@ -1,10 +1,10 @@
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { FINDING_KINDS } from '@pkgs/exploratory-testing-shared-ts/classify';
-import { COMPARISON_VERDICTS } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
+import type { Clock } from '@platform/clock-shared/types';
+import type { ScenarioResult } from '@platform/deterministic-scenario-shared/fidelity-gaps';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import { FIDELITIES } from '@platform/deterministic-scenario-shared/taxonomy';
+import { FINDING_KINDS } from '@platform/exploratory-testing-shared/classify';
+import { COMPARISON_VERDICTS } from '@platform/exploratory-testing-shared/compare-fidelities';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 import * as z from 'zod';
 import { COMMIT, INSTANT } from './exploration-report';
 

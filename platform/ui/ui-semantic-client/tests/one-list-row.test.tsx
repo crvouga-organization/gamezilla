@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { portraitPolicy } from '../src/content-policy';
 import { Collection, PreferenceToggle } from '../src/semantic-collection';
 import { PreferenceSelection } from '../src/semantic-selection';

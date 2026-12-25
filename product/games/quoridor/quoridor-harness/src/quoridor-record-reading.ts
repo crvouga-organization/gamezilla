@@ -1,4 +1,4 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 import { isObjectRecord } from './quoridor-json-shape';
 
 type Participant = { readonly name: string };

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { forEveryGame } from '../game-suite';
 
 forEveryGame(import.meta.path, (game) => {

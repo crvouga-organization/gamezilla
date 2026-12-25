@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { worldOf } from '../src/journey-world';
 import type { Look } from '../src/outages';
 import { lookAround } from '../src/survey';

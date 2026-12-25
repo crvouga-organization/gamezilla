@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { reflectFleet } from '@libs/battleship-client-ts/battleship-formations';
-import { acceptFleet } from '@libs/battleship-shared-ts/battleship-fleet';
+import { reflectFleet } from '@product/battleship-client/battleship-formations';
+import { acceptFleet } from '@product/battleship-shared/battleship-fleet';
 
 const fleet =
   'fleet:carrier@a1h;battleship@a3v;cruiser@c3v;submarine@e3v;destroyer@g3v';

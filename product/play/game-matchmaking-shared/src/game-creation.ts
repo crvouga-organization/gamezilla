@@ -1,14 +1,14 @@
-import { telemetrySubjectId } from '@libs/observability-shared-ts/domain-event';
-import { changeAvailabilities } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { changeAvailabilities } from '@platform/matchmaking-sql-shared/owner-repository';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   type GamePositionRules,
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import { telemetrySubjectId } from '@product/infra-observability-shared/domain-event';
 import type { MultiplayerGame } from './game-state';
 import { matchChoiceOf, matchPresetPosition } from './match-choice';
 import { withTurnDue } from './match-turn-limit';

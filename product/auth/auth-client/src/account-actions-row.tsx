@@ -1,8 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
 /** A guest's way into an account: what signing in keeps, then Sign in. */

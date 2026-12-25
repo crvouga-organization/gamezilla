@@ -1,5 +1,5 @@
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import { createMemo } from 'solid-js';
 import { useProfileBootstrapState } from './profile-provider';
 import type {

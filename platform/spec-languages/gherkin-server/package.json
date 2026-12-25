@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/gherkin-server-ts",
+  "name": "@platform/gherkin-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/conformance-server-ts": "workspace:*",
-    "@pkgs/conformance-shared-ts": "workspace:*",
-    "@pkgs/gherkin-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/conformance-server": "workspace:*",
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

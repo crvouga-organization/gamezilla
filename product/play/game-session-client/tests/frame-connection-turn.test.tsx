@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
+import type { FrameBoard } from '@product/game-session-client/game-frame-play';
 import type {
   FramePlay,
   FrameStatus,
-} from '@libs/game-session-client-ts/game-frame-view-types';
+} from '@product/game-session-client/game-frame-view-types';
 import {
   useGameRecordEnding,
   useGameRecordLabel,
-} from '@libs/game-session-client-ts/game-record-label';
-import { useFrameStatus } from '@libs/game-session-client-ts/game-session-status';
-import { useFramePlay } from '@libs/game-session-client-ts/use-frame-play';
-import { frameSeatDeciding } from '@libs/game-session-client-ts/use-frame-seats';
-import type { GameHistoryRecord } from '@libs/game-session-client-ts/use-game-records';
+} from '@product/game-session-client/game-record-label';
+import { useFrameStatus } from '@product/game-session-client/game-session-status';
+import { useFramePlay } from '@product/game-session-client/use-frame-play';
+import { frameSeatDeciding } from '@product/game-session-client/use-frame-seats';
+import type { GameHistoryRecord } from '@product/game-session-client/use-game-records';
 import type { Accessor } from 'solid-js';
 import {
   pendingFrameModel,

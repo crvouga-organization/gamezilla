@@ -1,13 +1,26 @@
 import {
+  getRequestReadScope,
+  type RequestReadScope,
+  requestReadVersion,
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import {
+  wireCount,
+  wireInstant,
+} from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   readSharedUserMultiplayerGames,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
   PROFILE_ACTIVITY_LIMIT,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   boardOf,
   finishedMatchOf,
@@ -15,26 +28,13 @@ import {
   matchGameIdOf,
   matchResultFor,
   matchSpeedOf,
-} from '@libs/game-matchmaking-shared-ts/profile-match-standings';
+} from '@product/game-matchmaking-shared/profile-match-standings';
 import {
   type PersonScope,
   readPersonScope,
-} from '@libs/permissions-shared-ts/access-scope';
-import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  getRequestReadScope,
-  type RequestReadScope,
-  requestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  wireCount,
-  wireInstant,
-} from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/access-scope';
+import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type {
   LazyMatchRulesSource,
   MatchControlCatalog,

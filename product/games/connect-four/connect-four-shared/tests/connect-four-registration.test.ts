@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import { connectFourGameShared as game } from '@libs/connect-four-shared-ts/connect-four-game';
-import { practiceStart } from '@libs/connect-four-shared-ts/connect-four-practice';
-import { parseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-rules';
-import { evaluateVariantSteps } from '@libs/connect-four-shared-ts/connect-four-variant-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import { connectFourGameShared as game } from '@product/connect-four-shared/connect-four-game';
+import { practiceStart } from '@product/connect-four-shared/connect-four-practice';
+import { parseConnectFourColumn } from '@product/connect-four-shared/connect-four-rules';
+import { evaluateVariantSteps } from '@product/connect-four-shared/connect-four-variant-bot';
 
 const automation = game.automation.turns;
 const rules = automation.rules;

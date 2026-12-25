@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { SPACES_TOPIC_MAP } from '@libs/spaces-shared-ts/topic-map';
-import { topicsFromHeldRows } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { topicsFromHeldRows } from '@platform/sync-engine-shared/topic-map';
+import { SPACES_TOPIC_MAP } from '@product/spaces-shared/topic-map';
 
 const CTX = {
   actorId: 'me',

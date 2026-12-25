@@ -1,25 +1,26 @@
-import { requireSearchRole } from '@libs/game-matchmaking-shared-ts/opponent-search';
-import { StartPuzzlePlay } from '@libs/game-puzzle-shared-ts/play-messages';
-import { PUZZLE_SESSIONS } from '@libs/game-puzzle-shared-ts/puzzle-sessions';
-import { spaceRolesApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { grantKeyOf } from '@libs/permissions-shared-ts/capabilities';
-import { readMutationPermissionSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { capabilityOf } from '@libs/permissions-shared-ts/people';
-import type { ServerOperation } from '@libs/permissions-shared-ts/server';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import { requireSearchRole } from '@product/game-matchmaking-shared/opponent-search';
+import { StartPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
+import { PUZZLE_SESSIONS } from '@product/game-puzzle-shared/puzzle-sessions';
+import { spaceRolesApplicationLayer } from '@product/permissions-harness/application';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import { readMutationPermissionSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
+import { capabilityOf } from '@product/permissions-shared/people';
+import type { ServerOperation } from '@product/permissions-shared/server';
 import {
   allOperations,
   checkMutationScope,
   replayOperation,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
+} from '@product/permissions-shared/server';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import {
   SPACE_ID,
   SPACE_TABLES,
   seedPlaceInSpace,
   seedPlaceInSpaceOnDevice,
-} from '@libs/spaces-harness-ts/space-decision-world';
+} from '@product/spaces-harness/space-decision-world';
 import {
   chooseGame,
   leadSpaceClassroom,
@@ -27,17 +28,16 @@ import {
   runRoom,
   showSpaceScreen,
   takePartInSpace,
-} from '@libs/spaces-harness-ts/space-room-operations';
-import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
-import type { GameDefinition } from '@libs/spaces-shared-ts/game';
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
+} from '@product/spaces-harness/space-room-operations';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
+import type { GameDefinition } from '@product/spaces-shared/game';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+import { removeSpaceUserMutation } from '@product/spaces-shared/remove-space-user-mutation';
 import {
   renameSpaceMutation,
   setSpaceDiscoverableMutation,
-} from '@libs/spaces-shared-ts/space-settings-mutations';
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
+} from '@product/spaces-shared/space-settings-mutations';
+import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 
 import { controlMatchedGame } from './matched-space-control';
 

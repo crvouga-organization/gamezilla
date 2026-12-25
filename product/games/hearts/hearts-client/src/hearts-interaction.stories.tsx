@@ -1,5 +1,5 @@
-import { boardArgs } from '@libs/game-session-client-ts/game-frame-table.example';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+import { boardArgs } from '@product/game-session-client/game-frame-table.example';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
 import { renderPassJourney } from './hearts-pass-journey.example';

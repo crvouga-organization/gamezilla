@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { MULTIPLAYER_SCREEN } from '@libs/game-matchmaking-harness-ts/multiplayer-places';
-import { showGamePuzzleStats } from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { MULTIPLAYER_SCREEN } from '@product/game-matchmaking-harness/multiplayer-places';
+import { showGamePuzzleStats } from '@product/game-session-harness/puzzle-stats-records';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
 const close = 'game-result-close';

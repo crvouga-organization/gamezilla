@@ -1,4 +1,4 @@
-import type { DailyPuzzles } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import type { DailyPuzzles } from '@platform/turn-game-shared/daily-puzzles';
 
 const FIRST_SEASON = `
   03naU 02zuS 01TRg 04I5l 03DTp 044JT 03eRx 02LtW 03qeB 02AKv 00NUS 03JmU

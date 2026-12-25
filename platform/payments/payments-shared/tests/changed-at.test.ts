@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
+import { changedAt } from '@platform/payments-shared/changed-at';
 
 test('an unknown provider timestamp cannot mask the latest settlement or fabricate a change', () => {
   expect(changedAt([])).toEqual({});

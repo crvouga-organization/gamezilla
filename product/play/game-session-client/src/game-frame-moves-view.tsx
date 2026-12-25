@@ -1,21 +1,21 @@
 import { t } from '@lingui/core/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import {
   GameActivity,
   GameInformation,
   PlaySession,
-} from '@pkgs/game-ui-client-ts/game-activity';
+} from '@product/game-ui-client/game-activity';
 import {
   MoveRecord,
   type RecordedMove,
   TurnUpdate,
-} from '@pkgs/game-ui-client-ts/game-command';
-import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-ui-client/game-command';
+import { ReviewMoves } from '@product/game-ui-client/game-subject';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';

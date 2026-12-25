@@ -1,6 +1,6 @@
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import type { Accessor } from 'solid-js';
 import type { ContentPages } from './use-content-pages';
 

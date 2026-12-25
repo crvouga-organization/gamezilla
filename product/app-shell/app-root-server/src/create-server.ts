@@ -1,43 +1,43 @@
-import type { DesiredClientConfig } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@libs/app-config-shared-ts/client-config-defaults';
-import type { FeatureFlagOverrides } from '@libs/app-config-shared-ts/feature-flags';
+import { SpanStatusCode } from '@opentelemetry/api';
+import { ForbiddenError } from '@platform/assert-shared/forbidden-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { ValidationError } from '@platform/assert-shared/validation-error';
+import { createLogger } from '@platform/logger-shared/logger';
+import { currentCorrelation } from '@platform/observability-shared/correlation';
+import { activeSpan } from '@platform/observability-shared/span';
+import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
+import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
+import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/client-config-defaults';
+import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
 import {
   API_PATH_PREFIX,
   createAuthProvider,
-} from '@libs/app-root-shared-ts/auth-provider';
+} from '@product/app-root-shared/auth-provider';
 import {
   allowedCorsOriginsForServer,
   createApiCors,
-} from '@libs/app-root-shared-ts/cors';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { registerChangedAuthUserConsumer } from '@libs/auth-server-ts/changed-auth-user-consumer';
+} from '@product/app-root-shared/cors';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { registerChangedAuthUserConsumer } from '@product/auth-server/changed-auth-user-consumer';
 import {
   recordReleasedProviderToken,
   registerProviderTokenRevocationConsumer,
-} from '@libs/auth-server-ts/provider-token-revocation';
-import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-deletion-consumers';
-import { registerAuthRevocationPublisher } from '@libs/auth-shared-ts/account-privacy';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
+} from '@product/auth-server/provider-token-revocation';
+import { registerAccountDeletionConsumers } from '@product/auth-shared/account-deletion-consumers';
+import { registerAuthRevocationPublisher } from '@product/auth-shared/account-privacy';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { AuthContext } from '@product/auth-shared/types';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import {
   parseUsageLimitsConfig,
   permissionPolicyForAdmins,
-} from '@libs/permissions-shared-ts/permission-policy';
-import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import { SpanStatusCode } from '@opentelemetry/api';
-import { ForbiddenError } from '@pkgs/assert-root-shared-ts/forbidden-error';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
-import type { AuthProvider } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { currentCorrelation } from '@pkgs/observability-root-shared-ts/correlation';
-import { activeSpan } from '@pkgs/observability-root-shared-ts/span';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
+} from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { buildAuthApiRoutes } from './auth-api-routes';
@@ -363,7 +363,7 @@ function createServerRouter(args: {
 export type CreateServerArgs = {
   readonly hosts?: ServerHosts;
   readonly clientConfigOwner?: 'this-server' | 'external';
-  readonly rooms?: import('@pkgs/room-root-shared-ts/room-service').RoomServicePort;
+  readonly rooms?: import('@platform/room-shared/room-service').RoomServicePort;
   readonly app: ComposedSubs;
   readonly servers: ComposedSubServers;
 };

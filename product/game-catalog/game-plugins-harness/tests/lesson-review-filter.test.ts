@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
-import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
+import { ClassroomView } from '@product/how-to-play-client/tour';
 import { createComponent, flush } from 'solid-js';
 import { mountMenu } from './lesson-menu';
 import { memoryProgress } from './lesson-progress-fixture';

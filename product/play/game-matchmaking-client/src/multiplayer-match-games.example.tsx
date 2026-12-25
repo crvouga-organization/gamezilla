@@ -1,23 +1,23 @@
 import {
-  CONNECT_FOUR_PRESENTATION,
-  CONNECT_FOUR_RULES,
-} from '@libs/game-session-client-ts/connect-four-story-game.example';
-import { StoryRoundTable } from '@libs/game-session-client-ts/game-session-round-table.example';
-import { StorySetupBoard } from '@libs/game-session-client-ts/game-session-setup-board.example';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import {
   boardOnly,
   fixedPlayers,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   GAME_SIDES,
   type GameRules,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  CONNECT_FOUR_PRESENTATION,
+  CONNECT_FOUR_RULES,
+} from '@product/game-session-client/connect-four-story-game.example';
+import { StoryRoundTable } from '@product/game-session-client/game-session-round-table.example';
+import { StorySetupBoard } from '@product/game-session-client/game-session-setup-board.example';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 
 export const FLEET_START = 'battleship:start';

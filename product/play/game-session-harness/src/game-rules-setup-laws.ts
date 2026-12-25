@@ -1,6 +1,6 @@
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import fc from 'fast-check';
 import { type GameLaw, law, must } from './game-law-framework';
 import {

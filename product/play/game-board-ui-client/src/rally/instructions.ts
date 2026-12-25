@@ -1,4 +1,4 @@
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { sharedInstruction } from '../paddle-court/policy';
 
 export function usePaddleGuidance(shared: () => boolean) {

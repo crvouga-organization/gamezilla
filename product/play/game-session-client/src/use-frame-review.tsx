@@ -1,11 +1,11 @@
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
+import { t } from '@lingui/core/macro';
+import type { ReviewedOutcome } from '@platform/turn-game-shared/game-companion';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
 import type {
   GameSession,
   GameSessionSide,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { t } from '@lingui/core/macro';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { ReviewedOutcome } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/game-session-shared/game-session-state';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo } from 'solid-js';
 import { useSeatNames } from './game-session-status';
 import {

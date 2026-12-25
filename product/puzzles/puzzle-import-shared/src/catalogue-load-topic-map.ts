@@ -1,5 +1,5 @@
-import { puzzleManagementAudience } from '@libs/permissions-shared-ts/puzzle-management-audience';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { puzzleManagementAudience } from '@product/permissions-shared/puzzle-management-audience';
 
 export const CATALOGUE_LOAD_TOPIC_MAP = {
   chess_puzzle_load: {

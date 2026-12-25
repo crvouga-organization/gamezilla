@@ -1,18 +1,18 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
   AccountTaskTitle,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

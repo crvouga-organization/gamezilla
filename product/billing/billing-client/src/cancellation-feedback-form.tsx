@@ -1,22 +1,22 @@
-import type {
-  CancellationFeedback,
-  CancellationReason,
-} from '@libs/billing-shared-ts/cancellation-feedback';
-import { CANCELLATION_COMMENT_LIMIT } from '@libs/billing-shared-ts/cancellation-feedback';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   type Operation,
   useOperation,
   useOutcome,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-content';
+import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
+import { Task } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import type {
+  CancellationFeedback,
+  CancellationReason,
+} from '@product/billing-shared/cancellation-feedback';
+import { CANCELLATION_COMMENT_LIMIT } from '@product/billing-shared/cancellation-feedback';
 
 import type { JSX } from '@solidjs/web';
 import {

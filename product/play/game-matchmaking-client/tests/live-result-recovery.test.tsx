@@ -1,5 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  ClockProvider,
+  type VisibilityPort,
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
   MAX_SETTLE_ROUNDS,
   SECONDARY_SETTLE_DELAY_MS,
   SETTLE_RETRY_BASE_MS,
@@ -7,13 +12,8 @@ import {
   settleLeadDelayMs,
   settleRetryDelayMs,
   useDeadlineSettle,
-} from '@libs/game-matchmaking-client-ts/use-deadline-settle';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  ClockProvider,
-  type VisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/game-matchmaking-client/use-deadline-settle';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
 import {
   frameEvidence,
   responseSeconds,
-} from '@libs/pong-harness-ts/pong-frame-report';
+} from '@product/pong-harness/pong-frame-report';
 import {
   establishPongLocalStage,
   holdPaddleUnlessFinished,
   type PaddleControl,
-} from '@libs/pong-harness-ts/pong-local-actions';
+} from '@product/pong-harness/pong-local-actions';
 import {
   type PongReadNode,
   type PongReadUi,
   pongView,
   readPongCourt,
-} from '@libs/pong-harness-ts/pong-view';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+} from '@product/pong-harness/pong-view';
 
 import { openHarness } from './open-pong-harness';
 

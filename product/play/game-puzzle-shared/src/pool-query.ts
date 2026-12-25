@@ -1,9 +1,9 @@
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   puzzleCatalogueChannels,
   puzzleCatalogueTopic,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
 import * as z from 'zod';
 import {
   PUZZLE_MIN_PLAYS,

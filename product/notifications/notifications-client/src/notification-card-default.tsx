@@ -1,18 +1,18 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
+import { InboxMessage } from '@platform/ui-semantic-client/semantic-profile';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import type { Notification } from '@product/notifications-shared/notification';
 import type {
   NotificationAction,
   NotificationCardActions,
-} from '@libs/notifications-shared-ts/notification-action';
-import { notificationTimeCritical } from '@libs/notifications-shared-ts/notifications-sections';
-import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
-import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { InboxMessage } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/notifications-shared/notification-action';
+import { notificationTimeCritical } from '@product/notifications-shared/notifications-sections';
+import { DeviceAvatar } from '@product/profile-client/device-avatar';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 

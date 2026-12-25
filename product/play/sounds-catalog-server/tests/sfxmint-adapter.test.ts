@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import {
   createSfxMintProvider,
   type FetchLike,
-} from '@pkgs/sounds-server-ts/sfxmint';
+} from '@product/sounds-catalog-server/sfxmint';
 
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');

@@ -3,7 +3,7 @@ import {
   assertWithinLimit,
   LIMITS,
   LimitExceededError,
-} from '@pkgs/db-indexes-root-shared-ts/limits';
+} from '@platform/db-indexes-shared/limits';
 
 describe('limits', () => {
   test('LimitExceededError formats details and preserves fields', () => {

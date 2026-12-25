@@ -1,12 +1,12 @@
 // @io-wall-ok clock environment process
 
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { FaultyRoomStorage } from '@pkgs/room-formal-harness-ts/faulty-room-storage';
-import { required } from '@pkgs/room-formal-harness-ts/required';
-import { AddOne, gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import type { Message } from '@platform/message-shared/message';
+import { FaultyRoomStorage } from '@platform/room-formal-harness/faulty-room-storage';
+import { required } from '@platform/room-formal-harness/required';
+import { AddOne, gameRoomModule } from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 
 const COMMANDS = Number(process.env['ROOM_LATENCY_COMMANDS'] ?? 2000);
 const READERS = Number(process.env['ROOM_LATENCY_READERS'] ?? 8);

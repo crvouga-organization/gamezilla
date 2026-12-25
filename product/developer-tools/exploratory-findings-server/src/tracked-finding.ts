@@ -1,5 +1,5 @@
-import type { FindingKind } from '@pkgs/exploratory-testing-shared-ts/classify';
-import { FINDING_KINDS } from '@pkgs/exploratory-testing-shared-ts/classify';
+import type { FindingKind } from '@platform/exploratory-testing-shared/classify';
+import { FINDING_KINDS } from '@platform/exploratory-testing-shared/classify';
 import { LABELS, valueIn } from './finding-labels';
 import type { FindingRecord } from './finding-record';
 import { readRecord } from './finding-record';

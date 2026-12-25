@@ -1,9 +1,9 @@
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
 import {
   booleanKvCodec,
   enumKvCodec,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@platform/kv-shared/kv-state-codec';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 

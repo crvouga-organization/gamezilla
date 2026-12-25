@@ -1,36 +1,36 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 
 const ROOT = findWorkspaceRoot(import.meta.dir);
 const WORKSPACES = readWorkspaces(ROOT);
 
 const COVERED_PACKAGES = [
-  '@pkgs/ui-root-client-ts',
-  '@pkgs/game-companion-client-ts',
-  '@pkgs/game-ui-client-ts',
-  '@pkgs/space-ui-client-ts',
-  '@pkgs/game-board-ui-client-ts',
-  '@pkgs/battleship-board-client-ts',
-  '@pkgs/quoridor-board-client-ts',
-  '@pkgs/sokoban-board-client-ts',
-  '@pkgs/hearts-board-client-ts',
+  '@platform/ui-client',
+  '@product/game-companion-client',
+  '@product/game-ui-client',
+  '@product/space-ui-client',
+  '@product/game-board-ui-client',
+  '@product/battleship-board-client',
+  '@product/quoridor-board-client',
+  '@product/sokoban-board-client',
+  '@product/hearts-board-client',
 ] as const;
 
 const GESTURE_PACKAGES: ReadonlySet<string> = new Set([
-  '@pkgs/game-board-ui-client-ts',
-  '@pkgs/battleship-board-client-ts',
-  '@pkgs/quoridor-board-client-ts',
-  '@pkgs/sokoban-board-client-ts',
-  '@pkgs/hearts-board-client-ts',
+  '@product/game-board-ui-client',
+  '@product/battleship-board-client',
+  '@product/quoridor-board-client',
+  '@product/sokoban-board-client',
+  '@product/hearts-board-client',
 ]);
 
 const auditedImports = COVERED_PACKAGES.map((name) => name + '/');
@@ -92,66 +92,66 @@ const GESTURE_EVENTS: ReadonlySet<string> = new Set([
 ]);
 
 const SILENT: Readonly<Record<string, string>> = {
-  'pkgs/ui-root-client-ts/src/combobox-list/index.tsx':
+  'platform/ui/ui-client/src/combobox-list/index.tsx':
     'an option press is cued by the Combobox controller (picker-select) that owns the pick',
-  'pkgs/ui-root-client-ts/src/select-options/index.tsx':
+  'platform/ui/ui-client/src/select-options/index.tsx':
     'an option press is cued by Select (picker-select) that owns the pick',
-  'pkgs/ui-root-client-ts/src/command-palette-row/index.tsx':
+  'platform/ui/ui-client/src/command-palette-row/index.tsx':
     'a row press is cued by CommandPalette (pick) where the command is invoked',
-  'pkgs/ui-root-client-ts/src/floating-menu-parts/index.tsx':
+  'platform/ui/ui-client/src/floating-menu-parts/index.tsx':
     'an item press is cued by FloatingMenu (pick) where the row is run',
-  'pkgs/ui-root-client-ts/src/overflow-menu-button/index.tsx':
+  'platform/ui/ui-client/src/overflow-menu-button/index.tsx':
     'the trigger only opens the FloatingMenu, which plays menu-open as it appears',
-  'pkgs/ui-root-client-ts/src/popover/index.tsx':
+  'platform/ui/ui-client/src/popover/index.tsx':
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
-  'pkgs/game-board-ui-client-ts/src/word-tile-workbench/word-tile-moves.tsx':
+  'product/play/game-board-ui-client/src/word-tile-workbench/word-tile-moves.tsx':
     'a press outside the open More list only closes it; dismissing is silent, as in Popover',
-  'pkgs/ui-root-client-ts/src/modal-backdrop/index.tsx':
+  'platform/ui/ui-client/src/modal-backdrop/index.tsx':
     'a scrim press closes the modal, which plays modal-close as it leaves',
-  'pkgs/ui-root-client-ts/src/speaking-avatar/index.tsx':
+  'platform/ui/ui-client/src/speaking-avatar/index.tsx':
     'pressing the companion opens the settings dialog, whose ModalRoot plays modal-open',
-  'pkgs/ui-root-client-ts/src/text-input/index.tsx':
+  'platform/ui/ui-client/src/text-input/index.tsx':
     'typing is silent by policy',
-  'pkgs/ui-root-client-ts/src/textarea/index.tsx': 'typing is silent by policy',
-  'pkgs/ui-root-client-ts/src/code-editor/index.tsx':
+  'platform/ui/ui-client/src/textarea/index.tsx': 'typing is silent by policy',
+  'platform/ui/ui-client/src/code-editor/index.tsx':
     'typing is silent by policy',
-  'pkgs/ui-root-client-ts/src/form/index.tsx':
+  'platform/ui/ui-client/src/form/index.tsx':
     'the submit button is a Button, which cues the press that submits',
-  'pkgs/ui-root-client-ts/src/form-screen/index.tsx':
+  'platform/ui/ui-client/src/form-screen/index.tsx':
     'the submit button is a Button, which cues the press that submits',
-  'pkgs/ui-root-client-ts/src/test-command-probe/index.tsx':
+  'platform/ui/ui-client/src/test-command-probe/index.tsx':
     'a test-only probe that is never mounted in the product',
-  'pkgs/game-companion-client-ts/src/evaluation-graph/index.tsx':
+  'product/play/game-companion-client/src/evaluation-graph/index.tsx':
     'a drag through the game would sound every move it passes, so scrubbing is silent',
-  'pkgs/game-board-ui-client-ts/src/direction-pad/index.tsx':
+  'product/play/game-board-ui-client/src/direction-pad/index.tsx':
     'a press steers the game, which plays the cue of the move it makes',
-  'pkgs/game-board-ui-client-ts/src/trail-arena/index.tsx':
+  'product/play/game-board-ui-client/src/trail-arena/index.tsx':
     'Light Cycles plays steer when the requested direction changes the rider’s heading',
-  'pkgs/game-board-ui-client-ts/src/trail-arena/parts.tsx':
+  'product/play/game-board-ui-client/src/trail-arena/parts.tsx':
     'rider activation delegates to the trail arena input toggle, which plays choose',
-  'pkgs/game-board-ui-client-ts/src/tile-board/index.tsx':
+  'product/play/game-board-ui-client/src/tile-board/index.tsx':
     'a step or a swipe is a committed move that the game cues from its position',
-  'pkgs/game-board-ui-client-ts/src/disc-drop-board/index.tsx':
+  'product/play/game-board-ui-client/src/disc-drop-board/index.tsx':
     'the game cues the accepted column drop once for keyboard and assistive activation',
-  'pkgs/game-board-ui-client-ts/src/disc-drop-board/rack-gestures.tsx':
+  'product/play/game-board-ui-client/src/disc-drop-board/rack-gestures.tsx':
     'the game cues each drop when the player releases the column',
-  'pkgs/game-board-ui-client-ts/src/paddle-court-input.ts':
+  'product/play/game-board-ui-client/src/paddle-court-input.ts':
     'steering is continuous input to the game, which cues each hit and point',
-  'pkgs/game-board-ui-client-ts/src/paddle-court/index.tsx':
+  'product/play/game-board-ui-client/src/paddle-court/index.tsx':
     'the click filter discards duplicate pointer clicks. The game cues a serve once when the ball launches',
-  'pkgs/game-board-ui-client-ts/src/path-grid-board/index.tsx':
+  'product/play/game-board-ui-client/src/path-grid-board/index.tsx':
     'a stroke is the game move that its own cue answers when it lands, so the trace itself stays silent',
-  'pkgs/game-board-ui-client-ts/src/path-grid-pointer.ts':
+  'product/play/game-board-ui-client/src/path-grid-pointer.ts':
     'the trace hands each cell to the game, which cues the stroke it commits; Escape only abandons it',
-  'pkgs/game-board-ui-client-ts/src/word-tile-board/word-tile-navigation.tsx':
+  'product/play/game-board-ui-client/src/word-tile-board/word-tile-navigation.tsx':
     'the rack and the board cue their own accepted tile drops',
-  'pkgs/sokoban-board-client-ts/src/gestures.ts':
+  'product/games/sokoban/sokoban-board-client/src/gestures.ts':
     'the game cues committed moves and the board owner cues view or seat changes. Cancelled contacts stay silent',
-  'pkgs/sokoban-board-client-ts/src/view-tools.tsx':
+  'product/games/sokoban/sokoban-board-client/src/view-tools.tsx':
     'keyboard and assistive clicks dispatch the same square action as a tap, so only the action owner plays its cue',
-  'pkgs/battleship-board-client-ts/src/navigable-grid/bind.ts':
+  'product/games/battleship/battleship-board-client/src/navigable-grid/bind.ts':
     'setup cues ship selection, drops and refusals, while the targeting grid cues a lock and cancellation discards the gesture',
-  'pkgs/hearts-board-client-ts/src/input.ts':
+  'product/games/hearts/hearts-board-client/src/input.ts':
     'a dragged card is dropped by clicking it, which the card table voices; pan, pinch, wheel and zoom keys only move the view',
 };
 
@@ -377,7 +377,7 @@ describe('the design system and the boards play a cue for every interaction they
     const consumed = AUDITS.filter((entry) => entry.handlers.length > 0);
     expect(consumed.length).toBeGreaterThan(30);
     const switchEntry = AUDITS.find(
-      (entry) => entry.file === 'pkgs/ui-root-client-ts/src/switch/index.tsx'
+      (entry) => entry.file === 'platform/ui/ui-client/src/switch/index.tsx'
     );
     expect(switchEntry?.handlers).toEqual(['onCheckedChange on <SdkSwitch>']);
     expect(switchEntry?.cued).toBe(true);
@@ -387,14 +387,16 @@ describe('the design system and the boards play a cue for every interaction they
     const handlersOf = (file: string) =>
       AUDITS.find((entry) => entry.file === file)?.handlers ?? [];
     expect(
-      handlersOf('pkgs/game-board-ui-client-ts/src/direction-pad/index.tsx')
+      handlersOf(
+        'product/play/game-board-ui-client/src/direction-pad/index.tsx'
+      )
     ).toContain('onPointerDown on <SdkButton>');
     expect(
-      handlersOf('pkgs/game-board-ui-client-ts/src/tile-board/index.tsx')
+      handlersOf('product/play/game-board-ui-client/src/tile-board/index.tsx')
     ).toContain('onKeyDown on <div>');
     expect(
       handlersOf(
-        'pkgs/game-board-ui-client-ts/src/disc-drop-board/rack-gestures.tsx'
+        'product/play/game-board-ui-client/src/disc-drop-board/rack-gestures.tsx'
       )
     ).toContain("addEventListener('pointerdown')");
   });
@@ -405,25 +407,29 @@ describe('the boards of single games are scanned like the shared ones', () => {
     const handlersOf = (file: string) =>
       AUDITS.find((entry) => entry.file === file)?.handlers ?? [];
     expect(
-      handlersOf('pkgs/battleship-board-client-ts/src/navigable-grid/bind.ts')
+      handlersOf(
+        'product/games/battleship/battleship-board-client/src/navigable-grid/bind.ts'
+      )
     ).toContain("addEventListener('pointerdown')");
     expect(
-      handlersOf('pkgs/quoridor-board-client-ts/src/surface.tsx')
+      handlersOf('product/games/quoridor/quoridor-board-client/src/surface.tsx')
     ).toContain("addEventListener('click')");
     expect(
-      handlersOf('pkgs/sokoban-board-client-ts/src/gestures.ts')
+      handlersOf('product/games/sokoban/sokoban-board-client/src/gestures.ts')
     ).toContain("addEventListener('pointerup')");
     expect(
-      handlersOf('pkgs/sokoban-board-client-ts/src/view-tools.tsx')
+      handlersOf(
+        'product/games/sokoban/sokoban-board-client/src/view-tools.tsx'
+      )
     ).toContain('onClick on <button>');
-    expect(handlersOf('pkgs/hearts-board-client-ts/src/input.ts')).toContain(
-      "addEventListener('pointerup')"
-    );
+    expect(
+      handlersOf('product/games/hearts/hearts-board-client/src/input.ts')
+    ).toContain("addEventListener('pointerup')");
   });
 
   test('a fresh pointer handler in one of those boards is flagged until it cues', () => {
     const unvoiced = auditSource(
-      'pkgs/sokoban-board-client-ts/src/fresh.tsx',
+      'product/games/sokoban/sokoban-board-client/src/fresh.tsx',
       parseText(
         'fresh.tsx',
         "export const bind = (board: HTMLElement) => board.addEventListener('pointerdown', () => {});"
@@ -432,7 +438,7 @@ describe('the boards of single games are scanned like the shared ones', () => {
     expect(unvoiced.handlers).toEqual(["addEventListener('pointerdown')"]);
     expect(unvoiced.cued).toBe(false);
     const voiced = auditSource(
-      'pkgs/sokoban-board-client-ts/src/fresh.tsx',
+      'product/games/sokoban/sokoban-board-client/src/fresh.tsx',
       parseText(
         'fresh.tsx',
         "const cue = useUiCue(); export const bind = (board: HTMLElement) => board.addEventListener('pointerdown', () => cue('tick'));"
@@ -443,11 +449,11 @@ describe('the boards of single games are scanned like the shared ones', () => {
 });
 test('nested board callbacks belong to the audited component that consumes input', () => {
   const component = auditSource(
-    'pkgs/sokoban-board-client-ts/src/editor.tsx',
+    'product/games/sokoban/sokoban-board-client/src/editor.tsx',
     parseText(
       'editor.tsx',
       [
-        "import { CellGridPalette as Tools } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';",
+        "import { CellGridPalette as Tools } from '@product/game-board-ui-client/cell-grid-palette';",
         "import { Button } from '@ui-sdk/solid';",
         'const el=<><Tools onSelect={select}/><Button onPress={submit}/><button onClick={cancel}/></>',
       ].join('\n')
@@ -458,8 +464,8 @@ test('nested board callbacks belong to the audited component that consumes input
     'onClick on <button>',
   ]);
   for (const file of [
-    'pkgs/game-board-ui-client-ts/src/cell-grid-palette/index.tsx',
-    'pkgs/game-board-ui-client-ts/src/cell-grid-board/index.tsx',
+    'product/play/game-board-ui-client/src/cell-grid-palette/index.tsx',
+    'product/play/game-board-ui-client/src/cell-grid-board/index.tsx',
   ]) {
     const owner = AUDITS.find((a) => a.file === file);
     expect(owner?.cued).toBe(true);

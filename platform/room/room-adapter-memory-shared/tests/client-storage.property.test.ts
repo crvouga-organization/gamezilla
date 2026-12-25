@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { QueuedCommand } from '@pkgs/room-root-shared-ts/core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import type { QueuedCommand } from '@platform/room-shared/core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 import fc from 'fast-check';
 
 const TYPE = asKeyword('test/cmd');

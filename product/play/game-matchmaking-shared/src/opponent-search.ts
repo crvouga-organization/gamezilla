@@ -1,4 +1,15 @@
-import { replayOpponentSearchReceipt } from '@libs/game-matchmaking-search-shared-ts/opponent-search-receipt';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import {
+  gameSides,
+  requireTurnGames,
+  type TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import { replayOpponentSearchReceipt } from '@product/game-matchmaking-search-shared/opponent-search-receipt';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
@@ -6,25 +17,14 @@ import {
   OPPONENT_SEARCH_SCHEMA,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { requireMatchedGameLimitsInMutation } from '@libs/permissions-shared-ts/matched-game-allowance';
+} from '@product/game-matchmaking-search-shared/search-config';
+import { requireMatchedGameLimitsInMutation } from '@product/permissions-shared/matched-game-allowance';
 import {
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import { SearchCommands } from '@pkgs/matchmaking-sql-shared-ts/search-commands';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import {
-  gameSides,
-  requireTurnGames,
-  type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import type { MatchChoice } from './match-choice';

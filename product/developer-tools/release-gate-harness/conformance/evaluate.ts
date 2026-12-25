@@ -3,8 +3,8 @@ import type {
   Layer,
   Obligation,
   SpecKind,
-} from '@pkgs/conformance-shared-ts/evidence';
-import type { SpecVariants } from '@pkgs/conformance-shared-ts/variants';
+} from '@platform/conformance-shared/evidence';
+import type { SpecVariants } from '@platform/conformance-shared/variants';
 
 import type { EvidenceRule, LineId, Rule } from './lines';
 import { LINES, SERVER_AGREEMENT } from './lines';

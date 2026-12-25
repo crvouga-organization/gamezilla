@@ -1,16 +1,16 @@
-import type { ContentProof } from '@libs/game-puzzle-shared-ts/content-proof';
-import type { ContentDocument } from '@libs/game-puzzle-shared-ts/content-types';
-import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
-import { validatePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import type { ContentProof } from '@product/game-puzzle-shared/content-proof';
+import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { validatePuzzleContentDraftMutation } from '@product/game-puzzle-shared/validate-content-mutation';
 import {
   type ContentGame,
   useContentGame,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 
 export type ContentPublicationProps = {
   document: ContentDocument;

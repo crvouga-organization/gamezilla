@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { ActionBar } from '@pkgs/ui-root-client-ts/action-bar';
+import { ActionBar } from '@platform/ui-client/action-bar';
 import { screen } from '@solidjs/testing-library';
 import { cssOf, mustQuery, renderUi } from './render';
 

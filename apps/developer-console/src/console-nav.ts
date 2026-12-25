@@ -1,9 +1,9 @@
-import type { DebuggerViewId } from '@pkgs/harness-console-shared-ts/debugger-views';
+import type { DebuggerViewId } from '@platform/test-console-shared/debugger-views';
 import {
   coerceDebuggerView,
   defaultViewForKind,
-} from '@pkgs/harness-console-shared-ts/debugger-views';
-import { harnessPanelKind } from '@pkgs/harness-console-shared-ts/harness-windows';
+} from '@platform/test-console-shared/debugger-views';
+import { harnessPanelKind } from '@platform/test-console-shared/harness-windows';
 
 type ConsoleView = DebuggerViewId;
 

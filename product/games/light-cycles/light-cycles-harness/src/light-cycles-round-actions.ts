@@ -1,10 +1,13 @@
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { present } from '@platform/assert-shared/present';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   type LightCyclesState,
   lightCyclesRoundStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-state';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import { restoreLightCyclesArena } from './light-cycles-arena-fixture';
 import {
   LIGHT_CYCLES_RIDER_NAMES,

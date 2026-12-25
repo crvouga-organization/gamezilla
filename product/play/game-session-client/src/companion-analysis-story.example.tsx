@@ -1,17 +1,17 @@
-import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
 import type {
   MoveGrade,
   MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@platform/turn-game-shared/game-companion';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, snapshot, untrack } from 'solid-js';
 import { notebookKey, type SavedVariation } from './analysis-notebook';

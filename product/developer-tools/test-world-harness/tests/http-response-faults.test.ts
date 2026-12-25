@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createHarnessLoadBalancer } from '@libs/harness-ts/load-balancer';
-import { createHarnessNet } from '@libs/harness-ts/net';
+import { createHarnessLoadBalancer } from '@product/test-world-harness/load-balancer';
+import { createHarnessNet } from '@product/test-world-harness/net';
 
 async function flush(): Promise<void> {
   for (let turn = 0; turn < 8; turn++) await Promise.resolve();

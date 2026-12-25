@@ -2,37 +2,37 @@
 import { expect, spyOn, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { GameHubDeck } from '@pkgs/game-ui-client-ts/game-subject';
-import { SpaceHomeDeck } from '@pkgs/space-ui-client-ts/visit';
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
-import { attachElement } from '@pkgs/ui-root-client-ts/element-handle';
-import { FloatingMenu } from '@pkgs/ui-root-client-ts/floating-menu';
-import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
-import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
-import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
-import { ModalHeader } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Combobox } from '@platform/ui-client/combobox';
+import { attachElement } from '@platform/ui-client/element-handle';
+import { FloatingMenu } from '@platform/ui-client/floating-menu';
+import { FocusTrap } from '@platform/ui-client/focus-trap';
+import { CheckIcon } from '@platform/ui-client/icons';
+import { createMeasure } from '@platform/ui-client/measure';
+import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
+import { ModalContent } from '@platform/ui-client/modal-content';
+import { ModalHeader } from '@platform/ui-client/modal-parts';
+import { ModalRoot } from '@platform/ui-client/modal-root';
+import { ScreenBase } from '@platform/ui-client/screen-base';
 import {
   KeepAlivePane,
   ScreenFocusProvider,
   useScreenFocus,
-} from '@pkgs/ui-root-client-ts/screen-focus';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/screen-focus';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   ThemeProvider,
   useThemeLayout,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/theme-context';
+import { GameHubDeck } from '@product/game-ui-client/game-subject';
+import { SpaceHomeDeck } from '@product/space-ui-client/visit';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
 
-const REPO_ROOT = resolve(import.meta.dirname, '../../..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 const MAX_CSS_WALK_DIRS = 5000;
 
 function collectSourceFiles(
@@ -428,13 +428,13 @@ function scanCssFileForHasViolations(file: string): string[] {
 
 test('audited UI and game CSS modules contain zero global-invalidation :has() patterns', () => {
   const auditedRoots = [
-    'pkgs/ui-root-client-ts/src',
-    'pkgs/space-ui-client-ts/src',
-    'pkgs/game-ui-client-ts/src',
-    'pkgs/game-board-ui-client-ts/src',
-    'pkgs/chess-board-root-client-ts/src',
-    'pkgs/sokoban-board-client-ts/src',
-    'pkgs/quoridor-board-client-ts/src',
+    'platform/ui/ui-client/src',
+    'product/spaces/space-ui-client/src',
+    'product/play/game-ui-client/src',
+    'product/play/game-board-ui-client/src',
+    'product/games/chess/chess-board-client/src',
+    'product/games/sokoban/sokoban-board-client/src',
+    'product/games/quoridor/quoridor-board-client/src',
   ];
   const violations = auditedRoots.flatMap((rel) =>
     collectCssFiles(join(REPO_ROOT, rel)).flatMap(scanCssFileForHasViolations)
@@ -466,13 +466,13 @@ function scanCssFileForActiveViolations(file: string): string[] {
 
 test('audited UI and game sources contain zero global-invalidation :active patterns', () => {
   const auditedRoots = [
-    'pkgs/ui-root-client-ts/src',
-    'pkgs/space-ui-client-ts/src',
-    'pkgs/game-ui-client-ts/src',
-    'pkgs/game-board-ui-client-ts/src',
-    'pkgs/chess-board-root-client-ts/src',
-    'pkgs/sokoban-board-client-ts/src',
-    'pkgs/quoridor-board-client-ts/src',
+    'platform/ui/ui-client/src',
+    'product/spaces/space-ui-client/src',
+    'product/play/game-ui-client/src',
+    'product/play/game-board-ui-client/src',
+    'product/games/chess/chess-board-client/src',
+    'product/games/sokoban/sokoban-board-client/src',
+    'product/games/quoridor/quoridor-board-client/src',
   ];
   const cssViolations = auditedRoots.flatMap((rel) =>
     collectCssFiles(join(REPO_ROOT, rel)).flatMap(

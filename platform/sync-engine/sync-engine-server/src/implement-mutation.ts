@@ -2,8 +2,8 @@ import type {
   Authorize,
   Execute,
   MutationExecutor,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ServerMutation } from '@platform/sync-engine-shared/mutations-types';
 
 export type MutationImplementation<A, R> = {
   readonly authorize?: Authorize<A>;

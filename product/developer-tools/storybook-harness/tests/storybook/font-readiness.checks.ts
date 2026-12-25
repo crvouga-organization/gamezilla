@@ -44,7 +44,7 @@ for (const [story, width] of cases) {
     });
     expect.soft(held.state).toEqual(ready.state);
     const name = [
-      ...'pkgs/ui-root-harness-ts'.split('/'),
+      ...'product/developer-tools/storybook-harness'.split('/'),
       '.cache',
       'font-readiness',
       `${story}-dark-${width}.png`,

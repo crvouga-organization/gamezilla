@@ -1,18 +1,18 @@
 import {
-  gameCompletedEvent,
-  gameStartedEvent,
-} from '@libs/game-matchmaking-shared-ts/telemetry';
-import { puzzleAttemptedEvent } from '@libs/game-puzzle-shared-ts/telemetry';
-import {
-  playerJoinedEvent,
-  spaceCreatedEvent,
-} from '@libs/spaces-shared-ts/telemetry';
-import {
   type AnalyticsEvent,
   activeSubjects,
   logicalEvents,
   type ReportingWindow,
-} from '@pkgs/observability-root-shared-ts/event-analytics';
+} from '@platform/observability-shared/event-analytics';
+import {
+  gameCompletedEvent,
+  gameStartedEvent,
+} from '@product/game-matchmaking-shared/telemetry';
+import { puzzleAttemptedEvent } from '@product/game-puzzle-shared/telemetry';
+import {
+  playerJoinedEvent,
+  spaceCreatedEvent,
+} from '@product/spaces-shared/telemetry';
 
 const DAY_MS = 86_400_000;
 const BUSINESS_USAGE_V1 = {

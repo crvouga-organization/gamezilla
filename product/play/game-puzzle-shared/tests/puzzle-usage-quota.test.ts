@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { appendPuzzleInteractionMutation } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { pileContent } from './pile-game';
 
 const NOW_ISO = '2026-12-21T12:00:00.000Z';

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createLayeredObjectStore } from '@pkgs/object-store-root-shared-ts/impl-layered';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createLayeredObjectStore } from '@platform/object-store-shared/impl-layered';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 function instrument(inner: ObjectStore) {
   let reads = 0;

@@ -1,12 +1,12 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {},
   "include": [
     "src",
     "tests",
-    "../../pkgs/ts-reset-shared-ts/src/ts-reset.ts",
-    "../../pkgs/ui-root-client-ts/src/*.d.ts",
-    "../../pkgs/ui-root-client-ts/src/lingui-augmentation.ts",
-    "../../libs/app-root-shared-ts/src/vite-env.d.ts"
+    "../../std/ts-reset-shared/src/ts-reset.ts",
+    "../../ui/ui-client/src/*.d.ts",
+    "../../ui/ui-client/src/lingui-augmentation.ts",
+    "../../../product/app-shell/app-root-shared/src/vite-env.d.ts"
   ]
 }

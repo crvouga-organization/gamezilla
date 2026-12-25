@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type {
   BlobRange,
   BlobReader,
   BlobRef,
   BlobStore,
-} from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { MAX_BLOB_RANGE_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BLOB_REFUSAL_MESSAGES } from '@pkgs/sync-engine-shared-ts/failures';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-results-shared/blob-ref';
+import { MAX_BLOB_RANGE_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
+import { BLOB_REFUSAL_MESSAGES } from '@platform/sync-engine-shared/failures';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { type BlobRecord, isoOf, readBlobRecord } from './blob-records';
 
 const missing = (): MutationError =>

@@ -1,16 +1,16 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { useWaitForPaint } from '@pkgs/clock-client-ts/use-wait-for-paint';
-import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
-import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/clock-client/solid';
+import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
+import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { Creation } from '@platform/ui-semantic-client/semantic-page';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';

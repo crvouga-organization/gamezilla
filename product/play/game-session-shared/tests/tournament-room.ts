@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HandleResult } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import type { HandleResult } from '@platform/room-shared/types';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import {
   gameSessionEventReducer,
   gameSessionInitialAttrs,

@@ -1,7 +1,7 @@
 // @io-wall-ok random
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import { liveSqlDbHostSuccessor } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import { liveSqlDbHostSuccessor } from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
 
 export type HeldLock = { readonly name: string; readonly release: () => void };
 

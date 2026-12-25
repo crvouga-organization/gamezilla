@@ -1,4 +1,4 @@
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 
 export type RoomArgs = {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { onlineAfterRefresh } from '@libs/spaces-shared-ts/answer-connection';
+import { onlineAfterRefresh } from '@product/spaces-shared/answer-connection';
 
 const BUDGET_MS = 3_000;
 

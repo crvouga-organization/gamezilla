@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   leaveAvatarEditor,
   openProfileAvatarShortcut,
-} from '@libs/profile-harness-ts/profile-actions';
-import { profileAddress } from '@libs/profile-harness-ts/profile-direct-open';
+} from '@product/profile-harness/profile-actions';
+import { profileAddress } from '@product/profile-harness/profile-direct-open';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 When(
   '{actor} opens the avatar shortcut on their profile',

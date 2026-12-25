@@ -1,9 +1,9 @@
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
+import type { Schema } from '@platform/db-schema-shared/types';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import type { PostgresDriverOptions } from './driver';
 import { postgres } from './driver';
 

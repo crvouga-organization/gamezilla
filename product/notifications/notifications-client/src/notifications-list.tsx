@@ -1,17 +1,17 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type {
   Notification,
   NotificationFilter,
   NotificationSection,
-} from '@libs/notifications-shared-ts/notification';
-import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/notifications-shared/notification';
+import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notifications-sections';
+import { Handles } from '@product/test-ids-shared/handles';
+import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { NotificationsEmptyState } from './notifications-empty-state';

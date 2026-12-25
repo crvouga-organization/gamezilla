@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { fanoutRowsForCapture } from '@platform/sync-engine-shared/select-fanout-rows';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
   applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   PUZZLE_SCORE_PERMILLE,
-} from '@libs/game-puzzle-shared-ts/rating';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { fanoutRowsForCapture } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/rating';
 import {
   type Attempt,
   env,

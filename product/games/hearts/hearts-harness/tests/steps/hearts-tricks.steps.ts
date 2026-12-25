@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { playHeartsCard } from '@libs/hearts-harness-ts/hearts-actions';
+import { present } from '@platform/assert-shared/present';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { playHeartsCard } from '@product/hearts-harness/hearts-actions';
 import {
   HEARTS_BROKEN_TABLE,
   HEARTS_UNBROKEN_TABLE,
@@ -13,10 +14,9 @@ import {
   WEST_LEADS_FOURTH_TABLE,
   WEST_LEADS_SECOND_TABLE,
   WEST_VOID_TABLE,
-} from '@libs/hearts-harness-ts/hearts-tables';
-import { heartsTrickWinnerShown } from '@libs/hearts-harness-ts/hearts-view';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-harness/hearts-tables';
+import { heartsTrickWinnerShown } from '@product/hearts-harness/hearts-view';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   deciding,
   guard,

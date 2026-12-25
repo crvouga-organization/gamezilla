@@ -3,8 +3,8 @@ import {
   readActivityMoves,
   readInteraction,
   readPromotionChoices,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { readPromotionAccess } from '@pkgs/chess-board-root-harness-ts/promotion-access';
+} from '@product/chess-board-harness/interaction-reads';
+import { readPromotionAccess } from '@product/chess-board-harness/promotion-access';
 
 import { Then } from './world';
 

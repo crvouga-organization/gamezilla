@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ACTION,
-  isQuotaAction,
-  LIMIT,
-  PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
+import { decide } from '@platform/policy-shared/decision';
+import type { Facts } from '@platform/policy-shared/facts';
 import {
   limitsOf,
   permissionsOf,
   quotasOf,
   resolveSubject,
-} from '@pkgs/permissions-shared-ts/resolve';
+} from '@platform/policy-shared/resolve';
+import {
+  ACTION,
+  isQuotaAction,
+  LIMIT,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const PLANS: Readonly<Record<'guest' | 'free' | 'paid', Facts>> = {
   guest: { auth: 'anonymous', membership: 'none' },

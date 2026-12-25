@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
-import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
-import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import {
+  attachRequestReadScope,
+  bumpRequestReadVersion,
+} from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { readPersonScope } from '@product/permissions-shared/access-scope';
 import {
   decideForActor,
   decideGrantsForActor,
   mightAllowDefaultGrant,
-} from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import type { AccessReader } from '@libs/permissions-shared-ts/read-access';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import {
-  attachRequestReadScope,
-  bumpRequestReadVersion,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import type { AccessReader } from '@product/permissions-shared/read-access';
 import fc from 'fast-check';
 
 const NOW = Date.parse('2026-11-15T17:22:55.848Z');

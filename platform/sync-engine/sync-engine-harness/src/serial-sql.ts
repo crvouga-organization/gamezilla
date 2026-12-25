@@ -1,8 +1,8 @@
 import type {
   PreparedStatement,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 
 export function createSerialSqlClient(inner: SqlClient): SqlClient {
   let chain: Promise<unknown> = Promise.resolve();

@@ -1,13 +1,13 @@
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-origin';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   sanitizeBrowserOtlp,
   stampBrowserTraceResource,
-} from '@pkgs/observability-root-server-ts/browser-otlp';
+} from '@platform/observability-server/browser-otlp';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { resolveWebClientOrigin } from '@product/app-root-shared/web-client-origin';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { AuthContext } from '@product/auth-shared/types';
+import { serviceName } from '@product/product-identity-shared/technical-names';
 import type { Context, Hono } from 'hono';
 
 const BROWSER_SERVICE_NAME = serviceName('client');

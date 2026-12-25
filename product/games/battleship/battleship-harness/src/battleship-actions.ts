@@ -1,29 +1,29 @@
-import { LOCK_ON_MS } from '@libs/battleship-client-ts/battleship-board';
-import { battleshipAutomation } from '@libs/battleship-shared-ts/battleship-automation';
-import type { ShipId } from '@libs/battleship-shared-ts/battleship-board';
+import { present } from '@platform/assert-shared/present';
+import { LOCK_ON_MS } from '@product/battleship-client/battleship-board';
+import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
+import type { ShipId } from '@product/battleship-shared/battleship-board';
 import {
   chooseSetupShip,
   placeShipOnSetupBoard,
   setupBoardIsEditable,
   turnSetupShip,
-} from '@libs/battleship-shared-ts/battleship-setup-gestures';
+} from '@product/battleship-shared/battleship-setup-gestures';
 import {
   chooseOfflineArrangedGameSessionSetup,
   operateGameSessionControls,
-} from '@libs/game-session-harness-ts/game-session-controls';
-import type { GameSessionSeat } from '@libs/game-session-harness-ts/game-session-lineup';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+} from '@product/game-session-harness/game-session-controls';
+import type { GameSessionSeat } from '@product/game-session-harness/game-session-lineup';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   GAME_SESSION_BOARD,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { closeGameSessionSheets } from '@libs/game-session-harness-ts/game-session-places';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/game-session-moves';
+import { closeGameSessionSheets } from '@product/game-session-harness/game-session-places';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { BATTLESHIP_SETUP_BOARD } from './battleship-view';
 
 type DriverNode = ReturnType<Awaited<ReturnType<typeof actorUi>>['get']>;

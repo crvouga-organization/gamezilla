@@ -1,4 +1,4 @@
 {
   "summary": "After the seventh Connect Four move the result dialog blocked the space menu during cleanup.",
-  "regressionTest": "libs/runtime-harness-ts/tests/multiplayer-search-space-cleanup.test.ts"
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-search-space-cleanup.test.ts"
 }

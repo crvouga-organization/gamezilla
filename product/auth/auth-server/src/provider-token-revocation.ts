@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type {
-  AuthProvider,
-  ReleasedProviderToken,
-} from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   defineOutboxConsumer,
   type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type {
+  AuthProvider,
+  ReleasedProviderToken,
+} from '@platform/sign-in-shared/auth-provider-module';
+import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 const releasedProviderToken = createMessageNamespace('auth')(
   'released-provider-token',

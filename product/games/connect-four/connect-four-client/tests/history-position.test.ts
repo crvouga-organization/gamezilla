@@ -4,9 +4,9 @@ import {
   encodeConnectFour,
   newConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { DEFAULT_CONFIG } from '@libs/connect-four-shared-ts/connect-four-config';
-import { replaySteps } from '@libs/connect-four-shared-ts/connect-four-variants';
+} from '@product/connect-four-shared/connect-four';
+import { DEFAULT_CONFIG } from '@product/connect-four-shared/connect-four-config';
+import { replaySteps } from '@product/connect-four-shared/connect-four-variants';
 import { connectFourPresentation } from '../src/connect-four-presentation';
 
 function key(game: ConnectFour) {

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const diagnostic = (value: unknown) =>

@@ -1,11 +1,11 @@
-import type { Actor, Step } from '@pkgs/experience-harness-ts/contracts';
 import type {
   Driver,
   DriverNode,
   TapPosition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
+} from '@platform/ui-testing-shared/driver';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 import { expect, type Locator, type Page } from '@playwright/test';
+import type { Actor, Step } from '@product/experience-harness/contracts';
 
 type UiNode = Pick<DriverNode, 'tapAt' | 'drag' | 'key' | 'scroll'>;
 function gestures(page: Page, loc: Locator): UiNode {

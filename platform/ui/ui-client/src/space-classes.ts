@@ -1,4 +1,4 @@
-import type { SpaceToken } from '@pkgs/ui-root-shared-ts/token-names';
+import type { SpaceToken } from '@platform/ui-shared/token-names';
 import type { Responsive } from './responsive';
 import { responsiveClass, responsiveTable } from './responsive';
 

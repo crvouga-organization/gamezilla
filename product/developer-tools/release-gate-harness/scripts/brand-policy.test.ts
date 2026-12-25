@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
 import {
   brandTokens,
   brandViolations,
@@ -38,7 +38,7 @@ describe('brand violations', () => {
       brandViolations(
         [
           {
-            path: 'libs/hearts-client-ts/docs/MARKET_RESEARCH.md',
+            path: 'product/games/hearts/hearts-client/docs/MARKET_RESEARCH.md',
             text: `[Round evidence](https://github.com/${repo}/pull/580#issuecomment-7159551935)`,
           },
         ],
@@ -47,7 +47,7 @@ describe('brand violations', () => {
       )
     ).toEqual([
       {
-        path: 'libs/hearts-client-ts/docs/MARKET_RESEARCH.md',
+        path: 'product/games/hearts/hearts-client/docs/MARKET_RESEARCH.md',
         line: 1,
         token: 'configured-repository',
       },

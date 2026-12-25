@@ -1,6 +1,6 @@
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
 import { grantKeyOf } from './capabilities';
 import { consumeQuotaMutation } from './consume-quota-mutation';
 import { capabilityOf, identityFor, personOf } from './people';

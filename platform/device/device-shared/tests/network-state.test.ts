@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import type { NetworkState } from '@pkgs/device-shared-ts/network-state';
+import type { NetworkState } from '@platform/device-shared/network-state';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
   networkStateWifi,
-} from '@pkgs/device-shared-ts/network-state';
+} from '@platform/device-shared/network-state';
 import {
   createWebNetworkStatePort,
   readWebNetworkState,
-} from '@pkgs/device-shared-ts/web-network-state';
+} from '@platform/device-shared/web-network-state';
 
 type Handler = () => void;
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { tlcStateSpace } from '@pkgs/quint-shared-ts/tlc-state-space';
+import { tlcStateSpace } from '@platform/quint-shared/tlc-state-space';
 
 test('only the final graph size is reported as exhaustive state-space evidence', () => {
   // regression: quint-progress-count-as-exhaustive

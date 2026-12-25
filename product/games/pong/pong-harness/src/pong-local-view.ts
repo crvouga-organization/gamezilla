@@ -1,7 +1,7 @@
-import { gameSessionScreen } from '@libs/game-session-harness-ts/game-session-places';
-import { gameSessionStartOffered } from '@libs/game-session-harness-ts/game-session-reads';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { gameSessionScreen } from '@product/game-session-harness/game-session-places';
+import { gameSessionStartOffered } from '@product/game-session-harness/game-session-reads';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { pongControlledPaddles } from './pong-controls-view';
 import { PONG_BOARD } from './pong-view';
 

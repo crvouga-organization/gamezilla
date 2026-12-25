@@ -1,6 +1,6 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { QueryTruncation } from '@pkgs/sync-engine-server-ts/run-query';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import type { QueryTruncation } from '@platform/sync-engine-server/run-query';
 
 export function countTruncatedQuery(
   log: Pick<Logger, 'warn'>

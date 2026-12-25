@@ -1,9 +1,9 @@
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   type ArrowAppearance,
   activityArrow,
   appearanceColor,
-} from '@pkgs/chess-board-root-client-ts/testing/evidence';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/chess-board-client/testing/evidence';
 import { readAnnotations } from './annotation-reads';
 import type { BoardWorld } from './board-world';
 

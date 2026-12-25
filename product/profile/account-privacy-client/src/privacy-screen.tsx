@@ -1,6 +1,6 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { usePrivacyActionAccess } from './privacy-action-access';
 import { PrivacyScreenView } from './privacy-screen-view';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { getServerBaseUrl as apiServer } from '@libs/app-root-shared-ts/api-servers';
-import { getServerBaseUrl as apiUrl } from '@libs/app-root-shared-ts/api-url';
+import { getServerBaseUrl as apiServer } from '@product/app-root-shared/api-servers';
+import { getServerBaseUrl as apiUrl } from '@product/app-root-shared/api-url';
 
 test('OAuth keeps the configured loopback host and its cookie boundary', () => {
   // regression: oauth-launch-localhost-header-overflow

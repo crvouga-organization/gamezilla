@@ -1,14 +1,14 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useClientRequestAuth } from '@libs/auth-client-ts/use-client-request-auth';
-import { clientAuthHeaders } from '@libs/auth-shared-ts/client-request-auth';
-import type { LiveHeartbeat } from '@libs/observatory-shared-ts/live-session';
-import { LIVE_HEARTBEAT_MS } from '@libs/observatory-shared-ts/live-session';
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import {
   useOptionalVisibilityPort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
+} from '@platform/clock-client/solid';
+import { useHttpClient } from '@platform/http-context-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useClientRequestAuth } from '@product/auth-client/use-client-request-auth';
+import { clientAuthHeaders } from '@product/auth-shared/client-request-auth';
+import type { LiveHeartbeat } from '@product/observatory-shared/live-session';
+import { LIVE_HEARTBEAT_MS } from '@product/observatory-shared/live-session';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js';
 import { createLiveReport } from './live-report-client';

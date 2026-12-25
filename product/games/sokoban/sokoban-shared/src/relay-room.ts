@@ -1,17 +1,17 @@
-import { frameSchema } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
-import type {
-  GameCommandContext,
-  GameOwnRoom,
-} from '@libs/spaces-shared-ts/game';
-import { activeGameId, gameRoomMembers } from '@libs/spaces-shared-ts/game';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
 import {
   type HandleResult,
   ROOM_ERROR_TYPE,
   type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { frameSchema } from '@product/sokoban-mechanics-shared/relay-frame';
+import type {
+  GameCommandContext,
+  GameOwnRoom,
+} from '@product/spaces-shared/game';
+import { activeGameId, gameRoomMembers } from '@product/spaces-shared/game';
 import * as z from 'zod';
 import {
   delivered,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 
 const HARNESS = join(import.meta.dirname, '..');
 const SOURCES = /\.(?:[cm]?tsx?)$/;

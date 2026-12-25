@@ -13,7 +13,7 @@ import {
   WARM_START_SECONDS,
 } from './ci-runner-capacity';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 describe('loadReport', () => {
   test('a dependency cone includes dependents and a leaf stays itself', () => {

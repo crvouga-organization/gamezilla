@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   ClaimSimulationControl,
   SimulationSteeringChanged,
-} from '@libs/game-session-shared-ts/simulation-steering';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
+} from '@product/game-session-shared/simulation-steering';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-device-control';
 import { arenaCodec, arenaGame } from './reference-arena-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

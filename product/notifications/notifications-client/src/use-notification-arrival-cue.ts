@@ -1,7 +1,7 @@
-import { inboxNewestUnreadSql } from '@libs/notifications-shared-ts/notifications-queries';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useClock } from '@platform/clock-client/solid';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import { inboxNewestUnreadSql } from '@product/notifications-shared/notifications-queries';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 

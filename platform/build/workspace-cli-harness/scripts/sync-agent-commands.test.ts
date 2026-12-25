@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { danglingDocReferenceErrors } from './agent-text';
 import { syncAgentCommands, trackedPaths } from './sync-agent-commands';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const DOC_REF_TARGET = /\.(?:[cm]?[jt]sx?|grit|json)$/;
 
 test('checked-in tree obeys instruction budgets and MCP configuration', () => {

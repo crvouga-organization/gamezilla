@@ -8,7 +8,7 @@ import { findNamingViolations } from '../naming/naming-rules';
 import { workspaceLayoutViolations } from './workspace-layout';
 import { repositoryWorkspace } from './workspace-model';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const listing = execFileSync(
   'git',

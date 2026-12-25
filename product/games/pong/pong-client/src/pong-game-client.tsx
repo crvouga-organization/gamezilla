@@ -1,10 +1,10 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { pongCues } from '@libs/pong-shared-ts/pong-cues';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { pongCues } from '@product/pong-shared/pong-cues';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 import { pongCompanionTip } from './pong-companion';
 import { pongFrame, readPosition } from './pong-frame';
 import { pongLesson } from './pong-lesson';

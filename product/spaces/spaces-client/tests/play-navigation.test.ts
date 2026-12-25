@@ -7,7 +7,7 @@ import {
   type PlayState,
   playSpec,
   transition,
-} from '@libs/spaces-client-ts/play-navigation';
+} from '@product/spaces-client/play-navigation';
 import { playDiagram } from './play-navigation-diagram';
 
 const setup = { phase: 'setup' } as const;

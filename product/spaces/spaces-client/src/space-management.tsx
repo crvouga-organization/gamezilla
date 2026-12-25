@@ -1,9 +1,9 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';

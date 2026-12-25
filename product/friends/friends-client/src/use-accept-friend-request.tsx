@@ -1,13 +1,13 @@
-import { acceptFriendRequestMutation } from '@libs/friends-shared-ts/accept-friend-request-mutation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
 import {
   InboxChoiceRefused,
   inboxChoiceFailure,
-} from '@libs/notifications-client-ts/inbox-choice-failure';
-import { useInboxChoiceFailureText } from '@libs/notifications-client-ts/inbox-choice-failure-notice';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/notifications-client/inbox-choice-failure';
+import { useInboxChoiceFailureText } from '@product/notifications-client/inbox-choice-failure-notice';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 
 const ACCOUNT_DELETED = 'account_deleted';
 

@@ -1,6 +1,6 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import { useCreateId } from '@platform/uuid-client/solid';
 import {
   type Accessor,
   createEffect,

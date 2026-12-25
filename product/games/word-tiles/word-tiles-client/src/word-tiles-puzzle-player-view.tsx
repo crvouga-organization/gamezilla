@@ -1,10 +1,20 @@
-import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { formatAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import { t } from '@lingui/core/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  BlankChoice,
+  WordPlay,
+  WordProspect,
+} from '@product/game-board-ui-client/letters';
+import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
+import { formatAction } from '@product/word-tiles-shared/word-tiles-action';
 import {
   encodePosition,
   newPosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 import {
   placementOf,
   puzzleProgress,
@@ -12,19 +22,9 @@ import {
   readPuzzle,
   type WordTilesPuzzle,
   withinInventory,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
-import type { ScoringPlay } from '@libs/word-tiles-shared-ts/word-tiles-review';
-import { t } from '@lingui/core/macro';
-import {
-  BlankChoice,
-  WordPlay,
-  WordProspect,
-} from '@pkgs/game-board-ui-client-ts/letters';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { replayRelay } from '@product/word-tiles-shared/word-tiles-relay';
+import type { ScoringPlay } from '@product/word-tiles-shared/word-tiles-review';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

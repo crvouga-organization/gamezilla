@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/db-indexes-formal-harness-ts",
+  "name": "@platform/db-indexes-formal-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -11,13 +11,13 @@
   },
   "scripts": {
     "formal-nightly": "bun scripts/formal-nightly.ts",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/db-indexes-root-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*"
+    "@platform/db-indexes-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

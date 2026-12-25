@@ -1,6 +1,6 @@
-import type { SpaceDeviceControls } from '@libs/spaces-device-shared-ts/space-device-state';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import type { RoomActor } from '@platform/room-shared/types';
+import type { SpaceDeviceControls } from '@product/spaces-device-shared/space-device-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 
 export type MemberDevices = {
   readonly count: number;

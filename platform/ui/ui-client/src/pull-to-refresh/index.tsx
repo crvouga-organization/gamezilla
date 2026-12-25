@@ -1,13 +1,13 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { useOptionalLingui } from '@pkgs/lingui-solid-client-ts/runtime';
+import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import {
   ACTIVITY_PETAL_SHAPES,
   ACTIVITY_PETALS,
   ACTIVITY_VIEWBOX,
   petalTransform,
-} from '@pkgs/ui-root-shared-ts/activity-indicator';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/activity-indicator';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

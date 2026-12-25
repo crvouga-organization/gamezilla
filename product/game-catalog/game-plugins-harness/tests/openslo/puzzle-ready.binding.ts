@@ -1,24 +1,24 @@
 import { join } from 'node:path';
-import { PUZZLE_READINESS_PROBE } from '@libs/game-puzzle-client-ts/puzzle-readiness-timing';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { MeasureContext } from '@platform/openslo-shared/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
+import { PUZZLE_READINESS_PROBE } from '@product/game-puzzle-client/puzzle-readiness-timing';
 import {
   isNonEmptyString,
   isNonNegativeInteger,
   isNullOrNonNegativeInteger,
-} from '@libs/game-puzzle-shared-ts/play-attr';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
+} from '@product/game-puzzle-shared/play-attr';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import {
   moveOnWithoutWaiting,
   openGamePuzzles,
   skipGamePuzzle,
-} from '@libs/game-session-harness-ts/puzzle-screen';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { nodeText } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import type { MeasureContext } from '@pkgs/openslo-shared-ts/registry';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { nodeText } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness, turnGamesHeldTo } from '../conformance-world';
 
 const SOLVER = 'alice';
@@ -107,7 +107,9 @@ async function nextPuzzleReadyTimes(
 
 async function readyTimes(context: MeasureContext) {
   const samples: Sample[] = [];
-  for (const game of turnGamesHeldTo('specs/play/puzzle-ready.openslo.yaml'))
+  for (const game of turnGamesHeldTo(
+    'product/play/specs/puzzle-ready.openslo.yaml'
+  ))
     samples.push(...(await nextPuzzleReadyTimes(game, context.endMs)));
   return { kind: 'samples' as const, samples };
 }

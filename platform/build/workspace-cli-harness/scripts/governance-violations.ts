@@ -74,7 +74,7 @@ function contractTaskValid(text: string): boolean {
     commands.some(
       (line) =>
         /^(?:exec\s+)?bun(?:\s+run)?\s+(\S+)\s+--critical$/.exec(line)?.[1] ===
-        'libs/release-gate-harness-ts/scripts/verify-coverage.ts'
+        'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts'
     )
   );
 }
@@ -199,11 +199,11 @@ function fileViolations(path: string, text: string): readonly string[] {
   if (path === '.github/workflows/factory-scope.yml')
     return factoryScopeViolations(text);
   if (path === '.github/workflows/deploy.yml') return deployViolations(text);
-  if (path === 'libs/tools-harness-ts/ci-budgets.json')
+  if (path === 'platform/build/workspace-cli-harness/ci-budgets.json')
     return budgetViolations(text, path);
-  if (path === 'libs/tools-harness-ts/scripts/ci-stage.ts')
+  if (path === 'platform/build/workspace-cli-harness/scripts/ci-stage.ts')
     return prTaskViolations(text);
-  if (path === 'libs/tools-harness-ts/scripts/pr-selection.ts')
+  if (path === 'platform/build/workspace-cli-harness/scripts/pr-selection.ts')
     return selectionViolations(text);
   if (path.includes('/required-checks/') && path.endsWith('.json'))
     return requiredCheckViolations(path, text);

@@ -1,4 +1,4 @@
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
 
 function entries(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -42,9 +42,9 @@ export function dependencyInputs(
 export function coverageWorkspaces(root: string, names: readonly string[]) {
   return dependencyInputs(root, [
     ...names,
-    '@pkgs/os-server-ts',
-    '@pkgs/os-shared-ts',
-    '@pkgs/fs-server-ts',
-    '@pkgs/property-shared-ts',
+    '@platform/os-server',
+    '@platform/os-shared',
+    '@platform/fs-server',
+    '@platform/property-shared',
   ]);
 }

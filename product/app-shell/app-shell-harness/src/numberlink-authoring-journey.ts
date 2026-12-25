@@ -1,19 +1,19 @@
-import { authorJourneyPuzzle } from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+import { authorJourneyPuzzle } from '@product/game-puzzle-harness/content-journey-authoring';
 import {
   leaveContentStage,
   type PublishedJourneyContent,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { discoverJourneyContent } from '@libs/game-puzzle-harness-ts/content-journey-discovery';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
 import {
   authorJourneyPack,
   observeJourneyPack,
   type PublishedJourneyPack,
-} from '@libs/game-puzzle-harness-ts/content-journey-pack';
-import { withdrawJourneyPublications } from '@libs/game-puzzle-harness-ts/content-journey-withdraw';
+} from '@product/game-puzzle-harness/content-journey-pack';
+import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
 import {
   drawNumberlinkJourneyRow,
   NUMBERLINK_JOURNEY_BOARD,
-} from '@libs/numberlink-harness-ts/numberlink-journey-board';
+} from '@product/numberlink-harness/numberlink-journey-board';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,

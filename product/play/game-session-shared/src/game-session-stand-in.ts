@@ -1,15 +1,15 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
 import {
   CancelScheduleEffect,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/room-shared/builtin';
 import type {
   HandleResult,
   RoomEffect,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import {
   GameSessionAbsenceAttr,
   gameSessionAwaySince,

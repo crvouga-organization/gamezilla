@@ -3,13 +3,13 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { spaceStoryViewpoint } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+} from '@platform/fs-server/workspaces';
+import { spaceStoryViewpoint } from '@product/space-ui-client/fixtures/space-story-viewpoint';
 import type { Component } from 'solid-js';
 
 const spaceUi = workspaceByName(
   readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
-  '@pkgs/space-ui-client-ts'
+  '@product/space-ui-client'
 );
 const spaceUiSources = new URL('src/', pathToFileURL(spaceUi.directory + '/'));
 

@@ -68,7 +68,10 @@ test('font network failures propagate to the native Storybook loader', async () 
 
 test('all app @font-face stylesheets are registered upfront in ui-root fonts.ts', () => {
   const fontsEntry = readFileSync(
-    resolve(import.meta.dirname, '../../ui-root-client-ts/src/fonts.ts'),
+    resolve(
+      import.meta.dirname,
+      '../../../../platform/ui/ui-client/src/fonts.ts'
+    ),
     'utf8'
   );
   expect(fontsEntry).toContain('./social-sign-in-button/google-font.css');

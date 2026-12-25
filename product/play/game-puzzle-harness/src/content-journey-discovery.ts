@@ -1,5 +1,5 @@
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { waitUntil } from '@platform/ui-testing-shared/wait';
 import {
   type ContentJourneyDevice,
   openContentSection,

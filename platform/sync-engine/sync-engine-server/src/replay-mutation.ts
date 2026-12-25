@@ -1,27 +1,27 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   currentCorrelation,
   deserializeTraceContext,
-} from '@pkgs/observability-root-shared-ts/correlation';
-import { EVENT, events } from '@pkgs/observability-root-shared-ts/events';
-import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { managedInsertColumns } from '@pkgs/sync-engine-shared-ts/managed-columns';
-import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
+} from '@platform/observability-shared/correlation';
+import { EVENT, events } from '@platform/observability-shared/events';
+import { bindIdentity } from '@platform/observability-shared/identity-scope';
+import { withSpan } from '@platform/observability-shared/span';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
+import { mutationOriginLink } from '@platform/sync-engine-shared/mutation-observability';
 import type {
   ContentRules,
   MutationAuthorize,
   MutationFailure,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { MutationTxWrapper } from './mutation-lifecycle';
 import {
   type PreparedMutationInput,

@@ -1,10 +1,10 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
-import { puzzleNamespaceOf } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { useLogger } from '@platform/logger-client/solid';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
+import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzleEntity, usePuzzleInteractions } from './puzzle-play-queries';
 import { missingPuzzleMoves } from './recover-puzzle-moves';

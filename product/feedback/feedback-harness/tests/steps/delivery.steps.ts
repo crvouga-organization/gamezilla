@@ -12,8 +12,8 @@ import {
   teamReceivesAgain,
   teamStopsReceiving,
   useAnotherDevice,
-} from '@pkgs/feedback-harness-ts/feedback';
-import { DAILY_BUG_REPORT_LIMIT } from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-harness/feedback';
+import { DAILY_BUG_REPORT_LIMIT } from '@product/feedback-shared/bug-report';
 import { Given, Then, When } from './world';
 
 Given("Alice's device is offline", (w) => w.apply(connection, false));

@@ -1,8 +1,8 @@
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
   attachExampleLayout,
   createBoardHost,
-} from '@pkgs/chess-board-root-client-ts/testing/host';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@product/chess-board-client/testing/host';
 import { type Accessor, createSignal, flush, type Setter } from 'solid-js';
 import type { ExampleConfig } from './example-config';
 import {

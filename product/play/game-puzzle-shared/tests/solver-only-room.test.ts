@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import type {
+  RoomCommandPayload,
+  RoomState,
+} from '@platform/room-shared/types';
+import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import {
   ResetPuzzlePlay,
   StartPuzzlePlay,
   StepBackPuzzlePlay,
   SubmitPuzzleMove,
-} from '@libs/game-puzzle-shared-ts/play-messages';
+} from '@product/game-puzzle-shared/play-messages';
 import {
   puzzlePlayEventReducer,
   puzzlePlayInitialAttrs,
-} from '@libs/game-puzzle-shared-ts/play-reducer';
-import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
-import { createPuzzlePlayCommandRouter } from '@libs/game-puzzle-shared-ts/play-router';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import type {
-  RoomCommandPayload,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-puzzle-shared/play-reducer';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
+import { createPuzzlePlayCommandRouter } from '@product/game-puzzle-shared/play-router';
 import { SOLO_PILE_GAME as GAME } from './solver-only-game';
 
 const commands = createPuzzlePlayCommandRouter((position) =>

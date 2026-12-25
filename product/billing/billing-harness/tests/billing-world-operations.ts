@@ -1,18 +1,18 @@
-import { checkoutExecutor } from '@libs/billing-server-ts/checkout-executor';
-import {
-  confirmReturnExecutor,
-  refreshExecutor,
-} from '@libs/billing-server-ts/membership-sync-executors';
-import { BILLING_OPERATION_REJECTIONS } from '@libs/billing-shared-ts/billing-operations';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   ExecuteCtx,
   MutationExecutor,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { OperationFault } from '@pkgs/sync-engine-server-ts/operation-errors';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { OperationFault } from '@platform/sync-engine-server/operation-errors';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { checkoutExecutor } from '@product/billing-server/checkout-executor';
+import {
+  confirmReturnExecutor,
+  refreshExecutor,
+} from '@product/billing-server/membership-sync-executors';
+import { BILLING_OPERATION_REJECTIONS } from '@product/billing-shared/billing-operations';
 
 export type BillingOperationName =
   | 'checkout'

@@ -1,11 +1,8 @@
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import {
-  RADIUS_TOKENS,
-  SURFACE_TONES,
-} from '@pkgs/ui-root-shared-ts/token-names';
+import { Grid } from '@platform/ui-client/grid';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { P, Text } from '@platform/ui-client/text';
+import { RADIUS_TOKENS, SURFACE_TONES } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

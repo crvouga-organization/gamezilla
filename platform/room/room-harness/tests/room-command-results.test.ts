@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { AddOne, TakeOne } from '@pkgs/room-root-harness-ts/game-room';
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { AddOne, TakeOne } from '@platform/room-harness/game-room';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { committed, openClient, tallyEntry, welcome } from './client-rig';
 
 // regression: room-overlapping-command-results

@@ -1,4 +1,4 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 import type { EdgeFaultController, HarnessHttpFault } from './edge-faults';
 import { CAPTIVE_PORTAL_HTML } from './hostile-responses';
 import type { HarnessHttpResponse } from './http-bridge-types';

@@ -2,8 +2,8 @@ import {
   SpaceLauncher,
   type SpaceLauncherAction,
   type SpaceLauncherGame,
-} from '@pkgs/space-ui-client-ts/space-launcher';
-import { SpaceStageTemplate } from '@pkgs/space-ui-client-ts/space-stage-template';
+} from '@product/space-ui-client/space-launcher';
+import { SpaceStageTemplate } from '@product/space-ui-client/space-stage-template';
 import type { JSX } from '@solidjs/web';
 import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '../../storybook/fixtures/launcher-games';
 import {

@@ -1,16 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { sortByName } from '@pkgs/db-indexes-root-shared-ts/compare';
-import {
-  assertWithinLimit,
-  LIMITS,
-} from '@pkgs/db-indexes-root-shared-ts/limits';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { sortByName } from '@platform/db-indexes-shared/compare';
+import { assertWithinLimit, LIMITS } from '@platform/db-indexes-shared/limits';
 import {
   isOwnedName,
   ownedIndexName,
-} from '@pkgs/db-indexes-root-shared-ts/naming';
-import { parseWithNodeSqlParser } from '@pkgs/db-indexes-root-shared-ts/parse-node-sql';
+} from '@platform/db-indexes-shared/naming';
+import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-sql';
 import type {
   ActionResult,
   Candidate,
@@ -23,7 +20,7 @@ import type {
   Stmt,
   TableInfo,
   UsageInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 import { HarnessCrashError } from './crash-error';
 
 type HarnessFaultKind =

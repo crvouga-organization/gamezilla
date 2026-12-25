@@ -1,8 +1,8 @@
 import { ExportResultCode } from '@opentelemetry/core';
 import { JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HttpClient } from '@platform/http-client-shared/types';
 
 const MAX_SPAN_EXPORT_BYTES = 64 * 1024 * 1024;
 

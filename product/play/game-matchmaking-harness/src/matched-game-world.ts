@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
 import { isDeepStrictEqual } from 'node:util';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   type BoardPair,
   describeBoardAgreement,

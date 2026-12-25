@@ -1,4 +1,10 @@
-import type { PuzzleFeedMode } from '@libs/game-puzzle-shared-ts/feed-config';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Quantity } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import type { PuzzleFeedMode } from '@product/game-puzzle-shared/feed-config';
 import {
   clampPuzzleFeedAutoOffset,
   clampPuzzleFeedRating,
@@ -7,14 +13,8 @@ import {
   PUZZLE_FEED_AUTO_OFFSET_STEP,
   PUZZLE_FEED_RATING_MAX,
   PUZZLE_FEED_RATING_MIN,
-} from '@libs/game-puzzle-shared-ts/feed-config';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/game-puzzle-shared/feed-config';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

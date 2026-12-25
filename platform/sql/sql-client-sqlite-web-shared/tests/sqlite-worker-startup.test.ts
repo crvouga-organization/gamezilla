@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
-import { attachInitializingSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-startup';
-import { SQLITE_WORKER_API_CONFIG } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
+import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
+import { attachInitializingSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-startup';
+import { SQLITE_WORKER_API_CONFIG } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
 
 // regression: sqlite-worker-initialization-rejection-hides-cause
 test('an early open receives the WASM initialization error instead of timing out', async () => {

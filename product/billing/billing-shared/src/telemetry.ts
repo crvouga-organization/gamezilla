@@ -1,10 +1,10 @@
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import {
   createDomainEvent,
   telemetrySubjectId,
-} from '@libs/observability-shared-ts/domain-event';
-import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/infra-observability-shared/domain-event';
 
 export const paymentReconciledEvent = createDomainEvent(
   defineEvent({

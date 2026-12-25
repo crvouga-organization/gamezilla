@@ -1,17 +1,17 @@
-import type { Harness } from '@libs/harness-ts/create-harness';
-import type { HarnessEmulator } from '@libs/harness-ts/emulators';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { APP_SYSTEM } from '@libs/runtime-harness-ts/app-composition';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   ProductHarnessEmulatorElement,
   ProductHarnessSession,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { createProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/product-harness-log-buffer';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/test-console-shared/ports';
+import { createProductHarnessLogBuffer } from '@platform/test-console-shared/product-harness-log-buffer';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import { APP_SYSTEM } from '@product/app-shell-harness/app-composition';
+import type { Harness } from '@product/test-world-harness/create-harness';
+import type { HarnessEmulator } from '@product/test-world-harness/emulators';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
 import type { EmulatorGateway } from './emulator-gateway';
 import { bestEffortFailures } from './product-harness-best-effort';
 import {
@@ -96,7 +96,7 @@ export async function bootProductHarnessSession(
   let actorWebOrigin: string | undefined;
   if (extra.http.kind === 'localhost') {
     const { listenHarnessHttpServer } = await import(
-      '@libs/harness-ts/localhost-http'
+      '@product/test-world-harness/localhost-http'
     );
     httpListener = await listenHarnessHttpServer(harness);
   }

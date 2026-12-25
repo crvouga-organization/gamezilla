@@ -4,7 +4,7 @@ import {
   extractClipChwCrop,
   rgbBytesToClipChw,
   UICLIP_IMAGE_SIZE,
-} from '@pkgs/ui-quality-shared-ts/preprocess';
+} from '@product/ui-quality-shared/preprocess';
 
 describe('ui-quality preprocess', () => {
   test('computes square sliding windows for landscape and portrait images', () => {

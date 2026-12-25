@@ -1,14 +1,17 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { DecisionLog } from '@pkgs/harness-root-shared-ts/decisions';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import { runEvidence } from '@pkgs/harness-root-shared-ts/evidence';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import type { RunHandle } from '@pkgs/harness-root-shared-ts/run';
-import { applyRecordedAction, openRun } from '@pkgs/harness-root-shared-ts/run';
-import type { Capability } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { present } from '@platform/assert-shared/present';
+import type { DecisionLog } from '@platform/test-runtime-shared/decisions';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import { runEvidence } from '@platform/test-runtime-shared/evidence';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import type { RunHandle } from '@platform/test-runtime-shared/run';
+import {
+  applyRecordedAction,
+  openRun,
+} from '@platform/test-runtime-shared/run';
+import type { Capability } from '@platform/test-runtime-shared/runtime-types';
 import { JudgedError } from './failure';
 import {
   abstractState,

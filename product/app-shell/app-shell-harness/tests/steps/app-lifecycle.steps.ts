@@ -1,8 +1,3 @@
-import { damageDeviceData, spawnActor } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
   followNotFoundWayBack,
   leaveAppOutdated,
@@ -11,7 +6,15 @@ import {
   openAddress,
   updateApp,
   updateRequested,
-} from '@libs/runtime-harness-ts/app-lifecycle';
+} from '@product/app-shell-harness/app-lifecycle';
+import {
+  damageDeviceData,
+  spawnActor,
+} from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1_000;
 const UNKNOWN_ADDRESS = '/no-such-place';

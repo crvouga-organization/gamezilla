@@ -1,17 +1,20 @@
+import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { readLastSyncedAtMs } from '@platform/sync-engine-client/last-synced';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import type { CheckpointAction } from '@platform/test-runtime-shared/effect';
 import {
   governingRow,
   rowGrantsMembership,
-} from '@libs/billing-shared-ts/governing-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf, actorLocalSql } from '@libs/harness-ts/identity';
-import { actorIds } from '@libs/harness-ts/observations';
-import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import type { CheckpointAction } from '@pkgs/harness-root-shared-ts/effect';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { readLastSyncedAtMs } from '@pkgs/sync-engine-client-ts/last-synced';
+} from '@product/billing-shared/governing-row';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  accountIdOf,
+  actorLocalSql,
+} from '@product/test-world-harness/identity';
+import { actorIds } from '@product/test-world-harness/observations';
 import {
   BILLING_PAYER,
   BILLING_SECOND_DEVICE,

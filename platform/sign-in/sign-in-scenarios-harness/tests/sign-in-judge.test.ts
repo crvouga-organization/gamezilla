@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import type {
   Facts,
   SignInRule,
-} from '@pkgs/auth-root-harness-ts/sign-in-judge';
+} from '@platform/sign-in-harness/sign-in-judge';
 import {
   judge,
   reportPrediction,
-} from '@pkgs/auth-root-harness-ts/sign-in-judge';
+} from '@platform/sign-in-harness/sign-in-judge';
 import type {
   Act,
   Method,
   Snapshot,
-} from '@pkgs/auth-root-harness-ts/sign-in-record';
-import { NO_ACT } from '@pkgs/auth-root-harness-ts/sign-in-record';
+} from '@platform/sign-in-harness/sign-in-record';
+import { NO_ACT } from '@platform/sign-in-harness/sign-in-record';
 
 const NOTHING: Snapshot = {
   atMs: 1_700_000_000_000,

@@ -23,7 +23,7 @@ import {
 } from './turbo-ci-run';
 import { summaryProblem } from './xcode-task';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const rootManifest: { readonly workspaces: readonly string[] } = JSON.parse(
   readFileSync(join(ROOT, 'package.json'), 'utf8')
@@ -145,8 +145,8 @@ describe('verification hosts', () => {
     ]);
     expect(args.filter((arg) => arg.startsWith('--'))).toEqual([
       ...everyWorkspace,
-      '--filter=!@apps/product-client-swift',
-      '--filter=!@pkgs/ui-semantic-client-swift',
+      '--filter=!@apps/client-swift',
+      '--filter=!@product/ui-semantic-client-swift',
     ]);
   });
 
@@ -156,18 +156,18 @@ describe('verification hosts', () => {
     expect(args).toContain('test');
     expect(args).toContain('lint');
     expect(hostFilters(manifests, 'macos')).toEqual([
-      '--filter=@apps/product-client-swift',
-      '--filter=@pkgs/clock-shared-swift',
-      '--filter=@pkgs/ui-semantic-client-swift',
+      '--filter=@apps/client-swift',
+      '--filter=@platform/clock-shared-swift',
+      '--filter=@product/ui-semantic-client-swift',
     ]);
   });
 
   test('the CI gate leaves out every native package, on any runner OS', () => {
     expect(ciFilters(manifests)).toEqual([
       ...everyWorkspace,
-      '--filter=!@apps/product-client-swift',
-      '--filter=!@pkgs/clock-shared-swift',
-      '--filter=!@pkgs/ui-semantic-client-swift',
+      '--filter=!@apps/client-swift',
+      '--filter=!@platform/clock-shared-swift',
+      '--filter=!@product/ui-semantic-client-swift',
     ]);
     expect(ciVerifyArgs(manifests)).toEqual([
       ...MAIN_VERIFY_TASKS,

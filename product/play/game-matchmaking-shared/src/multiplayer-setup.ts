@@ -1,10 +1,10 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type {
   GameSetups,
   TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
 import { requireUnfinished, setupReadySides } from './game-state';
 import { multiplayerSideOf, multiplayerSides } from './multiplayer-roster';

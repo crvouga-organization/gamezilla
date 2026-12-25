@@ -4,27 +4,27 @@ import {
   givenMultiplayerRating,
   givenOpponentSearch,
   pairGameOpponents,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+} from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   opponentRetryDelays,
   retryWaitingOpponents,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-formation-retry';
+} from '@product/game-matchmaking-harness/multiplayer-formation-retry';
 import {
   shownMultiplayerLineup,
   shownMultiplayerSearch,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-presentation';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/multiplayer-presentation';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   givenGameSpace,
   openFindingAnOpponent,
   opponentSearchView,
   seekGameOpponent,
   stopSeekingOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { gameSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { actorHtml } from '@libs/harness-ts/observations';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { gameSpeed } from '@product/game-matchmaking-shared/time-control';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { actorHtml } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryTurnGame } from '../game-suite';
 

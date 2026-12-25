@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { passQuoridorTurn } from '@libs/quoridor-harness-ts/quoridor-model';
+import { passQuoridorTurn } from '@product/quoridor-harness/quoridor-model';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { quoridorBefore, setupQuoridor, viewQuoridor } from './quoridor-world';
 
 Given(

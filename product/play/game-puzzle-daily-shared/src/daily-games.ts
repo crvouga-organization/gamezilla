@@ -1,5 +1,5 @@
-import type { DailyPuzzles } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { DailyPuzzles } from '@platform/turn-game-shared/daily-puzzles';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 
 export type DailyGame = {
   readonly id: string;

@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import {
-  dailyPackPuzzle,
-  dailyPackResumes,
-} from '@libs/game-puzzle-client-ts/content-daily-puzzle';
-import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import {
   dailyPuzzleIdOf,
   utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import {
+  dailyPackPuzzle,
+  dailyPackResumes,
+} from '@product/game-puzzle-client/content-daily-puzzle';
+import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import { present } from './present-value';
 
 const MIDNIGHT = Date.UTC(2026, 11, 20);

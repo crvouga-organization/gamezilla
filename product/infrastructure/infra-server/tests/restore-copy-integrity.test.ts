@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
-import { copyIntegrityProblems } from '@libs/infra-server-ts/restore-copy-integrity';
+import { copyIntegrityProblems } from '@product/infra-server/restore-copy-integrity';
 
 async function checkCopy(input: {
   readonly positionOwner: string;

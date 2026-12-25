@@ -6,9 +6,9 @@ import {
   items,
   text,
   texts,
-} from '@pkgs/outbox-formal-harness-ts/formal-json';
-import { TLA_DIR } from '@pkgs/outbox-formal-harness-ts/paths';
-import { runTlc } from '@pkgs/outbox-formal-harness-ts/tlc';
+} from '@platform/outbox-formal-harness/formal-json';
+import { TLA_DIR } from '@platform/outbox-formal-harness/paths';
+import { runTlc } from '@platform/outbox-formal-harness/tlc';
 
 const manifestJson: unknown = JSON.parse(
   readFileSync(join(TLA_DIR, 'manifest.json'), 'utf8')

@@ -1,5 +1,5 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { storedText } from '@product/moderation-shared/user-written';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { RenameSpaceModalView } from './rename-space-modal-view';

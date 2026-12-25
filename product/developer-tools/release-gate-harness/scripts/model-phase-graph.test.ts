@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { jsonField, jsonRecordField } from '@libs/tools-harness-ts/json-fields';
+import {
+  jsonField,
+  jsonRecordField,
+} from '@platform/workspace-cli-harness/json-fields';
 import { packageDirs, readManifest } from './spec-manifests';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 // regression: split-model-phases-missing-gate
 // regression: game-session-induction-task-exceeds-capacity

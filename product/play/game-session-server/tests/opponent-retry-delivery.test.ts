@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   matchmakingOwners,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-sql-shared/tables';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { scheduleFormationRetry } from '@product/game-matchmaking-shared/formation-retry';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const STUB_RULES: GameRules = {
   id: 'stub-turn',

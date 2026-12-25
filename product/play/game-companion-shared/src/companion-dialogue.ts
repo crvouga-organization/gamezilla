@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   createHistory,
   type DialogueHistory,
@@ -6,13 +6,13 @@ import {
   type ResponseRule,
   recordResponse,
   selectResponse,
-} from '@pkgs/dialogue-root-shared-ts/response-rules';
+} from '@platform/response-rules-shared/response-rules';
 import {
   companionRecordings,
   companionScript,
   type ResponseGroup,
-} from '@pkgs/tts-root-shared-ts/companion-script';
-import { normalizeTextForTts } from '@pkgs/tts-root-shared-ts/normalize-text-for-tts';
+} from '@platform/tts-shared/companion-script';
+import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
 import { responseRules } from './response-rules';
 
 type Rule = ResponseRule<ResponseGroup>;

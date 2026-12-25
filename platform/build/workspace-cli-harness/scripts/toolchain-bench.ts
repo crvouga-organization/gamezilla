@@ -3,7 +3,7 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { isNumber, isRecord, parseJson, recordOf } from './json-narrow';
 import { BENCH_CASES, type BenchCase } from './toolchain-bench-cases';
 import {
@@ -15,7 +15,7 @@ import {
   throughputPerMinute,
 } from './toolchain-bench-stats';
 
-const REPO_ROOT = resolve(import.meta.dirname, '../../..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 const BUDGETS_PATH = join(import.meta.dirname, '../toolchain-budgets.json');
 const CLOCK_TICKS_PER_SECOND = 100;
 const PAGE_BYTES = 4096;

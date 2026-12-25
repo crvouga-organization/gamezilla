@@ -7,13 +7,13 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/game-session-harness-ts#src",
-        "@libs/word-tiles-client-ts#src",
-        "@libs/word-tiles-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/turn-game-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/game-session-harness#src",
+        "@product/word-tiles-client#src",
+        "@product/word-tiles-shared#src"
       ]
     }
   }

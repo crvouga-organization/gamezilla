@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   defineOutboxConsumer,
   defineOutboxPassOn,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { defineRoom } from '@pkgs/room-root-shared-ts/module';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { defineRoom } from '@platform/room-shared/module';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { RoomState } from '@platform/room-shared/types';
+import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { CommandServerParts, Reply } from '../src/command-server';
 import { consumersFrom } from '../src/command-server';
 import { serverDatabases } from '../src/server-database';

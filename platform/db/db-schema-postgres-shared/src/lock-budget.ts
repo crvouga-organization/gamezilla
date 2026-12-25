@@ -1,6 +1,6 @@
-import type { BackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
-import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
-import type { DriftError } from '@pkgs/db-schema-root-shared-ts/types';
+import type { BackfillExpression } from '@platform/db-schema-shared/backfill-expression';
+import type { ServerOperation } from '@platform/db-schema-shared/operations';
+import type { DriftError } from '@platform/db-schema-shared/types';
 
 export const MAX_LOCKED_REWRITE_ROWS = 10_000;
 export const BACKFILL_BATCH_ROWS = 1_000;

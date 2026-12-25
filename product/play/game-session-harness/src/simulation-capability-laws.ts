@@ -1,9 +1,9 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   GameRecordMetadata,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';

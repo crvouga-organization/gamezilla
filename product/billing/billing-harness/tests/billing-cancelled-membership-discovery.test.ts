@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   DELIVER_EVERY_NOTIFICATION,
   SUPPRESS_EVERY_NOTIFICATION,
-} from '@pkgs/harness-root-shared-ts/notification-policy';
+} from '@platform/test-runtime-shared/notification-policy';
 import { settledOutcome } from './billing-convergence-outcome';
 import type { BillingStep } from './billing-convergence-steps';
 

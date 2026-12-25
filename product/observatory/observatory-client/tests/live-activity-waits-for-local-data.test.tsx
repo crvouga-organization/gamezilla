@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useLiveActivity } from '@libs/observatory-client-ts/use-live-activity';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { useLiveActivity } from '@product/observatory-client/use-live-activity';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

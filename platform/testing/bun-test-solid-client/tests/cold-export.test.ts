@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 test('the public render entrypoint resolves without workspace aliases or a warm module cache', () => {
   // regression: isolated-solid-self-export
@@ -23,7 +23,7 @@ test('the public render entrypoint resolves without workspace aliases or a warm 
     writeFileSync(join(root, 'src/render.tsx'), 'export {};');
     expect(
       Bun.resolveSync(
-        '@pkgs/bun-test-solid-client-ts/render',
+        '@platform/bun-test-solid-client/render',
         join(root, 'tests')
       )
     ).toBe(join(root, 'src/render.tsx'));

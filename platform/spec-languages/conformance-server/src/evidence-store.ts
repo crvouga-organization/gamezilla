@@ -12,15 +12,15 @@ import { join } from 'node:path';
 import type {
   EvidenceRecord,
   Obligation,
-} from '@pkgs/conformance-shared-ts/evidence';
+} from '@platform/conformance-shared/evidence';
 import {
   evidenceKey,
   isEvidenceRecord,
   sha256,
-} from '@pkgs/conformance-shared-ts/evidence';
-import type { VariantRequirements } from '@pkgs/conformance-shared-ts/variants';
-import { isVariantRequirements } from '@pkgs/conformance-shared-ts/variants';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+} from '@platform/conformance-shared/evidence';
+import type { VariantRequirements } from '@platform/conformance-shared/variants';
+import { isVariantRequirements } from '@platform/conformance-shared/variants';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 
 export function evidenceDir(reportDir: string): string {
   return join(reportDir, 'evidence');

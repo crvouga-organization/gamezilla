@@ -1,4 +1,4 @@
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
 import type { JourneyWorld } from './journey-types';
 

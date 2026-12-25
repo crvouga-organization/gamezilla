@@ -1,13 +1,13 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   CollectionContext,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Transfer } from '@platform/ui-semantic-client/semantic-field';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

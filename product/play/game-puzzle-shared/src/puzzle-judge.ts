@@ -1,5 +1,5 @@
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { PuzzleGame } from './puzzle-setup';
 import { canonicalAction, playPuzzleAction } from './puzzle-setup';
 

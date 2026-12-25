@@ -1,16 +1,16 @@
-import { contentDraftProof } from '@libs/game-puzzle-shared-ts/content-proof';
-import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
+import { contentDraftProof } from '@product/game-puzzle-shared/content-proof';
+import { ContentPreview } from '@product/puzzle-draft-client/content-preview';
 import {
   useContentGame,
   useContentPlace,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import {
   type BuilderInput,
   useContentAuthorWorkspace,
-} from '@libs/puzzle-draft-client-ts/use-content-author-workspace';
-import { useContentAuthorPublication } from '@libs/puzzle-publication-client-ts/author-publication';
-import { BuilderWorkspace } from '@libs/puzzle-workspace-client-ts/builder-workspace';
+} from '@product/puzzle-draft-client/use-content-author-workspace';
+import { useContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
+import { BuilderWorkspace } from '@product/puzzle-workspace-client/builder-workspace';
 import { createMemo, createSignal } from 'solid-js';
 import { ContentAuthorStage } from './content-author-stage';
 import {

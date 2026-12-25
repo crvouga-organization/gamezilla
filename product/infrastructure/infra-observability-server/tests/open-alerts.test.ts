@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
-import { encodeLogBlock } from '@libs/observability-server-ts/alert-work-items-render';
+import type { WorkItemsDocument } from '@product/infra-observability-server/alert-work-items';
+import { encodeLogBlock } from '@product/infra-observability-server/alert-work-items-render';
 import type {
   GhPort,
   HealthRun,
-} from '@libs/observability-server-ts/open-alerts';
+} from '@product/infra-observability-server/open-alerts';
 import {
   failingScenarios,
   findOpenAlerts,
@@ -12,7 +12,7 @@ import {
   formatAge,
   openAlertsJson,
   renderOpenAlerts,
-} from '@libs/observability-server-ts/open-alerts';
+} from '@product/infra-observability-server/open-alerts';
 import { requiredValue } from './required-value';
 
 const NOW = Date.parse('2026-11-09T12:00:00Z');
@@ -34,7 +34,7 @@ function item(environment: string) {
     environment,
     slo: 'the-app-serves-people',
     title: 'The app serves people',
-    specUri: 'specs/app-shell/request-success.openslo.yaml',
+    specUri: 'product/app-shell/specs/request-success.openslo.yaml',
     whatIsBroken: `In ${environment}, it is broken.`,
     owner: 'runtime',
     runbook: 'https://example.test/runbook',
@@ -140,9 +140,9 @@ const RUNS: readonly FakeRun[] = [
         conclusion: 'failure',
         url: 'https://github.com/o/r/actions/runs/2/job/22',
         log: [
-          'health:prd\thealth:prd\t2026-11-09T09:20:00Z (pass) specs/app-shell/reaching-the-app.feature > People reach the app [12.00ms]',
-          'health:prd\thealth:prd\t2026-11-09T09:20:01Z (fail) specs/journeys/critical-journeys.feature > A person plays a game [5003.12ms]',
-          'health:prd\thealth:prd\t2026-11-09T09:20:02Z (fail) specs/spaces/live-updates.feature > Changes reach everyone',
+          'health:prd\thealth:prd\t2026-11-09T09:20:00Z (pass) product/app-shell/specs/reaching-the-app.feature > People reach the app [12.00ms]',
+          'health:prd\thealth:prd\t2026-11-09T09:20:01Z (fail) product/journeys/specs/critical-journeys.feature > A person plays a game [5003.12ms]',
+          'health:prd\thealth:prd\t2026-11-09T09:20:02Z (fail) product/spaces/specs/live-updates.feature > Changes reach everyone',
         ].join('\n'),
       },
       { databaseId: 23, name: 'health:dev', conclusion: 'success', url: 'u23' },
@@ -201,8 +201,8 @@ describe('bun alerts', () => {
         conclusion: 'failure',
         url: 'https://github.com/o/r/actions/runs/2/job/22',
         scenarios: [
-          'specs/journeys/critical-journeys.feature > A person plays a game',
-          'specs/spaces/live-updates.feature > Changes reach everyone',
+          'product/journeys/specs/critical-journeys.feature > A person plays a game',
+          'product/spaces/specs/live-updates.feature > Changes reach everyone',
         ],
       },
     ]);
@@ -238,7 +238,7 @@ describe('bun alerts: environments and failed jobs', () => {
             name: 'health:objectives',
             conclusion: 'failure',
             url: 'u51',
-            log: `x ${encodeLogBlock(empty)}\nx (fail) specs/app-shell/availability.openslo.yaml > measures every indicator its objectives use`,
+            log: `x ${encodeLogBlock(empty)}\nx (fail) product/app-shell/specs/availability.openslo.yaml > measures every indicator its objectives use`,
           },
         ],
       },
@@ -249,7 +249,7 @@ describe('bun alerts: environments and failed jobs', () => {
       [
         'health:objectives',
         [
-          'specs/app-shell/availability.openslo.yaml > measures every indicator its objectives use',
+          'product/app-shell/specs/availability.openslo.yaml > measures every indicator its objectives use',
         ],
       ],
     ]);

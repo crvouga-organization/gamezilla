@@ -1,7 +1,7 @@
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
-import { chessPuzzlesClient } from '@libs/chess-puzzle-client-ts/chess-puzzles-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { chessPuzzlesClient } from '@product/chess-puzzle-client/chess-puzzles-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
 import { chessPresentation, loadChessBoard } from './chess-game-presentation';
 import { chessLesson } from './chess-lesson';
 import { chessSettings } from './chess-settings';

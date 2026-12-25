@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
 import { render } from '@solidjs/testing-library';
 
 function stageWidth(element: HTMLElement, natural: number): number {

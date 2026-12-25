@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { AlertRule } from '@libs/observability-server-ts/alert-rule';
-import { alertRules } from '@libs/observability-server-ts/alert-rules';
+import { alertedObjective } from '@platform/openslo-shared/alert-policy';
+import { renderAlertDocuments } from '@platform/openslo-shared/alert-yaml';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import type { AlertRule } from '@product/infra-observability-server/alert-rule';
+import { alertRules } from '@product/infra-observability-server/alert-rules';
 import {
   budgetSpentRules,
   failureCountRules,
-} from '@libs/observability-server-ts/companion-alerts';
+} from '@product/infra-observability-server/companion-alerts';
 import {
   ALERTS_SOURCE_PREFIX,
   metricBackedSlos,
@@ -13,17 +16,15 @@ import {
   sloAlertBundle,
   tierOf,
   tiersFor,
-} from '@libs/observability-server-ts/slo-alerts';
-import { ruleIssues } from '@libs/observability-server-ts/slo-checks';
-import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
-import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
-import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
+} from '@product/infra-observability-server/slo-alerts';
+import { ruleIssues } from '@product/infra-observability-server/slo-checks';
 import { requiredValue } from './required-value';
 import { objectiveFiles, readRepoFile } from './specs';
 
 const POLICIES_FILE =
-  'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
-const FIX = 'bun run libs/observability-server-ts/scripts/slo-generate.ts';
+  'product/infrastructure/infra-observability-server/slo-alert-policies.openslo.yaml';
+const FIX =
+  'bun run product/infrastructure/infra-observability-server/scripts/slo-generate.ts';
 
 const ALL_DOCS = objectiveFiles().map((file) => file.doc);
 const ALL_SLOS = metricBackedSlos(ALL_DOCS);

@@ -1,26 +1,26 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { Resume } from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  Application,
+  Navigation,
+} from '@platform/ui-semantic-client/semantic-page';
+import {
+  NavigationSession,
+  TaskContext,
+} from '@platform/ui-semantic-client/testing';
 import {
   SpaceDockPlace,
   SpaceDockReservationProvider,
   useReportLiveSpaces,
-} from '@libs/spaces-client-ts/space-dock-reservation';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import {
-  Application,
-  Navigation,
-} from '@pkgs/ui-semantic-client-ts/semantic-page';
-import {
-  NavigationSession,
-  TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/space-dock-reservation';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

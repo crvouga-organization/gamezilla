@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { mkdir, mkdtemp, readdir, rmdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readObjectBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readObjectBytes } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   diskCheckpoint,
   startEmulatesPostgres,
-} from '@pkgs/postgres-emulates-server-ts/start';
+} from '@platform/postgres-emulates-server/start';
 import { SQL } from 'bun';
 
 test('only a missing checkpoint starts empty, a directory at the snapshot path prevents startup', async () => {

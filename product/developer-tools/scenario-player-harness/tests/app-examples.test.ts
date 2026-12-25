@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import { featureExamples } from '@platform/gherkin-server/bun-test';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
 import {
   commandName,
   EXAMPLE_SETUP,
   exampleId,
-} from '@libs/harness-ts/feature-targets';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { featureExamples } from '@pkgs/gherkin-server-ts/bun-test';
+} from '@product/test-world-harness/feature-targets';
 import { playReplays } from '../src/play-replays';
 import { withScratchFolder } from '../src/scratch-folder';
 
-const featureUri = 'specs/app-shell/app-shell.feature';
-const PACKAGE = '@libs/runtime-harness-ts';
+const featureUri = 'product/app-shell/specs/app-shell.feature';
+const PACKAGE = '@product/app-shell-harness';
 const { ctx, steps } = present(
   featureExamples(readFileSync(join(REPOSITORY, featureUri), 'utf8'), {
     packageName: PACKAGE,

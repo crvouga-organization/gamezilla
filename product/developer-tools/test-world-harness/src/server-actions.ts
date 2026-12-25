@@ -1,4 +1,4 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { ProductHarness } from './harness';
 import { caps, clientIds, serverIds } from './observations';
 

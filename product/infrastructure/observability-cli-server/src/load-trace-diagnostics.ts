@@ -1,11 +1,11 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
 import {
   allOf,
   attributeMatches,
   named,
   slowerThan,
-} from '@pkgs/observability-root-shared-ts/span-filter';
+} from '@platform/observability-shared/span-filter';
 import { safeName, secondsBefore } from './production-diagnostics';
 
 const sampleLimit = 5;

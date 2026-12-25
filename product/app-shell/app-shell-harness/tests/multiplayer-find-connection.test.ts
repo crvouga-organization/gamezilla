@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
-import { tapFindOpponent } from '@libs/runtime-harness-ts/multiplayer-journey';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey';
 
 // regression: multiplayer-find-before-screen-mount
 test('Find observes connection readiness after the multiplayer screen mounts', async () => {

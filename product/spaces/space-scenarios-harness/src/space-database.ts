@@ -1,10 +1,10 @@
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { HarnessSqliteBundle } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
-import { openHarnessSqliteServer } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import sql from '@platform/sql-shared/sql';
+import type { HarnessSqliteBundle } from '@platform/sync-engine-harness/open-harness-sqlite';
+import { openHarnessSqliteServer } from '@platform/sync-engine-harness/open-harness-sqlite';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { uniqueTables } from '@product/permissions-shared/world';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
 
 export type SpaceDatabase = HarnessSqliteBundle['sqlClient'];
 

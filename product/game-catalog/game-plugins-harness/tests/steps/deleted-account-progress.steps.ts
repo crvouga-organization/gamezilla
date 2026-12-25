@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { proveAccount } from '@libs/account-privacy-harness-ts/privacy-actions';
+import { proveAccount } from '@product/account-privacy-harness/privacy-actions';
 import {
   closePuzzleFeedSettings,
   openPuzzleFeedSettings,
   raisePuzzleFeedCustomTarget,
   readFeedTargetLabel,
   setPuzzleFeedMode,
-} from '@libs/game-session-harness-ts/puzzle-feed';
-import { PUZZLE_RATING_SCALE } from '@libs/game-session-harness-ts/puzzle-fixtures';
-import { solveKnownPuzzle } from '@libs/game-session-harness-ts/puzzle-moves';
-import { seedPuzzleRating } from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-feed';
+import { PUZZLE_RATING_SCALE } from '@product/game-session-harness/puzzle-fixtures';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import { seedPuzzleRating } from '@product/game-session-harness/puzzle-pool';
 import {
   isGameLogEmpty,
   leaveGamePuzzleStats,
@@ -17,19 +17,19 @@ import {
   readStatsPuzzleRating,
   readStatsRatingLabel,
   showGamePuzzleStats,
-} from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { Given, Then } from '@libs/harness-ts/define';
-import { localAccountIdOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { deviceShowsSignedIn } from '@libs/harness-ts/sign-in-state-reads';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-stats-records';
+import { Given, Then } from '@product/test-world-harness/define';
+import { localAccountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import { deviceShowsSignedIn } from '@product/test-world-harness/sign-in-state-reads';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   recall,
   remember,
   signedInAccountKey,
-} from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/spec-world';
 import {
   enterPuzzles,
   focusStats,

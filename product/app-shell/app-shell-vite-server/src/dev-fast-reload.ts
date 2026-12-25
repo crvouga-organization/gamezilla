@@ -9,7 +9,7 @@ import {
   readWorkspaces,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const INLINE_SOURCEMAP_MARKER = '//# sourceMappingURL=data:';

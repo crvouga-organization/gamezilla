@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
+import { puzzleCommentary } from '@product/chess-puzzle-shared/puzzle-commentary';
 import { Chess } from 'chess.js';
 
 // regression: puzzle-drop-diagnosis-work

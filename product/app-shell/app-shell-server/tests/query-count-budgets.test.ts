@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
-import { APP_QUERIES } from '@libs/runtime-shared-ts/app-queries';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { extractAppWorkload } from '@product/app-shell-server/app-workload';
+import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 
 const MAX_STATEMENTS_ANY_QUERY = 9;
 

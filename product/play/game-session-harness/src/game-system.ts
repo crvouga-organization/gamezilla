@@ -1,52 +1,52 @@
-import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@libs/account-privacy-harness-ts/account-privacy-harness-slice';
-import { BILLING_HARNESS_SLICE } from '@libs/billing-harness-ts/billing-harness-slice';
-import { FRIENDS_HARNESS_SLICE } from '@libs/friends-harness-ts/friends-harness-slice';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
-import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
-import { MATCHED_GAME_HARNESS_ACTIONS } from '@libs/game-matchmaking-harness-ts/matched-game-actions';
-import {
-  registerKnownDeals,
-  registerKnownSetups,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-setups';
-import {
-  stopScenarioSearches,
-  withOpponentSearchCleanup,
-} from '@libs/game-matchmaking-harness-ts/opponent-search-cleanup';
-import { OPPONENT_SEEKING_ACTIONS } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { createPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
-import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
-import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
-import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
-import { seedStarterContent } from '@libs/game-puzzle-shared-ts/starter-content';
-import {
-  gamePuzzleSubs,
-  type PuzzleGameOffering,
-} from '@libs/game-puzzle-shared-ts/sub';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import type { PuzzleGameDefinition } from '@libs/game-session-shared-ts/game-definition';
-import { createGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { NOTIFICATIONS_HARNESS_SLICE } from '@libs/notifications-harness-ts/notifications-harness-slice';
-import {
-  ADMINISTRATION_PATH,
-  PUZZLE_CATALOGUE_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
-import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-slice';
-import { SEARCH_HARNESS_SLICE } from '@libs/search-harness-ts/search-harness-slice';
-import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
 import {
   createTurnGames,
   prepareTurnGames,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/account-privacy-harness-slice';
+import { BILLING_HARNESS_SLICE } from '@product/billing-harness/billing-harness-slice';
+import { FRIENDS_HARNESS_SLICE } from '@product/friends-harness/friends-harness-slice';
+import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
+import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import { MATCHED_GAME_HARNESS_ACTIONS } from '@product/game-matchmaking-harness/matched-game-actions';
+import {
+  registerKnownDeals,
+  registerKnownSetups,
+} from '@product/game-matchmaking-harness/multiplayer-setups';
+import {
+  stopScenarioSearches,
+  withOpponentSearchCleanup,
+} from '@product/game-matchmaking-harness/opponent-search-cleanup';
+import { OPPONENT_SEEKING_ACTIONS } from '@product/game-matchmaking-harness/opponent-seeking';
+import type { GameClientRegistration } from '@product/game-menu-client/game-client';
+import { createPuzzleCatalogueClient } from '@product/game-puzzle-client/puzzle-catalogue-client';
+import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
+import { GAME_PUZZLE_SERVER } from '@product/game-puzzle-shared/puzzle-sub-server';
+import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
+import {
+  gamePuzzleSubs,
+  type PuzzleGameOffering,
+} from '@product/game-puzzle-shared/sub';
+import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import type { PuzzleGameDefinition } from '@product/game-session-shared/game-definition';
+import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
+import {
+  ADMINISTRATION_PATH,
+  PUZZLE_CATALOGUE_PATH,
+} from '@product/observatory-shared/observatory-routes';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
+import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
+import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
+import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 import { GAME_SESSION_HARNESS_ACTIONS } from './game-session-actions';
 import { gameSessionBotRoomNode } from './game-session-bots';
 import type { HarnessGame } from './harness-game';

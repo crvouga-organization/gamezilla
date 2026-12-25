@@ -1,5 +1,5 @@
-import { puzzleLinkPath } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { puzzleLinkPath } from '@product/game-puzzle-shared/puzzle-link';
 import type { Accessor } from 'solid-js';
 import type { PuzzleShareModel } from './puzzle-play-screen-model';
 import { useShareOut } from './use-share-out';

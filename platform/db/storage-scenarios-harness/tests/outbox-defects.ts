@@ -1,10 +1,10 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { OUTBOX_TARGET, outboxTarget } from '../src/outbox-target';
 import type { OutboxParts } from '../src/outbox-world';
 

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import {
   SpaceDeviceControlChanged,
   SpaceDeviceRosterChanged,
-} from '@libs/spaces-device-shared-ts/space-device-state';
+} from '@product/spaces-device-shared/space-device-state';
 import { raceStep, simulationOptions } from './reference-simulation';
 import {
   parseRaceInput,

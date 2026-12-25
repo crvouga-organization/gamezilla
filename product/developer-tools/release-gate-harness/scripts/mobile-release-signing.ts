@@ -8,9 +8,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { command } from '@platform/os-server/setup-command';
+import { SetupError } from '@platform/os-server/tool-form';
 import type { AppleClient } from './mobile-release-asc-check';
 import type { Project } from './mobile-release-setup-io';
 

@@ -7,9 +7,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import { REPOSITORY } from '@product/scenario-catalog-harness/catalog-files';
+import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { playerEnvironment, requestedPath } from './plain-environment';
 
 export type Player = {

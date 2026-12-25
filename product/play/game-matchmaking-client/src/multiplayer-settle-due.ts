@@ -1,6 +1,6 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { turnDueMs } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { turnDueMs } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 
 function unrecordedLiveResult(
   shown: MultiplayerGame | null,

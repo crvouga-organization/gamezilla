@@ -1,8 +1,8 @@
-import type { ExternalEventHandlerDeclaration } from '@libs/sub-shared-ts/server';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { processExternalEvents } from '@pkgs/sync-engine-server-ts/external-events';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { processExternalEvents } from '@platform/sync-engine-server/external-events';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { ExternalEventHandlerDeclaration } from '@product/app-module-shared/server';
 
 export type ExternalEventHost = {
   readonly drain: (db: SqlClient) => Promise<number>;

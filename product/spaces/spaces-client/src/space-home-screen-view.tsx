@@ -1,13 +1,13 @@
-import type { GameClientAction } from '@libs/spaces-shared-ts/game';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   type AvailableGame,
   Gather,
   type SpacePerson,
   type SpaceViewerCan,
-} from '@pkgs/space-ui-client-ts/visit';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/space-ui-client/visit';
+import type { GameClientAction } from '@product/spaces-shared/game';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

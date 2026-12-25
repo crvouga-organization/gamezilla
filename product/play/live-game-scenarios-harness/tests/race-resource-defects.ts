@@ -1,6 +1,6 @@
-import type { RaceRoomModule } from '@libs/game-session-harness-ts/live-network-system';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { Timers } from '@platform/clock-shared/types';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { RaceRoomModule } from '@product/game-session-harness/live-network-system';
 import { RACE_PLAYERS } from '../src/race-record';
 import { LIVE_GAMES_TARGET, raceTarget } from '../src/race-target';
 import type { RaceParts } from '../src/race-world';

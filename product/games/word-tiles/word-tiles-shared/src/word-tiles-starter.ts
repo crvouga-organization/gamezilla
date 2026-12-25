@@ -1,4 +1,4 @@
-import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
 import { parseCell } from './word-tiles-board';
 import { DEFAULT_LEXICON_KEY } from './word-tiles-lexicon';
 import { EMPTY_BOARD } from './word-tiles-position';

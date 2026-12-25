@@ -1,15 +1,15 @@
-import { APP_QUERIES } from '@libs/runtime-shared-ts/app-queries';
-import { flattenSubs } from '@libs/sub-shared-ts/flatten';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import {
   assertRunnersMatchContracts,
   type ExternalReads,
   resultRunnerRegistry,
-} from '@pkgs/sync-engine-results-shared-ts/result-runner';
+} from '@platform/sync-engine-results-shared/result-runner';
 import {
   extractWorkload,
   type WorkloadRunners,
-} from '@pkgs/sync-engine-shared-ts/extract-workload';
+} from '@platform/sync-engine-shared/extract-workload';
+import { flattenSubs } from '@product/app-module-shared/flatten';
+import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 import { appSubServers } from './app-sub-servers';
 
 function unavailable(): never {

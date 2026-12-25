@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   MODULE_REFRESH_TIMEOUT_MS,
   refreshStartupModules,
   startupModuleUrls,
-} from '@libs/app-root-client-ts/refresh-startup-modules';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/app-root-client/refresh-startup-modules';
 
 afterEach(() => {
   document.head.replaceChildren();

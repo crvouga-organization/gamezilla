@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { SokobanEditor } from '@libs/sokoban-client-ts/sokoban-editor';
-import { SokobanPlayerView as SokobanPlayer } from '@libs/sokoban-client-ts/sokoban-player';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { SokobanEditor } from '@product/sokoban-client/sokoban-editor';
+import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
 import {
   DENSE_MAXIMUM_BOARD,
   MAXIMUM_BOARD,
   TWO_CRATES,
-} from '@libs/sokoban-client-ts/sokoban-player.example';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/sokoban-client/sokoban-player.example';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

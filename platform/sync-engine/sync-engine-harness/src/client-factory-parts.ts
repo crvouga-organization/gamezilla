@@ -1,33 +1,33 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { awaitMutationVerdict } from '@pkgs/sync-engine-client-ts/mutation-status';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { unsafe } from '@platform/sql-shared/sql';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { awaitMutationVerdict } from '@platform/sync-engine-client/mutation-status';
 import {
   HARNESS_QUERY_RECONCILE_INTERVAL_MS,
   QUERY_RECONCILE_INTERVAL_MS,
-} from '@pkgs/sync-engine-client-ts/subscription-runtime';
+} from '@platform/sync-engine-client/subscription-runtime';
 import type {
   CreateLocalSyncEngineOptions,
   SyncEngine,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/sync-engine-client/sync-engine-port';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type {
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/queries-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type {
   HarnessPushChannels,

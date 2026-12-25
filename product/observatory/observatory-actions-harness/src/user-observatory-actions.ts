@@ -1,21 +1,24 @@
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import {
+  liveWatchPath,
+  OBSERVATORY_PATH,
+} from '@product/observatory-shared/observatory-routes';
 import {
   actorUi,
   ensureActor,
   pollUntil,
   scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { runScopedUsername } from '@libs/harness-ts/run-scope';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
+} from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
-  liveWatchPath,
-  OBSERVATORY_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+  actorEmail,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
+import { runScopedUsername } from '@product/test-world-harness/run-scope';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 const ONLINE_MS = 15_000;
 

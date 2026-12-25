@@ -1,19 +1,19 @@
-import { cardsPerPass, scoreLimit } from '@libs/hearts-shared-ts/hearts-limits';
-import {
-  decodeHearts,
-  passDirection,
-  positionRules,
-  seatOfSide,
-} from '@libs/hearts-shared-ts/hearts-position';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   boardOnly,
   fixedPlayers,
   type GameFrame,
   standingsByScore,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-frame';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import { cardsPerPass, scoreLimit } from '@product/hearts-shared/hearts-limits';
+import {
+  decodeHearts,
+  passDirection,
+  positionRules,
+  seatOfSide,
+} from '@product/hearts-shared/hearts-position';
 import type { JSX } from '@solidjs/web';
 import { passHeading } from './hearts-copy';
 import { tableCenter } from './hearts-table-view';

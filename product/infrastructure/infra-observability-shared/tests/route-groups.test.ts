@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   DEFAULT_ROUTE_GROUP,
   explicitRouteGroup,
@@ -7,8 +8,7 @@ import {
   ROUTE_GROUPS,
   ROUTE_RULES,
   routeGroupOf,
-} from '@libs/observability-shared-ts/route-groups';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/infra-observability-shared/route-groups';
 import fc from 'fast-check';
 
 const peopleGroups: readonly string[] = PEOPLE_ROUTE_GROUPS;

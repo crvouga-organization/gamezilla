@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   AUTH_EMAIL_LINK_FAILED_ERROR,
   AUTH_EMAIL_LINK_INVALID_ADDRESS_ERROR,
   AUTH_EMAIL_LINK_THROTTLED_ERROR,
   AUTH_EMAIL_LINK_UNAVAILABLE_ERROR,
-} from '@pkgs/auth-inhouse-client-ts/email-link-auth-client';
-import { createBearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@platform/sign-in-inhouse-client/email-link-auth-client';
+import { createBearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 
 const BASE_URL = 'https://api.test';
 const CALLBACK = 'https://app.test/sso-callback';

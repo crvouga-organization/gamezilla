@@ -1,21 +1,21 @@
-import { BILLING_OPERATION_REJECTIONS } from '@libs/billing-shared-ts/billing-operations';
-import type {
-  BillingNotify,
-  BillingRouteDeps,
-} from '@libs/billing-shared-ts/billing-route-deps';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   ExecuteCtx,
   OperationHandle,
   StepEffect,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
+} from '@platform/sync-engine-results-shared/mutation-executor';
 import {
   OperationFault,
   rejectOperation,
-} from '@pkgs/sync-engine-server-ts/operation-errors';
+} from '@platform/sync-engine-server/operation-errors';
+import { BILLING_OPERATION_REJECTIONS } from '@product/billing-shared/billing-operations';
+import type {
+  BillingNotify,
+  BillingRouteDeps,
+} from '@product/billing-shared/billing-route-deps';
 import * as z from 'zod';
 
 export type BillingServices = {

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import * as z from 'zod';
 import type { LabelSpec } from './finding-labels';
 import { LABELS } from './finding-labels';

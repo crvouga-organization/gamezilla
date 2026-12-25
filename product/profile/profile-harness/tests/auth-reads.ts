@@ -1,4 +1,4 @@
-import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
 
 import type { openHarness } from './open-profile-harness';
 

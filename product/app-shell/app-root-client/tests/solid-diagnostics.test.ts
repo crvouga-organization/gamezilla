@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { OBSERVE } from 'solid-js';
 
 test.each([

@@ -1,10 +1,10 @@
-import { spawnActor } from '@libs/harness-ts/actions';
-import { Then, When } from '@libs/harness-ts/define';
-import { playerIdentityOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { onScreen, tabsVisible } from '@libs/harness-ts/ui-reads';
-import { playProductRoute } from '@libs/runtime-harness-ts/product-journey-driver';
+import { playProductRoute } from '@product/app-shell-harness/product-journey-driver';
+import { spawnActor } from '@product/test-world-harness/actions';
+import { Then, When } from '@product/test-world-harness/define';
+import { playerIdentityOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import { onScreen, tabsVisible } from '@product/test-world-harness/ui-reads';
 import { openSettingsAs } from '../keyboard-actions';
 
 const SETTINGS = 'more';

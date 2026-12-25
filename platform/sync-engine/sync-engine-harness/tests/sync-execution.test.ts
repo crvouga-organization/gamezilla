@@ -1,32 +1,32 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { SyncWorld } from '@pkgs/sync-engine-harness-ts/sync-writes';
-import { SYNC, SYNC_TARGET } from '@pkgs/sync-engine-harness-ts/system';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
+import sql from '@platform/sql-shared/sql';
+import type { SyncWorld } from '@platform/sync-engine-harness/sync-writes';
+import { SYNC, SYNC_TARGET } from '@platform/sync-engine-harness/system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import './steps/index';
 import { syncLifecycle, useSyncWorld } from './steps/world';
 
-const FEATURE = 'specs/sync-engine/note-writing.feature';
+const FEATURE = 'platform/sync-engine/specs/note-writing.feature';
 const STORY = "A new note shows at once on its writer's device";
 const GARBLED = 'A garbled live update never shows a note without its text';
 
@@ -35,7 +35,7 @@ function examples(source: string, featureUri = FEATURE) {
   runFeature(
     source,
     {
-      packageName: '@pkgs/sync-engine-harness-ts',
+      packageName: '@platform/sync-engine-harness',
       featureUri,
       tags: '',
     },
@@ -45,11 +45,11 @@ function examples(source: string, featureUri = FEATURE) {
 }
 
 const readFeature = (path: string) =>
-  Bun.file(new URL(`../../../${path}`, import.meta.url)).text();
+  Bun.file(new URL(`../../../../${path}`, import.meta.url)).text();
 const source = await readFeature(FEATURE);
 const story = examples(source);
-const OFFLINE = 'specs/sync-engine/notes-offline.feature';
-const MEMBERSHIP = 'specs/sync-engine/shared-space-membership.feature';
+const OFFLINE = 'platform/sync-engine/specs/notes-offline.feature';
+const MEMBERSHIP = 'platform/sync-engine/specs/shared-space-membership.feature';
 const offline = examples(await readFeature(OFFLINE), OFFLINE);
 const membership = examples(await readFeature(MEMBERSHIP), MEMBERSHIP);
 

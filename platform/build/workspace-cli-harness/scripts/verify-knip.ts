@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { arrayOf, isRecord, isString, parseJson } from './json-narrow';
 
-const baseline = 'libs/tools-harness-ts/knip-baseline.json';
+const baseline = 'platform/build/workspace-cli-harness/knip-baseline.json';
 const report = '.cache/architecture/unused.json';
 
 function keys(issue: unknown) {

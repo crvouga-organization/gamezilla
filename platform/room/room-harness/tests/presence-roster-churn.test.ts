@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { AddOne, gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { AddOne, gameRoomModule } from '@platform/room-harness/game-room';
 import fc from 'fast-check';
 import { connectPerson, startServer } from './server-rig';
 

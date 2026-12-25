@@ -1,17 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DeliveryWorkflow } from '@libs/infra-shared-ts/infra-delivery';
-import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
-import type { InfraModel } from '@libs/infra-shared-ts/infra-model-types';
-import type { WorkerApp } from '@libs/infra-shared-ts/infra-worker-app';
-import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import type { DeliveryWorkflow } from '@product/infra-shared/infra-delivery';
+import { deliveryOf, scriptsOf } from '@product/infra-shared/infra-delivery';
+import type { InfraModel } from '@product/infra-shared/infra-model-types';
+import type { WorkerApp } from '@product/infra-shared/infra-worker-app';
+import { workerAppOf } from '@product/infra-shared/infra-worker-app';
 import type { SystemOverview } from '../src/infra-system';
 import { systemOverview } from '../src/infra-system';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 export const WORKFLOW_DIR = join(ROOT, '.github/workflows');
-export const WRANGLER = 'apps/product-ts/wrangler.toml';
+export const WRANGLER = 'apps/stack/wrangler.toml';
 
 export const WORKFLOW_TEXTS: ReadonlyMap<string, string> = new Map(
   readdirSync(WORKFLOW_DIR)
@@ -22,7 +22,10 @@ export const WORKFLOW_TEXTS: ReadonlyMap<string, string> = new Map(
 
 export const INFRA_SCRIPTS: Readonly<Record<string, string>> = scriptsOf(
   JSON.parse(
-    readFileSync(join(ROOT, 'libs/infra-server-ts/package.json'), 'utf8')
+    readFileSync(
+      join(ROOT, 'product/infrastructure/infra-server/package.json'),
+      'utf8'
+    )
   )
 );
 

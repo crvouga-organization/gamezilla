@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { OperationWatch } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { OperationWatch } from '@platform/sync-engine-snapshots-client/operation-observer';
 
 const NOTIFICATION_ACTION_WAIT_MS = 30_000;
 

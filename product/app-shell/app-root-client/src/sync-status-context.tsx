@@ -1,5 +1,5 @@
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 

@@ -1,4 +1,4 @@
-import type { NamedPuzzle } from '@libs/chess-puzzle-harness-ts/puzzle-fixtures';
+import type { NamedPuzzle } from '@product/chess-puzzle-harness/puzzle-fixtures';
 
 const HEADER =
   'PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags';

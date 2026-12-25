@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { createLazyWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/lazy-web-audio-playback-port';
-import type { AudioPlayerStatus } from '@pkgs/sounds-shared-ts/ports';
+import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
+import type { AudioPlayerStatus } from '@platform/sounds-shared/ports';
 import type {
   AudioBufferLike,
   AudioContextLike,
   AudioSourceNodeLike,
-} from '@pkgs/sounds-shared-ts/web-audio-buffer-backend';
-import { START_WINDOW_MS } from '@pkgs/sounds-shared-ts/web-audio-buffer-backend';
-import { createWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
+} from '@platform/sounds-shared/web-audio-buffer-backend';
+import { START_WINDOW_MS } from '@platform/sounds-shared/web-audio-buffer-backend';
+import { createWebAudioPlaybackPort } from '@platform/sounds-shared/web-audio-playback-port';
 
 type FakeSource = AudioSourceNodeLike & {
   readonly url: string;

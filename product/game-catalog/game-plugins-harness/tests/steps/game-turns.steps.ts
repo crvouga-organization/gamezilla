@@ -5,11 +5,11 @@ import {
   inMatchedGame,
   matchedGameOf,
   move,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { expectConnectionNeeded } from './game-session-set-up-world';
 
 import { before, setupGameSession, turnGameOf, view } from './game-world';

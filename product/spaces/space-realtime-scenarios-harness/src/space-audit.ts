@@ -1,29 +1,29 @@
-import type { SpaceDeviceControl } from '@libs/spaces-device-shared-ts/space-device-state';
-import { SpaceDeviceControlChanged } from '@libs/spaces-device-shared-ts/space-device-state';
-import { GameScreenShown, GameSelected } from '@libs/spaces-shared-ts/games';
+import type { Message } from '@platform/message-shared/message';
+import type { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type {
+  LogEntry,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+import type { SpaceDeviceControl } from '@product/spaces-device-shared/space-device-state';
+import { SpaceDeviceControlChanged } from '@product/spaces-device-shared/space-device-state';
+import { GameScreenShown, GameSelected } from '@product/spaces-shared/games';
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
+} from '@product/spaces-shared/space-device-control';
 import {
   SpaceEnded,
   SpaceRenamed,
-} from '@libs/spaces-shared-ts/space-log-messages';
+} from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceHostObserved,
   SpaceMembersRoomAttr,
   SpaceSeatJoined,
   SpaceSeatLeft,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type {
-  LogEntry,
-  RoomModule,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-members-messages';
 import { HOST } from './space-people';
 import type { SpaceArrival } from './space-traffic';
 

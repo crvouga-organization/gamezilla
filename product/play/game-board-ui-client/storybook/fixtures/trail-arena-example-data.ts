@@ -4,7 +4,7 @@ import type {
   TrailRider,
   TrailRiderIndex,
   TrailSlot,
-} from '@pkgs/game-board-ui-client-ts/trail-arena/types';
+} from '@product/game-board-ui-client/trail-arena/types';
 
 const ARENA_WIDTH = 40;
 const ARENA_HEIGHT = 28;

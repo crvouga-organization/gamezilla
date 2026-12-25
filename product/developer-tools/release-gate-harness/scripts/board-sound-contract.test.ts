@@ -6,9 +6,9 @@ function issues(body: string) {
   return boardSoundIssues(
     ts.createSourceFile(
       'board.tsx',
-      `import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
-       import { createChessBoardSounds } from '@pkgs/chess-board-root-client-ts/chess-board-sounds';
-       import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
+      `import { ChessBoard } from '@product/chess-board-client/chess-board';
+       import { createChessBoardSounds } from '@product/chess-board-client/chess-board-sounds';
+       import { useSoundsPreference } from '@platform/sounds-client/solid';
        const sounds = useSoundsPreference();
        ${body}`,
       ts.ScriptTarget.Latest,

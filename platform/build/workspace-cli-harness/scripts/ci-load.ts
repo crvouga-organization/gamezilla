@@ -391,7 +391,10 @@ export function readLoadInput(root: string): LoadInput {
     return work ? [work] : [];
   });
   const costs = readCosts(
-    join(root, 'libs/tools-harness-ts/scripts/verify-task-costs.json')
+    join(
+      root,
+      'platform/build/workspace-cli-harness/scripts/verify-task-costs.json'
+    )
   );
   return { packages, costs };
 }
@@ -432,7 +435,7 @@ function workspaceDeps(pkg: JsonRecord): string[] {
 export const MEASURED_LOAD_PATH = '.cache/ci-load/MEASURED_LOAD.md';
 
 if (import.meta.main) {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const section = renderMeasuredLoad(loadReport(readLoadInput(root)));
   if (process.argv[2] === '--write') {
     const path = join(root, MEASURED_LOAD_PATH);

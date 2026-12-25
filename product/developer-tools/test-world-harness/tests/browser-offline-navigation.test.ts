@@ -1,12 +1,15 @@
 import { expect, test } from 'bun:test';
-import { type ActorHandle, ensureActor } from '@libs/harness-ts/actor-ui';
-import { createHarnessAppBuilds } from '@libs/harness-ts/app-build';
+import type { Timers } from '@platform/clock-shared/types';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  type ActorHandle,
+  ensureActor,
+} from '@product/test-world-harness/actor-ui';
+import { createHarnessAppBuilds } from '@product/test-world-harness/app-build';
 import {
   launchWebviewActor,
   type WebviewBrowserStorage,
-} from '@libs/harness-ts/launch-actor';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@product/test-world-harness/launch-actor';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 const ORIGIN = 'http://127.0.0.1:40713';

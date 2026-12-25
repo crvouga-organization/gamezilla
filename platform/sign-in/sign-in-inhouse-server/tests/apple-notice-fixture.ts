@@ -1,8 +1,8 @@
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import type { CreateAuthAppDeps } from '@pkgs/auth-inhouse-server-ts/create-auth-app-types';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import { IdentityRepository } from '@pkgs/auth-inhouse-server-ts/identity-repository';
-import { appleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import type { CreateAuthAppDeps } from '@platform/sign-in-inhouse-server/create-auth-app-types';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import { IdentityRepository } from '@platform/sign-in-inhouse-server/identity-repository';
+import { appleEndpointsFor } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import type { Fabric } from './email-link-fixture';
 import { emailLinkFixture } from './email-link-fixture';

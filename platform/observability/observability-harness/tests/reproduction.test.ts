@@ -3,11 +3,11 @@ import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import { logs } from '@opentelemetry/api-logs';
 import { InMemoryLogRecordExporter } from '@opentelemetry/sdk-logs';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { recordStructuredLog } from '@pkgs/observability-root-shared-ts/log';
-import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { recordStructuredLog } from '@platform/observability-shared/log';
+import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
+import { withSpan } from '@platform/observability-shared/span';
 
 afterEach(() => {
   trace.disable();

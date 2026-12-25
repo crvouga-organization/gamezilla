@@ -2,7 +2,7 @@ import {
   createFitObserver,
   scheduleFitSettle,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
+} from '@platform/ui-client/observe-element-resize';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 const SMALLEST_BOARD = 200;

@@ -1,5 +1,5 @@
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import type { RoomActor } from '@platform/room-shared/types';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 
 export type PresencePerson = {
   readonly id: string;

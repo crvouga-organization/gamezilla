@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem process
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createIsolatedBrowserProcess } from '@pkgs/ui-testing-bun-webview-server-ts/wall-io';
+import { assert } from '@platform/assert-shared/singleton';
+import { createIsolatedBrowserProcess } from '@platform/ui-testing-bun-webview-server/wall-io';
 export type ActorBrowserStorage = {
   reopenPath?: string;
   readonly browser: ReturnType<typeof createIsolatedBrowserProcess>;
@@ -14,7 +14,7 @@ export async function createActorBrowserStorage(
   const { mkdtemp } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const { removeTree } = await import('@pkgs/fs-server-ts/remove-tree');
+  const { removeTree } = await import('@platform/fs-server/remove-tree');
   const directory = await mkdtemp(join(tmpdir(), `harness-webview-${id}-`));
   const browser = createIsolatedBrowserProcess();
   return {

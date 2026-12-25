@@ -1,12 +1,12 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import type { MessageRouter } from '@pkgs/message-shared-ts/router';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
+import type { MessageRouter } from '@platform/message-shared/router';
+import { createMessageRouter } from '@platform/message-shared/router';
 import type {
   HandleResult,
   RoomError,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { GameCommandContext } from '@product/spaces-shared/game';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { handleRequestHint, handleRevealSolution } from './play-hint-handlers';
 import {

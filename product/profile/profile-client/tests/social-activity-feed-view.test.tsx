@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { SocialActivityFeedView } from '@libs/profile-client-ts/social-activity-feed-view';
-import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { SocialActivityFeedView } from '@product/profile-client/social-activity-feed-view';
+import type { ActivityFeedItem } from '@product/profile-shared/social-result-queries';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';

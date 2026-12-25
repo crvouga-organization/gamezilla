@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { parseCell } from '../src/word-tiles-board';
 import {
   evaluatePlacement,

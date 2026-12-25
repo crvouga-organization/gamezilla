@@ -1,4 +1,4 @@
-import { sokobanSymbols } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { sokobanSymbols } from '@product/game-ui-client/game-tile/puzzle-art';
 import { symbol, warehouseArt } from './piece';
 import { centerArt, roomArt } from './room-piece';
 import styles from './warehouse.module.css';

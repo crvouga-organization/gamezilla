@@ -1,21 +1,21 @@
-import type {
-  FriendProfile,
-  FriendRequest,
-} from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import {
-  markWritten,
-  storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type {
+  FriendProfile,
+  FriendRequest,
+} from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import {
+  markWritten,
+  storedText,
+} from '@product/moderation-shared/user-written';
+import { useProfileRow } from '@product/profile-client/public-use-profile-row';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';

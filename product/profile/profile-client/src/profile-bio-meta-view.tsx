@@ -1,15 +1,18 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { placeText } from '@libs/moderation-shared-ts/display';
-import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
-import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Activate } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import {
+  Related,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { placeText } from '@product/moderation-shared/display';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import type { PlayStyle } from '@product/profile-shared/social-types';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

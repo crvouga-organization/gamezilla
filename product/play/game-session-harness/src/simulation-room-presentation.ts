@@ -1,11 +1,11 @@
-import { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulation-session';
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomFaultProfile } from '@platform/room-harness/network';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { simulationDeviceRoom } from './simulation-device-room';
 
 export function connectSimulationRoomFixture(

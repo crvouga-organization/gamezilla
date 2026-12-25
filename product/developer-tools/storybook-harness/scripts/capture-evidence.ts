@@ -4,11 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
+} from '@platform/ui-testing-bun-webview-server/chrome-for-testing';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import axe from 'axe-core';
 import { EVIDENCE_SHOTS, type EvidenceShot, VIEWPORTS } from './evidence-shots';

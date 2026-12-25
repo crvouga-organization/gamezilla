@@ -4,7 +4,7 @@ import {
   contentSectionOf,
   contentTap,
   leaveContentStage,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
+} from '@product/game-puzzle-harness/content-journey-device';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const DRAFT = 'content-draft-ffcf8f02-68a8-421c-a9b8-f92873bbaa61';

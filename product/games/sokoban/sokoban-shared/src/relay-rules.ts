@@ -1,9 +1,9 @@
-import type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
+import type { Frame } from '@product/sokoban-mechanics-shared/relay-frame';
 import {
   moverStep,
   roomStep,
   roomsValid,
-} from '@libs/sokoban-mechanics-shared-ts/relay-rooms';
+} from '@product/sokoban-mechanics-shared/relay-rooms';
 import {
   allowsEntry,
   latched,
@@ -11,11 +11,11 @@ import {
   relaySymbols,
   shifts,
   updateTerrain,
-} from '@libs/sokoban-mechanics-shared-ts/relay-terrain';
+} from '@product/sokoban-mechanics-shared/relay-terrain';
 import { SOKOBAN_DIRECTIONS, type SokobanDirection } from './sokoban-types';
 
 export type Seat = 0 | 1;
-export type { Frame } from '@libs/sokoban-mechanics-shared-ts/relay-frame';
+export type { Frame } from '@product/sokoban-mechanics-shared/relay-frame';
 export type Depot = ReturnType<typeof readDepot>;
 
 export function readDepot(rows: readonly string[]) {
@@ -247,7 +247,7 @@ export {
   type RelaySymbol,
   relaySymbols,
   shifts,
-} from '@libs/sokoban-mechanics-shared-ts/relay-terrain';
+} from '@product/sokoban-mechanics-shared/relay-terrain';
 
 function sizeIssue(rows: readonly string[]) {
   const width = rows[0]?.length ?? 0;

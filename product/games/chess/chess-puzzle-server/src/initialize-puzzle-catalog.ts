@@ -1,13 +1,13 @@
-import { chessDaily } from '@libs/chess-puzzle-shared-ts/chess-daily-puzzles';
-import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { chessDaily } from '@product/chess-puzzle-shared/chess-daily-puzzles';
+import { puzzleCatalogueChannels } from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
   ChessPuzzleLoadFileSeeder,
   type PuzzleIngestSummary,

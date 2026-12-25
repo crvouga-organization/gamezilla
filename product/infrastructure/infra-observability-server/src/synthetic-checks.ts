@@ -1,7 +1,7 @@
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
-import { storedSpecAt } from '@pkgs/conformance-server-ts/stored-contexts';
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
+import { storedSpecAt } from '@platform/conformance-server/stored-contexts';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
+import { otlpGaugeRequest } from '@platform/observability-shared/otlp-gauge';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 
 export const SYNTHETIC_CHECKS = [
   'auth.sign-in',
@@ -106,7 +106,7 @@ export function checkResults(
     const check = checkOfFeature(verdict.featureUri);
     if (check === null) {
       throw new Error(
-        `observability: ${verdict.featureUri} is a live feature with no synthetic check name; add it to SYNTHETIC_CHECKS in libs/observability-server-ts/src/synthetic-checks.ts`
+        `observability: ${verdict.featureUri} is a live feature with no synthetic check name; add it to SYNTHETIC_CHECKS in product/infrastructure/infra-observability-server/src/synthetic-checks.ts`
       );
     }
     return {

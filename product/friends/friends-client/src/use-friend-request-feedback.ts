@@ -1,6 +1,6 @@
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
 import { type Accessor, createMemo } from 'solid-js';
 import type { FriendRequestOutcome } from './friend-request-feedback-view';
 

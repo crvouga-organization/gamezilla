@@ -1,4 +1,4 @@
 {
   "summary": "The membership listing contract pinned a first payment that never completed at Paddle, which cannot arise there, so the Paddle contract threw instead of reporting the situation as unreachable like every other contract test.",
-  "regressionTest": "pkgs/billing-paddle-harness-ts/tests/paddle-subscription.contract.test.ts"
+  "regressionTest": "platform/payments/payments-paddle-harness/tests/paddle-subscription.contract.test.ts"
 }

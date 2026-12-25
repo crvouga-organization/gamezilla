@@ -1,28 +1,28 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type { Square } from '@product/chess-board-core-shared/types';
 import {
   configureBoard,
   movePiece,
   readProbe,
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { dragPiece } from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/chess-board';
+import { dragPiece } from '@product/chess-board-harness/interaction-actions';
 import {
   readActivityMoves,
   readInteraction,
   readPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 import {
   clearBoardEvidence,
   pressBoardKey,
-} from '@pkgs/chess-board-root-harness-ts/options-actions';
+} from '@product/chess-board-harness/options-actions';
 import {
   PREMOVE_READY,
   readPremoves,
   supplyPremoveReply,
-} from '@pkgs/chess-board-root-harness-ts/premove-actions';
-import { prepareTwoPremoves } from '@pkgs/chess-board-root-harness-ts/premove-setup';
+} from '@product/chess-board-harness/premove-actions';
+import { prepareTwoPremoves } from '@product/chess-board-harness/premove-setup';
 
 import { Given, Then, When } from './world';
 

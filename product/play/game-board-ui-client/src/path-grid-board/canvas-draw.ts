@@ -1,7 +1,7 @@
 import {
   PATH_ART,
   type PathTone,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/board-art';
 import type { LiveStrokeFrame } from './live-stroke';
 
 const STITCH_DASHES: readonly (readonly number[])[] = PATH_ART.stitches.map(

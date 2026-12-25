@@ -1,19 +1,19 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import {
-  useGamePresentation,
-  useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useTimers } from '@platform/clock-client/solid';
 import type {
   CompanionWords,
   GameCompanion,
   GameReviewer,
   MoveVerdict,
   ReviewedOutcome,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
 import type {
   GameSide,
   RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,

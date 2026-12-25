@@ -1,27 +1,27 @@
 #!/usr/bin/env bun
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { isPlanJson } from '@libs/infra-server-ts/plan-json';
-import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
-import { parseShape } from '@libs/infra-server-ts/wire-shape';
-import { envFile } from '@libs/infra-shared-ts/envs';
-import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
-import { evaluatePlanPolicy } from '@libs/infra-shared-ts/plan-policy';
+import { isPlanJson } from '@product/infra-server/plan-json';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
+import { parseShape } from '@product/infra-server/wire-shape';
+import { envFile } from '@product/infra-shared/envs';
+import type { PlanJson } from '@product/infra-shared/plan-policy';
+import { evaluatePlanPolicy } from '@product/infra-shared/plan-policy';
 import {
   planReadFailed,
   providerFailureIsTransient,
   providerRetryWaitMs,
-} from '@libs/infra-shared-ts/plan-retry';
-import { redactInfraOutput } from '@libs/infra-shared-ts/redact-output';
+} from '@product/infra-shared/plan-retry';
+import { redactInfraOutput } from '@product/infra-shared/redact-output';
 import {
   repositoryPolicyDenials,
   repositoryPolicyEnvironment,
   repositoryPolicyPlanArgs,
   repositoryPolicyRetirementDenials,
   validateRepositoryPolicy,
-} from '@libs/infra-shared-ts/repository-policy';
-import { movedSources } from '@libs/infra-shared-ts/retirement';
-import type { Stack, Target } from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/repository-policy';
+import { movedSources } from '@product/infra-shared/retirement';
+import type { Stack, Target } from '@product/infra-shared/tofu-command';
 import {
   applyArgs,
   GLOBAL_STACKS,
@@ -32,9 +32,9 @@ import {
   showArgs,
   stateBackendExists,
   tofuEnvironment,
-} from '@libs/infra-shared-ts/tofu-command';
-import { requireConfiguredIdentity } from '@libs/product-brand-shared-ts/identity-input';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+} from '@product/infra-shared/tofu-command';
+import { requireConfiguredIdentity } from '@product/product-brand-shared/identity-input';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { releaseAbandonedLock } from './abandoned-lock';
 import {
   dropLocalBackend,
@@ -234,7 +234,7 @@ async function applyPlanned(
   const label = labelOf(target);
   if (command === 'drift')
     fail(
-      `${label}: live infrastructure drifted from libs/infra-shared-ts/tofu`
+      `${label}: live infrastructure drifted from product/infrastructure/infra-shared/tofu`
     );
   if (command === 'plan') return 'done';
 

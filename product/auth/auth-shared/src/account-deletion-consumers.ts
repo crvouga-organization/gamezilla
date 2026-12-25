@@ -1,5 +1,5 @@
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import { bearerAccountCache, deletedIdentity } from './account-privacy';
 
 export function registerAccountDeletionConsumers(

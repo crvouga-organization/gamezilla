@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import type { Sql } from '@platform/sql-shared/sql';
 import {
   bugReportDailyLimitForTrust,
   bugReportDailyLimitOnServer,
   bugReporterTrustOnServer,
-} from '@libs/permissions-server-ts/bug-reporter-trust';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/permissions-server/bug-reporter-trust';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 
 const DEVICE = '44444444-4444-4444-8444-444444444444';
 const ALICE = '22222222-2222-4222-8222-222222222222';

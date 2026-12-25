@@ -1,11 +1,11 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import {
   type FenFields,
   fenConsistencyError,
   parseFen,
   serializeFen,
-} from '@pkgs/chess-rules-shared-ts/fen';
-import { applySan, positionStatus } from '@pkgs/chess-rules-shared-ts/moves';
+} from '@product/chess-rules-shared/fen';
+import { applySan, positionStatus } from '@product/chess-rules-shared/moves';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import {
   type Entry,
   isBook,

@@ -2,7 +2,7 @@
 import type { ChildProcess } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { processFailureDocument } from '@pkgs/observability-root-shared-ts/process-failure';
+import { processFailureDocument } from '@platform/observability-shared/process-failure';
 
 type Source = { readonly instanceId: string; readonly dataDir: string };
 const expectedExits = new WeakSet<ChildProcess>();

@@ -1,21 +1,21 @@
+import { accessibleName } from '@platform/a11y-shared/accessible-name';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import {
+  controlsIn,
+  describeControl,
+  keyboardStops,
+} from '@platform/a11y-shared/controls';
+import { roleOf } from '@platform/a11y-shared/roles';
+import { isHiddenFromAt } from '@platform/a11y-shared/visibility';
 import {
   actorPage,
   keyboardElement,
   keyboardPlace,
   keyboardToStart,
   placeOf,
-} from '@libs/harness-ts/actor-page';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import {
-  controlsIn,
-  describeControl,
-  keyboardStops,
-} from '@pkgs/a11y-shared-ts/controls';
-import { roleOf } from '@pkgs/a11y-shared-ts/roles';
-import { isHiddenFromAt } from '@pkgs/a11y-shared-ts/visibility';
+} from '@product/test-world-harness/actor-page';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { useKeyboard } from './people';
 
 export const listenToApp = scenarioAction({

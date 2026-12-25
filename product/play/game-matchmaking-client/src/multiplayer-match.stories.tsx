@@ -1,10 +1,10 @@
-import { TURN_GRACE_MS } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { TURN_GRACE_MS } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   AVERY,
   CASEY,
   JORDAN,
   PLAYBOT,
-} from '@libs/spaces-client-ts/spaces-story.example';
+} from '@product/spaces-client/spaces-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';

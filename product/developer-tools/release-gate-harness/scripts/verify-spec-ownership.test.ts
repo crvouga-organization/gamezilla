@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 import {
@@ -16,30 +16,30 @@ describe('spec ownership', () => {
       sha: 'e0d7afbda3',
       subject: 'spec(games): allow puzzles without opponents',
       files: [
-        'specs/play/puzzle-attempt.qnt',
-        'specs/play/puzzle-opponent.feature',
-        'specs/play/puzzle-refusals.feature',
-        'specs/play/puzzle-review.feature',
-        'specs/play/puzzle-sound.feature',
-        'specs/play/puzzle-sound.qnt',
-        'specs/play/solve-flow.feature',
-        'specs/play/solve-move-rules.feature',
-        'specs/play/solve-show-solution.feature',
-        'specs/play/ubiquitous-language.yml',
-        'libs/games-shared-ts/docs/PUZZLE_LAYOUT_SPEC_AUDIT.md',
+        'product/play/specs/puzzle-attempt.qnt',
+        'product/play/specs/puzzle-opponent.feature',
+        'product/play/specs/puzzle-refusals.feature',
+        'product/play/specs/puzzle-review.feature',
+        'product/play/specs/puzzle-sound.feature',
+        'product/play/specs/puzzle-sound.qnt',
+        'product/play/specs/solve-flow.feature',
+        'product/play/specs/solve-move-rules.feature',
+        'product/play/specs/solve-show-solution.feature',
+        'product/play/specs/ubiquitous-language.yml',
+        'product/game-catalog/game-plugins-shared/docs/PUZZLE_LAYOUT_SPEC_AUDIT.md',
       ],
     };
     expect(ownershipViolations([commit])).toEqual([]);
     expect(stagedViolations(commit.files)).toEqual([]);
     for (const file of [
-      'pkgs/turn-game-shared-ts/docs/CONTRACT_AUDIT.md',
-      'apps/product-client-ts/docs/BUILD_AUDIT.md',
+      'platform/turn-game/turn-game-shared/docs/CONTRACT_AUDIT.md',
+      'apps/client/docs/BUILD_AUDIT.md',
     ])
       expect(stagedViolations([...commit.files, file])).toEqual([]);
     for (const file of [
-      'libs/games-shared-ts/src/docs/CONTRACT_AUDIT.md',
-      'libs/games-shared-ts/docs/runtime.ts',
-      'libs/games-shared-ts/docs/CONTRACT_AUDIT.md.ts',
+      'product/game-catalog/game-plugins-shared/src/docs/CONTRACT_AUDIT.md',
+      'product/game-catalog/game-plugins-shared/docs/runtime.ts',
+      'product/game-catalog/game-plugins-shared/docs/CONTRACT_AUDIT.md.ts',
     ])
       expect(stagedViolations([...commit.files, file])).toHaveLength(1);
   });
@@ -54,18 +54,18 @@ describe('spec ownership: historical and combined specs', () => {
       files: [
         'specs/README.md',
         'docs/STEPS_CATALOG.md',
-        'apps/product-ts/STEPS_CATALOG.md',
-        'libs/chess-root-harness-ts/STEPS_CATALOG.md',
-        'libs/runtime-harness-ts/STEPS_CATALOG.md',
-        'pkgs/matchmaking-root-harness-ts/STEPS_CATALOG.md',
+        'apps/stack/STEPS_CATALOG.md',
+        'product/games/chess/chess-root-harness/STEPS_CATALOG.md',
+        'product/app-shell/app-shell-harness/STEPS_CATALOG.md',
+        'platform/matchmaking/matchmaking-harness/STEPS_CATALOG.md',
       ],
     };
     expect(ownershipViolations([commit])).toEqual([]);
     expect(stagedViolations(commit.files)).toEqual([]);
     for (const file of [
-      'libs/chess-root-harness-ts/README.md',
-      'libs/chess-root-harness-ts/STEPS_CATALOG.md.ts',
-      'libs/chess-root-harness-ts/src/index.ts',
+      'product/games/chess/chess-root-harness/README.md',
+      'product/games/chess/chess-root-harness/STEPS_CATALOG.md.ts',
+      'product/games/chess/chess-root-harness/src/index.ts',
     ]) {
       expect(
         ownershipViolations([{ ...commit, files: [...commit.files, file] }])
@@ -78,9 +78,9 @@ describe('spec ownership: historical and combined specs', () => {
     // regression: spec-ownership-resolved-merge
     const staged = [
       'specs/README.md',
-      'specs/chess/ubiquitous-language.yml',
-      'specs/conformance.yaml',
-      'libs/chess-root-harness-ts/package.json',
+      'product/games/chess/specs/ubiquitous-language.yml',
+      'product/developer-tools/specs/conformance.yaml',
+      'product/games/chess/chess-root-harness/package.json',
     ];
     expect(mergeStagedViolations(staged, staged, [])).toEqual([]);
     assertProperty(
@@ -98,10 +98,10 @@ describe('spec ownership: merges', () => {
     expect(
       mergeStagedViolations(
         [
-          'specs/profile/account-deletion.feature',
-          'libs/tools-harness-ts/scripts/verify-plan.ts',
+          'product/profile/specs/account-deletion.feature',
+          'platform/build/workspace-cli-harness/scripts/verify-plan.ts',
         ],
-        ['libs/tools-harness-ts/scripts/verify-plan.ts']
+        ['platform/build/workspace-cli-harness/scripts/verify-plan.ts']
       )
     ).toEqual([]);
   });
@@ -112,11 +112,11 @@ describe('spec ownership: merges', () => {
       fc.property(
         fc.constantFrom(
           'specs/README.md',
-          'specs/profile/account-deletion.feature'
+          'product/profile/specs/account-deletion.feature'
         ),
         fc.constantFrom(
-          'libs/tools-harness-ts/scripts/verify-plan.ts',
-          'pkgs/quint-server-ts/src/verify.ts'
+          'platform/build/workspace-cli-harness/scripts/verify-plan.ts',
+          'platform/spec-languages/quint-server/src/verify.ts'
         ),
         (spec, implementation) => {
           expect(
@@ -138,18 +138,18 @@ describe('spec ownership: trunk sync and conflict resolution', () => {
   test('trunk sync accepts unchanged incoming specs but rejects mixed spec resolutions', () => {
     const staged = [
       'specs/README.md',
-      'specs/spaces/space-start.feature',
-      'libs/release-gate-harness-ts/goal/known-bugs/bug-1.json',
+      'product/spaces/specs/space-start.feature',
+      'product/developer-tools/release-gate-harness/goal/known-bugs/bug-1.json',
     ];
     expect(
       mergeStagedViolations(staged, [
-        'libs/release-gate-harness-ts/goal/known-bugs/bug-1.json',
+        'product/developer-tools/release-gate-harness/goal/known-bugs/bug-1.json',
       ])
     ).toEqual([]);
     expect(
       mergeStagedViolations(staged, [
-        'specs/spaces/space-start.feature',
-        'libs/release-gate-harness-ts/goal/known-bugs/bug-1.json',
+        'product/spaces/specs/space-start.feature',
+        'product/developer-tools/release-gate-harness/goal/known-bugs/bug-1.json',
       ])
     ).toHaveLength(1);
     expect(mergeStagedViolations(staged, ['specs/README.md'])).toEqual([]);
@@ -159,12 +159,21 @@ describe('spec ownership: trunk sync and conflict resolution', () => {
     assertProperty(
       'resolved spec edits retain the ownership guard',
       fc.property(
-        fc.constantFrom('specs/README.md', 'specs/spaces/space-start.feature'),
+        fc.constantFrom(
+          'specs/README.md',
+          'product/spaces/specs/space-start.feature'
+        ),
         (spec) => {
           expect(
             mergeStagedViolations(
-              [spec, 'libs/release-gate-harness-ts/goal/known-bugs/bug-1.json'],
-              [spec, 'libs/release-gate-harness-ts/goal/known-bugs/bug-1.json']
+              [
+                spec,
+                'product/developer-tools/release-gate-harness/goal/known-bugs/bug-1.json',
+              ],
+              [
+                spec,
+                'product/developer-tools/release-gate-harness/goal/known-bugs/bug-1.json',
+              ]
             )
           ).toHaveLength(1);
         }
@@ -267,32 +276,42 @@ describe('spec ownership: docs commits', () => {
   });
 
   test('recognizes every Gherkin file, wherever it is, and every file under specs/', () => {
-    expect(isSpecFile('specs/friends/friend-remove.feature')).toBe(true);
-    expect(isSpecFile('libs/friends-harness-ts/features/remove.feature')).toBe(
+    expect(isSpecFile('product/friends/specs/friend-remove.feature')).toBe(
       true
     );
-    expect(isSpecFile('specs/spaces/space-hosting.qnt')).toBe(true);
-    expect(isSpecFile('pkgs/quint-server-ts/tests/fixtures/door.qnt')).toBe(
-      false
-    );
-    expect(isSpecFile('specs/README.md')).toBe(true);
-    expect(isSpecFile('specs/conformance.yaml')).toBe(true);
-    expect(isSpecFile('specs/billing/access.dmn')).toBe(true);
-    expect(isSpecFile('specs/spaces/spaces.als')).toBe(true);
-    expect(isSpecFile('specs/app-shell/availability.openslo.yaml')).toBe(true);
-    expect(isSpecFile('pkgs/dmn-server-ts/tests/fixtures/access.dmn')).toBe(
-      false
-    );
     expect(
-      isSpecFile('libs/billing-harness-ts/tests/dmn/access.binding.ts')
+      isSpecFile('product/friends/friends-harness/features/remove.feature')
+    ).toBe(true);
+    expect(isSpecFile('product/spaces/specs/space-hosting.qnt')).toBe(true);
+    expect(
+      isSpecFile('platform/spec-languages/quint-server/tests/fixtures/door.qnt')
     ).toBe(false);
-    expect(isSpecFile('specs/ubiquitous-language.yml')).toBe(true);
-    expect(isSpecFile('specs/billing/ubiquitous-language.yml')).toBe(true);
-    expect(isSpecFile('specs/billing/glossary.yaml')).toBe(true);
-    expect(isSpecFile('specs/billing/events.qnt')).toBe(true);
-    expect(isSpecFile('libs/billing-harness-ts/ubiquitous-language.yml')).toBe(
-      false
+    expect(isSpecFile('specs/README.md')).toBe(true);
+    expect(isSpecFile('product/developer-tools/specs/conformance.yaml')).toBe(
+      true
     );
+    expect(isSpecFile('product/billing/specs/access.dmn')).toBe(true);
+    expect(isSpecFile('product/spaces/specs/spaces.als')).toBe(true);
+    expect(
+      isSpecFile('product/app-shell/specs/availability.openslo.yaml')
+    ).toBe(true);
+    expect(
+      isSpecFile('platform/spec-languages/dmn-server/tests/fixtures/access.dmn')
+    ).toBe(false);
+    expect(
+      isSpecFile('product/billing/billing-harness/tests/dmn/access.binding.ts')
+    ).toBe(false);
+    expect(
+      isSpecFile('product/shared-kernel/specs/ubiquitous-language.yml')
+    ).toBe(true);
+    expect(isSpecFile('product/billing/specs/ubiquitous-language.yml')).toBe(
+      true
+    );
+    expect(isSpecFile('product/billing/specs/glossary.yaml')).toBe(true);
+    expect(isSpecFile('product/billing/specs/events.qnt')).toBe(true);
+    expect(
+      isSpecFile('product/billing/billing-harness/ubiquitous-language.yml')
+    ).toBe(false);
   });
 });
 
@@ -301,7 +320,7 @@ describe('spec ownership: feature-only commits', () => {
     expect(
       ownershipViolations([
         {
-          files: ['specs/friends/friend-remove.feature'],
+          files: ['product/friends/specs/friend-remove.feature'],
           sha: '1234567890abcdef',
           subject: 'feat: remove friends',
         },
@@ -310,7 +329,10 @@ describe('spec ownership: feature-only commits', () => {
     expect(
       ownershipViolations([
         {
-          files: ['specs/friends/friend-remove.feature', 'specs/README.md'],
+          files: [
+            'product/friends/specs/friend-remove.feature',
+            'specs/README.md',
+          ],
           sha: '1234567890abcdef',
           subject: 'spec(friends): remove friends',
         },
@@ -321,23 +343,23 @@ describe('spec ownership: feature-only commits', () => {
   test('rejects a staged mixture of feature and implementation files', () => {
     expect(
       stagedViolations([
-        'specs/friends/friend-remove.feature',
-        'libs/friends-harness-ts/src/friends.steps.ts',
+        'product/friends/specs/friend-remove.feature',
+        'product/friends/friends-harness/src/friends.steps.ts',
       ])
     ).toHaveLength(1);
-    expect(stagedViolations(['specs/friends/friend-remove.feature'])).toEqual(
-      []
-    );
+    expect(
+      stagedViolations(['product/friends/specs/friend-remove.feature'])
+    ).toEqual([]);
     expect(
       stagedViolations([
-        'specs/conformance.yaml',
-        'libs/billing-harness-ts/tests/dmn/access.binding.ts',
+        'product/developer-tools/specs/conformance.yaml',
+        'product/billing/billing-harness/tests/dmn/access.binding.ts',
       ])
     ).toHaveLength(1);
     expect(
       stagedViolations([
         'specs/README.md',
-        'specs/billing/access.dmn',
+        'product/billing/specs/access.dmn',
         'specs/README.md',
       ])
     ).toEqual([]);

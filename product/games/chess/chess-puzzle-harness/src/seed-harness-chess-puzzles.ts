@@ -1,9 +1,9 @@
 import { join } from 'node:path';
-import { ChessPuzzleLoadFileSeeder } from '@libs/chess-puzzle-server-ts/chess-puzzle-load-file-seeder';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { ChessPuzzleLoadFileSeeder } from '@product/chess-puzzle-server/chess-puzzle-load-file-seeder';
 
 const LOAD_FILE_KEY = 'chess-puzzles.harness.csv';
 

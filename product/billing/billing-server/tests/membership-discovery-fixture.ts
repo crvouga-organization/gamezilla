@@ -1,17 +1,15 @@
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { registerCheckoutSettlement } from '@libs/billing-server-ts/checkout-settlement-consumer';
-import type { DiscoveryLimits } from '@libs/billing-server-ts/membership-discovery-consumer';
-import {
-  DISCOVERY_LIMITS,
-  registerMembershipDiscovery,
-} from '@libs/billing-server-ts/membership-discovery-consumer';
-import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { ensureRecurringOutboxEvents } from '@platform/outbox-shared/recurring';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import {
   isSubscriptionListed,
   isSubscriptionLive,
-} from '@pkgs/billing-root-shared-ts/precedence';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+} from '@platform/payments-shared/precedence';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   SubscriptionBilling,
   SubscriptionChange,
@@ -19,21 +17,20 @@ import type {
   SubscriptionListRequest,
   SubscriptionPayment,
   SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@platform/payments-shared/subscription';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { registerCheckoutSettlement } from '@product/billing-server/checkout-settlement-consumer';
+import type { DiscoveryLimits } from '@product/billing-server/membership-discovery-consumer';
+import {
+  DISCOVERY_LIMITS,
+  registerMembershipDiscovery,
+} from '@product/billing-server/membership-discovery-consumer';
+import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
 
 export const DISCOVERY_NOW_MS = Date.parse('2026-12-01T00:00:00.000Z');

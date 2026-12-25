@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/quoridor-board-client-ts",
+  "name": "@product/quoridor-board-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -10,16 +10,16 @@
     "./testing": "./tests/squares.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/browser-client-ts": "workspace:*",
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
-    "@pkgs/turn-game-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

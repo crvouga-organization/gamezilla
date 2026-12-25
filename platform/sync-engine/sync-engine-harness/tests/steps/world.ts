@@ -1,10 +1,10 @@
-import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
-import type { goesBack } from '@pkgs/sync-engine-harness-ts/reads';
-import type { SyncWorld as SyncSurface } from '@pkgs/sync-engine-harness-ts/sync-writes';
-import { SYNC_TARGET, syncSetup } from '@pkgs/sync-engine-harness-ts/system';
+import { scriptLifecycle } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
+import { syncCommands } from '@platform/sync-engine-harness/device-actions';
+import type { goesBack } from '@platform/sync-engine-harness/reads';
+import type { SyncWorld as SyncSurface } from '@platform/sync-engine-harness/sync-writes';
+import { SYNC_TARGET, syncSetup } from '@platform/sync-engine-harness/system';
 
 export type Device = { readonly actor: string; readonly kind: string };
 

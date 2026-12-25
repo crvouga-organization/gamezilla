@@ -1,3 +1,10 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import {
+  type GameSide,
+  TWO_PLAYER_SIDES,
+} from '@platform/turn-game-shared/game-rules';
 import {
   type ConnectFour,
   decodeConnectFour,
@@ -5,14 +12,7 @@ import {
   landingCell,
   legalColumns,
   winningDrops,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  type GameSide,
-  TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/connect-four-shared/connect-four';
 
 export function connectFourColumnCell(column: number): string {
   return `column-${column}`;

@@ -1,29 +1,29 @@
 import { describe, expect, test } from 'bun:test';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import {
+  createArchiveMetricSource,
+  staticMetricSource,
+} from '@platform/observability-archive-shared/metric-archive';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
+import { metricsDocumentOf } from '@platform/observability-archive-shared/otlp-metric-points';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 import type {
   AlertRule,
   Firing,
-} from '@libs/observability-server-ts/alert-rule';
-import { alertRules } from '@libs/observability-server-ts/alert-rules';
-import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
-import { ciWorkflowAlerts } from '@libs/observability-server-ts/ci-workflow-alerts';
-import { ciWorkflowResultRequest } from '@libs/observability-server-ts/ci-workflow-results';
-import { cachedMetricSource } from '@libs/observability-server-ts/metric-cache';
-import { parseObjectiveFiles } from '@libs/observability-server-ts/objective-files';
+} from '@product/infra-observability-server/alert-rule';
+import { alertRules } from '@product/infra-observability-server/alert-rules';
+import type { WorkItemsDocument } from '@product/infra-observability-server/alert-work-items';
+import { ciWorkflowAlerts } from '@product/infra-observability-server/ci-workflow-alerts';
+import { ciWorkflowResultRequest } from '@product/infra-observability-server/ci-workflow-results';
+import { cachedMetricSource } from '@product/infra-observability-server/metric-cache';
+import { parseObjectiveFiles } from '@product/infra-observability-server/objective-files';
 import {
   EVALUATION_FAILED_SLO,
   evaluateAlertGate,
   evaluateAlertRules,
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
-} from '@libs/observability-server-ts/prod-alert-evaluator';
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import {
-  createArchiveMetricSource,
-  staticMetricSource,
-} from '@pkgs/observability-archive-shared-ts/metric-archive';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { metricsDocumentOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+} from '@product/infra-observability-server/prod-alert-evaluator';
 import { memoryStore } from './memory-archive';
 import { counter, DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
 import { readRepoFile } from './specs';
@@ -112,7 +112,7 @@ test('evaluateAlertRules emits a page work item when the archive cannot answer',
 });
 
 const OPTIONAL_SPEC = {
-  path: 'specs/play/sample.openslo.yaml',
+  path: 'product/play/specs/sample.openslo.yaml',
   text: `# live
 apiVersion: openslo/v1
 kind: SLI
@@ -360,8 +360,8 @@ const ARCHIVE_NOW = Date.UTC(2026, 11, 20, 12, 7);
 const ARCHIVE_ENV = 'prd';
 const files = [
   {
-    path: 'specs/app-shell/background-work.openslo.yaml',
-    text: readRepoFile('specs/app-shell/background-work.openslo.yaml'),
+    path: 'product/app-shell/specs/background-work.openslo.yaml',
+    text: readRepoFile('product/app-shell/specs/background-work.openslo.yaml'),
   },
 ];
 

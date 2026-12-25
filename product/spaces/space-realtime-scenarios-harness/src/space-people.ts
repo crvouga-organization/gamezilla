@@ -1,7 +1,7 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
-import { resolveSpaceRoles } from '@libs/permissions-shared-ts/space-roles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { resolveSpaceRoles } from '@product/permissions-shared/space-roles';
 
 export const HOST = 'alice';
 export const GUESTS = ['bob', 'carol'] as const;

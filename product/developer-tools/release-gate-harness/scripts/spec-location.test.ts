@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { specLocationProblems } from './spec-location';
 
-const domains = new Set(['specs/friends', 'specs/profile']);
+const domains = new Set(['product/friends/specs', 'product/profile/specs']);
 
 describe('specLocationProblems', () => {
   test('keeps code and interpretations out of the canonical spec tree', () => {
     const files = [
       ...['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs'].map(
         (extension) => ({
-          path: `specs/friends/binding.${extension}`,
+          path: `product/friends/specs/binding.${extension}`,
           text: 'export const binding = {};',
         })
       ),
       {
-        path: 'specs/friends/interpreted.qnt',
+        path: 'product/friends/specs/interpreted.qnt',
         text: '// @spec-interpretation\nmodule interpreted {}',
       },
       {
-        path: 'specs/friends/fixture.qnt',
+        path: 'product/friends/specs/fixture.qnt',
         text: '// @spec-meta\nmodule fixture {}',
       },
     ];
@@ -29,8 +29,8 @@ describe('specLocationProblems', () => {
           (file) =>
             `${file.path}: specs/ contains no implementation code — bindings and runners live outside specs/`
         ),
-      'specs/friends/interpreted.qnt: marked Quint modules require a registered spec campaign domain',
-      'specs/friends/fixture.qnt: marked Quint modules require a registered spec campaign domain',
+      'product/friends/specs/interpreted.qnt: marked Quint modules require a registered spec campaign domain',
+      'product/friends/specs/fixture.qnt: marked Quint modules require a registered spec campaign domain',
     ]);
   });
 
@@ -39,11 +39,11 @@ describe('specLocationProblems', () => {
       specLocationProblems(
         [
           {
-            path: 'specs/friends/friendship.qnt',
+            path: 'product/friends/specs/friendship.qnt',
             text: 'module friendship {}',
           },
           {
-            path: 'pkgs/quint-server-ts/tests/fixtures/door.qnt',
+            path: 'platform/spec-languages/quint-server/tests/fixtures/door.qnt',
             text: '// @spec-meta — parser fixture\nmodule door {}',
           },
         ],
@@ -58,7 +58,7 @@ describe('composed product models', () => {
     const files = [
       {
         path: 'specs/system/whole-system.qnt',
-        text: '// @spec-interpretation\n// Sources: specs/friends, specs/profile\nmodule whole_system {}',
+        text: '// @spec-interpretation\n// Sources: product/friends/specs, product/profile/specs\nmodule whole_system {}',
       },
       {
         path: 'specs/system/universe.qnt',
@@ -74,13 +74,13 @@ describe('composed product models', () => {
         [
           {
             ...present(files[0], 'files[0]'),
-            path: 'apps/product-ts/tests/quint/system/whole-system.qnt',
+            path: 'apps/stack/tests/quint/system/whole-system.qnt',
           },
         ],
         domains
       )
     ).toEqual([
-      "apps/product-ts/tests/quint/system/whole-system.qnt: product Quint interpretations live in a context's specs folder",
+      "apps/stack/tests/quint/system/whole-system.qnt: product Quint interpretations live in a context's specs folder",
     ]);
   });
 });
@@ -91,29 +91,29 @@ describe('product specs outside specs/', () => {
       specLocationProblems(
         [
           {
-            path: 'libs/friends-harness-ts/tests/friend.feature',
+            path: 'product/friends/friends-harness/tests/friend.feature',
             text: 'Feature: Friends',
           },
           {
-            path: 'libs/friends-harness-ts/src/friendship.qnt',
+            path: 'product/friends/friends-harness/src/friendship.qnt',
             text: '// @spec-meta',
           },
           {
-            path: 'libs/friends-harness-ts/tests/friendship.qnt',
+            path: 'product/friends/friends-harness/tests/friendship.qnt',
             text: 'module friendship {}',
           },
           {
-            path: 'libs/friends-harness-ts/tests/both.qnt',
+            path: 'product/friends/friends-harness/tests/both.qnt',
             text: '// @spec-meta\n// @spec-interpretation',
           },
         ],
         domains
       )
     ).toEqual([
-      "libs/friends-harness-ts/tests/friend.feature: Gherkin product specifications live in a context's specs folder",
-      'libs/friends-harness-ts/src/friendship.qnt: Quint outside specs/ is allowed only as test machinery under tests/',
-      'libs/friends-harness-ts/tests/friendship.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',
-      'libs/friends-harness-ts/tests/both.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',
+      "product/friends/friends-harness/tests/friend.feature: Gherkin product specifications live in a context's specs folder",
+      'product/friends/friends-harness/src/friendship.qnt: Quint outside specs/ is allowed only as test machinery under tests/',
+      'product/friends/friends-harness/tests/friendship.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',
+      'product/friends/friends-harness/tests/both.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',
     ]);
   });
 
@@ -127,7 +127,7 @@ describe('product specs outside specs/', () => {
           },
           {
             path: 'specs/system/foreign.qnt',
-            text: '// @spec-interpretation\n// Sources: specs/friends, specs/missing\nmodule foreign {}',
+            text: '// @spec-interpretation\n// Sources: product/friends/specs, specs/missing\nmodule foreign {}',
           },
         ],
         domains,

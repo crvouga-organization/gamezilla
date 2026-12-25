@@ -1,10 +1,10 @@
-import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
-import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
+import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show } from 'solid-js';

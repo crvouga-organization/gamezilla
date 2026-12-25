@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
 export type HarnessCorruptionVariant =
   | 'truncatedJson'

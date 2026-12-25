@@ -1,10 +1,10 @@
 import {
   type Deployment,
   deploymentsOf,
-} from '@libs/infra-server-ts/cloudflare-wire';
-import type { PromotePorts } from '@libs/infra-server-ts/promote';
-import type { CommitRelation } from '@libs/infra-server-ts/promotion';
-import { type CloudflareCall, healthy } from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/cloudflare-wire';
+import type { PromotePorts } from '@product/infra-server/promote';
+import type { CommitRelation } from '@product/infra-server/promotion';
+import { type CloudflareCall, healthy } from '@product/infra-server/rollback';
 import {
   dict,
   type Infer,
@@ -13,7 +13,7 @@ import {
   parseShape,
   shape,
   text,
-} from '@libs/infra-server-ts/wire-shape';
+} from '@product/infra-server/wire-shape';
 
 export const OLD_VERSION = '11111111-1111-4111-8111-111111111111';
 export const NEW_VERSION = '22222222-2222-4222-8222-222222222222';

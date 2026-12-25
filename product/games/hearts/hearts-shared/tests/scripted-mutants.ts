@@ -1,12 +1,12 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const cards = 'libs/hearts-shared-ts/src/hearts-cards.ts';
-const actions = 'libs/hearts-shared-ts/src/hearts-actions.ts';
-const tricks = 'libs/hearts-shared-ts/src/hearts-tricks.ts';
-const limits = 'libs/hearts-shared-ts/src/hearts-limits.ts';
+const cards = 'product/games/hearts/hearts-shared/src/hearts-cards.ts';
+const actions = 'product/games/hearts/hearts-shared/src/hearts-actions.ts';
+const tricks = 'product/games/hearts/hearts-shared/src/hearts-tricks.ts';
+const limits = 'product/games/hearts/hearts-shared/src/hearts-limits.ts';
 const test = 'tests/scoring-oracle.test.ts';
 const split = {
   test,

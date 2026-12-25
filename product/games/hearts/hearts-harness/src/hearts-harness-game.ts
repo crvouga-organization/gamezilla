@@ -1,6 +1,6 @@
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { assertHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { heartsGameClient } from '@libs/hearts-client-ts/hearts-game-client';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { assertHarnessGame } from '@product/game-session-harness/harness-game';
+import { heartsGameClient } from '@product/hearts-client/hearts-game-client';
 import { HEARTS_ACTIONS } from './hearts-actions';
 import { heartsCueExamples } from './hearts-cue-examples';
 import { HEARTS_PLAYABLE } from './hearts-playable';

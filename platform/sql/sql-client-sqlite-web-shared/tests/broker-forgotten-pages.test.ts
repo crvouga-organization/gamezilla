@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { BrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import type { RpcOp } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+import type { BrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import type { RpcOp } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 type Page = {
   readonly inbox: unknown[];

@@ -4,7 +4,7 @@ import {
   type SpacePersonActionEntry,
   type SpacePersonActionsInput,
   spacePersonActions as spacePersonActionsBare,
-} from '@pkgs/space-ui-client-ts/space-person-actions';
+} from '@product/space-ui-client/space-person-actions';
 import {
   action,
   BOT,

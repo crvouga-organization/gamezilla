@@ -1,10 +1,10 @@
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import type {
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 export type PuzzleGame = {
   readonly rules: GameRules;

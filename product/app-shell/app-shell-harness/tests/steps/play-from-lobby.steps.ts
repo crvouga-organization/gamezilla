@@ -1,8 +1,8 @@
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
-import type { JourneyWorld } from '@libs/runtime-harness-ts/journey-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { openTab } from '@product/app-shell-harness/journey-gestures';
+import type { JourneyWorld } from '@product/app-shell-harness/journey-types';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 type World = HarnessWorld & JourneyWorld;
 const { Then } = stepsFor<World>();

@@ -1,5 +1,8 @@
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
 
 export const closeMultiplayerApp = scenarioAction({
   name: 'closeMultiplayerApp',

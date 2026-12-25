@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/game-sensory-client-ts",
+  "name": "@product/game-sensory-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -12,26 +12,26 @@
     "./testing": "./src/game-sound-theme.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@pkgs/browser-client-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/device-client-ts": "workspace:*",
-    "@pkgs/device-shared-ts": "workspace:*",
-    "@pkgs/sounds-client-ts": "workspace:*",
-    "@pkgs/sounds-shared-ts": "workspace:*",
-    "@pkgs/turn-game-client-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

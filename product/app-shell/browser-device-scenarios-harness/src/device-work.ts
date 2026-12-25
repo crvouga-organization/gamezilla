@@ -1,8 +1,8 @@
-import { timersOf } from '@pkgs/browser-model-harness-ts/browser-globals';
-import { openPage } from '@pkgs/browser-model-harness-ts/browser-page';
-import type { Tab } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import type { AreaStore } from '@pkgs/browser-model-harness-ts/storage-areas';
-import { loadAgain } from '@pkgs/browser-model-harness-ts/tab-moves';
+import { timersOf } from '@platform/browser-model-harness/browser-globals';
+import { openPage } from '@platform/browser-model-harness/browser-page';
+import type { Tab } from '@platform/browser-model-harness/browser-tabs';
+import type { AreaStore } from '@platform/browser-model-harness/storage-areas';
+import { loadAgain } from '@platform/browser-model-harness/tab-moves';
 import type { DeviceApp, DeviceWorld, Note } from './device-world';
 
 const tabAreas = new WeakMap<Tab<DeviceApp>, AreaStore>();

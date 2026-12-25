@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
-import { DELIVERY_WINDOW } from '@libs/game-session-harness-ts/delivery-window';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { DELIVERY_WINDOW } from '@product/game-session-harness/delivery-window';
 import fc from 'fast-check';
 import { verifyRecovery } from './pong-network-checks';
 

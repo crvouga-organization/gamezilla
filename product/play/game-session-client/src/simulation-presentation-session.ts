@@ -1,14 +1,14 @@
-import { RequestSimulationSnapshot } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import type { SimulationOrigin } from '@libs/game-simulation-shared-ts/simulation-replica-origin';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   type FrameScheduler,
   type LivePosition,
   observeLivePosition,
   type PresentationVisibility,
-} from '@pkgs/game-sensory-client-ts/live-position';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/game-sensory-client/live-position';
+import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
+import type { SimulationOrigin } from '@product/game-simulation-shared/simulation-replica-origin';
 
 type Signal = Parameters<SimulationReplica['receive']>[0];
 export type SimulationPresentation = LivePosition;

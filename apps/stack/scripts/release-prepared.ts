@@ -2,8 +2,8 @@
 // @io-wall-ok filesystem process environment
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { releaseOutputLines } from '@libs/infra-server-ts/release-outputs';
-import { uploadedRelease } from '@libs/infra-server-ts/worker-deploy';
+import { releaseOutputLines } from '@product/infra-server/release-outputs';
+import { uploadedRelease } from '@product/infra-server/worker-deploy';
 
 const lines = releaseOutputLines(
   uploadedRelease(join(import.meta.dirname, '..'))

@@ -1,7 +1,7 @@
-import { readExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import { exploreLane } from '@libs/exploratory-testing-harness-ts/exploration-lane';
-import type { LaneReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import { readExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
+import { exploreLane } from '@product/exploratory-testing-harness/exploration-lane';
+import type { LaneReport } from '@product/exploratory-testing-harness/exploration-report';
 import fc from 'fast-check';
 
 const LEAKY_PURSE = propertyTarget<number>({

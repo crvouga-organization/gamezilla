@@ -1,26 +1,26 @@
 import { beforeAll, expect, test } from 'bun:test';
-import { wordTilesPuzzleCues } from '@libs/word-tiles-shared-ts/word-tiles-cues';
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
-import { newPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { present } from '@platform/assert-shared/present';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { wordTilesPuzzleCues } from '@product/word-tiles-shared/word-tiles-cues';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { finalScoring } from '@product/word-tiles-shared/word-tiles-play';
+import { newPosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   wordTilesPuzzleContent as content,
   decodePuzzle,
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   INITIAL_RELAY,
   replayRelay,
-} from '@libs/word-tiles-shared-ts/word-tiles-relay';
+} from '@product/word-tiles-shared/word-tiles-relay';
 import {
   rackTileIds,
   relayHint,
-} from '@libs/word-tiles-shared-ts/word-tiles-relay-hint';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/word-tiles-shared/word-tiles-relay-hint';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
+import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
 import { lexicon } from './word-tiles-fixtures';
 
 beforeAll(async () => {

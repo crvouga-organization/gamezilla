@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createOfflineClientEnv } from '@libs/app-root-client-ts/offline-client-env';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { createAppSyncLifecycle } from '@libs/app-root-shared-ts/app-sync-lifecycle';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import type { AppLifecycleEvent } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { AppLifecycleEvent } from '@platform/sync-engine-shared/app-lifecycle';
+import { createOfflineClientEnv } from '@product/app-root-client/offline-client-env';
+import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
+import { createAppSyncLifecycle } from '@product/app-root-shared/app-sync-lifecycle';
 import { clientEnvDouble } from './client-env-double';
 import { silentOfflineLogger } from './offline-test-logger';
 

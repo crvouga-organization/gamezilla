@@ -1,8 +1,8 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import { DeviceFeedback } from '@pkgs/design-system-client-ts/application-host';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
+import { DeviceFeedback } from '@platform/design-system-client/application-host';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { i18n } from '@product/app-root-shared/i18n-boot';
+import { useOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { DevicePortsProvider } from './device-ports-context';
 import { PerfRoot } from './perf-root';

@@ -1,4 +1,4 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
 import {
   contentClient,
   currentContentEditor,

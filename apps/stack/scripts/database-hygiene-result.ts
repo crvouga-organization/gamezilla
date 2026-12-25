@@ -1,16 +1,17 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok process environment
 
-import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { DATABASE_HYGIENE_CHECK } from '@libs/observability-server-ts/slo-indicators';
+import { wallClock } from '@platform/clock-shared/wall';
+import { otlpGaugeRequest } from '@platform/observability-shared/otlp-gauge';
+import { DATABASE_HYGIENE_CHECK } from '@product/infra-observability-server/slo-indicators';
 import {
   type RecordedCheck,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
   SYNTHETIC_SERVICE_NAME,
-} from '@libs/observability-server-ts/synthetic-checks';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
+} from '@product/infra-observability-server/synthetic-checks';
+import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
 import { recordMetrics } from './telemetry-archive-record';
 
 type RuntimeCheckResult = {

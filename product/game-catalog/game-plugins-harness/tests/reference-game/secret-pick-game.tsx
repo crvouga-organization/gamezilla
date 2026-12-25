@@ -1,32 +1,32 @@
-import type { GameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type {
-  GameFixtures,
-  ReadGameRecord,
-  TurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import {
-  assertHarnessGame,
-  sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import type {
   GameBoardProps,
   GameSetupBoardProps,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-presentation';
 import {
   type GameSide,
   type TurnGameCapabilities,
   TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/turn-game-shared/game-rules';
+import { Pressable } from '@platform/ui-client/pressable';
+import type { GameClient } from '@product/game-menu-client/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type {
+  GameFixtures,
+  ReadGameRecord,
+  TurnHarnessGame,
+} from '@product/game-session-harness/harness-game';
+import {
+  assertHarnessGame,
+  sameCuesEveryMove,
+} from '@product/game-session-harness/harness-game';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import {

@@ -1,5 +1,5 @@
 // @io-wall-ok timers network
-import { resolveLocalPreviewApiOriginSync } from '@libs/app-config-shared-ts/resolve-local-preview-api-origin';
+import { resolveLocalPreviewApiOriginSync } from '@product/app-config-shared/resolve-local-preview-api-origin';
 
 const PROBE_TIMEOUT_MS = 2_000;
 

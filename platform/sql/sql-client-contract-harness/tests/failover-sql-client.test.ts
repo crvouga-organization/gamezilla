@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   STATEMENT_ERRORS,
   STORAGE_FAULTS,
-} from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/storage-faults';
+import sql from '@platform/sql-shared/sql';
 import {
   insert,
   manualTimers,

@@ -1,30 +1,30 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
 import {
   CHESS_MOVE_NOTATIONS,
   chessMoveNotationOf,
   chessMoveNumber,
   formatSanNotation,
-} from '@libs/chess-puzzle-shared-ts/chess-puzzle-notation';
-import { formatChessPuzzleThemeLabel } from '@libs/chess-puzzle-shared-ts/chess-puzzle-theme-label';
+} from '@product/chess-puzzle-shared/chess-puzzle-notation';
+import { formatChessPuzzleThemeLabel } from '@product/chess-puzzle-shared/chess-puzzle-theme-label';
 import {
   CHESS_PUZZLE_THEMES,
   type ChessPuzzleTheme,
-} from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
-import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
-import { lichessPuzzleSource } from '@libs/chess-puzzle-shared-ts/puzzle-records';
+} from '@product/chess-puzzle-shared/chess-puzzle-themes';
+import { puzzleCommentary } from '@product/chess-puzzle-shared/puzzle-commentary';
+import { lichessPuzzleSource } from '@product/chess-puzzle-shared/puzzle-records';
 import {
   puzzleIdea,
   type SolutionMove,
   tellBetterMove,
-} from '@libs/chess-study-client-ts/chess-puzzle-lines';
-import type { CatalogueLoadCopy } from '@libs/game-puzzle-client-ts/catalogue-load-client';
+} from '@product/chess-study-client/chess-puzzle-lines';
+import type { CatalogueLoadCopy } from '@product/game-puzzle-client/catalogue-load-client';
 import type {
   GamePuzzlesClient,
   PuzzleAttempt,
-} from '@libs/game-puzzle-client-ts/puzzle-client';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-client/puzzle-client';
 import type { JSX } from '@solidjs/web';
 
 const practiceThemes: readonly ChessPuzzleTheme[] = [

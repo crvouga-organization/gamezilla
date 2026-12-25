@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { gateExit } from '@libs/light-cycles-shared-ts/light-cycles-course';
+} from '@product/light-cycles-shared/light-cycles-config';
+import { gateExit } from '@product/light-cycles-shared/light-cycles-course';
 import {
   LIGHT_CYCLES_HEADINGS,
   type LightCyclesCell,
   legalHeadings,
   stepCell,
-} from '@libs/light-cycles-shared-ts/light-cycles-heading';
+} from '@product/light-cycles-shared/light-cycles-heading';
 import {
   createSpaceSearch,
   openCellIndex,
   type SpaceSearch,
-} from '@libs/light-cycles-shared-ts/light-cycles-space';
+} from '@product/light-cycles-shared/light-cycles-space';
 import {
   initialLightCyclesState,
   type LightCyclesRider,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/light-cycles-shared/light-cycles-state';
 
 function distances(
   state: LightCyclesState,

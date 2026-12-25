@@ -1,15 +1,15 @@
-import {
-  MoveGradeMark,
-  useMoveGradeLabel,
-} from '@pkgs/game-ui-client-ts/move-strip';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { MoveGrade } from '@pkgs/turn-game-shared-ts/game-companion';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { MoveGrade } from '@platform/turn-game-shared/game-companion';
 import {
   SpeakingAvatar,
   type SpeakingAvatarProps,
-} from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/speaking-avatar';
+import { P } from '@platform/ui-client/text';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import {
+  MoveGradeMark,
+  useMoveGradeLabel,
+} from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from './companion-line.module.css';

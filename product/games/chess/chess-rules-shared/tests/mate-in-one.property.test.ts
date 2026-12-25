@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { hasMateInOne } from '@pkgs/chess-rules-shared-ts/moves';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { hasMateInOne } from '@product/chess-rules-shared/moves';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 import { tacticalPosition } from './tactical-positions';

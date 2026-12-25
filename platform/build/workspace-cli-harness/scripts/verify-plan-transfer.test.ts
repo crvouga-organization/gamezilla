@@ -43,16 +43,16 @@ test('artifact diagnostics redact credentials inside an encoded proxy URL', () =
 test('cached checks require no external CLI on a production shard', () => {
   expect(
     deploymentTools([
-      { hit: true, taskId: '@libs/infra-server-ts#test' },
-      { hit: false, taskId: '@libs/tools-harness-ts#verify:secrets' },
+      { hit: true, taskId: '@product/infra-server#test' },
+      { hit: false, taskId: '@platform/workspace-cli-harness#verify:secrets' },
     ])
   ).toBe('bun gitleaks node');
   expect(
-    deploymentTools([{ hit: false, taskId: '@libs/infra-server-ts#test' }])
+    deploymentTools([{ hit: false, taskId: '@product/infra-server#test' }])
   ).toBe('bun conftest node opentofu');
   expect(
     deploymentTools([
-      { hit: false, taskId: '@pkgs/room-formal-harness-ts#test' },
+      { hit: false, taskId: '@platform/room-formal-harness#test' },
     ])
   ).toBe('bun http:alloy http:apalache http:lean java node');
   expect(deploymentTools([{ hit: false, taskId: '@product/billing#tc' }])).toBe(

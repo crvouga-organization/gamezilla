@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { ProductHarness } from './harness';
 import { nodeAt, type UiNodeHarness } from './ui-nodes';
 

@@ -2,10 +2,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { launchPinnedBrowser } from '@pkgs/experience-coverage-harness-ts/browser-pool';
+import { launchPinnedBrowser } from '@product/experience-coverage-harness/browser-pool';
 import { ensureBundle } from './audit-build';
 
-const harness = resolve(import.meta.dirname, '../../ui-root-harness-ts');
+const harness = resolve(import.meta.dirname, '../../storybook-harness');
 
 export const CHECKS_STORYBOOK = join(harness, '.cache/storybook-checks');
 
@@ -27,10 +27,10 @@ function taskHash(entry: unknown, task: string) {
 }
 
 function fingerprint() {
-  const task = '@pkgs/ui-root-harness-ts#storybook:build';
+  const task = '@product/storybook-harness#storybook:build';
   const plan: unknown = JSON.parse(
     execFileSync('bunx', ['--no-install', 'turbo', 'run', task, '--dry=json'], {
-      cwd: resolve(import.meta.dirname, '../../..'),
+      cwd: resolve(import.meta.dirname, '../../../..'),
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     })

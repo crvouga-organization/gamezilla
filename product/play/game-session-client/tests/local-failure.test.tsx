@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useRoomSimulation } from '@libs/game-session-client-ts/use-room-simulation';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createNoopLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
+import { useRoomSimulation } from '@product/game-session-client/use-room-simulation';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { cleanup } from '@solidjs/testing-library';
 import { LocalFailureProviders, localFailure } from './reference-local-failure';
 

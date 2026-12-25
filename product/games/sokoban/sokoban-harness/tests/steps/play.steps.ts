@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { packProgressOnDevice } from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import type { LayoutTable } from '@libs/sokoban-harness-ts/sokoban-layout';
+import { packProgressOnDevice } from '@product/game-puzzle-harness/content-game-reads';
+import { titleText } from '@product/game-puzzle-harness/title-text';
+import type { LayoutTable } from '@product/sokoban-harness/sokoban-layout';
 import {
   completeSokobanPuzzle,
   moveSokobanWorker,
@@ -13,18 +13,18 @@ import {
   shownPlay,
   toldOnScreen,
   undoSokobanMove,
-} from '@libs/sokoban-harness-ts/sokoban-play';
+} from '@product/sokoban-harness/sokoban-play';
 import {
   deviceLibrary,
   devicePlay,
-} from '@libs/sokoban-harness-ts/sokoban-screen';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-harness/sokoban-screen';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   type Cell,
   parseSquareName,
   type SokobanDirection,
   sameCell,
-} from '@libs/sokoban-shared-ts/sokoban-types';
+} from '@product/sokoban-shared/sokoban-types';
 import { Given, Then, When } from './world';
 
 const BOB = 'bob:phone';

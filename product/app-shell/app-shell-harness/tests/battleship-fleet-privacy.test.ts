@@ -3,7 +3,7 @@ import {
   boardsShownIn,
   fleetSeenBeyondShots,
   wholeFleetShown,
-} from '@libs/battleship-harness-ts/battleship-boards-shown';
+} from '@product/battleship-harness/battleship-boards-shown';
 
 const BOARD = 'multiplayer-board';
 

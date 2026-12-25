@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 
 const friendsOutboxNs = createMessageNamespace('friends', 'outbox');
 

@@ -2,32 +2,28 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { context, propagation, trace } from '@opentelemetry/api';
 import type { SpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { createNodeTelemetry } from '@platform/observability-server/node-node';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   currentCorrelation,
   deserializeTraceContext,
   linkFromTraceparent,
   serializeTraceContext,
-} from '@pkgs/observability-root-shared-ts/correlation';
-import {
-  addEvent,
-  EVENT,
-  events,
-} from '@pkgs/observability-root-shared-ts/events';
-import { recordLogEvent } from '@pkgs/observability-root-shared-ts/log';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import { narrate } from '@pkgs/observability-root-shared-ts/narrate';
+} from '@platform/observability-shared/correlation';
+import { addEvent, EVENT, events } from '@platform/observability-shared/events';
+import { recordLogEvent } from '@platform/observability-shared/log';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
+import { narrate } from '@platform/observability-shared/narrate';
 import {
   allowlistedAttributes,
   createAllowlistRedactor,
-} from '@pkgs/observability-root-shared-ts/redaction';
+} from '@platform/observability-shared/redaction';
 import {
   activeSpan,
   startFlushScope,
   startSpan,
   withSpan,
-} from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/span';
 
 afterEach(() => {
   trace.disable();

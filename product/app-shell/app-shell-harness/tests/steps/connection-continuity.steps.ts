@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
 import {
   localSoundChoiceUsable,
   turnSoundsOnInPlace,
-} from '@libs/runtime-harness-ts/local-preference-continuity';
+} from '@product/app-shell-harness/local-preference-continuity';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { openSettings } from '@product/test-world-harness/shell-actions';
+import { readSoundsOn } from '@product/test-world-harness/sounds-preference';
 
 Given('{actor} has opened Settings', async (w, actor: Actor) => {
   await w.s.apply(openSettings, actor);

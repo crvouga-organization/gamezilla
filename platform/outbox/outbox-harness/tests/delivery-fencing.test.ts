@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
+import { present } from '@platform/assert-shared/present';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
 import {
   type ClaimRow,
   leaseDueDeliveries,
@@ -8,15 +8,15 @@ import {
   markDeliveryProcessed,
   OUTBOX_DELIVERY_LEASE_MS,
   releaseLeases,
-} from '@pkgs/outbox-shared-ts/delivery-claim';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
+} from '@platform/outbox-shared/delivery-claim';
+import { Outbox } from '@platform/outbox-shared/outbox';
 import {
   loadOutboxEvent,
   lockAndLoadClaim,
   rescheduleConflict,
-} from '@pkgs/outbox-shared-ts/reschedule-conflict';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/outbox-shared/reschedule-conflict';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import sql from '@platform/sql-shared/sql';
 import { openDueWork, Ping } from './due-work-fixture';
 
 type Harness = Awaited<ReturnType<typeof openDueWork>>;

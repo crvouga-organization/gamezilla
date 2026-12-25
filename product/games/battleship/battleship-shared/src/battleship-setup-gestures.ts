@@ -1,4 +1,4 @@
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
 import type { ShipId } from './battleship-board';
 import type { Orientation } from './battleship-fleet';
 

@@ -1,49 +1,48 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type {
+  GameBoardProps,
+  GameSimulationControls,
+} from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  Destination,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { TrailRace } from '@product/game-board-ui-client/race';
 import {
   grinding,
   initialDrive,
   pickups,
-} from '@libs/light-cycles-shared-ts/light-cycles-arcade';
+} from '@product/light-cycles-shared/light-cycles-arcade';
 import {
   LIGHT_CYCLES_CONFIG,
   LIGHT_CYCLES_RIDERS,
   lightCyclesConfig,
   movementTicksFor,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   courseLayout,
   stormSnapshot,
-} from '@libs/light-cycles-shared-ts/light-cycles-course';
+} from '@product/light-cycles-shared/light-cycles-course';
 import {
   isReversal,
   type LightCyclesHeading,
-} from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
+} from '@product/light-cycles-shared/light-cycles-heading';
+import { arenaGates } from '@product/light-cycles-shared/light-cycles-spawns';
 import type {
   LightCyclesRider,
   LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { lightCyclesGlide } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { lightCyclesGlide } from '@product/light-cycles-shared/light-cycles-step';
 import {
   countdownCue,
   type GameCuePort,
   useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import type {
-  GameBoardProps,
-  GameSimulationControls,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  Destination,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

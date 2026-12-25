@@ -1,4 +1,4 @@
-import { ContextMenu } from '@pkgs/ui-root-client-ts/context-menu';
+import { ContextMenu } from '@platform/ui-client/context-menu';
 import type { JSX } from '@solidjs/web';
 import {
   FIELD_MENU,

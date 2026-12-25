@@ -1,9 +1,9 @@
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   type GuidanceCourt,
   pongGuidance,
-} from '@libs/pong-harness-ts/pong-guidance';
-import { readPongCourt } from '@libs/pong-harness-ts/pong-view';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/pong-harness/pong-guidance';
+import { readPongCourt } from '@product/pong-harness/pong-view';
 import { check, JOURNEY_WAIT_MS } from './journey-gestures';
 
 const BOARD = 'multiplayer-board';

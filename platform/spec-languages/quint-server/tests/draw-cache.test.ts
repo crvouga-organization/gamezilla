@@ -8,9 +8,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { cachedQuintDir } from '@pkgs/quint-server-ts/draw-cache';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { cachedQuintDir } from '@platform/quint-server/draw-cache';
 
 test('a prepared artifact restored on another runner supplies the same draw without generating it again', () => {
   const roots = [

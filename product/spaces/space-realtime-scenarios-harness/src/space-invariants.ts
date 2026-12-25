@@ -1,7 +1,7 @@
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { connected, crashedIds } from '@pkgs/room-root-harness-ts/observations';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { connected, crashedIds } from '@platform/room-harness/observations';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { devicesInTheSpace } from './space-actions';
 import type { SpaceRule } from './space-audit';
 import type { SpaceWorld } from './space-world';
@@ -64,7 +64,7 @@ const MEMBERSHIP: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the seats of one space and its membership',
     severity: 'critical',
     evidence: 'the people seated and the people who are members',
-    basis: 'specs/spaces/space-lifecycle.feature',
+    basis: 'product/spaces/specs/space-lifecycle.feature',
     check: ({ surface: world }) => {
       if (world.kit.isServerCrashed()) return;
       if (world.membership.waiting().length > 0) return;
@@ -88,7 +88,7 @@ const MEMBERSHIP: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every event a person wrote to the room',
     severity: 'critical',
     evidence: 'the author, the event and its place in the log',
-    basis: 'specs/spaces/space-roles.dmn',
+    basis: 'product/spaces/specs/space-roles.dmn',
     ...keepsRule(
       'service-decides',
       'a person changed the membership of the space'
@@ -104,7 +104,7 @@ const MEMBERSHIP: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the room state after the space was stopped',
     severity: 'high',
     evidence: 'the people seated and the stopped mark',
-    basis: 'specs/spaces/space-stop.feature',
+    basis: 'product/spaces/specs/space-stop.feature',
     check: ({ surface: world }) => {
       const { membership, kit } = world;
       if (!membership.stopped() || membership.waiting().length > 0) return;
@@ -131,7 +131,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the host the room shows after every event',
     severity: 'critical',
     evidence: 'the host and its place in the log',
-    basis: 'specs/spaces/space-host-leaves.feature',
+    basis: 'product/spaces/specs/space-host-leaves.feature',
     ...keepsRule('host-stays', 'somebody else hosts the space'),
   },
   {
@@ -144,7 +144,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every event a person wrote to the room',
     severity: 'critical',
     evidence: 'the author, the event and its place in the log',
-    basis: 'specs/spaces/space-roles.dmn',
+    basis: 'product/spaces/specs/space-roles.dmn',
     ...keepsRule('host-leads', 'a guest led the space'),
   },
   {
@@ -156,7 +156,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every event a person wrote to the room',
     severity: 'critical',
     evidence: 'the author, the event and its place in the log',
-    basis: 'specs/spaces/space-roles.dmn',
+    basis: 'product/spaces/specs/space-roles.dmn',
     ...keepsRule('members-only', 'an outsider changed the space'),
   },
   {
@@ -169,7 +169,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every event a person wrote to the room',
     severity: 'high',
     evidence: 'the author, the event and its place in the log',
-    basis: 'specs/spaces/space-device-control.feature',
+    basis: 'product/spaces/specs/space-device-control.feature',
     ...keepsRule('one-device-acts', 'a device without control acted'),
   },
   {
@@ -182,7 +182,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every accepted request to take control',
     severity: 'high',
     evidence: 'the author, the event and its place in the log',
-    basis: 'specs/spaces/space-device-control.feature',
+    basis: 'product/spaces/specs/space-device-control.feature',
     ...keepsRule('one-handoff-wins', 'an outdated request took control'),
   },
   {
@@ -196,7 +196,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     severity: 'critical',
     evidence: 'the author, the event and its place in the log',
     basis:
-      'pkgs/room-root-harness-ts/tests/session-readmission.contract.test.ts',
+      'platform/room/room-harness/tests/session-readmission.contract.test.ts',
     ...keepsRule('admitted-only', 'a device acted after its session ended'),
   },
 ];
@@ -213,7 +213,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the log, the command outcomes and the durable queues',
     severity: 'critical',
     evidence: 'the broken law and the values that differ',
-    basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -224,7 +224,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'commands that reached the room since somebody last acted',
     severity: 'high',
     evidence: 'the commands nobody asked for, by kind',
-    basis: 'specs/app-shell/cost-efficiency.openslo.yaml',
+    basis: 'product/app-shell/specs/cost-efficiency.openslo.yaml',
     trust: 'proven',
     check: ({ surface: { traffic } }) => {
       const sent = traffic.unprompted();
@@ -246,7 +246,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every device of every member and the room',
     severity: 'high',
     evidence: 'the devices that differ and what they still have to send',
-    basis: 'specs/spaces/space-interruption-recovery.feature',
+    basis: 'product/spaces/specs/space-interruption-recovery.feature',
     check: async ({ run }) => {
       await run.until(devicesBehind, { pred: (behind) => behind === '' });
     },
@@ -261,7 +261,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every connected device that does not know the room yet',
     severity: 'medium',
     evidence: 'the devices and how long they have waited',
-    basis: 'pkgs/room-root-client-ts/tests/room-sync-retry.test.ts',
+    basis: 'platform/room/room-client/tests/room-sync-retry.test.ts',
     check: ({ surface: world }) => {
       const waiting = connected(world).filter(
         (device) =>
@@ -289,7 +289,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the timers of every device whose space is closed',
     severity: 'medium',
     evidence: 'the devices and how many timers they still run',
-    basis: 'pkgs/room-root-client-ts/tests/room-sync-retry.test.ts',
+    basis: 'platform/room/room-client/tests/room-sync-retry.test.ts',
     check: ({ surface: world }) => {
       restingTimers(world, crashedIds(world));
     },
@@ -305,7 +305,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the timers every device started for the space',
     severity: 'medium',
     evidence: 'the devices and how many timers they still run',
-    basis: 'pkgs/room-root-client-ts/src/room-client.ts',
+    basis: 'platform/room/room-client/src/room-client.ts',
     check: ({ surface: world }) => {
       restingTimers(world, world.deviceTimers.devices());
     },

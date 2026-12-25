@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { GAME_TILE_MOTIFS, GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { GAME_TILE_MOTIFS, GameTile } from '@product/game-ui-client/game-tile';
 import { For } from 'solid-js';
 import { renderUi } from './render';
 

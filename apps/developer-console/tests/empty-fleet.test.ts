@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { APP_SYSTEM } from '@libs/runtime-harness-ts/app-composition';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import { APP_SYSTEM } from '@product/app-shell-harness/app-composition';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   NOTIFICATIONS_EMULATOR_ID,
   notifyingEmulators,

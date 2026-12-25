@@ -1,7 +1,7 @@
 // @io-wall-ok platform build
-import { webServiceWorkers } from '@pkgs/browser-client-ts/web-service-workers';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
+import { webServiceWorkers } from '@platform/browser-client/web-service-workers';
+import type { Timers } from '@platform/clock-shared/types';
+import type { NetworkStatePort } from '@platform/device-shared/network-state';
 import { createSignal, onCleanup } from 'solid-js';
 
 import type { OfflineNetworkController } from './offline-network-controller';

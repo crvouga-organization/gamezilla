@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { seatedGameSql } from '@libs/game-matchmaking-client-ts/use-unfinished-game';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { seatedGameSql } from '@product/game-matchmaking-client/use-unfinished-game';
 
 const AT = '2026-12-22T10:00:00.000Z';
 

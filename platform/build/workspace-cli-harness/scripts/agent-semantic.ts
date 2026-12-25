@@ -1,7 +1,7 @@
 // @io-wall-ok process
 
 import { relative, resolve } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 import { compilerOptions, graph, traverse } from './agent-graph';
 import type { Options, Report } from './agent-output';

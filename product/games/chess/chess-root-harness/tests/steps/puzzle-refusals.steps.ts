@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { readPuzzleState } from '@libs/game-session-harness-ts/puzzle-probe';
-import type { HostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
-import { attemptHostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
-import { stepThroughPuzzleLine } from '@libs/game-session-harness-ts/puzzle-screen';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { readPuzzleState } from '@product/game-session-harness/puzzle-probe';
+import type { HostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
+import { attemptHostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
+import { stepThroughPuzzleLine } from '@product/game-session-harness/puzzle-screen';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 When(
   '{actor} {puzzleCommandAttempt}',

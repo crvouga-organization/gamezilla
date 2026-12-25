@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   actionArbitrary,
   apply,
-} from '@pkgs/room-formal-harness-ts/adversarial-actions';
-import { checkWorld } from '@pkgs/room-formal-harness-ts/adversarial-invariants';
-import { AdversarialWorld } from '@pkgs/room-formal-harness-ts/adversarial-world';
+} from '@platform/room-formal-harness/adversarial-actions';
+import { checkWorld } from '@platform/room-formal-harness/adversarial-invariants';
+import { AdversarialWorld } from '@platform/room-formal-harness/adversarial-world';
 import fc from 'fast-check';
 
 test('production room code holds every invariant under adversarial schedules', async () => {

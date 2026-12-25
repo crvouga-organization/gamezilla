@@ -1,57 +1,54 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
-import { GamesMainMenu } from '@libs/spaces-client-ts/games-main-menu';
-import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createAlwaysAvailableOrigin } from '@platform/http-client-shared/origin-availability';
+import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createLogger } from '@platform/logger-shared/logger';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import {
+  NavigationSession,
+  TaskContext,
+} from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import { GamesMainMenu } from '@product/spaces-client/games-main-menu';
+import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
   spaceQuickActionTestId,
-} from '@libs/spaces-client-ts/space-home-actions';
-import { SpaceHomeScreenView } from '@libs/spaces-client-ts/space-home-screen-view';
+} from '@product/spaces-client/space-home-actions';
+import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
+} from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
 import {
   type SpaceScreenChromeValue,
   SpaceScreenChromeValueProvider,
-} from '@libs/spaces-client-ts/space-screen-chrome';
-import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
-import { SpaceSessionUiProvider } from '@libs/spaces-client-ts/space-session-ui-context';
-import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
-import type { StoredBrowse } from '@libs/spaces-client-ts/use-offline-game-browse';
+} from '@product/spaces-client/space-screen-chrome';
+import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
+import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
+import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
 import {
   GAME_HOME_SCREEN,
   GamesRoomAttr,
   type SelectedGameId,
   SelectGame,
   ShowGameScreen,
-} from '@libs/spaces-shared-ts/games';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
-import { createAlwaysAvailableOrigin } from '@pkgs/http-client-shared-ts/origin-availability';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import {
-  NavigationSession,
-  TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-shared/games';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

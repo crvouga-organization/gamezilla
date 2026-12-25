@@ -1,29 +1,29 @@
 import { expect, test } from 'bun:test';
-import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
-import {
-  puzzleContentEditions,
-  puzzleContentPackItems,
-} from '@libs/game-puzzle-shared-ts/content-detail-queries';
-import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
-import {
-  puzzleContentPublications,
-  puzzleContentRevisions,
-} from '@libs/game-puzzle-shared-ts/content-tables';
-import {
-  puzzleBuiltInContentTopic,
-  puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql, { bulk, retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@platform/db-schema-shared/types';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql, { bulk, retypeSql, type Sql } from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { BUNDLED_OWNER_ID } from '@product/game-puzzle-shared/bundled-content';
+import {
+  puzzleContentEditions,
+  puzzleContentPackItems,
+} from '@product/game-puzzle-shared/content-detail-queries';
+import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
+import {
+  puzzleContentPublications,
+  puzzleContentRevisions,
+} from '@product/game-puzzle-shared/content-tables';
+import {
+  puzzleBuiltInContentTopic,
+  puzzleContentTopic,
+} from '@product/game-puzzle-shared/content-topic-map';
 import * as z from 'zod';
 import type { ContentFixture } from './content-fixture';
 import {

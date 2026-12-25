@@ -1,4 +1,4 @@
-import { commitNavigation } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { commitNavigation } from '@platform/ui-semantic-client/semantic-navigation';
 import { createSignal, onCleanup } from 'solid-js';
 import type { ConsoleNavPatch, ConsoleNavState } from './console-nav';
 import {

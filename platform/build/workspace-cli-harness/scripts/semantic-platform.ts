@@ -1,7 +1,7 @@
 import {
   OBSERVATION_FIELDS,
   OBSERVATION_SUBJECTS,
-} from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-shared/component-id';
 import ts from 'typescript';
 import { sourceOwner } from './workspace-model';
 

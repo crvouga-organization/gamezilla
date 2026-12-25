@@ -1,9 +1,9 @@
-import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
 import type {
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Performed, Result, Secret, Situation } from './secret-play';
 import { dealSecret, offersIn, performed } from './secret-play';
 

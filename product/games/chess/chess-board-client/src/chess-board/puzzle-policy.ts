@@ -1,14 +1,14 @@
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import { participantInk } from '@platform/ui-shared/color-palette';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
 import {
   PUZZLE_HINT_LABEL,
   puzzleSolutionLabel,
-} from '@pkgs/chess-board-core-shared-ts/puzzle-labels';
+} from '@product/chess-board-core-shared/puzzle-labels';
 import type {
   BoardArrow,
   CellFeedback,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import { participantInk } from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@product/chess-board-core-shared/types';
 
 export type PuzzleGuidance = {
   readonly wrong: string | null;

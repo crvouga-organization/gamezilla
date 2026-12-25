@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { LIVE_ONLINE_WINDOW_MS } from '@libs/observatory-shared-ts/live-session';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-session';
 import {
   onlineNow,
   onlineNowResultSchema,
-} from '@libs/observatory-shared-ts/online-now-query';
-import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
+} from '@product/observatory-shared/online-now-query';
+import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
 import { engineSlot, okValue } from './observatory-engine';
 
 const slot = engineSlot();

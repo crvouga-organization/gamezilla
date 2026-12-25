@@ -9,14 +9,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { asArrayOf, asRecord, asString, requiredField } from './json-checks';
 import { writeHostKey } from './package-hosts';
 import { readTurboTasks } from './turbo-config';
 import { applyPlanContext } from './verify-shard-run';
 
-const REPO = join(import.meta.dirname, '../../..');
+const REPO = join(import.meta.dirname, '../../../..');
 
 function rootLintHash(root: string): string {
   const result = execFileSync(
@@ -64,8 +64,8 @@ test('a non-browser shard restores the host fingerprint used by root lint', () =
         tasks: {
           lint: {
             inputs: present(
-              tasks['@libs/tools-harness-ts#verify:root-lint'],
-              "tasks['@libs/tools-harness-ts#verify:root-lint']"
+              tasks['@platform/workspace-cli-harness#verify:root-lint'],
+              "tasks['@platform/workspace-cli-harness#verify:root-lint']"
             ).inputs,
             outputs: [],
           },

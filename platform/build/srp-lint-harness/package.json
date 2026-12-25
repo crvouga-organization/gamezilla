@@ -1,5 +1,5 @@
 {
-  "name": "@libs/srp-lint-harness-ts",
+  "name": "@platform/srp-lint-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -8,7 +8,7 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests/*.test.ts"
   },
@@ -16,7 +16,7 @@
     "typescript": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:"
   },

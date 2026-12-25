@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type { OpponentStagePlan } from './opponent-stage';
 import {
   PUZZLE_OPPONENT_UNLOCK_BUFFER_MS,

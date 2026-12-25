@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { MainMenuScreen } from '@pkgs/ui-root-client-ts/main-menu-screen';
+import { MainMenuScreen } from '@platform/ui-client/main-menu-screen';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

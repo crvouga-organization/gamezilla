@@ -1,4 +1,4 @@
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import { APPLE_BRAND_ARTIFACTS } from './brand-artifact-apple.ts';
 import { WEB_BRAND_ARTIFACTS } from './brand-artifact-web.ts';
 

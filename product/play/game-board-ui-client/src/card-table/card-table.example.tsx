@@ -1,12 +1,12 @@
+import { Badge } from '@platform/ui-client/badge';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
   CardTable,
   type CardTableCard,
   type CardTableHandCard,
   type CardTableSeat,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import { GameTableSeat } from '@pkgs/game-ui-client-ts/game-table-seat';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+} from '@product/game-board-ui-client/card-table';
+import { GameTableSeat } from '@product/game-ui-client/game-table-seat';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 

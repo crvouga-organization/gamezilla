@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import secretNames from '@libs/infra-shared-ts/foundation-secret-names';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import secretNames from '@product/infra-shared/foundation-secret-names';
+import { GLOBAL } from '@product/infra-shared/global';
 
 const WRITTEN = new Set([...secretNames.generated, ...secretNames.derived]);
 

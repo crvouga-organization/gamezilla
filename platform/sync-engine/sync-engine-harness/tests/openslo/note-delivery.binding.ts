@@ -1,7 +1,7 @@
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import type { MeasureContext } from '@pkgs/openslo-shared-ts/registry';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
-import { SYNC_TARGET, syncSetup } from '@pkgs/sync-engine-harness-ts/system';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import type { MeasureContext } from '@platform/openslo-shared/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
+import { SYNC_TARGET, syncSetup } from '@platform/sync-engine-harness/system';
 import { noteArrivals } from './note-arrivals';
 
 const EVALUATED_AT_MS = Date.UTC(2026, 8, 28, 12);

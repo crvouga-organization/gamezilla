@@ -11,10 +11,10 @@ import {
   readTimeLeftSeconds,
   readWinner,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import { clock } from '@pkgs/room-root-harness-ts/observations';
-import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
-import { dispatch } from '@pkgs/room-root-harness-ts/room-actions';
+} from '@platform/room-harness/game-room';
+import { clock } from '@platform/room-harness/observations';
+import { readClient, readServer } from '@platform/room-harness/read-state';
+import { dispatch } from '@platform/room-harness/room-actions';
 import {
   everyone,
   expectToldThat,

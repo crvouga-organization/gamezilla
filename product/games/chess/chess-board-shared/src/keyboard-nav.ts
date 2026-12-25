@@ -1,11 +1,11 @@
 import {
   squareToXY,
   xyToSquare,
-} from '@pkgs/chess-board-core-shared-ts/geometry';
+} from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
+} from '@product/chess-board-core-shared/types';
 
 export type ArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 

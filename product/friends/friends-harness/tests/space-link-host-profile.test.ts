@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { focusActor } from '@libs/harness-ts/shell-actions';
 import {
   openProfileEdit,
   setUsername,
-} from '@libs/profile-harness-ts/profile-actions';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/profile-harness/profile-actions';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import {
   readSpaceLink,
   spaceNameShown,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openHarness } from './open-friends-harness';
 
 test('a person who joins by link sees the host-based name follow the host', async () => {

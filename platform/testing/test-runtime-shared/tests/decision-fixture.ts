@@ -1,6 +1,6 @@
-import type { DecisionPlan } from '@pkgs/harness-root-shared-ts/decisions';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 
 export const HARSH_NETWORK: NetworkFaults = {
   latencyMeanMs: 6,

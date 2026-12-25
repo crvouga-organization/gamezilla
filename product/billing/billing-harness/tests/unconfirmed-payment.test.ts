@@ -1,15 +1,15 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import {
   openBilling,
   paymentConfirmationsHeld,
-} from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
-import { payAtCheckoutUnconfirmed } from '@libs/billing-harness-ts/checkout-actions';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
+} from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
+import { payAtCheckoutUnconfirmed } from '@product/billing-harness/checkout-actions';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import { openHarness } from './open-billing-harness';
 
 const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;

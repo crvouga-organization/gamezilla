@@ -1,5 +1,5 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createFeedbackReader } from '@pkgs/design-system-client-ts/feedback-evidence';
+import { createFeedbackReader } from '@platform/design-system-client/feedback-evidence';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { openSettings } from './shell-actions';

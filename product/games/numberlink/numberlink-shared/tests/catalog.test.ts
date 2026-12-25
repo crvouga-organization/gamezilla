@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertPuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import {
   numberlinkCatalogSource as catalog,
   numberlinkCatalogPacks,
   numberlinkShippedPacks,
   numberlinkImportedSource as tsunagiCatalog,
-} from '@libs/numberlink-shared-ts/numberlink-catalog';
+} from '@product/numberlink-shared/numberlink-catalog';
 import {
   formatNumberlinkNotation,
   type NumberlinkNotation,
   numberlinkAsciiBoard,
   parseNumberlinkNotation,
-} from '@libs/numberlink-shared-ts/numberlink-notation';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
-import { numberlinkSymmetryKey } from '@libs/numberlink-shared-ts/numberlink-symmetry';
-import { analyzeTsunagiQuality } from '@libs/numberlink-shared-ts/tsunagi-import';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/numberlink-shared/numberlink-notation';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
+import { numberlinkSymmetryKey } from '@product/numberlink-shared/numberlink-symmetry';
+import { analyzeTsunagiQuality } from '@product/numberlink-shared/tsunagi-import';
 import * as z from 'zod';
 
 const puzzles = numberlinkCatalogPacks.flatMap((pack) => pack.puzzles);

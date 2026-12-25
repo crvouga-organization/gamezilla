@@ -1,10 +1,10 @@
-import { gameSessionOutcomeReason } from '@libs/game-session-shared-ts/game-session-outcome';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   type CompanionFacts,
   companionFacts,
-} from '@pkgs/game-companion-shared-ts/companion-session';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-companion-shared/companion-session';
+import { gameSessionOutcomeReason } from '@product/game-session-shared/game-session-outcome';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 
 export function sessionCompanionFacts(
   game: GameSession,

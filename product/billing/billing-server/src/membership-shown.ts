@@ -1,18 +1,18 @@
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   createServiceRecorder,
   type ServiceRecorder,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 import {
   defineOutboxConsumer,
   type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 
 const MEMBERSHIP_SHOWN_CONSUMER = 'billing-membership-shown';
 

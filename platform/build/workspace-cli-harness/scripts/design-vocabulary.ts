@@ -405,10 +405,10 @@ export function designVocabularyViolations(
 }
 
 const PRODUCT_PACKAGES = new Set([
-  'apps/product-client-ts',
-  'apps/product-ts',
-  'pkgs/feedback-client-ts',
-  'pkgs/harness-console-client-ts',
+  'apps/client',
+  'apps/stack',
+  'product/feedback/feedback-client',
+  'product/developer-tools/test-console-client',
 ]);
 
 export function designProfile(pkg: string): DesignProfile | null {
@@ -419,7 +419,8 @@ export function designProfile(pkg: string): DesignProfile | null {
   if (owner.tier === 'product' && owner.layer === 'client') return 'product';
   if (
     owner.tier === 'platform' &&
-    (owner.layer === 'client' || pkg === 'pkgs/chess-board-core-shared-ts')
+    (owner.layer === 'client' ||
+      pkg === 'product/games/chess/chess-board-core-shared')
   )
     return 'component';
   return null;

@@ -1,14 +1,14 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import type { Timers } from '@platform/clock-shared/types';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
 import type {
   AnyServerMutation,
   MutateResult,
   Mutation,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import type {
   OperationSelection,
   OperationWatch,
-} from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
+} from '@platform/sync-engine-snapshots-client/operation-observer';
 import {
   BillingRequestError,
   billingFailureOfRejection,

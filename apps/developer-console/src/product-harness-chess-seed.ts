@@ -1,5 +1,5 @@
-import { seedHarnessChessPuzzlesWeb } from '@libs/chess-puzzle-harness-ts/seed-harness-chess-puzzles-web';
-import type { ProductHarnessCommand } from '@pkgs/harness-console-shared-ts/ports';
+import type { ProductHarnessCommand } from '@platform/test-console-shared/ports';
+import { seedHarnessChessPuzzlesWeb } from '@product/chess-puzzle-harness/seed-harness-chess-puzzles-web';
 
 export function createProductHarnessChessCommands(): ProductHarnessCommand[] {
   return [

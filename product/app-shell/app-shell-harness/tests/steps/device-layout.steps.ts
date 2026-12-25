@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { recall, remember } from '@libs/harness-ts/spec-world';
 import {
   changeAvailableSpace,
   layoutControls,
   layoutControlsReachable,
   layoutPlaceAndPreferences,
   saveLayoutPreferences,
-} from '@libs/runtime-harness-ts/device-layout';
+} from '@product/app-shell-harness/device-layout';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 Given('{actor} is using the app on a phone', async (w, actor: Actor) => {
   await w.s.apply(changeAvailableSpace, actor, 390, 844);

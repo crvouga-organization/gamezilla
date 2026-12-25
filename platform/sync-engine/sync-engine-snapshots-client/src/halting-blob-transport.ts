@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+import { assert } from '@platform/assert-shared/singleton';
+import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 
 export class UploadHalted extends Error {
   constructor(message = 'The upload was halted.') {

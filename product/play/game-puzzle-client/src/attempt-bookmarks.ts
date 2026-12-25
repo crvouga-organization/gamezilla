@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useDeviceBookmarks } from '@pkgs/kv-root-client-ts/device-bookmarks';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { useDeviceBookmarks } from '@platform/kv-client/device-bookmarks';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
 
 export function useAttemptBookmarks() {
   const game = useContentGame();

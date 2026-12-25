@@ -1,4 +1,4 @@
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { createSignal, untrack } from 'solid-js';
 import type { AnalysisLine } from './companion-analysis';
 

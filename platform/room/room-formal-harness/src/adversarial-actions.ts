@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { assert } from '@platform/assert-shared/singleton';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import fc from 'fast-check';
 import {
   type AdversarialWorld,

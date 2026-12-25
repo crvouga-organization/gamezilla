@@ -1,6 +1,6 @@
-import { buildRouteTable } from '@libs/app-root-client-ts/route-table';
-import { APP_SUB_CLIENTS } from '@libs/runtime-client-ts/app-sub-clients';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
+import { buildRouteTable } from '@product/app-root-client/route-table';
+import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 
 const SIGN_IN_RETURN_PATH = '/sso-callback';
 const SAMPLE_VALUE = 'sample';

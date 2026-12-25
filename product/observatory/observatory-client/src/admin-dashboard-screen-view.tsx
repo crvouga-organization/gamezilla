@@ -1,19 +1,19 @@
-import type { ReportRow } from '@libs/friends-shared-ts/report-queue-query';
 import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   type DenialView,
   Failure,
   Restriction,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import type { ReportRow } from '@product/friends-shared/report-queue-query';
 
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';

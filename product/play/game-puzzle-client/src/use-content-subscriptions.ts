@@ -1,9 +1,9 @@
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   SubscribeQueriesHandle,
   SyncEngine,
   SyncEngineQuerySubscriptionSpec,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/sync-engine-port';
 import {
   type Accessor,
   createEffect,

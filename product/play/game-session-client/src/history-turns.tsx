@@ -1,8 +1,8 @@
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type {
   GameHistoryRow,

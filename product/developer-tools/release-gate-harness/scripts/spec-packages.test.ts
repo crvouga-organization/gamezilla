@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
 import {
   MAX_SPEC_PARTS,
   modelsRunner,
@@ -229,7 +229,7 @@ function inDomain(path: string, domains: readonly string[]): boolean {
 describe('specPackages', () => {
   // regression: nested-journey-step-discovery
   test('the live runner discovers Numberlink steps imported by its shared journey entry', () => {
-    const live = packages.find((pkg) => pkg.name === '@apps/product-ts');
+    const live = packages.find((pkg) => pkg.name === '@apps/stack');
     if (live === undefined)
       throw new Error('The live journey runner must exist');
     const borrowed = [...importedSteps(live, packages).values()].flat();
@@ -242,16 +242,16 @@ describe('specPackages', () => {
   // regression: db-framework-contract-spec-discovery
   test('database index features remain bound after retiring the protocol models', () => {
     expect(packages.map((pkg) => pkg.name)).not.toContain(
-      '@pkgs/db-schema-root-harness-ts'
+      '@platform/db-schema-harness'
     );
     const models = packages.flatMap((pkg) => pkg.models);
     expect(models).not.toContain(
       'specs/db-schema/reconciliation-transaction.qnt'
     );
     expect(models).not.toContain('specs/db-schema/rebuild-recovery.qnt');
-    expect(models).not.toContain('specs/db/index-reconciliation.qnt');
+    expect(models).not.toContain('platform/db/specs/index-reconciliation.qnt');
     const indexing = packages.find(
-      (pkg) => pkg.name === '@pkgs/db-indexes-root-harness-ts'
+      (pkg) => pkg.name === '@platform/db-indexes-harness'
     );
     expect(indexing?.models).toEqual([]);
     expect(indexing?.features).toHaveLength(6);

@@ -1,13 +1,12 @@
 // @io-wall-ok clock timers
 
+import type { Page } from '@playwright/test';
 import type {
   Diagnostic,
   Manifest,
   Scenario,
   Step,
-} from '@pkgs/experience-harness-ts/contracts';
-
-import type { Page } from '@playwright/test';
+} from '@product/experience-harness/contracts';
 import { type Player, redact } from './driver';
 
 export { type Player, redact } from './driver';

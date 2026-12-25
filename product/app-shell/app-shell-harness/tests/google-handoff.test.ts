@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { expectGoogleHandOff } from '@libs/runtime-harness-ts/anonymous-gestures';
+import { expectGoogleHandOff } from '@product/app-shell-harness/anonymous-gestures';
 
 const CALLBACK = 'http://127.0.0.1:34305';
 const GOOGLE = 'http://127.0.0.1:34307';

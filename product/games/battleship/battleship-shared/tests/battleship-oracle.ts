@@ -1,11 +1,11 @@
-import type { BattleshipSide } from '@libs/battleship-shared-ts/battleship-position';
-import { battleshipRules } from '@libs/battleship-shared-ts/battleship-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   GameSetups,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/turn-game-shared/game-rules';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import type { BattleshipSide } from '@product/battleship-shared/battleship-position';
+import { battleshipRules } from '@product/battleship-shared/battleship-rules';
 
 const LETTERS = 'abcdefghij';
 export const LENGTHS: Readonly<Record<string, number>> = {

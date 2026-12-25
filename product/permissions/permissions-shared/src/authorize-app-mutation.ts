@@ -1,5 +1,5 @@
-import type { MutationAuthorize } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   applyConsume,
   consumeQuotaArgs,

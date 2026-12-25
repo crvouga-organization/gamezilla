@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { stopOffered } from '@libs/spaces-harness-ts/space-stopping-ui-reads';
+import { stopOffered } from '@product/spaces-harness/space-stopping-ui-reads';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Then('{actor} can stop the space', async (w, actor: Actor) => {
   expect(await w.s.read(stopOffered, actor)).toBe(true);

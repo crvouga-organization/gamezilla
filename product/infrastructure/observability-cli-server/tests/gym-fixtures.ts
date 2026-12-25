@@ -1,13 +1,13 @@
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
-import type { NodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
-import type { Attributes } from '@pkgs/observability-root-shared-ts/attributes';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { addEvent, EVENT } from '@pkgs/observability-root-shared-ts/events';
-import { NdjsonSpanExporter } from '@pkgs/observability-runtime-shared-ts/ndjson-exporter';
+} from '@platform/object-store-shared/interface';
+import { NdjsonSpanExporter } from '@platform/observability-runtime-shared/ndjson-exporter';
+import type { NodeTelemetry } from '@platform/observability-server/node-node';
+import { createNodeTelemetry } from '@platform/observability-server/node-node';
+import type { Attributes } from '@platform/observability-shared/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { addEvent, EVENT } from '@platform/observability-shared/events';
 
 const START_MS = Date.parse('2026-09-22T12:00:00.000Z');
 

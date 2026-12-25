@@ -1,14 +1,14 @@
-import { regressionsHome } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import type { RegressionVerdict } from '@pkgs/regression-testing-harness-ts/regression-replay';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
+import type { RegressionVerdict } from '@platform/regression-testing-harness/regression-replay';
 import {
   activeRegressions,
   judgeRegression,
-} from '@pkgs/regression-testing-harness-ts/regression-replay';
+} from '@platform/regression-testing-harness/regression-replay';
+import { regressionsHome } from '@product/scenario-catalog-harness/catalog-files';
+import { SCENARIO_GROUPS } from '@product/scenario-catalog-harness/scenario-groups';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 import { playEach } from './play-each';
 
 type Unanswered = {

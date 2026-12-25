@@ -1,6 +1,6 @@
-import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { isTrustedCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
+import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { isTrustedCallbackUrl } from '@platform/sign-in-inhouse-shared/trusted-origins';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';

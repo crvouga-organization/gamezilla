@@ -1,8 +1,8 @@
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
-import type { RoomIdentityErasure } from '@pkgs/room-root-shared-ts/room-service';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export async function eraseRoomIdentity(args: {
   readonly storage: RoomStorage;

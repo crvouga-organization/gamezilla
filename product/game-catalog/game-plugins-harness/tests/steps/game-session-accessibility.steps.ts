@@ -4,12 +4,12 @@ import {
   listenToGameSession,
   readGameSessionHeard,
   startGameSessionWithKeyboard,
-} from '@libs/game-session-harness-ts/game-session-accessibility';
-import { readGameSessionName } from '@libs/game-session-harness-ts/game-session-names';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionStartable } from '@libs/game-session-shared-ts/game-session-state';
-import { Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-session-accessibility';
+import { readGameSessionName } from '@product/game-session-harness/game-session-names';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { gameSessionStartable } from '@product/game-session-shared/game-session-state';
+import { Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { current, seatOf } from './game-session-set-up-world';
 import { gameOf } from './game-world';
 

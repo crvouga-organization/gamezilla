@@ -1,51 +1,51 @@
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
+import { assert } from '@platform/assert-shared/singleton';
 import {
-  MultiplayerNoticesDue,
-  MultiplayerTurnReminderDue,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import {
-  OpponentRequested,
-  OpponentRetryDue,
-} from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
-import { MultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
-import { CatalogueLoadRequested } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import {
-  catalogueSource,
-  uploadCatalogueSource,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { syntheticPublicationExpiryConsumer } from '@libs/game-puzzle-shared-ts/content-publication';
-import {
-  puzzleBuiltInContentTopic,
-  puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { PUZZLE_TELEMETRY } from '@libs/game-puzzle-shared-ts/telemetry';
-import {
-  createMatchControlCatalog,
-  type LazyMatchRulesSource,
-} from '@libs/game-session-server-ts/match-control-catalog';
-import { lazyMatchmakingStatsRunner } from '@libs/game-session-server-ts/matchmaking-stats-runner';
-import { registerMatchRoomConsumers } from '@libs/game-session-server-ts/multiplayer-room-server';
-import { lazyProfileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@libs/runtime-shared-ts/app-subs-boot';
-import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import { flattenSubs } from '@libs/sub-shared-ts/flatten';
+  defineOutboxConsumer,
+  OutboxConsumerRegistry,
+} from '@platform/outbox-shared/define-consumer';
+import type { OutboxConsumerDef } from '@platform/outbox-shared/types';
+import type { MutationExecutor } from '@platform/sync-engine-results-shared/mutation-executor';
+import type { ResultQueryRunner } from '@platform/sync-engine-results-shared/result-runner';
+import type { MutationAuthorizeCtx } from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { flattenSubs } from '@product/app-module-shared/flatten';
 import {
   defineSubServer,
   type RoomGrantsCtx,
   type SubServer,
-} from '@libs/sub-shared-ts/server';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/app-module-shared/server';
+import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@product/app-shell-shared/app-subs-boot';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
-  defineOutboxConsumer,
-  OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
-import type { MutationExecutor } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import type { MutationAuthorizeCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+  MultiplayerNoticesDue,
+  MultiplayerTurnReminderDue,
+} from '@product/game-matchmaking-shared/multiplayer-notices';
+import {
+  OpponentRequested,
+  OpponentRetryDue,
+} from '@product/game-matchmaking-shared/opponent-requested';
+import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetry';
+import { MultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
+import { syntheticPublicationExpiryConsumer } from '@product/game-puzzle-shared/content-publication';
+import {
+  puzzleBuiltInContentTopic,
+  puzzleContentTopic,
+} from '@product/game-puzzle-shared/content-topic-map';
+import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { PUZZLE_TELEMETRY } from '@product/game-puzzle-shared/telemetry';
+import {
+  createMatchControlCatalog,
+  type LazyMatchRulesSource,
+} from '@product/game-session-server/match-control-catalog';
+import { lazyMatchmakingStatsRunner } from '@product/game-session-server/matchmaking-stats-runner';
+import { registerMatchRoomConsumers } from '@product/game-session-server/multiplayer-room-server';
+import { lazyProfileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { CatalogueLoadRequested } from '@product/puzzle-import-shared/catalogue-load';
+import {
+  catalogueSource,
+  uploadCatalogueSource,
+} from '@product/puzzle-import-shared/catalogue-source-contracts';
 import type { AppSubServerDeps } from './app-sub-servers-core';
 import { SHIPPED_MATCH_CONTROLS } from './shipped-match-controls';
 

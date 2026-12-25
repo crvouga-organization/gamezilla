@@ -1,4 +1,4 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileEditScreenView } from './profile-edit-screen-view';

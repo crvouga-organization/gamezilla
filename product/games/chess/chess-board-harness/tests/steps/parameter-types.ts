@@ -1,8 +1,8 @@
+import { defineParameterType } from '@platform/gherkin-shared/registry';
 import type {
   PieceName,
   Side,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
-import { defineParameterType } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/chess-board-harness/interaction-fixtures';
 
 const SIDES: readonly Side[] = ['White', 'Black'];
 const PIECES: readonly PieceName[] = [

@@ -1,5 +1,17 @@
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { present } from '@libs/billing-harness-ts/present-value';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { present } from '@product/billing-harness/present-value';
 import {
   asBoolean,
   asNumber,
@@ -7,25 +19,13 @@ import {
   field,
   type TlaState,
   type TlaValue,
-} from '@libs/billing-harness-ts/tla-trace';
+} from '@product/billing-harness/tla-trace';
 import {
   applyCurrentMembership,
   transactWith,
-} from '@libs/billing-server-ts/apply-membership-change';
-import { reconcileAccountMembership } from '@libs/billing-server-ts/reconcile-account-membership';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  SubscriptionBilling,
-  SubscriptionChange,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-server/apply-membership-change';
+import { reconcileAccountMembership } from '@product/billing-server/reconcile-account-membership';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111777';

@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import type { VirtualClock } from '@platform/test-runtime-shared/clock';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { HARNESS_GOOGLE_CLIENT_ID } from '@product/app-module-shared/harness-constants';
 import {
   createHarnessIdps,
   HARNESS_GOOGLE_REDIRECT_URI,
   harnessAppleClientKeys,
   harnessIdpAccountId,
-} from '@libs/harness-ts/idp';
-import type { ProviderHarness } from '@libs/harness-ts/provider-walk';
-import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
-import { HARNESS_GOOGLE_CLIENT_ID } from '@libs/sub-shared-ts/harness-constants';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { VirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/test-world-harness/idp';
+import type { ProviderHarness } from '@product/test-world-harness/provider-walk';
+import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
 import { providerBrowser, providerHarness } from './provider-harness-fixture';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 

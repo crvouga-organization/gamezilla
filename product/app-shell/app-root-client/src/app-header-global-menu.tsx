@@ -1,16 +1,16 @@
-import {
-  type GlobalMenuIdentity,
-  useGlobalMenuIdentity,
-} from '@libs/app-env-client-ts/global-menu-identity-context';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   AccountMenuTrigger,
   Portrait,
   type PortraitPurpose,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  type GlobalMenuIdentity,
+  useGlobalMenuIdentity,
+} from '@product/app-env-client/global-menu-identity-context';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { useCanViewBilling } from './billing-access-context';

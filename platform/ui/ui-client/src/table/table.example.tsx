@@ -1,7 +1,7 @@
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { Table } from '@pkgs/ui-root-client-ts/table';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import type { TableColumn } from '@platform/ui-client/table';
+import { Table } from '@platform/ui-client/table';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

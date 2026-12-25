@@ -1,5 +1,5 @@
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import type { AppPermission } from '@libs/permissions-shared-ts/permission-catalog';
+import { useDecision } from '@product/permissions-client/use-can';
+import type { AppPermission } from '@product/permissions-shared/permission-catalog';
 import { useSpacePresence } from './public-use-space-presence';
 
 export function useSpaceDecision(

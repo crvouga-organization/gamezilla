@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   analyzeSokobanDeadlock,
   computeDeadSquares,
-} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+} from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import { sokobanWarehousePacks } from '../src/sokoban-catalog';
 import { reviewSokobanDeadlock } from '../src/sokoban-cues';
 import { validateSokobanDefinition } from '../src/sokoban-definition';

@@ -1,6 +1,6 @@
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { HarnessClient } from './client';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type {

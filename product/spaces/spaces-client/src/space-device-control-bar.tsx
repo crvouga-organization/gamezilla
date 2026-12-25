@@ -1,7 +1,7 @@
 import {
   type DeviceControlProps,
   SessionControl,
-} from '@pkgs/collab-ui-client-ts/session-control';
+} from '@product/collab-ui-client/session-control';
 import type { JSX } from '@solidjs/web';
 import { useSpaceDeviceControl } from './use-space-device-control';
 

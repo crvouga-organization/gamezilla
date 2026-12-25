@@ -1,15 +1,15 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   pauseMultiplayerClock,
   resumeMultiplayerClock,
   settleMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import * as z from 'zod';
 
 const availabilitySchema = z

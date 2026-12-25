@@ -1,15 +1,15 @@
-import type { LightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { present } from '@platform/assert-shared/present';
+import type { LightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   isLightCyclesHeading,
   isReversal,
   stepCell,
-} from '@libs/light-cycles-shared-ts/light-cycles-heading';
+} from '@product/light-cycles-shared/light-cycles-heading';
 import {
   type LightCyclesRider,
   type LightCyclesState,
   trailMark,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-state';
 
 function insideArena(
   rider: LightCyclesRider,

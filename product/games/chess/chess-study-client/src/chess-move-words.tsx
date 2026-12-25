@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+import type { MoveFact } from '@product/chess-companion-shared/move-facts';
 
 export type PieceSymbol = Extract<MoveFact, { kind: 'sacrifices' }>['piece'];
 export type Fork = Extract<MoveFact, { kind: 'forks' | 'missed fork' }>;

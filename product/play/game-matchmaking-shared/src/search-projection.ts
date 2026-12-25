@@ -1,8 +1,8 @@
-import { OPPONENT_TIME_CONTROL_KEY } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { OPPONENT_TIME_CONTROL_KEY } from '@product/game-matchmaking-search-shared/search-config';
 import { OPPONENT_STAKES_KEY, type PlayStakes, stakesOf } from './match-choice';
 
 export async function projectFormedOpponentSearches(

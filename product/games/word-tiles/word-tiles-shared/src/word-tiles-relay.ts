@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   PuzzleChange,
   PuzzleIssue,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 import type { PlacedLetter } from './word-tiles-action';
 import { parseCell } from './word-tiles-board';
 import { loadedLexicon } from './word-tiles-lexicon';

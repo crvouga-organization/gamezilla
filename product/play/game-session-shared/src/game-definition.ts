@@ -1,36 +1,36 @@
-import { CONTENT_TRAILS } from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import { PUZZLE_SESSIONS } from '@libs/game-puzzle-shared-ts/puzzle-sessions';
-import type {
-  GameDefinition,
-  GameOwnRoom,
-  SharedGameModule,
-} from '@libs/spaces-shared-ts/game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertDailyPuzzles } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomState } from '@platform/room-shared/types';
+import { assertDailyPuzzles } from '@platform/turn-game-shared/daily-puzzles';
 import type {
   ContinuousAutomation,
   GameAutomation,
   TurnAutomation,
-} from '@pkgs/turn-game-shared-ts/game-automation';
+} from '@platform/turn-game-shared/game-automation';
 import type {
   GamePositionRules,
   GameRules,
   RegisteredGame,
   RegisteredTurnGame,
   TurnGameCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   createTurnGames,
   isTurnRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   assertPuzzleContentRegistration,
   type PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/turn-game-shared/puzzle-content';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { CONTENT_TRAILS } from '@product/game-puzzle-shared/content-trail-selection';
+import { PUZZLE_SESSIONS } from '@product/game-puzzle-shared/puzzle-sessions';
+import type {
+  GameDefinition,
+  GameOwnRoom,
+  SharedGameModule,
+} from '@product/spaces-shared/game';
 import { withGameSessions } from './game-session-definition';
 import {
   DefinedPuzzleGame,

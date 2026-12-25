@@ -1,22 +1,22 @@
-import { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulation-session';
-import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+import { present } from '@platform/assert-shared/present';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { Message } from '@platform/message-shared/message';
+import type { OpenRoomHarnessArgs } from '@platform/room-harness/api';
+import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
+import type { GameRegistration } from '@product/game-session-shared/game-definition';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { OpenRoomHarnessArgs } from '@pkgs/room-root-harness-ts/api';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
-import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-simulation-shared/simulation-messages';
 import {
   type Delivery,
   playThroughPartition,
@@ -229,10 +229,10 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
   title: 'Live game delivery over lossy, unordered links',
   domain: 'multiplayer',
   sources: [
-    'libs/game-session-client-ts',
-    'libs/game-session-shared-ts',
-    'libs/game-simulation-shared-ts',
-    'pkgs/room-root-server-ts',
+    'product/play/game-session-client',
+    'product/play/game-session-shared',
+    'product/play/game-simulation-shared',
+    'platform/room/room-server',
   ],
   mechanisms: ['invariant', 'fault-injection'],
   simulation:
@@ -282,7 +282,7 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
       evidence:
         'the committed race, each displayed distance and the controls applied',
       basis:
-        'libs/game-session-harness-ts/tests/live-network-regression.test.ts',
+        'product/play/game-session-harness/tests/live-network-regression.test.ts',
       trust: 'proven',
       needs: ['virtualTime'],
       check: ({ surface, timeline }) => {

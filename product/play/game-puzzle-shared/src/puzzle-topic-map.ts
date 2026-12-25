@@ -1,4 +1,4 @@
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { CONTENT_TOPIC_MAP } from './content-topic-map';
 import { puzzleCatalogueTopic } from './puzzle-catalogue';
 

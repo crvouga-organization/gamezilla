@@ -2,7 +2,9 @@
 import { existsSync } from 'node:fs';
 
 if (
-  !existsSync('libs/product-identity/product-identity.json') &&
+  !existsSync(
+    'product/brand/product-identity-shared-neutral/product-identity.json'
+  ) &&
   !process.argv.some((arg) =>
     /^--(?:dry(?:-run)?|graph|help|version)(?:=|$)/.test(arg)
   )

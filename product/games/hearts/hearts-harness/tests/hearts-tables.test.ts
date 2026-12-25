@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   fiveDealsScored,
   sixthDealButLastCard,
   sixthDealLastCard,
-} from '@libs/hearts-harness-ts/hearts-five-deals';
-import { KNOWN_HIDDEN } from '@libs/hearts-harness-ts/hearts-known-match';
+} from '@product/hearts-harness/hearts-five-deals';
+import { KNOWN_HIDDEN } from '@product/hearts-harness/hearts-known-match';
 import {
   awaitingPassesIn,
   fourthDealStarted,
   secondDealFirstTrick,
   southVictory,
   thirdDealLastCard,
-} from '@libs/hearts-harness-ts/hearts-later-deals';
+} from '@product/hearts-harness/hearts-later-deals';
 import {
   type HeartsLine,
   heartsHandAfter,
   heartsReached,
-} from '@libs/hearts-harness-ts/hearts-lines';
-import * as tables from '@libs/hearts-harness-ts/hearts-tables';
-import { seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/hearts-harness/hearts-lines';
+import * as tables from '@product/hearts-harness/hearts-tables';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
 
 function isHeartsTable(value: unknown): value is tables.HeartsTable {
   return typeof value === 'object' && value !== null && 'stages' in value;

@@ -1,7 +1,7 @@
 import type {
   RoomServicePort,
   RoomServiceReceipt,
-} from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/room-shared/room-service';
 import { Outage } from './outage';
 import type { Travel } from './travel';
 

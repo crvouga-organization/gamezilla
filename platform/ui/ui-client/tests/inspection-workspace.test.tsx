@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { InspectionWorkspace } from '@pkgs/ui-root-client-ts/inspection-workspace';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { InspectionWorkspace } from '@platform/ui-client/inspection-workspace';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 

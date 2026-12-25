@@ -1,5 +1,5 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { PONG_BOARD, type PongPaddle, readPongScoreboard } from './pong-view';
 
 const PONG_HISTORY_BOARD = 'game-history-board';

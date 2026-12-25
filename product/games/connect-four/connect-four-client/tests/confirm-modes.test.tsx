@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { createComponent, createSignal, flush, Loading } from 'solid-js';
 import {
   ConnectFourAnalysisBoard,

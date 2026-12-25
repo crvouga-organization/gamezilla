@@ -1,21 +1,21 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
-import { assertKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
+import { assert } from '@platform/assert-shared/singleton';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
+import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
 import {
   assertDataMatchesFormula,
   serializeFormula,
-} from '@pkgs/matchmaking-root-shared-ts/formula-wire';
+} from '@platform/matchmaking-shared/formula-wire';
 import type {
   CurrentSearch,
   SearchRequest,
-} from '@pkgs/matchmaking-root-shared-ts/identity';
+} from '@platform/matchmaking-shared/identity';
 import {
   assertDistanceFormulasInput,
   resolveGroupSize,
-} from '@pkgs/matchmaking-root-shared-ts/join-helpers';
-import type { JoinInputRaw } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import { MATCHMAKING_MIN_GROUP_SIZE } from '@pkgs/matchmaking-root-shared-ts/payload-limits';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+} from '@platform/matchmaking-shared/join-helpers';
+import type { JoinInputRaw } from '@platform/matchmaking-shared/matchmaking';
+import { MATCHMAKING_MIN_GROUP_SIZE } from '@platform/matchmaking-shared/payload-limits';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import type {
   _MatchPassResult,
   DistanceFormula,
@@ -25,8 +25,8 @@ import type {
   RadiusOptions,
   StatusResult,
   UpdateFormulasResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/matchmaking-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { FormationPorts } from './match-pass';
 import { runFormation } from './match-pass';
 import { partitionSignatureFor, resolveGlobalRadius } from './matching';

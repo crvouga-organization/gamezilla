@@ -1,3 +1,10 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   ended,
   type Mode,
@@ -5,24 +12,17 @@ import {
   runIndex,
   scoreRun,
   startRun,
-} from '@libs/chess-puzzle-shared-ts/study-run';
-import type { StudyBook } from '@libs/chess-study-client-ts/study-book';
+} from '@product/chess-puzzle-shared/study-run';
+import type { StudyBook } from '@product/chess-study-client/study-book';
 import {
   type Session,
   type StudyState,
   useStudySession,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
+} from '@product/chess-study-client/study-session';
 import {
   GameActivity,
   GuidedPlay,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 

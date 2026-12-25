@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import type { BoardTheme } from '@pkgs/chess-board-core-shared-ts/types';
+import type { BoardTheme } from '@product/chess-board-core-shared/types';
 import {
   boardThemeToCssVars,
   defaultBoardTheme,
   mergeBoardTheme,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
+} from '@product/chess-board-shared/board-theme';
 
 describe('mergeBoardTheme', () => {
   it('overrides square colors and keeps feedback keys', () => {

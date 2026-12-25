@@ -1,10 +1,10 @@
 // @io-wall-ok random
 
+import { webServiceWorkers } from '@platform/browser-client/web-service-workers';
 import {
   HARNESS_EMULATOR_DASHBOARD_PATH,
   type HarnessEmulator,
-} from '@libs/harness-ts/emulators';
-import { webServiceWorkers } from '@pkgs/browser-client-ts/web-service-workers';
+} from '@product/test-world-harness/emulators';
 
 const WORKER_URL = '/emulator-gateway-sw.js';
 const PREFIX = '/__emulators';

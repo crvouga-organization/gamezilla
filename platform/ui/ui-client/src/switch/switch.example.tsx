@@ -1,4 +1,4 @@
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import { Switch } from '@platform/ui-client/switch';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

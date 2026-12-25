@@ -1,13 +1,13 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { createSqlitePort } from '@pkgs/db-indexes-sqlite-shared-ts/create-sqlite-port';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { emitSqliteCreateStatements } from '@pkgs/db-schema-sqlite-shared-ts/emit-sqlite-create';
+import { createHarnessClock } from '@platform/db-indexes-harness/clock';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import { createSqlitePort } from '@platform/db-indexes-sqlite-shared/create-sqlite-port';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { emitSqliteCreateStatements } from '@platform/db-schema-sqlite-shared/emit-sqlite-create';
 
 type ReconcileArgs = Parameters<typeof reconcileIndexes>[0];
 type ReconcileInput = Pick<

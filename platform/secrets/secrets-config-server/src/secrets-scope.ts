@@ -1,11 +1,11 @@
 // @io-wall-ok environment
 import { join } from 'node:path';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   ResolvedSecretsScope,
   SecretsConfigFile,
-} from '@pkgs/secrets-config-shared-ts/defaults';
-import { SECRETS_DEFAULTS } from '@pkgs/secrets-config-shared-ts/defaults';
+} from '@platform/secrets-config-shared/defaults';
+import { SECRETS_DEFAULTS } from '@platform/secrets-config-shared/defaults';
 
 const DEFAULT_PROJECT_ID = 'github';
 

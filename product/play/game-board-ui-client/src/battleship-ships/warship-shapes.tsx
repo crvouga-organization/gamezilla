@@ -1,4 +1,4 @@
-import { Flagship } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import { Flagship } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { EscortArt } from './escort-hulls';

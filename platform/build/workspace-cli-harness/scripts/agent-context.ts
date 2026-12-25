@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
-import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { isSpecPath } from '@platform/conformance-shared/spec-paths';
 import { inPath, isSource } from './agent-files';
 import { graph, traverse } from './agent-graph';
 import type { Options, Report } from './agent-output';

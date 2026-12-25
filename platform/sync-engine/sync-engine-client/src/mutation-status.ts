@@ -1,8 +1,8 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationVerdict as UploadVerdict } from '@pkgs/sync-engine-shared-ts/v2';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { MutationVerdict as UploadVerdict } from '@platform/sync-engine-shared/v2';
 
 export type MutationStatus = 'pending' | 'confirmed' | 'rejected';
 

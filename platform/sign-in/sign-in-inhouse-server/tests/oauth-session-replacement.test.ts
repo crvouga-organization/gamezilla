@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';
-import { PendingLinkRepository } from '@pkgs/auth-inhouse-server-ts/pending-link-repository';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
+import { PendingLinkRepository } from '@platform/sign-in-inhouse-server/pending-link-repository';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 const CALLBACK_URL = 'https://app.example/sso-callback';
 const SECRET = 'oauth-session-replacement-test-secret';

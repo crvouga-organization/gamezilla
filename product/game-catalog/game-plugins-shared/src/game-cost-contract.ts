@@ -1,8 +1,8 @@
+import { isTurnRules } from '@platform/turn-game-shared/game-rules';
 import {
   type AnyGameRegistration,
   isGameRegistration,
-} from '@libs/game-session-shared-ts/game-definition';
-import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-definition';
 
 export type GameCostBudget = {
   readonly localMoveMaxWorkerInvocations: number;
@@ -90,11 +90,11 @@ export const HIDDEN_INFORMATION_COST_EXCEPTIONS: readonly GameCostException[] =
   ] as const;
 
 export const FORBIDDEN_GAME_PLUGIN_IMPORTS = [
-  '@libs/db-server-ts',
-  '@pkgs/sql-client-postgres-server-ts',
-  '@pkgs/http-client-shared-ts',
-  '@pkgs/http-client-server-ts',
-  '@pkgs/http-client-client-ts',
+  '@product/infra-database-server',
+  '@platform/sql-client-postgres-server',
+  '@platform/http-client-shared',
+  '@platform/http-client-server',
+  '@platform/http-context-client',
   'wrangler',
   '@cloudflare/workers-types',
   'cloudflare:workers',

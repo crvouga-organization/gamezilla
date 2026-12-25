@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlDataDump } from '@platform/sql-client-shared/types';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { syncEngineMutations } from '@platform/sync-engine-shared/tables';
 import {
   createTestLocalSql,
   TEST_LOCAL_SQL_GLOBAL,
-} from '@libs/app-root-shared-ts/test-local-sql';
+} from '@product/app-root-shared/test-local-sql';
 import {
   parseSqlDataDump,
   sqlDataCheckpoint,
-} from '@libs/harness-ts/sql-data-checkpoint';
-import { webviewCheckpoint } from '@libs/harness-ts/webview-checkpoint';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlDataDump } from '@pkgs/sql-client-root-shared-ts/types';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { syncEngineMutations } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@product/test-world-harness/sql-data-checkpoint';
+import { webviewCheckpoint } from '@product/test-world-harness/webview-checkpoint';
 
 const PEOPLE = defineTable({
   domain: 'checkpoint',

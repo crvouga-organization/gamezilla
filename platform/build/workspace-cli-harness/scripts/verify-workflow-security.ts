@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const selected = spawnSync('mise', ['which', 'zizmor'], {
   cwd: REPO_ROOT,

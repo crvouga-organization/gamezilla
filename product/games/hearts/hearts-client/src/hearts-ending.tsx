@@ -1,16 +1,16 @@
-import { cardLabel, dealPoints } from '@libs/hearts-shared-ts/hearts-cards';
+import { plural, t } from '@lingui/core/macro';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import { cardLabel, dealPoints } from '@product/hearts-shared/hearts-cards';
 import {
   type PracticeEnding,
   practiceEnding,
-} from '@libs/hearts-shared-ts/hearts-ending';
+} from '@product/hearts-shared/hearts-ending';
 import {
   type HeartsPosition,
   positionRules,
   type Seat,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { plural, t } from '@lingui/core/macro';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@product/hearts-shared/hearts-position';
 import { createMemo, createSignal } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 import { tableCard } from './hearts-table-view';

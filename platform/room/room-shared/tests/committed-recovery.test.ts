@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { CancelScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
+import { CancelScheduleEffect } from '@platform/room-shared/builtin';
 import {
   type CommittedLogBlobs,
   type CommittedLogManifest,
   createSegmentedCommittedLog,
-} from '@pkgs/room-root-shared-ts/segmented-committed-log';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/segmented-committed-log';
+import type { LogEntry } from '@platform/room-shared/types';
 
 function storage() {
   const segments = new Map<number, LogEntry[]>();

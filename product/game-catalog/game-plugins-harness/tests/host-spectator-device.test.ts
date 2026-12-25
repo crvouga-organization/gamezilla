@@ -2,19 +2,19 @@ import { expect, test } from 'bun:test';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi } from '@libs/harness-ts/actor-ui';
+} from '@product/game-session-harness/game-navigation';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   signInWithGoogle,
   signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { visible } from '@libs/harness-ts/observations';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/auth-actions';
+import { visible } from '@product/test-world-harness/observations';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
 test('a non-controlling host sees the spectator view without companion and can control sound from space settings', async () => {

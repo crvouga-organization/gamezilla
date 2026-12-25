@@ -1,8 +1,8 @@
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SharedGameModule } from '@libs/spaces-shared-ts/game';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { Message } from '@platform/message-shared/message';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { SharedGameModule } from '@product/spaces-shared/game';
 import {
   ClearPuzzleRecommendation,
   puzzlePlayCmdNs,

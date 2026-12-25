@@ -1,22 +1,22 @@
-import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-client';
-import type { PuzzleContentClient } from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { assertGameCues } from '@platform/turn-game-shared/game-cue';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import { gameFamily, gameSides } from '@platform/turn-game-shared/game-rules';
+import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleContentClient } from '@product/game-puzzle-client/puzzle-content-client';
 import type {
   AnyGameRegistration,
   GameRegistration,
-} from '@libs/game-session-shared-ts/game-definition';
-import { assertGameDefinitions } from '@libs/game-session-shared-ts/game-definition';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
+} from '@product/game-session-shared/game-definition';
+import { assertGameDefinitions } from '@product/game-session-shared/game-definition';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
 import type {
   GameClientAction,
   GameClientDefinition,
   GameClientMode,
   GameQuickActionKind,
-} from '@libs/spaces-shared-ts/game';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { assertGameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { gameFamily, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/game';
 import type { JSX } from '@solidjs/web';
 import {
   assertQuickActions,
@@ -28,7 +28,7 @@ import { MultiplayerScreen } from './shared-game-screens';
 
 const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
-  () => import('@libs/game-puzzle-client-ts/puzzle-frame'),
+  () => import('@product/game-puzzle-client/puzzle-frame'),
   'PuzzleSessionEffects'
 );
 

@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   selectSafetyFixture,
   INDEX_SAFETY_TARGET as target,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+} from '@platform/db-indexes-harness/index-safety-system';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import fc from 'fast-check';
 
 test('the tuning model agrees after each command and replays identically', async () => {

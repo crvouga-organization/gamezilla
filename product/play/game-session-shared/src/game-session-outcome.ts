@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   GAME_SIDES,
   type GameSide,
   type GameWinner,
   plainWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { GameSession, GameSessionSide } from './game-session-state';
 
 export function gameSessionOutcome(

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { APP_SYSTEM } from '@libs/runtime-harness-ts/app-composition';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { APP_SYSTEM } from '@product/app-shell-harness/app-composition';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { seedFriends } from '../src/product-harness-friends-seed';
 
 test('a fresh world starts with alice and bob signed in and friends', async () => {

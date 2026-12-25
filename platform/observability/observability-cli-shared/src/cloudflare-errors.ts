@@ -1,7 +1,7 @@
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { allowlistedAttributes } from '@pkgs/observability-root-shared-ts/redaction';
-import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { allowlistedAttributes } from '@platform/observability-shared/redaction';
+import type { TimeRange } from '@platform/observability-shared/types';
 import type { Fields } from './untrusted-fields';
 import { fieldsOf, numberOf, recordsOf, textOf } from './untrusted-fields';
 

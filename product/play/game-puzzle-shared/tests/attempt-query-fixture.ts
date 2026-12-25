@@ -1,4 +1,4 @@
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@platform/sql-shared/sql';
 import type { ContentFixture } from './content-fixture';
 import { contentQueryId, insertRows } from './content-query-fixture';
 

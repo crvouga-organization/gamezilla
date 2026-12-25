@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { formatCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { createServerClock } from '../src/transport-listeners';
 
 const START_MS = 1_800_000_000_000;

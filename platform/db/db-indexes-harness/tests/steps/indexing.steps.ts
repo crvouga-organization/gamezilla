@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   SAFETY_DAY_MS,
   SAFETY_INDEX,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
-import type { IndexSafety } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+} from '@platform/db-indexes-harness/index-safety-fixtures';
+import type { IndexSafety } from '@platform/db-indexes-harness/index-safety-system';
 import {
   INDEX_SAFETY_TARGET,
   resumeSafetyReconcile,
@@ -15,13 +15,13 @@ import {
   selectSafetyFixture,
   setRunBudget,
   setWriteInterruption,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+} from '@platform/db-indexes-harness/index-safety-system';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
 
 type World = SystemScript<IndexSafety>;
 const { Given, When, Then } = stepsFor<World>();

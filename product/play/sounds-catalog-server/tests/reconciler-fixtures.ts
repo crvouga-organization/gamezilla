@@ -2,18 +2,18 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { REQUIRED_EVENTS } from '@pkgs/sounds-server-ts/catalog';
-import { CC0_LICENSE_URL } from '@pkgs/sounds-server-ts/lockfile';
-import type { ReconcilerDeps } from '@pkgs/sounds-server-ts/reconciler';
-import type {
-  SfxMintCandidate,
-  SfxMintProvider,
-} from '@pkgs/sounds-server-ts/sfxmint';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   SOUND_PRESETS,
   type SoundPresetName,
-} from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-presets';
+import { REQUIRED_EVENTS } from '@product/sounds-catalog-server/catalog';
+import { CC0_LICENSE_URL } from '@product/sounds-catalog-server/lockfile';
+import type { ReconcilerDeps } from '@product/sounds-catalog-server/reconciler';
+import type {
+  SfxMintCandidate,
+  SfxMintProvider,
+} from '@product/sounds-catalog-server/sfxmint';
 
 function sha256Bytes(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');

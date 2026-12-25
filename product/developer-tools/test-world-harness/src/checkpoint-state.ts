@@ -1,12 +1,12 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
 import type {
   HarnessCheckpoint,
   HarnessCheckpointRoomDump,
   HarnessCheckpointSqlFormat,
-} from '@pkgs/harness-console-shared-ts/checkpoint';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@platform/test-console-shared/checkpoint';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { Client } from '@product/app-root-client/create-client';
 import type { ClientCheckpointPort } from './client-checkpoint';
 import {
   dumpProductHarnessClientDurable,

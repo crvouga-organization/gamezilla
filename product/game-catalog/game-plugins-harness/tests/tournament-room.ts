@@ -1,27 +1,27 @@
 import { expect } from 'bun:test';
-import { scriptedRandom } from '@libs/game-session-harness-ts/played-rules';
+import type { Message } from '@platform/message-shared/message';
+import {
+  assertRoomModuleName,
+  type RoomState,
+} from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { scriptedRandom } from '@product/game-session-harness/played-rules';
 import {
   competitiveGame,
   tournamentResults,
-} from '@libs/game-session-shared-ts/competition-results';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { selectRoomSimulation } from '@libs/game-session-shared-ts/simulation-room-selection';
+} from '@product/game-session-shared/competition-results';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { selectRoomSimulation } from '@product/game-session-shared/simulation-room-selection';
 import {
   ChangeTournament,
   type Tournament,
   TournamentsAttr,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import {
-  assertRoomModuleName,
-  type RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/space-tournament';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { present } from './present-value';
 
 const games = HARNESS_GAMES.map((game) => game.shared);

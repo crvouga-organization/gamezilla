@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ResumeGame } from '@product/game-ui-client/return-to-game';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 
 afterEach(cleanup);

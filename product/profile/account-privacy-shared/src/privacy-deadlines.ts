@@ -1,5 +1,5 @@
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { OutboxSendCtx } from '@pkgs/outbox-shared-ts/types';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { OutboxSendCtx } from '@platform/outbox-shared/types';
 import { type PrivacyRequestDue, privacyRequestDue } from './messages';
 
 const DAY_MS = 86_400_000;

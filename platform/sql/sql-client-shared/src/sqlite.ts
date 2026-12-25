@@ -1,9 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import sql, { bulk, ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  mapSqlPerTable,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+import { present } from '@platform/assert-shared/present';
+import sql, { bulk, ident, join, raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable, runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { rowToDumpValues, toBindValue } from './cell-codec';
 import type { SqlClient } from './interface';
 import { runSqlStatements, runWithSqlSavepoint } from './statements';

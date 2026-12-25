@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { ChangedAuthUserResync } from '@libs/auth-server-ts/changed-auth-user-resync';
-import { ownAccountDevices } from '@libs/auth-shared-ts/own-account-devices-query';
-import { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { ChangedAuthUserResync } from '@product/auth-server/changed-auth-user-resync';
+import { ownAccountDevices } from '@product/auth-shared/own-account-devices-query';
 import {
   authServerListing,
   EXTERNAL_USER,

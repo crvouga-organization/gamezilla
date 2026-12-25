@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { modelSourceKey } from '@pkgs/quint-server-ts/model-source';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { modelSourceKey } from '@platform/quint-server/model-source';
 
 // regression: quint-draw-cache-ignores-imported-model
 test('draw identity includes imported models but excludes unrelated files and checkout paths', () => {

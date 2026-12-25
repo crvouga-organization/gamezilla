@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { InMemoryTtsProvider } from '@pkgs/tts-root-server-ts/in-memory-tts-provider';
-import type { TtsProvider } from '@pkgs/tts-root-shared-ts/tts-provider';
-import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { InMemoryTtsProvider } from '@platform/tts-server/in-memory-tts-provider';
+import type { TtsProvider } from '@platform/tts-shared/tts-provider';
+import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 
 function runTtsContract(factory: () => TtsProvider): void {
   test('synthesize returns bytes and contentType', async () => {

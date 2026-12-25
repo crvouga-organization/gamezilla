@@ -1,7 +1,7 @@
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { type Accessor, createSignal } from 'solid-js';
 
 const GAME_ID_CODEC = jsonKvCodec<string>(

@@ -442,7 +442,7 @@ function queryStateViolation(
     (side) => ts.isStringLiteral(side) && QUERY_AVAILABILITY.has(side.text)
   );
   if (!reads || !names) return null;
-  return `${context.path}:${lineOf(context.source, node)}: a query's availability is compared by hand, which lets a view forget the state where nothing has arrived yet — read it through drawRegion (@pkgs/sync-engine-client-ts/query-region), where every state is a required entry`;
+  return `${context.path}:${lineOf(context.source, node)}: a query's availability is compared by hand, which lets a view forget the state where nothing has arrived yet — read it through drawRegion (@platform/sync-engine-client/query-region), where every state is a required entry`;
 }
 
 function nodeViolations(context: Context, node: ts.Node): readonly string[] {

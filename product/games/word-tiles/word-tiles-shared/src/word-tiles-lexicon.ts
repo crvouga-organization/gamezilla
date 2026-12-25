@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredModule } from '@platform/async-shared/deferred';
 import {
   MAX_WORD_LENGTH,
   MIN_WORD_LENGTH,

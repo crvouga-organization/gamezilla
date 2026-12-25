@@ -8,14 +8,14 @@ import {
   readFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { PRODUCTION_API_HTTP_HOSTNAMES } from '@libs/app-root-shared-ts/api-servers';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { PRODUCTION_API_HTTP_HOSTNAMES } from '@product/app-root-shared/api-servers';
 
-const apps = resolve(import.meta.dir, '../../../apps');
+const apps = resolve(import.meta.dir, '../../../../apps');
 const commitDate = '2026-01-01T00:00:00Z';
 const localOrigin = 'http://localhost:4321';
 
-for (const app of ['product-ts', 'product-client-ts']) {
+for (const app of ['stack', 'client']) {
   test(`${app} setup writes its local API and commit metadata atomically`, () => {
     const cache = join(apps, app, '.cache');
     mkdirSync(cache, { recursive: true });

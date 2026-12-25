@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { ObjectStore, StoredObject } from './interface';
 
 class LazyObjectStore implements ObjectStore {

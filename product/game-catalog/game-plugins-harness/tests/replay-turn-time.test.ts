@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { TurnTime } from '@libs/game-session-shared-ts/game-session-times';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { TurnTime } from '@product/game-session-shared/game-session-times';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

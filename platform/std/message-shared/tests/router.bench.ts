@@ -1,25 +1,25 @@
 // @io-wall-ok clock
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { Assert } from '@platform/assert-shared/assert';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import type {
   Message,
   MessageNamespace,
   MessagePayloadValidator,
   MessageTag,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import {
   acceptUnknownPayload,
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import type {
   ComposedMessageRouter,
   MessageRouter,
-} from '@pkgs/message-shared-ts/router';
+} from '@platform/message-shared/router';
 import {
   createComposedMessageRouter,
   createMessageRouter,
-} from '@pkgs/message-shared-ts/router';
+} from '@platform/message-shared/router';
 
 const WARMUP_ITERS = 200_000;
 const BENCH_ITERS = 2_000_000;

@@ -2,16 +2,16 @@ import {
   RefusedChangeCard,
   RefusedChangeNotice,
   useRefusedChanges,
-} from '@libs/app-env-client-ts/refused-change-notice';
-import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
+} from '@product/app-env-client/refused-change-notice';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+import { removeSpaceUserMutation } from '@product/spaces-shared/remove-space-user-mutation';
 import {
   renameSpaceMutation,
   setSpaceDiscoverableMutation,
-} from '@libs/spaces-shared-ts/space-settings-mutations';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
+} from '@product/spaces-shared/space-settings-mutations';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

@@ -1,6 +1,6 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import * as z from 'zod';
 import { appendedTokens, appendNoteToken } from './append-note-mutation';
 import type {

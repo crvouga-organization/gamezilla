@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   balanceShards,
@@ -44,7 +44,7 @@ function task(
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'history',
   };
@@ -52,7 +52,7 @@ function task(
 
 // regression: uncached-prerequisite-evidence-missing
 test('Storybook coverage and both consumers run together without publishing an absent cache archive', () => {
-  const owner = '@pkgs/ui-root-harness-ts';
+  const owner = '@product/storybook-harness';
   const build = task(`${owner}#storybook:build`);
   const coverage = task(`${owner}#storybook:coverage`, [build.taskId], false);
   const unit = task(`${owner}#test`, [coverage.taskId]);

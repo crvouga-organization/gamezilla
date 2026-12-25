@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { readLocalPuzzleRow } from '@libs/chess-puzzle-harness-ts/chess-puzzle-data';
+import { readLocalPuzzleRow } from '@product/chess-puzzle-harness/chess-puzzle-data';
 import {
   openPuzzleReviewFromLog,
   readPuzzleReviewMoves,
-} from '@libs/game-session-harness-ts/puzzle-review-records';
-import { Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { remember } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/puzzle-review-records';
+import { Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { remember } from '@product/test-world-harness/spec-world';
 import { currentPuzzle, ensureStatsOpen, required } from './puzzle-world';
 
 const reviewedKey = (actor: Actor) => `reviewedLine:${actor}`;

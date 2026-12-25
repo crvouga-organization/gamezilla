@@ -1,8 +1,8 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { ReportContent } from '@libs/spaces-client-ts/report-content';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import { BUNDLED_OWNER_ID } from '@product/game-puzzle-shared/bundled-content';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { ReportContent } from '@product/spaces-client/report-content';
 import { createMemo, Show } from 'solid-js';
 
 export function ReportEdition(props: { revisionId: string }) {

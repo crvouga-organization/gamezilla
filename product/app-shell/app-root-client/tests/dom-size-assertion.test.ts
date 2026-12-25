@@ -6,7 +6,7 @@ import {
   type DomSizePage,
   type DomSizeTimers,
   installDomSizeAssertion,
-} from '@libs/app-root-client-ts/dom-size-assertion';
+} from '@product/app-root-client/dom-size-assertion';
 
 function fakeSampler(state: { elements: number; visible: boolean }): {
   readonly timers: DomSizeTimers;

@@ -1,6 +1,6 @@
-import { QUORIDOR_PLAYABLE } from '@libs/quoridor-harness-ts/quoridor-playable';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import { QUORIDOR_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
+import { Handles } from '@product/test-ids-shared/handles';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
 import { readPublicGameSession } from './game-session-party-turn';
 import { check, expectVisible, tap } from './journey-gestures';

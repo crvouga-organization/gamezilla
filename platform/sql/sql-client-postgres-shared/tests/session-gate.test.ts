@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplPgClient } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-client';
+import { SqlClientImplPgClient } from '@platform/sql-client-postgres-shared/impl-pg-client';
 import {
   createPgSessionTxControl,
   pgRawQueryWithSearchPathPin,
   wrapPgPoolWithSearchPathPin,
-} from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { pgSessionGate } from '@pkgs/sql-client-postgres-shared-ts/session-gate';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-shared/impl-pg-shared';
+import { pgSessionGate } from '@platform/sql-client-postgres-shared/session-gate';
+import sql from '@platform/sql-shared/sql';
 import { scope, session } from './pg-session';
 
 function owner(pool: ReturnType<typeof session>['pool']) {

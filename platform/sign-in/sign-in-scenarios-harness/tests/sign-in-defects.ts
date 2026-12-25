@@ -1,13 +1,13 @@
-import type { SignInParts } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { SignInParts } from '@platform/sign-in-harness/sign-in-world';
 import {
   SIGN_IN_TARGET,
   signInDefinition,
-} from '@pkgs/auth-root-harness-ts/system';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { Serve } from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-harness/system';
+import type { Serve } from '@platform/sql-client-harness/server-trouble';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { Tampering } from './tampered-database';
 import { tampered, withoutTransactions } from './tampered-database';
 

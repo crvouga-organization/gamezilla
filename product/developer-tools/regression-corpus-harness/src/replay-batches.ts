@@ -1,7 +1,7 @@
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { inTurn } from '@libs/scenario-player-harness-ts/in-turn';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import { inTurn } from '@product/scenario-player-harness/in-turn';
 import { awaitsEvidence, isKeptBy } from './replay-evidence';
 
 export type ReplayBatch = {

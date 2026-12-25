@@ -1,5 +1,5 @@
 // @io-wall-ok clock timers random network environment
-import { GITHUB_REPOSITORY } from '@libs/infra-shared-ts/global';
+import { GITHUB_REPOSITORY } from '@product/infra-shared/global';
 import { probeIssueWrite } from './feedback-secrets';
 import type { SecretInput } from './secret';
 import { requireNonEmpty, Secret } from './secret';
@@ -29,7 +29,7 @@ export const TOFU_STATE_ACCESS_KEY_ID = new Secret({
   name: 'TOFU_STATE_ACCESS_KEY_ID',
   hint: [
     'R2 S3 access key id for the OpenTofu state bucket (global.tfvars.json `state.bucket`).',
-    'Written by `bun run infra:bootstrap` (libs/infra-shared-ts/tofu/modules/state).',
+    'Written by `bun run infra:bootstrap` (product/infrastructure/infra-shared/tofu/modules/state).',
   ].join('\n'),
   managedBy: 'tofu',
   validate: (input) => validateMinLength(input, 'TOFU_STATE_ACCESS_KEY_ID', 16),

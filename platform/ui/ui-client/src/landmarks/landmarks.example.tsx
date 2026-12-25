@@ -1,4 +1,4 @@
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { H2 } from '@platform/ui-client/heading';
 import {
   Article,
   Aside,
@@ -7,9 +7,9 @@ import {
   Main,
   Nav,
   Section,
-} from '@pkgs/ui-root-client-ts/landmarks';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/landmarks';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import {

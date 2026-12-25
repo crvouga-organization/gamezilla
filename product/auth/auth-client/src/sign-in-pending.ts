@@ -1,8 +1,8 @@
-import { SIGN_IN_PENDING_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import type { SignInPending } from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { parseSignInPending } from '@libs/auth-shared-ts/sign-in-pending-parse';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { createSecureStorageItem } from '@pkgs/secure-storage-root-client-ts/solid';
+import { useClock } from '@platform/clock-client/solid';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import { SIGN_IN_PENDING_KEY } from '@product/auth-shared/auth-storage-keys';
+import type { SignInPending } from '@product/auth-shared/sign-in-pending-parse';
+import { parseSignInPending } from '@product/auth-shared/sign-in-pending-parse';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useSignInPending(): {

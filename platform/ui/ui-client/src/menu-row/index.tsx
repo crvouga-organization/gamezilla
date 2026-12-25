@@ -1,6 +1,6 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, Match, Show, Switch } from 'solid-js';

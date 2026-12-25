@@ -1,13 +1,13 @@
 // @io-wall-ok timers
 import { afterEach, describe, expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { OwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import {
   CONNECT_HANDSHAKE_ATTEMPTS,
   CONNECT_HANDSHAKE_TIMEOUT_MS,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 type Port = {
   onmessage: ((event: { data: unknown }) => void) | null;

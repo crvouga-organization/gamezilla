@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   NoteActivity,
   SpaceActivityAttr,
   spaceActivityCommandRouter,
-} from '@libs/spaces-shared-ts/space-activity';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-activity';
 
 test('resending activity preserves its original time instead of waking a quiet device', () => {
   // regression: space-activity-resend-wakes-idle-device

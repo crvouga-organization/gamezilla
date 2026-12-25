@@ -1,5 +1,5 @@
-import { flattenSubs } from '@libs/sub-shared-ts/flatten';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { flattenSubs } from '@product/app-module-shared/flatten';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 

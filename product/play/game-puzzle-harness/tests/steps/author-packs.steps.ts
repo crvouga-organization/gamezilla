@@ -2,25 +2,25 @@ import { expect } from 'bun:test';
 import {
   copyContentEditorToTablet,
   renameContentDraft,
-} from '@libs/game-puzzle-harness-ts/content-actions';
-import { contentDraftTitle } from '@libs/game-puzzle-harness-ts/content-observations';
-import { contentIssue } from '@libs/game-puzzle-harness-ts/content-publication-observations';
+} from '@product/game-puzzle-harness/content-actions';
+import { contentDraftTitle } from '@product/game-puzzle-harness/content-observations';
+import { contentIssue } from '@product/game-puzzle-harness/content-publication-observations';
 import {
   arrangeNamedPack,
   arrangeOtherGamePuzzle,
   editNamedPack,
   saveNamedPackOrder,
-} from '@libs/game-puzzle-harness-ts/named-pack-actions';
+} from '@product/game-puzzle-harness/named-pack-actions';
 import {
   arrangePackPuzzle,
   createPackDraft,
   createPuzzleInPack,
-} from '@libs/game-puzzle-harness-ts/pack-actions';
+} from '@product/game-puzzle-harness/pack-actions';
 import {
   keptPackOrderChoices,
   packDraftDetails,
   workingPackOrder,
-} from '@libs/game-puzzle-harness-ts/pack-observations';
+} from '@product/game-puzzle-harness/pack-observations';
 import { Given, Then, When } from './world';
 
 Given(

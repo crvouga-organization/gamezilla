@@ -1,4 +1,4 @@
-import { BREAKPOINT_MIN_DESKTOP } from '@pkgs/ui-root-shared-ts/breakpoints';
+import { BREAKPOINT_MIN_DESKTOP } from '@platform/ui-shared/breakpoints';
 export const viewports = {
   phone: { name: 'Phone', styles: { width: '390px', height: '844px' } },
   tablet: { name: 'Tablet', styles: { width: '768px', height: '1024px' } },

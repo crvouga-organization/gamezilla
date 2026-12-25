@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   puzzleNavFromState,
   resolvePuzzleNavTarget,
-} from '@libs/game-puzzle-shared-ts/puzzle-nav';
+} from '@product/game-puzzle-shared/puzzle-nav';
 
 // regression: solo-puzzle-navigation-excludes-start
 test('the first accepted solo action can navigate back to index zero', () => {

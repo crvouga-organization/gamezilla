@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import type { Logger } from '@platform/logger-shared/logger';
+import { createApiSecretStore } from '@product/app-root-shared/secret-store';
 import { createMembershipBilling } from '../src/product-server';
 
 function captureLogger(): {

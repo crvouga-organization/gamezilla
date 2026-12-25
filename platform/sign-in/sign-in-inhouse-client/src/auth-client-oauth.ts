@@ -1,20 +1,20 @@
 import type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from '@pkgs/auth-root-shared-ts/open-auth-session';
+} from '@platform/sign-in-shared/open-auth-session';
 
 export type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from '@pkgs/auth-root-shared-ts/open-auth-session';
+} from '@platform/sign-in-shared/open-auth-session';
 
-import type { BearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { AuthSessionStore } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   AUTH_NETWORK_ERROR,
   AUTH_SSO_CANCELLED_ERROR,

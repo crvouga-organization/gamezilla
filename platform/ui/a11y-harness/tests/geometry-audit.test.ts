@@ -3,7 +3,7 @@ import {
   geometryViolations,
   obstructionViolations,
   probePoints,
-} from '@pkgs/a11y-shared-ts/geometry-audit';
+} from '@platform/a11y-shared/geometry-audit';
 import { clipper, node, PHONE, rect, snapshot } from './geometry-fixtures';
 
 function rules(nodes: Parameters<typeof snapshot>[0], page = {}) {

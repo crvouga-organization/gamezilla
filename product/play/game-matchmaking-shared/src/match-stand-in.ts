@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { playMultiplayerMove } from './game';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
 import {

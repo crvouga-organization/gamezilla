@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
-import { GameSearchStage } from '@pkgs/game-ui-client-ts/game-search-stage';
+import { GamePlayerBar } from '@product/game-ui-client/game-player-bar';
+import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
 import { screen } from '@solidjs/testing-library';
 import { mustQuery, renderUi } from './render';
 

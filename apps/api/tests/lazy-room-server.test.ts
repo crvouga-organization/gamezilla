@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { needsTurnGameRulesForService } from '@libs/room-app-server-ts/create-room-server-durable-object';
+import { needsTurnGameRulesForService } from '@product/room-app-server/create-room-server-durable-object';
 import {
   createLazyRoomServerDurableObject,
   type DurableObjectClass,
   type DurableObjectInstance,
   type DurableObjectInstanceState,
-} from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+} from '@product/room-app-server/lazy-room-server-durable-object';
 import {
   ApplySpaceMembership,
   ApplySpaceRestrictions,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
+} from '@product/spaces-shared/space-service-command';
 
 function fakeState(
   socketsByTag: Readonly<Record<string, readonly WebSocket[]>> = {}

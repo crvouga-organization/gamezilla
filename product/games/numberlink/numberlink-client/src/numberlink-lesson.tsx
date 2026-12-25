@@ -1,16 +1,16 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   puzzleLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+} from '@product/how-to-play-client/lesson';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import {
   connectedPairs,
   decodeNumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-state';
-import type { NumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-types';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/numberlink-shared/numberlink-state';
+import type { NumberlinkDefinition } from '@product/numberlink-shared/numberlink-types';
 
 const NumberlinkPlayer = deferredComponent(
   () => import('./numberlink-player'),

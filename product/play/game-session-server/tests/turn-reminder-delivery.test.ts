@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
 
 const STUB_RULES: GameRules = {
   id: 'stub-turn',

@@ -1,4 +1,4 @@
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useToast } from '@platform/ui-client/toaster';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { Button } from '../button/index';

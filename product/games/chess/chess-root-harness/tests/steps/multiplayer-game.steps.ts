@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   acceptedMoves,
   bothBoards,
   winner,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { givenBegunGame, givenGame, playOnOwnBoard } from './multiplayer-world';
 
 Given(

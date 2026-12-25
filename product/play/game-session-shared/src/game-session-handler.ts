@@ -1,16 +1,16 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import {
-  spaceMembersRestricted,
-  spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import {
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import {
+  spaceMembersRestricted,
+  spaceSeatMemberIds,
+} from '@product/spaces-shared/space-members-messages';
 import { gameSessionAwaySince } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import type {

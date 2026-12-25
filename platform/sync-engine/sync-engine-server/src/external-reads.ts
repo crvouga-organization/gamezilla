@@ -1,11 +1,11 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { validateSync } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import type { Timers } from '@platform/clock-shared/types';
+import { validateSync } from '@platform/sync-engine-results-shared/operation-outcome';
 import type {
   ExternalRead,
   ExternalReadOptions,
   ExternalReads,
-} from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
+} from '@platform/sync-engine-results-shared/result-runner';
+import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
 
 export type { ExternalReads };
 

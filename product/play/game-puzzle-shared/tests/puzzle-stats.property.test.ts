@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { PuzzleRatingEvent } from '@libs/game-puzzle-shared-ts/rating-event';
-import { derivePuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { PuzzleRatingEvent } from '@product/game-puzzle-shared/rating-event';
+import { derivePuzzleStats } from '@product/game-puzzle-shared/stats';
 import fc from 'fast-check';
 
 const arbOutcome = fc.constantFrom<PuzzleRatingEvent['outcome']>(

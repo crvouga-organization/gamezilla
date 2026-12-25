@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
+import { isEqual } from '@platform/equal-shared/is-equal';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { arbJsonValue } from '@platform/property-shared/json';
 import fc from 'fast-check';
 
 const STEP_LIMIT = Number.MAX_SAFE_INTEGER;

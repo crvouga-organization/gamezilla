@@ -1,4 +1,4 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock } from '@platform/clock-shared/types';
 import type { HapticKind, HapticsPort } from './haptics';
 import { buildHapticsPort, isRecordingHaptics } from './haptics';
 

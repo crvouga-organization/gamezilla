@@ -1,16 +1,16 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { GameFixtures } from '@libs/game-session-harness-ts/harness-game';
-import {
-  assertHarnessGame,
-  sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type {
   GameRules,
   PlayedPosition,
   TurnGameCapabilities,
   TwoPlayerSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { GameFixtures } from '@product/game-session-harness/harness-game';
+import {
+  assertHarnessGame,
+  sameCuesEveryMove,
+} from '@product/game-session-harness/harness-game';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { otherSide } from './count-rules';
 import { probeAutomation, probePresentation } from './probe-parts';
 

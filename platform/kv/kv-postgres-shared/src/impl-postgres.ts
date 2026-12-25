@@ -1,14 +1,14 @@
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import type { Keyword } from '@platform/keyword-shared/keyword';
+import { assertNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import {
   assertKvRecord,
   parseKvRecordFromUnknown,
-} from '@pkgs/kv-root-shared-ts/assert-kv-record';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/kv-shared/assert-kv-record';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { KvImplPostgresTx } from './impl-postgres-tx';
 import { reconcileKvPostgres } from './reconcile-postgres';
 

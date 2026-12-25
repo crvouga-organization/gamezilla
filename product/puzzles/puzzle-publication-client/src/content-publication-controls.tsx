@@ -1,10 +1,10 @@
 import type {
   ContentDocument,
   ContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+} from '@product/game-puzzle-shared/content-types';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { ContentAuthorPublication } from './author-publication';

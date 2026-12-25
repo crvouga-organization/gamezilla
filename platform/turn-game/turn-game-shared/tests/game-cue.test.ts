@@ -6,7 +6,7 @@ import {
   LIFECYCLE_CUES,
   PUZZLE_CUES,
   TABLE_CUES,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@platform/turn-game-shared/game-cue';
 
 test('the three groups of cues are disjoint and make up the vocabulary', () => {
   const names = [...LIFECYCLE_CUES, ...TABLE_CUES, ...PUZZLE_CUES];

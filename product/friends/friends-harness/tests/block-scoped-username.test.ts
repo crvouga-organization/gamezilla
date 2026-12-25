@@ -2,21 +2,21 @@ import { expect, test } from 'bun:test';
 import {
   blockPerson,
   openPersonFromSearch,
-} from '@libs/friends-harness-ts/person-actions';
-import { sharedBlockStored } from '@libs/friends-harness-ts/relationship-reads';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
+} from '@product/friends-harness/person-actions';
+import { sharedBlockStored } from '@product/friends-harness/relationship-reads';
+import { ageUsername } from '@product/profile-harness/age-username';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import {
   claimActorUsername,
   signInWithGoogle,
-} from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { ageUsername } from '@libs/profile-harness-ts/age-username';
-import '@libs/profile-harness-ts/profile.steps';
-import { readProfileTabUsername } from '@libs/profile-harness-ts/profile-ui-reads';
-import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
+import '@product/profile-harness/profile.steps';
+import { matchStep } from '@platform/gherkin-shared/registry';
+import { readProfileTabUsername } from '@product/profile-harness/profile-ui-reads';
 import { openHarness } from './open-friends-harness';
 
 function withStackTag(s: ProductHarness): ProductHarness {

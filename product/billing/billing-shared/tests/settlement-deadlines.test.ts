@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import type { SubscriptionChange } from '@platform/payments-shared/subscription';
+import sql from '@platform/sql-shared/sql';
 import {
   checkoutSettlementDue,
   recordPendingCheckout,
-} from '@libs/billing-shared-ts/checkout-settlement';
-import { membershipDiscoveryBackoffMs } from '@libs/billing-shared-ts/membership-discovery';
+} from '@product/billing-shared/checkout-settlement';
+import { membershipDiscoveryBackoffMs } from '@product/billing-shared/membership-discovery';
 import {
   membershipRecheckDue,
   scheduleMembershipRecheck,
-} from '@libs/billing-shared-ts/membership-recheck';
+} from '@product/billing-shared/membership-recheck';
 import {
   accessAfterPayment,
   paymentAccessDue,
   schedulePaymentAccessCheck,
-} from '@libs/billing-shared-ts/payment-access';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/payment-access';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const hour = 3_600_000;
 const now = CASE_NOW_MS;

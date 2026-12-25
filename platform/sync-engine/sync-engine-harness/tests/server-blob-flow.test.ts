@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { importFile } from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import type { WorldClient } from '@pkgs/sync-engine-harness-ts/result-world';
+import { importFile } from '@platform/sync-engine-harness/operation-contracts';
+import type { WorldClient } from '@platform/sync-engine-harness/result-world';
 import {
   sha256BytesHex,
   treeDigestOfBytes,
-} from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import { BLOB_CHUNK_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-bytes';
+import { BLOB_CHUNK_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
 import { createWorldTracker } from './operation-world-fixture';
 
 const worlds = createWorldTracker();

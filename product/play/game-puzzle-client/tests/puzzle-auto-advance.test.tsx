@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useAdvanceTimer } from '@libs/game-puzzle-client-ts/use-puzzle-auto-advance';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { useAdvanceTimer } from '@product/game-puzzle-client/use-puzzle-auto-advance';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

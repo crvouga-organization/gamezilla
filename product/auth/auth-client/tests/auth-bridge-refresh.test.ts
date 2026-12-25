@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
+import type { Timers } from '@platform/clock-shared/types';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
-} from '@libs/auth-client-ts/auth-bridge-refresh';
+} from '@product/auth-client/auth-bridge-refresh';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SIGNED_OUT_NOTICE_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 
 const syncTimers: Timers = {
   setTimeout: (fn) => {

@@ -1,4 +1,4 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 
 export type SiteSpan = {
   readonly spanId?: string;

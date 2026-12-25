@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
-import { exprRefs } from '@libs/infra-shared-ts/hcl-refs';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig, parseExpression } from '@product/infra-shared/hcl-parse';
+import { exprRefs } from '@product/infra-shared/hcl-refs';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 
 const LIVE_ADDRESSES = [
   'cloudflare_r2_bucket.shared_data',
@@ -16,10 +16,7 @@ const LIVE_ADDRESSES = [
   'github_actions_environment_secret.shared_data["SHARED_DATA_SECRET_ACCESS_KEY"]',
 ];
 
-const fleet = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/fleet'
-);
+const fleet = join(import.meta.dirname, '../../infra-shared/tofu/stacks/fleet');
 const blocks = readdirSync(fleet)
   .filter((name) => name.endsWith('.tf'))
   .flatMap(

@@ -1,5 +1,5 @@
-import { CollectionContext } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { CollectionContext } from '@platform/ui-semantic-client/semantic-collection';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

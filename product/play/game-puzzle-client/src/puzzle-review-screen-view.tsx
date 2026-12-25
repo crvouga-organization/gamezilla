@@ -1,7 +1,7 @@
-import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { AttemptHistory } from '@pkgs/game-companion-client-ts/review';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { AttemptHistory } from '@product/game-companion-client/review';
+import type { PuzzleOutcomeKind } from '@product/game-puzzle-shared/interaction-entities';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

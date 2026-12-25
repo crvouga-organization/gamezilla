@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 import { readdirSync } from 'node:fs';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   isWithin,
   type PathMove,

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 
 export type AvatarTone = {
   readonly plate: ColorTokenName;

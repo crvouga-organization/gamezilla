@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import fc from 'fast-check';
 import { mutate } from './regression-actions';
 import { requiredValue } from './required-value';

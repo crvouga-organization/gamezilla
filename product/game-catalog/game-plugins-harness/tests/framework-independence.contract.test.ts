@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { stubSource } from '@pkgs/gherkin-shared-ts/stubs';
+} from '@platform/fs-server/workspaces';
+import { stubSource } from '@platform/gherkin-shared/stubs';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { readPackageManifest } from './package-manifest';
 import { present } from './present-value';
 
@@ -24,9 +24,9 @@ const PRELOADS = [
   '--preload',
   PRELOAD,
   '--preload',
-  '@pkgs/bun-test-solid-client-ts/preload',
+  '@platform/bun-test-solid-client/preload',
   '--preload',
-  '@libs/harness-ts/preload',
+  '@product/test-world-harness/preload',
 ];
 
 async function execute(args: readonly string[]) {
@@ -57,16 +57,16 @@ async function execute(args: readonly string[]) {
 }
 
 function sharedFeature(directory: string, name: string): string {
-  const featureUri = `specs/play/${name}.feature`;
+  const featureUri = `product/play/specs/${name}.feature`;
   const path = join(directory, `${name}.test.ts`);
   writeFileSync(
     path,
     stubSource({
-      packageName: '@libs/games-harness-ts',
+      packageName: '@product/game-plugins-harness',
       featurePath: join(ROOT, featureUri),
       featureUri,
       stepsEntry: join(import.meta.dir, 'steps/index.ts'),
-      bridge: '@pkgs/gherkin-server-ts/bun-test',
+      bridge: '@platform/gherkin-server/bun-test',
     })
   );
   return path;

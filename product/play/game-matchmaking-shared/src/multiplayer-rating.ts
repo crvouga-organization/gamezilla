@@ -4,7 +4,7 @@ import {
   GLICKO2_DEFAULT_TAU,
   GLICKO2_DEFAULT_VOLATILITY,
   glicko2Update,
-} from '@pkgs/glicko2-shared-ts/glicko2';
+} from '@platform/glicko2-shared/glicko2';
 
 const VOLATILITY_SCALE = 1_000_000;
 export const RATING_MIN = 400;

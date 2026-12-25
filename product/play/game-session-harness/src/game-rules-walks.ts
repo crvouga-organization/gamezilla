@@ -1,10 +1,10 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   GameRules,
   GameSide,
   GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import fc from 'fast-check';
 import { mustBe } from './game-law-framework';
 import type { HarnessGame } from './harness-game';

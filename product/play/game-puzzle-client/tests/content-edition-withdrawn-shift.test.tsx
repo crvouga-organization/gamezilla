@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ContentEditionScreenView,
   type ContentEditionSummary,
-} from '@libs/game-puzzle-client-ts/content-edition-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/content-edition-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

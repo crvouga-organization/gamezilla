@@ -10,7 +10,7 @@ import {
   lastDailyDayOf,
   numberedShelf,
   utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 
 const DAILY: DailyPuzzles = [
   { firstNumber: 1, puzzleIds: ['a', 'b', 'c'] },

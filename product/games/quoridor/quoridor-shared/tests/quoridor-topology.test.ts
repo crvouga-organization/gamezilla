@@ -3,7 +3,7 @@ import {
   newQuoridor,
   type QuoridorMode,
   quoridorDistance,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 
 function wallAnchors(): readonly string[] {
   const walls = [''];

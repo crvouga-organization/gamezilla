@@ -1,16 +1,16 @@
 // @io-wall-ok process
 
-import { ChessPuzzleLoadFileSeeder } from '@libs/chess-puzzle-server-ts/chess-puzzle-load-file-seeder';
-import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { ComposedDatabaseSeeder } from '@pkgs/db-migrate-shared-ts/composed-database-seeder';
-import type { DatabaseSeeder } from '@pkgs/db-migrate-shared-ts/database-seeder';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { LOCAL_DATABASE_URL } from '@pkgs/postgres-local-shared-ts/ports';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { wallClock } from '@platform/clock-shared/wall';
+import { ComposedDatabaseSeeder } from '@platform/db-seed-shared/composed-database-seeder';
+import type { DatabaseSeeder } from '@platform/db-seed-shared/database-seeder';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { LOCAL_DATABASE_URL } from '@platform/postgres-local-shared/ports';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { ChessPuzzleLoadFileSeeder } from '@product/chess-puzzle-server/chess-puzzle-load-file-seeder';
+import { chessPackageRootFromLoadFileModule } from '@product/chess-puzzle-server/load-file';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { BuiltInPackSeeder } from './built-in-pack-seeder';
 
 const fs = wallNodeFs();

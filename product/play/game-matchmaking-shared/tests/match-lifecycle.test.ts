@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   abortGame,
   resignGame,
-} from '@libs/game-matchmaking-shared-ts/game-decisions';
+} from '@product/game-matchmaking-shared/game-decisions';
 import {
   matchActions,
   matchPhase,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import { multiseatGame } from './multiseat-fixture';
 
 test.each([2, 3, 4])(

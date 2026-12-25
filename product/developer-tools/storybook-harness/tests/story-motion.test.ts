@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { storyReducedMotion } from '@pkgs/ui-root-client-ts/testing/examples/conditions';
+import { storyReducedMotion } from '@platform/ui-client/testing/examples/conditions';
 
 // regression: storybook-preview-forces-reduced-motion
 test('stories reduce motion unless a capture asks for the system setting', () => {

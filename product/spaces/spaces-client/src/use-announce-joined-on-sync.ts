@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { markSpaceJoinAnnouncedMutation } from '@libs/spaces-shared-ts/mark-join-announced-mutation';
-import { AnnounceMemberJoined } from '@libs/spaces-shared-ts/space-log-messages';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { markSpaceJoinAnnouncedMutation } from '@product/spaces-shared/mark-join-announced-mutation';
+import { AnnounceMemberJoined } from '@product/spaces-shared/space-log-messages';
 import { type Accessor, createEffect } from 'solid-js';
 import { useSpaceOpenSession } from './use-open-space-session-ids';
 import {

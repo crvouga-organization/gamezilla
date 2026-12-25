@@ -1,6 +1,6 @@
-import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { Badge, type BadgeIntent } from '../badge/index';

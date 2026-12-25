@@ -56,7 +56,7 @@
           "pattern": "^(mailto:|https://)"
         },
         "markSvg": {
-          "description": "Resolved SVG from @pkgs/ui-root-shared-ts/app-icon. Build configuration replaces legacy external artwork.",
+          "description": "Resolved SVG from @platform/ui-shared/app-icon. Build configuration replaces legacy external artwork.",
           "type": "string",
           "pattern": "^\\s*<svg[\\s>][\\s\\S]*</svg>\\s*$"
         }

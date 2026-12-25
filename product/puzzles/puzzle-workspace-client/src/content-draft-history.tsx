@@ -1,13 +1,13 @@
-import type { DraftEditDirection } from '@libs/puzzle-draft-client-ts/draft-edit-history';
-import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import type { DraftEditHistoryTools } from '@libs/puzzle-draft-client-ts/use-draft-edit-history';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   useOperation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-action';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { DraftEditDirection } from '@product/puzzle-draft-client/draft-edit-history';
+import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
+import type { DraftEditHistoryTools } from '@product/puzzle-draft-client/use-draft-edit-history';
 
 import type { JSX } from '@solidjs/web';
 

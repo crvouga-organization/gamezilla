@@ -1,19 +1,19 @@
 // @io-wall-ok random
 
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
-import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import type { createRoomAuthorityStore } from '@libs/room-app-server-ts/room-authority-hub';
-import { isRoomAuthorityPath } from '@libs/room-app-server-ts/room-authority-paths';
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { createMetricsAggregator } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import { crash } from '@platform/assert-shared/crash';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { createMetricsAggregator } from '@platform/observability-server/metrics-aggregate-handler';
+import { deploymentTelemetryEnvironment } from '@platform/observability-shared/deployment-environment';
 import type {
   createHubDurableObjectClass,
   HubDurableObjectState,
-} from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
+} from '@platform/pubsub-websocket-server/durable-object-hub';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
+import type { createRoomAuthorityStore } from '@product/room-app-server/room-authority-hub';
+import { isRoomAuthorityPath } from '@product/room-app-server/room-authority-paths';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
@@ -42,7 +42,7 @@ export class PubSubHub {
     crash(this.ctx !== null && this.ctx !== undefined, 'pubsub hub context');
     const ctx = this.ctx;
     this.hubHostPromise ??= import(
-      '@pkgs/pubsub-websocket-server-ts/durable-object-hub'
+      '@platform/pubsub-websocket-server/durable-object-hub'
     )
       .then(({ createHubDurableObjectClass: build }) => {
         const BasePubSubHub = build({
@@ -65,7 +65,7 @@ export class PubSubHub {
     );
     const storage = this.ctx.storage;
     this.roomAuthorityPromise ??= import(
-      '@libs/room-app-server-ts/room-authority-hub'
+      '@product/room-app-server/room-authority-hub'
     )
       .then(({ createRoomAuthorityStore: build }) => build(storage))
       .catch((error: unknown) => {
@@ -82,8 +82,8 @@ export class PubSubHub {
     );
     const storage = this.ctx.storage;
     this.metricsAggregatorPromise ??= Promise.all([
-      import('@pkgs/observability-root-server-ts/metrics-aggregate-handler'),
-      import('@pkgs/observability-archive-shared-ts/otlp-archive-sink'),
+      import('@platform/observability-server/metrics-aggregate-handler'),
+      import('@platform/observability-archive-shared/otlp-archive-sink'),
       import('./telemetry-config'),
     ])
       .then(([{ createMetricsAggregator: build }, sink, config]) => {

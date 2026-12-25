@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export class MatchmakingSchemaDriftError extends Error {
   readonly __matchmaking_schema_drift_error = true as const;

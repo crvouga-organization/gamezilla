@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import type { OutboxConsumerRegistry } from './define-consumer';
 import { defineOutboxConsumer } from './define-consumer';
 import { Outbox } from './outbox';
@@ -28,7 +28,7 @@ export function isOutboxRecurringSlot(
 
 export function defineRecurringOutboxConsumer<Prepared>(def: {
   readonly id: string;
-  readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
   readonly prepare: (
@@ -43,7 +43,7 @@ export function defineRecurringOutboxConsumer<Prepared>(def: {
 }): OutboxConsumerDef<OutboxRecurringSlot>;
 export function defineRecurringOutboxConsumer(def: {
   readonly id: string;
-  readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
   readonly prepare?: undefined;
@@ -54,7 +54,7 @@ export function defineRecurringOutboxConsumer(def: {
 }): OutboxConsumerDef<OutboxRecurringSlot>;
 export function defineRecurringOutboxConsumer<Prepared = undefined>(def: {
   readonly id: string;
-  readonly on: import('@pkgs/message-shared-ts/message').MessageTag<OutboxRecurringSlot>;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly everyMs: number;
   readonly prepare?:

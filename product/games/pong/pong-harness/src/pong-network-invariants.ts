@@ -1,13 +1,13 @@
-import { simulationRoomCourt } from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { simulationRoomCourt } from '@product/game-session-harness/simulation-room-fixture';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import type { PongNetwork } from './pong-network-system';
 
 const BASIS = {
   scope: 'both players, the spectator and the room',
-  basis: 'specs/pong/pong-shared-control.feature',
+  basis: 'product/games/pong/specs/pong-shared-control.feature',
   needs: ['virtualTime'],
   trust: 'proven',
   severity: 'high',

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createRecordingPostgresClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createRecordingPostgresClient } from '@platform/db-schema-shared/fake-sql-client';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 // regression: postgres-catalog-error-hidden-by-aborted-transaction
 test('reconciliation preserves the first catalog error and stops issuing DDL', async () => {

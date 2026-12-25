@@ -2,7 +2,7 @@
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   batchArguments,
   batchWorkspace,
@@ -14,8 +14,8 @@ import { jsonRecordField } from './json-fields';
 import type { PlannedTask } from './turbo-preflight';
 import { repositoryWorkspace } from './workspace-model';
 
-const ROOT = join(import.meta.dirname, '../../..');
-export const BATCH_ID = '@libs/tools-harness-ts#verify:unit-batch:';
+const ROOT = join(import.meta.dirname, '../../../..');
+export const BATCH_ID = '@platform/workspace-cli-harness#verify:unit-batch:';
 export const BATCH_ENV = 'VERIFY_UNIT_BATCH_';
 const SLOTS = 4;
 type Member = TestPackage & { readonly taskId: string; readonly hash: string };

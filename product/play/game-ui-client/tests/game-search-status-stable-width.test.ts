@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const sheet = readFileSync(
   join(
     repo,
-    'pkgs/game-ui-client-ts/src/game-search-stage/game-search-stage.module.css'
+    'product/play/game-ui-client/src/game-search-stage/game-search-stage.module.css'
   ),
   'utf8'
 );

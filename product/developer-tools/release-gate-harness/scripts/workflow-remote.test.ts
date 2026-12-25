@@ -4,27 +4,27 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import {
   ALLOWED_PULL_REQUEST_SECRET as legacyPrSecret,
   RELEASE_CEILING_SECONDS as legacyReleaseBudget,
-} from '@libs/tools-harness-ts/factory-limits';
-import { governanceInvariantViolations } from '@libs/tools-harness-ts/governance-violations';
+} from '@platform/workspace-cli-harness/factory-limits';
+import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import {
   jsonField,
   jsonRecordField,
   jsonString,
-} from '@libs/tools-harness-ts/json-fields';
+} from '@platform/workspace-cli-harness/json-fields';
 import {
   type Fixture,
   isFixtureRecord,
   readYamlFixture,
   valueAt,
-} from '@libs/tools-harness-ts/yaml-fixture';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
+} from '@platform/workspace-cli-harness/yaml-fixture';
 import { WORKFLOW_DISPATCH } from './workflow-remote';
 
-const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
+const WORKFLOWS = join(import.meta.dirname, '../../../../.github/workflows');
 
 const deployWorkflow = () => readYamlFixture(join(WORKFLOWS, 'deploy.yml'));
 
@@ -100,12 +100,14 @@ function dispatchRollsBackWithoutMain(): void {
     jsonString(step['uses'])?.startsWith('actions/checkout@')
   );
   expect(valueAt(checkout, 'with', 'sparse-checkout')).toContain(
-    'libs/infra-server-ts/scripts/rollback.ts'
+    'product/infrastructure/infra-server/scripts/rollback.ts'
   );
   const run = rollback.find((step) =>
     jsonString(step['run'])?.includes('rollback.ts')
   );
-  expect(run?.['run']).toBe('node libs/infra-server-ts/scripts/rollback.ts');
+  expect(run?.['run']).toBe(
+    'node product/infrastructure/infra-server/scripts/rollback.ts'
+  );
   expect(valueAt(run, 'env', 'VERSION_ID')).toBe('${{ inputs.version_id }}');
   expect(deploy['run-name']).toStartWith(
     "Release · ${{ inputs.rollback && 'rollback' || "
@@ -216,7 +218,10 @@ test('incident closure requires positive monitoring results even when evidence c
 test('the UI check has a separate time budget and accepts only current-attempt PR or queue evidence', () => {
   const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
   const budget = readYamlFixture(
-    join(import.meta.dir, '../../tools-harness-ts/ci-budgets.json')
+    join(
+      import.meta.dir,
+      '../../../../platform/build/workspace-cli-harness/ci-budgets.json'
+    )
   );
   expect(valueAt(budget, 'stages', 'ui_quality', 'stopSeconds')).toBe(1140);
   expect(valueAt(budget, 'stages', 'ui_quality', 'workflows')).toEqual([
@@ -225,7 +230,7 @@ test('the UI check has a separate time budget and accepts only current-attempt P
   const repository = readFileSync(
     join(
       import.meta.dir,
-      '../../infra-shared-ts/tofu/modules/repository/main.tf'
+      '../../../infrastructure/infra-shared/tofu/modules/repository/main.tf'
     ),
     'utf8'
   );
@@ -253,7 +258,7 @@ test('the UI report verifies every prepared scenario for PRs and merge groups', 
   const prepare = stepsOf(ui, 'ui-quality-prepare').map((step) => step['run']);
   expect(prepare).toContain('bun run storybook:build');
   expect(prepare.join('\n')).toContain(
-    'bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts'
+    'bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts'
   );
   const report = stepsOf(ui, 'ui-quality-report');
   expect(
@@ -366,11 +371,11 @@ test('run the independent merge evidence rejection suite as a required CI contra
         '--reporter-outfile=' + report,
         './factory-merge-evidence.test.ts',
         './factory-ui-evidence.test.ts',
-        '../../../pkgs/ui-quality-harness-ts/tests/experience-ci.test.ts',
+        '../../ui-quality-harness/tests/experience-ci.test.ts',
         './critical-preload.test.ts',
       ],
       {
-        cwd: join(import.meta.dirname, '../../harness-ts/scripts'),
+        cwd: join(import.meta.dirname, '../../test-world-harness/scripts'),
         timeout: 15000,
         encoding: 'utf8',
       }
@@ -402,9 +407,12 @@ test('run the independent merge evidence rejection suite as a required CI contra
 }, 20000);
 
 test('the former cache credential exception and ten-minute release budget are rejected', () => {
-  const path = 'libs/tools-harness-ts/ci-budgets.json';
+  const path = 'platform/build/workspace-cli-harness/ci-budgets.json';
   const budgets = readFileSync(
-    join(import.meta.dirname, '../../tools-harness-ts/ci-budgets.json'),
+    join(
+      import.meta.dirname,
+      '../../../../platform/build/workspace-cli-harness/ci-budgets.json'
+    ),
     'utf8'
   );
   expect(governanceInvariantViolations({ [path]: budgets })).toEqual([]);
@@ -435,7 +443,7 @@ test('the former cache credential exception and ten-minute release budget are re
 test('CI refuses a contract task that drops strict error handling, tests, or critical coverage', () => {
   const path = 'mise-tasks/ci-contracts';
   const task = readFileSync(
-    join(import.meta.dirname, '../../..', path),
+    join(import.meta.dirname, '../../../..', path),
     'utf8'
   );
   expect(governanceInvariantViolations({ [path]: task })).toEqual([]);

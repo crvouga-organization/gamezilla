@@ -1,7 +1,7 @@
-import { catalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 import { createEffect, createMemo, untrack } from 'solid-js';
 
 type SavedFile = Pick<PuzzleCatalogueSource, 'key' | 'name'>;

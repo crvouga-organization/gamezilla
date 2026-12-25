@@ -1,9 +1,9 @@
-import { CLASSIC, isShipId } from '@libs/battleship-shared-ts/battleship-board';
+import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
   Deployment,
   type PlacementFeedback,
-} from '@pkgs/battleship-board-client-ts/deployment';
-import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/battleship-board-client/deployment';
+import { CLASSIC, isShipId } from '@product/battleship-shared/battleship-board';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { shipName } from './battleship-copy';

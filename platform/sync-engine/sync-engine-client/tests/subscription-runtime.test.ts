@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   FOREGROUND_RECONCILE_FRESH_MS,
   SubscriptionRuntime,
-} from '@pkgs/sync-engine-client-ts/subscription-runtime';
+} from '@platform/sync-engine-client/subscription-runtime';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
-} from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/app-lifecycle';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
 const emptyDb = emptySql();

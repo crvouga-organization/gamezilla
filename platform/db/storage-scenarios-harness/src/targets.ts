@@ -1,6 +1,6 @@
-import { INDEX_SAFETY_TARGET } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { RECONCILE_TARGET } from '@pkgs/db-schema-root-harness-ts/reconcile-world';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { INDEX_SAFETY_TARGET } from '@platform/db-indexes-harness/index-safety-system';
+import { RECONCILE_TARGET } from '@platform/db-schema-harness/reconcile-world';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { INDEX_TARGET } from './index-target';
 import { OUTBOX_TARGET } from './outbox-target';
 import { SCHEMA_TARGET } from './schema-target';

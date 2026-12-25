@@ -39,9 +39,9 @@ export type HarnessNodeOps = {
   readonly crashServer: () => Promise<void>;
   readonly restartServer: (opts?: {
     readonly preserveDb?: boolean;
-    readonly localSchema?: import('@pkgs/sync-engine-client-ts/local-schema-migrate').LocalDomainSchema;
-    readonly mutationRegistry?: import('@pkgs/sync-engine-shared-ts/mutations-types').MutationRegistry;
-    readonly queryRegistry?: import('@pkgs/sync-engine-shared-ts/queries-types').QueryRegistry;
+    readonly localSchema?: import('@platform/sync-engine-client/local-schema-migrate').LocalDomainSchema;
+    readonly mutationRegistry?: import('@platform/sync-engine-shared/mutations-types').MutationRegistry;
+    readonly queryRegistry?: import('@platform/sync-engine-shared/queries-types').QueryRegistry;
   }) => Promise<void>;
   readonly armCrashHook: (id: string, event: HarnessCrashEvent) => void;
 };

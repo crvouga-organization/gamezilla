@@ -1,14 +1,17 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import { readEmbeddedHref } from '@libs/app-root-shared-ts/embedded-href';
-import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { browserClientCheckpoints } from '@libs/harness-ts/browser-client-checkpoints';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { productExtra } from '@libs/harness-ts/harness';
-import { openSettings } from '@libs/harness-ts/shell-actions';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { useProductHarnessSnapshots } from '@pkgs/harness-console-client-ts/use-product-harness-snapshots';
-import { useSnapshotChromeState } from '@pkgs/harness-console-client-ts/use-snapshot-chrome-state';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { assert } from '@platform/assert-shared/singleton';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import type { Client } from '@product/app-root-client/create-client';
+import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
+import type { useProductHarnessSnapshots } from '@product/test-console-client/use-product-harness-snapshots';
+import { useSnapshotChromeState } from '@product/test-console-client/use-snapshot-chrome-state';
+import {
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import { browserClientCheckpoints } from '@product/test-world-harness/browser-client-checkpoints';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { productExtra } from '@product/test-world-harness/harness';
+import { openSettings } from '@product/test-world-harness/shell-actions';
 import { createRoot, createSignal } from 'solid-js';
 import { tools } from './developer-tools-state';
 import type { SnapshotSessionCtx } from './product-harness-snapshots';

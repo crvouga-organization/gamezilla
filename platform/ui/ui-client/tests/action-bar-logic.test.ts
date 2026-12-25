@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { ActionBarItem } from '@pkgs/ui-root-client-ts/action-bar-logic';
+import type { ActionBarItem } from '@platform/ui-client/action-bar-logic';
 import {
   actionBarBudgetWidth,
   actionBarHasContent,
@@ -8,12 +8,12 @@ import {
   isActionBarAvatarItem,
   partitionActionBarItems,
   screenBaseActionToActionBarItem,
-} from '@pkgs/ui-root-client-ts/action-bar-logic';
+} from '@platform/ui-client/action-bar-logic';
 import {
   partitionTextActions,
   resolveCombinedOverflow,
-} from '@pkgs/ui-root-client-ts/action-bar-overflow';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+} from '@platform/ui-client/action-bar-overflow';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 
 const Icon: IconComponent = () => null;
 

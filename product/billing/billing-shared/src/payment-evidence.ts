@@ -1,15 +1,12 @@
-import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  querySqlChunks,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { bulk, join } from '@platform/sql-shared/sql';
+import { querySqlChunks, runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { recordPaymentTelemetry } from './telemetry';
 
 type PreparedPayment = {

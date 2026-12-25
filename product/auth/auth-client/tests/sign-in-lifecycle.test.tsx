@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   SESSION_TOKEN_KEY,
   SIGN_IN_PENDING_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
+} from '@product/auth-shared/auth-storage-keys';
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { signInLifecycleFixture } from './sign-in-lifecycle-fixture';

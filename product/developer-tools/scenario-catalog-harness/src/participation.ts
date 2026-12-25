@@ -1,4 +1,4 @@
-import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import * as z from 'zod';
 
 const EXCLUDED = z.object({

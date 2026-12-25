@@ -1,5 +1,5 @@
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { createExampleApp } from './example-app';
 
 export type BoardWorld = {

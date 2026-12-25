@@ -1,4 +1,4 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
+import type { ContentKind } from '@product/game-puzzle-shared/content-types';
 import type { ContentPublicationCopyState } from './content-publication-copy-state';
 import {
   type PackGap,

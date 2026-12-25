@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { defineScreenPlaces } from '@pkgs/turn-game-client-ts/screen-places';
-import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
+import { defineScreenPlaces } from '@product/turn-game-client/screen-places';
+import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import { type Accessor, createRoot, createSignal, flush } from 'solid-js';
 
 type Stage = 'play' | 'over';

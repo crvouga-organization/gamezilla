@@ -1,6 +1,6 @@
-import { openFindingAnOpponentIfAny } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { readGameSessionScreenText } from '@libs/game-session-harness-ts/game-session-reads';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
+import { openFindingAnOpponentIfAny } from '@product/game-matchmaking-harness/opponent-seeking';
+import { readGameSessionScreenText } from '@product/game-session-harness/game-session-reads';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { CHESS_GAME_ID } from './chess-playable';
 
 export const focusChessScreen = scenarioAction({

@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { governanceInvariantViolations } from '@libs/tools-harness-ts/governance-violations';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import { governanceErrors } from './pr-governance';
 import { readChangedFiles } from './verify-pr-preflight';
 

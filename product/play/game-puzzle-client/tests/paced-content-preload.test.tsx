@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useBuiltInPacksReady } from '@libs/game-puzzle-client-ts/use-content-library';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngineQuerySubscriptionSpec } from '@platform/sync-engine-client/sync-engine-port';
+import { useBuiltInPacksReady } from '@product/game-puzzle-client/use-content-library';
 import {
   CONTENT_PRELOAD_OPTIONS,
   useContentSubscriptions,
-} from '@libs/game-puzzle-client-ts/use-content-subscriptions';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngineQuerySubscriptionSpec } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@product/game-puzzle-client/use-content-subscriptions';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { markWritten } from '@product/moderation-shared/user-written';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createEffect, createMemo, createSignal, flush } from 'solid-js';
 import { slowLocalEngine } from './slow-local-engine';

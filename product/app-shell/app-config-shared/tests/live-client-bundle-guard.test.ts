@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import {
   extractInlinedApiUrlFromBundleSource,
   productionClientApiOrigin,
-} from '@libs/app-config-shared-ts/live-client-bundle-guard';
+} from '@product/app-config-shared/live-client-bundle-guard';
 
 test('extractInlinedApiUrlFromBundleSource parses minified import.meta.env chunks', () => {
   const prod = productionClientApiOrigin();

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { ContentPublicationCopyState } from '@libs/puzzle-publication-client-ts/content-publication-copy-state';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { ContentPublicationCopyState } from '@product/puzzle-publication-client/content-publication-copy-state';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { builder, mount, publication } from './content-publication-fixtures';

@@ -1,4 +1,4 @@
-import { isViewerSpaceHost } from '@libs/spaces-shared-ts/resolve-space-presence';
+import { isViewerSpaceHost } from '@product/spaces-shared/resolve-space-presence';
 
 export type CurrentSpaceEntry = {
   spaceId: string;

@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import {
   type GameSeatColor,
   GameSeatSwatch,
-} from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@product/game-ui-client/game-seat-swatch';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

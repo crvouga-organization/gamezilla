@@ -1,10 +1,10 @@
-import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
+import sql from '@platform/sql-shared/sql';
+import type { SyncEngineApi } from '@platform/sync-engine-client/sync-engine-context';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
 import {
   createSpaceMutation,
   startSpaceMutation,
-} from '@libs/spaces-shared-ts/start-space-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { SyncEngineApi } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/start-space-mutation';
 
 export async function spaceMembershipUploadPending(
   db: Pick<SyncEngineApi['db'], 'query'>,

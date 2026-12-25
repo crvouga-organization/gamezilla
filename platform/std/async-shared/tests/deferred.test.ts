@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   deferredModule,
   prefetchDeferred,
-} from '@pkgs/async-root-shared-ts/deferred';
+} from '@platform/async-shared/deferred';
 
 describe('deferredModule', () => {
   test('loads once, then answers from what it loaded', async () => {

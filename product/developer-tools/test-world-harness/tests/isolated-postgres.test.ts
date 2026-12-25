@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { isolatedPostgres } from '@libs/harness-ts/isolated-postgres';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { isolatedPostgres } from '@product/test-world-harness/isolated-postgres';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 test('browser scenarios may reuse a diagnostic ID without sharing database rows', async () => {
   // regression: browser-scenario-database-isolation

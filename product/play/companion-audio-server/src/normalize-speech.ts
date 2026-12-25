@@ -1,6 +1,6 @@
 // @io-wall-ok process
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
+import { assert } from '@platform/assert-shared/singleton';
+import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
 
 export type NormalizeCompanionSpeechOptions = {
   readonly ffmpegPath?: string;

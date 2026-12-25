@@ -1,13 +1,14 @@
 // @io-wall-ok locale
-import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+
+import { assert } from '@platform/assert-shared/singleton';
+import { createTimedValue } from '@platform/clock-client/solid';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { formatPuzzleClock } from '@product/game-puzzle-shared/puzzle-clock';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';

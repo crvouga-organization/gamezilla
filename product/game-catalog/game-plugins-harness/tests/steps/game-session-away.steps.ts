@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { partition } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { partition } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   choose,
   current,

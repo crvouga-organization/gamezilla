@@ -1,30 +1,30 @@
 import { expect, test } from 'bun:test';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { createQuoridorBoard } from '@libs/quoridor-client-ts/quoridor-board';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
+import { createQuoridorBoard } from '@product/quoridor-client/quoridor-board';
 import {
   quoridorGameClient,
   quoridorHillGameClient,
-} from '@libs/quoridor-client-ts/quoridor-game-client';
+} from '@product/quoridor-client/quoridor-game-client';
 import {
   quoridorAnimateMoves,
   quoridorConfirmWalls,
   quoridorCoordinates,
   quoridorLegalMoves,
   quoridorSettings,
-} from '@libs/quoridor-client-ts/quoridor-preferences';
+} from '@product/quoridor-client/quoridor-preferences';
 import {
   encodeQuoridor,
   newQuoridor,
   playQuoridor,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/quoridor-shared/quoridor';
 
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

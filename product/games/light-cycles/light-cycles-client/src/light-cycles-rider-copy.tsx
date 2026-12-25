@@ -1,7 +1,7 @@
-import { LIGHT_CYCLES_RIDERS } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import type { LightCyclesCrash } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { LIGHT_CYCLES_RIDERS } from '@product/light-cycles-shared/light-cycles-config';
+import type { LightCyclesCrash } from '@product/light-cycles-shared/light-cycles-state';
 
 export function riderName(seat: GameSide): string {
   return LIGHT_CYCLES_RIDERS[seat].name;

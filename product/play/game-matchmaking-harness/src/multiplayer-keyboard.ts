@@ -1,6 +1,6 @@
-import { timeControlKey } from '@libs/game-matchmaking-shared-ts/time-control';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { timeControlKey } from '@product/game-matchmaking-shared/time-control';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { forgetMultiplayerReply } from './multiplayer-commands';
 import {
   type MultiplayerOpenedPlace,

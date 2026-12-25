@@ -1,5 +1,5 @@
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { MarkdownEditorProps } from '@pkgs/ui-root-shared-ts/markdown-editor-types';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
+import type { MarkdownEditorProps } from '@platform/ui-shared/markdown-editor-types';
 import { createChange, definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import {

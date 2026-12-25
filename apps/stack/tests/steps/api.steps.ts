@@ -3,13 +3,13 @@
 import { expect } from 'bun:test';
 import { resolve4, resolve6 } from 'node:dns/promises';
 import { connect } from 'node:tls';
-import { envHostnames } from '@libs/infra-shared-ts/env-file';
-import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
-import { expectVisible } from '@libs/runtime-harness-ts/journey-gestures';
-import { waitForHttp } from '@libs/secrets-server-ts/wait-for-http';
-import { googleRedirectUri } from '@libs/secrets-shared-ts/google-oauth-client';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
+import { expectVisible } from '@product/app-shell-harness/journey-gestures';
+import { waitForHttp } from '@product/infra-secrets-server/wait-for-http';
+import { googleRedirectUri } from '@product/infra-secrets-shared/google-oauth-client';
+import { envHostnames } from '@product/infra-shared/env-file';
+import { Handles } from '@product/test-ids-shared/handles';
 import { Then, WARMUP_MS, When } from './define';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

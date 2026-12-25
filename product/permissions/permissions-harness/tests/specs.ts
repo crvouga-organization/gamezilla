@@ -4,11 +4,11 @@ import {
   productSpecFile,
   specFolders,
   specKeyPath,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import { findDecision, parseDmn } from '@pkgs/dmn-shared-ts/model';
+} from '@platform/conformance-server/spec-locations';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import { findDecision, parseDmn } from '@platform/dmn-shared/model';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export type ManifestCapability = {
   readonly id: string;

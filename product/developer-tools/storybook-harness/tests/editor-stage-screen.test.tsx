@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   EditorStageScreen,
   type EditorStageScreenProps,
-} from '@pkgs/ui-root-client-ts/editor-stage-screen';
+} from '@platform/ui-client/editor-stage-screen';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mustQuery, renderUi } from './render';

@@ -1,4 +1,4 @@
-import type { NotificationPolicy } from '@pkgs/harness-root-shared-ts/notification-policy';
+import type { NotificationPolicy } from '@platform/test-runtime-shared/notification-policy';
 import {
   billingEffects,
   divergences,

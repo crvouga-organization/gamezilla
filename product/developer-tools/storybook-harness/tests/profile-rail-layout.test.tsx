@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
 const LAYOUTS_CSS = join(
   import.meta.dirname,
-  '../../ui-root-client-ts/src/screen-layouts.module.css'
+  '../../../../platform/ui/ui-client/src/screen-layouts.module.css'
 );
 
 function rule(css: string, selector: string): string {

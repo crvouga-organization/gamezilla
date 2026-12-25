@@ -1,10 +1,13 @@
-import { stepHearts } from '@libs/hearts-shared-ts/hearts-actions';
+import { plural, t } from '@lingui/core/macro';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { stepHearts } from '@product/hearts-shared/hearts-actions';
 import {
   type Card,
   cardLabel,
   cardPoints,
   suitOf,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
@@ -13,16 +16,13 @@ import {
   positionRules,
   seatAfter,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   currentTrick,
   trickPoints,
   tricksOf,
   trickWinner,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { plural, t } from '@lingui/core/macro';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/hearts-shared/hearts-tricks';
 import { createMemo, createSignal } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { useEndingPractice } from './hearts-ending';

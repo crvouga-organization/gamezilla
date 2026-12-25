@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { MenuSectionLayoutProvider } from '@pkgs/ui-root-client-ts/menu-section';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { MenuSectionLayoutProvider } from '@platform/ui-client/menu-section';
 import type { JSX } from '@solidjs/web';
 import type { HeadingPurpose } from '../src/content-policy';
 import { confirmationPolicy } from '../src/interaction-policy';

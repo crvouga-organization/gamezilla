@@ -1,8 +1,8 @@
-import { userTextArg } from '@libs/moderation-shared-ts/moderated-args';
+import { userTextArg } from '@product/moderation-shared/moderated-args';
 import {
   storedText,
   type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
+} from '@product/moderation-shared/user-written';
 import * as z from 'zod';
 
 export const contentId = z.string().min(1).max(160);

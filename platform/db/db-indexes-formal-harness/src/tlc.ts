@@ -2,7 +2,7 @@
 
 import { existsSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { TLA_DIR, TLC_WORK_DIR } from './paths';
 import { RUN_TIMEOUT_MS, runTool, toolHome } from './tool-run';
 

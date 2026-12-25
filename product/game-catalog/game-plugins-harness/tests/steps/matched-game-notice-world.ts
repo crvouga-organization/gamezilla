@@ -2,20 +2,20 @@ import { expect } from 'bun:test';
 import {
   ownerOf,
   pairOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import type {
   MultiplayerNoticeKind,
   ShownMultiplayerNotice,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-notices';
+} from '@product/game-matchmaking-harness/multiplayer-notices';
 import {
   heldMultiplayerNotices,
   openMultiplayerNotice,
   shownMultiplayerNotices,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-notices';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-notices';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { rememberLastKnownBoard } from './matched-game-connection';
 import { pairedGame } from './paired-game';
 

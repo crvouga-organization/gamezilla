@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
+import { ScreenIntro } from '@platform/ui-client/screen-intro';
 import { mustQuery, renderUi } from './render';
 
 describe('ScreenIntro actions', () => {

@@ -46,9 +46,9 @@ describe('the browser lane of a health run', () => {
 
 describe('the browser checks of a health run', () => {
   const uris = [
-    'specs/battleship/battleship-health.feature',
-    'specs/journeys/game-session.feature',
-    'specs/spaces/live-updates.feature',
+    'product/games/battleship/specs/battleship-health.feature',
+    'product/journeys/specs/game-session.feature',
+    'product/spaces/specs/live-updates.feature',
   ];
   const runs = laneRuns(
     { browser: ['battleship', 'journey', 'updates'], browserFree: [] },
@@ -72,7 +72,7 @@ describe('the browser checks of a health run', () => {
       browserHeadStartMs: 1,
     });
     expect(await journeysStarted.promise).toEqual([
-      'specs/spaces/live-updates.feature',
+      'product/spaces/specs/live-updates.feature',
     ]);
   });
 

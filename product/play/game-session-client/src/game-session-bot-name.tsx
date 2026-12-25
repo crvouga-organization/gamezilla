@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 
 export function botName(level: BotDifficulty | undefined): string {
   switch (level) {

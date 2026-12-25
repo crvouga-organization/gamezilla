@@ -1,15 +1,15 @@
-import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
+import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
 import {
   useContentGame,
   useContentPlace,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import type {
   BuilderInput,
   ContentAuthorWorkspace,
-} from '@libs/puzzle-draft-client-ts/use-content-author-workspace';
-import type { ContentAuthorPublication } from '@libs/puzzle-publication-client-ts/author-publication';
-import { ContentPublicationControls } from '@libs/puzzle-publication-client-ts/content-publication-controls';
+} from '@product/puzzle-draft-client/use-content-author-workspace';
+import type { ContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
+import { ContentPublicationControls } from '@product/puzzle-publication-client/content-publication-controls';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import { ContentAuthorConfirms } from './content-author-confirms';

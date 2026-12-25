@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';

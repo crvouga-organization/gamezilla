@@ -1,4 +1,4 @@
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 
 export function resolveOfferPriceKey(
   offer: SubscriptionOffer,

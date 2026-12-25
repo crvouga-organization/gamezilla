@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { MarkdownContent } from '@pkgs/ui-root-client-ts/markdown-content';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { MarkdownContent } from '@platform/ui-client/markdown-content';
 import fc from 'fast-check';
 import { renderUi } from './render';
 

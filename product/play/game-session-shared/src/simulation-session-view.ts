@@ -1,12 +1,12 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { Message } from '@platform/message-shared/message';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import type { RoomState } from '@platform/room-shared/types';
 import type {
   BotDifficulty,
   GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
-import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+} from '@platform/turn-game-shared/game-rules';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 
 export type SimulationSessionView = {
   readonly id: string;

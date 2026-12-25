@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { present } from '@platform/assert-shared/present';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
 import { hybridRaceGame, timedRaceCodec } from './reference-hybrid-race';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

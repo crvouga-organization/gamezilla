@@ -2,7 +2,7 @@ import type {
   PuzzleChange,
   PuzzleContent,
   PuzzleValidation,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
 
 function position(
   state: string

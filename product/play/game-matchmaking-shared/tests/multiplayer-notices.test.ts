@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
+import { multiplayerNotices } from '@product/game-matchmaking-shared/multiplayer-notices';
 
 const PEOPLE = {
   white_id: 'alice',

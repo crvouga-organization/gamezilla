@@ -1,7 +1,7 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { CircleAlertIcon, CircleCheckIcon } from '../icons';

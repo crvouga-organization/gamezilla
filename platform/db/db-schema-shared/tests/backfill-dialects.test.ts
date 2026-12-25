@@ -7,12 +7,12 @@ import {
   MAX_BACKFILL_TEXT_LENGTH,
   parseBackfillExpression,
   printBackfillExpression,
-} from '@pkgs/db-schema-root-shared-ts/backfill-expression';
+} from '@platform/db-schema-shared/backfill-expression';
 import {
   assertPhysicalPostgres,
   assertPhysicalSqlite,
   normalizePhysicalSqlite,
-} from '@pkgs/db-schema-root-shared-ts/physical-types';
+} from '@platform/db-schema-shared/physical-types';
 
 test('renames, quoted defaults and repeated dependencies survive expression rendering', () => {
   const parsed = parseBackfillExpression(

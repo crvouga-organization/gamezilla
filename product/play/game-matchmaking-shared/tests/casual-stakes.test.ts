@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { OPPONENT_TIME_CONTROL_KEY } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  agreedStakes,
-  OPPONENT_STAKES_KEY,
-  type PlayStakes,
-  stakesOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { acceptGameMatch } from '@libs/game-matchmaking-shared-ts/match-handoff';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { rateFinishedGame } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
-import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import sql from '@platform/sql-shared/sql';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { OPPONENT_TIME_CONTROL_KEY } from '@product/game-matchmaking-search-shared/search-config';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  agreedStakes,
+  OPPONENT_STAKES_KEY,
+  type PlayStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
+import { acceptGameMatch } from '@product/game-matchmaking-shared/match-handoff';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished-game';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { countingRules } from './counting-rules';
 
 const NOW_MS = Date.parse('2026-12-22T00:00:00.000Z');

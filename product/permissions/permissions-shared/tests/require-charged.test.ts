@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import {
   QUOTA_NOT_CHARGED,
   requireChargedInMutation,
-} from '@libs/permissions-shared-ts/mutation-permission';
-import type { Person } from '@libs/permissions-shared-ts/people';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/mutation-permission';
+import type { Person } from '@product/permissions-shared/people';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/permissions-shared/world';
 
 const billingSubscriptionsFixture = defineTable({
   domain: 'billing',

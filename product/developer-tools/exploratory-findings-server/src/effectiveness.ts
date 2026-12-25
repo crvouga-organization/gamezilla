@@ -1,4 +1,4 @@
-import type { FindingKind } from '@pkgs/exploratory-testing-shared-ts/classify';
+import type { FindingKind } from '@platform/exploratory-testing-shared/classify';
 import type { TrackedFinding } from './tracked-finding';
 import { classificationOf, resolutionOf } from './tracked-finding';
 

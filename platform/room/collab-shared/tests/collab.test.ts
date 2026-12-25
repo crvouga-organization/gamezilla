@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'bun:test';
-import { deriveAttribution } from '@pkgs/collab-root-shared-ts/derive-attribution';
-import { groupRosterByParticipant } from '@pkgs/collab-root-shared-ts/group-roster';
+import { deriveAttribution } from '@platform/collab-shared/derive-attribution';
+import { groupRosterByParticipant } from '@platform/collab-shared/group-roster';
 import type {
   LogLineContext,
   LogLineDraft,
-} from '@pkgs/collab-root-shared-ts/log-line';
-import { projectEventLog } from '@pkgs/collab-root-shared-ts/project-event-log';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
+} from '@platform/collab-shared/log-line';
+import { projectEventLog } from '@platform/collab-shared/project-event-log';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
 
 const demoNs = createMessageNamespace('demo-evt');
 const Renamed = demoNs('renamed', (p): p is { title: string } => {

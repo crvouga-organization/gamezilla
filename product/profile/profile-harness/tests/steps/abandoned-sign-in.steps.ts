@@ -1,6 +1,6 @@
-import { abandonSignIn } from '@libs/harness-ts/auth-actions';
-import { Given, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { abandonSignIn } from '@product/test-world-harness/auth-actions';
+import { Given, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 type Provider = 'google' | 'apple';
 

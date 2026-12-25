@@ -1,12 +1,12 @@
-import { RefusedChangeCard } from '@libs/app-env-client-ts/refused-change-card';
-import type { Friend } from '@libs/friends-shared-ts/friends-types';
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
+import type { Friend } from '@product/friends-shared/friends-types';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
   markWritten,
   storedText,
-} from '@libs/moderation-shared-ts/user-written';
-import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
+} from '@product/moderation-shared/user-written';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

@@ -1,6 +1,6 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { nodeText, visible } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { nodeText, visible } from '@product/test-world-harness/observations';
 
 export function addPersonOffered(
   s: ProductHarness,

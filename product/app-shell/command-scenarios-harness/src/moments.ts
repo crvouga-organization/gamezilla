@@ -1,10 +1,10 @@
+import { present } from '@platform/assert-shared/present';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { copyPipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
   createPostgresCluster,
   scheduleOn,
-} from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { copyPipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/storage-scenarios-harness/postgres-cluster';
 import { isUnfinished } from './commands';
 import type { Change, Contents, Trace, Trouble } from './database';
 import { changesBetween, NO_TROUBLE } from './database';

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { orderedNetwork } from '@libs/light-cycles-harness-ts/light-cycles-ordered-network';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { roomVirtual } from '@pkgs/room-root-harness-ts/boot';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { roomVirtual } from '@platform/room-harness/boot';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { orderedNetwork } from '@product/light-cycles-harness/light-cycles-ordered-network';
 import fc from 'fast-check';
 
 type Link = {

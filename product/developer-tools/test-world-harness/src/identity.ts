@@ -1,13 +1,13 @@
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/auth-shared/auth-storage-keys';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';
 import { harnessIdpEmail } from './idp';

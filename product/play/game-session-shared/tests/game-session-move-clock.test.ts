@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import type { RoomState } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   GameSessionProgressed,
   GameSessionsChanged,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { playGameSessionMove } from '@libs/game-session-shared-ts/game-session-play';
-import { gameSessionEventReducer } from '@libs/game-session-shared-ts/game-session-router';
+} from '@product/game-session-shared/game-session-commands';
+import { playGameSessionMove } from '@product/game-session-shared/game-session-play';
+import { gameSessionEventReducer } from '@product/game-session-shared/game-session-router';
 import {
   type GameSession,
   gameSessionSchema,
   gameSessionsSchema,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   GameSessionTimesAttr,
   recordedTime,
-} from '@libs/game-session-shared-ts/game-session-times';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-times';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
 import { tokenPassRules } from './token-pass';
 

@@ -1,13 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test';
-import type { MutationStateTransition } from '@pkgs/ui-root-client-ts/mutation-lifecycle';
-import { useMutationLifecycle } from '@pkgs/ui-root-client-ts/mutation-lifecycle';
+import type { MutationStateTransition } from '@platform/ui-client/mutation-lifecycle';
+import { useMutationLifecycle } from '@platform/ui-client/mutation-lifecycle';
 import {
   MutationModal,
   resolveMutationSurfaceClose,
-} from '@pkgs/ui-root-client-ts/mutation-modal';
-import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-slow-loading';
+} from '@platform/ui-client/mutation-modal';
+import { explainedError } from '@platform/ui-client/mutation-outcome-unknown-error';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { LOADING_FACE_DELAY_MS } from '@platform/ui-client/use-slow-loading';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, Show } from 'solid-js';

@@ -1,37 +1,37 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
-import { AuthModalsProviderCore } from '@libs/auth-client-ts/auth-modals-context';
-import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { Decision } from '@platform/policy-shared/decision';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { Journey } from '@platform/ui-semantic-client/semantic-page';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { isActiveGameRoute } from '@libs/spaces-client-ts/hosting-collapse';
+} from '@product/auth-shared/auth-storage-keys';
+import { isActiveGameRoute } from '@product/spaces-client/hosting-collapse';
 import {
   HostingAccount,
   useHostingInvite,
-} from '@libs/spaces-client-ts/hosting-invite';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { AUTH_SESSION_INITIAL } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/hosting-invite';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

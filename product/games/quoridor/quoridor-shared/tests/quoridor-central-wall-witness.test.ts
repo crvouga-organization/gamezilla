@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { newQuoridor, wallRefusal } from '@libs/quoridor-shared-ts/quoridor';
+import { present } from '@platform/assert-shared/present';
+import { newQuoridor, wallRefusal } from '@product/quoridor-shared/quoridor';
 import {
   QUORIDOR_DIRECTIONS,
   quoridorConnected,
   quoridorNeighbor,
-} from '@libs/quoridor-shared-ts/quoridor-geometry';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor-geometry';
 
 const WITNESSES = ['c3h', 'f3h', 'c6h', 'f6h'];
 

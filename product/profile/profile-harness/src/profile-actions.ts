@@ -1,15 +1,19 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
+import type { StyleKey } from '@product/profile-shared/dicebear-styles';
+import {
+  STYLE_KEYS,
+  styleLabel,
+} from '@product/profile-shared/dicebear-styles';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import {
   expectShellShown,
   minimizeSpace,
   spaceBarShown,
-} from '@libs/harness-ts/driver-gestures';
-import type { StyleKey } from '@libs/profile-shared-ts/dicebear-styles';
-import {
-  STYLE_KEYS,
-  styleLabel,
-} from '@libs/profile-shared-ts/dicebear-styles';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/test-world-harness/driver-gestures';
 import { openProfileAddress, pressProfileControl } from './profile-direct-open';
 import {
   startAllowingUsername,

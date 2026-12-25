@@ -1,23 +1,23 @@
-import type { RaceRoomModule } from '@libs/game-session-harness-ts/live-network-system';
-import type { RaceState } from '@libs/game-session-harness-ts/network-race';
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import type { RoomState } from '@platform/room-shared/types';
+import type { RaceRoomModule } from '@product/game-session-harness/live-network-system';
+import type { RaceState } from '@product/game-session-harness/network-race';
 import {
   decode,
   defineRace,
   networkRace,
-} from '@libs/game-session-harness-ts/network-race';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-harness/network-race';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
+} from '@product/game-simulation-shared/simulation-messages';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-shared/space-device-control';
 import { RACE_PLAYERS } from '../src/race-record';
 import { LIVE_GAMES_TARGET, raceTarget } from '../src/race-target';
 import type { RaceParts } from '../src/race-world';

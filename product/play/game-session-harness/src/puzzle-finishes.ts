@@ -1,26 +1,32 @@
-import { multiplayerDeviceControl } from '@libs/game-matchmaking-harness-ts/multiplayer-device-control';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { PuzzleFinishName } from '@libs/harness-ts/parameter-types';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { reopenSpaceLink } from '@libs/spaces-harness-ts/space-actions';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { newCommandId } from '@pkgs/room-root-shared-ts/ids';
+import { present } from '@platform/assert-shared/present';
+import { newCommandId } from '@platform/room-shared/ids';
 import type {
   RoomCommandPayload,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/room-shared/wire';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { multiplayerDeviceControl } from '@product/game-matchmaking-harness/multiplayer-device-control';
+import { reopenSpaceLink } from '@product/spaces-harness/space-actions';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { PuzzleFinishName } from '@product/test-world-harness/parameter-types';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { turnHarnessGameOf } from './harness-game-of';
 import { sleepUntilNextUtcDay } from './puzzle-allowance';
 import { puzzleClosingTransport } from './puzzle-closing-transport';

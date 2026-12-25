@@ -1,5 +1,5 @@
-import type { ComposedSubClients } from '@libs/sub-client-ts/compose-client';
-import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { ExampleContext } from '@platform/ui-semantic-client/testing/examples';
+import type { ComposedSubClients } from '@product/app-module-client/compose-client';
 import type { JSX } from '@solidjs/web';
 import { SpaceBarDestinations } from './app-bar-host';
 import { AppCompositionProvider } from './app-subs-context';

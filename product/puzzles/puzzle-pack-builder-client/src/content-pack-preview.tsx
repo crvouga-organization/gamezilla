@@ -1,22 +1,22 @@
-import { workingContentDraft } from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { workingContentDraft } from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import { useContentText } from '@product/moderation-client/use-content-text';
+import { ContentPreview } from '@product/puzzle-draft-client/content-preview';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { ContentStatusChip } from '@product/puzzle-publication-client/content-chips';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';

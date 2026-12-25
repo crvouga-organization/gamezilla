@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import { decideGrant } from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
+import { decideGrant } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const GUEST = { auth: 'anonymous', membership: 'none' } as const;
 

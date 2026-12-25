@@ -1,22 +1,22 @@
+import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   GameFrameOptions,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { heartsBots } from '@libs/hearts-shared-ts/hearts-bot';
+} from '@product/game-session-client/game-frame-table.example';
+import { heartsBots } from '@product/hearts-shared/hearts-bot';
 import {
   type Card,
   RANKS,
   SUITS,
   writeCards,
-} from '@libs/hearts-shared-ts/hearts-cards';
-import { writeHidden } from '@libs/hearts-shared-ts/hearts-hidden';
+} from '@product/hearts-shared/hearts-cards';
+import { writeHidden } from '@product/hearts-shared/hearts-hidden';
 import {
   encodeHearts,
   INITIAL_HEARTS,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsHands, heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/hearts-shared/hearts-position';
+import { heartsHands, heartsRules } from '@product/hearts-shared/hearts-rules';
 import { createSignal } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';

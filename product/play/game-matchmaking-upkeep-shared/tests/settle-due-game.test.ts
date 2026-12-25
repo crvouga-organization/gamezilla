@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { MATCH_GAME_KEY } from '@libs/game-matchmaking-shared-ts/match-room';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MATCH_GAME_KEY } from '@product/game-matchmaking-shared/match-room';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   MultiplayerDeadline,
   scheduleMultiplayerDeadline,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { changeMultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
-import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/multiplayer-deadline';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { changeMultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
+import { settleDueGame } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { seedDueGame } from './seed-due-game';
 
 const rules: GameRules = {

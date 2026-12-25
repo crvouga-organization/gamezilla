@@ -1,30 +1,30 @@
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
-import { xyToSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
+import { afterPaint, type FramePort } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
+import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
+import { ChessGame } from '@product/chess-board-core-shared/game';
+import { xyToSquare } from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Move,
   Square,
-} from '@pkgs/chess-board-core-shared-ts/types';
-import type { MotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import { resolveMotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
+} from '@product/chess-board-core-shared/types';
+import type { MotionPolicy } from '@product/chess-board-shared/board-motion';
+import { resolveMotionPolicy } from '@product/chess-board-shared/board-motion';
 import {
   defaultBoardTheme,
   mergeBoardTheme,
-} from '@pkgs/chess-board-root-shared-ts/board-theme';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { defaultCursorSquare } from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
-import type { PieceAnimator } from '@pkgs/chess-board-root-shared-ts/piece-animator';
-import { createPieceAnimator } from '@pkgs/chess-board-root-shared-ts/piece-animator';
+} from '@product/chess-board-shared/board-theme';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
+import { defaultCursorSquare } from '@product/chess-board-shared/keyboard-nav';
+import type { PieceAnimator } from '@product/chess-board-shared/piece-animator';
+import { createPieceAnimator } from '@product/chess-board-shared/piece-animator';
 import {
   createHoverSquare,
   createPieceDrag,
-} from '@pkgs/chess-board-root-shared-ts/piece-drag';
-import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
-import { createPointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
-import { afterPaint, type FramePort } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/chess-board-shared/piece-drag';
+import type { PointerSession } from '@product/chess-board-shared/pointer-session';
+import { createPointerSession } from '@product/chess-board-shared/pointer-session';
+import type { GameCuePort } from '@product/turn-game-client/game-cue-port';
 import {
   type Accessor,
   createEffect,

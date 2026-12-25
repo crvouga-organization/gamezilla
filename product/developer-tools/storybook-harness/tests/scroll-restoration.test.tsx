@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  AppRouterProvider,
-  useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
+import { AppRouterProvider, useRouter } from '@platform/ui-client/app-router';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
 import {
   createScrollMemory,
   type ScrollMemory,
   useScrollMemory,
-} from '@pkgs/ui-root-client-ts/scroll';
+} from '@platform/ui-client/scroll';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

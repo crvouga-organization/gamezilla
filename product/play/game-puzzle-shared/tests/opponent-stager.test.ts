@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   PUZZLE_OPENING_PREVIEW_MS,
   PUZZLE_OPPONENT_UNLOCK_BUFFER_MS,
   PUZZLE_REPLY_PREVIEW_MS,
   PUZZLE_REPLY_WINDOW_MS,
   PUZZLE_SOLUTION_STEP_MS,
-} from '@libs/game-puzzle-shared-ts/opponent-stage';
-import type { OpponentStagerInput } from '@libs/game-puzzle-shared-ts/opponent-stager';
-import { createPuzzleOpponentStager as createStager } from '@libs/game-puzzle-shared-ts/opponent-stager';
-import { positionAt } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+} from '@product/game-puzzle-shared/opponent-stage';
+import type { OpponentStagerInput } from '@product/game-puzzle-shared/opponent-stager';
+import { createPuzzleOpponentStager as createStager } from '@product/game-puzzle-shared/opponent-stager';
+import { positionAt } from '@product/game-puzzle-shared/puzzle-setup';
+import { lineActions } from '@product/game-puzzle-shared/step';
 import { PILE_GAME } from './pile-game';
 
 const createPuzzleOpponentStager = (

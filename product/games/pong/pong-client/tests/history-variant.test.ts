@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { pongFrame } from '@libs/pong-client-ts/pong-frame';
-import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
+import { pongFrame } from '@product/pong-client/pong-frame';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
+import { pongGameShared } from '@product/pong-shared/pong-game';
 
 test('every Pong setup choice changes the history group and survives a restart', () => {
   const rules = pongGameShared.registration.rules;

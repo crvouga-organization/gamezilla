@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
-import { confirmedAccount } from '@libs/account-privacy-harness-ts/privacy.steps';
-import { openPrivacy } from '@libs/account-privacy-harness-ts/privacy-actions';
-import { privacyText } from '@libs/account-privacy-harness-ts/privacy-reads';
+import { confirmedAccount } from '@product/account-privacy-harness/privacy.steps';
+import { openPrivacy } from '@product/account-privacy-harness/privacy-actions';
+import { privacyText } from '@product/account-privacy-harness/privacy-reads';
 import {
   agePaymentRetention,
   cancellationPending,
@@ -11,12 +11,15 @@ import {
   paymentAfterDeletion,
   paymentHasLegalHold,
   resumeCancellation,
-} from '@libs/billing-harness-ts/account-privacy';
-import { openBilling } from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { recall, signedInAccountKey } from '@libs/harness-ts/spec-world';
+} from '@product/billing-harness/account-privacy';
+import { openBilling } from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  recall,
+  signedInAccountKey,
+} from '@product/test-world-harness/spec-world';
 
 Then(
   "{actor}'s membership cannot renew because the account was deleted",
@@ -175,5 +178,5 @@ Then(
   }
 );
 
-import type { PrivacySetupWorld } from '@libs/account-privacy-harness-ts/privacy.steps';
-import { runPrivacyJobs } from '@libs/account-privacy-harness-ts/privacy-actions';
+import type { PrivacySetupWorld } from '@product/account-privacy-harness/privacy.steps';
+import { runPrivacyJobs } from '@product/account-privacy-harness/privacy-actions';

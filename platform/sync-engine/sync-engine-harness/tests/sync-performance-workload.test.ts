@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { openPerformanceFixture } from '@pkgs/sync-engine-harness-ts/sync-performance-fixture';
+import sql from '@platform/sql-shared/sql';
+import { openPerformanceFixture } from '@platform/sync-engine-harness/sync-performance-fixture';
 
 test('the 1000-row 1 MiB benchmark preserves 100 pending writes across repeated merges', async () => {
   const fixture = await openPerformanceFixture();

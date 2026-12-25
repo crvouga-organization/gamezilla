@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { CommandDedupOutcome } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { present } from '@platform/assert-shared/present';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { CommandDedupOutcome } from '@platform/room-shared/server-core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import fc from 'fast-check';
 
 const EVENT_TYPE = asKeyword('test/event');

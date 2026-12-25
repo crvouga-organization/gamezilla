@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { OpfsSahPool } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
-import { OpfsSahPoolBackend } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
-import { sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { OpfsSahPool } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { sql } from '@platform/sql-shared/sql';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 async function openSaved(file: string, saved: string) {

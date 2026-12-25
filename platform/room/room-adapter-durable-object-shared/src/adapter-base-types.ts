@@ -1,15 +1,15 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { RoomEffectHandler } from '@pkgs/room-root-shared-ts/handler';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { RoomEffectHandler } from '@platform/room-shared/handler';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type {
   DurableObjectInstanceState,
   DurableObjectTelemetry,

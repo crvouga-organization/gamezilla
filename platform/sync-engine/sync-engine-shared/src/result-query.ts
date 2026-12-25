@@ -1,4 +1,4 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { QueryChannelsCtx } from './queries-types';
 import { MAX_RESULT_BYTES } from './v2';

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { planOpponentStage } from '@libs/game-puzzle-shared-ts/opponent-stage';
+import { planOpponentStage } from '@product/game-puzzle-shared/opponent-stage';
 import {
   positionAt,
   setupPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
+} from '@product/game-puzzle-shared/puzzle-setup';
 import { SOLO_PILE_GAME as GAME } from './solver-only-game';
 
 const START = 'pile:4:white';

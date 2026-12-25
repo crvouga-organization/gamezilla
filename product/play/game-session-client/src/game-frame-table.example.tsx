@@ -1,22 +1,22 @@
 import {
+  frameOffersDraws,
+  type GameFrameBoardProps,
+} from '@platform/turn-game-shared/game-frame';
+import type {
+  GameBoardProps,
+  GamePresentation,
+} from '@platform/turn-game-shared/game-presentation';
+import type {
+  GameSide,
+  GameWinner,
+} from '@platform/turn-game-shared/game-rules';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import {
   AVERY,
   JORDAN,
   MORGAN,
   ROBIN,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import {
-  frameOffersDraws,
-  type GameFrameBoardProps,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  GameBoardProps,
-  GamePresentation,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import type {
-  GameSide,
-  GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-client/spaces-story.example';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';

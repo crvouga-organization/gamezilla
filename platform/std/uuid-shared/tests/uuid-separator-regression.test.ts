@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { assertUuid, isUuid } from '@pkgs/uuid-shared-ts/uuid';
+import { assertUuid, isUuid } from '@platform/uuid-shared/uuid';
 
 // regression: uuid-corruption-generator-keeps-hyphen
 test('the shrunk unchanged separator remains a valid UUID', () => {

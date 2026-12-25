@@ -3,7 +3,7 @@ import {
   type GameRules,
   gameSides,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import type { GameSession } from './game-session-state';
 
 const VERIFIED = new WeakMap<GameRules, Set<string>>();

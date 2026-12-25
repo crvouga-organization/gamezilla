@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { ItfState, ItfTrace, QuintValue } from './itf';
 import { quintEqual, renderQuint } from './itf';
 import type { QuintBinding, QuintWorld, TraceContext } from './registry';

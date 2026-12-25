@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
-import type { SolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { isBlankSnapshotHtml } from '@pkgs/ui-testing-solid-dom-shared-ts/serialize-dom-html';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
+import type { SolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { isBlankSnapshotHtml } from '@platform/ui-testing-solid-dom-shared/serialize-dom-html';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled } from 'solid-js';
 import { createDemoClock, DemoApp, DemoProviders } from './demo-app';

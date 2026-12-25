@@ -1,7 +1,7 @@
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import { decideGrantsForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
+import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 
 export function decideGrantsOnServer(
   db: Pick<SqlClient, 'query'>,

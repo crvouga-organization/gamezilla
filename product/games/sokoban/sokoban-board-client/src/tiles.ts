@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   TileBoardPiece,
   TileBoardTile,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
+} from '@product/game-board-ui-client/tile-board';
 import { warehouseArt } from './piece';
 export type Cell = { readonly x: number; readonly y: number };
 export type SokobanSquare = 'wall' | 'floor' | 'goal' | 'outside';

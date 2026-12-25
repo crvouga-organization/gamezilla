@@ -1,11 +1,11 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { VisitActivity } from '@product/space-ui-client/visit';
 import {
   MarkQuiet,
   SpaceQuietRoomAttr,
-} from '@libs/spaces-shared-ts/space-quiet';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { VisitActivity } from '@pkgs/space-ui-client-ts/visit';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/space-quiet';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

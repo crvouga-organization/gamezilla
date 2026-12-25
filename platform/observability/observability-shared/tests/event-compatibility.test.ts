@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { eventCompatibilityErrors } from '@pkgs/observability-root-shared-ts/event-compatibility';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
+import { eventCompatibilityErrors } from '@platform/observability-shared/event-compatibility';
+import { defineEvent } from '@platform/observability-shared/event-contract';
 
 const contract = defineEvent({
   name: 'example.game.completed',

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { catalogueSourceStream } from '@libs/game-puzzle-client-ts/catalogue-source-stream';
+import { catalogueSourceStream } from '@product/game-puzzle-client/catalogue-source-stream';
 
 const HEADER = 'Id,Position,Line';
 const SOURCE = {

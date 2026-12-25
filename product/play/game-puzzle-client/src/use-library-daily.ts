@@ -1,8 +1,8 @@
-import { dailyPuzzleDaysPath } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { dailyStanding } from '@libs/game-puzzle-daily-shared-ts/daily-results';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { changeDestination } from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { dailyPuzzleDaysPath } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { dailyStanding } from '@product/game-puzzle-daily-shared/daily-results';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import type { LibraryDaily } from './content-daily-challenge';
 import { useDailyResults, useUtcToday } from './use-daily-results';
 import { useDailyShare } from './use-daily-share';

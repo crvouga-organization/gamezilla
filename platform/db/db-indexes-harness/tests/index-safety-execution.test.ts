@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   INDEX_SAFETY,
   INDEX_SAFETY_TARGET,
@@ -8,38 +8,38 @@ import {
   runSafetyReconcile,
   selectSafetyFixture,
   setWriteInterruption,
-} from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+} from '@platform/db-indexes-harness/index-safety-system';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   IncompatibleReplay,
   readReplay,
   replayScenario,
   scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/exploratory-scenarios';
-import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
+} from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { exploratoryScenarios } from '@platform/exploratory-testing-shared/exploratory-scenarios';
+import { planExploration } from '@platform/exploratory-testing-shared/strategies';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import { setWorld } from '@platform/gherkin-shared/registry';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { indexLifecycle } from './steps/indexing.steps';
 
-const directory = new URL('../../../specs/db/', import.meta.url);
+const directory = new URL('../../specs/', import.meta.url);
 const examples = new Map<string, () => Promise<void>>();
 const mistaken = new Map<string, () => Promise<void>>();
 for (const file of [
   ...new Bun.Glob('*.feature').scanSync(directory.pathname),
 ].sort()) {
-  const featureUri = `specs/db/${file}`;
+  const featureUri = `platform/db/specs/${file}`;
   const source = await Bun.file(new URL(file, directory)).text();
   const options = {
-    packageName: '@pkgs/db-indexes-root-harness-ts',
+    packageName: '@platform/db-indexes-harness',
     featureUri,
     tags: '',
   };

@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 const MAX_ACKNOWLEDGEMENT_BYTES = 65_536;
 const MAX_ACKNOWLEDGEMENT_READS = MAX_ACKNOWLEDGEMENT_BYTES + 1;

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
+import type { CatalogItem } from '@platform/ui-shared/catalog-item';
 import {
   filterCatalogItems,
   flattenCatalogItems,
   groupCatalogItems,
   resolveCatalogNeighbor,
-} from '@pkgs/ui-root-shared-ts/catalog-item';
+} from '@platform/ui-shared/catalog-item';
 
 const ITEMS: readonly CatalogItem[] = [
   { id: 'btn', label: 'Button', category: 'Inputs' },

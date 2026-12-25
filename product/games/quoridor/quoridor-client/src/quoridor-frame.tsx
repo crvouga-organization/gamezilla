@@ -1,14 +1,5 @@
-import {
-  decodeQuoridor,
-  type QuoridorMode,
-  quoridorDefaultWalls,
-  quoridorMaxWalls,
-  quoridorMustPass,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { plural, t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   boardOnly,
   fixedPlayers,
@@ -16,8 +7,17 @@ import {
   type GameOptionGroup,
   type GamePlayerName,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { quoridorPlayerName } from '@product/quoridor-board-client/position';
+import {
+  decodeQuoridor,
+  type QuoridorMode,
+  quoridorDefaultWalls,
+  quoridorMaxWalls,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import type { JSX } from '@solidjs/web';
 
 const QuoridorBoard = deferredComponent(

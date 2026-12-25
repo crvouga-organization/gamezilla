@@ -1,5 +1,5 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import { heartsGameShared } from '@product/hearts-shared/hearts-game';
 import {
   KNOWN_DRAWS,
   KNOWN_HIDDEN,

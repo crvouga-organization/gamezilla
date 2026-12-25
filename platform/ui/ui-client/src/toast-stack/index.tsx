@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import { type JSX, Portal } from '@solidjs/web';
 import {
   type Accessor,

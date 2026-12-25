@@ -1,12 +1,12 @@
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   PuzzleFeedConfig,
   PuzzlePoolRange,
-} from '@libs/game-puzzle-shared-ts/feed-config';
+} from '@product/game-puzzle-shared/feed-config';
 import {
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@libs/game-puzzle-shared-ts/feed-config';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/game-puzzle-shared/feed-config';
 import {
   type Accessor,
   createEffect,

@@ -1,5 +1,5 @@
-import type { MultiplayerRatingPool } from '@libs/game-matchmaking-shared-ts/time-control';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { MultiplayerRatingPool } from '@product/game-matchmaking-shared/time-control';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 

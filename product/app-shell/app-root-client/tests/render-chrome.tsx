@@ -1,9 +1,9 @@
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/testing';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { DesignSystemProvider } from '@platform/design-system-client/testing';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

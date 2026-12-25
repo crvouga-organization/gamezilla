@@ -1,7 +1,7 @@
 import {
   connectedPairs,
   numberlinkComplete,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import { namedCells } from './numberlink-fixtures';
 import type { NumberlinkHarness } from './numberlink-system';
 

@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
-import { moderationAlias as standInName } from '@libs/moderation-shared-ts/alias';
+import { moderationAlias as standInName } from '@product/moderation-shared/alias';
 import {
   spaceTitleText,
   usernameLabel,
-} from '@libs/moderation-shared-ts/display';
+} from '@product/moderation-shared/display';
 import {
   moderationRulesOver,
   shippedModerationRules,
-} from '@libs/moderation-shared-ts/moderation-rules';
-import type { TeamRule } from '@libs/moderation-shared-ts/policy';
+} from '@product/moderation-shared/moderation-rules';
+import type { TeamRule } from '@product/moderation-shared/policy';
 
 function rulesOf(initial: readonly TeamRule[]) {
   let rules = initial;

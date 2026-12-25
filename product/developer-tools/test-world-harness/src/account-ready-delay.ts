@@ -1,5 +1,5 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 
 import { requestPath } from './http-request';
 

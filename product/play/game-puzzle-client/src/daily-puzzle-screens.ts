@@ -1,7 +1,7 @@
 import {
   dailyGamesOf,
   type OfferedGame,
-} from '@libs/game-puzzle-daily-shared-ts/daily-games';
+} from '@product/game-puzzle-daily-shared/daily-games';
 import type { JSX } from '@solidjs/web';
 import { createComponent } from 'solid-js';
 import { DailyPuzzleDaysScreen } from './daily-puzzle-days-screen';

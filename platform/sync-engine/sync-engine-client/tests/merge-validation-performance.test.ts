@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import {
   assertCompleteNewRowImages,
   IncompleteRowImageError,
-} from '@pkgs/sync-engine-client-ts/merge-upsert';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/merge-upsert';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { fakeSqlClient } from './fake-sql-client';
 
 function fixture(held: readonly string[] = []) {

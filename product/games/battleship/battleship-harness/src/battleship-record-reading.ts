@@ -1,4 +1,4 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 import { isJsonRecord } from './battleship-json-records';
 
 type Clock = {

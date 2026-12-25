@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
-import { BunWebviewPopups } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-popups';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { BunWebviewPopups } from '@platform/ui-testing-bun-webview-shared/bun-webview-popups';
 
 function view(evaluate: (script: string) => Promise<unknown>) {
   let closed = 0;

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cacheValueParameters } from '@pkgs/quint-server-ts/cache-value-parameters';
+import { cacheValueParameters } from '@platform/quint-server/cache-value-parameters';
 
 // regression: quint-untyped-record-parameters-expanded
 test('record field reads cache inferred values while operator parameters remain callable', () => {

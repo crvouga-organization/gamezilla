@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { PlayGameSessionBot } from '@libs/game-session-shared-ts/game-session-commands';
+import { ScheduleEffect } from '@platform/room-shared/builtin';
+import {
+  BOT_DIFFICULTIES,
+  createTurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import { PlayGameSessionBot } from '@product/game-session-shared/game-session-commands';
 import {
   GAME_SESSION_BOT_DELAY_MS,
   gameSessionEffects,
   localGameSessionEffects,
-} from '@libs/game-session-shared-ts/game-session-effects';
-import { newGameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { ScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
-import {
-  BOT_DIFFICULTIES,
-  createTurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-effects';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { rules } from './reference-game';
 
 function scheduledBotAt(

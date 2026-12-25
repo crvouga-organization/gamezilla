@@ -1,12 +1,12 @@
 import type { I18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { HarnessConsoleApp } from '@pkgs/harness-console-client-ts/app';
-import type { HarnessConsolePorts } from '@pkgs/harness-console-shared-ts/ports';
-import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Application } from '@pkgs/ui-shell-client-ts/workspace-entry';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { HarnessConsolePorts } from '@platform/test-console-shared/ports';
+import { IdProvider } from '@platform/uuid-client/solid';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
+import { HarnessConsoleApp } from '@product/test-console-client/app';
+import { Application } from '@product/ui-shell-client/workspace-entry';
 import type { JSX } from '@solidjs/web';
 import {
   ConsoleChromeProvider,

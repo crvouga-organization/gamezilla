@@ -2,7 +2,7 @@
 // @io-wall-ok process
 
 import { spawnSync } from 'node:child_process';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   findOpenAlerts,
   forEnvironment,

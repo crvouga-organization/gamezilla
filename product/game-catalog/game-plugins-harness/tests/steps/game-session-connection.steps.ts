@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { attemptGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGameSessionChoice } from '@product/game-session-harness/game-session-ui';
 import {
   type GameSessionSide,
   gameSessionSchema,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { cutConnection } from '@libs/harness-ts/platform';
+} from '@product/game-session-shared/game-session-state';
+import { restoreNetwork } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { cutConnection } from '@product/test-world-harness/platform';
 import {
   choose,
   chosen,

@@ -1,5 +1,5 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { Sql } from '@platform/sql-shared/sql';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { ResultQueryDef } from './result-query';
 import type { QueryRow } from './v2';

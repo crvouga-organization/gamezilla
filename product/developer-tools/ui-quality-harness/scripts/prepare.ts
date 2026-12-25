@@ -8,18 +8,18 @@ import type {
   ManifestPromptBank,
   ManifestScenario,
   UiQualityManifest,
-} from '@pkgs/experience-coverage-harness-ts/manifest';
+} from '@product/experience-coverage-harness/manifest';
 import {
   encodeFloat32Base64,
   type FormFactor,
   l2Normalize,
   promptsForFormFactor,
   type UiClipScope,
-} from '@pkgs/experience-coverage-harness-ts/scoring';
+} from '@product/experience-coverage-harness/scoring';
 import {
   collectScenarios,
   storyCatalog,
-} from '@pkgs/experience-coverage-harness-ts/story-catalog';
+} from '@product/experience-coverage-harness/story-catalog';
 import * as ort from 'onnxruntime-node';
 import {
   defectPromptFor,
@@ -214,25 +214,28 @@ export async function prepareManifest(options: {
 }
 
 if (import.meta.main) {
-  const repoRoot = resolve(import.meta.dirname, '../../..');
+  const repoRoot = resolve(import.meta.dirname, '../../../..');
   const { values } = parseArgs({
     options: {
       'storybook-dir': {
         type: 'string',
-        default: resolve(repoRoot, 'pkgs/ui-root-harness-ts/.cache/storybook'),
+        default: resolve(
+          repoRoot,
+          'product/developer-tools/storybook-harness/.cache/storybook'
+        ),
       },
       'model-dir': {
         type: 'string',
         default: resolve(
           repoRoot,
-          'pkgs/ui-quality-harness-ts/.cache/uiclip/models'
+          'product/developer-tools/ui-quality-harness/.cache/uiclip/models'
         ),
       },
       out: {
         type: 'string',
         default: resolve(
           repoRoot,
-          'pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json'
+          'product/developer-tools/ui-quality-harness/.cache/uiclip/manifest.json'
         ),
       },
       scope: { type: 'string', default: 'screens' },

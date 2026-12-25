@@ -1,9 +1,9 @@
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import {
   createDomainEvent,
   telemetrySubjectId,
-} from '@libs/observability-shared-ts/domain-event';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/infra-observability-shared/domain-event';
 import type { MultiplayerGame } from './game-state';
 import { bothHaveMoved } from './game-state';
 

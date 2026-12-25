@@ -1,7 +1,7 @@
 import type {
   ModelParameters,
   QuintBinding,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 import { modelParameterId } from './model-parameters';
 
 type Regression = NonNullable<QuintBinding<unknown>['regressions']>[number];

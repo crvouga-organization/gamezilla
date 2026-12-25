@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { playAudioOrIgnoreAutoplayBlock } from '@pkgs/sounds-shared-ts/safe-audio-play';
+import { playAudioOrIgnoreAutoplayBlock } from '@platform/sounds-shared/safe-audio-play';
 
 const blocked = Object.assign(new Error('blocked'), {
   name: 'NotAllowedError',

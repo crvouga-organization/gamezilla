@@ -1,12 +1,12 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
   "include": [
     "../ts-reset/src/index.ts",
-    "../app-root-shared-ts/src/vite-env.d.ts",
+    "../../app-shell/app-root-shared/src/vite-env.d.ts",
     "../notifications/sync/**/*.ts",
     "./src/**/*.ts",
     "./src/**/*.tsx"

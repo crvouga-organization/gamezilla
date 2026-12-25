@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { reportBuckets } from './conformance-report-buckets';
 import { writeWorkspaceRoot } from './workspace-root-fixture';
 
@@ -10,17 +10,20 @@ test('conformance discovers live objective evidence beside feature and gate evid
   // regression: conformance-live-objectives-undiscovered
   const root = mkdtempSync(join(tmpdir(), 'conformance-objectives-'));
   const buckets = [
-    'apps/product-ts/.cache/health-objectives-report',
-    'apps/product-ts/.cache/health-report',
-    'libs/chess-root-harness-ts/.cache/harness-report/part-0',
-    'libs/chess-root-harness-ts/.cache/harness-report/models',
+    'apps/stack/.cache/health-objectives-report',
+    'apps/stack/.cache/health-report',
+    'product/games/chess/chess-root-harness/.cache/harness-report/part-0',
+    'product/games/chess/chess-root-harness/.cache/harness-report/models',
   ];
   try {
-    writeWorkspaceRoot(root, ['apps/product-ts', 'libs/chess-root-harness-ts']);
+    writeWorkspaceRoot(root, [
+      'apps/stack',
+      'product/games/chess/chess-root-harness',
+    ]);
     for (const bucket of [
       ...buckets,
-      'libs/chess-root-harness-ts/.cache/harness-report/all',
-      'apps/product-ts/.cache/other-report',
+      'product/games/chess/chess-root-harness/.cache/harness-report/all',
+      'apps/stack/.cache/other-report',
     ]) {
       mkdirSync(join(root, bucket, 'evidence'), { recursive: true });
     }

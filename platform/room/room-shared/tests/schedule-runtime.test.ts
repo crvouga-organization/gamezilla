@@ -3,13 +3,13 @@ import {
   CancelScheduleEffect,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { RoomEffectContext } from '@pkgs/room-root-shared-ts/handler';
+} from '@platform/room-shared/builtin';
+import type { RoomEffectContext } from '@platform/room-shared/handler';
 import {
   createScheduleEffectHandler,
   fireDueSchedules,
   ScheduleRuntime,
-} from '@pkgs/room-root-shared-ts/schedule-runtime';
+} from '@platform/room-shared/schedule-runtime';
 
 function timer(id: string, at = 10) {
   return { id, at, payload: CancelScheduleEffect({ id }) };

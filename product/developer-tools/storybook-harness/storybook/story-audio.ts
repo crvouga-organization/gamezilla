@@ -1,8 +1,8 @@
 // @io-wall-ok network clock
 
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import { createWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
+import type { Clock } from '@platform/clock-shared/types';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import { createWebAudioPlaybackPort } from '@platform/sounds-shared/web-audio-playback-port';
 
 export type StoryLiveAudioPort = AudioPlaybackPort & {
   readonly dispose: () => void;

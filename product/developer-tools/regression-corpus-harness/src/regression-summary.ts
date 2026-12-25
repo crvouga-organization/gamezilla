@@ -1,5 +1,5 @@
-import type { ReplayEvidence } from '@libs/exploratory-findings-server-ts/resolution-plan';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { ReplayEvidence } from '@product/exploratory-findings-server/resolution-plan';
 import type { CorpusVerdict } from './regression-corpus';
 import { hasReturned, isAnswered } from './regression-corpus';
 

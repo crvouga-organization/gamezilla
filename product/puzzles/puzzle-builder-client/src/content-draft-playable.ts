@@ -1,4 +1,4 @@
-import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import type { PuzzleContentClient } from '@product/puzzle-draft-client/puzzle-content-client';
 
 export type DraftPlayableClient = {
   readonly authoring?: {

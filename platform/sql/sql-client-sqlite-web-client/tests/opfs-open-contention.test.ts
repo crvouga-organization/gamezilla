@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
-import type { OpfsSahPool } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
-import { OpfsSahPoolBackend } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
-import { isLikelyOpfsLockError } from '@pkgs/sql-client-sqlite-web-shared-ts/open-retry';
+import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
+import type { OpfsSahPool } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { isLikelyOpfsLockError } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function createMemoryPool(

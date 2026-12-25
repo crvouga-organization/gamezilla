@@ -1,12 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import GameStageOverlayExample from '@pkgs/game-board-ui-client-ts/disc-drop-board/game-stage-overlay.example';
-import { GameResultOverlay } from '@pkgs/game-ui-client-ts/game-stage-overlay';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import GameStageOverlayExample from '@product/game-board-ui-client/disc-drop-board/game-stage-overlay.example';
+import { GameResultOverlay } from '@product/game-ui-client/game-stage-overlay';
 import { renderUi } from './render';
 
 // regression: result-example-without-args
@@ -18,7 +18,7 @@ test('the standalone result example opens with a win', () => {
 const CSS = readFileSync(
   join(
     import.meta.dir,
-    '../../game-ui-client-ts/src/game-stage-overlay/game-stage-overlay.module.css'
+    '../../../play/game-ui-client/src/game-stage-overlay/game-stage-overlay.module.css'
   ),
   'utf8'
 );

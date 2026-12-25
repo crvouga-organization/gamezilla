@@ -1,5 +1,5 @@
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export function shapedFrames<T>(
   frames: readonly unknown[],

@@ -1,8 +1,8 @@
-import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
 import {
   PuzzleLine,
   type PuzzleMoveNavProps,
-} from '@pkgs/game-companion-client-ts/review';
+} from '@product/game-companion-client/review';
+import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { HistoryPlyCluster } from './puzzle-move-history-ply';

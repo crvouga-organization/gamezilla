@@ -1,8 +1,8 @@
-import { ONLINE_NOW_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { ONLINE_NOW_PATH } from '@product/observatory-shared/observatory-routes';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { useOnlineNowGlance } from './use-online-now';
 import { UserObservatoryScreenView } from './user-observatory-screen-view';

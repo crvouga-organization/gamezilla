@@ -8,12 +8,12 @@ import {
   isProductionEnv,
   oauthCallbackOrigin,
   sharedIdentities,
-} from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { envResourceNames } from '@libs/infra-shared-ts/naming';
-import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
+} from '@product/infra-shared/env-file';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { envResourceNames } from '@product/infra-shared/naming';
+import { technicalName } from '@product/product-identity-shared/technical-names';
 
-const ENVS_DIR = join(import.meta.dirname, '../../infra-shared-ts/tofu/envs');
+const ENVS_DIR = join(import.meta.dirname, '../../infra-shared/tofu/envs');
 
 describe('environment files', () => {
   test('every file in tofu/envs is registered and named after its env', () => {

@@ -1,12 +1,12 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { ModalSize } from '@pkgs/ui-root-shared-ts/modal-size';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { ModalSize } from '@platform/ui-shared/modal-size';
 import {
   MODAL_CONTENT_MARGIN_STEP,
   resolveModalLayoutMaxHeight,
   resolveModalLayoutWidth,
-} from '@pkgs/ui-root-shared-ts/modal-size';
-import { spacing } from '@pkgs/ui-root-shared-ts/scale';
+} from '@platform/ui-shared/modal-size';
+import { spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';

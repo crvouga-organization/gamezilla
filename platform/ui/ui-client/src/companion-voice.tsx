@@ -2,11 +2,11 @@ import {
   useClock,
   useOptionalVisibilityPort,
   useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+} from '@platform/clock-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import {
   type Accessor,
   createEffect,

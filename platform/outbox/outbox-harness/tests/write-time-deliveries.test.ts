@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@pkgs/outbox-shared-ts/ensure-deliveries';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { OUTBOX_RECONCILIATION_WINDOW_MS } from '@platform/outbox-shared/ensure-deliveries';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
 import fc from 'fast-check';
 import { NOW, openDueWork, Pong } from './due-work-fixture';
 

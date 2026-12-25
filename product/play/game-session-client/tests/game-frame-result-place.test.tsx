@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mountFrame, playSeat, status } from './frame-fixture';
 import { over, precedes, shown, stage } from './frame-place-fixture';

@@ -1,8 +1,8 @@
-import { API_PATH_PREFIX } from '@libs/app-root-shared-ts/auth-provider';
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { appAuth } from '@libs/auth-shared-ts/auth-context';
-import { bugReporterTrustOnServer } from '@libs/permissions-server-ts/bug-reporter-trust';
+import { API_PATH_PREFIX } from '@product/app-root-shared/auth-provider';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { appAuth } from '@product/auth-shared/auth-context';
+import { bugReporterTrustOnServer } from '@product/permissions-server/bug-reporter-trust';
 import { Hono } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 

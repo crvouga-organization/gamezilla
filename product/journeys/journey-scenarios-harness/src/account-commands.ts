@@ -2,10 +2,13 @@ import {
   claimActorUsername,
   signInWithGoogleAsAccount,
   signOut,
-} from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { backToTabs, openAccount } from '@libs/harness-ts/shell-actions';
-import { signOutEverywhere } from '@libs/harness-ts/sign-in-method-actions';
+} from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  backToTabs,
+  openAccount,
+} from '@product/test-world-harness/shell-actions';
+import { signOutEverywhere } from '@product/test-world-harness/sign-in-method-actions';
 import { begun } from './belief';
 import type { Device, Person } from './cast';
 import {

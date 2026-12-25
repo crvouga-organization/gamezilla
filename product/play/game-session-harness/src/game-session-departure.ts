@@ -1,5 +1,8 @@
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { leaveSpace } from '@libs/spaces-harness-ts/space-actions';
+import { leaveSpace } from '@product/spaces-harness/space-actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import { gameSessionView } from './game-session-probe';
 
 export const leaveGameSessionSpace = scenarioAction({

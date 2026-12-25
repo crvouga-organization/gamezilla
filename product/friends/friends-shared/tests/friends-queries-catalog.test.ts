@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { friendRequests } from '@libs/friends-shared-ts/friend-requests-query';
-import { FRIENDS_QUERIES } from '@libs/friends-shared-ts/queries';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { userBlocks } from '@libs/friends-shared-ts/user-blocks-query';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import {
   propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { friendRequests } from '@product/friends-shared/friend-requests-query';
+import { FRIENDS_QUERIES } from '@product/friends-shared/queries';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { userBlocks } from '@product/friends-shared/user-blocks-query';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { queryCtxOver } from './query-context.fixture';
 
 const STAMP = '2026-10-01T00:00:00.000Z';

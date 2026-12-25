@@ -1,6 +1,6 @@
-import { validatePuzzleRecord } from '@libs/chess-puzzle-shared-ts/puzzle-records';
-import type { PuzzleRejectionReason } from '@libs/chess-puzzle-shared-ts/puzzle-validation';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import { validatePuzzleRecord } from '@product/chess-puzzle-shared/puzzle-records';
+import type { PuzzleRejectionReason } from '@product/chess-puzzle-shared/puzzle-validation';
 
 export type PuzzleValidationFailureReason =
   | PuzzleRejectionReason

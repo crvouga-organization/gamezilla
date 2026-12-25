@@ -28,7 +28,7 @@ describe('readKnownBugs', () => {
 
 test('a recorded counterexample is a known bug without an entry of its own', () => {
   const root = mkdtempSync(join(tmpdir(), 'known-bugs-'));
-  const dice = 'libs/arcade-scenarios-harness-ts';
+  const dice = 'product/game-catalog/arcade-scenarios-harness';
   const regressions = `${dice}/regressions`;
   writeWorkspaceRoot(root, [dice]);
   mkdirSync(join(root, KNOWN_BUGS_DIR), { recursive: true });
@@ -145,7 +145,7 @@ describe('validateRegister', () => {
     const proofs = new Map([
       ['platform/db/a/tests/a.test.ts', '// regression: marked'],
       ['platform/db/a/tests/b.test.ts', 'no marker'],
-      ['specs/chess/play.feature', '@regression:tagged'],
+      ['product/games/chess/specs/play.feature', '@regression:tagged'],
       ['vendor/upstream/tests/c.test.ts', 'no marker'],
     ]);
     expect(
@@ -153,7 +153,7 @@ describe('validateRegister', () => {
         knownBugs: [
           bug('marked', 'platform/db/a/tests/a.test.ts'),
           bug('unmarked', 'platform/db/a/tests/b.test.ts'),
-          bug('tagged', 'specs/chess/play.feature'),
+          bug('tagged', 'product/games/chess/specs/play.feature'),
           bug('vendored', 'vendor/upstream/tests/c.test.ts'),
         ],
         read: (path) => proofs.get(path) ?? null,

@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 

@@ -1,10 +1,10 @@
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
-import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { AuthIdentity } from '@platform/sign-in-shared/auth-identity';
+import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import {
   isOauthProviderId,
   isSignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-shared/sign-in-method';
 import type { Context } from 'hono';
 import {
   bearerUserId,

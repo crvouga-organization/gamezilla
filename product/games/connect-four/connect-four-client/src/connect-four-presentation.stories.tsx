@@ -1,17 +1,17 @@
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   decodeConnectFour,
   dropDisc,
   encodeConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { chooseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-bot';
+} from '@product/connect-four-shared/connect-four';
+import { chooseConnectFourColumn } from '@product/connect-four-shared/connect-four-bot';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
   renderGameTable,
-} from '@libs/game-session-client-ts/game-frame-table.example';
-import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-client/game-frame-table.example';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

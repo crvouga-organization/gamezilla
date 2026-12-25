@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
-import { chessLesson } from '@libs/chess-root-client-ts/chess-lesson';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { chessLesson } from '@product/chess-root-client/chess-lesson';
 
 const chessRules = chessGameShared.turnGame.rules;
 

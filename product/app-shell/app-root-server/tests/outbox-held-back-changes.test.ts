@@ -1,32 +1,32 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  drainAndNotifyOutbox,
-  requestOutboxRegistry,
-} from '@libs/app-root-server-ts/outbox-drain';
-import { registerTelemetryConsumers } from '@libs/app-root-server-ts/telemetry-consumers';
 import { metrics } from '@opentelemetry/api';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/message-shared/message';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
 import {
   defineOutboxPassOn,
   OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+} from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import {
   defineRecurringOutboxConsumer,
   ensureRecurringOutboxEvents,
   isOutboxRecurringSlot,
-} from '@pkgs/outbox-shared-ts/recurring';
-import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+} from '@platform/outbox-shared/recurring';
+import { retryingConflicts } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import {
+  drainAndNotifyOutbox,
+  requestOutboxRegistry,
+} from '@product/app-root-server/outbox-drain';
+import { registerTelemetryConsumers } from '@product/app-root-server/telemetry-consumers';
 import { recordingMeterProvider } from './recording-meter';
 
 afterEach(() => metrics.disable());

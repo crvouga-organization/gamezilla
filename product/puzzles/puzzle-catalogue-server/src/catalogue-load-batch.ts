@@ -1,13 +1,13 @@
-import type { CatalogueSourceOffer } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   admitCataloguePuzzle,
   type CatalogueRow,
   upsertCatalogueRows,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { puzzleNamespaceOf } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
+import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace';
+import type { CatalogueSourceOffer } from '@product/puzzle-import-shared/catalogue-load';
 
 export type CatalogueLoadCounts = {
   processed: number;

@@ -1,22 +1,22 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type {
   QueryCtx,
   QueryDef,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 import {
   DEFAULT_QUERY_LIMIT,
   isResultQuery,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/queries-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { toRowQuery } from './enforce-query-sql';
 import {
   runGroupedQueryWith,

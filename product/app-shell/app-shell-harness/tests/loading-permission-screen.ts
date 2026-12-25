@@ -1,10 +1,7 @@
 import { expect } from 'bun:test';
-import type { JourneyHost } from '@libs/runtime-harness-ts/journey-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import type { JourneyHost } from '@product/app-shell-harness/journey-types';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const CLOCK_CHOICE = 'multiplayer-time-control-';
 

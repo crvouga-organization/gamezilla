@@ -1,16 +1,16 @@
-import { DEFAULT_LEXICON_KEY } from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
-import { evaluatePlacement } from '@libs/word-tiles-shared-ts/word-tiles-placement';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
+import { evaluatePlacement } from '@product/word-tiles-shared/word-tiles-placement';
 import {
   encodePuzzle,
   placementOf,
   rackTileIds,
   type WordTilesPuzzle,
   wordTilesPuzzleContent,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { INITIAL_RELAY } from '@libs/word-tiles-shared-ts/word-tiles-relay';
-import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
+import { INITIAL_RELAY } from '@product/word-tiles-shared/word-tiles-relay';
+import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {

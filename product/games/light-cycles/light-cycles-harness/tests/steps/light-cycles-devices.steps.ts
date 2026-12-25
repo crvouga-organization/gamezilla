@@ -1,17 +1,17 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import type {
   LightCyclesDirection,
   LightCyclesRiderName,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   deviceOf,
   switchDevices,
-} from '@libs/light-cycles-harness-ts/light-cycles-devices';
-import { steerLightCyclesRider } from '@libs/light-cycles-harness-ts/light-cycles-person-steering';
-import { steeringShown } from '@libs/light-cycles-harness-ts/light-cycles-reads';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/light-cycles-harness/light-cycles-devices';
+import { steerLightCyclesRider } from '@product/light-cycles-harness/light-cycles-person-steering';
+import { steeringShown } from '@product/light-cycles-harness/light-cycles-reads';
+import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const CAUGHT_UP_MS = 5000;
 

@@ -1,4 +1,4 @@
-import { releaseWebFocus } from '@pkgs/ui-root-shared-ts/release-web-focus';
+import { releaseWebFocus } from '@platform/ui-shared/release-web-focus';
 import { useOptionalRouter } from './app-router/index';
 import type { ScreenBaseBreadcrumb } from './screen-base-types';
 

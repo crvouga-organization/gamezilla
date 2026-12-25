@@ -1,5 +1,5 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { FEEDBACK_TARGET } from '@pkgs/feedback-harness-ts/feedback-target';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { FEEDBACK_TARGET } from '@product/feedback-harness/feedback-target';
 import { PEOPLE_TARGET } from '../src/targets';
 import { APP_BOUNDS } from './app-bounds';
 

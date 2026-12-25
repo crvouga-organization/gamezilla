@@ -1,21 +1,21 @@
 {
-  "name": "@pkgs/ui-audit-harness-ts",
+  "name": "@product/ui-audit-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/experience-coverage-harness-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/ui-quality-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@product/experience-coverage-harness": "workspace:*",
+    "@product/ui-quality-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

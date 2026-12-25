@@ -1,4 +1,4 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import type { IconComponent } from './create-icon/index';
 import type { UiCue } from './theme-context/index';

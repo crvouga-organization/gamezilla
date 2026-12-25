@@ -1,5 +1,5 @@
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
+import { FormField } from '@platform/ui-client/form-field';
+import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

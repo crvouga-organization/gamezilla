@@ -4,7 +4,7 @@ import {
   useLocalSearchParams,
   useNavigationState,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@platform/ui-client/app-router';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

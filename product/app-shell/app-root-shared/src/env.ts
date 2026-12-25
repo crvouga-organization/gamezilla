@@ -1,4 +1,4 @@
-import { crash } from '@pkgs/assert-root-shared-ts/crash';
+import { crash } from '@platform/assert-shared/crash';
 
 export type RoomNamespace = {
   idFromName(name: string): object;

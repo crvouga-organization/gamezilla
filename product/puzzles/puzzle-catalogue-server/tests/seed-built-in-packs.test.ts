@@ -1,27 +1,27 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
-import { SeedBuiltInPacks } from '@libs/game-puzzle-server-ts/seed-built-in-packs';
-import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
 import {
   discoverContent,
   readContentLibrary,
-} from '@libs/game-puzzle-shared-ts/content-library';
+} from '@product/game-puzzle-shared/content-library';
 import {
   BUILT_IN_PACK_LIMIT,
   puzzleContentBuiltInPacks,
   puzzleContentPublished,
-} from '@libs/game-puzzle-shared-ts/content-queries';
-import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { storedText } from '@product/moderation-shared/user-written';
+import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 
 setDefaultTimeout(60_000);
 

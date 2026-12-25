@@ -1,6 +1,6 @@
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import styles from './battleship-placement-layout.module.css';
 

@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
-import { workerName } from '@libs/infra-shared-ts/wrangler';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   expectInvitationToBlack,
   inviteToBlack,
   readWhiteName,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { hostDeferringStop } from '@libs/runtime-harness-ts/journey-space';
+} from '@product/app-shell-harness/game-session-journey';
+import { hostDeferringStop } from '@product/app-shell-harness/journey-space';
 import {
   expectInSpace,
   joinFromLink,
-} from '@libs/runtime-harness-ts/space-gestures';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from '@product/app-shell-harness/space-gestures';
+import { workerName } from '@product/infra-shared/wrangler';
 import { Given, Step, Then, When } from './define';
 import { requireSecret } from './live-world';
 

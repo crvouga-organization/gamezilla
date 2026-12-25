@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
 
 describe('bearer token store', () => {
   test('persists the token under the key the host chose', async () => {

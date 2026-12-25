@@ -1,5 +1,5 @@
-import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
 
 export function useAddSpaceUser() {
   const mutationClient = useMutationClient();

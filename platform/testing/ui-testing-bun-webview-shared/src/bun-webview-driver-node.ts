@@ -1,7 +1,7 @@
 // @io-wall-ok clock timers platform
 
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
 import type {
   DriverNode,
   DriverWaitOptions,
@@ -12,23 +12,23 @@ import type {
   UiWaitOptions,
   WaitState,
   WaitTextCondition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   isWaitTextCondition,
   waitTextMatches,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   runExpectHidden,
   runExpectText,
   runExpectVisible,
-} from '@pkgs/ui-testing-root-shared-ts/driver-expect';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import { formatTestIdPath } from '@pkgs/ui-testing-root-shared-ts/format';
-import type { DriverKey, KeyPhase } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
-import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
+} from '@platform/ui-testing-shared/driver-expect';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { formatTestIdPath } from '@platform/ui-testing-shared/format';
+import type { DriverKey, KeyPhase } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
+import { waitUntil } from '@platform/ui-testing-shared/wait';
 import { pressBrowserKey } from './browser-key';
 import type { BunWebviewHost } from './bun-webview-host';
 import { embedInScript } from './embed-in-script';

@@ -8,14 +8,14 @@ import {
   SkipPuzzlePlay,
   StartPuzzlePlay,
   SubmitPuzzleMove,
-} from '@libs/game-puzzle-shared-ts/play-messages';
+} from '@product/game-puzzle-shared/play-messages';
 import {
   SeekPuzzleReview,
   SelectReviewPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
-import { puzzleSessionCommandPermission } from '@libs/game-puzzle-shared-ts/puzzle-sessions';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { Increment } from '@libs/spaces-shared-ts/counter';
+} from '@product/game-puzzle-shared/puzzle-review-selection';
+import { puzzleSessionCommandPermission } from '@product/game-puzzle-shared/puzzle-sessions';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { Increment } from '@product/spaces-shared/counter';
 
 // regression: space-puzzle-takeover-unguarded
 describe('who may drive a puzzle in a space', () => {

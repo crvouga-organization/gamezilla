@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
-    "!**/pkgs/logger-shared-ts/src/logger.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability/logger-shared/src/logger.ts"
   ]
 }

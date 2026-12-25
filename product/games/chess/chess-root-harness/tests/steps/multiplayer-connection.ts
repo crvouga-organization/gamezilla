@@ -1,5 +1,5 @@
-import { heldMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { heldMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export async function rememberOfflineBoard(w: HarnessWorld, actor: string) {
   const key = `multiplayer:offline-board:${actor}`;

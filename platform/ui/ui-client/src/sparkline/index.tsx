@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { assert } from '@platform/assert-shared/singleton';
+import { componentId } from '@platform/ui-shared/component-id';
 import type {
   ColorTone,
   ControlSizeToken,
-} from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { spaced } from '../layout-classes';

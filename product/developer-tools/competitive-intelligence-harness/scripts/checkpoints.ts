@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import {
   type Checkpoint,
   checkpointSchema,
-} from '@libs/competitive-intelligence-shared-ts/campaign';
+} from '@product/competitive-intelligence-shared/campaign';
 import { readText, writeAtomically, writeJson } from '../src/repository-files';
 import { CACHE } from './workspace';
 

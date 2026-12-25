@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
-import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
-import type { Move, Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { ChessGame } from '@product/chess-board-core-shared/game';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Move, Square } from '@product/chess-board-core-shared/types';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
 import { withMoveGenerationCounter } from './move-generation-counter';

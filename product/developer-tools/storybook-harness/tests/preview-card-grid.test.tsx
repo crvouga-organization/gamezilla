@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   PreviewCard,
   PreviewCardGrid,
-} from '@pkgs/ui-root-client-ts/preview-card-grid';
-import PreviewCardGridExample from '@pkgs/ui-root-client-ts/preview-card-grid/preview-card-grid.example';
-import { PreviewThumbnail } from '@pkgs/ui-root-client-ts/preview-thumbnail';
+} from '@platform/ui-client/preview-card-grid';
+import PreviewCardGridExample from '@platform/ui-client/preview-card-grid/preview-card-grid.example';
+import { PreviewThumbnail } from '@platform/ui-client/preview-thumbnail';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

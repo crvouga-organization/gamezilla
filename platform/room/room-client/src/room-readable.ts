@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { RoomError } from '@pkgs/room-root-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { RoomError } from '@platform/room-shared/types';
 import { listenForAbort, type WaitOptions } from './room-receipt';
 
 export type RoomStatus = {

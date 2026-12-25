@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import type { RoomHarness } from './harness';
 import { inSync } from './observations';
 import { recoverAll } from './room-actions';

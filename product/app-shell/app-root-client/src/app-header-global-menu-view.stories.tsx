@@ -1,5 +1,5 @@
-import { BOOT_GLOBAL_MENU_IDENTITY } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { ExampleContext } from '@platform/ui-semantic-client/testing/examples';
+import { BOOT_GLOBAL_MENU_IDENTITY } from '@product/app-env-client/global-menu-identity-context';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

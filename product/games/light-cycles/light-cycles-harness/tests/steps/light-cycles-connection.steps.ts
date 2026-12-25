@@ -1,33 +1,33 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { recall, remember } from '@libs/harness-ts/spec-world';
 import {
   comeBack,
   goAway,
   ownRiderSteering,
   stayAwayInRound,
   watchWithConnection,
-} from '@libs/light-cycles-harness-ts/light-cycles-away';
+} from '@product/light-cycles-harness/light-cycles-away';
 import type {
   LightCyclesDirection,
   LightCyclesRiderName,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   gameStatusText,
   stageShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-game-actions';
-import { establishLightCyclesGame } from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-game-actions';
+import { establishLightCyclesGame } from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   arenaShown,
   riderShown,
   roundWinsShown,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   placeLightCyclesArena,
   reachRoundEnd,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
-import { startingCellOf } from '@libs/light-cycles-harness-ts/light-cycles-starting-cells';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { startingCellOf } from '@product/light-cycles-harness/light-cycles-starting-cells';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1000;
 const NOTICED_MS = 2000;

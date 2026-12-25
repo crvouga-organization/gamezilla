@@ -1,15 +1,10 @@
-import { ROUTE_GROUPS } from '@libs/observability-shared-ts/route-groups';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import {
-  BUG_REPORT_SEND_DURATION_METRIC,
-  BUG_REPORT_SENDS_METRIC,
-} from '@pkgs/feedback-server-ts/send-metrics';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   MetricMatcher,
   MetricSelector,
-} from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+} from '@platform/observability-archive-shared/metric-selector';
+import { is } from '@platform/observability-archive-shared/metric-selector';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   BILLING_CALLBACKS_METRIC,
   PROVIDER_UNAVAILABLE_METRIC,
@@ -18,25 +13,30 @@ import {
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
   WEBHOOK_TIMELINESS_METRIC,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
+} from '@platform/observability-shared/billing-metrics';
 import {
   EXPERIENCE_TARGET_METRIC,
   SERVICE_TARGET_METRIC,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { httpMetricContracts } from '@pkgs/observability-root-shared-ts/http-metrics';
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { SYNC_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
+} from '@platform/observability-shared/experience-metrics';
+import { httpMetricContracts } from '@platform/observability-shared/http-metrics';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
+import { SYNC_TARGET_METRIC } from '@platform/observability-shared/metric-contract';
+import { MUTATION_REPLAYS_METRIC } from '@platform/observability-shared/mutation-metrics';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-shared/outbox-metrics';
 import {
   EXPORT_ATTEMPTS_METRIC,
   pipelineHeartbeatContract,
   SCHEMA_VIOLATIONS_METRIC,
-} from '@pkgs/observability-root-shared-ts/pipeline-metrics';
+} from '@platform/observability-shared/pipeline-metrics';
+import {
+  BUG_REPORT_SEND_DURATION_METRIC,
+  BUG_REPORT_SENDS_METRIC,
+} from '@product/feedback-server/send-metrics';
+import { ROUTE_GROUPS } from '@product/infra-observability-shared/route-groups';
 import { CI_WORKFLOW_METRIC } from './ci-workflow-results';
 import {
   PROBE_CERT_EXPIRY_METRIC,

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { hostedSpaceId } from '@libs/game-matchmaking-harness-ts/multiplayer-spaces';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   deviceRowsOf,
   roomHistorySentTo,
-} from '@libs/game-session-harness-ts/private-setup-observation';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+} from '@product/game-session-harness/private-setup-observation';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryGame } from '../game-suite';
 

@@ -1,18 +1,19 @@
+import { present } from '@platform/assert-shared/present';
 import {
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
+} from '@product/game-scenarios-harness/draws';
 import {
   threadBoardOf,
   threadsOf,
-} from '@libs/numberlink-harness-ts/drawing-model';
-import { isNumberlinkAction } from '@libs/numberlink-harness-ts/numberlink-fixtures';
+} from '@product/numberlink-harness/drawing-model';
+import { isNumberlinkAction } from '@product/numberlink-harness/numberlink-fixtures';
 import type {
   Place,
   Thread,
   ThreadBoard,
-} from '@libs/numberlink-harness-ts/threads';
+} from '@product/numberlink-harness/threads';
 import {
   brokenRules,
   cellAt,
@@ -20,17 +21,16 @@ import {
   drawnThrough,
   isFinished,
   placeOf,
-} from '@libs/numberlink-harness-ts/threads';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
+} from '@product/numberlink-harness/threads';
+import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
 import type {
   NumberlinkAction as Drawing,
   NumberlinkDefinition,
-} from '@libs/numberlink-shared-ts/numberlink-types';
+} from '@product/numberlink-shared/numberlink-types';
 import {
   neighbors,
   sameCell,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/numberlink-shared/numberlink-types';
 import { madeThreads, threadDefinition } from './thread-boards';
 import type { Puzzle, PuzzleGuide } from './umpire';
 import { refereeFor } from './umpire';
@@ -173,7 +173,7 @@ export const NUMBERLINK_GUIDE: PuzzleGuide = {
   made,
   referee: refereeFor<Sheet>({
     basis:
-      'specs/numberlink/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules',
+      'product/games/numberlink/specs/draw-paths.feature and complete-and-edit.feature; boards with special cells are left to the general rules',
     open: (definition) => {
       const board = definitionOf(definition);
       const special = SPECIAL.some((key) => {

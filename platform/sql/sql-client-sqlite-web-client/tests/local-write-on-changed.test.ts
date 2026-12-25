@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createLeaderTransport } from '@pkgs/sql-client-sqlite-web-client-ts/db-host-leader';
-import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
+import type { Timers } from '@platform/clock-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import {
   createSharedWorkerTransport,
   type WebSqlTransport,
-} from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createMemorySqlOwner } from '@pkgs/sql-client-sqlite-web-shared-ts/memory-sql-owner';
-import type { DbChangedNotify } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
+import type { DbChangedNotify } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 const parkedTimers: Timers = {
   setTimeout: () => 0,

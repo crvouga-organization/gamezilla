@@ -14,7 +14,10 @@ import {
 function verifyNightlyWorkflow(): unknown {
   return Bun.YAML.parse(
     readFileSync(
-      new URL('../../../.github/workflows/verify-nightly.yml', import.meta.url),
+      new URL(
+        '../../../../.github/workflows/verify-nightly.yml',
+        import.meta.url
+      ),
       'utf8'
     )
   );

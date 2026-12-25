@@ -1,4 +1,4 @@
-import { isTransientPingError } from '@pkgs/sql-client-postgres-server-ts/ping';
+import { isTransientPingError } from '@platform/sql-client-postgres-server/ping';
 
 const MAX_ERROR_NODES = 16;
 

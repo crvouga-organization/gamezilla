@@ -1,38 +1,38 @@
 import { expect, test } from 'bun:test';
-import {
-  scriptedRandom,
-  splitCommittedProposal,
-} from '@libs/game-session-harness-ts/played-rules';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import {
-  ChangeGameSession,
-  PlayGameSessionBot,
-  StandInGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import {
-  ChangeTournament,
-  TournamentsAttr,
-  tournamentRevision,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HEARTS_PLAYABLE } from '@libs/hearts-harness-ts/hearts-playable';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import {
-  ApplySpaceMembership,
-  ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   CancelScheduleEffect,
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
   type ScheduleEffectPayload,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import {
+  scriptedRandom,
+  splitCommittedProposal,
+} from '@product/game-session-harness/played-rules';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import {
+  ChangeGameSession,
+  PlayGameSessionBot,
+  StandInGameSession,
+} from '@product/game-session-shared/game-session-commands';
+import { GAME_SESSION_STAND_IN_MS } from '@product/game-session-shared/game-session-stand-in';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import {
+  ChangeTournament,
+  TournamentsAttr,
+  tournamentRevision,
+} from '@product/game-session-shared/space-tournament';
+import { HEARTS_PLAYABLE } from '@product/hearts-harness/hearts-playable';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import {
+  ApplySpaceMembership,
+  ObserveSpacePresence,
+} from '@product/spaces-shared/space-service-command';
 import { present } from './present-value';
 
 const players = ['bob', 'carol', 'dan', 'eve'];

@@ -10,14 +10,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { version } from '@apps/product-client-ts/package.json';
-import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { version } from '@apps/client/package.json';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   artifactDigest,
   artifactManifest,
   materializedFiles,
-} from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+} from '@product/app-shell-vite-server/artifact-protection';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import type { Plugin } from 'vite';
 import { cachedLinguiMacro } from './cached-lingui-macro';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';

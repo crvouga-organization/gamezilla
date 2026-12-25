@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { FAULT_PROFILE_NAMES } from '@pkgs/sync-engine-harness-ts/fault-profiles';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { FAULT_PROFILE_NAMES } from '@platform/sync-engine-harness/fault-profiles';
 import {
   arbSteps,
   sweepOnce,
-} from '@pkgs/sync-engine-harness-ts/offline-sweep';
+} from '@platform/sync-engine-harness/offline-sweep';
 import fc from 'fast-check';
 
 const unhandled: string[] = [];

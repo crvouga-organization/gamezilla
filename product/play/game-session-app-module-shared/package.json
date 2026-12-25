@@ -1,5 +1,5 @@
 {
-  "name": "@libs/game-session-sub-shared-ts",
+  "name": "@product/game-session-app-module-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/game-matchmaking-shared-ts": "workspace:*",
-    "@libs/game-session-shared-ts": "workspace:*",
-    "@libs/spaces-shared-ts": "workspace:*",
-    "@libs/sub-shared-ts": "workspace:*",
-    "@pkgs/db-schema-root-shared-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -31,6 +31,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

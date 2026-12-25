@@ -1,9 +1,9 @@
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
-import type { RoomConnection } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry, RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import type { RoomConnection } from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type { LogEntry, RoomActor } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { hasAuthority, readsHistory } from './room-server-connections';
 import { sendConnectionWelcome } from './room-server-fanout';
 

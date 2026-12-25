@@ -1,13 +1,13 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import {
   IncompatibleReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+} from '@platform/deterministic-scenario-shared/replay';
+import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/target';
 import type { RegressionCase } from './regression-case';
 
 export type RegressionVerdict = {

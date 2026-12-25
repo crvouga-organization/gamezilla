@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
+import { heartsFrame } from '@product/hearts-client/hearts-frame';
 import {
   handCards,
   tableSeats,
-} from '@libs/hearts-client-ts/hearts-table-view';
+} from '@product/hearts-client/hearts-table-view';
 import {
   encodeHearts,
   INITIAL_HEARTS,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { MATCHED_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
+} from '@product/hearts-shared/hearts-position';
+import { MATCHED_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 
 test('hand counts follow the trick winner when replaying the next lead', () => {
   const position = {

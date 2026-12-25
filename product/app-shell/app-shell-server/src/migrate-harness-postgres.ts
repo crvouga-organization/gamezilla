@@ -1,10 +1,11 @@
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { reconcilePostgres } from './reconcile-postgres';
 
-export const HARNESS_MIGRATE_SOURCE_DIR = 'libs/runtime-server-ts/src';
+export const HARNESS_MIGRATE_SOURCE_DIR =
+  'product/app-shell/app-shell-server/src';
 
 export const HARNESS_EMULATES_POSTGRES_DATABASE_URL =
   'postgresql://emulates-postgres/harness';

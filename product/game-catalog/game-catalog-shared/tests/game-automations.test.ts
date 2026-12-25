@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { GAME_AUTOMATIONS } from '@libs/game-catalog-shared-ts/game-automations';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { GAME_AUTOMATIONS } from '@product/game-catalog-shared/game-automations';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 
 test('the automation catalog contains actual registered adapters only', () => {
   // regression: simulation-automation-catalog-undefined

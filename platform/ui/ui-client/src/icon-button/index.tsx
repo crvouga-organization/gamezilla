@@ -1,10 +1,10 @@
 import type {
   ColorTokenName,
   ColorTokens,
-} from '@pkgs/ui-root-shared-ts/colors-types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
+} from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { children, Show } from 'solid-js';

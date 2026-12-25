@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
@@ -15,9 +16,8 @@ import {
   puzzleOpponentRd,
   puzzleScorePermille,
   readPuzzleRatingState,
-} from '@libs/game-puzzle-shared-ts/rating';
-import { puzzleRatingEventId } from '@libs/game-puzzle-shared-ts/rating-event';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-puzzle-shared/rating';
+import { puzzleRatingEventId } from '@product/game-puzzle-shared/rating-event';
 import fc from 'fast-check';
 
 const PUZZLE = { rating: 1500, ratingDeviation: 80 };

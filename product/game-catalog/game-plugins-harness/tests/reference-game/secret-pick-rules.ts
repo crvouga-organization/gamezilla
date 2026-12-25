@@ -4,7 +4,7 @@ import type {
   GameRules,
   GameSide,
   PlayedPosition,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import { present } from '../present-value';
 
 const PREFIX = 'pick:';

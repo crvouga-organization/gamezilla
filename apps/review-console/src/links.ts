@@ -1,4 +1,4 @@
-import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
+import type { Library, Manifest } from '@product/experience-harness/contracts';
 
 export function watchLink(m: Manifest, actor: string, at: number) {
   const url = new URL(location.href);

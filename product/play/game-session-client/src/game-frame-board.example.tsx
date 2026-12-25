@@ -1,5 +1,5 @@
-import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { GameSubject } from '@product/game-ui-client/game-subject';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';

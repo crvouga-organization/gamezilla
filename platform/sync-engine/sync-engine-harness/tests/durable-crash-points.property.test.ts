@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   CRASH_MOMENTS,
   runCrashPoint,
-} from '@pkgs/sync-engine-harness-ts/durable-crash-sweep';
+} from '@platform/sync-engine-harness/durable-crash-sweep';
 import fc from 'fast-check';
 
 const MAX_BOUNDARY = 300;

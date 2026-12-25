@@ -1,7 +1,7 @@
 import {
   isSoundPresetName,
   type SoundPresetName,
-} from '@pkgs/sounds-shared-ts/sound-presets';
+} from '@platform/sounds-shared/sound-presets';
 
 export type SoundProviderId = 'kenney-cc0' | 'sfxmint' | 'project-original';
 

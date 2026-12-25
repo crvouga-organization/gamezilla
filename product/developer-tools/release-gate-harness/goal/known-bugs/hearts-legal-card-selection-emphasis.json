@@ -1,4 +1,4 @@
 {
   "summary": "Legal immediate-play cards used the same accent ring as selected pass cards.",
-  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/board-round-four.checks.ts"
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-round-four.checks.ts"
 }

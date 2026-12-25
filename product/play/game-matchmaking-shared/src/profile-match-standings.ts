@@ -1,5 +1,5 @@
-import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { rankEntries } from '@platform/sync-engine-results-shared/result-ranking';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { offeredMatchChoices } from './match-choice';
 import { computerPlays } from './match-turn-limit';
 import { matchDrawn, matchWinners } from './match-winners';

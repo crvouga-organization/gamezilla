@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   GamePicture,
   loadGamePictures,
-} from '@pkgs/collab-ui-client-ts/game-picture';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/collab-ui-client/game-picture';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -18,7 +18,7 @@ async function unloadedGamePictures() {
   for (const path of Object.keys(require.cache))
     if (path.endsWith('/src/game-picture/index.tsx'))
       delete require.cache[path];
-  return import('@pkgs/collab-ui-client-ts/game-picture');
+  return import('@product/collab-ui-client/game-picture');
 }
 
 test('a picture on its way holds its square', async () => {

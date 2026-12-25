@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PublicationSteps } from '@libs/puzzle-publication-client-ts/content-publication-steps';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
+import { PublicationSteps } from '@product/puzzle-publication-client/content-publication-steps';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {

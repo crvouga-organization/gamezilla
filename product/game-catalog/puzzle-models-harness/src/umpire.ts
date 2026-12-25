@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 
-import type { BundledPuzzle } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { BundledPuzzle } from '@platform/turn-game-shared/puzzle-content';
 export type Puzzle = Pick<BundledPuzzle, 'id' | 'definition' | 'witness'>;
 
 export type PuzzleGuide = {

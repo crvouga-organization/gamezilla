@@ -1,19 +1,19 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { RecommendedFriendCard } from '@libs/friends-client-ts/recommended-friends-section';
-import type { RecommendedFriend } from '@libs/friends-shared-ts/recommended-friends-query';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import { prefetchAvatarStyles } from '@libs/profile-client-ts/avatar-style';
-import { FriendsRowsSection } from '@libs/profile-client-ts/social-profile-tabs-view';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { RecommendedFriendCard } from '@product/friends-client/recommended-friends-section';
+import type { RecommendedFriend } from '@product/friends-shared/recommended-friends-query';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { prefetchAvatarStyles } from '@product/profile-client/avatar-style';
+import { FriendsRowsSection } from '@product/profile-client/social-profile-tabs-view';
 import {
   createDefaultAvatarConfig,
   serializeAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
-import type { UserFriendEntry } from '@libs/profile-shared-ts/social-result-queries';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/profile-shared/avatar-config';
+import type { UserFriendEntry } from '@product/profile-shared/social-result-queries';
 
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

@@ -1,33 +1,32 @@
 import { expect, test } from 'bun:test';
-import { assertGameClientDefinitions } from '@libs/game-menu-client-ts/game-client';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { WordTilesBoard } from '@libs/word-tiles-client-ts/word-tiles-board';
-import { CAT_AND_TOE } from '@libs/word-tiles-client-ts/word-tiles-board-view.example';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
+import { WordTilesBoard } from '@product/word-tiles-client/word-tiles-board';
+import { CAT_AND_TOE } from '@product/word-tiles-client/word-tiles-board-view.example';
 import {
   wordTiles3GameClient,
   wordTiles4GameClient,
   wordTilesGameClient,
-} from '@libs/word-tiles-client-ts/word-tiles-game-client';
+} from '@product/word-tiles-client/word-tiles-game-client';
 import {
   bonusLabels,
   confirmMoves,
   lastMove,
   tilePoints,
-} from '@libs/word-tiles-client-ts/word-tiles-preferences';
-import { wordTilesSettings } from '@libs/word-tiles-client-ts/word-tiles-settings';
+} from '@product/word-tiles-client/word-tiles-preferences';
+import { wordTilesSettings } from '@product/word-tiles-client/word-tiles-settings';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { fireEvent } from '@solidjs/testing-library';
 
 const LEXICON = 'enable1.90ef7a729517';

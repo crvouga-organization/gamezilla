@@ -1,13 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
-import type { AppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import { ScreenExperience } from '@libs/app-root-client-ts/screen-experience';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/observability-shared/experience-metrics';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
+import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
+import type { AppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import { ScreenExperience } from '@product/app-root-client/screen-experience';
 import {
   createRouter,
   memoryHistory,

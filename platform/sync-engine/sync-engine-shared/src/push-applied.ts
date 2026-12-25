@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import {
   retrySqlBounded,
   runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/sql-shared/sql-batches';
 
 import { managedUpdatedAtIso } from './managed-columns';
 import { topicRowId } from './tables';

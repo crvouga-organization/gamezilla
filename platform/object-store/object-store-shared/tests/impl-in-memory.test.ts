@@ -1,6 +1,6 @@
 import { describe } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { runObjectStoreContractTests } from '@pkgs/object-store-root-shared-ts/object-store-contract';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { runObjectStoreContractTests } from '@platform/object-store-shared/object-store-contract';
 
 describe('ObjectStore — ObjectStoreImplInMemory (port suite)', () => {
   runObjectStoreContractTests(() => new ObjectStoreImplInMemory());

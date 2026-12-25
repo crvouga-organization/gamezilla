@@ -1,8 +1,5 @@
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import {
-  booleanKvCodec,
-  kvKeyword,
-} from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { createKvState } from '@platform/kv-client/solid';
+import { booleanKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

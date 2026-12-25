@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   calibrateDefectFeedback,
   resolveCorpusCalibration,
-} from '@pkgs/ui-quality-shared-ts/calibration';
+} from '@product/ui-quality-shared/calibration';
 import {
   type AggregateProfile,
   aggregateProfiles,
@@ -10,7 +10,7 @@ import {
   percentile,
   type ScreenTimings,
   type ShardProfile,
-} from '@pkgs/ui-quality-shared-ts/profiling';
+} from '@product/ui-quality-shared/profiling';
 import type {
   DefectCalibrationMap,
   DefectFeedbackItem,
@@ -20,7 +20,7 @@ import type {
   Violation,
   ViolationCategory,
   VlmCritique,
-} from '@pkgs/ui-quality-shared-ts/types';
+} from '@product/ui-quality-shared/types';
 
 export { buildShardProfile, type ScreenTimings, type ShardProfile };
 

@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import PathGridBoardExample from '@pkgs/game-board-ui-client-ts/path-grid-board/path-grid-board.example';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
+import PathGridBoardExample from '@product/game-board-ui-client/path-grid-board/path-grid-board.example';
 import {
   createPathGridPointer,
   pathGridClamp,
   pathGridSegment,
   pathGridSettle,
-} from '@pkgs/game-board-ui-client-ts/path-grid-pointer';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-board-ui-client/path-grid-pointer';
 import { fireEvent } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
@@ -300,7 +300,7 @@ test('the board fills the box its container gives it, with no per-cell cap', () 
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/path-grid-board/path-grid-board.module.css'
+      '../../../play/game-board-ui-client/src/path-grid-board/path-grid-board.module.css'
     ),
     'utf8'
   );

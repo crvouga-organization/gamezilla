@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
-import { isSqliteWorkerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
+import { isSqliteWorkerRequest } from '@platform/sql-client-sqlite-web-shared/protocol';
 import {
   createSqliteWorkerRpc,
   createSqliteWorkerSqlClient,
   type SqliteWorkerRpc,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-client';
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import {
   createSqliteWorkerHost,
   type SqliteWorkerHost,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import sql, { raw } from '@platform/sql-shared/sql';
 
 function rpcOverHost(host: SqliteWorkerHost): SqliteWorkerRpc {
   const port: SqliteWorkerPort = {

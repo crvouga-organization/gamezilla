@@ -10,14 +10,14 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import {
   contextSpecPaths,
   specFolders,
-} from '@pkgs/conformance-server-ts/spec-locations';
-import { storedSpecKey } from '@pkgs/conformance-server-ts/stored-contexts';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+} from '@platform/conformance-server/spec-locations';
+import { storedSpecKey } from '@platform/conformance-server/stored-contexts';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { EvidencePorts, ObsOutcome } from '../src/alert-evidence';
 import {
   buildWorkItemsDocument,
@@ -44,7 +44,7 @@ import {
   type ObjectiveSourceText,
 } from '../src/prod-alert-evaluator';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../..');
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const ARCHIVE_TIMEOUT_MS = 30_000;
 const QUERY_TIMEOUT_MS = 20_000;
 const EVIDENCE_BUDGET_MS = 90_000;
@@ -245,10 +245,12 @@ function fallbackWorkItem(environment: string, message: string): WorkItem {
     environment,
     slo: 'alert:eval-prod-alerts-failed',
     title: `Production alert evaluator failed in ${environment}`,
-    specUri: 'libs/observability-server-ts/scripts/eval-prod-alerts.ts',
+    specUri:
+      'product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts',
     whatIsBroken: `Failed to evaluate production SLOs/alerts in ${environment}: ${message}`,
     owner: 'observability',
-    runbook: 'libs/observability-server-ts/scripts/eval-prod-alerts.ts',
+    runbook:
+      'product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts',
     investigate: `bun obs last --since 1h --source prod --env ${environment}`,
     checks: [
       {

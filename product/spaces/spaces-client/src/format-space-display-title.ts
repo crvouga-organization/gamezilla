@@ -1,4 +1,4 @@
-import { resolveSpaceFallbackTitleParts } from '@libs/spaces-shared-ts/resolve-space-fallback-title-parts';
+import { resolveSpaceFallbackTitleParts } from '@product/spaces-shared/resolve-space-fallback-title-parts';
 
 type Translate = (
   strings: TemplateStringsArray,

@@ -1,11 +1,14 @@
-import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { PUZZLE_RATING_DEFAULT } from '@libs/game-puzzle-shared-ts/rating';
 import {
   type PuzzleRecord,
   type PuzzlesCapability,
   puzzleLineLayout,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameRules, GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-puzzles';
+import type {
+  GameRules,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
+import { PUZZLE_RATING_DEFAULT } from '@product/game-puzzle-shared/rating';
 
 export function extraPuzzleRating(index: number): number {
   return 1300 + (index % 21) * 20;

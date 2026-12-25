@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
 import {
   readLastPushSeq,
   recordPushApplied,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
+} from '@platform/sync-engine-shared/push-applied';
 import fc from 'fast-check';
 import { pushHost } from './push-delivery-fixture';
 

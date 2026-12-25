@@ -1,4 +1,4 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { REALTIME_TARGETS } from '../src/targets';
 
 exploratorySuite(REALTIME_TARGETS, {

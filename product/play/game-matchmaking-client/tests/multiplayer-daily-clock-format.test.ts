@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  createTurnGames,
+  type GameRules,
+  type GameSide,
+} from '@platform/turn-game-shared/game-rules';
+import {
   dailyClockParts,
   dailyClockStepMs,
   moveListText,
   multiplayerMoves,
   positionAfter,
-} from '@libs/game-matchmaking-client-ts/multiplayer-format';
-import {
-  createTurnGames,
-  type GameRules,
-  type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-client/multiplayer-format';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

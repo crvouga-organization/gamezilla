@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 
 type Stopped = { readonly flow: string; readonly go: () => void };
 

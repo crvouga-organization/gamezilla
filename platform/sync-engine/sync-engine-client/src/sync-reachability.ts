@@ -1,9 +1,9 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import type { Timers } from '@platform/clock-shared/types';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import {
   experienceEnabled,
   recordExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { SyncApiAuthError } from './sync-http-client';
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { gaps, overlaps } from '@pkgs/dmn-shared-ts/analyze';
-import { matchingRules, ruleOutput } from '@pkgs/dmn-shared-ts/evaluate';
-import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
-import { inputClasses } from '@pkgs/dmn-shared-ts/partition';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { gaps, overlaps } from '@platform/dmn-shared/analyze';
+import { matchingRules, ruleOutput } from '@platform/dmn-shared/evaluate';
+import type { DmnDecision } from '@platform/dmn-shared/model';
+import { inputClasses } from '@platform/dmn-shared/partition';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 import { decisionOf } from './fixtures/table';

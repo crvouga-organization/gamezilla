@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { showSpacesTab } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { showSpacesTab } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { fakeProductHarness } from './fake-product-harness';
 
 const STOPPED: readonly string[] = [

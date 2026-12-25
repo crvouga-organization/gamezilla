@@ -1,8 +1,8 @@
-import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { Surface } from '@platform/ui-client/surface';
+import { P } from '@platform/ui-client/text';
+import { BoardFit } from '@product/game-ui-client/board-fit';
 import type { JSX } from '@solidjs/web';
 
 function ExampleBoard(props: { size: number }): JSX.Element {

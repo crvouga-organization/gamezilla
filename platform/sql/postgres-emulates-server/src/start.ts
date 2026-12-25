@@ -1,13 +1,13 @@
 // @io-wall-ok random
 import { dirname, join, resolve } from 'node:path';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readObjectBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readObjectBytes } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   databaseUrlFor,
   POSTGRES_DATABASE,
   POSTGRES_PORT,
-} from '@pkgs/postgres-local-shared-ts/ports';
+} from '@platform/postgres-local-shared/ports';
 import { Database, Snapshot } from 'emulates/postgres';
 import { type ServeOptions, serve } from 'emulates/postgres/wire';
 

@@ -10,14 +10,14 @@ test('selected Solid tests retain compiler config in both supported flag forms',
   ]) {
     expect(
       testFileCommand(
-        'libs/profile-client-ts/tests/profile-avatar-figure.test.tsx',
-        `bun test ${flag} --preload @pkgs/bun-test-solid-client-ts/preload tests`
+        'product/profile/profile-client/tests/profile-avatar-figure.test.tsx',
+        `bun test ${flag} --preload @platform/bun-test-solid-client/preload tests`
       ).argv
     ).toEqual([
       'test',
       ...flag.split(' '),
       '--preload',
-      '@pkgs/bun-test-solid-client-ts/preload',
+      '@platform/bun-test-solid-client/preload',
       './tests/profile-avatar-figure.test.tsx',
     ]);
   }
@@ -27,17 +27,17 @@ test('selected Solid tests retain compiler config in both supported flag forms',
 test('profile replay keeps browser resolution and DOM preload in its package', () => {
   expect(
     testFileCommand(
-      'libs/profile-client-ts/tests/use-synced-profiles.test.tsx',
-      'bun test --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests'
+      'product/profile/profile-client/tests/use-synced-profiles.test.tsx',
+      'bun test --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests'
     )
   ).toEqual({
-    packagePath: 'libs/profile-client-ts',
+    packagePath: 'product/profile/profile-client',
     argv: [
       'test',
       '--conditions=browser',
       '--conditions=development',
       '--preload',
-      '@pkgs/bun-test-solid-client-ts/preload',
+      '@platform/bun-test-solid-client/preload',
       './tests/use-synced-profiles.test.tsx',
     ],
   });
@@ -46,7 +46,7 @@ test('profile replay keeps browser resolution and DOM preload in its package', (
 test('all package preloads retain their order and relative resolution', () => {
   expect(
     testFileCommand(
-      'pkgs/chess-board-root-client-ts/tests/chess-board-input.test.tsx',
+      'product/games/chess/chess-board-client/tests/chess-board-input.test.tsx',
       'bun test --preload=dom --preload ./src/board-style-preload.ts --parallel=1 --timeout 120000 tests'
     ).argv
   ).toEqual([
@@ -64,13 +64,13 @@ test('all package preloads retain their order and relative resolution', () => {
 // regression: randomized-tests-windows-path-separators
 test('a Windows-separated selection resolves to its owning package', () => {
   const file =
-    'libs/profile-client-ts/tests/use-synced-profiles.test.tsx'.replaceAll(
+    'product/profile/profile-client/tests/use-synced-profiles.test.tsx'.replaceAll(
       '/',
       '\\'
     );
-  expect(owningPackagePath(file)).toBe('libs/profile-client-ts');
+  expect(owningPackagePath(file)).toBe('product/profile/profile-client');
   expect(testFileCommand(file, 'bun test --timeout 5000 tests')).toEqual({
-    packagePath: 'libs/profile-client-ts',
+    packagePath: 'product/profile/profile-client',
     argv: ['test', '--timeout', '5000', './tests/use-synced-profiles.test.tsx'],
   });
 });
@@ -80,24 +80,26 @@ test('each randomized suite selects tests that consume its seed', async () => {
   const root = join(import.meta.dir, '../../..');
   const seeded = await discoverSeededTests(root);
   expect(seeded).toContain(
-    'pkgs/room-root-harness-ts/tests/purity-and-seed.test.ts'
+    'platform/room/room-harness/tests/purity-and-seed.test.ts'
   );
   expect(seeded).toContain(
-    'pkgs/room-root-harness-ts/tests/hash-canonicality.test.ts'
+    'platform/room/room-harness/tests/hash-canonicality.test.ts'
   );
-  expect(seeded).not.toContain('libs/infra-server-ts/tests/promotion.test.ts');
   expect(seeded).not.toContain(
-    'pkgs/ui-root-harness-ts/tests/storybook-index.test.ts'
+    'product/infrastructure/infra-server/tests/promotion.test.ts'
+  );
+  expect(seeded).not.toContain(
+    'product/developer-tools/storybook-harness/tests/storybook-index.test.ts'
   );
   expect(await discoverPbtTests(root)).toContain(
-    'libs/infra-server-ts/tests/plan-policy.property.test.ts'
+    'product/infrastructure/infra-server/tests/plan-policy.property.test.ts'
   );
 });
 
 test('randomized PBT runs enforce at least the sample interrupt timeout without lowering larger package timeouts', () => {
   expect(
     testFileCommand(
-      'libs/billing-server-ts/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
       'bun test tests',
       { minTimeoutMs: 120_000 }
     ).argv
@@ -109,7 +111,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ]);
   expect(
     testFileCommand(
-      'libs/billing-server-ts/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
       'bun test --timeout 5000 tests',
       { minTimeoutMs: 120_000 }
     ).argv
@@ -121,7 +123,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ]);
   expect(
     testFileCommand(
-      'libs/billing-server-ts/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
       'bun test --timeout=5000 tests',
       { minTimeoutMs: 120_000 }
     ).argv
@@ -132,7 +134,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ]);
   expect(
     testFileCommand(
-      'libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts',
+      'product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts',
       'bun test --timeout 240000 tests',
       { minTimeoutMs: 120_000 }
     ).argv

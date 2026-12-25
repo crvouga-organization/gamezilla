@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { readEarlierCatalog } from '@libs/scenario-catalog-harness-ts/catalog-format';
-import { scenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { scenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
+import { readEarlierCatalog } from '@product/scenario-catalog-harness/catalog-format';
 import {
   catalogsBefore,
   committedCoverage,

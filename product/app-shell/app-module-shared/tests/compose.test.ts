@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import { defineSub } from '@libs/sub-shared-ts/manifest';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
+import { composeSubs } from '@product/app-module-shared/compose';
+import type { SubManifest } from '@product/app-module-shared/manifest';
+import { defineSub } from '@product/app-module-shared/manifest';
 import * as z from 'zod';
 
 const widget = defineTable({

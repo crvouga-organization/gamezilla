@@ -1,9 +1,9 @@
-import type { LiveReportRPC } from '@libs/observatory-server-ts/live-routes';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { LiveReportRPC } from '@product/observatory-server/live-routes';
 import type {
   LiveHeartbeat,
   LiveHeartbeatAnswer,
-} from '@libs/observatory-shared-ts/live-session';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+} from '@product/observatory-shared/live-session';
 import { hc } from 'hono/client';
 
 export type LiveReportOptions = {

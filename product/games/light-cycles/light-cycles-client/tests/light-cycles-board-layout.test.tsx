@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderInDevice } from './render-in-device';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
+import { isEqual } from '@platform/equal-shared/is-equal';
 
 describe('isEqual', () => {
   primitiveCases();

@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { breakpoint } from '@pkgs/ui-root-shared-ts/breakpoints';
+import { breakpoint } from '@platform/ui-shared/breakpoints';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
-} from '@pkgs/ui-root-shared-ts/color-palette';
-import { DOCUMENT_BACKGROUND_COLORS } from '@pkgs/ui-root-shared-ts/colors-types';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/color-palette';
+import { DOCUMENT_BACKGROUND_COLORS } from '@platform/ui-shared/colors-types';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 import {
   designTokenPaths,
   validateDesignTokens,
-} from '@pkgs/ui-root-shared-ts/design-tokens-validate';
-import { fonts } from '@pkgs/ui-root-shared-ts/fonts';
-import { layer } from '@pkgs/ui-root-shared-ts/layers';
-import { duration, easing } from '@pkgs/ui-root-shared-ts/motion';
+} from '@platform/ui-shared/design-tokens-validate';
+import { fonts } from '@platform/ui-shared/fonts';
+import { layer } from '@platform/ui-shared/layers';
+import { duration, easing } from '@platform/ui-shared/motion';
 import {
   renderTokenNamesTs,
   tokenScales,
-} from '@pkgs/ui-root-shared-ts/render-token-names';
+} from '@platform/ui-shared/render-token-names';
 import {
   borderRadius,
   fontLeading,
@@ -27,16 +27,16 @@ import {
   radiusRole,
   spaceSize,
   spacing,
-} from '@pkgs/ui-root-shared-ts/scale';
-import { controlSize, iconSize, maxWidth } from '@pkgs/ui-root-shared-ts/sizes';
+} from '@platform/ui-shared/scale';
+import { controlSize, iconSize, maxWidth } from '@platform/ui-shared/sizes';
 import {
   COLOR_TONES,
   SPACE_TOKENS,
   SURFACE_TONES,
   TEXT_STYLES,
-} from '@pkgs/ui-root-shared-ts/token-names';
-import { surfaceToneColor, textToneColor } from '@pkgs/ui-root-shared-ts/tones';
-import { textStyles } from '@pkgs/ui-root-shared-ts/typography';
+} from '@platform/ui-shared/token-names';
+import { surfaceToneColor, textToneColor } from '@platform/ui-shared/tones';
+import { textStyles } from '@platform/ui-shared/typography';
 
 const SRC = join(import.meta.dir, '..', 'src');
 const CANONICAL = join(SRC, 'design-tokens.json');

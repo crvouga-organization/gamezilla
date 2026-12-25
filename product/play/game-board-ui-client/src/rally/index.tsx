@@ -1,17 +1,17 @@
 export { ArcadeEffects } from '../paddle-court/pong-effects';
 
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   createMediaQuery,
   useHoverCapable,
-} from '@pkgs/ui-root-client-ts/media-query';
-import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-client/media-query';
+import { RangeControl } from '@platform/ui-client/range-control';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,

@@ -1,5 +1,5 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
@@ -224,11 +224,11 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   createScreenSlot,
   useStageReady,
-} from '@pkgs/ui-root-client-ts/screen-slot';
+} from '@platform/ui-client/screen-slot';
 import { createContext, untrack } from 'solid-js';
 import { GameBoardStage, playfieldPlan } from './game-board-stage/index';
 import {

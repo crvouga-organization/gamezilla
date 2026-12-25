@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   DAILY_BUG_REPORT_LIMIT,
   type DailyBugReportLimit,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 
 const ANON_ID_HEADER = 'x-anon-id';
 const TRUST_CACHE_TTL_MS = 5 * 60_000;

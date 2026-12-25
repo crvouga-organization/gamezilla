@@ -1,6 +1,6 @@
-import { normalizeLandmarks } from '@libs/competitive-intelligence-shared-ts/capture-signature';
-import type { Manifest } from '@libs/competitive-intelligence-shared-ts/exploration-manifest';
 import type { Page } from '@playwright/test';
+import { normalizeLandmarks } from '@product/competitive-intelligence-shared/capture-signature';
+import type { Manifest } from '@product/competitive-intelligence-shared/exploration-manifest';
 
 const PERSONAL_LINK = /\/(?:@|u|user|users|player|players|member|profile)\//;
 

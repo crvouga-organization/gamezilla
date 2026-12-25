@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { LIMIT, LINE_NAME_LIMIT } from '@libs/chess-study-client-ts/study-book';
-import { START } from '@libs/chess-study-client-ts/study-lines';
-import { COMMENT_LIMIT } from '@libs/chess-study-client-ts/study-notes';
+import { LIMIT, LINE_NAME_LIMIT } from '@product/chess-study-client/study-book';
+import { START } from '@product/chess-study-client/study-lines';
+import { COMMENT_LIMIT } from '@product/chess-study-client/study-notes';
 import {
   exportStudy,
   importPgn,
   MAX_MOVES,
   PGN_LIMIT,
-} from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-pgn';
 import { branch, note } from './study-fixture';
 
 const blitz = [

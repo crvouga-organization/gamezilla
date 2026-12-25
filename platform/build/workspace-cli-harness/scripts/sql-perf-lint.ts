@@ -5,7 +5,7 @@ import { isProductionSource } from './production-source';
 export type SqlPerfSource = { readonly path: string; readonly text: string };
 
 const CANONICAL_STATEMENT_RUNNER =
-  'pkgs/sql-client-root-shared-ts/src/statements.ts';
+  'platform/sql/sql-client-shared/src/statements.ts';
 const SQL_METHODS = new Set(['query', 'run']);
 const SQL_RECEIVER_RE = /(?:^|\.)(?:tx|db|client|sqlclient|sql)$/i;
 const LOWER_UPPER_PREDICATE_RE =
@@ -221,7 +221,7 @@ function lintOneSource(source: SqlPerfSource): string[] {
         isSqlCall(node.expression, file)
       ) {
         violations.push(
-          `${source.path}:${String(lineOf(file, node))}: await SQL inside loop causes N+1 round trips; batch with VALUES/IN or use @pkgs/sql-root-shared-ts/sql-batches`
+          `${source.path}:${String(lineOf(file, node))}: await SQL inside loop causes N+1 round trips; batch with VALUES/IN or use @platform/sql-shared/sql-batches`
         );
       }
       const sqlText = sqlTemplateText(node);

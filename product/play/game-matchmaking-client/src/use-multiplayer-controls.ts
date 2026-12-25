@@ -1,51 +1,51 @@
-import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
-import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
+import { useClock } from '@platform/clock-client/solid';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import {
+  useSyncEngine,
+  useSyncEngineInstance,
+} from '@platform/sync-engine-client/sync-engine-context';
+import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useCreateId } from '@platform/uuid-client/solid';
+import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
+import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import {
   defaultMatchChoice,
   type PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-choice';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   claimWinMutation,
   takeSeatBackMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
+} from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
   offerMultiplayerDrawMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-draw-mutations';
+} from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
-import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
-import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
+} from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   useDecision,
   useUnfinishedGamesDecision,
-} from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { unfinishedGamesOffer } from '@libs/permissions-shared-ts/unfinished-games-permission';
-import { useSpaceMutationControl } from '@libs/spaces-client-ts/use-space-mutation-control';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import {
-  useSyncEngine,
-  useSyncEngineInstance,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+} from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { unfinishedGamesOffer } from '@product/permissions-shared/unfinished-games-permission';
+import { useSpaceMutationControl } from '@product/spaces-client/use-space-mutation-control';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createSignal } from 'solid-js';
 import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {

@@ -1,10 +1,10 @@
-import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { is } from '@platform/observability-archive-shared/metric-selector';
 import {
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { OUTBOX_READY_AGE_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-shared/billing-metrics';
+import { OUTBOX_READY_AGE_METRIC } from '@platform/observability-shared/outbox-metrics';
 import type {
   CounterRatioIndicator,
   SampleUnderIndicator,

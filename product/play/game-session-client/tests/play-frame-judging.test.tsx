@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useRoomSimulation } from '@libs/game-session-client-ts/use-room-simulation';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   createExperienceRecorder,
   EXPERIENCE_TARGET_DIMENSION,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
+import { useRoomSimulation } from '@product/game-session-client/use-room-simulation';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { deviceSimulation } from './reference-device-simulation';

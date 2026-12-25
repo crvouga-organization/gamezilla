@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
 import type {
   LiveRoomPorts,
   LiveRoomRuntime,
-} from '@pkgs/room-root-shared-ts/runtime';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-shared/runtime';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   RoomActor,
   RoomCommand,
@@ -12,8 +12,8 @@ import type {
   RoomError,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { LiveStateWriter } from './room-server-live-state';
 
 export function roomRuntimePorts<C extends RoomCommandPayload>(args: {

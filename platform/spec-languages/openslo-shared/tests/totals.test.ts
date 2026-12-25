@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import { evaluateObjective } from '@pkgs/openslo-shared-ts/evaluate';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import { evaluateObjective } from '@platform/openslo-shared/evaluate';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   events,

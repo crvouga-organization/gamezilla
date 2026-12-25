@@ -1,8 +1,8 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type SpaceFeedItem,
   spaceFeedAboutPeople,
-} from '@libs/spaces-shared-ts/space-feed';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/spaces-shared/space-feed';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {

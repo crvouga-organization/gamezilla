@@ -1,11 +1,11 @@
-import { APP_ICON_SVG, svgToDataUri } from '@pkgs/ui-root-shared-ts/app-icon';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
+import { APP_ICON_SVG, svgToDataUri } from '@platform/ui-shared/app-icon';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   type ComponentDataSet,
   componentDataAttrs,
   dataAttrs,
-} from '@pkgs/ui-root-shared-ts/component-id';
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
+} from '@platform/ui-shared/component-id';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import bellImage from '../../assets/fluent-emoji/bell.webp?inline';

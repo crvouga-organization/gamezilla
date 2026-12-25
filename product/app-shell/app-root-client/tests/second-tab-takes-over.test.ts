@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createAppLocalSyncEngine } from '@libs/app-env-client-ts/create-local-sync-engine';
-import { createSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { createInMemoryNetworkStatePort } from '@platform/device-shared/network-state';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createAppLocalSyncEngine } from '@product/app-env-client/create-local-sync-engine';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 const app = composeSubs([
   {

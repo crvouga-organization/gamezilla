@@ -1,5 +1,5 @@
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 import styles from './word-tile-controls.module.css';

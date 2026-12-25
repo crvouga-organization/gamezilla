@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
-import { claimsSpecFile } from '@pkgs/conformance-shared-ts/spec-paths';
-import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
-import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
+import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
+import { claimsSpecFile } from '@platform/conformance-shared/spec-paths';
+import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
 import { SPEC_GLOBS } from './spec-verify-kinds';
 
 export type SpecManifest = {

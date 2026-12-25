@@ -1,12 +1,12 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   MutationFailure,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import {
   parseStandardSchema,
   schemaIssuesToFailures,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/standard-schema';
 import type { MutationRow, ReplayAuth } from './replay-mutation';
 
 export type SingleMutationRollbackOutcome =

@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
-import { touchScopeMeta } from '@pkgs/sync-engine-client-ts/merge';
-import { createSweepEntry } from '@pkgs/sync-engine-client-ts/subscription-pending';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { touchScopeMeta } from '@platform/sync-engine-client/merge';
+import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
 import {
   buildSweepRequests,
   type SubscriptionSweepContext,
-} from '@pkgs/sync-engine-client-ts/subscription-runtime-sweep';
-import { hashResultSnapshot } from '@pkgs/sync-engine-shared-ts/canonical';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { emptyObjectSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-client/subscription-runtime-sweep';
+import { hashResultSnapshot } from '@platform/sync-engine-shared/canonical';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { emptyObjectSchema } from '@platform/sync-engine-shared/standard-schema';
 import {
   resultSnapshotWrite,
   upsertSnapshot,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
-import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+} from '@platform/sync-engine-snapshots-client/query-snapshots';
+import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
+import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 

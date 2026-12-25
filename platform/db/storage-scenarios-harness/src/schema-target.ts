@@ -1,17 +1,17 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { reconcileWorld } from '@pkgs/db-schema-root-harness-ts/reconcile-world';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import { present } from '@platform/assert-shared/present';
+import { reconcileWorld } from '@platform/db-schema-harness/reconcile-world';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { keptContracts } from './kept-contracts';
 import type { SchemaArgs, SchemaParts, SchemaWorld } from './schema-world';
@@ -143,7 +143,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-const CASE = 'pkgs/db-schema-root-harness-ts/formal/assurance-case.json';
+const CASE = 'platform/db/db-schema-harness/formal/assurance-case.json';
 
 const SCHEMA_INVARIANTS = keptContracts(
   {
@@ -306,10 +306,10 @@ export function schemaTarget(id: string, parts: SchemaParts): ScenarioTarget {
     title: 'Schema changes: servers of several versions start on one database',
     domain: 'persistence',
     sources: [
-      'pkgs/db-schema-root-shared-ts',
-      'pkgs/db-schema-postgres-shared-ts',
-      'pkgs/db-schema-sqlite-shared-ts',
-      'pkgs/db-schema-root-harness-ts',
+      'platform/db/db-schema-shared',
+      'platform/db/db-schema-postgres-shared',
+      'platform/db/db-schema-sqlite-shared',
+      'platform/db/db-schema-harness',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

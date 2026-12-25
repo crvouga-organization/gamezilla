@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   type HarnessGame,
   isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import { splitCommittedProposal } from '@libs/game-session-harness-ts/played-rules';
-import { finishingSimulationExample } from '@libs/game-session-harness-ts/simulation-fixtures';
-import { beginningSimulationExecution } from '@libs/game-session-shared-ts/simulation-session-launch';
-import { CheckpointSimulation } from '@libs/game-session-shared-ts/simulation-session-state';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/game-session-harness/harness-game';
+import { splitCommittedProposal } from '@product/game-session-harness/played-rules';
+import { finishingSimulationExample } from '@product/game-session-harness/simulation-fixtures';
+import { beginningSimulationExecution } from '@product/game-session-shared/simulation-session-launch';
+import { CheckpointSimulation } from '@product/game-session-shared/simulation-session-state';
 import { present } from './present-value';
 import { tournamentRoom } from './tournament-room';
 

@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { searchPeopleRunner } from '@libs/friends-server-ts/search-people-runner';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { CASE_NOW_MS, identityFor } from '@libs/permissions-shared-ts/people';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+import sql, { retypeSql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { searchPeopleRunner } from '@product/friends-server/search-people-runner';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { storedText } from '@product/moderation-shared/user-written';
+import { CASE_NOW_MS, identityFor } from '@product/permissions-shared/people';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import {
   USER_SEARCH_RATE_LIMIT,
   USER_SEARCH_RATE_WINDOW_MS,
-} from '@libs/user-search-shared-ts/user-search-types';
-import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@product/user-search-shared/user-search-types';
 
 const STAMP = '2026-10-01T00:00:00.000Z';
 

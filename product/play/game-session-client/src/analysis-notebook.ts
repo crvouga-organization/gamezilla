@@ -1,12 +1,12 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceTransaction } from '@pkgs/kv-root-client-ts/device-transaction';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceTransaction } from '@platform/kv-client/device-transaction';
+import { useKvOptional } from '@platform/kv-client/solid';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import { createSignal, onCleanup } from 'solid-js';
 import { nextReview, type Practice, readPractice } from './notebook-schedule';
 

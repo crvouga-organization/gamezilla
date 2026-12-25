@@ -1,13 +1,13 @@
+import { present } from '@platform/assert-shared/present';
+import { type Browser, chromium } from '@playwright/test';
 import {
   type CampaignScope,
   type Checkpoint,
   planUnits,
   runCampaign,
-} from '@libs/competitive-intelligence-shared-ts/campaign';
-import { manifestProblems } from '@libs/competitive-intelligence-shared-ts/exploration-manifest';
-import type { Policy } from '@libs/competitive-intelligence-shared-ts/operations-model';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { type Browser, chromium } from '@playwright/test';
+} from '@product/competitive-intelligence-shared/campaign';
+import { manifestProblems } from '@product/competitive-intelligence-shared/exploration-manifest';
+import type { Policy } from '@product/competitive-intelligence-shared/operations-model';
 import { exploreJourney } from '../src/explorer';
 import { loadManifests } from '../src/knowledge-store';
 import { saveCheckpoint, saveImage } from './checkpoints';

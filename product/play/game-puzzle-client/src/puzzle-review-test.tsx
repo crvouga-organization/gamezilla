@@ -1,4 +1,4 @@
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';

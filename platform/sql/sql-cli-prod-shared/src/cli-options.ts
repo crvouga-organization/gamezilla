@@ -27,7 +27,7 @@ Options
   --rotate-runner-key  replace the runner key pair: stores the private key
                        in the ${PROD_SQL_ENVIRONMENT} environment secret
                        ${PROD_SQL_RUNNER_SECRET} and prints the public key
-                       to commit in pkgs/sql-cli-prod-shared-ts/src/runner-key.ts
+                       to commit in platform/sql/sql-cli-prod-shared/src/runner-key.ts
 
 Example
   bun prod:sql "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"`;

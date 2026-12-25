@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { posix } from 'node:path';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+import type { GeometrySnapshot } from '@platform/a11y-shared/geometry-snapshot';
 import {
   buildDefectCalibration,
   calibrateDefectFeedback,
@@ -92,15 +92,15 @@ function makeSnapshotWithModal(): GeometrySnapshot {
 }
 
 const indexed = (path: string) =>
-  posix.relative('pkgs/ui-root-harness-ts', path);
+  posix.relative('product/developer-tools/storybook-harness', path);
 
 const fixtures = [
-  'libs/auth-client-ts',
+  'product/auth/auth-client',
   'product/play/chess-client',
   'product/play/game-client',
   'product/play/other-client',
-  'libs/pong-client-ts',
-  'pkgs/ui-root-client-ts',
+  'product/games/pong/pong-client',
+  'platform/ui/ui-client',
 ];
 const matchChangedStoryIds = (
   changed: Parameters<typeof matchStoryChanges>[0],
@@ -109,7 +109,7 @@ const matchChangedStoryIds = (
   matchStoryChanges(changed, stories, {
     story: (path) =>
       path.startsWith('../')
-        ? posix.join('pkgs/ui-root-harness-ts', path)
+        ? posix.join('product/developer-tools/storybook-harness', path)
         : path,
     owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
   });
@@ -280,18 +280,20 @@ describe('Stage 1 orchestrator & presets', () => {
 
 const ACCOUNT_STORY = {
   id: 'account',
-  importPath: indexed('libs/auth-client-ts/src/account.stories.tsx'),
+  importPath: indexed('product/auth/auth-client/src/account.stories.tsx'),
 };
 
 describe('changed story selection', () => {
   test('story edits avoid scoring unrelated siblings', () => {
     const matched = matchChangedStoryIds(
-      ['libs/auth-client-ts/src/account.stories.tsx'],
+      ['product/auth/auth-client/src/account.stories.tsx'],
       [
         ACCOUNT_STORY,
         {
           id: 'devices',
-          importPath: indexed('libs/auth-client-ts/src/devices.stories.tsx'),
+          importPath: indexed(
+            'product/auth/auth-client/src/devices.stories.tsx'
+          ),
         },
       ]
     );
@@ -301,15 +303,15 @@ describe('changed story selection', () => {
   test('matches real Storybook paths relative to the harness', () => {
     const matched = matchChangedStoryIds(
       [
-        'libs/auth-client-ts/src/account.tsx',
-        'pkgs/ui-root-client-ts/src/button/index.tsx',
+        'product/auth/auth-client/src/account.tsx',
+        'platform/ui/ui-client/src/button/index.tsx',
       ],
       [
         ACCOUNT_STORY,
         {
           id: 'button',
           importPath: indexed(
-            'pkgs/ui-root-client-ts/src/button/button.stories.tsx'
+            'platform/ui/ui-client/src/button/button.stories.tsx'
           ),
         },
         {
@@ -324,7 +326,7 @@ describe('changed story selection', () => {
   });
 
   test('maps modified component paths to example stories', () => {
-    const component = 'pkgs/ui-root-client-ts/src/modal-parts';
+    const component = 'platform/ui/ui-client/src/modal-parts';
     const matched = matchChangedStoryIds(
       [`${component}/index.tsx`],
       [

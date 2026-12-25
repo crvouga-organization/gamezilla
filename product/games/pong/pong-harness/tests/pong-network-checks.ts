@@ -1,10 +1,10 @@
-import type { NetworkWindow } from '@libs/game-session-harness-ts/delivery-window';
+import type { NetworkWindow } from '@product/game-session-harness/delivery-window';
 import {
   challengePongInput,
   impairPongDelivery,
   interruptPongConnection,
   PONG_NETWORK_TARGET,
-} from '@libs/pong-harness-ts/pong-network-system';
+} from '@product/pong-harness/pong-network-system';
 
 export async function verifyRecovery(
   seed: number,

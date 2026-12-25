@@ -1,7 +1,7 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 import type { Command, Fields, Hint } from './commands';
 import {
   ARGUMENT_HINTS,

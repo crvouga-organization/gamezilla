@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { createPgClientSession } from '@pkgs/sql-client-postgres-server-ts/pg-client-session';
+import { createPgClientSession } from '@platform/sql-client-postgres-server/pg-client-session';
 
 export function openConnection() {
   const events = new EventEmitter();

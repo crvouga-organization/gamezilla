@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { FramePort } from '@pkgs/clock-client-ts/solid';
-import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
+import type { FramePort } from '@platform/clock-client/solid';
+import { AppLogo } from '@platform/ui-client/app-logo';
+import type { AppRouter } from '@platform/ui-client/app-router';
 import {
   AppRouterProvider,
   StaticAppRouterProvider,
@@ -9,11 +9,11 @@ import {
   useNavigationState,
   usePathname,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { BrandIcon } from '@pkgs/ui-root-client-ts/brand-icon';
-import { ComposeProviders } from '@pkgs/ui-root-client-ts/compose-providers';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
-import { hrefToPath } from '@pkgs/ui-root-shared-ts/href';
+} from '@platform/ui-client/app-router';
+import { BrandIcon } from '@platform/ui-client/brand-icon';
+import { ComposeProviders } from '@platform/ui-client/compose-providers';
+import { useBreadcrumbNav } from '@platform/ui-client/use-breadcrumb-nav';
+import { hrefToPath } from '@platform/ui-shared/href';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

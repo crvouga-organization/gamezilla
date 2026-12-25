@@ -1,25 +1,28 @@
 import { describe, expect, test } from 'bun:test';
-import { parseObjectiveFiles } from '@libs/observability-server-ts/objective-files';
-import { tiersFor } from '@libs/observability-server-ts/slo-alerts';
+import {
+  is,
+  not,
+} from '@platform/observability-archive-shared/metric-selector';
+import { parseObjectiveFiles } from '@product/infra-observability-server/objective-files';
+import { tiersFor } from '@product/infra-observability-server/slo-alerts';
 import {
   catalogIssues,
   indicatorIssues,
-} from '@libs/observability-server-ts/slo-checks';
+} from '@product/infra-observability-server/slo-checks';
 import type {
   CounterRatioIndicator,
   HistogramUnderIndicator,
   Indicator,
   MetricIndicator,
-} from '@libs/observability-server-ts/slo-indicators';
+} from '@product/infra-observability-server/slo-indicators';
 import {
   INDICATORS,
   indicatorFor,
-} from '@libs/observability-server-ts/slo-indicators';
+} from '@product/infra-observability-server/slo-indicators';
 import {
   RECORDED_CHECKS,
   SYNTHETIC_CHECK_DIMENSION,
-} from '@libs/observability-server-ts/synthetic-checks';
-import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
+} from '@product/infra-observability-server/synthetic-checks';
 import { objectiveFiles } from './specs';
 
 function counterRatio(sli: string): CounterRatioIndicator {
@@ -71,7 +74,7 @@ describe('the live objective files and the indicator catalog', () => {
 
 const unbound = parseObjectiveFiles([
   {
-    path: 'specs/app-shell/new-promise.openslo.yaml',
+    path: 'product/app-shell/specs/new-promise.openslo.yaml',
     text: `# live
 apiVersion: openslo/v1
 kind: SLI
@@ -108,7 +111,7 @@ describe('a live objective with no instrument behind it', () => {
     const issues = catalogIssues([...objectiveFiles(), ...unbound]);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toContain(
-      'specs/app-shell/new-promise.openslo.yaml: SLO new-promise uses indicator new-promise-kept'
+      'product/app-shell/specs/new-promise.openslo.yaml: SLO new-promise uses indicator new-promise-kept'
     );
     expect(issues[0]).toContain('slo-indicators.ts');
   });
@@ -225,7 +228,7 @@ describe('the team checks from outside', () => {
   test('are judged in time slices and every judged objective has a tier', () => {
     const wrong = parseObjectiveFiles([
       {
-        path: 'specs/auth/sign-in-sliced.openslo.yaml',
+        path: 'product/auth/specs/sign-in-sliced.openslo.yaml',
         text: `# live
 apiVersion: openslo/v1
 kind: SLI
@@ -258,7 +261,7 @@ spec:
     ]);
     const issues = catalogIssues([...objectiveFiles(), ...wrong]);
     expect(issues).toContain(
-      'specs/auth/sign-in-sliced.openslo.yaml: SLO sign-in-by-occurrence must be budgeted by Timeslices: each sample is one run of a check'
+      'product/auth/specs/sign-in-sliced.openslo.yaml: SLO sign-in-by-occurrence must be budgeted by Timeslices: each sample is one run of a check'
     );
     expect(
       issues.some((i) =>

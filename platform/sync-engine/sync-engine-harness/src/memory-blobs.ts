@@ -1,8 +1,8 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { treeDigestOfBytes } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import { MAX_BLOB_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { sourceStream } from '@pkgs/sync-engine-snapshots-client-ts/blob-source';
-import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+import { assert } from '@platform/assert-shared/singleton';
+import { treeDigestOfBytes } from '@platform/sync-engine-results-shared/blob-bytes';
+import { MAX_BLOB_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
+import { sourceStream } from '@platform/sync-engine-snapshots-client/blob-source';
+import type { EngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
 
 function joined(parts: readonly Uint8Array[]): Uint8Array {
   const totalBytes = parts.reduce((total, part) => total + part.byteLength, 0);

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { positionPartOf } from '@pkgs/chess-rules-shared-ts/fen';
+import { assert } from '@platform/assert-shared/singleton';
+import { positionPartOf } from '@product/chess-rules-shared/fen';
 
 export class Repetitions {
   private readonly visits = new Map<string, number>();

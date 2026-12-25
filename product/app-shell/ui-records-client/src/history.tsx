@@ -1,4 +1,4 @@
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 import {
   ActivityIcon,
   BotIcon,
@@ -18,14 +18,14 @@ import {
   UndoIcon,
   UserPlusIcon,
   XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
+} from '@platform/ui-client/icons';
+import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
 import {
   Timeline,
   TimelineDayHeading,
   TimelineEntry,
   type TimelineTone,
-} from '@pkgs/ui-root-client-ts/list';
+} from '@platform/ui-client/list';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {

@@ -1,9 +1,9 @@
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
   PuzzleContent,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import { markWritten } from '@product/moderation-shared/user-written';
 import type { ContentDocument, ContentRevision } from './content-types';
 
 export const BUNDLED_OWNER_ID = 'bundled';

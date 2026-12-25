@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { BoardRulesPort } from './board-rules';
 import type { TryMoveOk } from './game';
 import { indexFromSquare } from './geometry';

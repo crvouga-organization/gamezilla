@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@libs/chess-root-harness-ts/chess-harness-game';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   acceptedMoves,
   move,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { readGameSoundsHeard } from '@libs/game-session-harness-ts/game-cues-heard';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { configureSounds } from '@libs/harness-ts/sounds-preference';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { readGameSoundsHeard } from '@product/game-session-harness/game-cues-heard';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { configureSounds } from '@product/test-world-harness/sounds-preference';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { openConformanceHarness } from './conformance-world';
 import { pairedAt } from './steps/matched-game';
 
@@ -19,7 +19,7 @@ const SETTLE_MS = 3_000;
 const TEST_TIMEOUT_MS = 240_000;
 
 const CHESS_RUN = {
-  packageName: '@libs/games-harness-ts',
+  packageName: '@product/game-plugins-harness',
   featureUri: 'chess-final-move-sound-regression',
   featureName: 'The move that ends a chess game is heard',
   scenarioName: 'chess',

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { evaluateOpeningStages } from '@libs/app-root-client-ts/evaluate-opening-stages';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { preloadOpening } from '@pkgs/ui-recovery-client-ts/opening';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { preloadOpening } from '@platform/ui-recovery-client/opening';
+import { evaluateOpeningStages } from '@product/app-root-client/evaluate-opening-stages';
 
 async function drain(): Promise<void> {
   for (let step = 0; step < 4; step++) await Promise.resolve();

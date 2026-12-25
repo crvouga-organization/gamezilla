@@ -18,7 +18,10 @@ test('quoridor and word-tile boards size cells from one board container rather t
     'utf8'
   );
   const quoridorBoardCss = readFileSync(
-    join(import.meta.dirname, '../../quoridor-board-client-ts/src/board.css'),
+    join(
+      import.meta.dirname,
+      '../../../games/quoridor/quoridor-board-client/src/board.css'
+    ),
     'utf8'
   );
 

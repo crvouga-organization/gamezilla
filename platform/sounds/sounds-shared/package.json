@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/sounds-shared-ts",
+  "name": "@platform/sounds-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -24,21 +24,21 @@
     "./web-audio-playback-port": "./src/web-audio-playback-port.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/web-audio-playback-port.ts": "Adapts browser HTMLAudioElement and AudioContext APIs behind AudioPlaybackPort."

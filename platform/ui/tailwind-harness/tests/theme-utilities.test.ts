@@ -3,19 +3,19 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceCategory,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const REPO_ROOT = findWorkspaceRoot(import.meta.dir);
 const ENTRY = fileURLToPath(
-  import.meta.resolve('@pkgs/tailwind-shared-ts/tailwind.css')
+  import.meta.resolve('@platform/tailwind-shared/tailwind.css')
 );
 const CLI = join(
   dirname(fileURLToPath(import.meta.resolve('@tailwindcss/cli/package.json'))),
@@ -56,22 +56,22 @@ test('application code cannot contribute utilities to the renderer', async () =>
   expect(sources.length).toBeGreaterThan(0);
   const ownerOf = workspaceOwner(readWorkspaces(REPO_ROOT), REPO_ROOT);
   const sharedProductClients = new Set([
-    '@pkgs/battleship-board-client-ts',
-    '@pkgs/chess-board-root-client-ts',
-    '@pkgs/collab-ui-client-ts',
-    '@pkgs/feedback-client-ts',
-    '@pkgs/game-board-ui-client-ts',
-    '@pkgs/game-companion-client-ts',
-    '@pkgs/game-sensory-client-ts',
-    '@pkgs/game-ui-client-ts',
-    '@pkgs/harness-console-client-ts',
-    '@pkgs/hearts-board-client-ts',
-    '@pkgs/quoridor-board-client-ts',
-    '@pkgs/sokoban-board-client-ts',
-    '@pkgs/space-ui-client-ts',
-    '@pkgs/turn-game-client-ts',
-    '@pkgs/ui-records-client-ts',
-    '@pkgs/ui-shell-client-ts',
+    '@product/battleship-board-client',
+    '@product/chess-board-client',
+    '@product/collab-ui-client',
+    '@product/feedback-client',
+    '@product/game-board-ui-client',
+    '@product/game-companion-client',
+    '@product/game-sensory-client',
+    '@product/game-ui-client',
+    '@product/test-console-client',
+    '@product/hearts-board-client',
+    '@product/quoridor-board-client',
+    '@product/sokoban-board-client',
+    '@product/space-ui-client',
+    '@product/turn-game-client',
+    '@product/ui-records-client',
+    '@product/ui-shell-client',
   ]);
   for (const line of sources) {
     const pattern = /^@source "([^"]+)";$/.exec(line)?.[1];

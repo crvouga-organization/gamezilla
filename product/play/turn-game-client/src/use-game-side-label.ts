@@ -1,4 +1,4 @@
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { useGamePresentation } from './turn-games-context';
 export function useGameSideLabel() {
   const presentation = useGamePresentation();

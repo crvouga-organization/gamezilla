@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 
 test(
   'a revoked session cannot retain puzzle progress on another device',
@@ -11,8 +11,11 @@ test(
       'bun',
       [
         'run',
-        resolve(import.meta.dirname, '../../harness-ts/scripts/test-spec.ts'),
-        'specs/play/deleted-account-progress.feature',
+        resolve(
+          import.meta.dirname,
+          '../../../developer-tools/test-world-harness/scripts/test-spec.ts'
+        ),
+        'product/play/specs/deleted-account-progress.feature',
         '-t',
         "Account deletion erases puzzle progress on the person's other device",
       ],

@@ -1,13 +1,13 @@
 // @sql-vendor-ok
 
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, ident, join, unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk, ident, join, unsafe } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { sqliteWireValue } from '@pkgs/sync-engine-shared-ts/sqlite-wire-value';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 const MAX_SQLITE_VARS = 999;
 

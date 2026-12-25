@@ -1,28 +1,28 @@
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import type {
   AlertBundle,
   BurnTier,
-} from '@pkgs/openslo-shared-ts/alert-policy';
+} from '@platform/openslo-shared/alert-policy';
 import {
   alertedObjective,
   STANDARD_BURN_TIERS,
   standardAlerts,
-} from '@pkgs/openslo-shared-ts/alert-policy';
-import { maxBurnRate } from '@pkgs/openslo-shared-ts/burn-rate';
+} from '@platform/openslo-shared/alert-policy';
+import { maxBurnRate } from '@platform/openslo-shared/burn-rate';
 import type {
   AlertNotificationTarget,
   OpenSloDoc,
   Slo,
-} from '@pkgs/openslo-shared-ts/model';
-import type { AlertingBinding } from '@pkgs/openslo-shared-ts/registry';
-import { parseDuration } from '@pkgs/openslo-shared-ts/window';
+} from '@platform/openslo-shared/model';
+import type { AlertingBinding } from '@platform/openslo-shared/registry';
+import { parseDuration } from '@platform/openslo-shared/window';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type { AlertSeverity } from './alert-rule';
 import type { MetricIndicator } from './slo-indicators';
 import { indicatorFor } from './slo-indicators';
 
 export const REPOSITORY_URL = `https://github.com/${PRODUCT.external.sourceRepository}/blob/main`;
 
-export const ALERTS_SOURCE_PREFIX = `${REPOSITORY_URL}/libs/observability-server-ts/`;
+export const ALERTS_SOURCE_PREFIX = `${REPOSITORY_URL}/product/infrastructure/infra-observability-server/`;
 
 const POLICIES_URL = `${ALERTS_SOURCE_PREFIX}slo-alert-policies.openslo.yaml`;
 

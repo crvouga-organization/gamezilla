@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { loadAppMutations } from '@libs/runtime-shared-ts/app-subs-mutations';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import type {
   Mutation,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/mutations-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { loadAppMutations } from '@product/app-shell-shared/app-subs-mutations';
 
 const AUTH = {
   actorId: 'a-member',

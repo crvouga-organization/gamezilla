@@ -1,9 +1,9 @@
+import { withConflictRetry } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   LiveHeartbeat,
   LiveHeartbeatAnswer,
-} from '@libs/observatory-shared-ts/live-session';
-import { withConflictRetry } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/observatory-shared/live-session';
 import { type LiveDevice, LiveSessions } from './live-sessions';
 import type { ObservatoryPorts } from './ports';
 

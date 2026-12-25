@@ -1,8 +1,11 @@
-import { partition, restoreNetwork } from '@libs/harness-ts/actions';
-import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { partitioned } from '@libs/harness-ts/observations';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { partition, restoreNetwork } from '@product/test-world-harness/actions';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { partitioned } from '@product/test-world-harness/observations';
 
 import { checkoutPlusAtProvider, subscribeToPlus } from './billing-actions';
 import {

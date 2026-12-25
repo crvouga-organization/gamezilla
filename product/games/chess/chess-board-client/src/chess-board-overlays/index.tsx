@@ -1,11 +1,11 @@
-import type { ChessBoardProbeInteraction } from '@pkgs/chess-board-core-shared-ts/probe';
+import { TEST_PROBES_ENABLED } from '@platform/ui-shared/component-id';
+import type { ChessBoardProbeInteraction } from '@product/chess-board-core-shared/probe';
 import {
   chessBoardProbeTestId,
   probeForBoardPosition,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { TEST_PROBES_ENABLED } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@product/chess-board-core-shared/probe';
+import type { PieceSetId } from '@product/chess-board-shared/board-theme';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 

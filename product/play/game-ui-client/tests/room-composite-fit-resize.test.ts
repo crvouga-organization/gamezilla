@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import {
   createFitObserver,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
+} from '@platform/ui-client/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import {

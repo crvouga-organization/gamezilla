@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
+import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
+import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';

@@ -1,8 +1,8 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
-} from '@pkgs/sounds-shared-ts/ports';
+} from '@platform/sounds-shared/ports';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 

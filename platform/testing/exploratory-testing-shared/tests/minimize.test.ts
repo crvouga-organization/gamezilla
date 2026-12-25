@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { minimize } from '@pkgs/exploratory-testing-shared-ts/minimize';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
+import { minimize } from '@platform/exploratory-testing-shared/minimize';
 import {
   keepingSteps,
   withoutOverlap,
-} from '@pkgs/exploratory-testing-shared-ts/step-removal';
+} from '@platform/exploratory-testing-shared/step-removal';
 import { tallyTarget } from './shared-tally-target';
 
 const TARGET = tallyTarget('forgets-receipts-on-restart');

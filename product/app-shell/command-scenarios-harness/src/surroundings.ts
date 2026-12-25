@@ -1,9 +1,9 @@
-import type { createServer } from '@libs/app-root-server-ts/create-server';
-import { LOADED_GAME_PLUGINS } from '@libs/runtime-shared-ts/game-plugins-loader';
-import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { present } from '@platform/assert-shared/present';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { createServer } from '@product/app-root-server/create-server';
+import { LOADED_GAME_PLUGINS } from '@product/app-shell-shared/game-plugins-loader';
+import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
 
 type ServerEnv = Parameters<typeof createServer>[0];
 export type FileStore = NonNullable<ServerEnv['blob']>;

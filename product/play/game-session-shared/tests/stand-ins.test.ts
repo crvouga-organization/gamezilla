@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import {
+  ROOM_PRESENCE_IDENTITY,
+  ROOM_SCHEDULER_IDENTITY,
+} from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   PlayGameSessionBot,
   StandInGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
-import { gameSessionSchema } from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-commands';
+import { GAME_SESSION_STAND_IN_MS } from '@product/game-session-shared/game-session-stand-in';
+import { gameSessionSchema } from '@product/game-session-shared/game-session-state';
 import {
   ChangeTournament,
   type TournamentRequest,
   TournamentsAttr,
   tournamentRevision,
-} from '@libs/game-session-shared-ts/space-tournament';
+} from '@product/game-session-shared/space-tournament';
 import {
   ApplySpaceMembership,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  ROOM_PRESENCE_IDENTITY,
-  ROOM_SCHEDULER_IDENTITY,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@product/spaces-shared/space-service-command';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
 
 const AWAY_AT = 2_000;

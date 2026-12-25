@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { Obligation } from '@pkgs/conformance-shared-ts/evidence';
-import { decide, failureDetail } from '@pkgs/quint-server-ts/model-evidence';
+import type { Obligation } from '@platform/conformance-shared/evidence';
+import { decide, failureDetail } from '@platform/quint-server/model-evidence';
 
 function recorder() {
   const recorded: Obligation[] = [];

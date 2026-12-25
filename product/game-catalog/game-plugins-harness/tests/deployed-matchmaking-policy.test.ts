@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
-import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
+import { decide } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import sql from '@platform/sql-shared/sql';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { publishDeploymentPolicy } from '@libs/permissions-server-ts/publish-deployment-policy';
-import { decideMatchedGameAllowance } from '@libs/permissions-shared-ts/matched-game-allowance';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { readPermissionPolicy } from '@libs/permissions-shared-ts/read-access';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
+import { decideMatchedGameAllowance } from '@product/permissions-shared/matched-game-allowance';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { readPermissionPolicy } from '@product/permissions-shared/read-access';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

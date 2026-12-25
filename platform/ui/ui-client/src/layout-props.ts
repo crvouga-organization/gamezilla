@@ -1,5 +1,5 @@
-import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
-import type { MaxWidthToken } from '@pkgs/ui-root-shared-ts/token-names';
+import type { BreakpointName } from '@platform/ui-shared/breakpoints';
+import type { MaxWidthToken } from '@platform/ui-shared/token-names';
 import type { DataSetProps } from './data-set-binding';
 import type { Responsive } from './responsive';
 

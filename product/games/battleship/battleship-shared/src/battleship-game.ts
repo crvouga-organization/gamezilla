@@ -1,4 +1,4 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { battleshipAutomation } from './battleship-automation';
 import { battleshipBots } from './battleship-bot';
 import { battleshipNoticeText } from './battleship-notice-text';

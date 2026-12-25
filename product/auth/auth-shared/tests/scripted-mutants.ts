@@ -1,9 +1,9 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const file = 'libs/auth-shared-ts/src/sign-in-pending-parse.ts';
+const file = 'product/auth/auth-shared/src/sign-in-pending-parse.ts';
 const test = 'tests/sign-in-return.test.ts';
 const mutants: readonly Mutant[] = [
   {

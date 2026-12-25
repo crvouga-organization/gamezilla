@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import { assert } from '@platform/assert-shared/singleton';
+import { boundedWalk } from '@platform/async-shared/bounded-iteration';
 import ts from 'typescript';
 
 type SitePosition = { readonly line: number; readonly column: number };
@@ -12,27 +12,27 @@ export type RenderSite = SitePosition & {
 };
 
 const DRAWN_PACKAGES = new Set([
-  '@pkgs/battleship-board-client-ts',
-  '@pkgs/chess-board-root-client-ts',
-  '@pkgs/collab-ui-client-ts',
-  '@pkgs/design-system-client-ts',
-  '@pkgs/game-board-ui-client-ts',
-  '@pkgs/game-companion-client-ts',
-  '@pkgs/game-sensory-client-ts',
-  '@pkgs/game-ui-client-ts',
-  '@pkgs/hearts-board-client-ts',
-  '@pkgs/quoridor-board-client-ts',
-  '@pkgs/sokoban-board-client-ts',
-  '@pkgs/space-ui-client-ts',
-  '@pkgs/ui-catalog-client-ts',
-  '@pkgs/ui-devtools-client-ts',
-  '@pkgs/ui-evidence-client-ts',
-  '@pkgs/ui-records-client-ts',
-  '@pkgs/ui-recovery-client-ts',
-  '@pkgs/ui-root-client-ts',
-  '@pkgs/ui-semantic-client-ts',
-  '@pkgs/ui-shell-client-ts',
-  '@pkgs/ui-testing-solid-dom-client-ts',
+  '@product/battleship-board-client',
+  '@product/chess-board-client',
+  '@product/collab-ui-client',
+  '@platform/design-system-client',
+  '@product/game-board-ui-client',
+  '@product/game-companion-client',
+  '@product/game-sensory-client',
+  '@product/game-ui-client',
+  '@product/hearts-board-client',
+  '@product/quoridor-board-client',
+  '@product/sokoban-board-client',
+  '@product/space-ui-client',
+  '@platform/ui-catalog-client',
+  '@platform/ui-devtools-client',
+  '@platform/ui-evidence-client',
+  '@product/ui-records-client',
+  '@platform/ui-recovery-client',
+  '@platform/ui-client',
+  '@platform/ui-semantic-client',
+  '@product/ui-shell-client',
+  '@platform/ui-testing-solid-dom-client',
 ]);
 
 function drawsUi(specifier: string): boolean {

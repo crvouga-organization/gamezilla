@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { privacyTimePasses } from '@libs/account-privacy-harness-ts/privacy-actions';
-import { playGameSessionHistory } from '@libs/game-session-harness-ts/game-session-history';
-import { attemptHostPuzzleCommand } from '@libs/game-session-harness-ts/puzzle-room-probe';
-import { queueRoomDraws } from '@libs/game-session-harness-ts/room-draws';
+import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
+import { playGameSessionHistory } from '@product/game-session-harness/game-session-history';
+import { attemptHostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
+import { queueRoomDraws } from '@product/game-session-harness/room-draws';
 import {
   restoreDeviceSimulation,
   restoreSharedSimulation,
-} from '@libs/game-session-harness-ts/simulation-fixtures';
-import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/game-session-harness/simulation-fixtures';
 import { fakeProductHarness } from './fake-product-harness';
 
 function stackHarness() {

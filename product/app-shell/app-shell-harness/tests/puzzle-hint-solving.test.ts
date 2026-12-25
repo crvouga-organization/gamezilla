@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { chessBoardPromotionTestId } from '@pkgs/chess-board-core-shared-ts/probe';
-import {
-  PUZZLE_HINT_LABEL,
-  puzzleSolutionLabel,
-} from '@pkgs/chess-board-core-shared-ts/puzzle-labels';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import type {
   Driver,
   DriverNode,
   TapPosition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
+import { chessBoardPromotionTestId } from '@product/chess-board-core-shared/probe';
+import {
+  PUZZLE_HINT_LABEL,
+  puzzleSolutionLabel,
+} from '@product/chess-board-core-shared/puzzle-labels';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { Handles } from '@product/test-ids-shared/handles';
 import { solveChessPuzzleByHint } from '../src/puzzle-gestures';
 
 type Move = readonly [Square, Square, 'promote'?];

@@ -1,8 +1,8 @@
-import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
-import { StoryPackAttempt } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
-import { encodeSokobanAction } from '@libs/sokoban-shared-ts/sokoban-position';
-import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
+import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
+import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
+import { StoryPackAttempt } from '@product/game-puzzle-client/content-attempt-story.example';
+import { encodeSokobanAction } from '@product/sokoban-shared/sokoban-position';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanHistory } from './sokoban-history.example';

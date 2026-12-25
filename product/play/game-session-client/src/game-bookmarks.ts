@@ -1,5 +1,5 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { useDeviceBookmarks } from '@pkgs/kv-root-client-ts/device-bookmarks';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { useDeviceBookmarks } from '@platform/kv-client/device-bookmarks';
 import type { Accessor } from 'solid-js';
 
 export function useGameBookmarks(owner: Accessor<string>) {

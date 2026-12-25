@@ -3,14 +3,14 @@ import {
   ListObjectsV2Command,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { cliClock } from '@libs/secrets-shared-ts/cli-io';
-import type { SecretInput } from '@libs/secrets-shared-ts/secret';
+import { createLogger } from '@platform/logger-shared/logger';
+import { cliClock } from '@product/infra-secrets-shared/cli-io';
+import type { SecretInput } from '@product/infra-secrets-shared/secret';
 import {
   requireHttpsUrl,
   requireNonEmpty,
   Secret,
-} from '@libs/secrets-shared-ts/secret';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@product/infra-secrets-shared/secret';
 
 const log = createLogger({
   name: 'secrets:s3-credentials',

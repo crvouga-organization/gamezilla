@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
+import { GLOBAL } from '@product/infra-shared/global';
 import {
   authorization,
   type Backup,
@@ -10,7 +10,7 @@ import {
   parseBranchReady,
   recentBackups,
   successfulBackupsUrl,
-} from '@libs/infra-shared-ts/planetscale-backups';
+} from '@product/infra-shared/planetscale-backups';
 
 const NOW = Date.parse('2026-11-30T12:00:00Z');
 

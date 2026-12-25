@@ -1,12 +1,12 @@
-import { CATALOGUE_SOURCE_CONTENT_TYPE } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { uploadCatalogueSource } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   useSyncEngine,
   useSyncEngineInstance,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
+import { CATALOGUE_SOURCE_CONTENT_TYPE } from '@product/puzzle-import-shared/catalogue-load';
+import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { CatalogueSourceUpload } from './catalogue-load-client';
 import { catalogueSourceStream } from './catalogue-source-stream';

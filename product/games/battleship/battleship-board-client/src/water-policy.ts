@@ -1,4 +1,4 @@
-import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import type { CellGridCell } from '@product/game-board-ui-client/cell-grid-board';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type Boundary = 'top' | 'bottom' | 'left' | 'right';

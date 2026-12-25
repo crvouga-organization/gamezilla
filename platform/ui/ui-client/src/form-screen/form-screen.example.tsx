@@ -1,7 +1,7 @@
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Avatar } from '@platform/ui-client/avatar';
+import { Button } from '@platform/ui-client/button';
+import { FormScreen } from '@platform/ui-client/form-screen';
+import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';

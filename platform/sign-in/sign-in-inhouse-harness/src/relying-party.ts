@@ -1,14 +1,15 @@
 // @io-wall-ok random
-import type { AppleProviderConfig } from '@pkgs/auth-inhouse-server-ts/apple-oauth';
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import type { EmailLinkDelivery } from '@pkgs/auth-inhouse-server-ts/email-link-delivery';
+
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { AppleProviderConfig } from '@platform/sign-in-inhouse-server/apple-oauth';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import type { EmailLinkDelivery } from '@platform/sign-in-inhouse-server/email-link-delivery';
 import {
   appleEndpointsFor,
   googleEndpointsFor,
-} from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import type { Ports } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Ports } from '@platform/test-runtime-shared/runtime-types';
 import { Hono } from 'hono';
 import {
   APPLE_CLIENT_ID,

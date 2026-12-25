@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   PUZZLE_STATS_PLACES,
   type PuzzleStatsPlace,
   type PuzzleStatsStage,
   puzzleStatsStageOf,
-} from '@libs/game-puzzle-client-ts/puzzle-stats-places';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-puzzle-client/puzzle-stats-places';
 import {
   type OpenedPlace,
   placeBehind,
   placeIn,
   stageShows,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
 const stage = fc.constantFrom<PuzzleStatsStage>('loading', 'ready');

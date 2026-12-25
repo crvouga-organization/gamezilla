@@ -4,7 +4,7 @@ import {
   providerFailureIsTransient,
   providerInstallIsTransient,
   providerRetryWaitMs,
-} from '@libs/infra-shared-ts/plan-retry';
+} from '@product/infra-shared/plan-retry';
 
 describe('plan retry', () => {
   // regression: plan-retries-before-rate-limit-reset

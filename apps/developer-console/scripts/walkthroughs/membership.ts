@@ -1,19 +1,19 @@
+import { expect } from '@playwright/test';
+import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
+import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import {
   enterTestPaymentMethod,
   STRIPE_PAGE as stripe,
-} from '@libs/billing-harness-ts/billing-gestures';
-import { localSubscriber } from '@libs/billing-harness-ts/billing-provider-driver';
-import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
-import { expectPlusPrices } from '@libs/runtime-harness-ts/billing-gestures';
-import { spaceLinkFromLocation } from '@libs/runtime-harness-ts/journey-types';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/billing-harness/billing-gestures';
+import { localSubscriber } from '@product/billing-harness/billing-provider-driver';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { authenticate, open } from './actions/people';
 import { hosting } from './actions/variants';
 import { deletion } from './continuity';

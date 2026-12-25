@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/observability-cli-server-ts",
+  "name": "@product/observability-cli-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,26 +10,26 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "obs": "bun run src/cli-io.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/object-store-node-fs-server-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/observability-cli-shared-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-postgres-server-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*"
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-cli-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/observability-archive-shared-ts": "workspace:*",
-    "@pkgs/observability-root-server-ts": "workspace:*",
-    "@pkgs/observability-runtime-shared-ts": "workspace:*",
+    "@platform/observability-archive-shared": "workspace:*",
+    "@platform/observability-runtime-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

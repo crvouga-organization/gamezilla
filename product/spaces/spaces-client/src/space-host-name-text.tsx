@@ -1,4 +1,4 @@
-import { UserUsername } from '@libs/profile-client-ts/user-username';
+import { UserUsername } from '@product/profile-client/user-username';
 import type { JSX } from '@solidjs/web';
 
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';

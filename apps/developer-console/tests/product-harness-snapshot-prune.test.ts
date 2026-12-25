@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   measureSnapshotTreeBytes,
   toSnapshotInfo,
-} from '@apps/harness-ts/product-harness-snapshot-prune';
-import { productHarnessSnapshotInfoSchema } from '@apps/harness-ts/product-harness-snapshot-schema';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@apps/developer-console/product-harness-snapshot-prune';
+import { productHarnessSnapshotInfoSchema } from '@apps/developer-console/product-harness-snapshot-schema';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 
 describe('measureSnapshotTreeBytes', () => {
   test('sums StoredObject.size under snapshots/{id}/', async () => {

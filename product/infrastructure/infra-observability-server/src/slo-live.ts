@@ -1,7 +1,7 @@
-import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { gaugeSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
-import type { TimeWindow } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import type { Measure } from '@pkgs/openslo-shared-ts/registry';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { gaugeSeries } from '@platform/observability-archive-shared/metric-query';
+import type { TimeWindow } from '@platform/observability-archive-shared/metric-selector';
+import type { Measure } from '@platform/openslo-shared/registry';
 import { indicatorCounts, indicatorSelector } from './indicator-counts';
 import type {
   MetricIndicator,

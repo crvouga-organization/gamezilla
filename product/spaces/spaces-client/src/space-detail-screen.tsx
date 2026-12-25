@@ -1,4 +1,4 @@
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ActiveSpace } from './active-space';

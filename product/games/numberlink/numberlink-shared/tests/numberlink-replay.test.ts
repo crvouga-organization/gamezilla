@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
-import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import {
   numberlinkReplay,
   numberlinkReview,
-} from '@libs/numberlink-shared-ts/numberlink-replay';
-import { routePacks } from '@libs/numberlink-shared-ts/numberlink-routes';
+} from '@product/numberlink-shared/numberlink-replay';
+import { routePacks } from '@product/numberlink-shared/numberlink-routes';
 import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
 const definition = JSON.stringify(TWO_ROWS);

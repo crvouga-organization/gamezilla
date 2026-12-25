@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import type { VerifyTask } from './verify-shards';
 import { ensurePublishedHits } from './verify-stage-cache';
 
@@ -13,7 +13,7 @@ const hit: VerifyTask = {
   source: 'REMOTE',
   dependencies: [],
   command: 'bun test',
-  directory: 'libs/tools-harness-ts',
+  directory: 'platform/build/workspace-cli-harness',
   seconds: 1,
   durationSource: 'fallback',
 };

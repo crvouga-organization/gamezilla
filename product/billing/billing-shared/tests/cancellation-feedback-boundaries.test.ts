@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { BILLING_PRIVACY } from '@libs/billing-shared-ts/account-privacy';
-import { myCancellationFeedback } from '@libs/billing-shared-ts/my-cancellation-feedback-query';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@platform/sync-engine-shared/predicted-write';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import { BILLING_PRIVACY } from '@product/billing-shared/account-privacy';
+import { myCancellationFeedback } from '@product/billing-shared/my-cancellation-feedback-query';
 import {
   cancellationFeedbackArgsSchema,
   shareCancellationFeedbackMutation,
-} from '@libs/billing-shared-ts/share-cancellation-feedback-mutation';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { CASE_NOW_MS, DMN_INPUT } from '@libs/permissions-shared-ts/people';
+} from '@product/billing-shared/share-cancellation-feedback-mutation';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
   seedAccess,
-} from '@libs/permissions-shared-ts/world';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  createPredictedWriteSlot,
-  predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@product/permissions-shared/world';
 
 async function fixture() {
   const db = await openConformanceDb(BILLING_TABLES);

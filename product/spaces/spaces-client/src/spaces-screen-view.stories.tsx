@@ -1,9 +1,9 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing/examples';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { SpaceCardTestIds } from '@product/collab-ui-client/testing/examples';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { RecommendedSpacesView } from './recommended-spaces-section';

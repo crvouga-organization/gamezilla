@@ -1,8 +1,8 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Tab } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { AWAKE, openApps } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { openTab, showTab } from '@pkgs/browser-model-harness-ts/tab-moves';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type { Tab } from '@platform/browser-model-harness/browser-tabs';
+import { AWAKE, openApps } from '@platform/browser-model-harness/browser-tabs';
+import { openTab, showTab } from '@platform/browser-model-harness/tab-moves';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import { addNote, signIn } from './device-work';
 import type { DeviceApp, DeviceWorld } from './device-world';
 import { keptPerson } from './device-world';

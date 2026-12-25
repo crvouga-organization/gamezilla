@@ -1,8 +1,8 @@
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   deletedAccountSql,
   isErasedAccount,
-} from '@libs/profile-shared-ts/deleted-account';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/profile-shared/deleted-account';
 import type { Accessor } from 'solid-js';
 
 export function useDeletedAccount(

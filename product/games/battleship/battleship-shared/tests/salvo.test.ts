@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
-import { chooseBattleshipShot } from '@libs/battleship-shared-ts/battleship-bot';
+import { present } from '@platform/assert-shared/present';
+import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
   parseRound,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   battleshipSetupRules,
   canProposeBattleshipShot,
   resolveBattleshipShot,
   battleshipRules as rules,
-} from '@libs/battleship-shared-ts/battleship-rules';
-import { salvoShotCount } from '@libs/battleship-shared-ts/battleship-salvo';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/battleship-shared/battleship-rules';
+import { salvoShotCount } from '@product/battleship-shared/battleship-salvo';
 import { seededFleets } from './battleship-oracle';
 
 const fleets = {

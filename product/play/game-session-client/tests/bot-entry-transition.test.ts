@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import { createMemo, createRoot, flush } from 'solid-js';
 
 function botEntry() {

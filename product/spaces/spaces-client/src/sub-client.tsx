@@ -1,4 +1,4 @@
-import type { SubClient } from '@libs/sub-client-ts/client';
+import type { SubClient } from '@product/app-module-client/client';
 import {
   AppGamesProvider,
   type GameRegistrySource,

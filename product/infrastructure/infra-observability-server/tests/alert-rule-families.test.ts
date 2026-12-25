@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import type { AlertRule } from '@libs/observability-server-ts/alert-rule';
-import { ciWorkflowAlerts } from '@libs/observability-server-ts/ci-workflow-alerts';
+import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
+import type { AlertRule } from '@product/infra-observability-server/alert-rule';
+import { ciWorkflowAlerts } from '@product/infra-observability-server/ci-workflow-alerts';
 import {
   budgetSpentRules,
   certificateRules,
   failureCountRules,
-} from '@libs/observability-server-ts/companion-alerts';
-import { integrityRules } from '@libs/observability-server-ts/integrity-alerts';
-import { PIPELINE_ALERTS } from '@libs/observability-server-ts/pipeline-alerts';
-import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+} from '@product/infra-observability-server/companion-alerts';
+import { integrityRules } from '@product/infra-observability-server/integrity-alerts';
+import { PIPELINE_ALERTS } from '@product/infra-observability-server/pipeline-alerts';
 import {
   counter,
   DAY,

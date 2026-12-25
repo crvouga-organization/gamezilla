@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { searchProfiles } from '@libs/friends-shared-ts/search-profiles-query';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { usernamePrefix } from '@libs/user-search-shared-ts/username-prefix';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { searchProfiles } from '@product/friends-shared/search-profiles-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { usernamePrefix } from '@product/user-search-shared/username-prefix';
 import { queryCtxOver } from './query-context.fixture';
 
 const STAMP = '2026-10-01T00:00:00.000Z';

@@ -1,4 +1,4 @@
-import { easing } from '@pkgs/ui-root-shared-ts/motion';
+import { easing } from '@platform/ui-shared/motion';
 
 export type CompanionMood =
   | 'calm'

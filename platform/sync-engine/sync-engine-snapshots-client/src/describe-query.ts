@@ -1,11 +1,11 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import {
   resultScopeQualifier,
   scopeHash,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import type { ObservableQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { ResultPeriod } from '@pkgs/sync-engine-shared-ts/result-query';
-import { DEFAULT_RESULT_STALE_AFTER_MS } from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@platform/sync-engine-shared/canonical';
+import type { ObservableQuery } from '@platform/sync-engine-shared/queries-types';
+import type { ResultPeriod } from '@platform/sync-engine-shared/result-query';
+import { DEFAULT_RESULT_STALE_AFTER_MS } from '@platform/sync-engine-shared/result-query';
 
 export type QueryDescription = {
   readonly name: string;

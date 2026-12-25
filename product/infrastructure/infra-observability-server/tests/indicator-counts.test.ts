@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { indicatorCounts } from '@libs/observability-server-ts/indicator-counts';
-import type { MetricIndicator } from '@libs/observability-server-ts/slo-indicators';
-import { indicatorFor } from '@libs/observability-server-ts/slo-indicators';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
+import { indicatorCounts } from '@product/infra-observability-server/indicator-counts';
+import type { MetricIndicator } from '@product/infra-observability-server/slo-indicators';
+import { indicatorFor } from '@product/infra-observability-server/slo-indicators';
 import type { Range, Traffic } from './metric-fixtures';
 import {
   counter,

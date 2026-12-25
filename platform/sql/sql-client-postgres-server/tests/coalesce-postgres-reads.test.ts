@@ -2,18 +2,18 @@ import { expect, test } from 'bun:test';
 import {
   isCoalescableRead,
   withPostgresReadBatching,
-} from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
+} from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   attachRequestReadScope,
   createRequestReadScope,
   getRequestReadScope,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { join, raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import sql, { join, raw } from '@platform/sql-shared/sql';
 
 const dbScope = createPostgresDbScope('public');
 

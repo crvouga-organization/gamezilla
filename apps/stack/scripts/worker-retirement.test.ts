@@ -5,10 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 // regression: stale-app-worker
 test('the previous worker updates immediately and unregisters without handling requests', async () => {
-  for (const app of [
-    '../public/sw.js',
-    '../../product-client-ts/public/sw.js',
-  ]) {
+  for (const app of ['../public/sw.js', '../../client/public/sw.js']) {
     const handlers = new Map<
       string,
       (event: { waitUntil: (work: Promise<void>) => void }) => void

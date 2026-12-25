@@ -1,6 +1,6 @@
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import sql from '@platform/sql-shared/sql';
+import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import { currentAttemptState } from './attempt-history';
 import {
   type AttemptHistory,

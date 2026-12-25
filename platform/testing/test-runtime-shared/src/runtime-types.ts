@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { DecisionLog, DecisionPlan } from './decisions';
 import type {
   Deliver,

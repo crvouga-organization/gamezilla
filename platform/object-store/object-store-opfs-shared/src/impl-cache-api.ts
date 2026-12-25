@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
+import { assert } from '@platform/assert-shared/singleton';
+import { readBytes } from '@platform/object-store-shared/helpers';
+import { ObjectStoreWithPrefix } from '@platform/object-store-shared/impl-with-prefix';
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
+} from '@platform/object-store-shared/interface';
 import { assertBaseDir, sortKeys, splitKey } from './key-parts';
 import { bytesStream, toArrayBuffer } from './opfs-helpers';
 

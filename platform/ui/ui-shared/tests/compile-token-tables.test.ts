@@ -7,7 +7,7 @@ import * as scales from '../src/scale';
 import * as sizes from '../src/sizes';
 import * as tones from '../src/tones';
 
-const root = '/project/pkgs/ui-root-shared-ts/src/';
+const root = '/project/platform/ui/ui-shared/src/';
 const modules = {
   'palette-values': colors,
   scale: scales,

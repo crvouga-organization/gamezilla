@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { writeTelemetryDocument } from './telemetry-archive';
 import {
   assertTelemetryEnvironment,

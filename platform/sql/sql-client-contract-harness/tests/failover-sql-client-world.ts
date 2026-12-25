@@ -1,10 +1,10 @@
-import type { FailoverSqlClientOptions } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
-import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
-import type { FaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { FailoverSqlClientOptions } from '@platform/sql-client-shared/failover-sql-client';
+import { createFailoverSqlClient } from '@platform/sql-client-shared/failover-sql-client';
+import type { FaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 
 export type Row = { k: string; v: string };
 

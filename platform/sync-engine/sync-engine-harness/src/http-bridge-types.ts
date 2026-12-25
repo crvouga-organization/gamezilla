@@ -1,10 +1,10 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
 import type {
   MutationUploadResult,
   MutationUploadRow,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import type { QueryRequest } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 
 export type HarnessHttpRequestBody =
   | {

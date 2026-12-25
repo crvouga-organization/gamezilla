@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createCachedDailyLimit } from '@pkgs/feedback-server-ts/cached-daily-limit';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createCachedDailyLimit } from '@product/feedback-server/cached-daily-limit';
 import {
   DAILY_BUG_REPORT_LIMIT,
   type DailyBugReportLimit,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 
 function requestWith(authorization?: string, deviceId?: string): Request {
   const headers: Record<string, string> = {};

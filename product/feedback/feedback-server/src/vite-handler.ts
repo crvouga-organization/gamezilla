@@ -1,16 +1,16 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   BUG_REPORT_PATH,
   createBugReportHttpApp,
   MAX_REQUEST_BYTES,
-} from '@pkgs/feedback-server-ts/bug-report-http-app';
-import { objectStoreBugReportStore } from '@pkgs/feedback-server-ts/object-store-bug-reports';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/feedback-server/bug-report-http-app';
+import { objectStoreBugReportStore } from '@product/feedback-server/object-store-bug-reports';
 
 export { BUG_REPORT_PATH };
 

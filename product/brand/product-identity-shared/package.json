@@ -1,5 +1,5 @@
 {
-  "name": "@libs/product-identity-shared-ts",
+  "name": "@product/product-identity-shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,12 +11,12 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests/"
   },
   "dependencies": {
-    "@libs/product-identity": "workspace:*",
+    "@product/product-identity-shared-neutral": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -24,6 +24,6 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript"
 }

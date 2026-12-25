@@ -1,8 +1,5 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
-import type {
-  RadiusToken,
-  SurfaceTone,
-} from '@pkgs/ui-root-shared-ts/token-names';
+import { componentId } from '@platform/ui-shared/component-id';
+import type { RadiusToken, SurfaceTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import { bindDataSet } from '../data-set-binding';

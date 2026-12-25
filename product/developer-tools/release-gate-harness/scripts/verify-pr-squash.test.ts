@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { pr, runScope } from '@libs/tools-harness-ts/factory-scope-fixture';
+import {
+  pr,
+  runScope,
+} from '@platform/workspace-cli-harness/factory-scope-fixture';
 
 test('scope checks squash messages, metadata races and mixed closing links', () => {
   for (const text of [

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { emitServerOperation } from '@pkgs/db-schema-postgres-shared-ts/emit';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { emitServerOperation } from '@platform/db-schema-postgres-shared/emit';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
 import {
   type IntrospectedCatalog,
   MANAGED_IMPLICIT_COLUMNS,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import { emitClientOperation } from '@pkgs/db-schema-sqlite-shared-ts/emit';
-import { findNondeterministicSql } from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
+} from '@platform/db-schema-shared/types';
+import { emitClientOperation } from '@platform/db-schema-sqlite-shared/emit';
+import { findNondeterministicSql } from '@platform/sql-client-shared/agnostic-sql';
+import { appSchema } from '@product/app-shell-shared/app-schema';
 
 const EMPTY: IntrospectedCatalog = {
   tables: new Map(),

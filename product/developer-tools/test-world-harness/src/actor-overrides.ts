@@ -5,7 +5,7 @@ import {
   setInterval as nodeSetInterval,
   setTimeout as nodeSetTimeout,
 } from 'node:timers';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 
 function isNodeTimerHandle(handle: unknown): handle is NodeJS.Timeout {
   return typeof handle === 'object' && handle !== null && 'refresh' in handle;

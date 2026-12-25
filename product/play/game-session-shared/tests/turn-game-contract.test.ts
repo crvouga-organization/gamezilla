@@ -1,18 +1,18 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
+import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type {
+  GameRules,
+  TurnGameCapabilities,
+} from '@platform/turn-game-shared/game-rules';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
   type AnyGameRegistration,
   assertGameDefinitions,
   defineGame,
   type TurnGame,
   type TurnGameDefinition,
-} from '@libs/game-session-shared-ts/game-definition';
-import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type {
-  GameRules,
-  TurnGameCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/game-session-shared/game-definition';
 
 const rulesOf = (id: string): GameRules => ({
   id,

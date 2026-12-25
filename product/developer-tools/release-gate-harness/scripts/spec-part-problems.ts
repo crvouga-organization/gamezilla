@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { specInputProblems } from '@libs/harness-ts/spec-inputs';
-import { resolvePackageTask } from '@libs/tools-harness-ts/turbo-config';
+import { resolvePackageTask } from '@platform/workspace-cli-harness/turbo-config';
+import { specInputProblems } from '@product/test-world-harness/spec-inputs';
 import {
   MAX_SPEC_PARTS,
   REPO_ROOT,

@@ -4,12 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/billing-paddle-shared-ts#src",
-        "@pkgs/billing-root-shared-ts#src",
-        "@pkgs/billing-store-server-ts#src",
-        "@pkgs/billing-stripe-server-ts#src",
-        "@pkgs/secret-store-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/payments-app-stores-server#src",
+        "@platform/payments-paddle-shared#src",
+        "@platform/payments-shared#src",
+        "@platform/payments-stripe-server#src",
+        "@platform/secret-store-shared#src"
       ]
     }
   }

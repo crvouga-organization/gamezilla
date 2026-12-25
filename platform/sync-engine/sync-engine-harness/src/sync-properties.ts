@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { SyncHarness } from './scenario-system';
 import { inSync, partitioned, quiet } from './sync-observations';
 

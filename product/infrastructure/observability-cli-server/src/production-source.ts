@@ -1,5 +1,5 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
 
 export type ProductionArchive = {
   readonly environment: string;
@@ -15,7 +15,7 @@ export function productionTraceStore(
 ): ArchiveTraceStore {
   if (archive === undefined)
     throw new SourceUnavailable(
-      'the production telemetry archive is read through `bun obs` (libs/secrets-server-ts/scripts/obs.ts), which supplies its object store'
+      'the production telemetry archive is read through `bun obs` (product/infrastructure/infra-secrets-server/scripts/obs.ts), which supplies its object store'
     );
   if (archive.store === null)
     throw new SourceUnavailable(

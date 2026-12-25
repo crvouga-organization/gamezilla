@@ -4,7 +4,7 @@ import {
   type NamedFriendSteps,
   prepareNamedFriendWith,
   setupFriendRequestWith,
-} from '@libs/friends-harness-ts/setup-friend-request';
+} from '@product/friends-harness/setup-friend-request';
 
 const OFFLINE_REFUSAL = 'Offline Alice cannot change her existing username';
 

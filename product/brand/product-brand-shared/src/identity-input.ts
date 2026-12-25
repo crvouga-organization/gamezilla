@@ -1,7 +1,7 @@
 import {
   type IdentityConfiguration,
   parseIdentityConfiguration,
-} from '@libs/product-identity-shared-ts/identity-schema';
+} from '@product/product-identity-shared/identity-schema';
 
 export function identityInput(
   value: string | undefined

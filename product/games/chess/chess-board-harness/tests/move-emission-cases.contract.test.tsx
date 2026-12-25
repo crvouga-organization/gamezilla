@@ -5,16 +5,16 @@ import {
   readBoard,
   readProbe,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   choosePromotion,
   dragPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/interaction-actions';
 import {
   readAnnouncement,
   readCompletedFeedback,
   readMovePayloads,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 import { Chess } from 'chess.js';
 import {
   EMISSION_CASES,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { clientConfig } from '@libs/app-config-shared-ts/client-config-query';
-import { CLIENT_CONFIG_TOPIC_MAP } from '@libs/app-config-shared-ts/topic-map';
+import { clientConfig } from '@product/app-config-shared/client-config-query';
+import { CLIENT_CONFIG_TOPIC_MAP } from '@product/app-config-shared/topic-map';
 
 test('policy sync and shared change notifications keep current and past admin rosters private', async () => {
   const roles = {

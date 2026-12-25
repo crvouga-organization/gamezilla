@@ -1,6 +1,6 @@
 // @io-wall-ok timers
 
-import { averageAndNormalizeEmbeddings } from '@pkgs/experience-coverage-harness-ts/scoring';
+import { averageAndNormalizeEmbeddings } from '@product/experience-coverage-harness/scoring';
 import * as ort from 'onnxruntime-node';
 import { CLIP_DIMS } from '../src/transformer-ops';
 

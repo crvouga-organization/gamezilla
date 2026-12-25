@@ -1,7 +1,7 @@
-import { dismissOwnNotification } from '@libs/notifications-shared-ts/dismiss-notification';
-import { buildNotificationId } from '@libs/notifications-shared-ts/notification-id';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { dismissOwnNotification } from '@product/notifications-shared/dismiss-notification';
+import { buildNotificationId } from '@product/notifications-shared/notification-id';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
 import { multiplayerResultNoticeSource } from './multiplayer-notices';

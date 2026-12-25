@@ -1,7 +1,7 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import fc from 'fast-check';
 import type { LoadedPage, Tab, TabHost } from './browser-tabs';
 import { AWAKE, AWAY, OPEN } from './browser-tabs';

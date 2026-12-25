@@ -1,12 +1,12 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/game-system';
 import { MISERE_TALLY_GAME } from './misere-tally-game';
 
 test('a board is given the position, never a viewer; rules decide with no actor', () => {

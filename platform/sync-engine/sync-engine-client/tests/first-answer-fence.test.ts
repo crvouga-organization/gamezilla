@@ -1,31 +1,31 @@
 import { expect, test } from 'bun:test';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import {
   heldForAnswer,
   mustAskAgain,
-} from '@pkgs/sync-engine-client-ts/first-answers';
-import { markPendingForCacheReplay } from '@pkgs/sync-engine-client-ts/local-schema';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+} from '@platform/sync-engine-client/first-answers';
+import { markPendingForCacheReplay } from '@platform/sync-engine-client/local-schema';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import {
   applyFullMerge,
   applyRowImages,
-} from '@pkgs/sync-engine-client-ts/merge';
-import { readTablesAtRisk } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
-import type { Held } from '@pkgs/sync-engine-client-ts/scope-progress';
+} from '@platform/sync-engine-client/merge';
+import { readTablesAtRisk } from '@platform/sync-engine-client/optimistic-peer-rows';
+import type { Held } from '@platform/sync-engine-client/scope-progress';
 import {
   outdateEarlierAnswers,
   readHeldOf,
-} from '@pkgs/sync-engine-client-ts/scope-progress';
-import { createSweepEntry } from '@pkgs/sync-engine-client-ts/subscription-pending';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/scope-progress';
+import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 const AT = '2026-12-01T00:00:00.000Z';
 const TABLES = ['first_notes', 'first_labels'];

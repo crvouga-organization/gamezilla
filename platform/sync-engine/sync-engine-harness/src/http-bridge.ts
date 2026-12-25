@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type {
   MutationUploadResult,
   MutationUploadRow,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { validateWireQueryBatch } from '@pkgs/sync-engine-client-ts/post-query-batch';
-import type { QueryRequest } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { SyncHttpRateLimitError } from '@pkgs/sync-engine-client-ts/sync-http-rate-limit-error';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import { validateWireQueryBatch } from '@platform/sync-engine-client/post-query-batch';
+import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import { SyncHttpRateLimitError } from '@platform/sync-engine-client/sync-http-rate-limit-error';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
+import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import type { EdgeFaultController } from './edge-faults';
 import { dispatchHarnessHttpRequest } from './http-bridge-dispatch';
 import type { HarnessHttpPending } from './http-bridge-rpc';

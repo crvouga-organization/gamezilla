@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { decideMatchIntent } from '@libs/game-matchmaking-shared-ts/match-intent';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { APP } from '@product/app-shell-shared/app-subs';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { decideMatchIntent } from '@product/game-matchmaking-shared/match-intent';
 import { accountOf, sameAccount } from '../src/account';
 import { CHOICES } from '../src/choices';
 import { judge, NO_SECRETS, rememberedPlay } from '../src/rulings';

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   OUTBOX_COALESCE_MS,
   OUTBOX_MAX_BATCHES,
   OUTBOX_SLICE_BATCHES,
   OUTBOX_SLICE_GAP_MS,
   TelemetryOutbox,
-} from '@pkgs/observability-runtime-shared-ts/telemetry-outbox';
+} from '@platform/observability-runtime-shared/telemetry-outbox';
 
 class CountingStore extends ObjectStoreImplInMemory {
   listings = 0;

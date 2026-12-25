@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig } from '@libs/infra-shared-ts/hcl-parse';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig } from '@product/infra-shared/hcl-parse';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 
 test('the production PlanetScale branch preloads pg_stat_statements', async () => {
   const source = await Bun.file(

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { chargesFor } from '@pkgs/billing-paddle-shared-ts/paddle-subscription-fields';
-import type { PaddleTransaction } from '@pkgs/billing-paddle-shared-ts/wire';
+import { chargesFor } from '@platform/payments-paddle-shared/paddle-subscription-fields';
+import type { PaddleTransaction } from '@platform/payments-paddle-shared/wire';
 
 const MONTHLY = 'subscription_monthly';
 const WEEK = { interval: 'day', frequency: 7 } as const;

@@ -19,8 +19,10 @@ test('the specs the permission tests read are inputs of their test task', async 
   expect(testTaskInputs(config)).toEqual(
     expect.arrayContaining([
       '$TURBO_EXTENDS$',
-      '$TURBO_ROOT$/specs/conformance.yaml',
-      '$TURBO_ROOT$/specs/*/*.dmn',
+      '$TURBO_ROOT$/product/developer-tools/specs/conformance.yaml',
+      '$TURBO_ROOT$/product/*/specs/*.dmn',
+      '$TURBO_ROOT$/product/games/*/specs/*.dmn',
+      '$TURBO_ROOT$/platform/*/specs/*.dmn',
     ])
   );
 });

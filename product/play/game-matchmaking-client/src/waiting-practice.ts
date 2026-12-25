@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type GameBots,
   type GameRules,
@@ -7,7 +7,7 @@ import {
   gameSides,
   type TurnGames,
   winningSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 
 export type WaitingPractice = {
   readonly position: string;

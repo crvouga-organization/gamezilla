@@ -4,21 +4,21 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ciWorkspaceRoot } from '@libs/tools-harness-ts/ci-workspace-path';
+import { ciWorkspaceRoot } from '@platform/workspace-cli-harness/ci-workspace-path';
 import {
   isRecord,
   isString,
   recordOf,
-} from '@libs/tools-harness-ts/json-narrow';
-import { findNamingViolations } from '@libs/tools-harness-ts/naming-rules';
-import { impactReport } from '@libs/tools-harness-ts/pr-impact-report';
+} from '@platform/workspace-cli-harness/json-narrow';
+import { findNamingViolations } from '@platform/workspace-cli-harness/naming-rules';
+import { impactReport } from '@platform/workspace-cli-harness/pr-impact-report';
 import {
   syncAgentCommands,
   trackedPaths,
-} from '@libs/tools-harness-ts/sync-agent-commands';
-import { syncAgentMcp } from '@libs/tools-harness-ts/sync-agent-mcp';
-import { typecheckViolations } from '@libs/tools-harness-ts/toolchain-policy';
-import { repositoryWorkspace } from '@libs/tools-harness-ts/workspace-model';
+} from '@platform/workspace-cli-harness/sync-agent-commands';
+import { syncAgentMcp } from '@platform/workspace-cli-harness/sync-agent-mcp';
+import { typecheckViolations } from '@platform/workspace-cli-harness/toolchain-policy';
+import { repositoryWorkspace } from '@platform/workspace-cli-harness/workspace-model';
 
 import { governanceErrors, reviewedPolicyErrors } from './pr-governance';
 
@@ -193,7 +193,7 @@ export async function nonDocsErrors(
 ): Promise<readonly string[]> {
   if (amtChanged.length === 0) return [];
   const { sourceCommentViolationsForPaths } = await import(
-    '@libs/tools-harness-ts/verify-source-comments'
+    '@platform/workspace-cli-harness/verify-source-comments'
   );
   const brandErrors = await collectBrand(amtChanged, identityJson);
   const comments = sourceCommentViolationsForPaths(amtChanged, root);
@@ -220,7 +220,7 @@ async function dbcRegressionErrors(
 ): Promise<readonly string[]> {
   if (!paths.some((path) => /\.[cm]?[jt]sx?$/.test(path))) return [];
   const { dbcChangedRegressionErrors } = await import(
-    '@libs/tools-harness-ts/dbc-changed-regressions'
+    '@platform/workspace-cli-harness/dbc-changed-regressions'
   );
   return dbcChangedRegressionErrors({
     root: ROOT,
@@ -252,7 +252,7 @@ function lostScenarioCoverageErrors(
   const compared = spawnSync(
     process.execPath,
     [
-      'libs/scenario-player-harness-ts/scripts/scenario.ts',
+      'product/developer-tools/scenario-player-harness/scripts/scenario.ts',
       'losses',
       '--since',
       base,

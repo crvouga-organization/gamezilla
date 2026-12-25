@@ -1,4 +1,4 @@
 {
   "summary": "Cleanup mistook the retained Cancel button during a pending abort confirmation for a refused command.",
-  "regressionTest": "libs/runtime-harness-ts/tests/multiplayer-search-retirement.test.ts"
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-search-retirement.test.ts"
 }

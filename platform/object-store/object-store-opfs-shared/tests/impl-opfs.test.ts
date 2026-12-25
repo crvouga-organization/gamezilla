@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createOpfsObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-opfs';
-import { createMemoryOpfsRoot } from '@pkgs/object-store-opfs-shared-ts/memory-opfs';
-import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { runObjectStoreContractTests } from '@pkgs/object-store-root-shared-ts/object-store-contract';
+import { present } from '@platform/assert-shared/present';
+import { createOpfsObjectStore } from '@platform/object-store-opfs-shared/impl-opfs';
+import { createMemoryOpfsRoot } from '@platform/object-store-opfs-shared/memory-opfs';
+import { readBytes } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { runObjectStoreContractTests } from '@platform/object-store-shared/object-store-contract';
 
 describe('ObjectStore — ObjectStoreImplOpfs (port suite)', () => {
   runObjectStoreContractTests(() =>

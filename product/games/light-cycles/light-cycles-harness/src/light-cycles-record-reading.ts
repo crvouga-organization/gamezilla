@@ -1,8 +1,8 @@
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 
 const MODES = ['light-cycles', 'light-cycles-3', 'light-cycles-4'];
 

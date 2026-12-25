@@ -1,7 +1,7 @@
 import {
   defineScreenPlaces,
   type ScreenPlaces,
-} from '@pkgs/turn-game-client-ts/screen-places';
+} from '@product/turn-game-client/screen-places';
 
 export type PuzzleStatsStage = 'loading' | 'ready';
 

@@ -1,14 +1,14 @@
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import {
+  type QueryRegion,
+  queryRegion,
+} from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   ONLINE_SPACE_HOSTS_LIMIT,
   type OnlineSpaceHostsResult,
   onlineSpaceHosts,
-} from '@libs/spaces-shared-ts/queries';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import {
-  type QueryRegion,
-  queryRegion,
-} from '@pkgs/sync-engine-client-ts/query-region';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/queries';
 import {
   type Accessor,
   createEffect,

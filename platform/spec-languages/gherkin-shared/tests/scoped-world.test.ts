@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
-import { setWorld, worldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
+import type { ScenarioContext } from '@platform/gherkin-shared/registry';
+import { setWorld, worldLifecycle } from '@platform/gherkin-shared/registry';
 
 const context = (uri: string): ScenarioContext => ({
   packageName: '@example/tools',

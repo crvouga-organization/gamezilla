@@ -1,10 +1,10 @@
 import type {
   SubscriptionBilling,
   SubscriptionPayment,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/payments-shared/subscription';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
 import { settleDeletedAccountPayments } from './settle-deleted-payments';
 
 const HOUR_MS = 60 * 60_000;

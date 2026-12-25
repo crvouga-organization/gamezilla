@@ -1,11 +1,11 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   leaveAppOutdated,
   updateApp,
   updateRequested,
-} from '@libs/runtime-harness-ts/app-lifecycle';
+} from '@product/app-shell-harness/app-lifecycle';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { openHarness } from './open-app-harness';
 
 const buildOf = (s: ProductHarness, actor: string) =>

@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { SimulationSnapshot } from '@pkgs/turn-game-shared-ts/simulation';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { SimulationSnapshot } from '@platform/turn-game-shared/simulation';
 import type { FixedStepSimulation } from './simulation-engine';
 
 export type SimulationDriverPorts<S> = {

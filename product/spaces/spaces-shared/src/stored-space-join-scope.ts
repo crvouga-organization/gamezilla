@@ -1,6 +1,6 @@
-import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
 import type { SpaceActor } from './stored-space-presence';
 import { membershipRole, readSpaceMembership } from './stored-space-presence';
 

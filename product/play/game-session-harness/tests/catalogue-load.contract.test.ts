@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { catalogueSourcePartKey } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { catalogueSourcePartKey } from '@product/puzzle-import-shared/catalogue-load';
 import {
   readCatalogueLoadProgress,
   recordCatalogueLoadProgress,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-progress';
-import { catalogueLoadQuery } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-query';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
+} from '@product/puzzle-import-shared/catalogue-load-progress';
+import { catalogueLoadQuery } from '@product/puzzle-import-shared/catalogue-load-query';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
 import {
   BROKEN_LINE,
   HEADER,

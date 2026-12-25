@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 import { productionTraceStore } from '../src/production-source';
 
 const NOW = Date.UTC(2026, 11, 20, 12, 0, 0);

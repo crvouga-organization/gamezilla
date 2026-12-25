@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { asLocalized } from '@platform/i18n-shared/localized-string';
+import { FormField } from '@platform/ui-client/form-field';
+import { TextInput } from '@platform/ui-client/text-input';
+import { Textarea } from '@platform/ui-client/textarea';
+import type { UiCue } from '@platform/ui-client/theme-context';
+import { UiCueProvider } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';

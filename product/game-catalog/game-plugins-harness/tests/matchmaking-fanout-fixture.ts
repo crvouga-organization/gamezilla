@@ -1,19 +1,19 @@
-import { joinMultiplayerSpace } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { getSystemRegistry } from '@platform/test-runtime-shared/registry';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { joinMultiplayerSpace } from '@product/game-matchmaking-harness/multiplayer-board';
 import {
   givenGameSpace,
   openFindingAnOpponent,
   seekGameOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { gameSystem } from '@libs/game-session-harness-ts/game-system';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import type { ProductExtra } from '@libs/harness-ts/ports';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { getSystemRegistry } from '@pkgs/harness-root-shared-ts/registry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
+import { gameSystem } from '@product/game-session-harness/game-system';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import type { ProductExtra } from '@product/test-world-harness/ports';
 import { SECRET_PICK_GAME } from './reference-game/secret-pick-game';
 
 export const FANOUT_SYSTEM = gameSystem('matchmaking-fanout-cost', [

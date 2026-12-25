@@ -1,15 +1,15 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
+import { assert } from '@platform/assert-shared/singleton';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import {
   retryingConflicts,
   timerBackoff,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+} from '@platform/sql-client-shared/conflict-retry';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { PostgresCluster, Schedule } from './postgres-cluster';
 import { createPostgresCluster } from './postgres-cluster';
 import type { Prepare } from './sqlite-device';

@@ -1,11 +1,11 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
   "include": [
-    "../ts-reset-shared-ts/src/ts-reset.ts",
+    "../../std/ts-reset-shared/src/ts-reset.ts",
     "./src/**/*.ts",
     "./tests/**/*.ts",
     "./scripts/**/*.ts"

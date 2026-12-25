@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import type { LogEntry } from '@platform/room-shared/types';
 import {
   GameSessionProgressed,
   GameSessionsChanged,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { gameSessionFeedProjector } from '@libs/game-session-shared-ts/game-session-feed';
-import { GameSessionRematchChanged } from '@libs/game-session-shared-ts/game-session-rematch';
+} from '@product/game-session-shared/game-session-commands';
+import { gameSessionFeedProjector } from '@product/game-session-shared/game-session-feed';
+import { GameSessionRematchChanged } from '@product/game-session-shared/game-session-rematch';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { createSpaceFeed } from '@libs/spaces-shared-ts/space-feed';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
+import { createSpaceFeed } from '@product/spaces-shared/space-feed';
 
 function session(over: Partial<GameSession> = {}): GameSession {
   return {

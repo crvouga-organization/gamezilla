@@ -1,9 +1,9 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { GameShortcut } from '@product/space-ui-client/visit';
 import type {
   GameClientAction,
   GameQuickActionKind,
-} from '@libs/spaces-shared-ts/game';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameShortcut } from '@pkgs/space-ui-client-ts/visit';
+} from '@product/spaces-shared/game';
 
 export type SpaceActionGame = {
   readonly id: string;

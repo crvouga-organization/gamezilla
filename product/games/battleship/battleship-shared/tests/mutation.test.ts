@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { campaign, leak } from './scripted-mutants';
 
 test('Battleship privacy and move validation detect every scripted mutation', () => {

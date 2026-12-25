@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   parseClientToServerWire,
   parseServerToClientWire,
   ROOM_WIRE_KIND,
   WIRE_VERSION,
-} from '@pkgs/room-root-shared-ts/wire';
+} from '@platform/room-shared/wire';
 
 const entry = {
   seq: 1,

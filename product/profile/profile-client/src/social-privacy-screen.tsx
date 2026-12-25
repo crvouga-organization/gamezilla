@@ -1,21 +1,21 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Collection,
+  Entry,
+  PreferenceToggle,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { PreferenceSelection } from '@platform/ui-semantic-client/semantic-selection';
+import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import type {
   FriendRequestPolicy,
   LocationVisibilityLevel,
   SocialPrivacySettings,
   SpaceInvitePolicy,
   VisibilityLevel,
-} from '@libs/profile-shared-ts/social-types';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Collection,
-  Entry,
-  PreferenceToggle,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { PreferenceSelection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/profile-shared/social-types';
 import type { JSX } from '@solidjs/web';
 import { useOwnPrivacySettings } from './use-social-profile';
 

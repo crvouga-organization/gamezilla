@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { arrangePersonalAttempt } from '@libs/game-puzzle-harness-ts/attempt-fixtures';
-import { playTwoMovesAtOnce } from '@libs/game-puzzle-harness-ts/attempt-queue-actions';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { arrangePersonalAttempt } from '@product/game-puzzle-harness/attempt-fixtures';
+import { playTwoMovesAtOnce } from '@product/game-puzzle-harness/attempt-queue-actions';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 
 // regression: puzzle-moves-dropped-while-saving
 test('a move played while the one before it is still saving is kept', async () => {

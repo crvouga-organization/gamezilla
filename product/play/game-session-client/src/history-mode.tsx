@@ -1,6 +1,6 @@
-import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { createMemo, createSignal, Show, useContext } from 'solid-js';
 
 export function useHistoryMode(initial: () => string, tournaments = false) {

@@ -1,14 +1,17 @@
 import {
   VS_BOT_SCREEN,
   VS_HUMAN_SCREEN,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { gameTile } from '@libs/harness-ts/game-tiles';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront, visible } from '@libs/harness-ts/observations';
-import { dismissGameResult } from '@libs/spaces-harness-ts/space-bar-gestures';
-import { SPACE_WAIT_MS, waitForOneOf } from '@libs/spaces-harness-ts/space-ui';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-session-shared/game-session-state';
+import { dismissGameResult } from '@product/spaces-harness/space-bar-gestures';
+import { SPACE_WAIT_MS, waitForOneOf } from '@product/spaces-harness/space-ui';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { gameTile } from '@product/test-world-harness/game-tiles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  bringToFront,
+  visible,
+} from '@product/test-world-harness/observations';
 import { closeGameSessionSheets } from './game-session-places';
 
 const GAME_CHOICES = Handles.gameChoices;

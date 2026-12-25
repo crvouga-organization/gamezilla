@@ -1,33 +1,33 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import {
   recordChangedAuthUser,
   registerChangedAuthUserConsumer,
-} from '@libs/auth-server-ts/changed-auth-user-consumer';
-import { LinkedIdentityMirror } from '@libs/auth-server-ts/linked-identity-mirror';
+} from '@product/auth-server/changed-auth-user-consumer';
+import { LinkedIdentityMirror } from '@product/auth-server/linked-identity-mirror';
 import {
   AUTH_REVOCATION_EVENT_TYPE,
   AUTH_REVOCATION_TOPIC,
   type AuthRevocationPublisher,
   registerAuthRevocationPublisher,
-} from '@libs/auth-shared-ts/account-privacy';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
+} from '@product/auth-shared/account-privacy';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
-} from '@libs/auth-shared-ts/bearer-resolve';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+} from '@product/auth-shared/bearer-resolve';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { Hono } from 'hono';
 import {
   APPLE,

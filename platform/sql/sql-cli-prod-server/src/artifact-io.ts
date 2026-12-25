@@ -1,9 +1,9 @@
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { Gh } from '@pkgs/sql-cli-prod-shared-ts/client';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { Gh } from '@platform/sql-cli-prod-shared/client';
 
 async function deleteArtifact(
   gh: Gh,

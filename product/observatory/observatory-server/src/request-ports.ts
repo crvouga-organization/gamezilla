@@ -1,7 +1,7 @@
-import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { appAuth } from '@libs/auth-shared-ts/auth-context';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
-import type { SubServerCtx } from '@libs/sub-shared-ts/server';
+import type { SubServerCtx } from '@product/app-module-shared/server';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import { appAuth } from '@product/auth-shared/auth-context';
 import { presenceWake } from './observatory-wake';
 import type { ObservatoryPorts } from './ports';
 

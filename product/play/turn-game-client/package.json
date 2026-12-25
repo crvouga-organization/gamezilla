@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/turn-game-client-ts",
+  "name": "@product/turn-game-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,17 +10,17 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test --conditions=browser --conditions=development tests"
   },
   "dependencies": {
-    "@pkgs/turn-game-shared-ts": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

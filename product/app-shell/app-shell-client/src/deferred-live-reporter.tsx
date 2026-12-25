@@ -1,7 +1,7 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
-import { deferredModule } from '@libs/app-root-client-ts/cold-spaces-shell';
-import { AfterReveal } from '@pkgs/ui-shell-client-ts/opening';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { deferredModule } from '@product/app-root-client/cold-spaces-shell';
+import { AfterReveal } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, Show } from 'solid-js';
 
@@ -11,7 +11,7 @@ type LoadedReporter = { readonly component: ReporterComponent };
 const LIVE_REPORTER_DELAY_MS = 60_000;
 
 const LIVE_REPORTER = deferredModule(
-  () => import('@libs/observatory-client-ts/live-session-reporter')
+  () => import('@product/observatory-client/live-session-reporter')
 );
 
 function currentReporter(): LoadedReporter | null {

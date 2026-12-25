@@ -1,4 +1,4 @@
-import type { UiCueChoice } from '@pkgs/ui-root-client-ts/theme-context';
+import type { UiCueChoice } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import type { CommandIntent } from './action-policy';
 import type { Tracking } from './structure-policy';
@@ -74,7 +74,7 @@ export function compareTogether(purpose: ChoicePurpose, count: number) {
   );
 }
 
-import type { ResponsiveSurfaceProps } from '@pkgs/ui-root-client-ts/responsive-surface';
+import type { ResponsiveSurfaceProps } from '@platform/ui-client/responsive-surface';
 
 export type SurfacePurpose =
   | 'decision'

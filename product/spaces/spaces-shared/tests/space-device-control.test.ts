@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import {
-  RequestSimulationSnapshot,
-  SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
-} from '@pkgs/room-root-shared-ts/builtin';
-import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/builtin';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   assertRoomModuleName,
   type RoomActor,
   type RoomCommand,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import {
+  RequestSimulationSnapshot,
+  SubmitSimulationInput,
+} from '@product/game-simulation-shared/simulation-messages';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { Increment } from '../src/counter';
 import { SelectGame } from '../src/games';
 import { NoteActivity } from '../src/space-activity';

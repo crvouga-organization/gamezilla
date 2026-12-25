@@ -1,4 +1,4 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 
 export type FrameScheduler = {
   readonly request: (callback: (at: number) => void) => number;

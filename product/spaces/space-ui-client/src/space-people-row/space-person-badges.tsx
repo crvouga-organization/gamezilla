@@ -1,4 +1,4 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   CheckIcon,
   CrownIcon,
@@ -9,10 +9,10 @@ import {
   MoonIcon,
   PlayIcon,
   SlidersHorizontalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+} from '@platform/ui-client/icons';
+import { StatusDot } from '@platform/ui-client/status-dot';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Match, Show, Switch } from 'solid-js';

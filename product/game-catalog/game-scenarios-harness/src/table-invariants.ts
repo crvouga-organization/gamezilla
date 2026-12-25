@@ -1,14 +1,14 @@
-import { GameSessionCommitmentsAttr } from '@libs/game-session-shared-ts/game-session-commitments';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type { RoomState } from '@platform/room-shared/types';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { GameSessionCommitmentsAttr } from '@product/game-session-shared/game-session-commitments';
 import {
   GameSessionHandsAttr,
   gameSessionHidden,
-} from '@libs/game-session-shared-ts/game-session-hands';
-import { GameSessionSetupsAttr } from '@libs/game-session-shared-ts/game-session-setup';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-hands';
+import { GameSessionSetupsAttr } from '@product/game-session-shared/game-session-setup';
 import { nextPick } from './draws';
 import type { Attempt, Ply, Table } from './table';
 import { currentGame, deviceOf, seatedSides, WATCHER } from './table';
@@ -272,7 +272,7 @@ function oneOwner(table: Table): void {
   }
 }
 
-const TURNS = 'specs/play/game-turns.feature';
+const TURNS = 'product/play/specs/game-turns.feature';
 
 export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
   tableInvariant({
@@ -349,7 +349,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     id: 'game.finished-games-stay-finished',
     contract:
       'A finished game accepts no further move, its result never changes, and a won position offers no move.',
-    basis: 'specs/play/game-session-completion.feature',
+    basis: 'product/play/specs/game-session-completion.feature',
     evidence: 'the result before and after, or the move still offered',
     check: endedStays,
   }),
@@ -386,7 +386,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'Replaying the first moves of a game gives the position that was on the board after them.',
     basis:
-      'specs/play/game-history.feature: reviewing a move shows the board after that move',
+      'product/play/specs/game-history.feature: reviewing a move shows the board after that move',
     evidence: 'the moves and both positions',
     check: rebuilt,
   }),
@@ -397,7 +397,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'The record of a game shows each accepted move once, with its label, the position before it and the one after it.',
     basis:
-      'libs/game-session-harness-ts/src/game-rules-laws.ts: the moves shown are the accepted actions, labelled as they were played',
+      'product/play/game-session-harness/src/game-rules-laws.ts: the moves shown are the accepted actions, labelled as they were played',
     evidence: 'the first entry that differs from what was played',
     check: recordShowsEveryMove,
   }),
@@ -408,7 +408,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'Asking the rules again about an earlier move of this game gives the same position, turn, label and result, whatever was asked in between.',
     basis:
-      'pkgs/turn-game-shared-ts/src/game-rules.ts: play is a function of the position, the action and the history',
+      'platform/turn-game/turn-game-shared/src/game-rules.ts: play is a function of the position, the action and the history',
     evidence: 'the move and both answers',
     check: sameAnswers,
   }),
@@ -419,7 +419,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'Every position belongs to one registered game: its own rules recognize it and the rules of no other game do.',
     basis:
-      'pkgs/turn-game-shared-ts/src/game-rules.ts: a stored game is found by its position',
+      'platform/turn-game/turn-game-shared/src/game-rules.ts: a stored game is found by its position',
     evidence: 'the position and the game that claims it, or that does not',
     check: oneOwner,
   }),
@@ -430,7 +430,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'What a device shows before the server answers is what the server then decides, and it refuses nothing the server accepts.',
     basis:
-      'libs/game-session-shared-ts/src/game-session-play.ts: the device and the server decide a move with the same rules',
+      'product/play/game-session-shared/src/game-session-play.ts: the device and the server decide a move with the same rules',
     evidence: 'the predicted game and the decided one',
     check: predictionHolds,
   }),
@@ -441,7 +441,7 @@ export const SECRET_INVARIANT = tableInvariant({
   id: 'game.secrets-stay-with-their-owner',
   contract:
     'A hand, a private setup or a secret choice reaches only the person it belongs to.',
-  basis: 'specs/play/secret-choices.feature',
+  basis: 'product/play/specs/secret-choices.feature',
   evidence: 'the reader and what they were sent',
   check: secretsStay,
 });
@@ -462,7 +462,7 @@ export const UNDO_INVARIANT = tableInvariant({
   id: 'game.undo-restores-the-position',
   contract:
     'When everyone agrees to take back the last move, the position, the turn and the move list are those from before it.',
-  basis: 'libs/games-harness-ts/tests/friend-undo.test.ts',
+  basis: 'product/game-catalog/game-plugins-harness/tests/friend-undo.test.ts',
   evidence: 'the position before the move and after taking it back',
   check: (table) => {
     mustAccept(table, ['undo']);

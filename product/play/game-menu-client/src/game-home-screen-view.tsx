@@ -1,17 +1,17 @@
-import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
-import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { CompanionSpeaker } from '@pkgs/game-companion-client-ts/guidance';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { GameCues } from '@platform/turn-game-shared/game-cue';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import type { CompanionSpeaker } from '@product/game-companion-client/guidance';
 import {
   type GameMenuChoice,
   GameMenuScreen,
-} from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { GameHubDeck } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/game-ui-client/game-menu-screen';
+import { GameHubDeck } from '@product/game-ui-client/game-subject';
+import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
+import { GameHowToPlayView } from '@product/how-to-play-client/tour';
+import { Handles } from '@product/test-ids-shared/handles';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { GameMenuPlace } from './game-menu-places';

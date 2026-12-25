@@ -7,19 +7,19 @@ import {
   sha256BytesHex,
   treeDigestHex,
   treeDigestOfBytes,
-} from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
+} from '@platform/sync-engine-results-shared/blob-bytes';
 import {
   blobField,
   collectBlobRefs,
   isBlobRef,
-} from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+} from '@platform/sync-engine-results-shared/blob-ref';
 import {
   BLOB_CHUNK_BYTES,
   chunkCountOf,
   chunkLengthOf,
   MAX_BLOB_BYTES,
   MAX_BLOB_CHUNKS,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-wire';
 
 const ref = {
   id: 'blob-1',

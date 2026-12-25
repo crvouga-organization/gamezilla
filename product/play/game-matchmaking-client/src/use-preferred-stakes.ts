@@ -1,10 +1,10 @@
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceChoices } from '@platform/kv-client/device-choices';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import {
   PLAY_STAKES,
   type PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@product/game-matchmaking-shared/match-choice';
 import type { Accessor } from 'solid-js';
 import type { MultiplayerRatingView } from './multiplayer-ratings';
 import type { MultiplayerData } from './use-multiplayer-data';

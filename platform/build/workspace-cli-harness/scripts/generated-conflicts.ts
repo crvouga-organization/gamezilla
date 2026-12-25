@@ -5,7 +5,7 @@ export type GeneratedRule = {
   readonly rebuild: readonly string[] | null;
 };
 
-const LOCALES = 'libs/app-root-shared-ts/locales/';
+const LOCALES = 'product/app-shell/app-root-shared/locales/';
 
 export const GENERATED_RULES: readonly GeneratedRule[] = [
   {

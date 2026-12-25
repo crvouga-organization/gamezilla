@@ -3,10 +3,10 @@ import {
   configureBoard,
   openBoard,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { dragPiece } from '@pkgs/chess-board-root-harness-ts/interaction-actions';
-import { readInteraction } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { INITIAL } from '@pkgs/chess-board-root-harness-ts/positions';
+} from '@product/chess-board-harness/chess-board';
+import { dragPiece } from '@product/chess-board-harness/interaction-actions';
+import { readInteraction } from '@product/chess-board-harness/interaction-reads';
+import { INITIAL } from '@product/chess-board-harness/positions';
 
 const ITALIAN =
   'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';

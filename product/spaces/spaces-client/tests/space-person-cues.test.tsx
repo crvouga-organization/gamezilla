@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  FeedbackRecorder,
+  type UiCue,
+} from '@platform/ui-semantic-client/testing';
 import {
   DEPARTURE_SETTLE_MS,
   useSpacePersonCues,
   watchPeople,
-} from '@libs/spaces-client-ts/use-space-person-cues';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  FeedbackRecorder,
-  type UiCue,
-} from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/use-space-person-cues';
 
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

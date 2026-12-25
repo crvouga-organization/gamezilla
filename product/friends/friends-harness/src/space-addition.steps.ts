@@ -1,27 +1,27 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
 import {
   nameEveryoneSeesOf,
   profileIdOf,
-} from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/profile-harness/profile-ui-reads';
 import {
   joinViaLink,
   openSpaceLink,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   addPersonToSpace,
   openSpacePersonPicker,
-} from '@libs/spaces-harness-ts/space-addition-actions';
+} from '@product/spaces-harness/space-addition-actions';
 import {
   additionShown,
   addPersonOffered,
   knownPersonOffered,
-} from '@libs/spaces-harness-ts/space-addition-reads';
+} from '@product/spaces-harness/space-addition-reads';
 import {
   closeSpaceShare,
   openSpaceShare,
-} from '@libs/spaces-harness-ts/space-removal-actions';
+} from '@product/spaces-harness/space-removal-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { rememberedSpaceLink } from './spaces.steps';
 
 async function add(

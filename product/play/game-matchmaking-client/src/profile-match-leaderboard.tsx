@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type MatchSpeedFilter,
   matchLeaderboard,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { AccountAutomationBadge } from '@libs/profile-client-ts/account-automation-badge';
-import { useProfileColumn } from '@libs/profile-client-ts/use-profile-column';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { useDecisionRead } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { AccountAutomationBadge } from '@product/profile-client/account-automation-badge';
+import { useProfileColumn } from '@product/profile-client/use-profile-column';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
 import {

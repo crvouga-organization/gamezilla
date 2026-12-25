@@ -1,7 +1,7 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
-import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
-import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import { GameActivity } from '@product/game-ui-client/game-activity';
+import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerStage } from './use-multiplayer-stage';
 

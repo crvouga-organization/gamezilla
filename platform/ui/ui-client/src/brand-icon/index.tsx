@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { IconSizeToken } from '@pkgs/ui-root-shared-ts/token-names';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { IconSizeToken } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 import { dynamicComponent } from 'solid-js';

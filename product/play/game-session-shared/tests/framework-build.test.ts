@@ -7,14 +7,14 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, relative } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceOwner,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import type { BunPlugin } from 'bun';
 import * as z from 'zod';
 import { isolatedFrameworkProof } from './isolated-framework';
@@ -103,7 +103,12 @@ test('the framework builds and executes with zero production games available', a
 
 test('the isolated builder detects a concrete game hidden behind an entrypoint', async () => {
   const built = await Bun.build({
-    entrypoints: [join(ROOT, 'libs/games-shared-ts/src/game-plugins.ts')],
+    entrypoints: [
+      join(
+        ROOT,
+        'product/game-catalog/game-plugins-shared/src/game-plugins.ts'
+      ),
+    ],
     target: 'bun',
     throw: false,
     plugins: [withoutProductionGames()],

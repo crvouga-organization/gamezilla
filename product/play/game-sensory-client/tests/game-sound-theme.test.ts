@@ -1,9 +1,14 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createGatedHaptics,
   createRecordingHaptics,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
+import { isSoundId } from '@platform/sounds-shared/sounds.generated';
+import {
+  GAME_AMBIENCE_THEMES,
+  GAME_CUES,
+} from '@platform/turn-game-shared/game-cue';
 import {
   createArbitratedGameCuePort,
   createGameCuePort,
@@ -11,12 +16,7 @@ import {
   GAME_CUE_COOLDOWN_MS,
   GAME_CUE_HAPTICS,
   GAME_CUE_SOUNDS,
-} from '@pkgs/game-sensory-client-ts/testing';
-import { isSoundId } from '@pkgs/sounds-shared-ts/sounds.generated';
-import {
-  GAME_AMBIENCE_THEMES,
-  GAME_CUES,
-} from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/game-sensory-client/testing';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 test('every game cue has a valid generated sound family or intentional null silence', () => {

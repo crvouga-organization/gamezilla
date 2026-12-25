@@ -1,9 +1,5 @@
 import { expect } from 'bun:test';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { backToTabs, openAccount } from '@libs/harness-ts/shell-actions';
-import { grantOperatorPermissions } from '@libs/observatory-actions-harness-ts/operator-access-actions';
+import { grantOperatorPermissions } from '@product/observatory-actions-harness/operator-access-actions';
 import {
   emailOf,
   openPersonApp,
@@ -12,9 +8,16 @@ import {
   watchedScreen,
   watchLive,
   watchPageText,
-} from '@libs/observatory-actions-harness-ts/user-observatory-actions';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { searchUsername } from '@libs/search-harness-ts/search-actions';
+} from '@product/observatory-actions-harness/user-observatory-actions';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { searchUsername } from '@product/search-harness/search-actions';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  backToTabs,
+  openAccount,
+} from '@product/test-world-harness/shell-actions';
 
 const SECOND_MS = 1_000;
 const SEARCHED = 'observatory:searched-for';

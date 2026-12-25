@@ -1,8 +1,8 @@
-import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import type { JSX } from '@solidjs/web';
 import type { WordTilesDraft } from './word-tiles-draft';
 

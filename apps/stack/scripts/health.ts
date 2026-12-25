@@ -3,12 +3,12 @@
 
 import { spawn } from 'node:child_process';
 import { relative } from 'node:path';
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { exportSecretsMapLive } from '@product/infra-secrets-server/secrets-io';
+import { isProductionEnv } from '@product/infra-shared/env-file';
+import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
 import type { Environment, HealthLanes } from './health-hosts';
 import { ENVIRONMENT_NEEDS, healthLanes, hostSkips } from './health-hosts';
 import {

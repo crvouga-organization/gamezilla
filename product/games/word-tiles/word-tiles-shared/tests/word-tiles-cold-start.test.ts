@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
-import { wordTilesGameShared } from '@libs/word-tiles-shared-ts/word-tiles-game';
-import * as lexicons from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import { present } from '@platform/assert-shared/present';
+import { wordTilesGameShared } from '@product/word-tiles-shared/word-tiles-game';
+import * as lexicons from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   encodePuzzle,
   readPuzzle,
-} from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/word-tiles-shared/word-tiles-puzzle';
 
 const content = present(wordTilesGameShared.puzzleContent, 'puzzle content');
 const opening = present(content.starterPacks?.[0]?.puzzles[0], 'opening relay');

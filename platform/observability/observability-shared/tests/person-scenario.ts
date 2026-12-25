@@ -1,6 +1,6 @@
-import type { ResolvedIdentity } from '@pkgs/observability-root-shared-ts/identity-resolver';
-import { normalizePersonName } from '@pkgs/observability-root-shared-ts/person-name';
-import type { PersonDirectory } from '@pkgs/observability-root-shared-ts/person-trouble';
+import type { ResolvedIdentity } from '@platform/observability-shared/identity-resolver';
+import { normalizePersonName } from '@platform/observability-shared/person-name';
+import type { PersonDirectory } from '@platform/observability-shared/person-trouble';
 import type { FixtureSpan } from './trace-fixtures';
 
 export const NOW_MS = Date.parse('2026-10-21T03:00:00.000Z');

@@ -1,8 +1,8 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { sameCuesEveryMove } from '@libs/game-session-harness-ts/harness-game';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { TurnGameCapabilities } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { sameCuesEveryMove } from '@product/game-session-harness/harness-game';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { countRules } from './count-rules';
 import { probeAutomation, probePresentation } from './probe-parts';
 

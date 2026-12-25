@@ -1,9 +1,9 @@
 import {
   alloyStubFileName,
   alloyStubSource,
-} from '@pkgs/alloy-shared-ts/stubs';
-import { dmnStubFileName, dmnStubSource } from '@pkgs/dmn-shared-ts/stubs';
-import { sloStubFileName, sloStubSource } from '@pkgs/openslo-shared-ts/stubs';
+} from '@platform/alloy-shared/stubs';
+import { dmnStubFileName, dmnStubSource } from '@platform/dmn-shared/stubs';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
 
 type VerifyStubInput = {
   readonly packageName: string;
@@ -31,7 +31,7 @@ export const VERIFY_KINDS: readonly VerifyKind[] = [
   {
     suffix: '.dmn',
     dir: 'dmn',
-    bridge: '@pkgs/dmn-server-ts/bun-test',
+    bridge: '@platform/dmn-server/bun-test',
     what: `DMN decision tables needs ${entryHint('dmn', 'table')}`,
     fileName: dmnStubFileName,
     source: dmnStubSource,
@@ -39,7 +39,7 @@ export const VERIFY_KINDS: readonly VerifyKind[] = [
   {
     suffix: '.als',
     dir: 'alloy',
-    bridge: '@pkgs/alloy-server-ts/bun-test',
+    bridge: '@platform/alloy-server/bun-test',
     what: `Alloy structures needs ${entryHint('alloy', 'structure')}`,
     fileName: alloyStubFileName,
     source: alloyStubSource,
@@ -47,7 +47,7 @@ export const VERIFY_KINDS: readonly VerifyKind[] = [
   {
     suffix: '.openslo.yaml',
     dir: 'openslo',
-    bridge: '@pkgs/openslo-server-ts/bun-test',
+    bridge: '@platform/openslo-server/bun-test',
     what: `OpenSLO objectives needs ${entryHint('openslo', 'objective file')}`,
     fileName: sloStubFileName,
     source: sloStubSource,

@@ -2,8 +2,8 @@ import {
   CONFORMANCE_KINDS,
   FAIL_STATES,
   REQUIREMENTS,
-} from '@pkgs/conformance-shared-ts/manifest';
-import { isRecord } from '@pkgs/conformance-shared-ts/records';
+} from '@platform/conformance-shared/manifest';
+import { isRecord } from '@platform/conformance-shared/records';
 
 export type ManifestObject = Record<string, unknown>;
 

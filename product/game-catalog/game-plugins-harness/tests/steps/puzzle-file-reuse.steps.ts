@@ -1,15 +1,15 @@
 import { expect } from 'bun:test';
-import { savePuzzleFileInAnotherEnvironment } from '@libs/game-session-harness-ts/puzzle-import-environments';
-import { openLoaderPlace } from '@libs/game-session-harness-ts/puzzle-loader-places';
+import { savePuzzleFileInAnotherEnvironment } from '@product/game-session-harness/puzzle-import-environments';
+import { openLoaderPlace } from '@product/game-session-harness/puzzle-loader-places';
 import {
   inspectPuzzleSource,
   noSavedPuzzleFile,
   readPuzzleSource,
   savePuzzleFile,
   seedSavedPuzzleFile,
-} from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-source-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given('no puzzle file has been saved', (w) => w.s.apply(noSavedPuzzleFile));
 Given('the team has saved a puzzle file', (w) =>

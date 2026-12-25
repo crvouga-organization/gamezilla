@@ -4,16 +4,16 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
-        "@libs/moderation-shared-ts#src",
-        "@libs/sub-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/attribute-shared-ts#src",
-        "@pkgs/db-schema-root-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/app-module-shared#src",
+        "@product/auth-shared#src",
+        "@product/moderation-shared#src"
       ]
     }
   }

@@ -1,10 +1,10 @@
+import type { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import {
   playOutcome,
   sliceCurrentPlay,
-} from '@libs/game-puzzle-shared-ts/derive';
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import type { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/game-puzzle-shared/derive';
+import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
+import { lineActions } from '@product/game-puzzle-shared/step';
 
 export type AcceptedMove = { readonly solveIdx: number; readonly uci: string };
 

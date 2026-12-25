@@ -6,12 +6,12 @@ import {
   readProbe,
   selectSquare,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { dragPiece } from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/chess-board';
+import { dragPiece } from '@product/chess-board-harness/interaction-actions';
 import {
   readCompletedFeedback,
   readMovePayloads,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 import { Chess, SQUARES } from 'chess.js';
 import { NO_EFFECT_CASES } from './move-emission-contract-fixtures';
 import { paintedPieces } from './move-emission-oracle';

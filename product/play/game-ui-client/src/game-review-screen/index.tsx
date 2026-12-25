@@ -1,11 +1,11 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   EmbeddedScreen,
   type EmbeddedScreenProps,
-} from '@pkgs/ui-root-client-ts/embedded-screen';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-client/embedded-screen';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BoardFit, type BoardFitProps } from '../board-fit/index';

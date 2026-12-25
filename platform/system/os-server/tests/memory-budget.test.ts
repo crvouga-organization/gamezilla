@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   cgroupMemoryLimit,
   memoryBudget,
-} from '@pkgs/os-server-ts/memory-budget';
+} from '@platform/os-server/memory-budget';
 import { AGENT_FILES, GIB, probe, SCOPE } from './memory-probe-fixture';
 
 test('the tightest memory.high or memory.max up the cgroup tree wins', () => {

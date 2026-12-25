@@ -1,12 +1,12 @@
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import { decodeQuoridor } from '@libs/quoridor-shared-ts/quoridor';
 import type {
   DealtHandsRules,
   GameRules,
   PlayedPosition,
   PrivateSetupRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import { decodeQuoridor } from '@product/quoridor-shared/quoridor';
 
 export type Fault = (rules: GameRules) => GameRules;
 type Correct = (played: PlayedPosition, before: string) => PlayedPosition;

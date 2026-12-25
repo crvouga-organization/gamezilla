@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { gameRecord } from '@libs/game-matchmaking-client-ts/game-record';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchRoomGameSchema } from '@libs/game-matchmaking-shared-ts/match-room';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { gameRecord } from '@product/game-matchmaking-client/game-record';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { matchRoomGameSchema } from '@product/game-matchmaking-shared/match-room';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   leaderboardOf,
   MATCHED_GAMES,

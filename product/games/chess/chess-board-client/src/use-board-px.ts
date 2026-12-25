@@ -1,7 +1,7 @@
 import {
   observeElementResize,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
+} from '@platform/ui-client/observe-element-resize';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';

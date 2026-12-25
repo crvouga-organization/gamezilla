@@ -1,9 +1,9 @@
 import {
   type ContentJourneyDevice,
   leaveContentStage,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { openJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { refusePositionSave } from '@libs/game-puzzle-harness-ts/refuse-position-save';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { openJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
+import { refusePositionSave } from '@product/game-puzzle-harness/refuse-position-save';
 
 export async function refuseStepSave(
   db: Parameters<typeof refusePositionSave>[0],

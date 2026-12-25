@@ -1,16 +1,16 @@
-import {
-  firstTold,
-  pieceName,
-  purposeOf,
-} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type CompanionMood,
   isRegretted,
   type MoveGrade,
-} from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@platform/turn-game-shared/game-companion';
+import type { ChessVerdict } from '@product/chess-companion-shared/game-review';
+import {
+  firstTold,
+  pieceName,
+  purposeOf,
+} from '@product/chess-study-client/chess-move-words';
 import { type Lines, Phrasebook } from './chess-companion-names';
 import { faultTold, gainTold, ideaTold } from './chess-move-lines';
 import { openingIdea } from './chess-opening-lines';

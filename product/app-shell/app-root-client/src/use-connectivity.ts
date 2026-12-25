@@ -1,5 +1,5 @@
-import type { NetworkState } from '@pkgs/device-shared-ts/network-state';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { NetworkState } from '@platform/device-shared/network-state';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 import { useNetworkStatePort } from './device-ports-context';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { initialHarnessPosition } from '@libs/game-session-harness-ts/simulation-fixtures';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { initialHarnessPosition } from '@product/game-session-harness/simulation-fixtures';
 import opening from './fixtures/seeded-simulation-opening.json';
 import { present } from './present-value';
 

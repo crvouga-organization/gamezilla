@@ -2,11 +2,11 @@ import { expect } from 'bun:test';
 import {
   RESULT_SOUNDS,
   readGameSoundsHeard,
-} from '@libs/game-session-harness-ts/game-cues-heard';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/game-cues-heard';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { readSoundsOn } from '@product/test-world-harness/sounds-preference';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 
 const SETTLE_MS = 5_000;

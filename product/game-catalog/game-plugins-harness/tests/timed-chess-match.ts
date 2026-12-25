@@ -3,10 +3,10 @@ import {
   bothBoards,
   move,
   resignedBySecond,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from './present-value';
 import { pairedAt, victoryMoveAt } from './steps/matched-game';
 
@@ -15,7 +15,7 @@ function blitz(s: OpenHarness, testId: string): HarnessWorld {
     s,
     memo: new Map(),
     ctx: {
-      packageName: '@libs/games-harness-ts',
+      packageName: '@product/game-plugins-harness',
       featureUri: testId,
       featureName: 'Matched game history',
       scenarioName: 'Review a rated Chess game',

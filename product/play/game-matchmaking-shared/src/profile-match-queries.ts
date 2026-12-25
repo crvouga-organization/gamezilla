@@ -1,4 +1,4 @@
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import * as z from 'zod';
 import { MULTIPLAYER_SPEEDS } from './time-control';
 

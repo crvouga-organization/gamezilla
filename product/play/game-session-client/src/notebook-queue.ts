@@ -1,4 +1,4 @@
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import type { Kv } from '@platform/kv-shared/interface';
 import { readVariations, type SavedVariation } from './analysis-notebook';
 
 type DueGame = { id: string; due: number; count: number };

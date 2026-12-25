@@ -1,21 +1,21 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
 import {
   preloadSpacesList,
   SpacesLobbyView,
-} from '@libs/spaces-client-ts/spaces-lobby-view';
+} from '@product/spaces-client/spaces-lobby-view';
 import {
   ARCHIVED_SPACES,
   HOSTED_SPACE,
   STOPPED_SPACES,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { StoppedSpacesView } from '@libs/spaces-client-ts/stopped-spaces-section';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { StoppedSpacesView } from '@product/spaces-client/stopped-spaces-section';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 

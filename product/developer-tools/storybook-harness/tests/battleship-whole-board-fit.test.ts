@@ -1,10 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
-import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import {
   createWholeBoardFit,
   smallestWholeBoard,
   wholeBoardFit,
-} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+} from '@product/game-board-ui-client/battleship-target-layout';
 import { createRoot, flush } from 'solid-js';
 
 function box(width: number, height: number): DOMRect {

@@ -1,33 +1,33 @@
 import { SpanStatusCode } from '@opentelemetry/api';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import type { Clock } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ATTR } from '@platform/observability-shared/attributes';
 import {
   createServiceRecorder,
   type ServiceRecorder,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { ClaimRow } from '@pkgs/outbox-shared-ts/delivery-claim';
+} from '@platform/observability-shared/experience-metrics';
+import { beginSyncMeasurement } from '@platform/observability-shared/metric-contract';
+import { observeSync, withSpan } from '@platform/observability-shared/span';
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { ClaimRow } from '@platform/outbox-shared/delivery-claim';
 import {
   type DrainOutboxDeps,
   drainOutbox,
   kickRememberedPassOns,
   type ObserveDelivery,
-} from '@pkgs/outbox-shared-ts/drain';
-import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
+} from '@platform/outbox-shared/drain';
+import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
 import {
   rememberedOutboxJournal,
   withRememberedOutboxEvents,
-} from '@pkgs/outbox-shared-ts/remembered-events';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/outbox-shared/remembered-events';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { withPostgresTransactionBatching } from '@platform/sql-client-postgres-server/batch-postgres-tx';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   notifyCommittedPass,
   optionalDrainBounds,
@@ -86,7 +86,8 @@ const observeOutboxDelivery: ObserveDelivery = (info, run) =>
       [ATTR.APP_OUTBOX_EVENT_TYPE]: info.eventType,
       [ATTR.APP_OUTBOX_EVENT_ID]: info.eventId,
       [ATTR.APP_OUTBOX_ATTEMPT]: info.attempt,
-      [ATTR.CODE_FILE_PATH]: 'libs/app-root-server-ts/src/outbox-drain.ts',
+      [ATTR.CODE_FILE_PATH]:
+        'product/app-shell/app-root-server/src/outbox-drain.ts',
       [ATTR.CODE_FUNCTION_NAME]: 'observeOutboxDelivery',
     }
   );

@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { readJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
+import { readJsonFile } from '@product/exploratory-testing-harness/json-files';
 import * as z from 'zod';
 import type { DetectionReport, MutantResult } from './detection-report';
 import {

@@ -1,20 +1,20 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { LabeledSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import { assert } from '@platform/assert-shared/singleton';
+import type { LabeledSeries } from '@platform/observability-archive-shared/metric-query';
 import {
   counterIncrease,
   gaugeSeries,
   total,
-} from '@pkgs/observability-archive-shared-ts/metric-query';
+} from '@platform/observability-archive-shared/metric-query';
 import type {
   MetricMatcher,
   TimeWindow,
-} from '@pkgs/observability-archive-shared-ts/metric-selector';
+} from '@platform/observability-archive-shared/metric-selector';
 import {
   selects,
   windowEnding,
-} from '@pkgs/observability-archive-shared-ts/metric-selector';
-import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { parseDuration } from '@pkgs/openslo-shared-ts/window';
+} from '@platform/observability-archive-shared/metric-selector';
+import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
+import { parseDuration } from '@platform/openslo-shared/window';
 import type { RuleQuestion } from './alert-rule';
 import { environmentSelector } from './emitted-metrics';
 import type { SliceCounts } from './indicator-counts';

@@ -1,23 +1,23 @@
 import {
+  defineOutboxPassOn,
+  type OutboxConsumerRegistry,
+} from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import type { RoomGrantsCtx } from '@product/app-module-shared/server';
+import {
   matchIdForSearch,
   rematchIdForGame,
-} from '@libs/game-matchmaking-shared-ts/durable-names';
+} from '@product/game-matchmaking-shared/durable-names';
 import {
   MATCH_ROOM_MODULE,
   MultiplayerGameChanged,
   matchRoomTopic,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { spaceRoomMembershipChanged } from '@libs/spaces-shared-ts/space-withdrawal';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
-import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
-import {
-  defineOutboxPassOn,
-  type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-matchmaking-shared/match-room';
+import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
+import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 
 export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx

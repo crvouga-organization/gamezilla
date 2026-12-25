@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   friendRequestClosedNotifyConsumer,
   friendRequestSentNotifyConsumer,
-} from '@libs/friends-server-ts/friends-outbox-consumers';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { NOTIFICATIONS_TABLES } from '@libs/notifications-shared-ts/tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/friends-server/friends-outbox-consumers';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const STAMP = '2026-10-01T00:00:00.000Z';
 const delayed = {

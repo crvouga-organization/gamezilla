@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { isBook } from '@libs/chess-study-client-ts/study-book';
-import { START, tactics, trace } from '@libs/chess-study-client-ts/study-lines';
-import { COMMENT_LIMIT } from '@libs/chess-study-client-ts/study-notes';
+import { isBook } from '@product/chess-study-client/study-book';
+import { START, tactics, trace } from '@product/chess-study-client/study-lines';
+import { COMMENT_LIMIT } from '@product/chess-study-client/study-notes';
 import {
   exportLine,
   exportVariations,
   importPgn,
   MAX_MOVES,
   PGN_LIMIT,
-} from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-pgn';
 import { moveLabel } from '../src/study-annotation';
 import { branch, compactGame, note } from './study-fixture';
 

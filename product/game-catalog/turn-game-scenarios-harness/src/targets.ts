@@ -1,8 +1,8 @@
-import { TURN_GAMES } from '@libs/game-scenarios-harness-ts/targets';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { gameFamily } from '@pkgs/turn-game-shared-ts/game-rules';
+import { present } from '@platform/assert-shared/present';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { gameFamily } from '@platform/turn-game-shared/game-rules';
+import { TURN_GAMES } from '@product/game-scenarios-harness/targets';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { BATTLESHIP_REFEREE } from './battleship-referee';
 import { CHESS_REFEREE } from './chess-referee';
 import { CONNECT_FOUR_REFEREE } from './connect-four-referee';
@@ -54,23 +54,23 @@ function enrolling<M>(specs: string, referee: Referee<M>): Enrol {
 }
 
 const QUORIDOR_SPECS =
-  'specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature';
+  'product/games/quoridor/specs/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature';
 
 const REFEREES: Readonly<Record<string, Enrol>> = {
   battleship: enrolling(
-    'specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx',
+    'product/games/battleship/specs/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of product/games/battleship/battleship-client/src/battleship-frame.tsx',
     BATTLESHIP_REFEREE
   ),
   chess: enrolling(
-    'specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess',
+    'product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess',
     CHESS_REFEREE
   ),
   'connect-four': enrolling(
-    'specs/connect-four/play-connect-four.feature',
+    'product/games/connect-four/specs/play-connect-four.feature',
     CONNECT_FOUR_REFEREE
   ),
   hearts: enrolling(
-    'specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx',
+    'product/games/hearts/specs/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of product/games/hearts/hearts-client/src/hearts-frame.tsx',
     HEARTS_REFEREE
   ),
   quoridor: (game) =>
@@ -78,7 +78,7 @@ const REFEREES: Readonly<Record<string, Enrol>> = {
       ? enrolling(QUORIDOR_SPECS, TWO_SIDED_QUORIDOR_REFEREE)(game)
       : enrolling(QUORIDOR_SPECS, QUORIDOR_REFEREE)(game),
   'word-tiles': enrolling(
-    'specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature',
+    'product/games/word-tiles/specs/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature',
     WORD_TILES_REFEREE
   ),
 };

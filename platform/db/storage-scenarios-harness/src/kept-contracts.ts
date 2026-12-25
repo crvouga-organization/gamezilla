@@ -1,6 +1,6 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import type { Domain } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type { Domain } from '@platform/deterministic-scenario-shared/taxonomy';
 
 export type Findings<Rule extends string> = {
   readonly broken: Map<Rule, string>;

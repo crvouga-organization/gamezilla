@@ -1,5 +1,5 @@
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 import { prefetchAvatarStyles } from './avatar-style';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { shouldEnterOwnLiveSpace } from '@libs/spaces-shared-ts/reopen-lost-host-session';
+import { shouldEnterOwnLiveSpace } from '@product/spaces-shared/reopen-lost-host-session';
 
 describe('shouldEnterOwnLiveSpace', () => {
   // regression: journey-host-dumped-onto-own-live-space

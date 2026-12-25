@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
-import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
-import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 
 test('profile match runners declare singleStatement to avoid per-query snapshot transactions', () => {
   const runners = profileMatchRunners(createTurnGames([]));

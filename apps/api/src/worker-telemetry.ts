@@ -1,42 +1,42 @@
-import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
-import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   monotonicClock,
   wallClock,
   wallTimers,
-} from '@pkgs/clock-shared-ts/wall';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+} from '@platform/clock-shared/wall';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
-import { createBusinessEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
+} from '@platform/observability-archive-shared/otlp-archive-sink';
+import { createBusinessEventDelivery } from '@platform/observability-server/event-delivery';
 import {
   createAggregateMetricExporter,
   flushMetricsAggregateTarget,
   METRICS_AGGREGATE_NAME,
   METRICS_INGEST_PATH,
   sendMetricsAggregateRequest,
-} from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import { observedWaitUntil } from '@pkgs/observability-root-server-ts/observe-background-work';
+} from '@platform/observability-server/metrics-aggregate-handler';
+import { observedWaitUntil } from '@platform/observability-server/observe-background-work';
 import {
   createWorkerMetrics,
   createWorkerTelemetry,
   extractRequestContext,
-} from '@pkgs/observability-root-server-ts/worker-worker';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-server/worker-worker';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { deploymentTelemetryEnvironment } from '@platform/observability-shared/deployment-environment';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import { OUTBOX_DRAIN_RUNS_METRIC } from '@platform/observability-shared/outbox-metrics';
 import {
   PIPELINE_HEARTBEAT_METRIC,
   pipelineHeartbeatContract,
-} from '@pkgs/observability-root-shared-ts/pipeline-metrics';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+} from '@platform/observability-shared/pipeline-metrics';
+import { withSpan } from '@platform/observability-shared/span';
+import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
+import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
+import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 import { createCoalescedFlush } from './coalesced-flush';
 import { createOnceCell } from './once-cell';
 import {
@@ -469,7 +469,7 @@ export function observeRoomAuthority<T>(work: () => Promise<T>): Promise<T> {
     'room.service.authority',
     work,
     {
-      [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/boot-dependencies.ts',
+      [ATTR.CODE_FILE_PATH]: 'apps/api/src/boot-dependencies.ts',
       [ATTR.CODE_FUNCTION_NAME]: 'hasAuthority',
     },
     { kind: SpanKind.CLIENT }
@@ -494,8 +494,7 @@ export function traceBugReportRequest(
       },
       {
         [ATTR.HTTP_REQUEST_METHOD]: request.method,
-        [ATTR.CODE_FILE_PATH]:
-          'apps/product-api-ts/src/root-bug-report-boot.ts',
+        [ATTR.CODE_FILE_PATH]: 'apps/api/src/root-bug-report-boot.ts',
         [ATTR.CODE_FUNCTION_NAME]: 'countedBugReportSend',
       },
       { kind: SpanKind.SERVER }

@@ -1,6 +1,6 @@
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { OUTBOX_EVENTS_TABLE } from '@pkgs/outbox-shared-ts/tables';
-import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { OUTBOX_EVENTS_TABLE } from '@platform/outbox-shared/tables';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 
 export type OutboxScopeFilter = {
   readonly consumers?: OutboxConsumerRegistry;

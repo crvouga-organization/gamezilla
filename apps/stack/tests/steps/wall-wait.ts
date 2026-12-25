@@ -1,5 +1,5 @@
 // @io-wall-ok clock timers
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 
 export const wallWait = {
   now: () => wallClock.now(),

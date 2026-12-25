@@ -2,7 +2,7 @@ import type {
   MaxWidthToken,
   RadiusToken,
   SurfaceTone,
-} from '@pkgs/ui-root-shared-ts/token-names';
+} from '@platform/ui-shared/token-names';
 import type {
   Align,
   Direction,

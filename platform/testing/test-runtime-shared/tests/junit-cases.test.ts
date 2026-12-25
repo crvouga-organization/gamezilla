@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
+import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 
 test('cases keep their outcome, file and line through nested suites', () => {
   const cases = parseJunit(

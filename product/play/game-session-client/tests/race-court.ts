@@ -1,13 +1,13 @@
+import { present } from '@platform/assert-shared/present';
+import type { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   connectSimulationPresentation,
   type SimulationPresentation,
-} from '@libs/game-session-client-ts/simulation-presentation-session';
+} from '@product/game-session-client/simulation-presentation-session';
 import {
   RequestSimulationSnapshot,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/game-simulation-shared/simulation-messages';
 import { raceGame } from './reference-race-game';
 import { virtualFrames } from './virtual-frames';
 

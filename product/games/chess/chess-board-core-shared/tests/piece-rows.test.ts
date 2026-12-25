@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { inferLastMoveFromPositionDiff } from '@pkgs/chess-board-core-shared-ts/infer-move';
-import type { ChessPieceRow } from '@pkgs/chess-board-core-shared-ts/piece-rows';
-import { createPieceRowsTracker } from '@pkgs/chess-board-core-shared-ts/piece-rows';
-import { positionFromChess } from '@pkgs/chess-board-core-shared-ts/position';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { inferLastMoveFromPositionDiff } from '@product/chess-board-core-shared/infer-move';
+import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
+import { createPieceRowsTracker } from '@product/chess-board-core-shared/piece-rows';
+import { positionFromChess } from '@product/chess-board-core-shared/position';
+import type { Square } from '@product/chess-board-core-shared/types';
 import { Chess } from 'chess.js';
 
 function rowAt(rows: readonly ChessPieceRow[], sq: Square) {

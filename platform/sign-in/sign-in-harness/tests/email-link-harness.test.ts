@@ -1,17 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { AUTH_EMAIL_LINK_THROTTLED_ERROR } from '@pkgs/auth-inhouse-client-ts/email-link-auth-client';
-import {
-  emailAccount,
-  emailLinksMailed,
-  latestEmailLink,
-} from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
-import {
-  accountsOnRecord,
-  awaitingProof,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-inhouse-harness-ts/reads';
-import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
   confirmPendingLink,
   declinePendingLink,
@@ -22,16 +10,25 @@ import {
   signOut,
   stealBearer,
   unlinkProvider,
-} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+} from '@platform/sign-in-harness/sign-in-actions';
+import { mailWorks, setOnline } from '@platform/sign-in-harness/sign-in-events';
+import type { ProviderStepArgs } from '@platform/sign-in-harness/sign-in-people';
+import type { SignInWorld } from '@platform/sign-in-harness/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
+import { AUTH_EMAIL_LINK_THROTTLED_ERROR } from '@platform/sign-in-inhouse-client/email-link-auth-client';
 import {
-  mailWorks,
-  setOnline,
-} from '@pkgs/auth-root-harness-ts/sign-in-events';
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
-import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
-import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+  emailAccount,
+  emailLinksMailed,
+  latestEmailLink,
+} from '@platform/sign-in-inhouse-harness/email-link-reads';
+import {
+  accountsOnRecord,
+  awaitingProof,
+  lastOutcome,
+  signedInUser,
+} from '@platform/sign-in-inhouse-harness/reads';
+import { UNSERVED_EMAIL_DOMAIN } from '@platform/sign-in-inhouse-harness/relying-party';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 const BOOT_TIMEOUT_MS = 30_000;
 const PHONE = 'c0';

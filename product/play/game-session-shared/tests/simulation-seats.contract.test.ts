@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   simulationAbsenceWinner,
   simulationAwaitsAbsence,
-} from '@libs/game-session-shared-ts/simulation-absence';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+} from '@product/game-session-shared/simulation-absence';
 import { arenaGame } from './reference-arena-game';
 import { liveSessionRoom } from './reference-live-session-room';
 import { requestState } from './reference-simulation-room';

@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { Then } from '@libs/harness-ts/define';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Then } from '@product/test-world-harness/define';
 import {
   deciding,
   type HeartsWorld,

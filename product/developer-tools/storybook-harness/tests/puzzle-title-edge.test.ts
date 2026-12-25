@@ -7,7 +7,7 @@ test('the shared sidebar starts at the top edge beside the board', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+      '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
     ),
     'utf8'
   );

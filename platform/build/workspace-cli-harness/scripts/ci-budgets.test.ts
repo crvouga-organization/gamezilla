@@ -32,7 +32,7 @@ function requiredCheckContext(text: string): string {
 function requiredCheckContexts(): string[] {
   const directory = join(
     ROOT,
-    'libs/infra-shared-ts/tofu/modules/repository/required-checks'
+    'product/infrastructure/infra-shared/tofu/modules/repository/required-checks'
   );
   return readdirSync(directory)
     .map((file) =>

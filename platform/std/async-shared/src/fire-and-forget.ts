@@ -1,4 +1,4 @@
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 
 export type FireAndForgetOptions = {
   readonly now: () => number;

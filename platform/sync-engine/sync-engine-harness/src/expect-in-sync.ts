@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Run } from '@platform/test-runtime-shared/run-types';
 import { recoverAll } from './regression-actions';
 import type { SyncHarness } from './scenario-system';
 import { inSync } from './sync-observations';

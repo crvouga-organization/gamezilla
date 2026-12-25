@@ -1,4 +1,4 @@
-import type { DistanceFormula } from '@pkgs/matchmaking-root-shared-ts/types';
+import type { DistanceFormula } from '@platform/matchmaking-shared/types';
 import {
   ModeAttr,
   NameAttr,

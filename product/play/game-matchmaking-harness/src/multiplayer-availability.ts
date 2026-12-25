@@ -1,10 +1,10 @@
-import { clockLeftMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import type { ClockSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
-import { enqueueMultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { clockLeftMs } from '@product/game-matchmaking-shared/multiplayer-clock';
+import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+import { enqueueMultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 import { multiplayerView } from './multiplayer-reads';
 import { runScheduledSweep } from './multiplayer-time';

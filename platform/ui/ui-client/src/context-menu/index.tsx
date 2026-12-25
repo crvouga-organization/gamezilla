@@ -1,4 +1,4 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, flush, Show } from 'solid-js';
 import { CommandPaletteKbd } from '../command-palette-kbd/index';

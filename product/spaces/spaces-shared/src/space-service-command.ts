@@ -1,20 +1,20 @@
 import {
-  isSpaceDeviceRoster,
-  spaceDevicePresenceEvents,
-  spaceDeviceRosterChanges,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+} from '@platform/message-shared/message';
+import { createMessageRouter } from '@platform/message-shared/router';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import type {
   HandleResult,
   RoomActor,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import {
+  isSpaceDeviceRoster,
+  spaceDevicePresenceEvents,
+  spaceDeviceRosterChanges,
+} from '@product/spaces-device-shared/space-device-state';
 import type { GameCommandContext } from './game';
 import { MemberLeft, SpaceEnded } from './space-log-messages';
 import {

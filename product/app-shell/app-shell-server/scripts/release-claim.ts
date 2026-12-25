@@ -2,8 +2,8 @@
 // @api-wall-ok
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { claimReleaseData } from '@libs/runtime-server-ts/migrate';
-import { parseSequence } from '@libs/runtime-server-ts/release-order';
+import { claimReleaseData } from '@product/app-shell-server/migrate';
+import { parseSequence } from '@product/app-shell-server/release-order';
 
 const cacheDir = join(import.meta.dirname, '../.cache');
 const sequence = parseSequence(process.env['GITHUB_RUN_NUMBER']);

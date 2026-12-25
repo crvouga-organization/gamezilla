@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { ownAccountPrivacy } from '@libs/account-privacy-shared-ts/account-privacy-query';
-import { deletionReceipts } from '@libs/account-privacy-shared-ts/deletion-receipts-query';
-import { ACCOUNT_PRIVACY_TABLES } from '@libs/account-privacy-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import {
   attachRequestReadScope,
   requestReadSharing,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { ownAccountPrivacy } from '@product/account-privacy-shared/account-privacy-query';
+import { deletionReceipts } from '@product/account-privacy-shared/deletion-receipts-query';
+import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
 
 const STAMP = '2026-12-18T00:00:00.000Z';
 

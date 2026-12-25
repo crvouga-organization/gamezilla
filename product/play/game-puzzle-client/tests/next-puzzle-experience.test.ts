@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
-  createPuzzleReadinessTiming,
-  timeNextPuzzle,
-} from '@libs/game-puzzle-client-ts/puzzle-readiness-timing';
-import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
+import {
+  createPuzzleReadinessTiming,
+  timeNextPuzzle,
+} from '@product/game-puzzle-client/puzzle-readiness-timing';
 
 const releases: (() => void)[] = [];
 afterEach(() => {

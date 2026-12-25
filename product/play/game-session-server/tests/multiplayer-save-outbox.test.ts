@@ -1,31 +1,28 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
   DISMISS_RESULT_NOTICE_ACTION,
   MULTIPLAYER_NOTICE_NAMESPACE,
   MULTIPLAYER_RESULT_NOTICE,
   MULTIPLAYER_TURN_NOTICE,
   MultiplayerNoticesDue,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
+} from '@product/game-matchmaking-shared/multiplayer-notices';
 import {
   createMultiplayerNoticesConsumer,
   registerMultiplayerNoticeActions,
-} from '@libs/game-session-server-ts/multiplayer-notices-consumer';
-import { registerMatchRoomConsumers } from '@libs/game-session-server-ts/multiplayer-room-server';
-import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
-import { dispatchNotificationAction } from '@libs/notifications-server-ts/action-registry';
-import { rowToNotification } from '@libs/notifications-shared-ts/row-mapper';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import {
-  createTurnGames,
-  type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-server/multiplayer-notices-consumer';
+import { registerMatchRoomConsumers } from '@product/game-session-server/multiplayer-room-server';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { dispatchNotificationAction } from '@product/notifications-server/action-registry';
+import { rowToNotification } from '@product/notifications-shared/row-mapper';
 
 const stubRules: GameRules = {
   id: 'stub-turn',

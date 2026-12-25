@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
 import { cleanup } from '@solidjs/testing-library';
 import { Letters } from '../src/game-tile/puzzle-art';
 

@@ -1,5 +1,5 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Clock } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
 
 import type { RoomEffect } from './types';
 

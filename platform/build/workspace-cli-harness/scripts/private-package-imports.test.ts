@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   privatePackageImports,
   type WorkspaceExports,
@@ -95,30 +95,30 @@ test('deployment reaches the worker operation through its package export', () =>
   const check = (text: string) =>
     privatePackageImports({
       owner: fixtureOwner,
-      dir: 'apps/product-ts',
+      dir: 'apps/stack',
       files: [{ path: 'scripts/deploy.ts', text }],
       workspace: new Map([
         [
-          '@libs/infra-server-ts',
+          '@product/infra-server',
           { exports: { './worker-deploy': './scripts/worker-deploy.ts' } },
         ],
       ]),
     });
   expect(
     check(
-      `import { deployWorker } from '${posix.relative('apps/product-ts/scripts', 'libs/infra-server-ts/scripts/worker-deploy')}';`
+      `import { deployWorker } from '${posix.relative('apps/stack/scripts', 'product/infrastructure/infra-server/scripts/worker-deploy')}';`
     )
   ).toHaveLength(1);
   expect(
-    check("import { deployWorker } from '@libs/infra-server-ts/worker-deploy';")
+    check("import { deployWorker } from '@product/infra-server/worker-deploy';")
   ).toEqual([]);
 });
 
 test.each([
-  ['apps/product-ts', 'deployment'],
-  ['libs/infra-server-ts', 'infrastructure'],
-  ['pkgs/ui-catalog-client-ts', 'catalog'],
-  ['pkgs/ui-devtools-client-ts', 'devtools'],
+  ['apps/stack', 'deployment'],
+  ['product/infrastructure/infra-server', 'infrastructure'],
+  ['platform/ui/ui-catalog-client', 'catalog'],
+  ['platform/ui/ui-devtools-client', 'devtools'],
 ])('former private imports in %s are rejected', (consumer, edges) => {
   const fixture = posix.join(
     import.meta.dir,

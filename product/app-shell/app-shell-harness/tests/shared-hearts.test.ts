@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { dealFrom, twoOfClubsSeat } from '@libs/hearts-shared-ts/hearts-hidden';
+import { dealFrom, twoOfClubsSeat } from '@product/hearts-shared/hearts-hidden';
 import {
   encodeHearts,
   type HeartsPosition,
   initialHearts,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   computeDealScores,
   legalCards,
   lowestSeats,
   seatToPlay,
-} from '@libs/hearts-shared-ts/hearts-tricks';
+} from '@product/hearts-shared/hearts-tricks';
 import { sharedLine } from '../src/shared-hearts';
 
 function deal(seed: number) {

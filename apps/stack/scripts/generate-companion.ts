@@ -1,12 +1,13 @@
 // @io-wall-ok environment network process
-import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+
+import { wallClock } from '@platform/clock-shared/wall';
+import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
 import {
   type CompanionAudioNormalizer,
   generateCompanion,
-} from '@pkgs/tts-elevenlabs-server-ts/generate-companion';
-import { normalizeCompanionSpeech } from '@pkgs/tts-elevenlabs-server-ts/normalize-speech';
+} from '@product/companion-audio-server/generate-companion';
+import { normalizeCompanionSpeech } from '@product/companion-audio-server/normalize-speech';
+import { appObjectStoreRootPrefix } from '@product/infra-storage-shared/scope';
 import { ensureFfmpeg } from '../src/ensure-ffmpeg';
 
 function required(name: string): string {

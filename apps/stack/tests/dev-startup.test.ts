@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openingThemeIssues } from '@pkgs/ui-root-shared-ts/testing';
-import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import { openingThemeIssues } from '@platform/ui-shared/testing';
+import { openingDocument } from '@product/app-shell-vite-server/design-system-plugins';
 
 const repoRoot = join(import.meta.dirname, '../../..');
 
@@ -11,13 +11,9 @@ function source(path: string): string {
 }
 
 function declaresAppearanceBeforeStartup(): void {
-  for (const app of ['product-client-ts', 'product-ts', 'harness-ts']) {
+  for (const app of ['client', 'stack', 'developer-console']) {
     const subject =
-      app === 'product-client-ts'
-        ? 'application'
-        : app === 'product-ts'
-          ? 'site'
-          : 'harness';
+      app === 'client' ? 'application' : app === 'stack' ? 'site' : 'harness';
     const html = openingDocument(repoRoot, subject).template(
       source(`apps/${app}/index.html`)
     );
@@ -33,10 +29,10 @@ function declaresAppearanceBeforeStartup(): void {
 }
 
 function paintsImmediatelyWhileVitePrepares(): void {
-  for (const app of ['product-client-ts', 'product-ts']) {
+  for (const app of ['client', 'stack']) {
     const html = openingDocument(
       repoRoot,
-      app === 'product-client-ts' ? 'application' : 'site'
+      app === 'client' ? 'application' : 'site'
     ).render(source(`apps/${app}/index.html`));
     expect(html).toContain('data-startup-shell');
     expect(html).toContain('startup-shell-logo');
@@ -48,17 +44,19 @@ function paintsImmediatelyWhileVitePrepares(): void {
 }
 
 function keepsHarnessAndLucideBarrelOffBootGraph(): void {
-  const main = source('apps/product-ts/src/main.tsx');
-  const icons = source('pkgs/ui-root-client-ts/src/icons.ts');
+  const main = source('apps/stack/src/main.tsx');
+  const icons = source('platform/ui/ui-client/src/icons.ts');
 
   expect(main).not.toMatch(/['"][^'"\n]*harness[^'"\n]*['"]/);
   expect(icons).not.toMatch(/from ['"]lucide['"]/);
 }
 
 function keepsAllDialectAndIncubatingBarrelsOffBootPath(): void {
-  const classify = source('pkgs/sync-engine-shared-ts/src/classify.ts');
+  const classify = source(
+    'platform/sync-engine/sync-engine-shared/src/classify.ts'
+  );
   const attributes = source(
-    'pkgs/observability-root-shared-ts/src/attributes.ts'
+    'platform/observability/observability-shared/src/attributes.ts'
   );
 
   expect(classify).toContain("from 'node-sql-parser/build/postgresql'");
@@ -67,14 +65,14 @@ function keepsAllDialectAndIncubatingBarrelsOffBootPath(): void {
 }
 
 function usesBrowserBufferPackage(): void {
-  const polyfill = source('pkgs/polyfill-shared-ts/src/buffer.ts');
+  const polyfill = source('platform/std/polyfill-shared/src/buffer.ts');
 
   expect(polyfill).toContain("from 'buffer/index.js'");
   expect(polyfill).not.toMatch(/from ['"]buffer['"]/);
 }
 
 function prewarmsExpensiveFirstLoadTransforms(): void {
-  for (const app of ['product-client-ts', 'product-ts']) {
+  for (const app of ['client', 'stack']) {
     const config = source(`apps/${app}/vite.config.mts`);
     expect(config).toContain('warmup:');
     expect(config).toContain('...designSystem.warmup');
@@ -83,11 +81,11 @@ function prewarmsExpensiveFirstLoadTransforms(): void {
 }
 
 function usesWorkspaceWatcherPolicy(): void {
-  for (const app of ['product-client-ts', 'product-ts']) {
+  for (const app of ['client', 'stack']) {
     const config = source(`apps/${app}/vite.config.mts`);
     expect(config).toContain('watch: workspaceWatchOptions()');
   }
-  expect(source('apps/product-ts/vite.config.mts')).toContain(
+  expect(source('apps/stack/vite.config.mts')).toContain(
     'hmr: false, watch: null'
   );
 }
@@ -110,9 +108,9 @@ describe('development client startup', () => {
   );
 
   test.each([
-    'libs/app-root-shared-ts/src/test-mutations.ts',
-    'libs/app-root-shared-ts/src/test-local-sql.ts',
-    'libs/app-root-client-ts/src/test-device-ports.ts',
+    'product/app-shell/app-root-shared/src/test-mutations.ts',
+    'product/app-shell/app-root-shared/src/test-local-sql.ts',
+    'product/app-shell/app-root-client/src/test-device-ports.ts',
   ])('uses a build-time flag for the test hook in %s', (path) => {
     expect(source(path)).toContain("import.meta.env.VITE_TEST_HOOKS !== '1'");
   });

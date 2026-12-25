@@ -1,7 +1,7 @@
-import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
-import { createAccountPrivacyServer } from '@libs/account-privacy-server-ts/sub-server';
-import { ACCOUNT_PRIVACY_SUB } from '@libs/account-privacy-shared-ts/sub';
-import type { HarnessSlice } from '@libs/harness-ts/slices';
+import { ACCOUNT_PRIVACY_CLIENT } from '@product/account-privacy-client/sub-client';
+import { createAccountPrivacyServer } from '@product/account-privacy-server/sub-server';
+import { ACCOUNT_PRIVACY_SUB } from '@product/account-privacy-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   askForExport,
   cancelDeletion,

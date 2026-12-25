@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Button } from '@platform/ui-client/button';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';

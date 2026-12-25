@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   assertProperty,
   propertyNumRuns,
-} from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { useBrowserExample } from './browser-fixture';
 import type { BoardGeometry } from './geometry-read';

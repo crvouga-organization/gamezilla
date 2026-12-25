@@ -1,6 +1,6 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
-import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
-import { collectTabbable } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+import { componentId } from '@platform/ui-shared/component-id';
+import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
+import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { PopoverContent, Popover as SdkPopover } from '@ui-sdk/solid/popover';
 import {

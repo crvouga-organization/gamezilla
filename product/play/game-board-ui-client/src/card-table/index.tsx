@@ -1,19 +1,19 @@
-import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
-import {
-  deck,
-  suits as deckSuits,
-  type PlayingSuit,
-} from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Button } from '@platform/ui-client/button';
 import {
   emitCue,
   type UiCueChoice,
   type UiCuePort,
   useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/theme-context';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
+import {
+  deck,
+  suits as deckSuits,
+  type PlayingSuit,
+} from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';

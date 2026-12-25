@@ -1,12 +1,12 @@
-import { AppBar } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+import { AppBar } from '@platform/ui-client/app-bar';
+import { AppFrame } from '@platform/ui-client/app-frame';
 import {
   AppFrameChromeProvider,
   useSetAppFrameHeader,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
-import { HouseIcon, SearchIcon, UserIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/app-frame-chrome';
+import { AppLogo } from '@platform/ui-client/app-logo';
+import { HouseIcon, SearchIcon, UserIcon } from '@platform/ui-client/icons';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

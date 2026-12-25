@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { SimulationAuthority } from '@libs/game-session-shared-ts/simulation-authority';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SimulationAuthority } from '@product/game-session-shared/simulation-authority';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { raceSimulation } from './reference-simulation';
 
 const EPOCH = 'race-rounds';

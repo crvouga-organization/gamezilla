@@ -1,17 +1,17 @@
 import {
   doubtAbout,
   missingAt,
-} from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
+} from '@platform/deterministic-scenario-shared/fidelity-gaps';
 import type {
   ScenarioOutcome,
   TimelineEntry,
-} from '@pkgs/deterministic-scenario-shared-ts/outcome';
+} from '@platform/deterministic-scenario-shared/outcome';
 import {
   IncompatibleReplay,
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { LimitsAt } from './player-limits';
 import type {
   Replayed,

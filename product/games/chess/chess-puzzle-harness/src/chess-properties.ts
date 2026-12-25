@@ -1,8 +1,8 @@
-import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
-import { moveOnToNextPuzzle } from '@libs/game-session-harness-ts/puzzle-screen';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorIds } from '@libs/harness-ts/observations';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { moveOnToNextPuzzle } from '@product/game-session-harness/puzzle-screen';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorIds } from '@product/test-world-harness/observations';
 
 type NextPuzzleModel = {
   readonly previousIdByActorId: Readonly<Record<string, string>>;

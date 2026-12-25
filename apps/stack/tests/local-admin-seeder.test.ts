@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { LOCAL_ADMIN_ACCOUNTS } from '@apps/product-ts/scripts/local-admin-accounts';
-import { LocalAdminSeeder } from '@apps/product-ts/scripts/local-admin-seeder';
-import { EnsureInternalAccountUseCase } from '@libs/auth-shared-ts/ensure-internal-account-use-case';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { decide } from '@pkgs/permissions-shared-ts/decision';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+import { LOCAL_ADMIN_ACCOUNTS } from '@apps/stack/scripts/local-admin-accounts';
+import { LocalAdminSeeder } from '@apps/stack/scripts/local-admin-seeder';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { decide } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
+import { EnsureInternalAccountUseCase } from '@product/auth-shared/ensure-internal-account-use-case';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { localAdminFixture } from './local-admin-fixture';
 
 // regression: local-oauth-missing-admin-accounts

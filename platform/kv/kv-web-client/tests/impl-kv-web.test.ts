@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe } from 'bun:test';
-import { runKvContractTests } from '@pkgs/kv-root-shared-ts/kv-contract';
-import { KvImplWeb } from '@pkgs/kv-web-client-ts/impl-kv-web';
+import { runKvContractTests } from '@platform/kv-shared/kv-contract';
+import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
 
 function createLocalStoragePolyfill(): Storage {
   const map = new Map<string, string>();

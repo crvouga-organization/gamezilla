@@ -1,18 +1,18 @@
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
-import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MultiplayerNoticesDue } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { PlayerIdentity } from '@libs/harness-ts/identity';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
+import { MultiplayerNoticesDue } from '@product/game-matchmaking-shared/multiplayer-notices';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { PlayerIdentity } from '@product/test-world-harness/identity';
 import {
   accountPlayer,
   playerIdentityOf,
   playerMutationEnv,
-} from '@libs/harness-ts/identity';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/test-world-harness/identity';
 
 export async function multiplayerFixture(
   s: ProductHarness,

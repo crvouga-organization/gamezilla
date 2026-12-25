@@ -1,5 +1,5 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
-    "!**/libs/runtime-server-ts/src/app-auth-provider.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/app-shell/app-shell-server/src/app-auth-provider.ts"
   ]
 }

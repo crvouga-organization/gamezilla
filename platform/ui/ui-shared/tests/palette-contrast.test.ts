@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import type {
   ColorScheme,
   ColorTokenName,
   ColorTokens,
-} from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@platform/ui-shared/colors-types';
 import {
   compositeOver,
   contrastRatio,
   parseColor,
   relativeLuminance,
-} from '@pkgs/ui-root-shared-ts/contrast';
-import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
-import { renderThemeCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@platform/ui-shared/css-color';
+import { renderThemeCss } from '@platform/ui-shared/css-vars';
 import {
   COLOR_TOKEN_NAMES,
   colorVar,
   materialVariables,
-} from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-shared/document-palette';
 
 const SCHEMES: readonly ColorScheme[] = ['dark', 'light'];
 const TEXT = 4.5;

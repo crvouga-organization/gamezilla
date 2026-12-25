@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+import { Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
   cuesHeardSinceBoundary,
   soundsPlayedSinceBoundary,
-} from '@libs/harness-ts/sounds-preference';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/test-world-harness/sounds-preference';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 type FriendCue = 'friend-online' | 'friend-offline';
 

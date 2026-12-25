@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
 import { fireEvent } from '@solidjs/testing-library';
 
 const positions = [
@@ -15,7 +15,7 @@ test('finished disc positions retain full color and refuse further drops', () =>
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-board-ui-client-ts/src/disc-drop-board/disc-drop-board.module.css'
+      '../../../play/game-board-ui-client/src/disc-drop-board/disc-drop-board.module.css'
     ),
     'utf8'
   );

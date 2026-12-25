@@ -11,7 +11,10 @@ import {
 import { parseLockfile } from '../scripts/lockfile';
 import { measureCommittedBytes } from '../scripts/reconciler-fs';
 
-const SHARED_ROOT = path.resolve(import.meta.dir, '../../sounds-shared-ts');
+const SHARED_ROOT = path.resolve(
+  import.meta.dir,
+  '../../../../platform/sounds/sounds-shared'
+);
 
 function id3v2PayloadOffset(bytes: Uint8Array): number {
   const isId3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;

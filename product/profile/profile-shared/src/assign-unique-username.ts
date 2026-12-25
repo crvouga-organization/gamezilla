@@ -1,10 +1,10 @@
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
+import sql, { join } from '@platform/sql-shared/sql';
+import { retrySqlBounded } from '@platform/sql-shared/sql-batches';
 import type {
   ContentRules,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 
 import { generateRandomUsername } from './username-generator';
 

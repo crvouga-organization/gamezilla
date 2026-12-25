@@ -1,24 +1,24 @@
 // @io-wall-ok clock platform
 import { join } from 'node:path';
-import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { processLifecycle } from '@platform/os-server/process-lifecycle';
+import { withSimulationBots } from '@product/game-simulation-shared/simulation-bots';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   LIGHT_CYCLES_QUAD_CODEC,
   LIGHT_CYCLES_QUAD_SIMULATION,
-} from '@libs/light-cycles-harness-ts/light-cycles-quad';
+} from '@product/light-cycles-harness/light-cycles-quad';
 import {
   LIGHT_CYCLES_PROFILE_WORKLOAD,
   lightCyclesRoomProfile,
   primeLightCyclesProfile,
   readLightCyclesRoomProfile,
   sampleLightCyclesRoom,
-} from '@libs/light-cycles-harness-ts/light-cycles-room-profile';
-import { LIGHT_CYCLES_CONFIG } from '@libs/light-cycles-shared-ts/light-cycles-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { processLifecycle } from '@pkgs/os-server-ts/process-lifecycle';
+} from '@product/light-cycles-harness/light-cycles-room-profile';
+import { LIGHT_CYCLES_CONFIG } from '@product/light-cycles-shared/light-cycles-config';
 
 const processPorts = processLifecycle();
 const simulation = LIGHT_CYCLES_QUAD_SIMULATION;

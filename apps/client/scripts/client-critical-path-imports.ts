@@ -2,11 +2,11 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { readWorkspaces, type Workspace } from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { readWorkspaces, type Workspace } from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
-const ENTRY_REL = 'apps/product-client-ts/src/main.tsx';
+const ENTRY_REL = 'apps/client/src/main.tsx';
 const TSCONFIG_REL = 'tsconfig.paths.json';
 
 const STATIC_FROM =
@@ -130,7 +130,7 @@ function isSeededCatalogSpecifier(specifier: string): boolean {
 export function isDeniedSpecifier(specifier: string): boolean {
   return (
     specifier.startsWith(
-      '@pkgs/harness-console-client-ts/product-harness-screen'
+      '@product/test-console-client/product-harness-screen'
     ) ||
     specifier === EAGER_AVATAR_ART ||
     isSeededCatalogSpecifier(specifier)
@@ -141,7 +141,9 @@ export function isDeniedResolvedPath(absPath: string): boolean {
   return absPath
     .split('\\')
     .join('/')
-    .includes('/pkgs/harness-console-client-ts/src/product-harness-screen.');
+    .includes(
+      '/product/developer-tools/test-console-client/src/product-harness-screen.'
+    );
 }
 
 function stripComments(source: string): string {

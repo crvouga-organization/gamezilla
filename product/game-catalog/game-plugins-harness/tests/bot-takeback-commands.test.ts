@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
-import { BLUE_FLEET } from '@libs/battleship-harness-ts/battleship-fixtures';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import type { Message } from '@platform/message-shared/message';
+import { ScheduleEffect } from '@platform/room-shared/builtin';
+import {
+  assertRoomModuleName,
+  ROOM_ERROR_TYPE,
+} from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { BLUE_FLEET } from '@product/battleship-harness/battleship-fixtures';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   ChangeLocalGameSession,
   type GameSessionBotWake,
   PlayGameSessionBot,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { localGameSessionEffects } from '@libs/game-session-shared-ts/game-session-effects';
+} from '@product/game-session-shared/game-session-commands';
+import { localGameSessionEffects } from '@product/game-session-shared/game-session-effects';
 import {
   type GameSession,
   type GameSessionParticipant,
   GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ScheduleEffect } from '@pkgs/room-root-shared-ts/builtin';
-import {
-  assertRoomModuleName,
-  ROOM_ERROR_TYPE,
-} from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { present } from './present-value';
 
 const games = HARNESS_GAMES.map((item) => item.shared);

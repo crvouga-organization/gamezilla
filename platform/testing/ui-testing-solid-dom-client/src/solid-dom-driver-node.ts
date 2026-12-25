@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
 import type {
   DriverNode,
   DriverWaitOptions,
@@ -11,25 +11,25 @@ import type {
   UiWaitOptions,
   WaitState,
   WaitTextCondition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   isWaitTextCondition,
   waitTextMatches,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
 import {
   runExpectHidden,
   runExpectText,
   runExpectVisible,
-} from '@pkgs/ui-testing-root-shared-ts/driver-expect';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import { formatTestIdPath } from '@pkgs/ui-testing-root-shared-ts/format';
-import type { DriverKey, KeyPhase } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
+} from '@platform/ui-testing-shared/driver-expect';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { formatTestIdPath } from '@platform/ui-testing-shared/format';
+import type { DriverKey, KeyPhase } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 import type {
   HostNode,
   RenderedApp,
-} from '@pkgs/ui-testing-root-shared-ts/render-adapter';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+} from '@platform/ui-testing-shared/render-adapter';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import { asElement } from './dom-query';
 import type { WaitPump } from './dom-wait';
 import { waitForDom } from './dom-wait';

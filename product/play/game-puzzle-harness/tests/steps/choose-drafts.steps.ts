@@ -1,8 +1,8 @@
-import { savedContentCopyTitles } from '@libs/game-puzzle-harness-ts/content-observations';
+import { savedContentCopyTitles } from '@product/game-puzzle-harness/content-observations';
 import {
   arrangeKeptContentCopies,
   chooseKeptContentDraft,
-} from '@libs/game-puzzle-harness-ts/draft-choice-actions';
+} from '@product/game-puzzle-harness/draft-choice-actions';
 import { Given, When } from './world';
 
 Given(

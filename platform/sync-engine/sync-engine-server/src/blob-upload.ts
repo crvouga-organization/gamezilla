@@ -1,19 +1,19 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import {
   sha256BytesHex,
   treeDigestHex,
-} from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+} from '@platform/sync-engine-results-shared/blob-bytes';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import {
   CONTENT_TYPE_PATTERN,
   isBlobRef,
-} from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+} from '@platform/sync-engine-results-shared/blob-ref';
 import type {
   BlobChunkUpload,
   BlobDeclaration,
   BlobUploadStatus,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+} from '@platform/sync-engine-results-shared/blob-wire';
 import {
   chunkCountOf,
   chunkLengthOf,
@@ -21,8 +21,8 @@ import {
   MAX_ACTOR_BLOBS,
   MAX_BLOB_BYTES,
   UNREFERENCED_BLOB_TTL_MS,
-} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
-import { BlobRefusedError } from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-results-shared/blob-wire';
+import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import {
   deleteBlobRecords,
   isoOf,

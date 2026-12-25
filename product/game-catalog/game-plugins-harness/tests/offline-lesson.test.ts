@@ -1,19 +1,25 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import {
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { actorLocalSql } from '@libs/harness-ts/identity';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
+import sql from '@platform/sql-shared/sql';
+import { pickGame } from '@product/game-session-harness/game-navigation';
 import {
   returnToOwnSpace,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  restartApp,
+  restoreNetwork,
+} from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import {
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { actorLocalSql } from '@product/test-world-harness/identity';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
 import { openConformanceHarness } from './conformance-world';
 
 test('a lesson finished without a network survives restart and reaches another device after repeated reconnect', async () => {

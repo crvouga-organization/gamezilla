@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
-import { contrastRatio, parseColor } from '@pkgs/ui-root-shared-ts/contrast';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 import {
   type Declaration,
   declarations,
@@ -164,10 +164,10 @@ describe('under the flat theme the unmodified stylesheets draw no depth', () => 
 });
 
 const fixtureRoots = [
-  '../../ui-root-client-ts/src/',
-  '../../game-ui-client-ts/src/',
-  '../../game-board-ui-client-ts/src/',
-  '../../space-ui-client-ts/src/',
+  '../../../../platform/ui/ui-client/src/',
+  '../../../play/game-ui-client/src/',
+  '../../../play/game-board-ui-client/src/',
+  '../../../spaces/space-ui-client/src/',
 ].map((path) => new URL(path, import.meta.url));
 const fixtures = fixtureRoots
   .flatMap((root) =>

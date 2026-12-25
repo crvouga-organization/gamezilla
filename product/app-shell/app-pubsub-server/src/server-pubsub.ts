@@ -1,4 +1,4 @@
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 
 type ServerPubSubSlot = {
   readonly set: (pubsub: PubSub | undefined) => void;

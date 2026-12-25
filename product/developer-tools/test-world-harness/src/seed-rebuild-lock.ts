@@ -1,7 +1,7 @@
 // @io-wall-ok timers
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 
 const WAIT_SLICES = 600;
 const SLEEP_MS = 50;

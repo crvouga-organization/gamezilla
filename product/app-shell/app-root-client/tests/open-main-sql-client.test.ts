@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
-import { openMainSqlClient } from '@libs/app-env-client-ts/open-main-sql-client';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { BrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
-import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { present } from '@platform/assert-shared/present';
+import type { BrowserTelemetry } from '@platform/observability-client/browser';
+import { createBrowserTelemetry } from '@platform/observability-client/browser';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { openMainSqlClient } from '@product/app-env-client/open-main-sql-client';
 
 type FinishedSpan = {
   readonly name: string;

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+import type { ExplorationCorpusEntry } from '@platform/exploratory-testing-shared/exploration-corpus';
 import {
   compactExplorationCorpus,
   growExplorationCorpus,
-} from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
+} from '@platform/exploratory-testing-shared/exploration-corpus';
 
 function entry(
   id: string,

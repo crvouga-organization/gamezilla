@@ -1,4 +1,4 @@
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 import {
   type Accessor,
   createContext,

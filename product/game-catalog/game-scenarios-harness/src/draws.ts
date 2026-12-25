@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 
 const MODULUS = 2_147_483_647;
 const REMAINDERS = 2_147_483_646;

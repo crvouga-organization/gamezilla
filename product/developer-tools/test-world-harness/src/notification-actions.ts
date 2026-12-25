@@ -1,5 +1,5 @@
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { NotificationPolicy } from '@pkgs/harness-root-shared-ts/notification-policy';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { NotificationPolicy } from '@platform/test-runtime-shared/notification-policy';
 import type { ProductHarness } from './harness';
 
 export const setNotificationPolicy = defineAction({

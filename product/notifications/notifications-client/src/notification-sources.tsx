@@ -1,5 +1,5 @@
-import type { NotificationProvider } from '@libs/notifications-shared-ts/notification-provider';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { NotificationProvider } from '@product/notifications-shared/notification-provider';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 

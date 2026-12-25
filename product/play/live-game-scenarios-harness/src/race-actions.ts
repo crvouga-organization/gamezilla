@@ -1,16 +1,16 @@
+import { present } from '@platform/assert-shared/present';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { EFFECTIVE_ACTIONS } from '@platform/room-harness/effective-actions';
+import { connected } from '@platform/room-harness/observations';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import {
   RACE_VIEWERS,
   submitRaceInput,
-} from '@libs/game-session-harness-ts/live-network-system';
-import { decode } from '@libs/game-session-harness-ts/network-race';
-import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { EFFECTIVE_ACTIONS } from '@pkgs/room-root-harness-ts/effective-actions';
-import { connected } from '@pkgs/room-root-harness-ts/observations';
+} from '@product/game-session-harness/live-network-system';
+import { decode } from '@product/game-session-harness/network-race';
+import type { SimulationSnapshotPayload } from '@product/game-simulation-shared/simulation-messages';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import fc from 'fast-check';
 import type { RaceSide } from './race-record';
 import { RACE_PLAYERS, RACE_SIDES } from './race-record';

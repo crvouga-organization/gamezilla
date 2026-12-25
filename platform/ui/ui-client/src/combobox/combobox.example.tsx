@@ -1,5 +1,5 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Combobox } from '@platform/ui-client/combobox';
 import type { JSX } from '@solidjs/web';
 import type { Accessor, Setter } from 'solid-js';
 import { createSignal } from 'solid-js';

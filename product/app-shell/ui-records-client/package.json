@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/ui-records-client-ts",
+  "name": "@product/ui-records-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,18 +12,18 @@
     "./summary": "./src/summary.tsx"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:"
   },

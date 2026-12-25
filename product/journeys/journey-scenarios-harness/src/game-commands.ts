@@ -1,18 +1,18 @@
+import { present } from '@platform/assert-shared/present';
 import {
   openGameSessions,
   switchSpaceGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { readGameSessionRefusal } from '@libs/game-session-harness-ts/game-session-screen';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/game-session-harness/game-navigation';
+import { operateGameSession } from '@product/game-session-harness/game-session-controls';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { readGameSessionRefusal } from '@product/game-session-harness/game-session-screen';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   controlHere,
   deviceControlStatus,
-} from '@libs/spaces-harness-ts/space-device-control-ui';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/spaces-harness/space-device-control-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { begun, createBelief } from './belief';
 import type { Device, Side } from './cast';
 import { DEVICES } from './cast';

@@ -1,17 +1,17 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { WALK_LIMIT } from '@libs/tools-harness-ts/bounded-walk';
-import { parseChecked } from '@libs/tools-harness-ts/checked-shape';
+import { WALK_LIMIT } from '@platform/workspace-cli-harness/bounded-walk';
+import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import {
   MAX_CONTRACT_PARTS,
   MAX_SPEC_PARTS,
-} from '@libs/tools-harness-ts/test-parts';
-import { RELEASE_JOURNEY_TASKS } from '@libs/tools-harness-ts/turbo-ci-run';
-import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
+} from '@platform/workspace-cli-harness/test-parts';
+import { RELEASE_JOURNEY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 import { PACKAGE_SCRIPTS } from './turbo-task-shapes';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 type Tasks = Readonly<
   Record<
@@ -45,34 +45,34 @@ export const SPEC_PART_TASKS = Array.from(
 );
 
 export const VERIFY_LEAVES = [
-  '@libs/tools-harness-ts#verify:root-lint',
-  '@libs/tools-harness-ts#ci:syncpack',
-  '@libs/tools-harness-ts#ci:audit',
-  '@libs/release-gate-harness-ts#ci:i18n',
-  '@libs/tools-harness-ts#ci:agent-commands',
-  '@libs/tools-harness-ts#ci:workspace-lifecycle',
-  '@libs/infra-server-ts#verify:repository-policy',
-  '@libs/tools-harness-ts#ci:cache-hygiene',
-  '@libs/tools-harness-ts#ci:package-names',
-  '@libs/tools-harness-ts#ci:technology-footprint',
-  '@libs/release-gate-harness-ts#ci:goals',
-  '@libs/release-gate-harness-ts#ci:specs',
-  '@libs/release-gate-harness-ts#ci:conformance',
-  '@libs/release-gate-harness-ts#ci:spec-ownership',
-  '@pkgs/ui-root-harness-ts#ci:storybook:0',
-  '@pkgs/ui-root-harness-ts#ci:storybook:1',
-  '@pkgs/ui-root-harness-ts#ci:storybook:2',
-  '@pkgs/ui-root-harness-ts#ci:storybook:3',
-  '@pkgs/ui-root-harness-ts#ci:storybook:4',
-  '@pkgs/ui-root-harness-ts#ci:storybook:5',
-  '@pkgs/ui-root-harness-ts#ci:storybook:6',
-  '@pkgs/ui-root-harness-ts#ci:storybook:7',
-  '@pkgs/ui-root-harness-ts#ci:storybook:8',
-  '@pkgs/ui-root-harness-ts#ci:storybook:9',
-  '@pkgs/ui-root-harness-ts#ci:storybook:10',
-  '@pkgs/ui-root-harness-ts#ci:storybook:11',
-  '@pkgs/ui-root-harness-ts#ci:storybook:12',
-  '@pkgs/ui-root-harness-ts#ci:storybook:13',
+  '@platform/workspace-cli-harness#verify:root-lint',
+  '@platform/workspace-cli-harness#ci:syncpack',
+  '@platform/workspace-cli-harness#ci:audit',
+  '@product/release-gate-harness#ci:i18n',
+  '@platform/workspace-cli-harness#ci:agent-commands',
+  '@platform/workspace-cli-harness#ci:workspace-lifecycle',
+  '@product/infra-server#verify:repository-policy',
+  '@platform/workspace-cli-harness#ci:cache-hygiene',
+  '@platform/workspace-cli-harness#ci:package-names',
+  '@platform/workspace-cli-harness#ci:technology-footprint',
+  '@product/release-gate-harness#ci:goals',
+  '@product/release-gate-harness#ci:specs',
+  '@product/release-gate-harness#ci:conformance',
+  '@product/release-gate-harness#ci:spec-ownership',
+  '@product/storybook-harness#ci:storybook:0',
+  '@product/storybook-harness#ci:storybook:1',
+  '@product/storybook-harness#ci:storybook:2',
+  '@product/storybook-harness#ci:storybook:3',
+  '@product/storybook-harness#ci:storybook:4',
+  '@product/storybook-harness#ci:storybook:5',
+  '@product/storybook-harness#ci:storybook:6',
+  '@product/storybook-harness#ci:storybook:7',
+  '@product/storybook-harness#ci:storybook:8',
+  '@product/storybook-harness#ci:storybook:9',
+  '@product/storybook-harness#ci:storybook:10',
+  '@product/storybook-harness#ci:storybook:11',
+  '@product/storybook-harness#ci:storybook:12',
+  '@product/storybook-harness#ci:storybook:13',
   'tc',
   'lint',
   'test',
@@ -87,18 +87,18 @@ export const VERIFY_LEAVES = [
   'test:unit:2',
   'test:unit:3',
   'test:unit:4',
-  '@apps/product-ts#verify:worker-retirement',
+  '@apps/stack#verify:worker-retirement',
   ...RELEASE_JOURNEY_TASKS,
-  '@apps/product-ts#verify:bundle-budget',
-  '@apps/product-ts#verify:worker-bundle',
-  '@apps/product-ts#verify:rendered-worker',
-  '@libs/runtime-server-ts#verify:schema-evolution',
-  '@libs/tools-harness-ts#verify:actionlint',
-  '@libs/release-gate-harness-ts#verify:brand-policy',
-  '@libs/release-gate-harness-ts#verify:rebrand',
-  '@libs/tools-harness-ts#verify:secrets',
-  '@libs/tools-harness-ts#verify:workflow-security',
-  '@libs/tools-harness-ts#verify:holdouts',
+  '@apps/stack#verify:bundle-budget',
+  '@apps/stack#verify:worker-bundle',
+  '@apps/stack#verify:rendered-worker',
+  '@product/app-shell-server#verify:schema-evolution',
+  '@platform/workspace-cli-harness#verify:actionlint',
+  '@product/release-gate-harness#verify:brand-policy',
+  '@product/release-gate-harness#verify:rebrand',
+  '@platform/workspace-cli-harness#verify:secrets',
+  '@platform/workspace-cli-harness#verify:workflow-security',
+  '@platform/workspace-cli-harness#verify:holdouts',
   'verify:board-contract',
 ];
 
@@ -135,7 +135,7 @@ export function reachableFromVerify(tasks: Tasks): ReadonlySet<string> {
 }
 
 export const UNCACHED_VERIFY_TASKS: Readonly<Record<string, string>> = {
-  '@pkgs/ui-root-harness-ts#storybook:coverage':
+  '@product/storybook-harness#storybook:coverage':
     'gates with the first Storybook part in its shard; verify-storybook-stage.test.ts',
 };
 

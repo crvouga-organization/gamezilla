@@ -1,8 +1,8 @@
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
-import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Badge } from '@platform/ui-client/badge';
+import type { IconProps } from '@platform/ui-client/create-icon';
+import { PlacedHeading } from '@platform/ui-client/heading';
 import {
   CircleAlertIcon,
   ClockIcon,
@@ -11,12 +11,12 @@ import {
   KeyRoundIcon,
   LockIcon,
   WifiOffIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
-import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text, type TextProps } from '@pkgs/ui-root-client-ts/text';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
+} from '@platform/ui-client/icons';
+import { GamesArt } from '@platform/ui-client/illustration-nav';
+import { NameText } from '@platform/ui-client/name-text';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { P, Text, type TextProps } from '@platform/ui-client/text';
+import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import {
   type Component,
@@ -121,14 +121,14 @@ export function Identity(props: IdentityProps): JSX.Element {
   );
 }
 
-import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons-opening';
+import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
+import { AvatarGroup } from '@platform/ui-client/avatar-group';
+import { ShuffleIcon } from '@platform/ui-client/icons-opening';
 
 export {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@pkgs/ui-root-client-ts/companion-voice';
+} from '@platform/ui-client/companion-voice';
 export type { PortraitPurpose };
 
 type PortraitProps = { purpose: PortraitPurpose } & (
@@ -218,8 +218,8 @@ export function People<T>(props: {
   );
 }
 
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
-import { OverflowMenuTrigger } from '@pkgs/ui-root-client-ts/overflow-menu-trigger';
+import { MonogramTile } from '@platform/ui-client/monogram-tile';
+import { OverflowMenuTrigger } from '@platform/ui-client/overflow-menu-trigger';
 
 export function AccountMenuTrigger(props: {
   readonly label: string;
@@ -297,7 +297,7 @@ function deferredArt(
   };
 }
 
-type IllustrationModule = typeof import('@pkgs/ui-root-client-ts/illustration');
+type IllustrationModule = typeof import('@platform/ui-client/illustration');
 type IllustrationName = {
   [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
     ? K
@@ -305,7 +305,7 @@ type IllustrationName = {
 }[keyof IllustrationModule];
 
 const ILLUSTRATION_MODULE = deferredModule(
-  () => import('@pkgs/ui-root-client-ts/illustration')
+  () => import('@platform/ui-client/illustration')
 );
 
 const art = (name: IllustrationName): IllustrationComponent =>

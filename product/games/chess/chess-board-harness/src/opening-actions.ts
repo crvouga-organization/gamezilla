@@ -1,5 +1,5 @@
-import { focusOtherActivity } from '@pkgs/chess-board-root-client-ts/testing/host';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { focusOtherActivity } from '@product/chess-board-client/testing/host';
 import { Chess } from 'chess.js';
 import type { BoardWorld } from './board-world';
 import { MATE_IN_ONE } from './interaction-fixtures';

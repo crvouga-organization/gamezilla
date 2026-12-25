@@ -1,16 +1,16 @@
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import {
   type SpacePerson,
   SpacePersonAvatar,
-} from '@libs/spaces-client-ts/space-person-view';
+} from '@product/spaces-client/space-person-view';
 import {
   AVERY as AVERY_PERSON,
   JORDAN as JORDAN_PERSON,
   MORGAN as MORGAN_PERSON,
   ROBIN as ROBIN_PERSON,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-client/spaces-story.example';
 import { fn } from 'storybook/test';
 import {
   FRAME_NO_NEXT,

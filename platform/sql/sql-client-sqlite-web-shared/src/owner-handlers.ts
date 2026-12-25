@@ -1,10 +1,10 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Value } from '@platform/sql-shared/sql';
 import type { OwnerLane, RunExclusive } from './owner-queue';
 import { laneOfSql } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';

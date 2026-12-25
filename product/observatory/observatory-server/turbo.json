@@ -4,21 +4,21 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/app-root-shared-ts#src",
-        "@libs/auth-shared-ts#src",
-        "@libs/observatory-shared-ts#src",
-        "@libs/permissions-server-ts#src",
-        "@libs/permissions-shared-ts#src",
-        "@libs/profile-shared-ts#src",
-        "@libs/pubsub-server-ts#src",
-        "@libs/sub-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/pubsub-root-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/sync-engine-server-ts#src",
-        "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/clock-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/app-module-shared#src",
+        "@product/app-pubsub-server#src",
+        "@product/app-root-shared#src",
+        "@product/auth-shared#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-server#src",
+        "@product/permissions-shared#src",
+        "@product/profile-shared#src"
       ]
     }
   }

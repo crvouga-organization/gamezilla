@@ -6,8 +6,8 @@ import {
   readProbe,
   readSlides,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
-import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
+} from '@product/chess-board-harness/chess-board';
+import { readOptions } from '@product/chess-board-harness/options-reads';
 
 // regression: chess-puzzle-public-board-composition
 test('public coordinates preserve the puzzle frame and still motion across wide layout and orientation changes', async () => {

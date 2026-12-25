@@ -1,25 +1,25 @@
-import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
-import { PuzzleFeedContext } from '@libs/game-puzzle-client-ts/puzzle-feed-context';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
-import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
-import { PuzzleSprint } from '@libs/game-puzzle-client-ts/puzzle-sprint-view';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import type { SprintMode } from '@product/game-puzzle-client/puzzle-sprint';
+import { PuzzleSprint } from '@product/game-puzzle-client/puzzle-sprint-view';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { StageProviders } from './puzzle-stage-providers';
 import { PUZZLE_NAMESPACE, PUZZLE_TURN_GAMES } from './puzzle-turn-games';

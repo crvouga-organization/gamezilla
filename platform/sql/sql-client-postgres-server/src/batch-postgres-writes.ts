@@ -5,10 +5,10 @@ import {
   type SqlClient,
   type SqlTx,
   schedulePipelinedCommit,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { join, raw, retypeSql } from '@platform/sql-shared/sql';
 import {
   isCoalescableWrite,
   type ParsedWrite,

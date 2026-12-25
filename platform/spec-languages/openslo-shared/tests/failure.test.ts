@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { ObjectiveFailure } from '@pkgs/openslo-shared-ts/failure';
+import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
 import {
   failureId,
   failureMessage,
   failureWhere,
   isObjectiveFailure,
-} from '@pkgs/openslo-shared-ts/failure';
+} from '@platform/openslo-shared/failure';
 
-const SPEC = 'specs/app-shell/request-success.openslo.yaml';
+const SPEC = 'product/app-shell/specs/request-success.openslo.yaml';
 
 const missed: ObjectiveFailure = {
   environment: 'prd',
@@ -35,7 +35,7 @@ const missed: ObjectiveFailure = {
 describe('a failure message', () => {
   test('a missed objective names the environment, the file, and who answers it how', () => {
     expect(failureMessage(missed)).toBe(
-      '[prd] specs/app-shell/request-success.openslo.yaml: the-app-serves-people does not meet "At least 99.99% meet this promise": observed 0.995548 (12302/12357 good events) vs target 0.9999; 12357 considered. Owner: runtime. Runbook: https://example.test/product/blob/main/docs/SLO_RUNBOOK.md#the-app-serves-people. Investigate with: bun obs errors --since 1d --source prod --env prd'
+      '[prd] product/app-shell/specs/request-success.openslo.yaml: the-app-serves-people does not meet "At least 99.99% meet this promise": observed 0.995548 (12302/12357 good events) vs target 0.9999; 12357 considered. Owner: runtime. Runbook: https://example.test/product/blob/main/docs/SLO_RUNBOOK.md#the-app-serves-people. Investigate with: bun obs errors --since 1d --source prod --env prd'
     );
   });
 
@@ -52,7 +52,7 @@ describe('a failure message', () => {
         'TICKET the-app-serves-people (the-app-serves-people-daily-burn) is firing: 12x over 6h',
     };
     expect(failureMessage(firing)).toBe(
-      '[dev] specs/app-shell/request-success.openslo.yaml: TICKET the-app-serves-people (the-app-serves-people-daily-burn) is firing: 12x over 6h'
+      '[dev] product/app-shell/specs/request-success.openslo.yaml: TICKET the-app-serves-people (the-app-serves-people-daily-burn) is firing: 12x over 6h'
     );
     expect(failureId(firing)).toBe(
       'alert:the-app-serves-people:the-app-serves-people-daily-burn'
@@ -65,7 +65,7 @@ describe('a failure message', () => {
     expect(
       failureMessage({ ...missed, environment: null, response: null })
     ).toBe(
-      'specs/app-shell/request-success.openslo.yaml: the-app-serves-people does not meet "At least 99.99% meet this promise": observed 0.995548 (12302/12357 good events) vs target 0.9999; 12357 considered.'
+      'product/app-shell/specs/request-success.openslo.yaml: the-app-serves-people does not meet "At least 99.99% meet this promise": observed 0.995548 (12302/12357 good events) vs target 0.9999; 12357 considered.'
     );
   });
 

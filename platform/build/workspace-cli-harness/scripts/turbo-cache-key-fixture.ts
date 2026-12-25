@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { present } from '@platform/assert-shared/present';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   jsonObject,
   jsonObjectFromText,

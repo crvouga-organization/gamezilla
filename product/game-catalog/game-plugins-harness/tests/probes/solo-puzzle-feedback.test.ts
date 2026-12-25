@@ -2,18 +2,21 @@ import { expect, test } from 'bun:test';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import { playNextKnownMove } from '@libs/game-session-harness-ts/puzzle-moves';
-import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
-import { readPuzzleProbe } from '@libs/game-session-harness-ts/puzzle-probe';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
+} from '@product/game-session-harness/game-system';
+import { playNextKnownMove } from '@product/game-session-harness/puzzle-moves';
+import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
+import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
+import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
 import {
   puzzleContinuationSounds,
   readPuzzleSoundsPlayed,
-} from '@libs/game-session-harness-ts/puzzle-sounds';
-import { returnToTabs, signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { configureSounds } from '@libs/harness-ts/sounds-preference';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+} from '@product/game-session-harness/puzzle-sounds';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import {
+  returnToTabs,
+  signInWithGoogle,
+} from '@product/test-world-harness/auth-actions';
+import { configureSounds } from '@product/test-world-harness/sounds-preference';
 import { COUNTING_RACE_GAME } from '../reference-game/counting-race-game';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 

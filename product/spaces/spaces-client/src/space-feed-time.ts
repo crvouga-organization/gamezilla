@@ -1,5 +1,5 @@
 // @io-wall-ok locale
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 
 export function feedDayKey(at: number | null): string {
   if (at === null) return '';

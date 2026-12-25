@@ -1,19 +1,19 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   chessAnimation,
   chessAutoQueen,
   chessCoordinates,
   chessLastMove,
   chessLegalMoves,
-} from '@libs/chess-puzzle-client-ts/chess-board-preferences';
+} from '@product/chess-puzzle-client/chess-board-preferences';
 import {
   chessBoardTheme,
   chessCoordinatePlacement,
   chessPieceSet,
   chessPremoves,
-} from '@libs/chess-puzzle-client-ts/chess-board-style-preferences';
-import { preferencesGroup } from '@libs/game-menu-client-ts/game-preferences';
-import type { GameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+} from '@product/chess-puzzle-client/chess-board-style-preferences';
+import { preferencesGroup } from '@product/game-menu-client/game-preferences';
+import type { GameSettings } from '@product/game-menu-client/game-settings';
 
 export const chessSettings: GameSettings = {
   caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,

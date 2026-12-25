@@ -1,9 +1,9 @@
+import type { Message } from '@platform/message-shared/message';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
-} from '@libs/spaces-device-shared-ts/space-device-state';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-device-shared/space-device-state';
 import type { GameDefinition } from './game';
 import { GamesRoomAttr } from './games';
 import { SpaceDeviceCommand } from './space-device-control';

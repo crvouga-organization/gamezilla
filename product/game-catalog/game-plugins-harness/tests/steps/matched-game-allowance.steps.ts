@@ -1,18 +1,21 @@
 import { expect } from 'bun:test';
-import { multiplayerRefusalCode } from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
+import { multiplayerRefusalCode } from '@product/game-matchmaking-harness/multiplayer-commands';
 import {
   findOffered,
   matchedGamesLeftShown,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { stopSeekingOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { stopSeekingOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   givenAdReward,
   givenStartedMatchedGames,
   startOfToday,
-} from '@libs/game-matchmaking-harness-ts/started-matched-games';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { Given, Then } from '@libs/harness-ts/define';
-import { type HarnessWorld, rememberGuest } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/started-matched-games';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { Given, Then } from '@product/test-world-harness/define';
+import {
+  type HarnessWorld,
+  rememberGuest,
+} from '@product/test-world-harness/spec-world';
 import { notWaiting, seeking } from './finding-an-opponent-world';
 import { anotherGame, gameOf } from './game-world';
 import { actingDevice, readyPeople } from './matched-game';

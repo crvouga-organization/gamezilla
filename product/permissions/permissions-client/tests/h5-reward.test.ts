@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   requestReward,
   webRewards,
-} from '@pkgs/device-client-ts/wall-h5-reward';
+} from '@platform/device-client/wall-h5-reward';
 
 afterEach(() => {
   for (const tag of document.head.querySelectorAll('script[data-ad-client]')) {

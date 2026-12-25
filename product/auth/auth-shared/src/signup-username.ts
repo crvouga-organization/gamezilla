@@ -1,4 +1,4 @@
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
+import type { AppModeration } from '@product/moderation-shared/policy';
 
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 32;

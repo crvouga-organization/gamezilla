@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import {
   matchVerdict,
   multiplayerResultShown,
-} from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
-import { MultiplayerResultCard } from '@libs/game-matchmaking-client-ts/multiplayer-result-card';
-import { MultiplayerSeat } from '@libs/game-matchmaking-client-ts/multiplayer-seat';
-import { useMultiplayerViewer } from '@libs/game-matchmaking-client-ts/use-multiplayer-viewer';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+} from '@product/game-matchmaking-client/multiplayer-outcome';
+import { MultiplayerResultCard } from '@product/game-matchmaking-client/multiplayer-result-card';
+import { MultiplayerSeat } from '@product/game-matchmaking-client/multiplayer-seat';
+import { useMultiplayerViewer } from '@product/game-matchmaking-client/use-multiplayer-viewer';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { createSignal, flush } from 'solid-js';
 import {
   frameFixture,

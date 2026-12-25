@@ -2,19 +2,19 @@ import {
   advanceCatalogueLoad,
   failCatalogueLoad,
   finishCatalogueLoad,
-} from '@libs/game-session-harness-ts/catalogue-load';
+} from '@product/game-session-harness/catalogue-load';
 import {
   controlPuzzleFileSave,
   finishSavingChosenPuzzleFile,
   leavePuzzleLoading,
-} from '@libs/game-session-harness-ts/puzzle-file-actions';
+} from '@product/game-session-harness/puzzle-file-actions';
 import {
   prepareChosenPuzzleFile,
   prepareSavingPuzzleFile,
-} from '@libs/game-session-harness-ts/puzzle-file-setup';
-import { preparePuzzleImport } from '@libs/game-session-harness-ts/puzzle-import-setup';
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-file-setup';
+import { preparePuzzleImport } from '@product/game-session-harness/puzzle-import-setup';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given('adding puzzles finished after {actor} left', async (w, actor: Actor) => {
   await w.s.apply(preparePuzzleImport);

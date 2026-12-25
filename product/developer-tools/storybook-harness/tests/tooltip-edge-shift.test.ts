@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { tooltipEdgeShift } from '@pkgs/ui-root-client-ts/tooltip';
+import { tooltipEdgeShift } from '@platform/ui-client/tooltip';
 
 // regression: tooltip-cut-off-at-screen-edge
 test('a bubble crossing the screen’s edge slides back inside it', () => {

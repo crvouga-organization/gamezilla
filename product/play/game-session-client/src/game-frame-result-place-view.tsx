@@ -1,12 +1,12 @@
 import { t } from '@lingui/core/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   GameActivity,
   PlaySession,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import { GameCommand, TurnActions } from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/game-ui-client/game-activity';
+import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';

@@ -1,10 +1,10 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
 import type {
   QueryDef,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseParamsSync } from '@pkgs/sync-engine-shared-ts/standard-schema';
+} from '@platform/sync-engine-shared/queries-types';
+import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import { parseParamsSync } from '@platform/sync-engine-shared/standard-schema';
 
 export function sharedTopicForParams(
   def: QueryDef<unknown>,

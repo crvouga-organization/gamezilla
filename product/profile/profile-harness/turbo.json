@@ -34,13 +34,13 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/moderation-shared-ts#src",
-        "@libs/profile-client-ts#src",
-        "@libs/profile-shared-ts#src",
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/sql-root-shared-ts#src"
+        "@platform/sql-shared#src",
+        "@product/auth-shared#src",
+        "@product/moderation-shared#src",
+        "@product/profile-client#src",
+        "@product/profile-shared#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

@@ -1,4 +1,4 @@
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 
 import type { JSX } from '@solidjs/web';
 

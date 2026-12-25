@@ -1,5 +1,5 @@
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import type { MarkdownEditorCommand } from '@pkgs/ui-root-shared-ts/markdown-editor-types';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import type { MarkdownEditorCommand } from '@platform/ui-shared/markdown-editor-types';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, For } from 'solid-js';
 import type { EditorSuggestion } from '../editor-suggestions';

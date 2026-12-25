@@ -1,5 +1,5 @@
 {
-  "name": "@libs/game-catalog-shared-ts",
+  "name": "@product/game-catalog-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,13 +10,13 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/games-shared-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*"
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-plugins-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
@@ -25,7 +25,7 @@
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "gameApi": [],
   "gameRegistry": true,
   "language": "typescript"

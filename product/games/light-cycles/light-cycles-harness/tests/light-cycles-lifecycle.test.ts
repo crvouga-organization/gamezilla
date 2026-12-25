@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   LIGHT_CYCLES_LIFECYCLE_TARGET,
   playRoomLifecycle,
-} from '@libs/light-cycles-harness-ts/light-cycles-lifecycle-system';
+} from '@product/light-cycles-harness/light-cycles-lifecycle-system';
 import {
   type SubscriptionLedger,
   withTickSubscriptionScope,
-} from '@libs/light-cycles-harness-ts/light-cycles-resource-probes';
+} from '@product/light-cycles-harness/light-cycles-resource-probes';
 
 function dummySimulation(seed: string): FixedStepSimulation<number, number> {
   return new FixedStepSimulation(0, (state) => state, {

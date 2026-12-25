@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
 
 test('an accepted no-op keeps its retry verdict without growing history', async () => {
   const storage = new InMemoryRoomStorage();

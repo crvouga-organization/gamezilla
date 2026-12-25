@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import type {
   EvidenceRecord,
   Obligation,
-} from '@pkgs/conformance-shared-ts/evidence';
-import type { VariantRequirements } from '@pkgs/conformance-shared-ts/variants';
-import { specVariants } from '@pkgs/conformance-shared-ts/variants';
+} from '@platform/conformance-shared/evidence';
+import type { VariantRequirements } from '@platform/conformance-shared/variants';
+import { specVariants } from '@platform/conformance-shared/variants';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
 import { evaluateLines, evaluateVariantCells } from '../conformance/evaluate';
 import type { LineId } from '../conformance/lines';
@@ -13,7 +13,7 @@ const GAMES = ['chess', 'connect-four', 'counting-race'];
 const SCENARIO = 'Both people see the result';
 
 const FEATURE: ReportSpec = {
-  path: 'specs/play/matched-game-results.feature',
+  path: 'product/play/specs/matched-game-results.feature',
   context: 'play',
   kind: 'behavior',
   sha256: 'feature-now',
@@ -27,14 +27,14 @@ const FEATURE: ReportSpec = {
 
 const MODEL: ReportSpec = {
   ...FEATURE,
-  path: 'specs/play/matched-game.qnt',
+  path: 'product/play/specs/matched-game.qnt',
   kind: 'dynamics',
   sha256: 'model-now',
   scenarios: [],
 };
 
 const DECLARED: VariantRequirements = {
-  packageName: '@libs/games-harness-ts',
+  packageName: '@product/game-plugins-harness',
   variants: GAMES,
   required: {
     [FEATURE.path]: ['chess', 'connect-four'],
@@ -57,7 +57,7 @@ function record(
     specUri: spec.path,
     kind: spec.kind,
     specSha256: sha,
-    packageName: '@libs/games-harness-ts',
+    packageName: '@product/game-plugins-harness',
     obligations,
   };
 }

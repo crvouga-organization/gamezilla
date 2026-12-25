@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { multiplayerSettleDue } from '@libs/game-matchmaking-client-ts/multiplayer-settle-due';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { multiplayerSettleDue } from '@product/game-matchmaking-client/multiplayer-settle-due';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 
 function liveGame(outcome: MultiplayerGame['outcome']): MultiplayerGame {
   return {

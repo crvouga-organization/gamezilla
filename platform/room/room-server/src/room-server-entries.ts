@@ -1,12 +1,12 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
-import { RoomCacheInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
+import { Assert } from '@platform/assert-shared/assert';
+import { isMessageEnvelope } from '@platform/message-shared/message';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import type {
   LogEntry,
   RoomActor,
   RoomEvent,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 

@@ -1,8 +1,8 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Credential } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Credential } from '@platform/ui-semantic-client/semantic-field';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

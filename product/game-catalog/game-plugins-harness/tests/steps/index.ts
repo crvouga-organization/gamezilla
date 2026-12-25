@@ -1,21 +1,21 @@
-import '@libs/harness-ts/platform';
-import '@libs/harness-ts/sounds.steps';
-import '@libs/game-session-harness-ts/puzzle-file.steps';
-import '@libs/game-matchmaking-harness-ts/matched-game-app.steps';
-import '@libs/friends-harness-ts/spaces.steps';
-import '@libs/friends-harness-ts/space-offline.steps';
-import '@libs/friends-harness-ts/space-idle.steps';
-import '@libs/friends-harness-ts/space-device-control.steps';
-import '@libs/friends-harness-ts/space-unreachable.steps';
-import '@libs/friends-harness-ts/friends.steps';
-import '@libs/profile-harness-ts/profile.steps';
-import '@libs/profile-harness-ts/auth.steps';
-import '@libs/account-privacy-harness-ts/privacy.steps';
-import '@libs/account-privacy-harness-ts/exports.steps';
-import { sharedSpecificationNeeds } from '@libs/games-harness-ts/game-conformance';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
-import { defineScenarioVariants } from '@pkgs/gherkin-shared-ts/registry';
+import '@product/test-world-harness/platform';
+import '@product/test-world-harness/sounds.steps';
+import '@product/game-session-harness/puzzle-file.steps';
+import '@product/game-matchmaking-harness/matched-game-app.steps';
+import '@product/friends-harness/spaces.steps';
+import '@product/friends-harness/space-offline.steps';
+import '@product/friends-harness/space-idle.steps';
+import '@product/friends-harness/space-device-control.steps';
+import '@product/friends-harness/space-unreachable.steps';
+import '@product/friends-harness/friends.steps';
+import '@product/profile-harness/profile.steps';
+import '@product/profile-harness/auth.steps';
+import '@product/account-privacy-harness/privacy.steps';
+import '@product/account-privacy-harness/exports.steps';
+import { defineScenarioVariants } from '@platform/gherkin-shared/registry';
+import { sharedSpecificationNeeds } from '@product/game-plugins-harness/game-conformance';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   CONFORMANCE_SYSTEM,
   conformanceVariants,

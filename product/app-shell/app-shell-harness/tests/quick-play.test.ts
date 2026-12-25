@@ -1,23 +1,23 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
+} from '@product/game-session-harness/game-navigation';
+import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import {
   gameSessionView,
   readGameSessionProbe,
-} from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { searchPeople } from '@libs/runtime-harness-ts/account-gestures';
+} from '@product/game-session-harness/game-session-probe';
 import {
   openSpacesTab,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { hostedSpaceCount } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/spaces-harness/space-actions';
+import { hostedSpaceCount } from '@product/spaces-harness/spaces-ui-reads';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openHarness } from './open-app-harness';
 
 const LESSON = 'play-bots-learn';

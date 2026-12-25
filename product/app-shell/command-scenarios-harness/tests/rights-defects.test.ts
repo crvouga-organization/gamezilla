@@ -1,11 +1,11 @@
 import { afterAll, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { DEFECT_SEARCH } from '@pkgs/exploratory-testing-shared-ts/find-defect';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import { present } from '@platform/assert-shared/present';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { everyStanding } from '../src/actions';
 import { recipeFor } from '../src/arguments';
 import type { Command } from '../src/commands';

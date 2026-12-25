@@ -1,4 +1,4 @@
-import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
+import type { MetricContract } from '@platform/observability-shared/metric-contract';
 
 export const PROBE_CHECKS = ['app-shell', 'api-ready', 'broker'] as const;
 

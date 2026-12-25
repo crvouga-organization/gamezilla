@@ -1,14 +1,14 @@
-import { boardFor, CLASSIC } from '@libs/battleship-shared-ts/battleship-board';
-import { battleshipCues } from '@libs/battleship-shared-ts/battleship-cues';
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { boardFor, CLASSIC } from '@product/battleship-shared/battleship-board';
+import { battleshipCues } from '@product/battleship-shared/battleship-cues';
 import {
   BATTLESHIP_REASON,
   readBattleshipPosition,
-} from '@libs/battleship-shared-ts/battleship-position';
-import { modeBase } from '@libs/battleship-shared-ts/battleship-salvo';
-import { isNoTouch } from '@libs/battleship-shared-ts/battleship-spacing';
-import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/battleship-shared/battleship-position';
+import { modeBase } from '@product/battleship-shared/battleship-salvo';
+import { isNoTouch } from '@product/battleship-shared/battleship-spacing';
+import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { battleshipCompanionTip } from './battleship-companion';
 import { sideName } from './battleship-copy';
 import { battleshipFrame } from './battleship-frame';

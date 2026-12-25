@@ -1,4 +1,4 @@
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { Sql } from '@platform/sql-shared/sql';
 import { writeConflictsWithState } from './postgres-write-parse';
 import { MAX_COMBINED_SQL_WEIGHT } from './read-weight';
 

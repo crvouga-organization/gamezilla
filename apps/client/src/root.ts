@@ -1,13 +1,14 @@
 // @io-wall-ok build
 
 import './polyfill-entry';
+import { globalHttpFetch } from '@platform/http-client-shared/global';
 import {
   showBrowserStartupFailure,
   startBrowserApplication,
   startupFailureReference,
-} from '@libs/app-root-client-ts/start-browser-application';
-import { tabMark } from '@libs/app-root-client-ts/tab-mark';
-import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
+} from '@product/app-root-client/start-browser-application';
+import { tabMark } from '@product/app-root-client/tab-mark';
+import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import {
   createWallOfflineHttp,
   evaluateOpeningStagesOnWall,
@@ -15,11 +16,10 @@ import {
   wallCreateId,
   warmLocalDatabase,
   watchStartupStallOnWall,
-} from '@libs/app-root-client-ts/wall-startup';
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
-import { bugReportEndpoint } from '@pkgs/feedback-client-ts/sender';
-import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
-import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
+} from '@product/app-root-client/wall-startup';
+import { bugReportEndpoint } from '@product/feedback-client/sender';
+import { bootBrowserBugReports } from '@product/feedback-client/wall';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { revealNativeSplash } from './load-platform-ports';
 
 if (location.protocol !== 'capacitor:') {

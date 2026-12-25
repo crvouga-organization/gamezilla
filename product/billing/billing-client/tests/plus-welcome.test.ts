@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { plusWelcomeDue } from '@libs/billing-client-ts/plus-welcome-state';
+import { plusWelcomeDue } from '@product/billing-client/plus-welcome-state';
 
 test('a new trialing membership is welcomed once', () => {
   expect(plusWelcomeDue({ state: 'trialing', welcomed: false })).toBe(true);

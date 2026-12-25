@@ -1,9 +1,9 @@
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@libs/billing-shared-ts/validate-offer';
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { envFile } from '@libs/infra-shared-ts/envs';
-import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { AgentTool } from '@pkgs/os-server-ts/tool-form';
+import type { AgentTool } from '@platform/os-server/tool-form';
+import type { SubscriptionOffer } from '@platform/payments-shared/offer';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { envFile } from '@product/infra-shared/envs';
 
 export type BillingStatusReport = {
   readonly ok: boolean;

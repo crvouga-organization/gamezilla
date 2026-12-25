@@ -1,26 +1,23 @@
-import { useOptionalFramePort } from '@pkgs/clock-client-ts/solid';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { bindElementTargets } from '@pkgs/ui-root-client-ts/element-targets';
+import { useOptionalFramePort } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { bindElementTargets } from '@platform/ui-client/element-targets';
 import {
   HistoryIcon,
   ListChecksIcon,
   ListIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import {
-  createMeasure,
-  type MeasureTarget,
-} from '@pkgs/ui-root-client-ts/measure';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+} from '@platform/ui-client/icons';
+import { createMeasure, type MeasureTarget } from '@platform/ui-client/measure';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import {
   createScreenSlot,
   useStageReady,
-} from '@pkgs/ui-root-client-ts/screen-slot';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/screen-slot';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { useThemeLayout } from '@platform/ui-client/theme-context';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { children, createMemo, createSignal, Show, untrack } from 'solid-js';
 import {

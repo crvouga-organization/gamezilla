@@ -1,9 +1,9 @@
-import { chooseChessBotMove } from '@libs/chess-rules-shared-ts/chess-bots';
-import { repertoireMove } from '@pkgs/chess-companion-shared-ts/openings';
-import { isDrawnPosition, legalMoves } from '@pkgs/chess-rules-shared-ts/moves';
-import type { Variant, variantLine } from '@pkgs/chess-rules-shared-ts/variant';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useTimers } from '@platform/clock-client/solid';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { repertoireMove } from '@product/chess-companion-shared/openings';
+import { chooseChessBotMove } from '@product/chess-match-shared/chess-bots';
+import { isDrawnPosition, legalMoves } from '@product/chess-rules-shared/moves';
+import type { Variant, variantLine } from '@product/chess-rules-shared/variant';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from './study-book';
 import { firstSide, START, type StudyMove } from './study-lines';

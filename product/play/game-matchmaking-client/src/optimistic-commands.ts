@@ -1,13 +1,13 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { isDoAuthoritativeTurnGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   matchRoomGame,
   SubmitMatchMove,
-} from '@libs/game-matchmaking-shared-ts/match-room';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/match-room';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 import { computeOptimisticMove } from './optimistic-matchmaking';
 import type {
   OptimisticCommandPort,

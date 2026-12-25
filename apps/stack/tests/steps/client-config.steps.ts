@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import sql from '@platform/sql-shared/sql';
 import {
   CLIENT_CONFIG_KEYS,
   ClientConfigKey,
-} from '@libs/app-config-shared-ts/client-config-keys';
-import type { ClientConfigDbRow } from '@libs/app-config-shared-ts/parse-client-config';
-import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { openSignInOptions } from '@libs/runtime-harness-ts/anonymous-gestures';
+} from '@product/app-config-shared/client-config-keys';
+import type { ClientConfigDbRow } from '@product/app-config-shared/parse-client-config';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
 import {
   expectVisible,
   JOURNEY_WAIT_MS,
-} from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/app-shell-harness/journey-gestures';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { Handles } from '@product/test-ids-shared/handles';
 import { checkPlanPolicy } from './check-plan-policy';
 import { eventually, Then, WARMUP_MS } from './define';
 import type { LiveWorld } from './live-world';

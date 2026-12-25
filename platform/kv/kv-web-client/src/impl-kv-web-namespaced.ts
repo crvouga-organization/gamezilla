@@ -1,9 +1,9 @@
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import type { StorageArea } from '@pkgs/browser-root-shared-ts/storage-area';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import type { StorageArea } from '@platform/browser-shared/storage-area';
 import {
   clearPrefix,
   entriesWithPrefix,
-} from '@pkgs/browser-root-shared-ts/storage-area';
+} from '@platform/browser-shared/storage-area';
 import { KvImplWeb } from './impl-kv-web';
 
 export class KvImplWebNamespaced extends KvImplWeb {

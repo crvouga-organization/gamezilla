@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
+} from '@platform/deterministic-scenario-shared/replay';
 import { newIssue } from '../src/finding-issue';
 import { EXPLORATORY_LABELS } from '../src/finding-labels';
 import { newRecord, readRecord, recordBlock } from '../src/finding-record';

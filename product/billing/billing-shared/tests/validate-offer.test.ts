@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@libs/billing-shared-ts/validate-offer';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   CancellationReason,
   SubscriptionOffer,
-} from '@pkgs/billing-root-shared-ts/offer';
+} from '@platform/payments-shared/offer';
+import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
 
 type Draft = {
   product: { catalogProductId: string; name: string; description: string };

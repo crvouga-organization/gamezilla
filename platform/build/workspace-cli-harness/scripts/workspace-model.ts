@@ -7,7 +7,7 @@ import { manifestOf } from './package-manifest';
 import { layerOf } from './package-names';
 import { workspaceDirectories, workspaceGlobs } from './workspace-globs';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 export function tierOf(
   root: string

@@ -1,10 +1,10 @@
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type {
   GameCommandContext,
   GameDefinition,
-} from '@libs/spaces-shared-ts/game';
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/game';
 import { GameSessionsAttr } from './game-session-state';
 import { simulationCommandPermission } from './simulation-command-permission';
 import { checkpointLocalSimulation } from './simulation-local-checkpoint';

@@ -1,26 +1,26 @@
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type {
   Browser,
   Tampering,
-} from '@pkgs/browser-model-harness-ts/browser';
-import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
-import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+} from '@platform/browser-model-harness/browser';
+import { openBrowser } from '@platform/browser-model-harness/browser';
+import type { BrowserKind } from '@platform/browser-model-harness/browser-kinds';
 import {
   CHROMIUM,
   FIREFOX,
   LINUX_WEBKIT,
-} from '@pkgs/browser-model-harness-ts/browser-kinds';
-import type { ModelPage } from '@pkgs/browser-model-harness-ts/browser-page';
-import { openPage } from '@pkgs/browser-model-harness-ts/browser-page';
-import type { SharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
-import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
-import type { Script } from '@pkgs/browser-model-harness-ts/scripts';
-import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/browser-model-harness/browser-kinds';
+import type { ModelPage } from '@platform/browser-model-harness/browser-page';
+import { openPage } from '@platform/browser-model-harness/browser-page';
+import type { SharedWorkers } from '@platform/browser-model-harness/browser-workers';
+import { createSharedWorkers } from '@platform/browser-model-harness/browser-workers';
+import type { Script } from '@platform/browser-model-harness/scripts';
+import { bundleScript } from '@platform/browser-model-harness/scripts';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { ContractBrowser, ContractTab, EngineName } from './contract';
 
 const KINDS = {

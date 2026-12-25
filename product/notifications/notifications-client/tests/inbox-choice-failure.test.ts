@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   InboxChoiceRefused,
   inboxChoiceFailure,
-} from '@libs/notifications-client-ts/inbox-choice-failure';
+} from '@product/notifications-client/inbox-choice-failure';
 
 describe('why an inbox choice did not happen', () => {
   // regression: notifications-refusal-called-connection-missing

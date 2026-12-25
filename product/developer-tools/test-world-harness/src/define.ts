@@ -1,7 +1,7 @@
 import {
   defineParameterType,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
 import { SPEC_PARAMETER_TYPES } from './spec-parameter-types';
 import type { HarnessWorld } from './spec-world';
 

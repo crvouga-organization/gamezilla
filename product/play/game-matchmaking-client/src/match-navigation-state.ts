@@ -1,5 +1,5 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 
 export type MatchNavigationInput = {
   readonly game: Pick<

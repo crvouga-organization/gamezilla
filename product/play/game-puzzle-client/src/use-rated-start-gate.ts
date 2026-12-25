@@ -1,14 +1,14 @@
-import { ratedStartKey } from '@libs/game-puzzle-shared-ts/rated-start-key';
-import {
-  type Permissions,
-  usePermissions,
-} from '@libs/permissions-client-ts/use-permissions';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   type ClockContextValue,
   useClockContext,
-} from '@pkgs/clock-client-ts/solid';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+} from '@platform/clock-client/solid';
+import type { Decision } from '@platform/policy-shared/decision';
+import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
+import {
+  type Permissions,
+  usePermissions,
+} from '@product/permissions-client/use-permissions';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   type Accessor,
   createEffect,

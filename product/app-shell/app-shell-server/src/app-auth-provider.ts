@@ -1,11 +1,11 @@
-import { inhouseAuthProviderWith } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
-import { idpSchema } from '@pkgs/auth-inhouse-shared-ts/tables';
-import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
+import { inhouseAuthProviderWith } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import { idpSchema } from '@platform/sign-in-inhouse-shared/tables';
+import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-module';
 import {
   stashLinkedAccountPrivacyRead,
   wantsLinkedAccountPrivacyPrefetch,
-} from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-shared/linked-account-privacy-prefetch';
+import sql from '@platform/sql-shared/sql';
 
 export const APP_AUTH_SCHEMA = idpSchema;
 

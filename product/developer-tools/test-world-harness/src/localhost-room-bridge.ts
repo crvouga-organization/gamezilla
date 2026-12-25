@@ -1,10 +1,10 @@
+import type { ClientTransport } from '@platform/room-shared/transport';
 import {
   ROOM_ACTOR_CLIENT_ID_HEADER,
   ROOM_ACTOR_GRANTS_HEADER,
   ROOM_ACTOR_ID_HEADER,
-} from '@libs/app-root-server-ts/room-route';
-import type { RoomNamespace } from '@libs/app-root-shared-ts/env';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+} from '@product/app-root-server/room-route';
+import type { RoomNamespace } from '@product/app-root-shared/env';
 import type { Harness } from './create-harness';
 
 export const ROOM_UPGRADE_HEADER = 'x-harness-room-upgrade';

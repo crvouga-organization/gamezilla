@@ -3,7 +3,7 @@ import type {
   MutateResult,
   Mutation,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 
 export const TEST_MUTATIONS_GLOBAL = '__testMutations';
 

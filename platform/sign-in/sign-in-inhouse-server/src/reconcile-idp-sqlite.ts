@@ -1,6 +1,6 @@
-import { idpSchema } from '@pkgs/auth-inhouse-shared-ts/tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { idpSchema } from '@platform/sign-in-inhouse-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export async function reconcileIdpSqlite(client: SqlClient): Promise<void> {
   await reconcileSqliteSchema(client, idpSchema);

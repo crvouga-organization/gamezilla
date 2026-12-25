@@ -1,31 +1,31 @@
 // @io-wall-ok build dynamic
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import type { WebShareLink } from '@pkgs/device-client-ts/wall-web-device';
+import { deferredModule } from '@platform/async-shared/deferred';
+import type { WebShareLink } from '@platform/device-client/wall-web-device';
 import {
   controllableWebMotionPreference,
   wallWebMotionPreference,
-} from '@pkgs/device-client-ts/wall-web-motion-preference';
+} from '@platform/device-client/wall-web-motion-preference';
 import {
   type ClipboardPort,
   recordClipboard,
-} from '@pkgs/device-shared-ts/clipboard';
+} from '@platform/device-shared/clipboard';
 import {
   type HapticsPort,
   noopHaptics,
   recordHaptics,
-} from '@pkgs/device-shared-ts/haptics';
-import type { MutableMotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+} from '@platform/device-shared/haptics';
+import type { MutableMotionPreferencePort } from '@platform/device-shared/motion-preference';
+import type { Kv } from '@platform/kv-shared/interface';
 import type {
   AudioPlaybackPort,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
-import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
+} from '@platform/sounds-shared/ports';
+import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-playback-port';
 
 export const TEST_DEVICE_PORTS_GLOBAL = '__testDevicePorts';
 
 const SOUNDS_SOLID = deferredModule(
-  () => import('@pkgs/sounds-client-ts/solid')
+  () => import('@platform/sounds-client/solid')
 );
 
 export type TestDevicePorts = {

@@ -1,6 +1,6 @@
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createIsolatedProcess } from '@pkgs/os-server-ts/wall-isolated-process';
-import type { IsolatedWorker } from '@pkgs/os-server-ts/wall-isolated-worker';
+import { wallTimers } from '@platform/clock-shared/wall';
+import { createIsolatedProcess } from '@platform/os-server/wall-isolated-process';
+import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
 import { browserProcessChannel } from './browser-process-channel';
 import type { ScreencastFrame } from './chrome-screencast';
 import {

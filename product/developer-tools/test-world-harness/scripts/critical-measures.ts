@@ -4,14 +4,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
   workspaceOwner,
-} from '@pkgs/fs-server-ts/workspaces';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+} from '@platform/fs-server/workspaces';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { createCoverageMap, type FileCoverage } from 'istanbul-lib-coverage';
 import {
   changedFiles,
@@ -202,14 +202,14 @@ export function criticalInputs(names: readonly string[]) {
     'tsconfig.base.json',
     'package.json',
     'workspace-tools.json',
-    'pkgs/harness-root-shared-ts/src/junit-cases.ts',
-    'libs/harness-ts/scripts',
-    'libs/harness-ts/src',
-    'libs/harness-ts/package.json',
-    'libs/release-gate-harness-ts/scripts',
-    'libs/release-gate-harness-ts/package.json',
-    'libs/tools-harness-ts/scripts',
-    'libs/tools-harness-ts/package.json',
+    'platform/testing/test-runtime-shared/src/junit-cases.ts',
+    'product/developer-tools/test-world-harness/scripts',
+    'product/developer-tools/test-world-harness/src',
+    'product/developer-tools/test-world-harness/package.json',
+    'product/developer-tools/release-gate-harness/scripts',
+    'product/developer-tools/release-gate-harness/package.json',
+    'platform/build/workspace-cli-harness/scripts',
+    'platform/build/workspace-cli-harness/package.json',
   ];
   if (
     ['pull_request', 'merge_group'].includes(

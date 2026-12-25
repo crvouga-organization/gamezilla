@@ -1,4 +1,4 @@
-import type { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+import type { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import type { ComponentProps } from 'solid-js';
 export function stubAuthPort(): ComponentProps<
   typeof AuthClientProvider

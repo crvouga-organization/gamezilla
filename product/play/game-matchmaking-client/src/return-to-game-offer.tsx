@@ -1,27 +1,27 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   LINKED_MULTIPLAYER_PARAM,
   SHARED_MATCHMAKING_SCREEN,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
+} from '@product/game-matchmaking-shared/multiplayer-link';
+import {
+  type GameReturnScope,
+  ResumeGame,
+} from '@product/game-ui-client/return-to-game';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { spaceGameHref } from '@product/spaces-client/space-routes';
 import {
   useGameScreen,
   useOpenSpaceGameScreen,
   useSelectedSpaceGame,
-} from '@libs/spaces-client-ts/use-game-screen';
-import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
-import {
-  type GameReturnScope,
-  ResumeGame,
-} from '@pkgs/game-ui-client-ts/return-to-game';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@product/spaces-client/use-game-screen';
+import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
 
 import type { JSX } from '@solidjs/web';
 import {

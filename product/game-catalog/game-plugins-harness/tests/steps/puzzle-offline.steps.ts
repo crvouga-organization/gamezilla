@@ -2,30 +2,36 @@ import { expect } from 'bun:test';
 import {
   finishGamePuzzleBy,
   solveGamePuzzlesDaily,
-} from '@libs/game-session-harness-ts/puzzle-finishes';
+} from '@product/game-session-harness/puzzle-finishes';
 import {
   countDevicePuzzles,
   puzzleNamespaceOfGame,
   stockMorePuzzles,
-} from '@libs/game-session-harness-ts/puzzle-pool';
+} from '@product/game-session-harness/puzzle-pool';
 import {
   readPuzzleOnBoard,
   readPuzzleProbe,
-} from '@libs/game-session-harness-ts/puzzle-probe';
-import { readPuzzleResultShown } from '@libs/game-session-harness-ts/puzzle-result-recovery';
+} from '@product/game-session-harness/puzzle-probe';
+import { readPuzzleResultShown } from '@product/game-session-harness/puzzle-result-recovery';
 import {
   isEmptyFeedShown,
   isPuzzleExitOffered,
   isPuzzleOfflineNoticeShown,
-} from '@libs/game-session-harness-ts/puzzle-screen-observations';
-import { restoreActorConnection } from '@libs/harness-ts/actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor, PuzzleFinishName } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { activeSpaceVisible } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/puzzle-screen-observations';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { activeSpaceVisible } from '@product/spaces-harness/spaces-ui-reads';
+import { restoreActorConnection } from '@product/test-world-harness/actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type {
+  Actor,
+  PuzzleFinishName,
+} from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import {
+  backToTabs,
+  focusActor,
+} from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { turnGameOf } from './game-world';
 import {
   currentPuzzle,

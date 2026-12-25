@@ -1,9 +1,9 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type {
   ScenarioProbe,
   SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/deterministic-scenario-shared/system-definition';
+import sql from '@platform/sql-shared/sql';
 import {
   isDown,
   syncCommands,
@@ -27,7 +27,7 @@ import type { SyncWorld } from './sync-writes';
 import { judgeWrites, writeNewNote, writesToKeep } from './sync-writes';
 import { ledgerViolations } from './write-ledger';
 
-const SPECS = 'specs/sync-engine';
+const SPECS = 'platform/sync-engine/specs';
 
 const SETTLED = {
   timing: 'settled',
@@ -123,7 +123,7 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
       'one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one',
     severity: 'high',
     evidence: 'how the notes of the device differ from the server',
-    basis: 'specs/friends/relationships-after-time-away.feature',
+    basis: 'product/friends/specs/relationships-after-time-away.feature',
     check: ({ surface: { record } }) => {
       if (record.outdated !== null)
         throw new BrokenContract(

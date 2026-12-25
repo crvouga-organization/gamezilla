@@ -1,4 +1,4 @@
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 
 const targetOf = (definition: string): number | null =>
   /^target:[1-9]$/.test(definition) ? Number(definition.slice(7)) : null;

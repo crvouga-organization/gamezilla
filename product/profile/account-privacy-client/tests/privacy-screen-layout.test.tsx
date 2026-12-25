@@ -1,11 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { PrivacyScreenLayout } from '@libs/account-privacy-client-ts/privacy-screen-layout';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PrivacyScreenLayout } from '@product/account-privacy-client/privacy-screen-layout';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 

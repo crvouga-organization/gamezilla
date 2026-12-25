@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 
 const EVENT_TYPE = asKeyword('evt/event');
 const COMMAND_TYPE = asKeyword('cmd/command');

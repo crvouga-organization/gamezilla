@@ -1,5 +1,5 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import { currentSavedContentDraft } from './content-observations';
 import { waitForContent } from './content-sync';

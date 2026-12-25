@@ -1,10 +1,10 @@
-import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
-import type { FormulaWire } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import { partitionSignatureFor } from '@pkgs/matchmaking-sql-shared-ts/matching';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { asKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
+import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
+import { partitionSignatureFor } from '@platform/matchmaking-sql-shared/matching';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 
-export { searchIdFor as opponentSearchId } from '@pkgs/matchmaking-root-shared-ts/identity';
+export { searchIdFor as opponentSearchId } from '@platform/matchmaking-shared/identity';
 
 export const OPPONENT_POOL_KEY = 'matchmaking/pool';
 export const OPPONENT_RATING_KEY = 'player/rating';

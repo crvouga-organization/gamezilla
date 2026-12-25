@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { caseValues, generateCases } from '@pkgs/dmn-shared-ts/cases';
+import { caseValues, generateCases } from '@platform/dmn-shared/cases';
 
 import { decisionOf } from './fixtures/table';
 

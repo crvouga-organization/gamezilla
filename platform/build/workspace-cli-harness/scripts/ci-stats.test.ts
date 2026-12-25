@@ -19,7 +19,7 @@ import {
 import { renderStats } from './ci-stats-render';
 import { parseWorkflow, profileSplit, readWorkload } from './ci-stats-workload';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 function job(
   overrides: Partial<JobRecord> & Pick<JobRecord, 'name'>
@@ -315,7 +315,7 @@ describe('workload accounting', () => {
     const split = profileSplit([
       { id: '@a#lint', seconds: 10, source: 'history' },
       {
-        id: '@apps/product-ts#verify:rendered-worker',
+        id: '@apps/stack#verify:rendered-worker',
         seconds: 200,
         source: 'history',
       },

@@ -1,5 +1,5 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import type { PublicGameSession } from './game-session-party-journey';
 import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 

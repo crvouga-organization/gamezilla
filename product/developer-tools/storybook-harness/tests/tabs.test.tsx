@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import type { TabItem } from '@pkgs/ui-root-client-ts/tabs';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import type { TabItem } from '@platform/ui-client/tabs';
+import { Tabs } from '@platform/ui-client/tabs';
 import { screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';

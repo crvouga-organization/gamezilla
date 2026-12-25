@@ -1,5 +1,5 @@
-import type { PublishedJourneyPack } from '@libs/game-puzzle-harness-ts/content-journey-pack';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { stepsFor } from '@platform/gherkin-shared/registry';
+import type { PublishedJourneyPack } from '@product/game-puzzle-harness/content-journey-pack';
 import type { JourneyWorld } from './journey-types';
 import {
   beginSokobanAuthoring,

@@ -2,9 +2,8 @@
 import {
   missingTelemetryArchiveSettings,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
-import { PRODUCTION_ENV_NAMES, secretsEnv } from '@libs/infra-shared-ts/envs';
-import { exportSecretsMap } from '@libs/secrets-server-ts/secrets-io';
+} from '@product/app-root-server/telemetry-archive-store';
+import { exportSecretsMap } from '@product/infra-secrets-server/secrets-io';
 import {
   fillUnsetEnv,
   OBS_QUERY_KEYS,
@@ -12,7 +11,8 @@ import {
   productionQueryRequested,
   queryKeysUnset,
   takeEnvFlag,
-} from '@libs/secrets-shared-ts/obs-query-env';
+} from '@product/infra-secrets-shared/obs-query-env';
+import { PRODUCTION_ENV_NAMES, secretsEnv } from '@product/infra-shared/envs';
 
 async function loadQueryCredentials(
   argv: readonly string[],
@@ -49,7 +49,7 @@ if (named !== undefined) {
 const environment = named ?? PRODUCTION_ENV_NAMES[0] ?? 'prd';
 process.argv = [...process.argv.slice(0, 2), ...argv];
 await loadQueryCredentials(argv, named, environment);
-const { runObsCli } = await import('@pkgs/observability-cli-server-ts/cli-io');
+const { runObsCli } = await import('@product/observability-cli-server/cli-io');
 await runObsCli({
   production: () => ({
     environment,

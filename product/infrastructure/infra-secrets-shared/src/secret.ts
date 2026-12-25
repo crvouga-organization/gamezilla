@@ -1,10 +1,11 @@
 // @io-wall-ok environment
+
+import { assert } from '@platform/assert-shared/singleton';
 import {
   LOCAL_SECRETS_ENV,
   type SecretsEnv,
   secretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/infra-shared/envs';
 
 export type SecretInput = {
   readonly env: SecretsEnv;

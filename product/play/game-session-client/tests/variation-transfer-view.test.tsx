@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { createAnalysisLine } from '../src/companion-analysis';

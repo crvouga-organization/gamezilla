@@ -1,8 +1,8 @@
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { ClockProvider } from '@platform/clock-client/solid';
+import type { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import type { JSX } from '@solidjs/web';
 
 function unusedMember(): never {

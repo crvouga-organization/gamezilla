@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
 import {
   createPlayedAction,
   useContentAttemptCues,
-} from '@libs/game-puzzle-client-ts/use-content-attempt-cues';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+} from '@product/game-puzzle-client/use-content-attempt-cues';
+import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

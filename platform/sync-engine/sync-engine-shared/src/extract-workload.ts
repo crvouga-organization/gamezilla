@@ -1,14 +1,14 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
-import { assertIndexableWorkload } from '@pkgs/db-indexes-root-shared-ts/indexability';
-import type { SchemaIndex } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { assertIndexableWorkload } from '@platform/db-indexes-shared/indexability';
+import type { SchemaIndex } from '@platform/db-indexes-shared/schema-coverage';
 import type {
   WorkloadManifest,
   WorkloadQuery,
   WorkloadStatement,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-indexes-shared/types';
+import type { Sql } from '@platform/sql-shared/sql';
 import { classify, selectSourceTables } from './classify';
 import { resolveQueryStubParams } from './define-query';
 import type { QueryContract, QueryCtx, QueryRegistry } from './queries-types';

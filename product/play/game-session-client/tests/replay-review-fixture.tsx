@@ -1,13 +1,13 @@
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   GameReplayScreenView,
   type GameReplayScreenViewProps,
-} from '@libs/game-session-client-ts/game-replay-screen-view';
-import { useCompanionReview } from '@libs/game-session-client-ts/use-companion-review';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/game-replay-screen-view';
+import { useCompanionReview } from '@product/game-session-client/use-companion-review';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

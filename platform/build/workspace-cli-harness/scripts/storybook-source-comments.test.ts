@@ -17,7 +17,7 @@ test('Storybook reads public components and their composed props', () => {
     '}',
   ].join('\n');
   const findings = sourceCommentViolations(
-    'pkgs/chess-board-root-client-ts/src/board.tsx',
+    'product/games/chess/chess-board-client/src/board.tsx',
     module
   );
   expect(findings.map((finding) => Number(finding.split(':')[1]))).toEqual([
@@ -32,7 +32,7 @@ test('CSF exports carry descriptions that local preview helpers cannot carry', (
     '/** Choose a difficulty. */',
     'export const Interactive: Story = {};',
   ].join('\n');
-  const path = 'pkgs/chess-board-root-client-ts/src/board.stories.tsx';
+  const path = 'product/games/chess/chess-board-client/src/board.stories.tsx';
   expect(sourceCommentViolations(path, csf)).toEqual([
     expect.stringContaining(path + ':1:1'),
   ]);

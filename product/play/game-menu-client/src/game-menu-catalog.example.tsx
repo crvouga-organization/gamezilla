@@ -1,5 +1,5 @@
-import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
+import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
+import type { GameLesson } from '@product/how-to-play-client/lesson';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';

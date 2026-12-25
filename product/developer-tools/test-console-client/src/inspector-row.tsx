@@ -1,8 +1,8 @@
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   Section,
   Supplementary,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 

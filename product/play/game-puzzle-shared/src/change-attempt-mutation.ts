@@ -1,18 +1,18 @@
-import {
-  readMutationPermissionSnapshot,
-  requireInMutationSnapshot,
-} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sync-engine-shared/define-mutation';
 import {
   type MutationDb,
   MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import {
+  readMutationPermissionSnapshot,
+  requireInMutationSnapshot,
+} from '@product/permissions-shared/mutation-permission-snapshot';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
 import { advanceAttemptHistory, currentAttemptState } from './attempt-history';

@@ -1,5 +1,5 @@
-import { identityInput } from '@libs/product-brand-shared-ts/identity-input';
-import { Secret } from '@libs/secrets-shared-ts/secret';
+import { Secret } from '@product/infra-secrets-shared/secret';
+import { identityInput } from '@product/product-brand-shared/identity-input';
 
 export const PRODUCT_IDENTITY_JSON = new Secret({
   name: 'PRODUCT_IDENTITY_JSON',

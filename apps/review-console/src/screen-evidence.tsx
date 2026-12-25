@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react';
-import type { ScreenReport } from '@pkgs/experience-harness-ts/contracts';
+import type { ScreenReport } from '@product/experience-harness/contracts';
 import { Badge } from './controls';
 import type { DashboardState } from './main';
 import { comparison, gameKey, type Screen } from './screens';

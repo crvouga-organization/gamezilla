@@ -1,4 +1,4 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { createRenderEffect, onCleanup, untrack } from 'solid-js';
 
 export type DataSetProps = {

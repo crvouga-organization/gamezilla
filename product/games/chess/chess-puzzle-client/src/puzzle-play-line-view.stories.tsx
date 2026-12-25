@@ -6,7 +6,7 @@ import {
   STORY_LINE,
   STORY_RESULT,
   withScreenFrame,
-} from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
+} from '@product/game-puzzle-client/puzzle-screen-story.example';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
 import {

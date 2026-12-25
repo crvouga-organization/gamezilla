@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
+import { APP } from '@product/app-shell-shared/app-subs';
 import {
   explicitRouteGroup,
   ROUTE_GROUPS,
   routeGroupOf,
-} from '@libs/observability-shared-ts/route-groups';
-import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
+} from '@product/infra-observability-shared/route-groups';
 import { mountedApi, noRooms } from './mounted-api.fixture';
 
 const routes = [

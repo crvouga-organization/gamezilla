@@ -1,11 +1,11 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
 import {
   POSTGRES_CAPS,
   SQLITE_CAPS,
-} from '@pkgs/db-schema-root-shared-ts/dialect-caps';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/dialect-caps';
+import { raw } from '@platform/sql-shared/sql';
 
 function sqliteRows(db: Database, text: string): unknown[] {
   return db.query(text).all();

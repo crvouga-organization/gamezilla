@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   BINDING_KINDS,
   type BindingKind,
@@ -41,24 +41,26 @@ describe('specs/ layout', () => {
       'spaces.als',
       'note-delivery.openslo.yaml',
     ]) {
-      expect(contextEntryProblem('specs/billing', name, false)).toBeNull();
+      expect(
+        contextEntryProblem('product/billing/specs', name, false)
+      ).toBeNull();
     }
-    expect(contextEntryProblem('specs/billing', 'nested', true)).toBe(
-      'specs/billing/nested/: specs/billing/ is flat — no nested directories'
+    expect(contextEntryProblem('product/billing/specs', 'nested', true)).toBe(
+      'product/billing/specs/nested/: product/billing/specs/ is flat — no nested directories'
     );
-    expect(contextEntryProblem('specs/billing', 'README.md', false)).toContain(
-      'a context holds only'
-    );
-    expect(contextEntryProblem('specs/billing', 'other.yaml', false)).toContain(
-      'a context holds only'
-    );
+    expect(
+      contextEntryProblem('product/billing/specs', 'README.md', false)
+    ).toContain('a context holds only');
+    expect(
+      contextEntryProblem('product/billing/specs', 'other.yaml', false)
+    ).toContain('a context holds only');
   });
 
   test('grammars and schemas are refused until a runner verifies them', () => {
     for (const name of ['query.ebnf', 'invoice.schema.json']) {
-      expect(contextEntryProblem('specs/billing', name, false)).toContain(
-        'no runner verifications'
-      );
+      expect(
+        contextEntryProblem('product/billing/specs', name, false)
+      ).toContain('no runner verifications');
     }
   });
 });
@@ -72,16 +74,16 @@ describe('bindingProblems', () => {
   test('one binding per spec with an entry is clean', () => {
     expect(
       bindingProblems({
-        dir: 'libs/billing-harness-ts',
+        dir: 'product/billing/billing-harness',
         kind: DMN,
-        specs: ['specs/billing/access.dmn'],
+        specs: ['product/billing/specs/access.dmn'],
         files: [
           {
-            path: 'libs/billing-harness-ts/tests/dmn/billing.ts',
+            path: 'product/billing/billing-harness/tests/dmn/billing.ts',
             text: "import './access.binding';",
           },
           binding(
-            'libs/billing-harness-ts/tests/dmn/access.binding.ts',
+            'product/billing/billing-harness/tests/dmn/access.binding.ts',
             'access'
           ),
         ],
@@ -94,21 +96,33 @@ describe('bindingProblems', () => {
 describe('bindingProblems', () => {
   test('a missing entry, a missing, doubled or stray binding are named', () => {
     const problems = bindingProblems({
-      dir: 'libs/billing-harness-ts',
+      dir: 'product/billing/billing-harness',
       kind: DMN,
-      specs: ['specs/billing/access.dmn', 'specs/billing/refunds.dmn'],
+      specs: [
+        'product/billing/specs/access.dmn',
+        'product/billing/specs/refunds.dmn',
+      ],
       files: [
-        binding('libs/billing-harness-ts/tests/dmn/a.binding.ts', 'refunds'),
-        binding('libs/billing-harness-ts/tests/dmn/b.binding.ts', 'refunds'),
-        binding('libs/billing-harness-ts/tests/dmn/c.binding.ts', 'gone'),
+        binding(
+          'product/billing/billing-harness/tests/dmn/a.binding.ts',
+          'refunds'
+        ),
+        binding(
+          'product/billing/billing-harness/tests/dmn/b.binding.ts',
+          'refunds'
+        ),
+        binding(
+          'product/billing/billing-harness/tests/dmn/c.binding.ts',
+          'gone'
+        ),
       ],
       hasEntry: false,
     });
     expect(problems).toEqual([
-      'libs/billing-harness-ts: runs decision tables (*.dmn) but has no tests/dmn/index.ts loading their bindings',
-      "specs/billing/access.dmn: no binding — add libs/billing-harness-ts/tests/dmn/access.binding.ts with spec: 'access' (tests/dmn/index.ts loads every *.binding.ts)",
-      'specs/billing/refunds.dmn: bound more than once (libs/billing-harness-ts/tests/dmn/a.binding.ts, libs/billing-harness-ts/tests/dmn/b.binding.ts)',
-      'libs/billing-harness-ts/tests/dmn/c.binding.ts: binds decision table "gone", which is not a gone.dmn of a context this package runs',
+      'product/billing/billing-harness: runs decision tables (*.dmn) but has no tests/dmn/index.ts loading their bindings',
+      "product/billing/specs/access.dmn: no binding — add product/billing/billing-harness/tests/dmn/access.binding.ts with spec: 'access' (tests/dmn/index.ts loads every *.binding.ts)",
+      'product/billing/specs/refunds.dmn: bound more than once (product/billing/billing-harness/tests/dmn/a.binding.ts, product/billing/billing-harness/tests/dmn/b.binding.ts)',
+      'product/billing/billing-harness/tests/dmn/c.binding.ts: binds decision table "gone", which is not a gone.dmn of a context this package runs',
     ]);
   });
 

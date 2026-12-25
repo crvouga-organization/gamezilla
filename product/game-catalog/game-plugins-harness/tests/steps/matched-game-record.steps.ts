@@ -7,22 +7,22 @@ import {
   ownerOf,
   resignation,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import type { MultiplayerCopy } from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import type { MultiplayerCopy } from '@product/game-matchmaking-harness/multiplayer-game-record';
 import {
   copiedMultiplayerText,
   copyShownMultiplayerText,
   gameRecordOffered,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
-import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { otherDevice } from '@libs/harness-ts/platform';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-game-record';
+import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 import {
   nameEveryoneSeesOf,
   standInNameOf,
-} from '@libs/profile-harness-ts/profile-ui-reads';
-import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/profile-harness/profile-ui-reads';
+import { controlHere } from '@product/spaces-harness/space-device-control-ui';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { otherDevice } from '@product/test-world-harness/platform';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf, turnGameOf } from './game-world';
 import { firstMoveOf, pairedAt } from './matched-game';
 import { openOn } from './matched-game-shown.steps';

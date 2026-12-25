@@ -1,18 +1,18 @@
 // @io-wall-ok clock timers random
 
 import { expect } from 'bun:test';
-import { crossOriginFetch } from '@apps/product-ts/cross-origin-fetch';
-import { createAppBearerTokenStore } from '@libs/app-root-shared-ts/auth-client-storage';
-import { refreshAuth } from '@libs/auth-shared-ts/refresh-auth-fetch';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { syncProtocolHeaders } from '@libs/harness-ts/app-build';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
+import { crossOriginFetch } from '@apps/stack/cross-origin-fetch';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   type AuthClientStorage,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { requestSyntheticMonitorSignIn } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { requestSyntheticMonitorSignIn } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
+import { createAppBearerTokenStore } from '@product/app-root-shared/auth-client-storage';
+import { refreshAuth } from '@product/auth-shared/refresh-auth-fetch';
+import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { syncProtocolHeaders } from '@product/test-world-harness/app-build';
 import type { LiveWorld } from './live-world';
 import { requireSecret } from './live-world';
 

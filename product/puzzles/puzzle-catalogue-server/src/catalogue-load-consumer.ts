@@ -1,17 +1,17 @@
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   CatalogueLoadRequested,
   type CatalogueSourceOffer,
   catalogueCountSql,
   catalogueLoadId,
   catalogueSources,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/puzzle-import-shared/catalogue-load';
 import {
   CatalogueFileError,
   type CatalogueLoadCounts,

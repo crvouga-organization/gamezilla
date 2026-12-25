@@ -1,7 +1,7 @@
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-shared/deferred';
+import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
+import { defineSubClient } from '@product/app-module-client/client';
 import type { CatalogueGamesSource } from './puzzle-catalogue-client';
 
 const PUZZLE_CATALOGUE_CLIENT = deferredModule(

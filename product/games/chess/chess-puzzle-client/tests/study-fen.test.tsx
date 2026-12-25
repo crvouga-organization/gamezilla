@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { play, START } from '@libs/chess-study-client-ts/study-lines';
+import { play, START } from '@product/chess-study-client/study-lines';
 import {
   canonicalPosition,
   importPgn,
-} from '@libs/chess-study-client-ts/study-pgn';
+} from '@product/chess-study-client/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

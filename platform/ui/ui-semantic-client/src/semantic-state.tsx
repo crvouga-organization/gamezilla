@@ -1,15 +1,15 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   ActionNotice,
   OutdatedNotice,
   type OutdatedNoticeProps,
-} from '@pkgs/ui-root-client-ts/action-notice';
-import { useOptionalRouter } from '@pkgs/ui-root-client-ts/app-router';
+} from '@platform/ui-client/action-notice';
+import { useOptionalRouter } from '@platform/ui-client/app-router';
 import {
   EmptyState,
   type EmptyStateAction,
   type EmptyStateProps,
-} from '@pkgs/ui-root-client-ts/empty-state';
+} from '@platform/ui-client/empty-state';
 import {
   ErrorState,
   type ErrorStateProps,
@@ -17,25 +17,25 @@ import {
   type ErrorStateSecondary,
   ReadError,
   type ReadErrorProps,
-} from '@pkgs/ui-root-client-ts/error-state';
-import { ClockIcon, WifiOffIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
-import { Main } from '@pkgs/ui-root-client-ts/landmarks';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice, type NoticeTone } from '@pkgs/ui-root-client-ts/notice';
-import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@platform/ui-client/error-state';
+import { ClockIcon, WifiOffIcon, XIcon } from '@platform/ui-client/icons';
+import { GamesArt } from '@platform/ui-client/illustration-nav';
+import { Main } from '@platform/ui-client/landmarks';
+import { LoadingState } from '@platform/ui-client/loading-state';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { MenuSection } from '@platform/ui-client/menu-section';
+import { Notice, type NoticeTone } from '@platform/ui-client/notice';
+import { PendingActivity } from '@platform/ui-client/spinner';
+import { StackVertical } from '@platform/ui-client/stack';
 import {
   StateBlock,
   StateBlockActions,
   StateBlockIcon,
-} from '@pkgs/ui-root-client-ts/state-block';
-import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+} from '@platform/ui-client/state-block';
+import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
+import { ToastStack } from '@platform/ui-client/toast-stack';
+import { changeDestination } from '@platform/ui-client/use-breadcrumb-nav';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

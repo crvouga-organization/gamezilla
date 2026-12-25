@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  accountsOnRecord,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-inhouse-harness-ts/reads';
-import { signIn, signOut } from '@pkgs/auth-root-harness-ts/sign-in-actions';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { signIn, signOut } from '@platform/sign-in-harness/sign-in-actions';
 import {
   AUTH_FAULTS,
   clearProviderFaults,
   rotateProviderKeys,
   setProviderFault,
-} from '@pkgs/auth-root-harness-ts/sign-in-events';
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
-import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
-import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
-import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+} from '@platform/sign-in-harness/sign-in-events';
+import type { ProviderStepArgs } from '@platform/sign-in-harness/sign-in-people';
+import type { SignInWorld } from '@platform/sign-in-harness/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
+import {
+  accountsOnRecord,
+  lastOutcome,
+  signedInUser,
+} from '@platform/sign-in-inhouse-harness/reads';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 
 const BOOT_TIMEOUT_MS = 30_000;
 const DEVICE = 'c0';

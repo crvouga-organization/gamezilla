@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { mySpaceUsers } from '@libs/spaces-shared-ts/my-space-users-query';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import { mySpaceUsers } from '@product/spaces-shared/my-space-users-query';
 
 const SPACES = 30;
 const MEMBERS_PER_SPACE = 3;

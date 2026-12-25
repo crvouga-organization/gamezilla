@@ -12,12 +12,12 @@ import {
   type TracerConfig,
 } from '@opentelemetry/sdk-trace-base';
 
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { installLogEventBridge } from '@pkgs/observability-root-shared-ts/log';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { installLogEventBridge } from '@platform/observability-shared/log';
 import {
   allowlistedAttributes,
   createAllowlistRedactor,
-} from '@pkgs/observability-root-shared-ts/redaction';
+} from '@platform/observability-shared/redaction';
 import { FlushSpanProcessor } from './flush-span-processor';
 import { IdentitySpanProcessor } from './identity-span-processor';
 import type { TelemetryOptions } from './options';

@@ -1,24 +1,24 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { mapLimited } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { assert } from '@platform/assert-shared/singleton';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { mapLimited } from '@platform/observability-archive-shared/telemetry-archive';
 import {
   assertTelemetryEnvironment,
   HOUR_MS,
   hourPrefix,
   hoursCovering,
   type TelemetrySignal,
-} from '@pkgs/observability-archive-shared-ts/telemetry-archive-keys';
+} from '@platform/observability-archive-shared/telemetry-archive-keys';
 import {
   IndexedTraceStore,
   type SpanLoad,
-} from '@pkgs/observability-root-shared-ts/indexed';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+} from '@platform/observability-shared/indexed';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
 import {
   spansOfText,
   uniqueSpans,
-} from '@pkgs/observability-root-shared-ts/ndjson';
-import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/ndjson';
+import type { TimeRange } from '@platform/observability-shared/types';
 
 export const ARCHIVE_LOOKBACK_MS = 24 * HOUR_MS;
 

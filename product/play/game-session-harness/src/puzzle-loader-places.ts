@@ -1,9 +1,9 @@
-import { catalogueGamePath } from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { PUZZLE_CATALOGUE_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { catalogueGamePath } from '@product/game-puzzle-client/puzzle-catalogue-client';
+import { PUZZLE_CATALOGUE_PATH } from '@product/observatory-shared/observatory-routes';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { puzzleFileGameOf } from './puzzle-file-game';
 
 export type LoaderPlace = 'load' | 'source';

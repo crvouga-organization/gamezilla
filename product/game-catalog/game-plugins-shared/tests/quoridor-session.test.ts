@@ -1,30 +1,29 @@
 import { expect, test } from 'bun:test';
-
-import { configuredGameSession } from '@libs/game-session-shared-ts/game-session-options';
+import {
+  createTurnGames,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
+import { configuredGameSession } from '@product/game-session-shared/game-session-options';
 import {
   playGameSessionChoice,
   playGameSessionMove,
-} from '@libs/game-session-shared-ts/game-session-play';
+} from '@product/game-session-shared/game-session-play';
 import {
   assertGameSessionPosition,
   gameSessionLegalMoves,
   gameSessionPositionAt,
-} from '@libs/game-session-shared-ts/game-session-position';
+} from '@product/game-session-shared/game-session-position';
 import {
   type GameSession,
   LOCAL_GAME_SESSION_SIDE,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { takeBack } from '@libs/game-session-shared-ts/game-session-takeback';
+} from '@product/game-session-shared/game-session-state';
+import { takeBack } from '@product/game-session-shared/game-session-takeback';
 import {
   quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
-} from '@libs/quoridor-shared-ts/quoridor-game';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/quoridor-shared/quoridor-game';
 
 type SharedGame = typeof quoridorGameShared;
 

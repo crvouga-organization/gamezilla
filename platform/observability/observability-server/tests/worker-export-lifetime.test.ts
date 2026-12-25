@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import { logs } from '@opentelemetry/api-logs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 afterEach(() => {

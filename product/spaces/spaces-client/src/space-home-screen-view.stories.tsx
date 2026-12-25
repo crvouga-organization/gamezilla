@@ -1,16 +1,16 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
+import { useTimers } from '@platform/clock-client/solid';
+import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
+import { ResumeGame } from '@product/game-ui-client/return-to-game';
 import {
   expectSpaceBarActions,
   SPACE_STORY_VIEWPOINT_MATRIX,
-} from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
+} from '@product/space-ui-client/testing/examples/space-story-globals';
 import {
   type SpaceStoryViewpoint,
   spaceStoryViewpointOf,
-} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
-import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
-import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
+} from '@product/space-ui-client/testing/examples/space-story-viewpoint';
+import type { SpacePerson as SpaceShellPerson } from '@product/space-ui-client/visit';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { ComponentProps } from 'solid-js';
 import { createSignal, onCleanup } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';

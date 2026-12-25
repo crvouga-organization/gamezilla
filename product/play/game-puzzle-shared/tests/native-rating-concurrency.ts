@@ -1,20 +1,20 @@
 import { expect } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import {
-  applyPuzzleAttemptRating,
-  DEFAULT_PUZZLE_RATING_STATE,
-} from '@libs/game-puzzle-shared-ts/rating';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import {
+  applyPuzzleAttemptRating,
+  DEFAULT_PUZZLE_RATING_STATE,
+} from '@product/game-puzzle-shared/rating';
+import { uniqueTables } from '@product/permissions-shared/world';
 import {
   type Attempt,
   env,

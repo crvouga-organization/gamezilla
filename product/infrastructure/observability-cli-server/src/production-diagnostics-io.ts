@@ -1,9 +1,9 @@
-import type { IndexedTraceStore } from '@pkgs/observability-root-shared-ts/indexed';
-import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { IndexedTraceStore } from '@platform/observability-shared/indexed';
+import type { NarrateSpan } from '@platform/observability-shared/narrate';
+import type { TimeRange } from '@platform/observability-shared/types';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 import {
   loadHangQueries,
   slowestTraceIds,

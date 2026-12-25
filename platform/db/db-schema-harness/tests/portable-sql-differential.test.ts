@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { raw } from '@platform/sql-shared/sql';
 
 function columnV(row: unknown): unknown {
   if (row === null || typeof row !== 'object') return null;

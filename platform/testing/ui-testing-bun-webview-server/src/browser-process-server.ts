@@ -1,10 +1,7 @@
 // @io-wall-ok process
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import { present } from '@platform/assert-shared/present';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import type { TraceBrowserCall } from './browser-call-diagnostics';
 import { type FrameWatch, throwFrameProblems } from './chrome-frame-watch';
 import { type LayoutWatch, throwLayoutProblems } from './chrome-layout-watch';

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

@@ -1,16 +1,16 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
 import {
   type RoomLiveState,
   roomLiveState,
   supersededLiveState,
-} from '@pkgs/room-root-shared-ts/live-state';
-import type { RoomIdentityErasure } from '@pkgs/room-root-shared-ts/room-service';
-import { eraseRoomIdentity } from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/room-shared/live-state';
+import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
+import { eraseRoomIdentity } from '@platform/room-shared/room-service';
 import type {
   CommandDedupOutcome,
   RoomStorage,
-} from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/server-core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
 
 export class MemoryRoomStorage implements RoomStorage {
   entries: LogEntry[] = [];

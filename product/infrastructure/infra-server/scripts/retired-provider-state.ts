@@ -5,14 +5,14 @@ import {
   lockedProviders,
   retiredProviderAddresses,
   retiredStateRemoveArgs,
-} from '@libs/infra-shared-ts/retired-provider-state';
+} from '@product/infra-shared/retired-provider-state';
 import {
   initArgs,
   stackDir,
   statePullArgs,
   type Target,
   type TofuPaths,
-} from '@libs/infra-shared-ts/tofu-command';
+} from '@product/infra-shared/tofu-command';
 import { backupState } from './state-backup';
 import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofuInit } from './tofu-process';

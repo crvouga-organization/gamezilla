@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   SpectatedContentAttemptScreen,
   SpectatedContentWaitingView,
-} from '@libs/game-puzzle-client-ts/content-attempt-watch';
-import type { PuzzlePackStageScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import type { WatchedContentAttempt } from '@libs/game-puzzle-shared-ts/content-trail-selection';
-import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
-import type { PuzzlePlayerProps } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-puzzle-client/content-attempt-watch';
+import type { PuzzlePackStageScreenViewProps } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
+import type { WatchedContentAttempt } from '@product/game-puzzle-shared/content-trail-selection';
+import { ContentGameProvider } from '@product/puzzle-draft-client/game-context';
+import type { PuzzlePlayerProps } from '@product/puzzle-draft-client/puzzle-content-client';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';

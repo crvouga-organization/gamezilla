@@ -2,11 +2,11 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { TlcRun } from '@pkgs/room-formal-harness-ts/formal-tools';
+import type { TlcRun } from '@platform/room-formal-harness/formal-tools';
 import {
   NIGHTLY_LIMITS,
   runTlcPool,
-} from '@pkgs/room-formal-harness-ts/formal-tools';
+} from '@platform/room-formal-harness/formal-tools';
 import {
   type Infer,
   list,
@@ -15,8 +15,8 @@ import {
   parseWith,
   shape,
   text,
-} from '@pkgs/room-formal-harness-ts/json-guard';
-import { required } from '@pkgs/room-formal-harness-ts/required';
+} from '@platform/room-formal-harness/json-guard';
+import { required } from '@platform/room-formal-harness/required';
 
 const manifestGuard = shape({
   nightly: list(

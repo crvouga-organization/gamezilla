@@ -1,9 +1,9 @@
-import type { ReplayEvidence } from '@libs/exploratory-findings-server-ts/resolution-plan';
-import { needsReplay } from '@libs/exploratory-findings-server-ts/resolution-plan';
-import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import { resolutionOf } from '@libs/exploratory-findings-server-ts/tracked-finding';
-import type { Replayed } from '@libs/scenario-player-harness-ts/replay-request';
-import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { ReplayEvidence } from '@product/exploratory-findings-server/resolution-plan';
+import { needsReplay } from '@product/exploratory-findings-server/resolution-plan';
+import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
+import { resolutionOf } from '@product/exploratory-findings-server/tracked-finding';
+import type { Replayed } from '@product/scenario-player-harness/replay-request';
 import type { Play } from './play-each';
 import type { CorpusVerdict } from './regression-corpus';
 

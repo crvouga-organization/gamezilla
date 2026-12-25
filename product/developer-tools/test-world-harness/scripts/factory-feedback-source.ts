@@ -2,8 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { feedbackMetrics } from './factory-feedback';
 import { count, list, record, text } from './factory-samples';
 

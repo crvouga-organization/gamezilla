@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   MutationUploadQueue,
   type MutationUploadRow,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { applied, queueWith } from './mutation-upload-fixture';
 
 test('a background page leaves the database alone, and uploads at once on return', async () => {

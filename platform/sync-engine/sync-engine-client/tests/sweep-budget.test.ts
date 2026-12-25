@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 const notesTable = defineTable({
   domain: 'notes',

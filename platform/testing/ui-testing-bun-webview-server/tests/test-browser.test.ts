@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   type ChromeHost,
   chromeVersion,
   findChrome,
-} from '@pkgs/ui-testing-bun-webview-server-ts/test-browser';
+} from '@platform/ui-testing-bun-webview-server/test-browser';
 
 function windowsHost(installed: readonly string[]): ChromeHost {
   return {

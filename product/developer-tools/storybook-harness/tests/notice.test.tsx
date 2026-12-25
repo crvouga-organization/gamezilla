@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Notice } from '@platform/ui-client/notice';
 import { fireEvent } from '@solidjs/testing-library';
 import { mustQuery, renderUi } from './render';
 

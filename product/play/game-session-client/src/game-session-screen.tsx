@@ -1,22 +1,22 @@
+import { HintMarks } from '@product/game-companion-client/guidance';
+import type { CompanionFacts } from '@product/game-companion-shared/companion-session';
 import {
   gameSessionAwaitingSetup,
   gameSessionSetupReadySides,
   gameSessionSharesBoard,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
-import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
-import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useSpaceScreenChrome } from '@libs/spaces-client-ts/space-screen-chrome';
+} from '@product/game-session-shared/game-session-state';
+import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
+import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useSpaceScreenChrome } from '@product/spaces-client/space-screen-chrome';
 import {
   DefineBackButton,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { HintMarks } from '@pkgs/game-companion-client-ts/guidance';
-import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/spaces-client/spaces-nav-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

@@ -8,11 +8,11 @@ import {
   GAME_SESSION_MATERIAL,
   GAME_SESSION_REPETITION,
   GAME_SESSION_STALEMATE,
-} from '@libs/chess-root-harness-ts/game-session-histories';
-import { playGameSessionHistory } from '@libs/game-session-harness-ts/game-session-history';
-import { gameSessionTimeLeftMs } from '@libs/game-session-harness-ts/game-session-screen';
-import { Given } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/chess-root-harness/game-session-histories';
+import { playGameSessionHistory } from '@product/game-session-harness/game-session-history';
+import { gameSessionTimeLeftMs } from '@product/game-session-harness/game-session-screen';
+import { Given } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   customFact,
   customHost,

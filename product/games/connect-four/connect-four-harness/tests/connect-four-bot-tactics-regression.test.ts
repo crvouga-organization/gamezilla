@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { connectFourView } from '@libs/connect-four-harness-ts/connect-four-actions';
-import { establishConnectFourBotPosition } from '@libs/connect-four-harness-ts/connect-four-bots';
+import { connectFourView } from '@product/connect-four-harness/connect-four-actions';
+import { establishConnectFourBotPosition } from '@product/connect-four-harness/connect-four-bots';
 import { openHarness } from './open-connect-four-harness';
 
 // regression: connect-four-solo-bot-tactical-precondition

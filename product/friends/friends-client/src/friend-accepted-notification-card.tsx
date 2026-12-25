@@ -1,8 +1,8 @@
-import { NotificationCardDefault } from '@libs/notifications-client-ts/notification-card-default';
-import type { Notification } from '@libs/notifications-shared-ts/notification';
-import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
 function accepterUsername(interaction: Notification): string {

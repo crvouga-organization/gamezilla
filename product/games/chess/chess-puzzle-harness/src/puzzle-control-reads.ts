@@ -1,7 +1,7 @@
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
-import { readPuzzleProbe } from '@libs/game-session-harness-ts/puzzle-probe';
-import { readPuzzleView as readGamePuzzleView } from '@libs/game-session-harness-ts/puzzle-screen';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
+import { readPuzzleView as readGamePuzzleView } from '@product/game-session-harness/puzzle-screen';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readPuzzleAssistant } from './puzzle-assistant-ui';
 
 export async function readPuzzleView(s: ProductHarness, actor: string) {

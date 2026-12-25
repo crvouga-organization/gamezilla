@@ -1,20 +1,19 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
 import type {
   LightCyclesCell,
   LightCyclesDirection,
   LightCyclesRiderName,
-} from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+} from '@product/light-cycles-harness/light-cycles-board-view';
 import {
   chooseBot,
   refusalTold,
-} from '@libs/light-cycles-harness-ts/light-cycles-choices';
+} from '@product/light-cycles-harness/light-cycles-choices';
 import {
   gameStatusText,
   type LightCyclesStage,
   reachLightCyclesStage,
   stageShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-game-actions';
+} from '@product/light-cycles-harness/light-cycles-game-actions';
 import {
   establishLightCyclesGame,
   type LightCyclesBotLevel,
@@ -22,7 +21,7 @@ import {
   lightCyclesLineup,
   shownNameOf,
   startLightCyclesGame,
-} from '@libs/light-cycles-harness-ts/light-cycles-lineup';
+} from '@product/light-cycles-harness/light-cycles-lineup';
 import {
   customModeChosen,
   establishPractice,
@@ -33,20 +32,21 @@ import {
   riderFoundFor,
   startPractice,
   stillFindingPlayers,
-} from '@libs/light-cycles-harness-ts/light-cycles-modes';
+} from '@product/light-cycles-harness/light-cycles-modes';
 import {
   arenaShown,
   botShown,
   riderShown,
   seatShown,
   steeringShown,
-} from '@libs/light-cycles-harness-ts/light-cycles-reads';
+} from '@product/light-cycles-harness/light-cycles-reads';
 import {
   boxInBotRiders,
   placeLightCyclesArena,
   takeNextStep,
-} from '@libs/light-cycles-harness-ts/light-cycles-riding-actions';
-import { arrangeRoundWins } from '@libs/light-cycles-harness-ts/light-cycles-round-actions';
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { arrangeRoundWins } from '@product/light-cycles-harness/light-cycles-round-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 const NEXT_STEP_MS = 3200;
 const RESULT_MS = 2000;

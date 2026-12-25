@@ -1,17 +1,17 @@
-import { useAccountIdRead } from '@libs/auth-client-ts/use-current-account-id';
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
+import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
+import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   LiveActivity,
   LiveHeartbeat,
-} from '@libs/observatory-shared-ts/live-session';
-import { placeOfRoute } from '@libs/observatory-shared-ts/live-session';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/observatory-shared/live-session';
+import { placeOfRoute } from '@product/observatory-shared/live-session';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { usePathname } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 
 type ControlRow = { readonly time_control: string | null };

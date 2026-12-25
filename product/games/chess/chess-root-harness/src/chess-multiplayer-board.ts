@@ -1,25 +1,25 @@
-import type { MatchedGameMove } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import { sendMoveFromBoard } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
-import {
-  bringMultiplayerMoveList,
-  pressFlipMultiplayerBoard,
-  reviewMultiplayerMoves,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { openMatchedGame } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import {
-  actorUi,
-  ensureActor,
-  scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
 import {
   chessBoardProbeTestId,
   chessBoardSquareTestId,
   parseChessBoardProbe,
-} from '@pkgs/chess-board-core-shared-ts/probe';
+} from '@product/chess-board-core-shared/probe';
+import type { MatchedGameMove } from '@product/game-matchmaking-harness/multiplayer-board';
+import { sendMoveFromBoard } from '@product/game-matchmaking-harness/multiplayer-board';
+import {
+  bringMultiplayerMoveList,
+  pressFlipMultiplayerBoard,
+  reviewMultiplayerMoves,
+} from '@product/game-matchmaking-harness/multiplayer-review';
+import { openMatchedGame } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  actorUi,
+  ensureActor,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { squareOf } from './chess-board-input';
 import { CHESS_GAME_ID } from './chess-playable';
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { createHarnessHttpClient } from '@pkgs/sync-engine-harness-ts/http-bridge';
-import { SERVER_HTTP } from '@pkgs/sync-engine-harness-ts/traffic';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { createHarnessHttpClient } from '@platform/sync-engine-harness/http-bridge';
+import { SERVER_HTTP } from '@platform/sync-engine-harness/traffic';
 
 // regression: sync-harness-retired-http-accepts-new-requests
 test.each(['query', 'mutation'] as const)(

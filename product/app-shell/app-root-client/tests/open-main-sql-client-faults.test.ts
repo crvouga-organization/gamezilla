@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { openMainSqlClient } from '@libs/app-env-client-ts/open-main-sql-client';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { openMainSqlClient } from '@product/app-env-client/open-main-sql-client';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 
 function healthy() {
   return SqlClientImplEmulatesSqlite.open();

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { densityGuide } from '@libs/battleship-client-ts/battleship-companion';
-import { shotGridCells } from '@libs/battleship-client-ts/battleship-grid-cells';
-import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { densityGuide } from '@product/battleship-client/battleship-companion';
+import { shotGridCells } from '@product/battleship-client/battleship-grid-cells';
+import { decodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 
 test('density highlights open lanes without overwriting shot results', () => {
   const battle = decodeBattleshipPosition('bs:1:a1:miss,a2:miss');

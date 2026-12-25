@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   type PublishPolicySession,
   runPublishPolicy,
-} from '@apps/product-api-ts/scripts/publish-policy';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+} from '@apps/api/scripts/publish-policy';
+import type { Clock } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 
 const clock: Clock = {
   now: () => Date.UTC(2026, 11, 22, 12),

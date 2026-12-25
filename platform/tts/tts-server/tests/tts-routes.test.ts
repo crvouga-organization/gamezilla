@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
 
 test('only immutable generated companion MP3s are served', async () => {
   const store = new ObjectStoreImplInMemory();

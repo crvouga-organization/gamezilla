@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import { asKeyword, type Keyword } from '@platform/keyword-shared/keyword';
+import { KvProvider } from '@platform/kv-client/solid';
+import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import {
   BattleshipBoard,
   LOCK_ON_MS,
-} from '@libs/battleship-client-ts/battleship-board';
-import { battleshipGameClient } from '@libs/battleship-client-ts/battleship-game-client';
+} from '@product/battleship-client/battleship-board';
+import { battleshipGameClient } from '@product/battleship-client/battleship-game-client';
 import {
   aimingGuides,
   coordinates,
   shotAnimation,
-} from '@libs/battleship-client-ts/battleship-preferences';
-import { battleshipSettings } from '@libs/battleship-client-ts/battleship-settings';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
+} from '@product/battleship-client/battleship-preferences';
+import { battleshipSettings } from '@product/battleship-client/battleship-settings';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

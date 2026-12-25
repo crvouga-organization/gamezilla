@@ -1,6 +1,10 @@
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import {
+  actorUi,
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { usePuzzleFileGameOf } from './puzzle-file-game';
 import {
   type LoaderRunner,

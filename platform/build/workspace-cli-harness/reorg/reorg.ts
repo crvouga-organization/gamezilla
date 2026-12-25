@@ -13,9 +13,9 @@ import {
 } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { assert } from '@platform/assert-shared/singleton';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { formatChanged } from './format';
 import { purgeDestinations, purgeSources } from './leftovers';
 import { allowanceMatcher, readAllowances } from './manual-allow';

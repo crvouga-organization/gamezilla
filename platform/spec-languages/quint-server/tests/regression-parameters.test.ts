@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   bindingForParameters,
   validateRegressionScopes,
-} from '@pkgs/quint-server-ts/regression-parameters';
+} from '@platform/quint-server/regression-parameters';
 import type {
   ModelParameters,
   QuintBinding,
-} from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-shared/registry';
 
 type Regression = NonNullable<QuintBinding<unknown>['regressions']>[number];
 const pin = (id: string, parameters?: ModelParameters): Regression => ({

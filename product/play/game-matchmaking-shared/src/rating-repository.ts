@@ -1,5 +1,5 @@
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
 import type { MultiplayerRating } from './multiplayer-rating';
 import { NEW_MULTIPLAYER_RATING } from './multiplayer-rating';
 import type { MultiplayerRatingPool } from './time-control';

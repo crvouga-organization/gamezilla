@@ -1,8 +1,11 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { type OpenHarness, openHarness } from '@libs/harness-ts/open-harness';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  type OpenHarness,
+  openHarness,
+} from '@product/test-world-harness/open-harness';
 import { joinPuzzleTeam, readCataloguePool } from './catalogue-load';
 import { addPuzzlesOfGame, puzzleFileGameOf } from './puzzle-file-game';
 import { followPuzzleImport } from './puzzle-import-ui';

@@ -1,9 +1,12 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, deviceMemberIdOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorLocalSql,
+  deviceMemberIdOf,
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openSpaceLink, startSpace } from './space-actions';
 import { readSpaceLink } from './spaces-ui-reads';
 

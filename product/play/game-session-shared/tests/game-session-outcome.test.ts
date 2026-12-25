@@ -3,7 +3,7 @@ import {
   gameSessionOutcome,
   gameSessionOutcomeReason,
   gameSessionWinners,
-} from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-shared/game-session-outcome';
 
 const FOUR = ['white', 'black', 'red', 'blue'] as const;
 const TWO = ['white', 'black'] as const;

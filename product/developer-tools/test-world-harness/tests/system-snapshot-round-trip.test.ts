@@ -1,22 +1,22 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { signInWithGoogleAsAccount } from '@libs/harness-ts/auth-actions';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { shownText, visible } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import { captureSnapshot } from '@libs/harness-ts/probes';
-import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
-import { openAccount } from '@libs/harness-ts/shell-actions';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { restoreSystemSnapshot } from '@libs/harness-ts/system-snapshot';
-import { defineSub } from '@libs/sub-shared-ts/manifest';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { defineSub } from '@product/app-module-shared/manifest';
+import { Handles } from '@product/test-ids-shared/handles';
+import { signInWithGoogleAsAccount } from '@product/test-world-harness/auth-actions';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { shownText, visible } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import { captureSnapshot } from '@product/test-world-harness/probes';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
+import { openAccount } from '@product/test-world-harness/shell-actions';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
+import { restoreSystemSnapshot } from '@product/test-world-harness/system-snapshot';
 
 const PROFILE = defineSub({
   name: 'profile',

@@ -1,10 +1,7 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type {
-  PubSub,
-  PubSubStatus,
-} from '@pkgs/pubsub-root-shared-ts/interface';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import { PubSubPublishError } from '@pkgs/pubsub-root-shared-ts/pubsub-publish-error';
+import type { Timers } from '@platform/clock-shared/types';
+import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
 
 export const PUBSUB_HEARTBEAT_MS = 1_000;
 

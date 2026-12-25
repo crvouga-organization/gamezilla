@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { bunWebviewRuntime } from '@libs/harness-ts/bun-webview';
-import { inProcessRuntime } from '@libs/harness-ts/in-process';
 import {
   findWorkspaceRoot,
   readWorkspaces,
-} from '@pkgs/fs-server-ts/workspaces';
+} from '@platform/fs-server/workspaces';
+import { bunWebviewRuntime } from '@product/test-world-harness/bun-webview';
+import { inProcessRuntime } from '@product/test-world-harness/in-process';
 
 describe('product hosts', () => {
   test('both hosts are exported factories', () => {

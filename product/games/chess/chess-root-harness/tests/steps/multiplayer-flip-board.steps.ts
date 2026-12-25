@@ -1,12 +1,12 @@
 import { expect } from 'bun:test';
-import { flipMultiplayerBoard } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
+import { flipMultiplayerBoard } from '@product/chess-root-harness/chess-multiplayer-board';
 import {
   bothBoards,
   ownerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { nearestMultiplayerSeat } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { nearestMultiplayerSeat } from '@product/game-matchmaking-harness/multiplayer-review';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { ownBoardSeen } from './multiplayer-own-board-world';
 
 function sideNamed(name: string): 'white' | 'black' {

@@ -1,6 +1,6 @@
-import { connectFourGameShared } from '@libs/connect-four-shared-ts/connect-four-game';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
 import { t } from '@lingui/core/macro';
+import { connectFourGameShared } from '@product/connect-four-shared/connect-four-game';
+import { defineGameClient } from '@product/game-menu-client/game-client';
 import { connectFourLesson } from './connect-four-lesson';
 import { connectFourSettings } from './connect-four-preferences';
 import { connectFourPresentation } from './connect-four-presentation';

@@ -1,5 +1,5 @@
-import type { ReportRow } from '@libs/friends-shared-ts/report-queue-query';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { ReportRow } from '@product/friends-shared/report-queue-query';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {

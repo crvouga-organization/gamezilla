@@ -1,5 +1,5 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Client } from '@product/app-root-client/create-client';
 import type { ProductHarness } from './harness';
 import type { HarnessSql } from './sql-types';
 import type { SystemSnapshotCtx } from './system-snapshot';

@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   BUG_REPORT_PATH,
   createBugReportHttpApp,
-} from '@pkgs/feedback-server-ts/bug-report-http-app';
-import { GitHubBugReportRecords } from '@pkgs/feedback-server-ts/github-bug-report-records';
-import { isRecord } from '@pkgs/feedback-server-ts/json-records';
-import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@product/feedback-server/bug-report-http-app';
+import { GitHubBugReportRecords } from '@product/feedback-server/github-bug-report-records';
+import { isRecord } from '@product/feedback-server/json-records';
+import { objectStoreBugReportAttachments } from '@product/feedback-server/object-store-bug-reports';
 import { createRuntime } from 'emulates/github';
 
 const ORIGIN = 'https://app.example';

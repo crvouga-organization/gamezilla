@@ -1,19 +1,19 @@
-import { opponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { opponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
 import {
   matchChoiceOf,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@product/game-matchmaking-shared/match-choice';
 import {
   formatMultiplayerRating,
   NEW_MULTIPLAYER_RATING,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
+import { timeControlOf } from '@product/game-matchmaking-shared/time-control';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import type { MultiplayerSearchView } from './multiplayer-waiting';
 import { timeControlText } from './time-control-name';

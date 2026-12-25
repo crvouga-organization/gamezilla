@@ -1,15 +1,14 @@
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import {
   boardOnly,
   fixedPlayers,
   type GameOptionGroup,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import type {
   GameBoardProps,
   GamePresentation,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
   type GameBotChoices,
@@ -17,7 +16,8 @@ import {
   type GameSide,
   type PlayedPosition,
   type RecordedMove,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 

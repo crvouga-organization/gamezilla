@@ -1,5 +1,5 @@
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
-import { hangingPieces } from '@pkgs/chess-rules-shared-ts/tactics';
+import { isSquare } from '@product/chess-rules-shared/squares';
+import { hangingPieces } from '@product/chess-rules-shared/tactics';
 import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { playedOn, PIECE_WORTH as WORTH } from './board-view';
 import { type Lapse, lapseOf } from './lapses';

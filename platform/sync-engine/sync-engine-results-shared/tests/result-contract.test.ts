@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
+import type { ResultQueryRunner } from '@platform/sync-engine-results-shared/result-runner';
 import {
   assertRunnersMatchContracts,
   resultRunnerRegistry,
-} from '@pkgs/sync-engine-results-shared-ts/result-runner';
+} from '@platform/sync-engine-results-shared/result-runner';
 import {
   prewarmSpecs,
   sessionQuery,
-} from '@pkgs/sync-engine-results-shared-ts/session-queries';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-results-shared/session-queries';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import {
   computedAsOf,
   DEFAULT_RESULT_BYTES,
   DEFAULT_RESULT_STALE_AFTER_MS,
   isComputedResult,
-} from '@pkgs/sync-engine-shared-ts/result-query';
-import { MAX_RESULT_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/result-query';
+import { MAX_RESULT_BYTES } from '@platform/sync-engine-shared/v2';
 import { idParams, numberSchema } from './schema-fixture';
 
 const total = defineQuery({ name: 'total', result: numberSchema });

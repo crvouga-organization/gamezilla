@@ -1,20 +1,20 @@
+import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   eraseAccount,
   expireExport,
   prepareExport,
   withdrawAccount,
-} from '@libs/account-privacy-shared-ts/messages';
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
-import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { runWithSqlSavepoint } from '@pkgs/sql-client-root-shared-ts/statements';
-import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/account-privacy-shared/messages';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import { accountWithdrawalChanged } from '@product/app-module-shared/account-privacy';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import {
   exportDeadlineOf,
   type PrivacyRequestJudged,

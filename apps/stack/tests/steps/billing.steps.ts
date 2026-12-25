@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
-import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
-import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
-import { envFile } from '@libs/infra-shared-ts/envs';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
-import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
-import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
-import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
+import { PaddleSecretKeys } from '@platform/payments-paddle-shared/secret-keys';
+import { StripeSecretKeys } from '@platform/payments-stripe-shared/secret-keys';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
+import { SECRETS } from '@product/infra-secrets-server/registry';
+import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
+import { isProductionEnv } from '@product/infra-shared/env-file';
+import { envFile } from '@product/infra-shared/envs';
 import { checkRewardPlayer } from './check-reward-player';
 import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { Then } from './define';

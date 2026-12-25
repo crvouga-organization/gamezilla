@@ -1,7 +1,7 @@
-import { SEARCH_HISTORY_LIMIT } from '@libs/search-shared-ts/search-types';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { SEARCH_HISTORY_LIMIT } from '@product/search-shared/search-types';
 
 const SEARCH_HISTORY_KEY = asKeyword('search/history');
 const SEARCH_HISTORY_VALUE_ATTR = asKeyword('search/value');

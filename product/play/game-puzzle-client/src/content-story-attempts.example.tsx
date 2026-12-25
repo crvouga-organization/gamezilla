@@ -1,10 +1,10 @@
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import type {
   AttemptPosition,
   ContentAttempt,
   ContentCompletion,
-} from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/attempt-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import { COUNTING } from './content-story-counting.example';
 import { DAY_MS, STORY_ME, STORY_NOW } from './content-story-engine.example';
 

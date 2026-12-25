@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import styles from './warehouse.module.css';

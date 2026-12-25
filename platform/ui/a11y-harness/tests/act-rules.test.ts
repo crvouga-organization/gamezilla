@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { ActRule } from '@pkgs/a11y-shared-ts/act-rule';
+import type { ActRule } from '@platform/a11y-shared/act-rule';
 import {
   ariaHiddenNotFocusable,
   requiredContext,
   requiredOwned,
   requiredStates,
   validRole,
-} from '@pkgs/a11y-shared-ts/aria-rules';
-import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
+} from '@platform/a11y-shared/aria-rules';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   buttonName,
   formFieldName,
@@ -15,7 +15,7 @@ import {
   labelInName,
   linkName,
   menuitemName,
-} from '@pkgs/a11y-shared-ts/name-rules';
+} from '@platform/a11y-shared/name-rules';
 import { byId, page } from './dom';
 
 type Outcome = 'passed' | 'failed' | 'inapplicable';

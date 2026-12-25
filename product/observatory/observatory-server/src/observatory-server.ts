@@ -1,7 +1,10 @@
-import { OBSERVATORY_TOPIC } from '@libs/observatory-shared-ts/live-session';
-import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { defineSubServer, type SubServer } from '@libs/sub-shared-ts/server';
+import {
+  defineSubServer,
+  type SubServer,
+} from '@product/app-module-shared/server';
+import { OBSERVATORY_TOPIC } from '@product/observatory-shared/live-session';
+import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { liveSessionRunner } from './live-session-runner';
 import { onlineNowRunner } from './online-now-runner';
 import { watchLiveSessionExecutor } from './watch-live-executor';

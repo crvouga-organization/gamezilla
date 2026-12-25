@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   missingTelemetryArchiveSettings,
   telemetryArchiveStore,
-} from '@libs/app-root-server-ts/telemetry-archive-store';
+} from '@product/app-root-server/telemetry-archive-store';
 
 const http = { fetch: async () => new Response(null, { status: 500 }) };
 

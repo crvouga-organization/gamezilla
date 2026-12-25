@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { Credential } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Credential } from '@platform/ui-semantic-client/semantic-field';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);

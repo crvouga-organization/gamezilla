@@ -7,19 +7,19 @@ import {
   type LogRecordExporter,
   SimpleLogRecordProcessor,
 } from '@opentelemetry/sdk-logs';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { MessageTag } from '@pkgs/message-shared-ts/message';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
-import { validateEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import type { PendingTelemetryEvent } from '@pkgs/observability-root-shared-ts/event-outbox';
-import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { EXPORT_ATTEMPTS_METRIC } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
-import { allowlistedAttributes } from '@pkgs/observability-root-shared-ts/redaction';
-import { AcknowledgedLogExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-log-exporter';
-import type { TelemetryOptions } from '@pkgs/observability-runtime-shared-ts/options';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { MessageTag } from '@platform/message-shared/message';
+import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
+import type { TelemetryOptions } from '@platform/observability-runtime-shared/options';
+import { ATTR } from '@platform/observability-shared/attributes';
+import type { EventContract } from '@platform/observability-shared/event-contract';
+import { validateEvent } from '@platform/observability-shared/event-contract';
+import type { PendingTelemetryEvent } from '@platform/observability-shared/event-outbox';
+import { createMetric } from '@platform/observability-shared/metric-contract';
+import { EXPORT_ATTEMPTS_METRIC } from '@platform/observability-shared/pipeline-metrics';
+import { allowlistedAttributes } from '@platform/observability-shared/redaction';
+import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
 
 export function createBusinessEventDelivery(
   options: TelemetryOptions,

@@ -1,17 +1,13 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import type { createCompanionDialogue } from '@pkgs/game-companion-shared-ts/companion-dialogue';
-import { ObjectStoreProvider } from '@pkgs/object-store-root-client-ts/solid';
-import {
-  createSpeak,
-  TtsProvider,
-  useTts,
-} from '@pkgs/tts-root-client-ts/solid';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { ObjectStoreProvider } from '@platform/object-store-client/solid';
+import { createSpeak, TtsProvider, useTts } from '@platform/tts-client/solid';
 import {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
+} from '@platform/ui-semantic-client/semantic-identity';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
+import type { createCompanionDialogue } from '@product/game-companion-shared/companion-dialogue';
+import { useOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
 
@@ -52,7 +48,7 @@ function useCompanionDownloadGate() {
 }
 
 const dialogue = deferredModule(
-  () => import('@pkgs/game-companion-shared-ts/companion-dialogue')
+  () => import('@product/game-companion-shared/companion-dialogue')
 );
 
 function useDialogue(downloads: ReturnType<typeof useCompanionDownloadGate>) {

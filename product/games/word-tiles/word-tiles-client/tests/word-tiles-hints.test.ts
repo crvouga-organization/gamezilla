@@ -1,18 +1,18 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { formatAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { CENTER_CELL } from '@libs/word-tiles-shared-ts/word-tiles-board';
+import { i18n } from '@lingui/core';
+import { present } from '@platform/assert-shared/present';
+import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
+import { formatAction } from '@product/word-tiles-shared/word-tiles-action';
+import { CENTER_CELL } from '@product/word-tiles-shared/word-tiles-board';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   encodePosition,
   newPosition,
   type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { i18n } from '@lingui/core';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
+} from '@product/word-tiles-shared/word-tiles-position';
 import { rackCell, searchWordTilesHint } from '../src/word-tiles-hints';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });

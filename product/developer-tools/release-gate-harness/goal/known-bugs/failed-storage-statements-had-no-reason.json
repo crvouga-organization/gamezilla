@@ -1,4 +1,4 @@
 {
   "summary": "Production diagnostics sampled failed storage statements during Health bursts but reported only that they failed, so pipelined statements that failed together (about 2 bad storage events per rejected or retried mutation) could not be attributed to a serialization conflict, a deadlock, an aborted transaction or a timeout. Each failed statement now carries one fixed failure kind derived from the span status message, and the message itself is never reported.",
-  "regressionTest": "pkgs/observability-cli-server-ts/tests/storage-trace-diagnostics.test.ts"
+  "regressionTest": "product/infrastructure/observability-cli-server/tests/storage-trace-diagnostics.test.ts"
 }

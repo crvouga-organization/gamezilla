@@ -1,4 +1,4 @@
-import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
 import type { AuthServerPort } from './auth-server-port';
 
 type SessionTx = NonNullable<

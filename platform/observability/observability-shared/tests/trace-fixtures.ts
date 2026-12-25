@@ -1,5 +1,5 @@
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 export type FixtureSpan = {
   readonly atMs: number;

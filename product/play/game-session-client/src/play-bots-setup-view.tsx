@@ -1,17 +1,17 @@
 import { t } from '@lingui/core/macro';
-import { PracticeOpponent } from '@pkgs/game-ui-client-ts/game-subject';
-import { Side } from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
   Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { PracticeOpponent } from '@product/game-ui-client/game-subject';
+import { Side } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';

@@ -1,4 +1,4 @@
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';

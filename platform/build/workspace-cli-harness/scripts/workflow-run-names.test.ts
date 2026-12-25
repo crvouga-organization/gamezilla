@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { isRecord, type JsonRecord } from './json-narrow';
 import { fieldOf, parseWorkflowYaml, recordEntries } from './workflow-yaml';
 
-const WORKFLOWS_DIR = join(import.meta.dirname, '../../../.github/workflows');
+const WORKFLOWS_DIR = join(
+  import.meta.dirname,
+  '../../../../.github/workflows'
+);
 const SEPARATOR = ' · ';
 
 const TRIGGER_LABELS: Record<string, string> = {

@@ -1,9 +1,9 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
-import type { AppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import { createAppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
-import type { SubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
+import type { AppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
+import type { SubClient } from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
 import {
   createRouter,
   type MemoryHistoryAdapter,
@@ -28,7 +28,7 @@ import { ProductApp } from './product-app';
 import { buildRouteTable } from './route-table';
 import { buildAppRoutes } from './routes';
 
-export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+export { deferredModule } from '@platform/async-shared/deferred';
 
 type EmbeddedHistory = Pick<
   MemoryHistoryAdapter,

@@ -1,4 +1,4 @@
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   EXPORT_DOWNLOADABLE_MS,
   exportDownloadable,

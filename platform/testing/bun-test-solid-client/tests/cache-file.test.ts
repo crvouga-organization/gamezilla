@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import {
   type CacheFileFs,
   publishCacheFile,
-} from '@pkgs/bun-test-solid-client-ts/cache-file';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+} from '@platform/bun-test-solid-client/cache-file';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 const dirs: string[] = [];
 

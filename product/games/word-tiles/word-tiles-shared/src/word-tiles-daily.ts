@@ -2,7 +2,7 @@ import {
   type DailyPuzzles,
   dealShelves,
   numberedShelf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
 
 export const wordTilesDaily: DailyPuzzles = [
   {

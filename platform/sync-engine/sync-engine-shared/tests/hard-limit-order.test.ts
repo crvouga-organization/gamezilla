@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 
 function row(id: string): { readonly id: string } {
   return { id };

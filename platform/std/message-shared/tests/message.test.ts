@@ -1,17 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { Assert } from '@platform/assert-shared/assert';
+import { present } from '@platform/assert-shared/present';
 import {
   asKeyword,
   isNamespacedKeyword,
-} from '@pkgs/keyword-shared-ts/keyword';
-import type { Message } from '@pkgs/message-shared-ts/message';
+} from '@platform/keyword-shared/keyword';
+import type { Message } from '@platform/message-shared/message';
 import {
   acceptUnknownPayload,
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 
 function useTestCrashHandler(): void {
   let disposeTestCrashHandler: (() => void) | undefined;

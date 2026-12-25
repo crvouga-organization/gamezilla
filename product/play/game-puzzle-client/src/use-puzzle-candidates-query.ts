@@ -1,13 +1,13 @@
-import type { PuzzleFeedHistoryFilter } from '@libs/game-puzzle-shared-ts/feed-config';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/feed-config';
 import type {
   PuzzleCandidateRow,
   PuzzleExhaustedCandidateRow,
-} from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+} from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
   buildExhaustedPuzzleCandidatesSql,
   buildPuzzleCandidatesSql,
-} from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/game-puzzle-shared/next-puzzle-selection';
 import type { Accessor } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 

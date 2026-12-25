@@ -10,8 +10,8 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import {
   checkout,
   DEFERRED_SETUP,
@@ -24,7 +24,7 @@ import {
   writeExecutable,
 } from './workspace-run-fixture';
 
-const REUSE = 'bun apps/product-ts/scripts/dev-reuse.ts';
+const REUSE = 'bun apps/stack/scripts/dev-reuse.ts';
 
 afterEach(removeCheckouts);
 
@@ -75,10 +75,10 @@ test('setup leaves credentials in other checkouts and preserves local files', ()
   mkdirSync(join(root, '.git'), { recursive: true });
   mkdirSync(join(root, '.cache/secrets'), { recursive: true });
   writeFileSync(join(root, '.cache/secrets/prd.json'), 'private');
-  writeFileSync(join(dir, 'apps/product-ts/.env.local'), 'local');
+  writeFileSync(join(dir, 'apps/stack/.env.local'), 'local');
   expect(setup({ WORKSPACE_RUN_TEST_ROOT: root }).status).toBe(0);
   expect(existsSync(join(dir, '.cache/secrets'))).toBe(false);
-  expect(readFileSync(join(dir, 'apps/product-ts/.env.local'), 'utf8')).toBe(
+  expect(readFileSync(join(dir, 'apps/stack/.env.local'), 'utf8')).toBe(
     'local'
   );
 });
@@ -132,10 +132,7 @@ test('setup is repeatable and restores missing or changed dependencies', () => {
   const { dir, setup, run } = checkout();
   expect(setup().calls).toEqual([INSTALL]);
   expect(setup().calls).toEqual([]);
-  writeFileSync(
-    join(dir, 'apps/product-ts/package.json'),
-    '{"name":"changed"}'
-  );
+  writeFileSync(join(dir, 'apps/stack/package.json'), '{"name":"changed"}');
   expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   expect(setup().calls).toEqual(DEFERRED_SETUP);
   expect(setup().calls).toEqual([]);
@@ -238,7 +235,7 @@ test('two explicitly selected workspace blocks give Storybook distinct ports', (
         '-c',
         'set -e; . "$1"; printf "%s" "$STORYBOOK_PORT"',
         'ports',
-        join(dir, 'libs/tools-harness-ts/workspace/port.sh'),
+        join(dir, 'platform/build/workspace-cli-harness/workspace/port.sh'),
       ],
       { encoding: 'utf8', env: { ...process.env, VITE_PORT: port } }
     );

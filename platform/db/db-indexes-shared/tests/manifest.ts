@@ -1,8 +1,8 @@
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
 import type {
   WorkloadManifest,
   WorkloadQuery,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 import fc from 'fast-check';
 import type { GenSchema } from './schema';
 import { genSchema } from './schema';

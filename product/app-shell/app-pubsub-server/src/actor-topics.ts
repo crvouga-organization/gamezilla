@@ -1,6 +1,6 @@
-import { clientConfigTopic } from '@libs/app-config-shared-ts/sync-topics';
-import { userTopic } from '@libs/sub-shared-ts/sync';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+import { userTopic } from '@product/app-module-shared/sync';
 
 export function pubsubTopicsForActor(
   actorId: string,

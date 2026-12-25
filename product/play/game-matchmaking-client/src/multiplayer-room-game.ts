@@ -1,8 +1,8 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   type MatchRoomGame,
   readinessWithdrawn,
-} from '@libs/game-matchmaking-shared-ts/match-room';
+} from '@product/game-matchmaking-shared/match-room';
 
 type SavedKey =
   | 'outcome'

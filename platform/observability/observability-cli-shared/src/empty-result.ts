@@ -1,9 +1,9 @@
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
+import { ATTR } from '@platform/observability-shared/attributes';
 import type {
   TimeRange,
   TraceRef,
   TraceStore,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { FORMAT_HEADER, noResults, traceLine } from './format';
 

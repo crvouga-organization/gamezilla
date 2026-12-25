@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { LogEntry, RoomError } from '@pkgs/room-root-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { LogEntry, RoomError } from '@platform/room-shared/types';
 
 export type WaitOptions = {
   readonly signal?: AbortSignal;

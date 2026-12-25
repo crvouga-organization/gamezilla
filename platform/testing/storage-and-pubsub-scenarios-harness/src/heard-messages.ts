@@ -1,4 +1,4 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import type {
   BroadcastWorld,
   Claim,

@@ -3,13 +3,13 @@ import {
   changePlan,
   startCheckout,
   subscriptionSummary,
-} from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import type { WorldClient } from '@pkgs/sync-engine-harness-ts/result-world';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+} from '@platform/sync-engine-harness/operation-contracts';
+import type { WorldClient } from '@platform/sync-engine-harness/result-world';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
 import type {
   AnyServerMutation,
   MutationResult,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import { createWorldTracker } from './operation-world-fixture';
 
 const worlds = createWorldTracker();

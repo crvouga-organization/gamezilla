@@ -1,7 +1,7 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
-import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, mapArray } from 'solid-js';
 import { memberDevices } from './space-member-devices';

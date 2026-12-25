@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 
 describe('createHarnessClock', () => {
   test('clock advance fires setTimeout', () => {

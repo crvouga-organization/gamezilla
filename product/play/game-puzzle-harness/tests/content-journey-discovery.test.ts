@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { discoverJourneyContent } from '@libs/game-puzzle-harness-ts/content-journey-discovery';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const EDITION = 'content-published-cc620be7-d4cb-44c0-9da7-7afebdc5395a';

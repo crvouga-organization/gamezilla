@@ -1,14 +1,14 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { OPFS_WIPE_CHANNEL } from '@libs/app-env-client-ts/opfs-wipe-channel';
-import { SyncLocalDataActionsContext } from '@libs/auth-client-ts/sync-local-data-actions-context';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { useTimers } from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { OPFS_WIPE_CHANNEL } from '@product/app-env-client/opfs-wipe-channel';
+import { SyncLocalDataActionsContext } from '@product/auth-client/sync-local-data-actions-context';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import type { JSX } from '@solidjs/web';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
 
@@ -20,10 +20,10 @@ type SyncLocalDataDeps = {
 };
 
 const CLEAR_WEB_CLIENT_STATE = deferredModule(
-  () => import('@pkgs/browser-client-ts/clear-web-client-state')
+  () => import('@platform/browser-client/clear-web-client-state')
 );
 const RECOVER_IN_PROCESS = deferredModule(
-  () => import('@pkgs/sql-client-sqlite-web-client-ts/recover-in-process')
+  () => import('@platform/sql-client-sqlite-web-client/recover-in-process')
 );
 
 async function clearLocalDatabaseAndReloadWithDeps(

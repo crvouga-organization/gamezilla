@@ -1,6 +1,6 @@
-import { LINKED_SESSION_SUBSCRIPTION_LIMIT } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { LINKED_SESSION_SUBSCRIPTION_LIMIT } from '@platform/sign-in-shared/linked-subscription-prefetch';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 type Row = Record<string, unknown>;
 

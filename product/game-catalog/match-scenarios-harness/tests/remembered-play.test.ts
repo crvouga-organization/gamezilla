@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { APP } from '@product/app-shell-shared/app-subs';
 import { turnRulesOf } from '../src/choices';
 import { rememberedPlay } from '../src/rulings';
 

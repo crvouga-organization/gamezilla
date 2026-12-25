@@ -1,8 +1,9 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { ChevronRightIcon, CopyIcon } from '@platform/ui-client/icons';
 import type {
   JsonPath,
   JsonValueKind,
-} from '@pkgs/ui-devtools-shared-ts/json-view-logic';
+} from '@platform/ui-devtools-shared/json-view-logic';
 import {
   classifyValue,
   containerBrackets,
@@ -13,10 +14,9 @@ import {
   formatPathLabel,
   isContainer,
   stringifyForCopy,
-} from '@pkgs/ui-devtools-shared-ts/json-view-logic';
-import { ChevronRightIcon, CopyIcon } from '@pkgs/ui-root-client-ts/icons';
-import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
-import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
+} from '@platform/ui-devtools-shared/json-view-logic';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
+import { colorVar } from '@platform/ui-shared/document-palette';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TreeGroup, TreeItem, TreeItemLabel } from '@ui-sdk/solid/tree';

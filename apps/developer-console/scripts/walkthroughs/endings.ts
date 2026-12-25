@@ -1,12 +1,12 @@
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { storedContextId } from '@platform/conformance-server/stored-contexts';
+import { expect } from '@playwright/test';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { storedContextId } from '@pkgs/conformance-server-ts/stored-contexts';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { deal, fleets, hand, mover, turn } from './actions/arcade';
 import { find } from './actions/games';
 import { hosting } from './actions/variants';

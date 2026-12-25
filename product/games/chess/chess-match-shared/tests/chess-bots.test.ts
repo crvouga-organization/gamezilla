@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { chessBots, chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
+import { chessBots, chessRules } from '@product/chess-match-shared/chess-rules';
 
 describe('chessBots', () => {
   test('exposes easy, medium, and hard difficulty levels', () => {

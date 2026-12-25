@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { heartsLesson } from '@libs/hearts-client-ts/hearts-lesson';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { takenPoints } from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
+import { present } from '@platform/assert-shared/present';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
+import { heartsLesson } from '@product/hearts-client/hearts-lesson';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
+import { takenPoints } from '@product/hearts-shared/hearts-tricks';
 import { fireEvent } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 

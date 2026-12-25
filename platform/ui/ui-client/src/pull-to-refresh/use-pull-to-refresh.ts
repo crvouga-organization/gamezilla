@@ -1,4 +1,4 @@
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { useScreenActive } from '../screen-focus/index';

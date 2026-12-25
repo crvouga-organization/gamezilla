@@ -1,7 +1,5 @@
-import { PONG_CONFIG } from '@libs/pong-shared-ts/pong-config';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { usePaddleGuidance } from '@pkgs/game-board-ui-client-ts/rally/instructions';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   fixedPlayers,
   type GameFrame,
@@ -9,12 +7,14 @@ import {
   type GameFrameBoardSession,
   standingsByScore,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import {
   type GameSide,
   TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { usePaddleGuidance } from '@product/game-board-ui-client/rally/instructions';
+import { PONG_CONFIG } from '@product/pong-shared/pong-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { readPosition } from './pong-position';

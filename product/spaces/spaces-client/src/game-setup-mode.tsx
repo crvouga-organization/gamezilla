@@ -1,10 +1,10 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import type {
   GameClientAction,
   GameQuickActionKind,
-} from '@libs/spaces-shared-ts/game';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@product/spaces-shared/game';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createContext, Show, useContext } from 'solid-js';
 

@@ -1,7 +1,7 @@
 import {
   type GameSession,
   gameSessionStartable,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 
 export type FrameStartReason =
   | { readonly kind: 'arena-expired' }

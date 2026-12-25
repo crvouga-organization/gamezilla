@@ -1,12 +1,12 @@
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { ratedStartKey } from '@libs/game-puzzle-shared-ts/rated-start-key';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
 import {
   PUZZLE_PROVISIONAL_RD,
   PUZZLE_RATING_DEFAULT,
   PUZZLE_RATING_DEFAULT_RD,
   PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
   PUZZLE_RATING_RD_MIN,
-} from '@libs/game-puzzle-shared-ts/rating';
+} from '@product/game-puzzle-shared/rating';
 
 export const PUZZLE_RATING_SCALE = {
   start: PUZZLE_RATING_DEFAULT,

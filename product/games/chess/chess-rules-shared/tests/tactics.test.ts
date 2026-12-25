@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   hangingPieces,
   knightForks,
-} from '@pkgs/chess-rules-shared-ts/tactics';
+} from '@product/chess-rules-shared/tactics';
 
 // regression: puzzle-assistant-defended-knight-hanging
 test('a bishop able to recapture prevents a hanging-knight claim', () => {

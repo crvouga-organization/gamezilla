@@ -1,10 +1,10 @@
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceChoices } from '@platform/kv-client/device-choices';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import type {
   ReplayPace,
   ReplaySpeed,
-} from '@pkgs/game-ui-client-ts/game-subject';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@product/game-ui-client/game-subject';
 import type { Accessor } from 'solid-js';
 
 const key = asKeyword('game.archive/replay-speed');

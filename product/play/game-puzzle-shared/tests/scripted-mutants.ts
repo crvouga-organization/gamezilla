@@ -1,9 +1,10 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const rating = 'libs/game-puzzle-shared-ts/src/rate-puzzle-attempt-mutation.ts';
+const rating =
+  'product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts';
 const race = 'tests/puzzle-rating-race.test.ts';
 const score = 'tests/rate-puzzle-attempt.test.ts';
 const mutants: readonly Mutant[] = [
@@ -121,7 +122,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'reverse-score-delta',
-    file: 'libs/game-puzzle-shared-ts/src/completion.ts',
+    file: 'product/play/game-puzzle-shared/src/completion.ts',
     test: 'tests/completion.test.ts',
     evidence: /\(fail\) .* > a solved play reports/,
     find: 'event.ratingAfter - event.ratingBefore',
@@ -129,7 +130,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'rate-repeat',
-    file: 'libs/game-puzzle-shared-ts/src/completion.ts',
+    file: 'product/play/game-puzzle-shared/src/completion.ts',
     test: 'tests/completion.test.ts',
     evidence: /\(fail\) .* > a repeat play of the same puzzle/,
     find: 'event !== undefined && first',

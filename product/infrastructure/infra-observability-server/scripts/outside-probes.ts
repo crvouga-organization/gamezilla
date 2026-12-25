@@ -2,11 +2,11 @@
 // @io-wall-ok network process environment
 
 import { connect } from 'node:tls';
-import { brandHost } from '@libs/product-identity-shared-ts/brand-hosts';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { brandHost } from '@product/product-identity-shared/brand-hosts';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { requireTelemetryArchive } from '../src/metric-archive-source';
 import { recordMetricsDocument } from '../src/metric-records';
 import {

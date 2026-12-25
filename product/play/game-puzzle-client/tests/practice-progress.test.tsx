@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { usePracticeQueue } from '@libs/game-puzzle-client-ts/puzzle-practice-schedule';
-import { usePracticeProgress } from '@libs/game-puzzle-client-ts/use-practice-progress';
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { usePracticeQueue } from '@product/game-puzzle-client/puzzle-practice-schedule';
+import { usePracticeProgress } from '@product/game-puzzle-client/use-practice-progress';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

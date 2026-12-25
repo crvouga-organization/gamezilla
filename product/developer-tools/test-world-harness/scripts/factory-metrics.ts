@@ -207,7 +207,7 @@ export function metricsMarkdown(
 }
 
 if (import.meta.main) {
-  const root = join(import.meta.dirname, '../../..');
+  const root = join(import.meta.dirname, '../../../..');
   const report = collectFactoryMetrics(root);
   const out = join(root, '.cache/factory-metrics');
   mkdirSync(out, { recursive: true });

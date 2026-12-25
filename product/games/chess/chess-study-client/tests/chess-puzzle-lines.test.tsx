@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
+import { i18n } from '@lingui/core';
+import { puzzleCommentary } from '@product/chess-puzzle-shared/puzzle-commentary';
 import {
   puzzleIdea,
   type SolutionMove,
   tellBetterMove,
-} from '@libs/chess-study-client-ts/chess-puzzle-lines';
-import { i18n } from '@lingui/core';
+} from '@product/chess-study-client/chess-puzzle-lines';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 

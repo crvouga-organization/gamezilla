@@ -1,8 +1,8 @@
-import type { PuzzleRecommendationEntry } from '@libs/game-puzzle-shared-ts/recommendations';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Contributions } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Contributions } from '@platform/ui-semantic-client/semantic-session';
+import type { PuzzleRecommendationEntry } from '@product/game-puzzle-shared/recommendations';
+import { UserUsername } from '@product/profile-client/user-username';
 
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';

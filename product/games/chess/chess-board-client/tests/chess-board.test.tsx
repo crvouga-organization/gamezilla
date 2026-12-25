@@ -1,14 +1,14 @@
 import { describe, expect, it, spyOn } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   chessBoardProbeTestId,
   chessBoardSquareTestId,
   DEFAULT_CHESS_BOARD_TEST_ID,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/chess-board-core-shared/probe';
 import { screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { ChessBoard } from '../src/chess-board';

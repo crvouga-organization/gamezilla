@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { serveFetch } from '@libs/app-root-shared-ts/serve-fetch';
+import { serveFetch } from '@product/app-root-shared/serve-fetch';
 
 test('serveFetch materializes JSON bodies so callers can read text()', async () => {
   const fetch = serveFetch(async () =>

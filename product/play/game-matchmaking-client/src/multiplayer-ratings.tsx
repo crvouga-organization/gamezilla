@@ -1,15 +1,15 @@
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   isProvisional,
   MULTIPLAYER_SETTLED_GAMES,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
-import type { MultiplayerRatingPool } from '@libs/game-matchmaking-shared-ts/time-control';
+} from '@product/game-matchmaking-shared/multiplayer-rating';
+import type { MultiplayerRatingPool } from '@product/game-matchmaking-shared/time-control';
 import {
   gameSpeed,
   MULTIPLAYER_SPEEDS,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-matchmaking-shared/time-control';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';

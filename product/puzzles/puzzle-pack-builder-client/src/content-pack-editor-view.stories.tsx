@@ -1,12 +1,12 @@
-import type { PackGap } from '@libs/puzzle-publication-client-ts/content-publication-steps';
+import type { PackGap } from '@product/puzzle-publication-client/content-publication-steps';
 import {
   AUTHOR_STORY_ARGS,
   AUTHOR_STORY_PACK,
   AUTHOR_STORY_PARAMETERS,
   type AuthorStoryOptions,
   renderAuthorStory,
-} from '@libs/puzzle-workspace-client-ts/content-author-story.example';
-import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+} from '@product/puzzle-workspace-client/content-author-story.example';
+import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

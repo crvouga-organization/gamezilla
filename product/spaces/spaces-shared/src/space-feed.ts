@@ -1,4 +1,4 @@
-import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
+import type { LogEntry } from '@platform/room-shared/types';
 import { GameSelected } from './games';
 import {
   MemberJoined,

@@ -1,11 +1,11 @@
-import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
   STORY_ACTIVITY_ART,
   storyActivityItem,
-} from '@libs/profile-client-ts/profile-social-story.example';
-import { SocialActivityFeedView } from '@libs/profile-client-ts/social-activity-feed-view';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/profile-client/profile-social-story.example';
+import { SocialActivityFeedView } from '@product/profile-client/social-activity-feed-view';
 import { fn } from 'storybook/test';
 import {
   createJSXDecorator,

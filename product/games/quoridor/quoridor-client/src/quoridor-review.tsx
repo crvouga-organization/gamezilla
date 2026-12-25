@@ -1,3 +1,19 @@
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import {
+  type CompanionRemark,
+  type GameCompanion,
+  isRegretted,
+  type MoveGrade,
+  type MoveVerdict,
+} from '@platform/turn-game-shared/game-companion';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   encodeQuoridor,
@@ -9,33 +25,17 @@ import {
   quoridorDistance,
   quoridorGoal,
   quoridorWall,
-} from '@libs/quoridor-shared-ts/quoridor';
+} from '@product/quoridor-shared/quoridor';
 import {
   evaluateQuoridor,
   type QuoridorEvaluation,
-} from '@libs/quoridor-shared-ts/quoridor-bot';
-import { quoridorConnected } from '@libs/quoridor-shared-ts/quoridor-geometry';
-import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
+} from '@product/quoridor-shared/quoridor-bot';
+import { quoridorConnected } from '@product/quoridor-shared/quoridor-geometry';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   type QuoridorTactic,
   tryTactic,
-} from '@libs/quoridor-shared-ts/quoridor-tactics';
-import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
-import {
-  type CompanionRemark,
-  type GameCompanion,
-  isRegretted,
-  type MoveGrade,
-  type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/quoridor-shared/quoridor-tactics';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { quoridorBoundary } from './quoridor-board-cells';

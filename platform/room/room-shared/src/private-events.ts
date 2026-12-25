@@ -1,7 +1,7 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+} from '@platform/message-shared/message';
 import type { LogEntry, RoomEvent, RoomModule } from './types';
 
 export const RoomEventWithheld = createMessageNamespace('room-private')(

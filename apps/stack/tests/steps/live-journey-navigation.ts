@@ -2,18 +2,18 @@ import {
   type Device,
   type LiveTarget,
   readLocation,
-} from '@apps/product-ts/live-browser';
+} from '@apps/stack/live-browser';
 import {
   type LiveDevices,
   navigateLiveDevice,
   openGuestDevice,
   requireDevice,
-} from '@apps/product-ts/live-journey-devices';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+} from '@apps/stack/live-journey-devices';
 import {
   type JourneyHost,
   spaceLinkFromLocation,
-} from '@libs/runtime-harness-ts/journey-types';
+} from '@product/app-shell-harness/journey-types';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 export async function withClipboardPermission<T>(
   target: LiveTarget,
   { view }: Device,

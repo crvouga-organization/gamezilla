@@ -1,11 +1,11 @@
-import type { Harness } from '@libs/harness-ts/create-harness';
-import type { HarnessLoadBalancerRoute } from '@libs/harness-ts/load-balancer';
 import type {
   ProductHarnessLoadBalancerNode,
   ProductHarnessLogBuffer,
   ProductHarnessSqlNode,
-} from '@pkgs/harness-console-shared-ts/ports';
-import { createProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/product-harness-log-buffer';
+} from '@platform/test-console-shared/ports';
+import { createProductHarnessLogBuffer } from '@platform/test-console-shared/product-harness-log-buffer';
+import type { Harness } from '@product/test-world-harness/create-harness';
+import type { HarnessLoadBalancerRoute } from '@product/test-world-harness/load-balancer';
 import type { SessionMaps } from './product-harness-session-teardown';
 import { fireDomainWake, notify } from './product-harness-session-teardown';
 

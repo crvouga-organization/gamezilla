@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 import {
   createHubDurableObjectClass,
   type HubDurableObjectState,
-} from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
-import { createHubHost } from '@pkgs/pubsub-websocket-server-ts/hub-host';
+} from '@platform/pubsub-websocket-server/durable-object-hub';
+import { createHubHost } from '@platform/pubsub-websocket-server/hub-host';
 import {
   createHubPublisher,
   type HubNamespace,
-} from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import { encodeFrame } from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-server/hub-publisher';
+import { encodeFrame } from '@platform/pubsub-websocket-shared/wire';
 
 function createMemoryHubState(): HubDurableObjectState {
   const map = new Map<string, unknown>();

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { notebookKey } from '../src/analysis-notebook';
 import { readDueGames } from '../src/notebook-queue';
 

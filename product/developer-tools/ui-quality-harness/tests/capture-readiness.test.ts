@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { storyReadinessInPage } from '@pkgs/experience-coverage-harness-ts/browser-pool';
-import { parseShardOutput } from '@pkgs/experience-coverage-harness-ts/manifest';
-import { requireAccessibleStories } from '@pkgs/experience-coverage-harness-ts/report';
-import { evaluateRuntimeHygiene } from '@pkgs/ui-quality-shared-ts/runtime-hygiene';
+import { storyReadinessInPage } from '@product/experience-coverage-harness/browser-pool';
+import { parseShardOutput } from '@product/experience-coverage-harness/manifest';
+import { requireAccessibleStories } from '@product/experience-coverage-harness/report';
+import { evaluateRuntimeHygiene } from '@product/ui-quality-shared/runtime-hygiene';
 import { fixtureScore, fixtureShard } from './report-fixture';
 
 const STORY = 'screens-home--default';

@@ -1,10 +1,10 @@
+import { useLogger } from '@platform/logger-client/solid';
+import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   HOSTED_SIGN_IN_UNAVAILABLE_REASON,
   NO_SIGN_IN_METHODS_REASON,
-} from '@libs/auth-shared-ts/auth-errors';
-import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
+} from '@product/auth-shared/auth-errors';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

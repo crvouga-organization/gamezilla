@@ -1,35 +1,35 @@
-import type { DesiredClientConfig } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import { EnsureClientConfigMaterialized } from '@libs/app-config-server-ts/ensure-client-config-materialized';
-import type { DeploymentProtection } from '@libs/app-root-shared-ts/env';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
-import { wrapSqlClientForObservability } from '@libs/app-root-shared-ts/wrap-sql-client';
-import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
-import { appAuth } from '@libs/auth-shared-ts/auth-context';
-import { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import type { AuthContext } from '@libs/auth-shared-ts/types';
-import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
-import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
-import { withSpan } from '@pkgs/observability-root-shared-ts/span';
-import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { bindIdentity } from '@platform/observability-shared/identity-scope';
+import { withSpan } from '@platform/observability-shared/span';
+import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import {
   retryingConflicts,
   timerBackoff,
-} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { queryBatchSize } from '@platform/sync-engine-server/parse-batch-body';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
+import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
+import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import type { DeploymentProtection } from '@product/app-root-shared/env';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
+import { wrapSqlClientForObservability } from '@product/app-root-shared/wrap-sql-client';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { appAuth } from '@product/auth-shared/auth-context';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
+import type { AuthContext } from '@product/auth-shared/types';
+import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
 import type { MiddlewareHandler } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
@@ -142,7 +142,7 @@ async function openObservedSqlClient(
   return withSpan('db.open', () => openSqlClient(connections), {
     [ATTR.DB_SYSTEM_NAME]: 'postgresql',
     [ATTR.CODE_FILE_PATH]:
-      'libs/app-root-server-ts/src/request-db-middleware.ts',
+      'product/app-shell/app-root-server/src/request-db-middleware.ts',
     [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
   });
 }
@@ -211,7 +211,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
     await withSpan('db.disconnect', () => Promise.reject(error), {
       [ATTR.DB_SYSTEM_NAME]: 'postgresql',
       [ATTR.CODE_FILE_PATH]:
-        'libs/app-root-server-ts/src/request-db-middleware.ts',
+        'product/app-shell/app-root-server/src/request-db-middleware.ts',
       [ATTR.CODE_FUNCTION_NAME]: 'disconnect',
     }).catch(() => undefined);
   }

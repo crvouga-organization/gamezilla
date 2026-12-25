@@ -1,9 +1,9 @@
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   chosen,
   nextPick,
   pickBelow,
-} from '@libs/game-scenarios-harness-ts/draws';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-scenarios-harness/draws';
 import type { Doubt, Playout } from './referee';
 import { legalAction, performedHere } from './referee';
 

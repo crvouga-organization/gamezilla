@@ -1,21 +1,21 @@
-import {
-  firstTold,
-  pieceName,
-} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
-import {
-  type GamePlan,
-  planFor,
-} from '@pkgs/chess-companion-shared-ts/game-plan';
-import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
-import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
-import { type Threat, threatTo } from '@pkgs/chess-companion-shared-ts/threats';
 import {
   type CompanionHabits,
   type CompanionRemark,
   isRegretted,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  type GamePlan,
+  planFor,
+} from '@product/chess-companion-shared/game-plan';
+import type { ChessVerdict } from '@product/chess-companion-shared/game-review';
+import type { MoveFact } from '@product/chess-companion-shared/move-facts';
+import { type Threat, threatTo } from '@product/chess-companion-shared/threats';
+import {
+  firstTold,
+  pieceName,
+} from '@product/chess-study-client/chess-move-words';
 import type { Lines } from './chess-companion-names';
 import { openingRemarks, praiseRemarks } from './chess-live-praise';
 import { SLIP, slipRemarks } from './chess-live-slips';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parseDistinctStates } from '@pkgs/outbox-formal-harness-ts/tlc';
+import { parseDistinctStates } from '@platform/outbox-formal-harness/tlc';
 
 test('the state count is the final total, not an earlier progress report', () => {
   const output = [

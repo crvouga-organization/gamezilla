@@ -1,19 +1,18 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { present } from '@platform/assert-shared/present';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+} from '@platform/deterministic-scenario-shared/replay';
 import {
   AddOne,
   readTally,
   StartMatch,
-} from '@pkgs/room-root-harness-ts/game-room';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
-import { connected, inSync } from '@pkgs/room-root-harness-ts/observations';
+} from '@platform/room-harness/game-room';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import type { RoomFaultProfile } from '@platform/room-harness/network';
+import { connected, inSync } from '@platform/room-harness/observations';
 import {
   connect,
   crash,
@@ -22,8 +21,9 @@ import {
   serverCrash,
   serverRestart,
   setNet,
-} from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
+} from '@platform/room-harness/room-actions';
+import { ROOM_TARGET } from '@platform/room-harness/system';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { createConnectionFrames } from '../src/connection-frames';
 
 import { TWO_PHONES } from './two-phones';

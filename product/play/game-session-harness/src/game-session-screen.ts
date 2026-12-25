@@ -1,10 +1,10 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   gameSessionActiveParticipant,
   gameSessionTimeLeft,
-} from '@libs/game-session-shared-ts/game-session-state';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readGameSessionBoundary } from './game-session-boundary';
 import type { GameSessionProbe } from './game-session-probe';
 import { readGameSessionProbe } from './game-session-probe';

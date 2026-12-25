@@ -1,20 +1,20 @@
-import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
-import { feedbackContextProviders } from '@pkgs/feedback-shared-ts/context';
-import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { BrowserPort } from '@product/feedback-shared/browser';
+import { feedbackContextProviders } from '@product/feedback-shared/context';
+import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
 import type {
   ImageNormalizationPort,
   ScreenshotPort,
   VideoCompressionPort,
-} from '@pkgs/feedback-shared-ts/evidence';
-import type { DiagnosticProvider } from '@pkgs/feedback-shared-ts/types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+} from '@product/feedback-shared/evidence';
+import type { DiagnosticProvider } from '@product/feedback-shared/types';
 import {
   enableSubjectActions,
   type SubjectActions,
-} from '@pkgs/ui-shell-client-ts/subject';
+} from '@product/ui-shell-client/subject';
 import type { renderBugReportSurface } from './bug-report-surface';
 import { BugReportController } from './controller';
 import { installDebugRecording } from './debug-recording';

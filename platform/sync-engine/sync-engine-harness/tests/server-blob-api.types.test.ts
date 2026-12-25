@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { useMutationOutcome } from '@pkgs/sync-engine-client-ts/create-query';
-import type { importFile } from '@pkgs/sync-engine-harness-ts/operation-contracts';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { blobField } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationArgs } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { useMutationOutcome } from '@platform/sync-engine-client/create-query';
+import type { importFile } from '@platform/sync-engine-harness/operation-contracts';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import { blobField } from '@platform/sync-engine-results-shared/blob-ref';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import type { MutationArgs } from '@platform/sync-engine-shared/mutations-types';
+import type { EngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import * as z from 'zod';
 
 type Equals<A, B> =

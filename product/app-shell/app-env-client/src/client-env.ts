@@ -1,30 +1,30 @@
-import type { DevMenuPort } from '@libs/app-root-shared-ts/ports';
-import type { SyncLeasePort } from '@libs/app-root-shared-ts/sync-lease-port';
-import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import type { FramePort } from '@platform/clock-client/solid';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { ClipboardPort } from '@platform/device-shared/clipboard';
+import type { HapticsPort } from '@platform/device-shared/haptics';
+import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
+import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import type { Kv } from '@platform/kv-shared/interface';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
+import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import type {
   ChannelsCtx,
   OpenSqlClient,
   ServerHttp,
-} from '@libs/sub-shared-ts/sync';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { StoreBillingPort } from '@pkgs/billing-root-shared-ts/store-billing-port';
-import type { FramePort } from '@pkgs/clock-client-ts/solid';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ClipboardPort } from '@pkgs/device-shared-ts/clipboard';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
-import type { MotionPreferencePort } from '@pkgs/device-shared-ts/motion-preference';
-import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { OpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
-import type { SessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+} from '@product/app-module-shared/sync';
+import type { DevMenuPort } from '@product/app-root-shared/ports';
+import type { SyncLeasePort } from '@product/app-root-shared/sync-lease-port';
+import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { ClientPubSubArgs } from './create-client-pubsub';
 
 type CreateRoomTransportArgs = {

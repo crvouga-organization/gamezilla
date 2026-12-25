@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem locale
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
-import type { ExtractedStep } from '@pkgs/gherkin-shared-ts/extract';
-import { extractSteps } from '@pkgs/gherkin-shared-ts/extract';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
+import type { ExtractedStep } from '@platform/gherkin-shared/extract';
+import { extractSteps } from '@platform/gherkin-shared/extract';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { REPO_ROOT } from './spec-constants';
 
 const MAX_LISTED_ENTRIES = 1 << 22;

@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { buildPuzzleCandidatesSql } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { Sql } from '@platform/sql-shared/sql';
+import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
   chessPuzzleNearest,
   chessPuzzlePool,
-} from '@libs/game-puzzle-shared-ts/pool-query';
+} from '@product/game-puzzle-shared/pool-query';
 import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
-} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+} from '@product/game-puzzle-shared/puzzle-catalogue';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import type { PuzzleRecord } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/world';
 import { CONFORMANCE_GAMES } from '../../conformance-world';
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';

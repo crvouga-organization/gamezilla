@@ -1,6 +1,6 @@
-import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
-import type { MutationUploadResult } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import type { MutationUploadResult } from '@platform/sync-engine-client/mutation-upload-queue';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 import { corruptJsonString } from './corruption-faults';
 import type { EdgeFaultController, HarnessHttpFault } from './edge-faults';
 import { corruptVerdicts } from './hostile-responses';

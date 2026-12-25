@@ -2,12 +2,12 @@
 // @io-wall-ok process
 
 import { join } from 'node:path';
-import { writeGenerated } from '@libs/tools-harness-ts/write-generated';
 import {
   renderCatalogIndex,
   renderPackageCatalog,
-} from '@pkgs/gherkin-shared-ts/catalog';
-import type { ExtractedStep } from '@pkgs/gherkin-shared-ts/extract';
+} from '@platform/gherkin-shared/catalog';
+import type { ExtractedStep } from '@platform/gherkin-shared/extract';
+import { writeGenerated } from '@platform/workspace-cli-harness/write-generated';
 import { REPO_ROOT } from './spec-constants';
 import type { SpecPackage } from './spec-packages';
 import { importedSteps, sharedSteps, specPackages } from './spec-packages';

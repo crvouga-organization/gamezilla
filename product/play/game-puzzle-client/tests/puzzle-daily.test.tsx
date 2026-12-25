@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from 'bun:test';
-import { dailyDayEntries } from '@libs/game-puzzle-client-ts/daily-puzzle-days-screen';
-import { linkedDaily } from '@libs/game-puzzle-client-ts/daily-puzzle-link-screen';
-import { dailyShareText } from '@libs/game-puzzle-client-ts/daily-result-text';
-import {
-  dailyPuzzleStanding,
-  todaysPuzzle,
-} from '@libs/game-puzzle-client-ts/puzzle-daily';
-import { DailyAction } from '@libs/game-puzzle-client-ts/puzzle-daily-view';
-import { attemptDailyLine } from '@libs/game-puzzle-client-ts/use-attempt-daily';
-import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
-import {
-  type DailyResultRow,
-  dailyStanding,
-} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import {
   dailyDayOf,
   UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+} from '@platform/turn-game-shared/daily-puzzles';
+import { dailyDayEntries } from '@product/game-puzzle-client/daily-puzzle-days-screen';
+import { linkedDaily } from '@product/game-puzzle-client/daily-puzzle-link-screen';
+import { dailyShareText } from '@product/game-puzzle-client/daily-result-text';
+import {
+  dailyPuzzleStanding,
+  todaysPuzzle,
+} from '@product/game-puzzle-client/puzzle-daily';
+import { DailyAction } from '@product/game-puzzle-client/puzzle-daily-view';
+import { attemptDailyLine } from '@product/game-puzzle-client/use-attempt-daily';
+import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
+import {
+  type DailyResultRow,
+  dailyStanding,
+} from '@product/game-puzzle-daily-shared/daily-results';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mountSetup } from './puzzle-play-view-fixture';

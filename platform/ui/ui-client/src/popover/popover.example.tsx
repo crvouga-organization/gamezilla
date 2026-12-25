@@ -1,13 +1,13 @@
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import type { FloatingMenuPlacement } from '@pkgs/ui-root-client-ts/floating-menu-position';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import type { FloatingMenuPlacement } from '@platform/ui-client/floating-menu-position';
 import type {
   PopoverSize,
   PopoverTriggerProps,
-} from '@pkgs/ui-root-client-ts/popover';
-import { Popover } from '@pkgs/ui-root-client-ts/popover';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/popover';
+import { Popover } from '@platform/ui-client/popover';
+import { Pressable } from '@platform/ui-client/pressable';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { P, Text } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

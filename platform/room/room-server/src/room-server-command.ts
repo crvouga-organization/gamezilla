@@ -1,18 +1,18 @@
-import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
+import { isMessageEnvelope } from '@platform/message-shared/message';
 import {
   type CommandFrame,
   type CommitArgs,
   type RoomConnection,
   rejectedFrame,
-} from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   HandleResult,
   RoomCommand,
   RoomError,
   RoomEvent,
-} from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { refuseConnectionCommand } from './room-server-connections';
 import { sendDedupReplay } from './room-server-fanout';
 import { sessionDenial } from './session-grant';

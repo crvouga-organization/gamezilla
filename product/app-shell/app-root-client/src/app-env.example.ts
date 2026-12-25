@@ -1,12 +1,12 @@
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { ServerHttp } from '@product/app-module-shared/sync';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { createInMemoryClientPorts } from './in-memory-client-ports';
 
 type AppExampleHost = Pick<

@@ -1,9 +1,9 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const file = 'libs/game-simulation-shared-ts/src/simulation-inputs.ts';
+const file = 'product/play/game-simulation-shared/src/simulation-inputs.ts';
 const test = 'tests/simulation-inputs.property.test.ts';
 const replay = /\(fail\) reordered duplicate deliveries/;
 const timing = /\(fail\) invalid timing and corrupt restores/;

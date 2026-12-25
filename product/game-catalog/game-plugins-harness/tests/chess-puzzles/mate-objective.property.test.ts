@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
-import { sideToMoveOf } from '@pkgs/chess-rules-shared-ts/fen';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
+import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';
 import { Chess, SQUARES, type Square } from 'chess.js';
 import fc from 'fast-check';
 import { present } from '../present-value';

@@ -1,11 +1,11 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   gameSessionStartable,
   type PlayMode,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
+} from '@product/game-session-shared/game-session-state';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { showGameSessions } from './game-navigation';
 import {
   closeGameSessionSheets,

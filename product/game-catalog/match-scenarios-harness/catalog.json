@@ -7,15 +7,15 @@
       "domain": "multiplayer",
       "system": "matches.groups",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/game-matchmaking-search-shared-ts",
-        "libs/game-session-server-ts",
-        "libs/game-session-shared-ts",
-        "libs/notifications-server-ts",
-        "pkgs/matchmaking-sql-shared-ts",
-        "pkgs/outbox-shared-ts",
-        "pkgs/room-root-server-ts",
-        "pkgs/sync-engine-server-ts"
+        "product/play/game-matchmaking-shared",
+        "product/play/game-matchmaking-search-shared",
+        "product/play/game-session-server",
+        "product/play/game-session-shared",
+        "product/notifications/notifications-server",
+        "platform/matchmaking/matchmaking-sql-shared",
+        "platform/outbox/outbox-shared",
+        "platform/room/room-server",
+        "platform/sync-engine/sync-engine-server"
       ],
       "mechanisms": [
         "model-based",
@@ -118,15 +118,15 @@
       "domain": "multiplayer",
       "system": "matches.pairs",
       "sources": [
-        "libs/game-matchmaking-shared-ts",
-        "libs/game-matchmaking-search-shared-ts",
-        "libs/game-session-server-ts",
-        "libs/game-session-shared-ts",
-        "libs/notifications-server-ts",
-        "pkgs/matchmaking-sql-shared-ts",
-        "pkgs/outbox-shared-ts",
-        "pkgs/room-root-server-ts",
-        "pkgs/sync-engine-server-ts"
+        "product/play/game-matchmaking-shared",
+        "product/play/game-matchmaking-search-shared",
+        "product/play/game-session-server",
+        "product/play/game-session-shared",
+        "product/notifications/notifications-server",
+        "platform/matchmaking/matchmaking-sql-shared",
+        "platform/outbox/outbox-shared",
+        "platform/room/room-server",
+        "platform/sync-engine/sync-engine-server"
       ],
       "mechanisms": [
         "model-based",
@@ -235,7 +235,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the room, what it was dealing with and its error",
-      "basis": "specs/play/matched-game-abort.feature, pkgs/room-root-server-ts/src/room-server-entries.ts and libs/observability-server-ts/src/pipeline-alerts.ts",
+      "basis": "product/play/specs/matched-game-abort.feature, platform/room/room-server/src/room-server-entries.ts and product/infrastructure/infra-observability-server/src/pipeline-alerts.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -247,7 +247,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the game, its ending and the moment of the alarm",
-      "basis": "specs/app-shell/cost-efficiency.openslo.yaml",
+      "basis": "product/app-shell/specs/cost-efficiency.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -259,7 +259,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the command, the reasons that were true and the answer",
-      "basis": "specs/play/matched-game-over.feature, specs/play/matched-game-turns.feature, specs/play/matched-game-draw-offers.feature, specs/play/matched-game-rematch.feature and specs/play/finding-an-opponent.feature",
+      "basis": "product/play/specs/matched-game-over.feature, product/play/specs/matched-game-turns.feature, product/play/specs/matched-game-draw-offers.feature, product/play/specs/matched-game-rematch.feature and product/play/specs/finding-an-opponent.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -271,7 +271,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the command that still waits",
-      "basis": "specs/play/matched-game-offline.feature and specs/play/matched-game-recovery.feature",
+      "basis": "product/play/specs/matched-game-offline.feature and product/play/specs/matched-game-recovery.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -283,7 +283,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the board before, as the accepted moves make it and as it is",
-      "basis": "specs/play/matched-game-turns.feature",
+      "basis": "product/play/specs/matched-game-turns.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -295,7 +295,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the new game and the searches it ended",
-      "basis": "specs/play/finding-an-opponent.feature and specs/play/finding-an-opponent-clock-choices.feature",
+      "basis": "product/play/specs/finding-an-opponent.feature and product/play/specs/finding-an-opponent-clock-choices.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -307,7 +307,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moment, the clocks and the ending",
-      "basis": "specs/play/matched-game-clock.feature, specs/play/matched-game-cannot-win.feature and specs/play/four-seat-matchmaking.feature",
+      "basis": "product/play/specs/matched-game-clock.feature, product/play/specs/matched-game-cannot-win.feature and product/play/specs/four-seat-matchmaking.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -319,7 +319,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the game that goes on",
-      "basis": "specs/play/matched-game-clock.feature and specs/play/matched-game-daily-clock.feature",
+      "basis": "product/play/specs/matched-game-clock.feature and product/play/specs/matched-game-daily-clock.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -331,7 +331,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the game before, as it should be and as it is",
-      "basis": "specs/hearts/hearts-matched-turn-limit.feature",
+      "basis": "product/games/hearts/specs/hearts-matched-turn-limit.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -343,7 +343,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the offer before, as its people left it and as it is",
-      "basis": "specs/play/matched-game-draw-offers.feature and specs/play/multi-seat-games.feature",
+      "basis": "product/play/specs/matched-game-draw-offers.feature and product/play/specs/multi-seat-games.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -355,7 +355,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the game as it is, as it is shown and as it is recorded",
-      "basis": "specs/play/matched-game-turns.feature, specs/play/matched-game-results.feature and specs/play/matched-game-recovery.feature",
+      "basis": "product/play/specs/matched-game-turns.feature, product/play/specs/matched-game-results.feature and product/play/specs/matched-game-recovery.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -367,7 +367,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the room before and after the news, and all states of the game",
-      "basis": "specs/play/matched-game-abort.feature, specs/play/matched-game-recovery.feature and specs/play/matched-game-draw-offers.feature",
+      "basis": "product/play/specs/matched-game-abort.feature, product/play/specs/matched-game-recovery.feature and product/play/specs/matched-game-draw-offers.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -379,7 +379,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the game before, as it should be and as it is",
-      "basis": "specs/play/matched-game-over.feature, specs/play/matched-game-results.feature and specs/play/matched-game-abort.feature",
+      "basis": "product/play/specs/matched-game-over.feature, product/play/specs/matched-game-results.feature and product/play/specs/matched-game-abort.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -391,7 +391,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the record and every state the room decided",
-      "basis": "specs/play/matched-game-record.feature and specs/play/matched-game-recovery.feature",
+      "basis": "product/play/specs/matched-game-record.feature and product/play/specs/matched-game-recovery.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -403,7 +403,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the ending in the room and the record",
-      "basis": "specs/play/matched-game-over.feature and specs/play/matched-game-ratings.feature",
+      "basis": "product/play/specs/matched-game-over.feature and product/play/specs/matched-game-ratings.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -415,7 +415,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "who is ready before, who chose and who is ready now",
-      "basis": "specs/play/matched-game-private-setup.feature",
+      "basis": "product/play/specs/matched-game-private-setup.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -427,7 +427,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the clocks before, as thinking makes them and as they are",
-      "basis": "specs/play/matched-game-clock.feature and specs/play/matched-game-daily-clock.feature",
+      "basis": "product/play/specs/matched-game-clock.feature and product/play/specs/matched-game-daily-clock.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -439,7 +439,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the game before, as it should be and as it is",
-      "basis": "specs/play/matched-game-turns.feature",
+      "basis": "product/play/specs/matched-game-turns.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -451,7 +451,7 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "the game, the person and their notices",
-      "basis": "specs/play/matched-game-turn-notices.feature and specs/play/matched-game-result-notices.feature",
+      "basis": "product/play/specs/matched-game-turn-notices.feature and product/play/specs/matched-game-result-notices.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -463,7 +463,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the notice before and after, and its game",
-      "basis": "specs/play/matched-game-result-notices.feature and specs/play/matched-game-turn-notices.feature",
+      "basis": "product/play/specs/matched-game-result-notices.feature and product/play/specs/matched-game-turn-notices.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -475,7 +475,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the deliveries that are left, their failed tries and when they were due",
-      "basis": "specs/app-shell/background-work.openslo.yaml and pkgs/outbox-shared-ts/src/types.ts",
+      "basis": "product/app-shell/specs/background-work.openslo.yaml and platform/outbox/outbox-shared/src/types.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -487,7 +487,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the game they are still playing",
-      "basis": "specs/play/finding-an-opponent.feature and specs/play/matched-game-rematch.feature",
+      "basis": "product/play/specs/finding-an-opponent.feature and product/play/specs/matched-game-rematch.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -499,7 +499,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the ratings before and after, and the games that finished",
-      "basis": "specs/play/matched-game-ratings.feature and specs/play/shared-victories.feature",
+      "basis": "product/play/specs/matched-game-ratings.feature and product/play/specs/shared-victories.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -511,7 +511,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the finished game, its offer and the new game",
-      "basis": "specs/play/matched-game-rematch.feature and specs/play/four-seat-matchmaking.feature",
+      "basis": "product/play/specs/matched-game-rematch.feature and product/play/specs/four-seat-matchmaking.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -523,7 +523,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the people who still wait, their ratings and since when",
-      "basis": "specs/matchmaking/waiting-for-a-match.feature and specs/matchmaking/complete-groups.feature",
+      "basis": "platform/matchmaking/specs/waiting-for-a-match.feature and platform/matchmaking/specs/complete-groups.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -535,7 +535,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the search and what ended it",
-      "basis": "specs/play/finding-an-opponent.feature, specs/play/finding-an-opponent-devices.feature and specs/matchmaking/search-identity.feature",
+      "basis": "product/play/specs/finding-an-opponent.feature, product/play/specs/finding-an-opponent-devices.feature and platform/matchmaking/specs/search-identity.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -547,7 +547,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the seats and both side balances",
-      "basis": "specs/play/matched-game-sides.feature",
+      "basis": "product/play/specs/matched-game-sides.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -559,7 +559,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the people, their ratings and how long they waited",
-      "basis": "specs/matchmaking/rating-ranges.feature",
+      "basis": "platform/matchmaking/specs/rating-ranges.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     }

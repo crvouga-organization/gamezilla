@@ -1,14 +1,14 @@
 import { describe, expect, onTestFinished, test } from 'bun:test';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   actionSlots,
   useCommandSpace,
-} from '@pkgs/game-ui-client-ts/game-action-bar';
-import { Playfield, PlaySession } from '@pkgs/game-ui-client-ts/game-activity';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@product/game-ui-client/game-action-bar';
+import { Playfield, PlaySession } from '@product/game-ui-client/game-activity';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { FixedGameSession } from '@product/game-ui-client/game-session-layout';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';

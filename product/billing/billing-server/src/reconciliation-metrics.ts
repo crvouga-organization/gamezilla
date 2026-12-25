@@ -7,11 +7,11 @@ import {
   type ReconciliationRoundOutcome,
   WEBHOOK_TIMELINESS_METRIC,
   type WebhookTimeliness,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
+} from '@platform/observability-shared/billing-metrics';
 import {
   createMetric,
   type MetricContract,
-} from '@pkgs/observability-root-shared-ts/metric-contract';
+} from '@platform/observability-shared/metric-contract';
 
 export type ReconciliationRound = {
   readonly outcome: ReconciliationRoundOutcome;

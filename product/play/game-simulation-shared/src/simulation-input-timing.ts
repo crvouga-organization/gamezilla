@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { simulationInteger } from '@pkgs/turn-game-shared-ts/simulation';
+import { assert } from '@platform/assert-shared/singleton';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { simulationInteger } from '@platform/turn-game-shared/simulation';
 
 type SentInputs = { latest: number; readonly sent: Map<number, number> };
 

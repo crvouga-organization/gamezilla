@@ -1,26 +1,26 @@
+import type { Clock } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import {
+  defineOutboxConsumer,
+  type OutboxConsumerRegistry,
+} from '@platform/outbox-shared/define-consumer';
+import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '@platform/payments-shared/subscription';
+import sql from '@platform/sql-shared/sql';
 import {
   MEMBERSHIP_RECHECK_MIN_INTERVAL_MS,
   type MembershipRecheckTarget,
   membershipRecheckAtMs,
   membershipRecheckDue,
   scheduleMembershipRecheckAt,
-} from '@libs/billing-shared-ts/membership-recheck';
-import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  SubscriptionBilling,
-  SubscriptionChange,
-  SubscriptionPayment,
-  SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import {
-  defineOutboxConsumer,
-  type OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
-import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/billing-shared/membership-recheck';
+import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
 
 import { transactWithin } from './apply-membership-change';
 import { BillingSubscriptionRepository } from './billing-subscription-repository';

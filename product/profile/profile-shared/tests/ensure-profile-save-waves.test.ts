@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
-import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@product/moderation-shared/policy';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const MODERATION = createAppModeration(SHIPPED_TEAM_RULES);
 

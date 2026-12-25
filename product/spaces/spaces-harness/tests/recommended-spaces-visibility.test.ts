@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { createOnlineSpaceHostsRunner } from '@libs/spaces-server-ts/online-space-hosts-runner';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { createOnlineSpaceHostsRunner } from '@product/spaces-server/online-space-hosts-runner';
 import {
   createRecommendedSpacesRunner,
   recommendedSpacesRunner,
-} from '@libs/spaces-server-ts/recommended-spaces-runner';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
+} from '@product/spaces-server/recommended-spaces-runner';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const NOW = '2026-12-11T08:00:00.000Z';
 const VIEWER = 'viewer-account';

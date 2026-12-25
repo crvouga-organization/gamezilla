@@ -7,11 +7,11 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/game-matchmaking-harness-ts#src",
-        "@libs/harness-ts#src",
-        "@libs/observatory-actions-harness-ts#src",
-        "@libs/observatory-shared-ts#src",
-        "@libs/permissions-shared-ts#src"
+        "@product/game-matchmaking-harness#src",
+        "@product/observatory-actions-harness#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-shared#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

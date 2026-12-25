@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   FIRST_MOVE_MS,
   multiplayerDeadlineMs,
   settleMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import fc from 'fast-check';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 

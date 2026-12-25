@@ -7,7 +7,7 @@ import {
   swipeDirectionFromDelta,
   swipeProgress,
   swipeTransformCss,
-} from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+} from '@platform/ui-shared/escape-dismiss-stack';
 
 const DOWN_CONFIG = { directions: ['down'] as const };
 const RIGHT_CONFIG = { directions: ['right'] as const };

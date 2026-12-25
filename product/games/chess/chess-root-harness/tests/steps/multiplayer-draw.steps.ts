@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
-import { givenMultiplayerPosition } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { givenMultiplayerPosition } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   acceptedMoves,
   bothBoards,
   move,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import { givenGame } from './multiplayer-world';
 
 const DRAW_REASONS: Record<string, string> = {

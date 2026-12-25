@@ -1,14 +1,14 @@
-import { showGameSessions } from '@libs/game-session-harness-ts/game-navigation';
+import { showGameSessions } from '@product/game-session-harness/game-navigation';
 import {
   inActiveGameSession,
   readGameSessionScreen,
-} from '@libs/game-session-harness-ts/game-session-screen';
-import { configureGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/game-session-harness/game-session-screen';
+import { configureGameSession } from '@product/game-session-harness/game-session-ui';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { CHESS_GAME_ID } from './chess-playable';
 
 async function hostGameSessionSpace(

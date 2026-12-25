@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readTurboTasks } from './turbo-config';
 
-const root = join(import.meta.dirname, '../../..');
+const root = join(import.meta.dirname, '../../../..');
 const SETUP_ACTION = './.github/actions/setup';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -93,13 +93,13 @@ test('composite identity configuration travels through declared inputs (regressi
 test('configured builds check source spellings after identity materialization', () => {
   const tasks = readTurboTasks(root);
   expect(
-    tasks['@libs/release-gate-harness-ts#configure:brand']?.dependsOn
-  ).toContain('@libs/release-gate-harness-ts#configure:brand-policy');
+    tasks['@product/release-gate-harness#configure:brand']?.dependsOn
+  ).toContain('@product/release-gate-harness#configure:brand-policy');
   expect(
-    tasks['@libs/release-gate-harness-ts#configure:brand-policy']?.dependsOn
-  ).toContain('@libs/release-gate-harness-ts#configure:identity');
+    tasks['@product/release-gate-harness#configure:brand-policy']?.dependsOn
+  ).toContain('@product/release-gate-harness#configure:identity');
   expect(
-    tasks['@libs/release-gate-harness-ts#configure:brand-policy']?.cache
+    tasks['@product/release-gate-harness#configure:brand-policy']?.cache
   ).toBe(false);
 });
 

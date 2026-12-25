@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
 
 const SCRIPT = join(
   import.meta.dirname,

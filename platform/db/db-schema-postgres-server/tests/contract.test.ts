@@ -1,7 +1,7 @@
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { runDbSchemaContractTests } from '@pkgs/db-schema-root-shared-ts/contract-suite';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { runDbSchemaContractTests } from '@platform/db-schema-shared/contract-suite';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 runDbSchemaContractTests({
   name: 'emulates-postgres',

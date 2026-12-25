@@ -7,10 +7,10 @@
       "domain": "gameplay",
       "system": "table-battleship",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/battleship-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/battleship/battleship-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -54,9 +54,9 @@
       "domain": "ui",
       "system": "chess-board",
       "sources": [
-        "pkgs/chess-board-root-client-ts",
-        "pkgs/chess-board-root-shared-ts",
-        "pkgs/chess-board-core-shared-ts"
+        "product/games/chess/chess-board-client",
+        "product/games/chess/chess-board-shared",
+        "product/games/chess/chess-board-core-shared"
       ],
       "mechanisms": ["invariant", "differential"],
       "fidelities": ["in-process"],
@@ -88,12 +88,12 @@
       "domain": "gameplay",
       "system": "table-chess",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/chess-game-shared-ts",
-        "libs/chess-rules-shared-ts",
-        "pkgs/chess-rules-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/chess/chess-game-shared",
+        "product/games/chess/chess-match-shared",
+        "product/games/chess/chess-rules-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -138,10 +138,10 @@
       "domain": "gameplay",
       "system": "table-connect-four",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/connect-four-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/connect-four/connect-four-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -186,10 +186,10 @@
       "domain": "gameplay",
       "system": "table-hearts",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/hearts-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/hearts/hearts-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -233,10 +233,10 @@
       "domain": "gameplay",
       "system": "table-quoridor-four",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/quoridor-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/quoridor/quoridor-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -281,10 +281,10 @@
       "domain": "gameplay",
       "system": "table-quoridor-hill",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/quoridor-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/quoridor/quoridor-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -329,10 +329,10 @@
       "domain": "gameplay",
       "system": "table-quoridor",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/quoridor-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/quoridor/quoridor-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -377,10 +377,10 @@
       "domain": "gameplay",
       "system": "table-word-tiles-3",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -424,10 +424,10 @@
       "domain": "gameplay",
       "system": "table-word-tiles-4",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -471,10 +471,10 @@
       "domain": "gameplay",
       "system": "table-word-tiles",
       "sources": [
-        "libs/game-session-shared-ts",
-        "libs/permissions-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/word-tiles-shared-ts"
+        "product/play/game-session-shared",
+        "product/permissions/permissions-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/word-tiles/word-tiles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -523,7 +523,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the pieces derived from each position, DOM squares and attached board roots",
-      "basis": "specs/chess/board-independence.feature",
+      "basis": "product/games/chess/specs/board-independence.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -535,7 +535,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the current position, painted squares and accessibility violations",
-      "basis": "specs/chess/board-accessibility.feature",
+      "basis": "product/games/chess/specs/board-accessibility.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -547,7 +547,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the bot action and why it was refused",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -559,7 +559,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "who said what and the answer, or the offer shown and the one the rules give",
-      "basis": "specs/play/game-session-draw-offers.feature",
+      "basis": "product/play/specs/game-session-draw-offers.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -571,7 +571,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the listed moves and the accepted ones",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -583,7 +583,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the result before and after, or the move still offered",
-      "basis": "specs/play/game-session-completion.feature",
+      "basis": "product/play/specs/game-session-completion.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -595,7 +595,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both positions",
-      "basis": "specs/play/game-history.feature: reviewing a move shows the board after that move",
+      "basis": "product/play/specs/game-history.feature: reviewing a move shows the board after that move",
       "needs": [],
       "trust": "proven"
     },
@@ -607,7 +607,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the offered action and why it was refused",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -619,7 +619,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the action that was accepted",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -631,7 +631,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "who tried what, and that it was accepted",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -643,7 +643,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position and the game that claims it, or that does not",
-      "basis": "pkgs/turn-game-shared-ts/src/game-rules.ts: a stored game is found by its position",
+      "basis": "platform/turn-game/turn-game-shared/src/game-rules.ts: a stored game is found by its position",
       "needs": [],
       "trust": "provisional"
     },
@@ -655,7 +655,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the predicted game and the decided one",
-      "basis": "libs/game-session-shared-ts/src/game-session-play.ts: the device and the server decide a move with the same rules",
+      "basis": "product/play/game-session-shared/src/game-session-play.ts: the device and the server decide a move with the same rules",
       "needs": [],
       "trust": "provisional"
     },
@@ -667,7 +667,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the reader and both versions of the game",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -679,7 +679,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the refused action and what changed",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -691,7 +691,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position with nothing to play",
-      "basis": "specs/play/game-turns.feature",
+      "basis": "product/play/specs/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -703,7 +703,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move and both answers",
-      "basis": "pkgs/turn-game-shared-ts/src/game-rules.ts: play is a function of the position, the action and the history",
+      "basis": "platform/turn-game/turn-game-shared/src/game-rules.ts: play is a function of the position, the action and the history",
       "needs": [],
       "trust": "provisional"
     },
@@ -715,7 +715,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the reader and what they were sent",
-      "basis": "specs/play/secret-choices.feature",
+      "basis": "product/play/specs/secret-choices.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -727,7 +727,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the first entry that differs from what was played",
-      "basis": "libs/game-session-harness-ts/src/game-rules-laws.ts: the moves shown are the accepted actions, labelled as they were played",
+      "basis": "product/play/game-session-harness/src/game-rules-laws.ts: the moves shown are the accepted actions, labelled as they were played",
       "needs": [],
       "trust": "proven"
     },
@@ -739,7 +739,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position before the move and after taking it back",
-      "basis": "libs/games-harness-ts/tests/friend-undo.test.ts",
+      "basis": "product/game-catalog/game-plugins-harness/tests/friend-undo.test.ts",
       "needs": [],
       "trust": "provisional"
     }

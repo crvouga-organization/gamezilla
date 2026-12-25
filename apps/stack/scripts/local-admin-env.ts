@@ -1,9 +1,10 @@
 // @io-wall-ok random
-import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+
+import { wallClock } from '@platform/clock-shared/wall';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import type { LocalAdminIdentity } from './local-admin-accounts';
 import { LocalAdminSeeder } from './local-admin-seeder';
 

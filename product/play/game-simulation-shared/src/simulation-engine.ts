@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SimulationInput,
   SimulationInputResult,
   SimulationOptions,
   SimulationSnapshot,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@platform/turn-game-shared/simulation';
 import {
   assertSimulationOptions,
   simulationInteger,
-} from '@pkgs/turn-game-shared-ts/simulation';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/turn-game-shared/simulation';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { SimulationFailure } from './simulation-failure';
 import { SimulationInputs } from './simulation-inputs';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
 import { fireEvent } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 

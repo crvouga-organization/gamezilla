@@ -1,4 +1,14 @@
 // @io-wall-ok locale
+
+import { plural, t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type {
+  Participant,
+  PlayingCard,
+} from '@product/hearts-board-client/deal';
 import {
   type Card,
   cardPoints,
@@ -6,11 +16,11 @@ import {
   rankOf,
   SUITS,
   suitOf,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   cardsPerPass,
   limitReached,
-} from '@libs/hearts-shared-ts/hearts-limits';
+} from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -23,7 +33,7 @@ import {
   seatAt,
   seatOfSide,
   sideOfSeat,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   cardRefusal,
   currentTrick,
@@ -35,16 +45,7 @@ import {
   takenPoints,
   trickPoints,
   trickWinner,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { plural, t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type {
-  Participant,
-  PlayingCard,
-} from '@pkgs/hearts-board-client-ts/deal';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/hearts-shared/hearts-tricks';
 import type { JSX } from '@solidjs/web';
 import {
   cardName,

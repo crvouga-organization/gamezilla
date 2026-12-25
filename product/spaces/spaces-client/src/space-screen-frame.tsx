@@ -1,7 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
-import { SpaceVisit } from '@pkgs/space-ui-client-ts/visit';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { SpaceVisit } from '@product/space-ui-client/visit';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';

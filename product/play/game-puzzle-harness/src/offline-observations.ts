@@ -1,10 +1,10 @@
-import { puzzleAvailabilityMessage } from '@libs/game-puzzle-shared-ts/attempt-availability';
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { puzzleAvailabilityMessage } from '@product/game-puzzle-shared/attempt-availability';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+} from '@product/game-puzzle-shared/content-library';
+import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 

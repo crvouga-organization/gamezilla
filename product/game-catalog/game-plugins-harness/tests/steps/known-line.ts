@@ -1,24 +1,24 @@
-import { playGameSessionHistory } from '@libs/game-session-harness-ts/game-session-history';
-import type { GameSessionLineup } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import type {
+  GameSide,
+  GameWinner,
+} from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { playGameSessionHistory } from '@product/game-session-harness/game-session-history';
+import type { GameSessionLineup } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   playedRulesOf,
   splitCommittedProposal,
   splitDealtPosition,
-} from '@libs/game-session-harness-ts/played-rules';
+} from '@product/game-session-harness/played-rules';
 import {
   partition,
   refreshActorConnection,
   restoreNetwork,
-} from '@libs/harness-ts/actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import type {
-  GameSide,
-  GameWinner,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/test-world-harness/actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';
 import {
   hostOf,

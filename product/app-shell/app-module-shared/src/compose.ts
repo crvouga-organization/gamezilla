@@ -1,36 +1,36 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { assert } from '@platform/assert-shared/singleton';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
 import {
   domainsFromTables,
   registerTablesOnFirstUse,
-} from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
+} from '@platform/db-schema-shared/register-tables';
+import type { Schema } from '@platform/db-schema-shared/types';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import type {
   Mutation,
   MutationAuthorize,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@platform/sync-engine-shared/mutations-types';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import type {
   QueryContract,
   QueryRegistry,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/queries-types';
 import {
   defineTopicMap,
   resolveTopicsByRow,
   type TopicMap,
   type TopicMapEntry,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@platform/sync-engine-shared/topic-map';
 import {
   createTurnGames,
   type TurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   createPuzzleContentCatalog,
   type PuzzleContentCatalog,
-} from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/turn-game-shared/puzzle-content-catalog';
 import type { AccountPrivacyContribution } from './account-privacy';
 import { flattenSubs } from './flatten';
 import type { ForeignTopicMapEntry, SubManifest } from './manifest';

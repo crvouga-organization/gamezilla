@@ -1,13 +1,13 @@
 {
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
-    "**/pkgs/tts-root-client-ts/src/**/*.{ts,tsx}",
-    "**/pkgs/tts-root-client-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/platform/tts/tts-client/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-client/tests/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
-    "**/pkgs/tts-root-client-ts/src/**/*.{ts,tsx}",
-    "**/pkgs/tts-root-client-ts/tests/**/*.{ts,tsx}"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/platform/tts/tts-client/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-client/tests/**/*.{ts,tsx}"
   ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/tts-root-client-ts/src/tts-player-controller.ts"
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/tts/tts-client/src/tts-player-controller.ts"
   ]
 }

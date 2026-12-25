@@ -1,12 +1,12 @@
-import { SpacePersonAvatar } from '@libs/spaces-client-ts/space-person-view';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { PortraitPurpose } from '@platform/ui-semantic-client/semantic-identity';
+import { SpacePersonAvatar } from '@product/spaces-client/space-person-view';
 import {
   AVERY,
   JORDAN,
   MORGAN,
   ROBIN,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@product/spaces-client/spaces-story.example';
 import type { JSX } from '@solidjs/web';
 
 export const STORY_TABLE_PEOPLE = {

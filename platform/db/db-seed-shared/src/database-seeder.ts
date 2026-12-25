@@ -1,5 +1,5 @@
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 export type DatabaseSeederContext = {
   readonly sqlClient: SqlClient;

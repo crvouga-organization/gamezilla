@@ -1,21 +1,25 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
+import sql, { join } from '@platform/sql-shared/sql';
+import { wireInstant } from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { writtenText } from '@product/moderation-shared/user-written';
 import {
   type PersonScope,
   readPersonScope,
-} from '@libs/permissions-shared-ts/access-scope';
+} from '@product/permissions-shared/access-scope';
 import {
   mightAllowDefaultGrant,
   type ScopedDecider,
   scopedDeciderForActor,
-} from '@libs/permissions-shared-ts/decide-for-actor';
+} from '@product/permissions-shared/decide-for-actor';
 import {
   type AppGrantKey,
   PERMISSION,
-} from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/permissions-shared/permission-catalog';
 import {
   hasCachedAccess,
   readAccess,
-} from '@libs/permissions-shared-ts/read-access';
+} from '@product/permissions-shared/read-access';
 import {
   type ActivityFeedItem,
   USER_ACTIVITY_FEED_LIMIT,
@@ -23,12 +27,8 @@ import {
   type UserFriendEntry,
   userActivityFeed,
   userFriendsList,
-} from '@libs/profile-shared-ts/social-result-queries';
-import type { ReactionEmoji } from '@libs/profile-shared-ts/social-types';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/profile-shared/social-result-queries';
+import type { ReactionEmoji } from '@product/profile-shared/social-types';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
 import {
   type ActivityFlags,

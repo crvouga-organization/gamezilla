@@ -1,16 +1,16 @@
 // @io-wall-ok filesystem process environment
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { requireTelemetryArchive } from '@libs/observability-server-ts/metric-archive-source';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
-import { readFailures } from '@pkgs/openslo-server-ts/failures';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { readEvidence } from '@platform/conformance-server/evidence-store';
+import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { createArchiveMetricSource } from '@platform/observability-archive-shared/metric-archive';
+import { readFailures } from '@platform/openslo-server/failures';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { requireTelemetryArchive } from '@product/infra-observability-server/metric-archive-source';
 import type { ConfirmOutcome } from './health-check-results';
 import {
   confirmCheckResults,

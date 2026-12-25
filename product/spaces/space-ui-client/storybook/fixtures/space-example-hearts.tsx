@@ -1,19 +1,19 @@
+import type { AvatarSeatColor } from '@platform/ui-client/avatar';
 import {
   CardTable,
   type CardTableCard,
   type CardTableHandCard,
   type CardTablePosition,
   type CardTableSeat,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import type { GameOptionFieldProps } from '@pkgs/game-ui-client-ts/game-option-field';
+} from '@product/game-board-ui-client/card-table';
+import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
 import type {
   SpaceGame,
   SpaceGameAction,
   SpaceGamePlay,
   SpaceGameSeat,
   SpacePerson,
-} from '@pkgs/space-ui-client-ts/space-types';
-import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 

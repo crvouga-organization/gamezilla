@@ -6,9 +6,9 @@ import {
   opponentOf,
   ownerOf,
   sameBoards,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   noGameSessionDrawOffer,
   offeredGameSessionDraw,

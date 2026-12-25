@@ -9,12 +9,12 @@ import {
   REQUIRED_INVARIANTS,
   strongest,
   wallSource,
-} from '@pkgs/db-schema-root-harness-ts/assurance-case';
+} from '@platform/db-schema-harness/assurance-case';
 import {
   loadAssuranceCase,
   parseAssuranceCase,
-} from '@pkgs/db-schema-root-harness-ts/assurance-case-parse';
-import { FORMAL_ROOT } from '@pkgs/db-schema-root-harness-ts/toolchain';
+} from '@platform/db-schema-harness/assurance-case-parse';
+import { FORMAL_ROOT } from '@platform/db-schema-harness/toolchain';
 
 const leanDir = join(FORMAL_ROOT, 'lean', 'dbschema');
 const leanSources = readdirSync(leanDir)
@@ -57,7 +57,7 @@ function withUnsupportedEvidence(assurance: AssuranceCase): AssuranceCase {
     {
       kind: 'test',
       role: 'unit',
-      file: 'pkgs/db-schema-root-harness-ts/tests/conformance.test.ts',
+      file: 'platform/db/db-schema-harness/tests/conformance.test.ts',
       name: 'no such test',
       classification: 'empirical',
     },

@@ -1,4 +1,7 @@
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
 import { restoreLightCyclesArena } from './light-cycles-arena-fixture';
 import { lightCyclesBoardShown } from './light-cycles-board-view';
 import { lightCyclesObserver, startedLightCycles } from './light-cycles-lineup';

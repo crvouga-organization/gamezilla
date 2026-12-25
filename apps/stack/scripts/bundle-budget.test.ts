@@ -225,50 +225,50 @@ const startupImportChecks: readonly {
   readonly forbiddenStaticImport: RegExp;
 }[] = [
   {
-    file: 'libs/spaces-client-ts/src/hosting-invite.tsx',
+    file: 'product/spaces/spaces-client/src/hosting-invite.tsx',
     forbiddenStaticImport: staticImportOf(
-      '@libs/permissions-client-ts/denial-modal'
+      '@product/permissions-client/denial-modal'
     ),
   },
   {
-    file: 'pkgs/ui-root-client-ts/src/app-router/index.tsx',
+    file: 'platform/ui/ui-client/src/app-router/index.tsx',
     forbiddenStaticImport:
       /from ['"]\.\.\/pending-navigation-provider\/index['"]/,
   },
   {
-    file: 'pkgs/design-system-client-ts/src/application-host.tsx',
+    file: 'platform/ui/design-system-client/src/application-host.tsx',
     forbiddenStaticImport: staticImportOf(
-      '@pkgs/ui-root-client-ts/pending-navigation-provider'
+      '@platform/ui-client/pending-navigation-provider'
     ),
   },
   {
-    file: 'pkgs/ui-root-client-ts/src/app-frame/index.tsx',
+    file: 'platform/ui/ui-client/src/app-frame/index.tsx',
     forbiddenStaticImport: /from ['"]\.\.\/dismissible-top-banner\/index['"]/,
   },
   {
-    file: 'libs/app-root-client-ts/src/app-update-required.tsx',
+    file: 'product/app-shell/app-root-client/src/app-update-required.tsx',
     forbiddenStaticImport: /from ['"]\.\/app-update-required-view['"]/,
   },
   {
-    file: 'libs/app-root-client-ts/src/sync-engine-ready-tree.tsx',
+    file: 'product/app-shell/app-root-client/src/sync-engine-ready-tree.tsx',
     forbiddenStaticImport: staticImportOf(
-      '@libs/auth-client-ts/signed-out-notice-banner'
+      '@product/auth-client/signed-out-notice-banner'
     ),
   },
   {
-    file: 'libs/app-root-client-ts/src/app-ui-provider.tsx',
+    file: 'product/app-shell/app-root-client/src/app-ui-provider.tsx',
     forbiddenStaticImport: /from ['"]\.\/app-commands['"]/,
   },
   {
-    file: 'libs/profile-client-ts/src/public-profile-dicebear-avatar.tsx',
+    file: 'product/profile/profile-client/src/public-profile-dicebear-avatar.tsx',
     forbiddenStaticImport: staticImportOf(
-      '@libs/profile-shared-ts/profile-dicebear'
+      '@product/profile-shared/profile-dicebear'
     ),
   },
   {
-    file: 'libs/spaces-client-ts/src/space-screen-chrome.tsx',
+    file: 'product/spaces/spaces-client/src/space-screen-chrome.tsx',
     forbiddenStaticImport: staticImportOf(
-      '@libs/profile-shared-ts/profile-dicebear'
+      '@product/profile-shared/profile-dicebear'
     ),
   },
 ];

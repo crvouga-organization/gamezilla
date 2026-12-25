@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { ciWorkspaceRoot, isWorkspaceDirectory } from './ci-workspace-path';
 import { writeHostKey } from './package-hosts';
 import { SECRETS_RANGE_ENV } from './secrets-scan-range';
@@ -319,7 +319,7 @@ function preserveFailedReports(
   const directories = new Map(
     plan.tasks.map((task) => [task.taskId, task.directory])
   );
-  const stack = '@apps/product-ts';
+  const stack = '@apps/stack';
   for (const result of results.filter((task) => !task.passed)) {
     const dir = directories.get(result.taskId);
     if (dir === undefined || !isWorkspaceDirectory(dir)) continue;

@@ -4,8 +4,8 @@ import {
   describeLayoutShift,
   LAYOUT_STABILITY_GLOBAL,
   LayoutStabilityError,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+} from '@platform/layout-stability-shared/layout-stability';
+import { installLayoutStabilityMonitor } from '@platform/layout-stability-shared/layout-stability-monitor';
 import type { FreshLandingClick } from './boot';
 import { handleBootImportFailure } from './boot-import-recovery';
 import { armIdleBoot } from './fresh-landing-idle-boot';

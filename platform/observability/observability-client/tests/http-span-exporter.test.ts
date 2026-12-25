@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createHttpSpanExporter } from '@pkgs/observability-root-client-ts/http-span-exporter';
+import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
 
 test.each([200, 503])(
   'browser span export cancels HTTP %i before completion',

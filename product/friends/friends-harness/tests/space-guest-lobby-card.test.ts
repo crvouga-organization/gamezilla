@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
 import {
   closeSpaceMembers,
   joinViaLink,
@@ -7,12 +6,16 @@ import {
   returnToLobby,
   startSpace,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
 import {
   lobbySpaceCardVisible,
   readSpaceLink,
   readSpacePresenceCount,
-} from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/spaces-ui-reads';
+import {
+  partition,
+  restoreActorConnection,
+} from '@product/test-world-harness/actions';
 import { openHarness } from './open-friends-harness';
 
 test('a joined guest can observe their lobby card without the host profile', async () => {

@@ -1,6 +1,6 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MergeApplierDeps } from '@pkgs/sync-engine-client-ts/merge';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 
 export function unexpectedCall(): never {
   throw new Error('test double: this member was not expected to be called');

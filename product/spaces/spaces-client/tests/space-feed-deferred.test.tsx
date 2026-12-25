@@ -1,23 +1,20 @@
 import { expect, test } from 'bun:test';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import {
+  type AnyRoomClient,
+  RoomClientsProvider,
+} from '@platform/room-client/room-clients-context';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import {
   SpaceModuleProvider,
   type SpaceRoomModule,
   usePrepareSpaceCommand,
-} from '@libs/spaces-client-ts/space-module-context';
-import { useSpaceFeed } from '@libs/spaces-client-ts/use-space-feed';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import { CounterIncremented } from '@libs/spaces-shared-ts/counter';
-import { SpaceRenamed } from '@libs/spaces-shared-ts/space-log-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
-import {
-  type AnyRoomClient,
-  RoomClientsProvider,
-} from '@pkgs/room-root-client-ts/room-clients-context';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@product/spaces-client/space-module-context';
+import { useSpaceFeed } from '@product/spaces-client/use-space-feed';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
+import { CounterIncremented } from '@product/spaces-shared/counter';
+import { SpaceRenamed } from '@product/spaces-shared/space-log-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

@@ -1,12 +1,12 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { runPubSubContractTests } from '@pkgs/pubsub-contract-harness-ts/contract';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { runPubSubContractTests } from '@platform/pubsub-contract-harness/contract';
 import {
   createInMemoryBus,
   createInMemoryPubSub,
   InMemoryPubSub,
-} from '@pkgs/pubsub-root-shared-ts/in-memory';
+} from '@platform/pubsub-shared/in-memory';
 
 const logger = createNoopLogger();
 

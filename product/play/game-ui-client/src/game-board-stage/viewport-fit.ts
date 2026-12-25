@@ -4,10 +4,10 @@ import {
   scheduleFitSettle,
   scheduleFrameBatch,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
-import { BREAKPOINT_MIN_TABLET } from '@pkgs/ui-root-shared-ts/breakpoints';
-import { spacing } from '@pkgs/ui-root-shared-ts/scale';
-import { maxWidth } from '@pkgs/ui-root-shared-ts/sizes';
+} from '@platform/ui-client/observe-element-resize';
+import { BREAKPOINT_MIN_TABLET } from '@platform/ui-shared/breakpoints';
+import { spacing } from '@platform/ui-shared/scale';
+import { maxWidth } from '@platform/ui-shared/sizes';
 import {
   type Accessor,
   createEffect,

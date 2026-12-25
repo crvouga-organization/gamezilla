@@ -1,23 +1,26 @@
-import { searchResultPhase } from '@libs/search-shared-ts/search-result-phase';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import {
+  Records,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Alert,
   Empty,
   Failure,
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { searchResultPhase } from '@product/search-shared/search-result-phase';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Loading as Suspense, Switch } from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';

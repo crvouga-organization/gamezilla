@@ -2,10 +2,10 @@ import { afterEach, expect, test } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { IncompatibleReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { parseRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
+import { IncompatibleReplay } from '@platform/deterministic-scenario-shared/replay';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { parseRegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
 import { OVERDRAWN } from './till-fixture';
 
 const CASE = {

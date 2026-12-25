@@ -1,6 +1,6 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   gameCommandArgs,
   readGameCommandAhead,

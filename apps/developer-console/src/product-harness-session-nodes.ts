@@ -1,10 +1,10 @@
-import type { HarnessRoomNode } from '@libs/harness-ts/composition';
+import type { InMemoryBus } from '@platform/pubsub-shared/in-memory';
 import type {
   ProductHarnessPubSubNode,
   ProductHarnessRoomNode,
-} from '@pkgs/harness-console-shared-ts/ports';
-import type { createProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/product-harness-log-buffer';
-import type { InMemoryBus } from '@pkgs/pubsub-root-shared-ts/in-memory';
+} from '@platform/test-console-shared/ports';
+import type { createProductHarnessLogBuffer } from '@platform/test-console-shared/product-harness-log-buffer';
+import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 
 export function makeProductHarnessRoomNode(
   topic: string,

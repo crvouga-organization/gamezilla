@@ -3,7 +3,7 @@
 const path = require('node:path');
 const { getConfig } = require('@lingui/conf');
 
-const REPO_ROOT = path.resolve(__dirname, '../../..');
+const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
 const linguiConfig = getConfig({
   configPath: path.resolve(REPO_ROOT, 'lingui.solid.config.ts'),

@@ -1,6 +1,6 @@
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 
 export type FixtureSpan = {
   readonly atMs: number;

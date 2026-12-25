@@ -1,4 +1,4 @@
-import { svgToDataUri } from '@pkgs/ui-root-shared-ts/app-icon';
+import { svgToDataUri } from '@platform/ui-shared/app-icon';
 import type { JSX } from '@solidjs/web';
 import { AvatarFallback, AvatarImage } from '@ui-sdk/solid/avatar';
 import { dynamicComponent, Match, Show, Switch } from 'solid-js';

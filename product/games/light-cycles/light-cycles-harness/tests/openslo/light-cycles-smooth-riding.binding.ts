@@ -1,13 +1,13 @@
+import type { Measurement } from '@platform/openslo-shared/evaluate';
+import { bindObjectives } from '@platform/openslo-shared/registry';
 import {
   lightCyclesFrameSystem,
   measureLightCyclesFrames,
-} from '@libs/light-cycles-harness-ts/light-cycles-frame-probe';
+} from '@product/light-cycles-harness/light-cycles-frame-probe';
 import {
   LIGHT_CYCLES_FRAME_PROFILES,
   LIGHT_CYCLES_FRAME_SEEDS,
-} from '@libs/light-cycles-harness-ts/light-cycles-frame-profiles';
-import type { Measurement } from '@pkgs/openslo-shared-ts/evaluate';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+} from '@product/light-cycles-harness/light-cycles-frame-profiles';
 
 async function pace(): Promise<Measurement> {
   const samples: { atMs: number; value: number }[] = [];

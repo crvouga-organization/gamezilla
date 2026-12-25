@@ -1,4 +1,4 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 
 export const multiplayerGames = defineTable({

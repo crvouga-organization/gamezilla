@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { getLocalSchemaTargetVersion } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import { assert } from '@platform/assert-shared/singleton';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-migrate';
+import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
 import type { ProductHarnessSnapshotIndex } from './product-harness-snapshot-schema';
 import {
   parseJsonBytesWithSchema,

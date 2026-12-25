@@ -2,10 +2,10 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { quintNames } from '@pkgs/quint-shared-ts/names';
-import { tlcStateSpace } from '@pkgs/quint-shared-ts/tlc-state-space';
-import { verifyDeadlineMs, wallStopwatch } from '@pkgs/quint-shared-ts/wall';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { quintNames } from '@platform/quint-shared/names';
+import { tlcStateSpace } from '@platform/quint-shared/tlc-state-space';
+import { verifyDeadlineMs, wallStopwatch } from '@platform/quint-shared/wall';
 import { privateQuintHome, resolveApalache, verifyEnv } from './apalache';
 import { instantiatedModelInput } from './model-input';
 import { modelParameterCases, modelParameterId } from './model-parameters';

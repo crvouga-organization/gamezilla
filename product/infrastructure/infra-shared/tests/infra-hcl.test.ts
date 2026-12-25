@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import type { Env } from '@libs/infra-shared-ts/hcl-eval';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { HclSyntaxError } from '@libs/infra-shared-ts/hcl-lex';
-import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
-import { bodyRefs, exprRefs } from '@libs/infra-shared-ts/hcl-refs';
-import type { Value } from '@libs/infra-shared-ts/hcl-value';
-import { UNKNOWN } from '@libs/infra-shared-ts/hcl-value';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import type { Env } from '@product/infra-shared/hcl-eval';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { HclSyntaxError } from '@product/infra-shared/hcl-lex';
+import { parseConfig, parseExpression } from '@product/infra-shared/hcl-parse';
+import { bodyRefs, exprRefs } from '@product/infra-shared/hcl-refs';
+import type { Value } from '@product/infra-shared/hcl-value';
+import { UNKNOWN } from '@product/infra-shared/hcl-value';
+import { sourceFiles } from '@product/infra-shared/infra-source';
 
 const FILES = new Map([
   ['m/patterns.json', '{"a":"{p}-{s}","b":"x-{s}"}'],

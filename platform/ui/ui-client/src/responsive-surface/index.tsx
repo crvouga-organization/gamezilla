@@ -1,6 +1,6 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import type { ModalSize } from '@pkgs/ui-root-shared-ts/modal-size';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
+import type { ModalSize } from '@platform/ui-shared/modal-size';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

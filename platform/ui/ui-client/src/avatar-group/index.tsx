@@ -1,9 +1,9 @@
-import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { colorVar } from '@pkgs/ui-root-shared-ts/colors-types';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
+import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { colorVar } from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, children as resolveChildren, Show } from 'solid-js';

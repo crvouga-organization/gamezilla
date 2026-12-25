@@ -1,4 +1,4 @@
-import { duration } from '@pkgs/ui-root-shared-ts/motion';
+import { duration } from '@platform/ui-shared/motion';
 import { createEffect, createSignal } from 'solid-js';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import {

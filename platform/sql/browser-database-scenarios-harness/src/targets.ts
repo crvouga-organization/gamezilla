@@ -1,25 +1,25 @@
-import { noFindings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
-import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
-import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import type { Tampering } from '@platform/browser-model-harness/browser';
+import { openBrowser } from '@platform/browser-model-harness/browser';
+import type { BrowserKind } from '@platform/browser-model-harness/browser-kinds';
 import {
   CHROMIUM,
   FIREFOX,
-} from '@pkgs/browser-model-harness-ts/browser-kinds';
+} from '@platform/browser-model-harness/browser-kinds';
 import {
   closedTabs,
   openApps,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
-import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import { SQL_CLIENT_WEB_TARGET } from '@pkgs/sql-client-root-harness-ts/system';
+} from '@platform/browser-model-harness/browser-tabs';
+import { createSharedWorkers } from '@platform/browser-model-harness/browser-workers';
+import { openTab } from '@platform/browser-model-harness/tab-moves';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { SQL_CLIENT_WEB_TARGET } from '@platform/sql-client-harness/system';
+import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import {
   faultsOf,
@@ -139,8 +139,8 @@ export function browserTarget(
       : 'The local database of a browser whose tabs elect a leader',
     domain: 'persistence',
     sources: [
-      'pkgs/sql-client-sqlite-web-client-ts',
-      'pkgs/sql-client-sqlite-web-shared-ts',
+      'platform/sql/sql-client-sqlite-web-client',
+      'platform/sql/sql-client-sqlite-web-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

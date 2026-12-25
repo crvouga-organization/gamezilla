@@ -1,5 +1,5 @@
-import { wrapSecureStorage } from '@pkgs/secure-storage-root-shared-ts/contract';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { wrapSecureStorage } from '@platform/secure-storage-shared/contract';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 
 function missingItem(error: unknown): boolean {

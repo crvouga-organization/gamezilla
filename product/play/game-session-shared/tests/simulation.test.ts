@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SimulationFailure } from '@libs/game-simulation-shared-ts/simulation-failure';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationFailure } from '@product/game-simulation-shared/simulation-failure';
 import fc from 'fast-check';
 import * as z from 'zod';
 import {

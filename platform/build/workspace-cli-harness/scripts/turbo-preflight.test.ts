@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { PrefetchIo } from './turbo-preflight';
 import {
   artifactUrl,
@@ -23,7 +23,7 @@ describe('planFromDryRun', () => {
     const plan = planFromDryRun(
       dryRun([
         {
-          taskId: '@libs/tools-harness-ts#ci:audit',
+          taskId: '@platform/workspace-cli-harness#ci:audit',
           hash: 'old-pass',
           command: 'bun audit',
           resolvedTaskDefinition: { cache: false },
@@ -37,7 +37,7 @@ describe('planFromDryRun', () => {
       return new Set(hashes);
     });
     expect(remote.toExecute.map((task) => task.taskId)).toEqual([
-      '@libs/tools-harness-ts#ci:audit',
+      '@platform/workspace-cli-harness#ci:audit',
     ]);
     expect(lookedUp).toEqual([]);
     expect(remote.tasks[0]?.hit).toBe(false);
@@ -94,8 +94,8 @@ describe('planFromDryRun build retention', () => {
   // regression: admin-build-transit-dependency
   test('the product build retains the admin build across the scriptless harness', () => {
     const admin = '@apps/admin-client-ts#build';
-    const harness = '@apps/harness-ts#build';
-    const product = '@apps/product-ts#build';
+    const harness = '@apps/developer-console#build';
+    const product = '@apps/stack#build';
     const plan = planFromDryRun(
       dryRun([
         {

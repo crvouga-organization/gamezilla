@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { oauthNavigation } from '@pkgs/auth-inhouse-shared-ts/oauth-navigation';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
 import fc from 'fast-check';
 
 const REQUEST = 'https://api.example.invalid/auth/callback/google';

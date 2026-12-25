@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useGameSessionChoices } from '@libs/game-session-client-ts/use-game-session-choices';
-import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { useGameSessionChoices } from '@product/game-session-client/use-game-session-choices';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import {
   type GameSession,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/game-session-shared/game-session-state';
 import { render } from '@solidjs/testing-library';
 import { createMemo, flush } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';

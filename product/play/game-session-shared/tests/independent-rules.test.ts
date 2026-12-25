@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import {
-  ChangeGameSession,
-  PlayGameSessionBot,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
 import {
   ROOM_SCHEDULER_IDENTITY,
   ScheduleEffect,
-} from '@pkgs/room-root-shared-ts/builtin';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/builtin';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import type {
   GameRules,
   TurnGameCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import {
+  ChangeGameSession,
+  PlayGameSessionBot,
+} from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { bots, notice, rules } from './reference-game';
 
 function raceRoom(capabilities: TurnGameCapabilities, gameRules = rules) {

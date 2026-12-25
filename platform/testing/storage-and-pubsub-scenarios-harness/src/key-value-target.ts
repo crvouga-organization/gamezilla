@@ -1,23 +1,23 @@
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import {
   breakRule,
   keptContracts,
-} from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { ENGINES } from '@libs/storage-scenarios-harness-ts/server-store';
+} from '@platform/storage-scenarios-harness/kept-contracts';
+import { ENGINES } from '@platform/storage-scenarios-harness/server-store';
 import {
   LAST_STATEMENT,
   STORE_FAULTS,
   storeFaultActions,
-} from '@libs/storage-scenarios-harness-ts/store-faults';
-import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/storage-scenarios-harness/store-faults';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { gen } from '@platform/test-runtime-shared/fast-check';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import type { ShelfArgs, ShelfParts, ShelfWorld } from './key-value-world';
 import {
@@ -106,9 +106,9 @@ function isShelfStep({ action, args }: ScenarioStep): boolean {
   return args.every(isPlace);
 }
 
-const CONTRACT = 'pkgs/kv-root-shared-ts/src/kv-contract.ts';
+const CONTRACT = 'platform/kv/kv-shared/src/kv-contract.ts';
 const TRANSACTIONS =
-  'pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts';
+  'platform/sql/sql-client-contract-harness/tests/portable-contract.ts';
 
 const SHELF_INVARIANTS = keptContracts(
   {
@@ -166,7 +166,7 @@ const SHELF_INVARIANTS = keptContracts(
       severity: 'critical',
       evidence: 'the entries that are gone',
       basis:
-        'pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts',
+        'platform/sql/sql-client-contract-harness/tests/postgres-transaction-isolation.test.ts',
       trust: 'proven',
     },
     {
@@ -276,9 +276,9 @@ export function keyValueTarget(id: string, parts: ShelfParts): ScenarioTarget {
     title: 'Key-value store: several callers on one table',
     domain: 'persistence',
     sources: [
-      'pkgs/kv-root-shared-ts',
-      'pkgs/kv-postgres-shared-ts',
-      'pkgs/sql-client-root-shared-ts',
+      'platform/kv/kv-shared',
+      'platform/kv/kv-postgres-shared',
+      'platform/sql/sql-client-shared',
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:

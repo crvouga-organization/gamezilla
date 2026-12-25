@@ -1,7 +1,7 @@
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import { parseRecommendations } from './recommendations';
 
 export const PUZZLE_PLAY_STATUS = {

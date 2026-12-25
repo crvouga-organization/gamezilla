@@ -1,11 +1,11 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CloseIconButton } from '@pkgs/ui-root-client-ts/close-icon-button';
+import { Button } from '@platform/ui-client/button';
+import { CloseIconButton } from '@platform/ui-client/close-icon-button';
 import {
   FloatingPanel,
   FloatingPanelHeader,
-} from '@pkgs/ui-root-client-ts/floating-panel';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/floating-panel';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

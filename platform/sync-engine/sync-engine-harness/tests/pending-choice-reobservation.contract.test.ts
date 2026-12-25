@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
-import { addClient } from '@pkgs/sync-engine-harness-ts/regression-actions';
-import { netSet } from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { addClient } from '@platform/sync-engine-harness/regression-actions';
+import { netSet } from '@platform/sync-engine-harness/regression-random-faults-actions';
 
 // regression: reobserving-pending-choice-submits-again
 test('checking an identical pending choice keeps its original mutation identity', async () => {

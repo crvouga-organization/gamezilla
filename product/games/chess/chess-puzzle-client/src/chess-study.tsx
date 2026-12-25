@@ -1,28 +1,28 @@
+import { t } from '@lingui/core/macro';
+import { assert } from '@platform/assert-shared/singleton';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   MAX_PLIES,
   sameLine,
   useStudyBook,
-} from '@libs/chess-study-client-ts/study-book';
-import type { ComputerGame } from '@libs/chess-study-client-ts/study-computer';
-import { START, tactics, trace } from '@libs/chess-study-client-ts/study-lines';
+} from '@product/chess-study-client/study-book';
+import type { ComputerGame } from '@product/chess-study-client/study-computer';
+import { START, tactics, trace } from '@product/chess-study-client/study-lines';
 import {
   analysis,
   type Session,
   type StudyState,
   savedBranches,
   useStudySession,
-} from '@libs/chess-study-client-ts/study-session';
-import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+} from '@product/chess-study-client/study-session';
 import {
   GameActivity,
   GuidedPlay,
-} from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import {

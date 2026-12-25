@@ -1,23 +1,20 @@
 import { expect, mock, test } from 'bun:test';
-import { GameLobbyScreen } from '@pkgs/game-ui-client-ts/game-lobby';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ScreenRefreshProvider } from '@pkgs/ui-root-client-ts/pull-to-refresh';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import {
-  type UiCue,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import { VirtualList } from '@pkgs/ui-root-client-ts/virtual-list';
-import { Directory, Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { ContentScreen } from '@platform/ui-client/content-screen';
+import { ScreenRefreshProvider } from '@platform/ui-client/pull-to-refresh';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
+import { ScreenBodyVirtualList } from '@platform/ui-client/screen-body-virtual-list';
+import { ScrollView } from '@platform/ui-client/scroll-view';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { type UiCue, UiCueProvider } from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
+import { VirtualList } from '@platform/ui-client/virtual-list';
+import { Directory, Page } from '@platform/ui-semantic-client/semantic-page';
+import { Profile } from '@platform/ui-semantic-client/semantic-profile';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { GameLobbyScreen } from '@product/game-ui-client/game-lobby';
+import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { cssOf, mustQuery, renderUi } from './render';
 

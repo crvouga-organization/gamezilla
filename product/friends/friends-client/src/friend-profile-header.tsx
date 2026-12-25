@@ -1,13 +1,13 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@platform/ui-semantic-client/semantic-content';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

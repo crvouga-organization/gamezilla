@@ -1,15 +1,16 @@
 // @io-wall-ok filesystem dynamic
-import {
-  bundledRegistrations,
-  ownedRegistrations,
-} from '@libs/harness-ts/owned-registrations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+
 import {
   hostLimit,
   type StepDefinition,
   stepDefinitions,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
+import { Handles } from '@product/test-ids-shared/handles';
+import {
+  bundledRegistrations,
+  ownedRegistrations,
+} from '@product/test-world-harness/owned-registrations';
 import {
   expectAvatarSeed,
   expectNoSearchResults,

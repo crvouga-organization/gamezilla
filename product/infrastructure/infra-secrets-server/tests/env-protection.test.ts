@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { ObservabilitySecretName } from '@product/infra-observability-shared/secret-names';
+import { SECRETS } from '@product/infra-secrets-server/registry';
+import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
+import { REPO_SECRETS_ENVS } from '@product/infra-secrets-shared/secrets-envs';
+import { SHARED_SECRETS_ENV } from '@product/infra-secrets-shared/shared-secrets';
 import {
   ENV_FILES,
   LOCAL_SECRETS_ENV,
   PRODUCTION_ENV_NAMES,
   SECRETS_ENVS,
   type SecretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import { ObservabilitySecretName } from '@libs/observability-shared-ts/secret-names';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
-import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
-import { REPO_SECRETS_ENVS } from '@libs/secrets-shared-ts/secrets-envs';
-import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
+} from '@product/infra-shared/envs';
 
 function synthetic(
   name: string,

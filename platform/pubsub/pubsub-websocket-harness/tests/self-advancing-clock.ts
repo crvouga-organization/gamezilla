@@ -1,5 +1,5 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 
 const MAX_PUMP_ROUNDS = 10_000;
 

@@ -1,7 +1,7 @@
 import type {
   SyncEngine,
   WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
+} from '@platform/sync-engine-client/sync-engine-port';
 import { fakeSyncEngine } from './fake-sync-engine';
 
 type Row = Readonly<Record<string, unknown>>;

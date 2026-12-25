@@ -1,7 +1,7 @@
 // @io-wall-ok timers network
 
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createReportHost } from '@pkgs/ui-recovery-client-ts/opening';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createReportHost } from '@platform/ui-recovery-client/opening';
 import type { BrowserBugReportsOptions, EarlyErrorRecord } from './wall-boot';
 
 const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';

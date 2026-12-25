@@ -1,3 +1,6 @@
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
@@ -5,10 +8,7 @@ import {
   SESSION_EXTERNAL_USER_ID_KEY,
   SESSION_REFRESHED_AT_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@product/auth-shared/auth-storage-keys';
 
 export const EXAMPLE_ACCOUNT_ID = '5a1e0000-0000-4000-8000-000000000001';
 export const EXAMPLE_DEVICE_ID = 'de71ce00-0000-4000-8000-000000000001';

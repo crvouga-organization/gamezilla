@@ -1,15 +1,15 @@
+import type { HarnessClient } from '@platform/sync-engine-harness/client';
+import { waitUntil } from '@platform/sync-engine-harness/wait-until';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   readContentLibrary,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
+} from '@product/game-puzzle-shared/content-library';
 import {
   type ContentBody,
   contentBody,
-} from '@libs/game-puzzle-shared-ts/content-types';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { HarnessClient } from '@pkgs/sync-engine-harness-ts/client';
-import { waitUntil } from '@pkgs/sync-engine-harness-ts/wait-until';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/game-puzzle-shared/content-types';
 import type { ContentEditor, ContentHarness } from './content-system';
 
 export function contentClient(s: ContentHarness, id: string): HarnessClient {

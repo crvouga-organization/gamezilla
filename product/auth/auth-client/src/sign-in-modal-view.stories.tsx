@@ -1,7 +1,7 @@
-import { NO_SIGN_IN_METHODS_REASON } from '@libs/auth-shared-ts/auth-errors';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
-import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
+import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { NO_SIGN_IN_METHODS_REASON } from '@product/auth-shared/auth-errors';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SignInCapabilitiesProvider } from './sign-in-capabilities-context';

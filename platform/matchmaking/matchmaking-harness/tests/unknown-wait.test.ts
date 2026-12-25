@@ -1,22 +1,22 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
+import { registerTestCrashHandler } from '@platform/matchmaking-harness/crash-handler';
 import {
   changeRange,
   stop,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+} from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   lastLeave,
   lastUpdate,
   statusById,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
+} from '@platform/matchmaking-harness/observations';
 import {
   expectLeave,
   expectUpdate,
-} from '@pkgs/matchmaking-root-harness-ts/result-guards';
+} from '@platform/matchmaking-harness/result-guards';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
-} from '@pkgs/matchmaking-root-harness-ts/system';
+} from '@platform/matchmaking-harness/system';
 
 const NOBODY = '00000000-0000-0000-0000-000000000000';
 

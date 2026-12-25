@@ -1,12 +1,12 @@
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
 import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
-} from '@libs/harness-ts/billing';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@product/test-world-harness/billing';
 import type { Hono } from 'hono';
 import type { BillingOperationName } from './billing-world-operations';
 

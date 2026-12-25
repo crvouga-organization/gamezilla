@@ -1,5 +1,5 @@
-import type { GridAlign, GridColumns } from '@pkgs/ui-root-client-ts/grid';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
+import type { GridAlign, GridColumns } from '@platform/ui-client/grid';
+import { Grid } from '@platform/ui-client/grid';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { present } from '@platform/assert-shared/present';
 import {
   optionalOf,
   requireBoolean,
   requireRecord,
   requireString,
   requireStringRecord,
-} from '@libs/tools-harness-ts/checked-json';
-import { gameApiViolations } from '@libs/tools-harness-ts/package-boundaries';
-import { gameViolations } from '@libs/tools-harness-ts/package-game-rules';
-import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@platform/workspace-cli-harness/checked-json';
+import { gameApiViolations } from '@platform/workspace-cli-harness/package-boundaries';
+import { gameViolations } from '@platform/workspace-cli-harness/package-game-rules';
+import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 import { forbiddenGamePaths, type GamePackage } from './game-dependency-graph';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
 function gamePackageOf(file: string): GamePackage {
   const record = requireRecord(
@@ -92,13 +92,13 @@ test('an intermediary or a cycle cannot conceal a concrete game or registry', ()
 test('a concrete engine cannot omit its ownership to pass framework boundaries', () => {
   const workspace = workspaceManifests();
   const engine = present(
-    workspace.get('@pkgs/chess-rules-shared-ts'),
-    "workspace.get('@pkgs/chess-rules-shared-ts')"
+    workspace.get('@product/chess-rules-shared'),
+    "workspace.get('@product/chess-rules-shared')"
   );
   const { game: _game, ...unowned } = engine;
   expect(engine.game).toBe('chess');
   expect(gameViolations(unowned, workspace)).toContain(
-    '@pkgs/chess-rules-shared-ts is named for the game chess; declare "game": "chess"'
+    '@product/chess-rules-shared is named for the game chess; declare "game": "chess"'
   );
   expect(
     gameViolations(

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   sokobanPuzzleContent,
   sokobanReplay,
-} from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/sokoban-shared/sokoban-puzzle-content';
 import { rowsText } from './sokoban-fixtures';
 
 const lane = rowsText('########', '#@ $  .#', '########');

@@ -1,7 +1,7 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
-import { managedUpdatedAtIso } from '@pkgs/sync-engine-shared-ts/managed-columns';
+import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
 
 export async function pruneMutationArtifacts(
   db: Pick<SqlClient, 'run'>,

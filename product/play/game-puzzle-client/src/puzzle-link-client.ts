@@ -1,16 +1,16 @@
-import type { OfferedGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
+import {
+  deferredComponent,
+  deferredModule,
+} from '@platform/async-client/deferred-component';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { defineSubClient } from '@product/app-module-client/client';
+import type { OfferedGame } from '@product/game-puzzle-daily-shared/daily-games';
 import {
   DAILY_PUZZLE_DAYS_ROUTE,
   DAILY_PUZZLE_ROUTE,
   DAILY_PUZZLES_PATH,
-} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { PUZZLE_LINK_ROUTE } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import {
-  deferredComponent,
-  deferredModule,
-} from '@pkgs/async-root-client-ts/deferred-component';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { PUZZLE_LINK_ROUTE } from '@product/game-puzzle-shared/puzzle-link';
 import { createComponent } from 'solid-js';
 import type { DailyScreen } from './daily-puzzle-screens';
 

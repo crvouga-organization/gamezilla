@@ -1,47 +1,47 @@
-import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { DecisionOutput } from '@platform/dmn-shared/evaluate';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import sql from '@platform/sql-shared/sql';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import { MutationClientProvider } from '@platform/sync-engine-client/mutation-client-provider';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type {
+  SyncEngine,
+  WatchSubscription,
+} from '@platform/sync-engine-client/sync-engine-port';
+import { createInMemorySyncEngine } from '@platform/sync-engine-harness/in-memory-sync-engine';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import type { CaseInput } from '@libs/permissions-shared-ts/people';
+} from '@product/auth-shared/auth-storage-keys';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import type { CaseInput } from '@product/permissions-shared/people';
 import {
   CASE_NOW_MS,
   DEVICE_ID,
   personOf,
-} from '@libs/permissions-shared-ts/people';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
-import type { AppPolicy } from '@libs/permissions-shared-ts/world';
+} from '@product/permissions-shared/people';
+import type { ServerCase } from '@product/permissions-shared/server';
+import type { AppPolicy } from '@product/permissions-shared/world';
 import {
   mutationEnvFor,
   seedAccess,
   uniqueTables,
-} from '@libs/permissions-shared-ts/world';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { DecisionOutput } from '@pkgs/dmn-shared-ts/evaluate';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { MutationClientProvider } from '@pkgs/sync-engine-client-ts/mutation-client-provider';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type {
-  SyncEngine,
-  WatchSubscription,
-} from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { createInMemorySyncEngine } from '@pkgs/sync-engine-harness-ts/in-memory-sync-engine';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+} from '@product/permissions-shared/world';
 import type { JSX } from '@solidjs/web';
 import {
   children,

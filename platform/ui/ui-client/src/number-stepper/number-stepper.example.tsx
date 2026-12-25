@@ -1,4 +1,4 @@
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
+import { NumberStepper } from '@platform/ui-client/number-stepper';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SimulationInput,
   SimulationStep,
-} from '@pkgs/turn-game-shared-ts/simulation';
-import { simulationInteger } from '@pkgs/turn-game-shared-ts/simulation';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@platform/turn-game-shared/simulation';
+import { simulationInteger } from '@platform/turn-game-shared/simulation';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 
 export type RollbackOptions = {
   readonly tickRate: number;

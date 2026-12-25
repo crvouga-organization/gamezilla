@@ -1,25 +1,25 @@
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { ChessBoardLayer } from '@pkgs/chess-board-core-shared-ts/probe';
-import {
-  chessBoardLayerTestId,
-  parseChessBoardPaint,
-} from '@pkgs/chess-board-core-shared-ts/probe';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardMotionEnvironment } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
   AudioPlayerStatus,
-} from '@pkgs/sounds-shared-ts/ports';
+} from '@platform/sounds-shared/ports';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import type { ChessBoardLayer } from '@product/chess-board-core-shared/probe';
+import {
+  chessBoardLayerTestId,
+  parseChessBoardPaint,
+} from '@product/chess-board-core-shared/probe';
+import type { Square } from '@product/chess-board-core-shared/types';
+import type { BoardMotionEnvironment } from '@product/chess-board-shared/board-motion';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import {
   type GameCuePort,
   GameCuePortProvider,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createSignal, flush, merge } from 'solid-js';
 import { BoardMotionProvider } from '../src/board-motion-context';
 import { ChessBoard } from '../src/chess-board';

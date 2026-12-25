@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { requireReleaseWorkflow } from '@product/infra-server/release-context';
 import fc from 'fast-check';
 
 const RELEASE = {

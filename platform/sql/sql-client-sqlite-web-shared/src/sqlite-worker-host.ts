@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
+} from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
 import type {
   SqliteWorkerOp,
   SqliteWorkerOpenResult,

@@ -1,13 +1,13 @@
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import {
   APP_ICON_SVG,
   appIcon,
   LAUNCH_ICON_PERCENT,
-} from '@pkgs/ui-root-shared-ts/app-icon';
+} from '@platform/ui-shared/app-icon';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
-} from '@pkgs/ui-root-shared-ts/color-palette';
+} from '@platform/ui-shared/color-palette';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import sharp from 'sharp';
 
 export const BRAND_VISUALS = {

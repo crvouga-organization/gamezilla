@@ -1,6 +1,6 @@
-import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
-import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { startSpan } from '@pkgs/observability-root-shared-ts/span';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { startSpan } from '@platform/observability-shared/span';
 
 export const STALL_PROBE_MS = 100;
 export const STALL_THRESHOLD_MS = 100;

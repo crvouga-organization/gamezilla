@@ -1,13 +1,13 @@
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import {
   DOMAINS,
   FIDELITIES,
   MECHANISMS,
   SEVERITIES,
-} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { COMPARISON_VERDICTS } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
+} from '@platform/deterministic-scenario-shared/taxonomy';
+import { COMPARISON_VERDICTS } from '@platform/exploratory-testing-shared/compare-fidelities';
 import * as z from 'zod';
 import { REPRODUCTIONS, RESOLUTIONS } from './finding-states';
 import type { FindingReport, PublishedFinding } from './published-finding';

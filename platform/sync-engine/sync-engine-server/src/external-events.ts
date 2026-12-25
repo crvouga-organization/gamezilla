@@ -1,10 +1,10 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import type {
   ExternalEventHandler,
   ExternalEventOutcome,
-} from '@pkgs/sync-engine-results-shared-ts/external-event';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-results-shared/external-event';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 
 export const MAX_EXTERNAL_EVENT_BYTES = 64 * 1024;
 export const MAX_EXTERNAL_EVENT_ATTEMPTS = 12;

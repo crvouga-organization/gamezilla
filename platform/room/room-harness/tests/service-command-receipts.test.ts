@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { AddOne, readTally } from '@pkgs/room-root-harness-ts/game-room';
-import { ROOM_SERVICE_GRANT } from '@pkgs/room-root-shared-ts/service-identity';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { AddOne, readTally } from '@platform/room-harness/game-room';
+import { ROOM_SERVICE_GRANT } from '@platform/room-shared/service-identity';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { startServer } from './server-rig';
 
 test('a service receipt captures its serial state and retries count once', async () => {

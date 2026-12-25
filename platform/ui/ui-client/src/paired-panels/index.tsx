@@ -2,8 +2,8 @@ import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/clock-client/solid';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { OutlineHeading } from '../heading/index';

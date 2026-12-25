@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { RefundAdjustment } from '@pkgs/billing-paddle-shared-ts/refund-plan';
-import { planPaddleRefund } from '@pkgs/billing-paddle-shared-ts/refund-plan';
+import type { RefundAdjustment } from '@platform/payments-paddle-shared/refund-plan';
+import { planPaddleRefund } from '@platform/payments-paddle-shared/refund-plan';
 
 const ITEMS = [
   { id: 'txnitm_subscription', totals: { total: '700' } },

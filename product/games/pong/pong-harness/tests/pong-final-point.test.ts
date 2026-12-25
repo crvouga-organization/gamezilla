@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { PollHarness } from '@libs/harness-ts/actor-ui';
-import type { HarnessActor } from '@libs/harness-ts/harness';
-import { playPongPoint } from '@libs/pong-harness-ts/pong-actions';
-import type { PongPlayNode, PongPlayUi } from '@libs/pong-harness-ts/pong-view';
+import { playPongPoint } from '@product/pong-harness/pong-actions';
+import type { PongPlayNode, PongPlayUi } from '@product/pong-harness/pong-view';
+import type { PollHarness } from '@product/test-world-harness/actor-ui';
+import type { HarnessActor } from '@product/test-world-harness/harness';
 
 function courtWhoseFinalPointLandsMidGuide(): PongPlayUi {
   let finished = false;

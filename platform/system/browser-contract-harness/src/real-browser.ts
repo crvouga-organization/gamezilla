@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem
 import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { BrowserContext, Page } from '@playwright/test';
 import { chromium, firefox, webkit } from '@playwright/test';
 import {

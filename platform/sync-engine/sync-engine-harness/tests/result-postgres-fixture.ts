@@ -1,20 +1,20 @@
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
-import { openHarnessSqliteServer } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
-import { exampleQueryRegistry } from '@pkgs/sync-engine-harness-ts/registries';
-import { requiredValue } from '@pkgs/sync-engine-harness-ts/required-value';
-import { exampleResultRunners } from '@pkgs/sync-engine-harness-ts/result-runners';
-import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { openHarnessSqliteServer } from '@platform/sync-engine-harness/open-harness-sqlite';
+import { exampleQueryRegistry } from '@platform/sync-engine-harness/registries';
+import { requiredValue } from '@platform/sync-engine-harness/required-value';
+import { exampleResultRunners } from '@platform/sync-engine-harness/result-runners';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 
 const QUERY_RESPONSE_STATUSES: readonly string[] = [

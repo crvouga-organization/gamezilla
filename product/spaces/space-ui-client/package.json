@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/space-ui-client-ts",
+  "name": "@product/space-ui-client",
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
@@ -36,23 +36,23 @@
     "./testing/examples/space-story-viewpoint": "./storybook/fixtures/space-story-viewpoint.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/game-ui-client-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-records-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "storybook": "catalog:",

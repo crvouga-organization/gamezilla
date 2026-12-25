@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   quoridorHillRules,
   quoridorRules,
-} from '@libs/quoridor-shared-ts/quoridor-rules';
+} from '@product/quoridor-shared/quoridor-rules';
 
 const sides = ['white', 'black', 'red', 'blue'] as const;
 for (const [mode, rules, foreign, line] of [

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   createFinishedMatches,
   matchedResult,
-} from '@libs/game-session-client-ts/use-game-records';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-session-client/use-game-records';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 const OWNER = "alice' OR 1=1";

@@ -1,12 +1,12 @@
-import { NotebookStoreProvider } from '@pkgs/harness-console-client-ts/notebook-store-context';
-import { SqlNotebookPane } from '@pkgs/harness-console-client-ts/sql-notebook-pane';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createInMemorySqlClient } from '@platform/sql-client-shared/impl-in-memory';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+import { NotebookStoreProvider } from '@product/test-console-client/notebook-store-context';
+import { SqlNotebookPane } from '@product/test-console-client/sql-notebook-pane';
 import type { JSX } from '@solidjs/web';
 
 type Row = Record<string, unknown>;

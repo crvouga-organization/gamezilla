@@ -1,21 +1,21 @@
-import { API_PATH_PREFIX } from '@libs/app-root-shared-ts/auth-provider';
-import { appAuth } from '@libs/auth-shared-ts/auth-context';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@libs/auth-shared-ts/session-middleware';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import type { Clock } from '@platform/clock-shared/types';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-module';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { isUuid } from '@platform/uuid-shared/uuid';
 import {
   composeRoomAdmitted,
   composeRoomGrants,
-} from '@libs/sub-shared-ts/compose-server';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
+} from '@product/app-module-shared/compose-server';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import { API_PATH_PREFIX } from '@product/app-root-shared/auth-provider';
+import { appAuth } from '@product/auth-shared/auth-context';
+import {
+  ANON_ID_HEADER,
+  SessionAuth,
+} from '@product/auth-shared/session-middleware';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type {
   HarnessComposition,
   HarnessRoomGateway,

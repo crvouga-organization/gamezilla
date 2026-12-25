@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/assert-root-shared-ts",
+  "name": "@platform/assert-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,21 +10,21 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {},
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "scenarioBoundary": true,
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
+  "scenarioBoundary": true,
   "wallModules": {
     "src/hot-asserts.ts": "Reads the build mode that turns hot-path assertions on."
   }

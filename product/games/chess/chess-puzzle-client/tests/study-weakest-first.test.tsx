@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { tactics } from '@libs/chess-study-client-ts/study-lines';
+import { tactics } from '@product/chess-study-client/study-lines';
 import { waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';

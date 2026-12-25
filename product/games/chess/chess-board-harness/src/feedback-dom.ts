@@ -1,4 +1,4 @@
-import { parseChessBoardPaint } from '@pkgs/chess-board-core-shared-ts/probe';
+import { parseChessBoardPaint } from '@product/chess-board-core-shared/probe';
 import { appearanceColor } from './annotation-appearance';
 import type { BoardWorld } from './board-world';
 

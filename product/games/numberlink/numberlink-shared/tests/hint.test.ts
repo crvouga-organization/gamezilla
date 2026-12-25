@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
+import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
 import { TWO_ROWS } from './numberlink-fixtures';
 
 const { rules, hint } = numberlinkPuzzleContent;

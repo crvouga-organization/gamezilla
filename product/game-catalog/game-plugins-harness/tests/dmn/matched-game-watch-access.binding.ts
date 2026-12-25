@@ -1,30 +1,30 @@
-import { MATCH_ROOM_MODULE } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { multiplayerRoomGrants } from '@libs/game-session-server-ts/multiplayer-room-server';
-import { spaceRolesApplicationLayer } from '@libs/permissions-harness-ts/application';
-import { clientGatingLayer } from '@libs/permissions-harness-ts/client';
-import { DMN_INPUT } from '@libs/permissions-shared-ts/people';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { ServerCase } from '@libs/permissions-shared-ts/server';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import { bindDecisions } from '@platform/dmn-shared/registry';
+import sql from '@platform/sql-shared/sql';
+import { MATCH_ROOM_MODULE } from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
+import { spaceRolesApplicationLayer } from '@product/permissions-harness/application';
+import { clientGatingLayer } from '@product/permissions-harness/client';
+import { DMN_INPUT } from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { ServerCase } from '@product/permissions-shared/server';
 import {
   OperationRefused,
   serverEnforcementLayer,
-} from '@libs/permissions-shared-ts/server';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
+} from '@product/permissions-shared/server';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import {
   memberIdOf,
   SPACE_ID,
   SPACE_TABLES,
   seedPlaceInSpace,
   seedPlaceInSpaceOnDevice,
-} from '@libs/spaces-harness-ts/space-decision-world';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/spaces-harness/space-decision-world';
 import { gamesHeldTo } from '../conformance-world';
 
-const GAMES = gamesHeldTo('specs/play/matched-game-watch-access.dmn');
+const GAMES = gamesHeldTo('product/play/specs/matched-game-watch-access.dmn');
 
 const watchedGame = (game: HarnessGame) => `watched-${game.shared.id}`;
 

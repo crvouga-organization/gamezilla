@@ -1,8 +1,8 @@
-import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { SetupDecision } from '@product/game-ui-client/game-subject';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent, Show } from 'solid-js';
 import type { FramePlaySetup } from './game-frame-view-types';

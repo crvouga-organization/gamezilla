@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   AccessInputs,
   SubscriptionSnapshot,
-} from '@libs/permissions-shared-ts/access-facts';
-import { readSubscriptionSnapshot } from '@libs/permissions-shared-ts/access-facts';
-import { resolvePlanRole } from '@libs/permissions-shared-ts/access-model';
-import { ROLE } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/permissions-shared/access-facts';
+import { readSubscriptionSnapshot } from '@product/permissions-shared/access-facts';
+import { resolvePlanRole } from '@product/permissions-shared/access-model';
+import { ROLE } from '@product/permissions-shared/permission-catalog';
 import fc from 'fast-check';
 
 const PARAMS = { seed: 424_242, numRuns: 400 } as const;

@@ -3,11 +3,11 @@ import {
   createActivityWatch,
   newestToTell,
   spaceFeedItemIsMine,
-} from '@libs/spaces-client-ts/use-space-activity-pill';
+} from '@product/spaces-client/use-space-activity-pill';
 import type {
   SpaceFeedEvent,
   SpaceFeedItem,
-} from '@libs/spaces-shared-ts/space-feed';
+} from '@product/spaces-shared/space-feed';
 
 function item(
   seq: number,

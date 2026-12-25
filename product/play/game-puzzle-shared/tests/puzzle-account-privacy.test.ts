@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
-import { PUZZLE_PRIVACY } from '@libs/game-puzzle-shared-ts/puzzle-account-privacy';
-import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
+import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 const importTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,

@@ -95,7 +95,7 @@ function armDeadline(
           console.error(
             'turbo-ci-run: tasks that finished before the kill are cached, so a ' +
               'rerun resumes from here. Fix a wedged task, or raise the deadline in ' +
-              'libs/tools-harness-ts/scripts/verify-budget.ts with the measurement.'
+              'platform/build/workspace-cli-harness/scripts/verify-budget.ts with the measurement.'
           );
           killTree(child, 'SIGKILL');
         },

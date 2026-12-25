@@ -1,19 +1,19 @@
 import {
   asSchemaIdent,
   fingerprintForIndexDef,
-} from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import type { SealedPlan } from '@pkgs/db-schema-root-shared-ts/operations';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { assertSealedPlan } from '@pkgs/db-schema-root-shared-ts/sealed-plan';
+} from '@platform/db-schema-shared/index-fingerprint';
+import type { SealedPlan } from '@platform/db-schema-shared/operations';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { assertSealedPlan } from '@platform/db-schema-shared/sealed-plan';
 import type {
   IndexDef,
   IntrospectedCatalog,
   IntrospectedTable,
   Schema,
-} from '@pkgs/db-schema-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/db-schema-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import sql, { ident, join } from '@platform/sql-shared/sql';
 import { readSqliteCatalog, readSqliteTableNames } from './catalog';
 import { emitClientOperation } from './emit';
 

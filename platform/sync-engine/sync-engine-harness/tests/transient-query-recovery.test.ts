@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { SyncHttpServerError } from '@pkgs/sync-engine-client-ts/sync-http-server-error';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { SyncHttpServerError } from '@platform/sync-engine-client/sync-http-server-error';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import fc from 'fast-check';
 
 async function settle(): Promise<void> {

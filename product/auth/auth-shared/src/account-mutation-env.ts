@@ -1,6 +1,6 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import type { Clock } from '@platform/clock-shared/types';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 export function accountMutationEnv(
   accountId: string,
   ports: { readonly clock: Clock; readonly createId: CreateId }

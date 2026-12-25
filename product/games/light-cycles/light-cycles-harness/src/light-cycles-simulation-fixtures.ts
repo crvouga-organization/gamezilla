@@ -1,18 +1,18 @@
-import type { SimulationHarnessFixtures } from '@libs/game-session-harness-ts/simulation-fixtures';
+import { present } from '@platform/assert-shared/present';
+import type { SimulationHarnessFixtures } from '@product/game-session-harness/simulation-fixtures';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesRiderCount,
   type LightCyclesSeat,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 import type {
   LightCyclesRider,
   LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-state';
 
 const WIDTH = 40;
 

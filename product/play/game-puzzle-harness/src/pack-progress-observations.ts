@@ -1,7 +1,7 @@
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { storedText } from '@product/moderation-shared/user-written';
 import { currentAttemptView } from './attempt-observations';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';

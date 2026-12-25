@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
-import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
-import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
-import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,
-} from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { healOptimisticPeerOrphans } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-client/mutation-upload-queue';
+import { healOptimisticPeerOrphans } from '@platform/sync-engine-client/optimistic-peer-rows';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import { uniqueTables } from '@product/permissions-shared/world';
 
 const CLIENT = 'phone';
 const AT = '2026-12-03T23:03:45.716Z';

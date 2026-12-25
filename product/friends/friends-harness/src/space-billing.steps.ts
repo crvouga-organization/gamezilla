@@ -3,11 +3,11 @@ import {
   observeMembership,
   openBilling,
   providerEvent,
-} from '@libs/billing-harness-ts/billing-actions';
-import { billingTier } from '@libs/billing-harness-ts/billing-reads';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { Given } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/billing-harness/billing-actions';
+import { billingTier } from '@product/billing-harness/billing-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { Given } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 

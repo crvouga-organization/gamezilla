@@ -1,20 +1,20 @@
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import { present } from '@platform/assert-shared/present';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   GAME_SESSION_BOARD,
   gameSessionBoardTakes,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+} from '@product/game-session-harness/game-session-moves';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
 import {
   decodeQuoridor,
   type QuoridorMode,
   quoridorCellName,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { QUORIDOR_IDS } from '@libs/quoridor-shared-ts/quoridor-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/quoridor-shared/quoridor';
+import { QUORIDOR_IDS } from '@product/quoridor-shared/quoridor-rules';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { QUORIDOR_POSITIONS } from './quoridor-fixtures';
 
 export type QuoridorSetup = {

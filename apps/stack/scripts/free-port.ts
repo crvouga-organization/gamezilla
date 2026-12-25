@@ -3,7 +3,7 @@
 import {
   nextOwnerPort,
   recordOwnerPort,
-} from '@pkgs/dev-owner-server-ts/dev-owner-ports';
+} from '@platform/dev-owner-server/dev-owner-ports';
 
 export type PortReservation = {
   readonly port: number;

@@ -1,12 +1,12 @@
 // @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { browserCallDiagnostics } from '@pkgs/ui-testing-bun-webview-server-ts/browser-call-diagnostics';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { browserCallDiagnostics } from '@platform/ui-testing-bun-webview-server/browser-call-diagnostics';
 import {
   type BrowserDevice,
   createBrowserRequestHandler,
-} from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
+} from '@platform/ui-testing-bun-webview-server/browser-process-server';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import { stillLayout } from './browser-driver.fixture';
 
 async function runNodeCall(

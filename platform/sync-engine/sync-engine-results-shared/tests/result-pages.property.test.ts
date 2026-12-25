@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   PagedFeed,
   PageSnapshot,
-} from '@pkgs/sync-engine-results-shared-ts/result-pages';
+} from '@platform/sync-engine-results-shared/result-pages';
 import {
   appendPage,
   decodeCursor,
   encodeCursor,
   pageOf,
   snapshotTokenOf,
-} from '@pkgs/sync-engine-results-shared-ts/result-pages';
+} from '@platform/sync-engine-results-shared/result-pages';
 import fc from 'fast-check';
 
 const arbItems = fc.array(fc.string({ maxLength: 5 }), { maxLength: 30 });

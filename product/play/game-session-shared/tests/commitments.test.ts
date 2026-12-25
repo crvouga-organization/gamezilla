@@ -1,19 +1,29 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import type {
+  HandleResult,
+  RoomEffect,
+  RoomState,
+} from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   GameSessionProgressed,
   GameSessionsChanged,
   PlayGameSessionBot,
   StandInGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
+} from '@product/game-session-shared/game-session-commands';
 import {
   GameSessionCommitmentChosen,
   GameSessionCommitmentsAttr,
   ownGameSessionCommitment,
-} from '@libs/game-session-shared-ts/game-session-commitments';
-import { localGameSessionEffects } from '@libs/game-session-shared-ts/game-session-effects';
+} from '@product/game-session-shared/game-session-commitments';
+import { localGameSessionEffects } from '@product/game-session-shared/game-session-effects';
 import {
   GameSessionHandShown,
   GameSessionHandsAttr,
@@ -21,32 +31,22 @@ import {
   gameSessionHidden,
   ownGameSessionHand,
   ownPrivateChoices,
-} from '@libs/game-session-shared-ts/game-session-hands';
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
+} from '@product/game-session-shared/game-session-hands';
+import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
 import {
   GAME_SESSION_STAND_IN_MS,
   gameSessionStandInEffects,
-} from '@libs/game-session-shared-ts/game-session-stand-in';
+} from '@product/game-session-shared/game-session-stand-in';
 import {
   type GameSession,
   GameSessionsAttr,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import {
   createSpaceModule,
   type SpaceModule,
-} from '@libs/spaces-shared-ts/space-module';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type {
-  HandleResult,
-  RoomEffect,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-module';
 import { commandSequence } from './command-sequence';
 import { tokenPassBots, tokenPassRules } from './token-pass';
 

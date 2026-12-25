@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import {
   InboxChoiceRefused,
   inboxChoiceFailure,
-} from '@libs/notifications-client-ts/inbox-choice-failure';
-import { reportingActions } from '@libs/notifications-client-ts/notifications-screen';
-import { createNotificationsActions } from '@libs/notifications-client-ts/use-notifications-actions';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/notifications-client/inbox-choice-failure';
+import { reportingActions } from '@product/notifications-client/notifications-screen';
+import { createNotificationsActions } from '@product/notifications-client/use-notifications-actions';
 
 type Submission = { readonly name: string; readonly args: unknown };
 

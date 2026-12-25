@@ -1,5 +1,5 @@
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Heading } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { NumberlinkPreview } from './numberlink-player';
 import { FIVE_BY_FIVE } from './numberlink-player.example';

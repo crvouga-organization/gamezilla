@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { runWorkerHttp } from '@apps/product-api-ts/worker-http';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import { runWorkerHttp } from '@apps/api/worker-http';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} };
 

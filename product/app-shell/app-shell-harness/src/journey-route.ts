@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
+import { observeCase } from '@platform/gherkin-shared/observed-cases';
+import type { JourneyWorld } from '@product/app-shell-harness/journey-types';
 import {
   type DrivenRoute,
   productRouteFeatures,
-} from '@libs/harness-ts/product-journey';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import type { JourneyWorld } from '@libs/runtime-harness-ts/journey-types';
-import { observeCase } from '@pkgs/gherkin-shared-ts/observed-cases';
+} from '@product/test-world-harness/product-journey';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { readProductTrace } from './product-journey-driver';
 
 export type AppWorld = HarnessWorld & JourneyWorld;

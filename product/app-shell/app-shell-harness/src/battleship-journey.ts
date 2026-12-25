@@ -1,12 +1,12 @@
+import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   type BattleshipBoardsShown,
   boardsShownIn,
   fleetSeenBeyondShots,
   fleetShown,
   wholeFleetShown,
-} from '@libs/battleship-harness-ts/battleship-boards-shown';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/battleship-harness/battleship-boards-shown';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   publicJourneyCaption,
   publicJourneyText,

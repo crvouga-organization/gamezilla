@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { exportStudy, importPgn } from '../src/study-pgn';
 
 const legacy = `[${PRODUCT_NAME.replaceAll(/\s+/g, '')}Line1 "Centre"]`;

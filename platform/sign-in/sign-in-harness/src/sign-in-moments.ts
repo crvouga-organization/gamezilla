@@ -1,4 +1,4 @@
-import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
+import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
 import type { SignInWorld } from './sign-in-world';
 
 export function whoIsIn({ clients }: SignInWorld): readonly string[] {

@@ -1,6 +1,6 @@
-import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import { isTrustedCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
+import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import { isTrustedCallbackUrl } from '@platform/sign-in-inhouse-shared/trusted-origins';
 import type { Context } from 'hono';
 import { readBearer, readStringField, repo } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';

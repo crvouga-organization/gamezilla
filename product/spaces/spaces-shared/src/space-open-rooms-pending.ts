@@ -1,5 +1,5 @@
-import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
-import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { RoomCommandPayload } from '@platform/room-shared/types';
 
 const spaceActionsNs = createAttrNamespace('space', 'actions');
 

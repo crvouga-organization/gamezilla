@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/matchmaking-formal-harness-ts",
+  "name": "@platform/matchmaking-formal-harness",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,23 +10,23 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-root-harness-ts": "workspace:*",
-    "@pkgs/matchmaking-root-shared-ts": "workspace:*",
-    "@pkgs/matchmaking-sql-server-ts": "workspace:*",
-    "@pkgs/os-server-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/matchmaking-harness": "workspace:*",
+    "@platform/matchmaking-shared": "workspace:*",
+    "@platform/matchmaking-sql-server": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

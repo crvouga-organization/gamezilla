@@ -1,12 +1,12 @@
-import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/message-shared/message';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { CustomerLinks } from './customer-links';
 
 type OpenSubscription = {

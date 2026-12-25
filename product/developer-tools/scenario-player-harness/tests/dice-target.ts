@@ -1,5 +1,5 @@
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import fc from 'fast-check';
 
 export const dice = (isOff: (shown: number) => boolean): ScenarioTarget =>
@@ -7,7 +7,7 @@ export const dice = (isOff: (shown: number) => boolean): ScenarioTarget =>
     id: 'test/dice',
     title: 'A die that sometimes shows more than six',
     domain: 'gameplay',
-    sources: ['libs/scenario-player-harness-ts'],
+    sources: ['product/developer-tools/scenario-player-harness'],
     mechanisms: ['property-based'],
     input: fc.integer({ min: 1, max: 8 }),
     isInput: (value): value is number => typeof value === 'number',
@@ -21,7 +21,8 @@ export const dice = (isOff: (shown: number) => boolean): ScenarioTarget =>
         timing: 'step',
         severity: 'high',
         evidence: 'the number shown',
-        basis: 'libs/scenario-player-harness-ts/tests/dice-target.ts',
+        basis:
+          'product/developer-tools/scenario-player-harness/tests/dice-target.ts',
         needs: [],
         trust: 'proven',
         check: (shown) => {

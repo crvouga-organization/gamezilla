@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SavedGames } from '@libs/game-session-client-ts/archive-controls';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SavedGames } from '@product/game-session-client/archive-controls';
 import {
   createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
-} from '@libs/game-session-client-ts/game-history-screen-view';
+} from '@product/game-session-client/game-history-screen-view';
 import {
   historyMoveIndex,
   historyNotation,
-} from '@libs/game-session-client-ts/history-notation';
-import { newestFirst } from '@libs/game-session-client-ts/use-game-records';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/history-notation';
+import { newestFirst } from '@product/game-session-client/use-game-records';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

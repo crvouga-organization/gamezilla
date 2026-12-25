@@ -1,8 +1,8 @@
-import { BILLING_CUSTOMER_LINK_PREFIX } from '@libs/auth-shared-ts/external-account-providers';
-import { parseMetadataEmail } from '@libs/auth-shared-ts/linked-account-providers';
-import { resolveMyId } from '@libs/auth-shared-ts/resolve-client-identity';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { BILLING_CUSTOMER_LINK_PREFIX } from '@product/auth-shared/external-account-providers';
+import { parseMetadataEmail } from '@product/auth-shared/linked-account-providers';
+import { resolveMyId } from '@product/auth-shared/resolve-client-identity';
 import { type Accessor, createMemo } from 'solid-js';
 import { useHasAuthSession, useSignInState } from './access-facts';
 import { useAuthClientPort } from './auth-client-provider';

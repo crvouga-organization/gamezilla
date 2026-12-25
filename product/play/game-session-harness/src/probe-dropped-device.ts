@@ -1,5 +1,5 @@
-import { pollUntil } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const RECONNECT_WAIT_MS = 5000;
 const RECONNECT_POLL_MS = 100;

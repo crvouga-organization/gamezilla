@@ -9,7 +9,7 @@ function withoutPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 
 function cleanupWithoutPs(platform: NodeJS.Platform) {
   const script = `
-    import { killAllEsbuildServices, killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
+    import { killAllEsbuildServices, killOrphanEsbuildServices } from '@platform/dev-owner-server/kill-orphan-esbuild';
     const options = { commandIncludes: ${JSON.stringify(import.meta.dir)}, platform: ${JSON.stringify(platform)} };
     killOrphanEsbuildServices(options);
     killAllEsbuildServices(options);

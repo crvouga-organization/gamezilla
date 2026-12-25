@@ -1,6 +1,6 @@
-import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
+import { WordPosition } from '@product/game-board-ui-client/letters';
 import type { JSX } from '@solidjs/web';
 import type { SavedVariation } from './analysis-notebook';
 import type { AnalysisSource } from './companion-analysis';

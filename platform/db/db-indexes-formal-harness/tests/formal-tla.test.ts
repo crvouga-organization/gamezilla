@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { field, texts } from '@pkgs/db-indexes-formal-harness-ts/formal-json';
-import { TLA_DIR } from '@pkgs/db-indexes-formal-harness-ts/paths';
+import { field, texts } from '@platform/db-indexes-formal-harness/formal-json';
+import { TLA_DIR } from '@platform/db-indexes-formal-harness/paths';
 import {
   checkHolds,
   TLA_CHECKS,
   TLA_MANIFEST,
-} from '@pkgs/db-indexes-formal-harness-ts/tla-checks';
-import { runTlc } from '@pkgs/db-indexes-formal-harness-ts/tlc';
-import { RUN_TIMEOUT_MS } from '@pkgs/db-indexes-formal-harness-ts/tool-run';
+} from '@platform/db-indexes-formal-harness/tla-checks';
+import { runTlc } from '@platform/db-indexes-formal-harness/tlc';
+import { RUN_TIMEOUT_MS } from '@platform/db-indexes-formal-harness/tool-run';
 
 const manifestJson = TLA_MANIFEST;
 const checks = TLA_CHECKS;

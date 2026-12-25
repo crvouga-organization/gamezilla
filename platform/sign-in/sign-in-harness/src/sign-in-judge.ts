@@ -2,7 +2,7 @@ import {
   AUTH_EMAIL_LINK_TTL_MS,
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+} from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { Act, ActKind, Method, Snapshot } from './sign-in-record';
 import { accountOn, methodsOf } from './sign-in-record';
 

@@ -1,11 +1,11 @@
-import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
-import { AUTH_SYSTEM_SECRET } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import { AUTH_SYSTEM_SECRET } from '@platform/sign-in-inhouse-harness/relying-party';
 import type {
   ActorState,
   AuthStore,
-} from '@pkgs/auth-inhouse-harness-ts/types';
-import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sign-in-inhouse-harness/types';
+import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
+import sql from '@platform/sql-shared/sql';
 
 export type Method = {
   readonly key: string;

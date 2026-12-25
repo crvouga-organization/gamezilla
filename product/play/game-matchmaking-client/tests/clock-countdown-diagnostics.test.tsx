@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useClockCountdown } from '@libs/game-matchmaking-client-ts/use-low-on-time';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   SyncEngineProvider,
   useSyncEngineInstance,
-} from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
+} from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { useClockCountdown } from '@product/game-matchmaking-client/use-low-on-time';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import {

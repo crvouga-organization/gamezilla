@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { RunPlan } from '@libs/tools-harness-ts/turbo-preflight';
-import { REQUIREMENTS } from '@pkgs/conformance-shared-ts/manifest';
+import { REQUIREMENTS } from '@platform/conformance-shared/manifest';
+import type { RunPlan } from '@platform/workspace-cli-harness/turbo-preflight';
 import { EVIDENCE_MAP, RELEASE_GATE_TASKS } from '../conformance/evidence-map';
 import { verdictsFromPlan } from '../conformance/gate-verdicts';
 import { reachableVerifyTasks } from '../conformance/gating-tasks';
@@ -8,8 +8,8 @@ import { LINES } from '../conformance/lines';
 
 describe('reachableTasks', () => {
   const tasks = {
-    '@libs/release-gate-harness-ts#ci:specs': {
-      dependsOn: ['@libs/tools-harness-ts#tc'],
+    '@product/release-gate-harness#ci:specs': {
+      dependsOn: ['@platform/workspace-cli-harness#tc'],
     },
     lint: { dependsOn: ['tc'] },
     tc: { dependsOn: ['^src'] },
@@ -17,7 +17,7 @@ describe('reachableTasks', () => {
   };
   const scripts = new Map([
     ['@apps/web', new Set(['lint', 'tc', 'verify:bundle'])],
-    ['@libs/tools-harness-ts', new Set(['lint', 'tc'])],
+    ['@platform/workspace-cli-harness', new Set(['lint', 'tc'])],
     ['@product/ui', new Set(['tc'])],
   ]);
 
@@ -25,15 +25,15 @@ describe('reachableTasks', () => {
     const reached = reachableVerifyTasks(tasks, scripts, [
       'lint',
       '@apps/web#verify:bundle',
-      '@libs/release-gate-harness-ts#ci:specs',
+      '@product/release-gate-harness#ci:specs',
     ]);
     expect([...reached].sort()).toEqual(
       [
-        '@libs/release-gate-harness-ts#ci:specs',
-        '@libs/tools-harness-ts#tc',
+        '@product/release-gate-harness#ci:specs',
+        '@platform/workspace-cli-harness#tc',
         'lint',
         '@apps/web#lint',
-        '@libs/tools-harness-ts#lint',
+        '@platform/workspace-cli-harness#lint',
         '@apps/web#tc',
         '@apps/web#verify:bundle',
         'src',
@@ -93,7 +93,7 @@ function plan(tasks: readonly (readonly [string, boolean])[]): RunPlan {
 
 describe('verdictsFromPlan', () => {
   const run = plan([
-    ['@libs/tools-harness-ts#ci:audit', true],
+    ['@platform/workspace-cli-harness#ci:audit', true],
     ['@apps/web#tc', true],
     ['@product/ui#tc', false],
     ['@apps/web#lint', true],
@@ -101,14 +101,14 @@ describe('verdictsFromPlan', () => {
 
   test('a gate passes only when every task it names is a cache hit', () => {
     const verdicts = verdictsFromPlan(run, [
-      '@libs/tools-harness-ts#ci:audit',
+      '@platform/workspace-cli-harness#ci:audit',
       'tc',
       'lint',
-      '@libs/infra-server-ts#lint',
+      '@product/infra-server#lint',
     ]);
-    expect(verdicts.get('@libs/tools-harness-ts#ci:audit')?.status).toBe(
-      'pass'
-    );
+    expect(
+      verdicts.get('@platform/workspace-cli-harness#ci:audit')?.status
+    ).toBe('pass');
     expect(verdicts.get('lint')).toEqual({
       status: 'pass',
       detail: 'passed for these inputs (1 task)',
@@ -118,7 +118,7 @@ describe('verdictsFromPlan', () => {
       detail:
         'not run for these inputs — 1 of 2 not passed in the build cache (@product/ui#tc)',
     });
-    expect(verdicts.get('@libs/infra-server-ts#lint')).toEqual({
+    expect(verdicts.get('@product/infra-server#lint')).toEqual({
       status: 'fail',
       detail: 'not run — bun verify does not plan it',
     });

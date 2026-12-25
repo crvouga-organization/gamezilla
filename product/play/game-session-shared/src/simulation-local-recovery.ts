@@ -1,12 +1,12 @@
-import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
 import {
   createMessageNamespace,
   isMessageEnvelope,
   isPlainRecord,
   type Message,
-} from '@pkgs/message-shared-ts/message';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { SimulationSnapshotPayload } from '@product/game-simulation-shared/simulation-messages';
 import {
   RecoverSimulation,
   simulationRecoverySource,

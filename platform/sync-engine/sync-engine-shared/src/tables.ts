@@ -1,5 +1,5 @@
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTablesOnFirstUse } from '@platform/db-schema-shared/register-tables';
 
 export const SYNC_ENGINE_MUTATIONS = 'sync_engine_mutations';
 export const SYNC_ENGINE_MUTATIONS_APPLIED = 'sync_engine_mutations_applied';

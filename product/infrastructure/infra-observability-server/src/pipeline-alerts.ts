@@ -1,30 +1,30 @@
-import type { LabeledSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import type { LabeledSeries } from '@platform/observability-archive-shared/metric-query';
 import {
   maxOf,
   minOf,
-} from '@pkgs/observability-archive-shared-ts/metric-query';
-import type { MetricMatcher } from '@pkgs/observability-archive-shared-ts/metric-selector';
-import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
+} from '@platform/observability-archive-shared/metric-query';
+import type { MetricMatcher } from '@platform/observability-archive-shared/metric-selector';
+import { is } from '@platform/observability-archive-shared/metric-selector';
 import {
   BILLING_CALLBACKS_METRIC,
   PROVIDER_UNAVAILABLE_METRIC,
   RECONCILIATION_BACKLOG_METRIC,
   WEBHOOK_TIMELINESS_METRIC,
-} from '@pkgs/observability-root-shared-ts/billing-metrics';
+} from '@platform/observability-shared/billing-metrics';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,
-} from '@pkgs/observability-root-shared-ts/outbox-metrics';
+} from '@platform/observability-shared/outbox-metrics';
 import {
   EXPORT_ATTEMPTS_METRIC,
   SCHEMA_VIOLATIONS_METRIC,
-} from '@pkgs/observability-root-shared-ts/pipeline-metrics';
+} from '@platform/observability-shared/pipeline-metrics';
 import type { AlertRule, Firing, RuleQuestion } from './alert-rule';
 import { counterCount, gaugeSeriesOver } from './rule-questions';
 import { REPOSITORY_URL } from './slo-alerts';
 
-const PIPELINE_ALERTS_URL = `${REPOSITORY_URL}/libs/observability-server-ts/src/pipeline-alerts.ts`;
+const PIPELINE_ALERTS_URL = `${REPOSITORY_URL}/product/infrastructure/infra-observability-server/src/pipeline-alerts.ts`;
 
 type PipelineAlert = Pick<
   AlertRule,

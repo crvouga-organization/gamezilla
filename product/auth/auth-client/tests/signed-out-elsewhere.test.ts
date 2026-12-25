@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import {
-  AuthBridgeRefresh,
-  type AuthBridgeRefreshDeps,
-} from '@libs/auth-client-ts/auth-bridge-refresh';
-import {
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-  SIGNED_OUT_NOTICE_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
-import { parseSignedOutNotice } from '@libs/auth-shared-ts/signed-out-notice';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import {
   createSecureStorageStore,
   writeSecureStorageItem,
-} from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@platform/secure-storage-shared/secure-storage-store';
+import {
+  AuthBridgeRefresh,
+  type AuthBridgeRefreshDeps,
+} from '@product/auth-client/auth-bridge-refresh';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SIGNED_OUT_NOTICE_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
+import { parseSignedOutNotice } from '@product/auth-shared/signed-out-notice';
 
 const syncTimers: Timers = {
   setTimeout: (fn) => {

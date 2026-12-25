@@ -4,8 +4,8 @@ import {
   devicePlaceKept,
   provideWorldDevices,
   shownWorldDevices,
-} from '@apps/harness-ts/developer-world-views';
-import { Given, Then, When } from '@libs/harness-ts/define';
+} from '@apps/developer-console/developer-world-views';
+import { Given, Then, When } from '@product/test-world-harness/define';
 
 Given(
   "the testing tool has a test world with Alice's phone and Bob's phone",

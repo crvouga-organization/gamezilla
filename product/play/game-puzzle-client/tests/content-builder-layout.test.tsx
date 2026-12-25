@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { present } from '@platform/assert-shared/present';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { Place } from './content-builder-fixtures';
 import {

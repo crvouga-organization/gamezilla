@@ -1,14 +1,14 @@
-import { traceBrowserStartup } from '@libs/app-env-client-ts/browser-boundaries';
+import { useTimers } from '@platform/clock-client/solid';
+import { useLogger } from '@platform/logger-client/solid';
+import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
+import { traceBrowserStartup } from '@product/app-env-client/browser-boundaries';
 import {
   useClientEnv,
   useSyncEnginePool,
-} from '@libs/app-env-client-ts/client-env-context';
-import type { SyncApiFetch } from '@libs/app-env-client-ts/sync-api';
-import { exposeLocalSqlForTests } from '@libs/app-root-shared-ts/test-local-sql';
-import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useLogger } from '@pkgs/logger-client-ts/solid';
-import type { SyncClientAuth } from '@pkgs/sync-engine-client-ts/sync-http-client';
+} from '@product/app-env-client/client-env-context';
+import type { SyncApiFetch } from '@product/app-env-client/sync-api';
+import { exposeLocalSqlForTests } from '@product/app-root-shared/test-local-sql';
+import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
 import {
   type Accessor,
   createEffect,

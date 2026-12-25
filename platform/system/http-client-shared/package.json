@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/http-client-shared-ts",
+  "name": "@platform/http-client-shared",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,23 +10,23 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-local-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-local-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
-  "category": "isomorphic",
+  "category": "shared",
   "language": "typescript",
   "wallModules": {
     "src/global.ts": "The wall HttpClient over the platform fetch."

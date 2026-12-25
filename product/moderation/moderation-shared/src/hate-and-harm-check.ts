@@ -1,4 +1,4 @@
-import { predicateCheck } from '@pkgs/moderation-shared-ts/check';
+import { predicateCheck } from '@platform/text-safety-shared/check';
 
 import {
   GROUP_HATE_TERMS,

@@ -1,11 +1,11 @@
 // @io-wall-ok filesystem
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
+import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
 import {
   claimsSpecFile,
   contextSpecAt,
-} from '@pkgs/conformance-shared-ts/spec-paths';
+} from '@platform/conformance-shared/spec-paths';
 import { REPO_ROOT } from './spec-constants';
 import { GLOSSARY_FILE } from './spec-glossary';
 import { contextEntryProblem, specsRootEntryProblem } from './spec-kinds';

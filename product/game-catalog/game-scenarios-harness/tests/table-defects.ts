@@ -1,14 +1,14 @@
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { present } from '@platform/assert-shared/present';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { Message } from '@platform/message-shared/message';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   ChangeGameSession,
   GameSessionProgressed,
   GameSessionsChanged,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { currentGame, PEOPLE } from '../src/table';
 import type { TableFault } from '../src/table-room';
 import { tableTarget } from '../src/table-target';

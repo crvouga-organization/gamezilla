@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 import {
   BattleshipBoard,
   LOCK_ON_MS,
-} from '@libs/battleship-client-ts/battleship-board';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/battleship-client/battleship-board';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 
 import { fireEvent } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';

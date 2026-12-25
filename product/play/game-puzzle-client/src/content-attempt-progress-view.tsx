@@ -1,24 +1,24 @@
-import {
-  solveStars,
-  twoStarMoveLimit,
-} from '@libs/game-puzzle-shared-ts/puzzle-stars';
-import { ContentDifficultyChip } from '@libs/puzzle-publication-client-ts/content-chips';
-import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
-import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Summary } from '@pkgs/ui-records-client-ts/summary';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Progress,
   useSpaceSessionStatus,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-session';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { PuzzleScore } from '@product/game-board-ui-client/composition';
+import {
+  solveStars,
+  twoStarMoveLimit,
+} from '@product/game-puzzle-shared/puzzle-stars';
+import { GameInformation } from '@product/game-ui-client/game-activity';
+import { ContentDifficultyChip } from '@product/puzzle-publication-client/content-chips';
+import { Summary } from '@product/ui-records-client/summary';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

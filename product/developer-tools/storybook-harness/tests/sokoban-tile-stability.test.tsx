@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
 import {
   TileBoard,
   type TileBoardTile,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
+} from '@product/game-board-ui-client/tile-board';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

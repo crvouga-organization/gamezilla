@@ -1,19 +1,19 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import type {
   ExecutionLimits,
   ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { confirm } from '@pkgs/exploratory-testing-shared-ts/confirm';
-import type { PlannedBatch } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
-import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+} from '@platform/deterministic-scenario-shared/target';
+import { confirm } from '@platform/exploratory-testing-shared/confirm';
+import type { PlannedBatch } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { runExploratoryCampaign } from '@platform/exploratory-testing-shared/exploratory-campaign';
 import type {
   ExploratoryCampaignState,
   StoredCoverage,
   TargetTally,
-} from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign-state';
-import type { Provenance } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
-import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
+} from '@platform/exploratory-testing-shared/exploratory-campaign-state';
+import type { Provenance } from '@platform/exploratory-testing-shared/finding-artifact';
+import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
 import type { ExplorationInput } from './exploration-input';
 import type { ExplorationProfile } from './exploration-profiles';
 import { EXPLORATION_PROFILES } from './exploration-profiles';

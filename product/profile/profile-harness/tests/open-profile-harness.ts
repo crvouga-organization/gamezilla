@@ -1,17 +1,17 @@
-import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@libs/account-privacy-harness-ts/account-privacy-harness-slice';
-import { BILLING_HARNESS_SLICE } from '@libs/billing-harness-ts/billing-harness-slice';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { createGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openHarness as openSystemHarness } from '@libs/harness-ts/open-harness';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-slice';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
+import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/account-privacy-harness-slice';
+import { BILLING_HARNESS_SLICE } from '@product/billing-harness/billing-harness-slice';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
+import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import { SPACES_SUB } from '@product/spaces-shared/sub';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openHarness as openSystemHarness } from '@product/test-world-harness/open-harness';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 function privacyStore<T extends { readonly tables: unknown }>(sub: T) {
   return { ...sub, queries: [], sessionQueries: [], mutations: async () => [] };
@@ -59,5 +59,5 @@ export function openQuintHarness(
   return openSystemHarness(PROFILE_QUINT_SYSTEM, options);
 }
 
-import { createAccountPrivacyServer } from '@libs/account-privacy-server-ts/sub-server';
-import { inhouseAuthProvider } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
+import { inhouseAuthProvider } from '@platform/sign-in-inhouse-server/inhouse-auth-provider';
+import { createAccountPrivacyServer } from '@product/account-privacy-server/sub-server';

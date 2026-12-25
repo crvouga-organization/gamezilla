@@ -1,11 +1,10 @@
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import type {
   MutationFailure,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { SavedMutation } from './abstract-state';
 import type { SyncHarnessRuntime } from './api';
 import type { HarnessSubscription } from './client';

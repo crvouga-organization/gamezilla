@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readCatalogueFile } from '@libs/game-puzzle-client-ts/catalogue-file-reading';
+import { readCatalogueFile } from '@product/game-puzzle-client/catalogue-file-reading';
 
 const HEADER = 'Id,Position,Line';
 const CSV = `${HEADER}\na,b,c\n`;

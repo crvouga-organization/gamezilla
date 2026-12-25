@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { performedFeature } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { assert } from '@platform/assert-shared/singleton';
+import { performedFeature } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
 import { runExploratoryCampaign } from './exploratory-campaign';
 import type { TargetTally } from './exploratory-campaign-state';
 import { tallyOf } from './exploratory-campaign-state';

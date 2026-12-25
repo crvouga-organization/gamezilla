@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { subscribeToPlus } from '@libs/billing-harness-ts/billing-actions';
-import { TEST_CARD } from '@libs/billing-harness-ts/billing-gestures';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { subscribeToPlus } from '@product/billing-harness/billing-actions';
+import { TEST_CARD } from '@product/billing-harness/billing-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { productHarnessDouble } from './product-harness-double';
 
 const app = 'http://127.0.0.1:34305';

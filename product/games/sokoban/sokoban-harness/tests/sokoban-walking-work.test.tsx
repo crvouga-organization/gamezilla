@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { WarehouseRun } from '@product/sokoban-board-client/warehouse';
 import {
   MAXIMUM_BOARD,
   TWO_CRATES,
-} from '@libs/sokoban-client-ts/sokoban-player.example';
-import { useSokobanWords } from '@libs/sokoban-client-ts/use-sokoban-words';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+} from '@product/sokoban-client/sokoban-player.example';
+import { useSokobanWords } from '@product/sokoban-client/use-sokoban-words';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   applySokobanMove,
   initialSokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { WarehouseRun } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@product/sokoban-shared/sokoban-position';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

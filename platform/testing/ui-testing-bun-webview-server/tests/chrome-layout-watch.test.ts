@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   LAYOUT_STABILITY_BINDING,
   type LayoutShiftViolation,
-} from '@pkgs/layout-stability-shared-ts/layout-stability';
+} from '@platform/layout-stability-shared/layout-stability';
 import {
   type BrowserDevice,
   createBrowserRequestHandler,
-} from '@pkgs/ui-testing-bun-webview-server-ts/browser-process-server';
+} from '@platform/ui-testing-bun-webview-server/browser-process-server';
 import {
   unmeasuredLayout,
   watchChromeLayout,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-layout-watch';
+} from '@platform/ui-testing-bun-webview-server/chrome-layout-watch';
 import { fakeDriver, fakeNode, messageField } from './browser-driver.fixture';
 
 const APP = 'http://app.test';

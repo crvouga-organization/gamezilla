@@ -1,7 +1,7 @@
 import {
   canonicalJson,
   sha256Hex,
-} from '@pkgs/sync-engine-shared-ts/canonical';
+} from '@platform/sync-engine-shared/canonical';
 
 export type PageSnapshot<T> =
   | {

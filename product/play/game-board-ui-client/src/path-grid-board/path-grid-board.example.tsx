@@ -1,10 +1,10 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { StackVertical } from '@platform/ui-client/stack';
 import {
   PathGridBoard,
   type PathGridBoardProps,
   type PathGridTone,
-} from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@product/game-board-ui-client/path-grid-board';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

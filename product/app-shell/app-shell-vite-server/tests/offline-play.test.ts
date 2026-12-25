@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { build } from 'vite';
 
 test('a release with a hashed database worker saves only that copy for offline play', async () => {

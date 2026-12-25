@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import {
   COLOR_PALETTES,
   isColorTokenName,
-} from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+} from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 function tokenHex(scheme: ColorScheme, name: string): string {
@@ -31,7 +31,7 @@ function contrast(a: string, b: string): number {
 // regression: direction-pad-edges-vanish-on-page
 test('each direction button edge reads against the page', () => {
   const sheet = read(
-    'pkgs/game-board-ui-client-ts/src/direction-pad/direction-pad.module.css'
+    'product/play/game-board-ui-client/src/direction-pad/direction-pad.module.css'
   );
   const border =
     /\.button \{[^}]*border: var\(--ui-space-hairline\) solid var\(--ui-color-([a-z-]+)\);/.exec(

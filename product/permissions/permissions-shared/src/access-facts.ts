@@ -1,17 +1,17 @@
 import type {
   AccessMoment,
   SubscriptionReading,
-} from '@pkgs/billing-root-shared-ts/precedence';
+} from '@platform/payments-shared/precedence';
 import {
   isSubscriptionLive,
   readSubscriptionStatus,
   governingSubscription as selectGoverningSubscription,
   subscriptionAccessLapsesAtMs,
   subscriptionGrantsAccess,
-} from '@pkgs/billing-root-shared-ts/precedence';
-import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
+} from '@platform/payments-shared/precedence';
+import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
 
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
+import type { Facts } from '@platform/policy-shared/facts';
 
 export type SubscriptionSnapshot = {
   readonly status: SubscriptionStatus;

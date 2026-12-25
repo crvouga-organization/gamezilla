@@ -1,4 +1,4 @@
-import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
+import { useGamesRegistry } from '@product/spaces-client/games-registry-context';
 
 export function useGameTitle(): (gameId: string) => string {
   const games = useGamesRegistry();

@@ -1,8 +1,8 @@
-import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
+import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
 import {
   LOCAL_DATABASE,
   recordLocalDatabaseOpen,

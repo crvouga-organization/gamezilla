@@ -1,24 +1,24 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { parseFeature } from '@platform/gherkin-shared/parse';
 import {
   readFeatureVariants,
   variantFeatureUnits,
-} from '@libs/harness-ts/feature-variants';
-import { packageSpecInventory } from '@libs/harness-ts/replay-plans';
+} from '@product/test-world-harness/feature-variants';
+import { packageSpecInventory } from '@product/test-world-harness/replay-plans';
 import {
   PART_LOAD,
   partLoad,
   partsOf,
   type SpecUnit,
-} from '@libs/harness-ts/spec-parts';
-import { packageSpecs } from '@libs/harness-ts/spec-sources';
-import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
+} from '@product/test-world-harness/spec-parts';
+import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { conformanceVariants, sharedSpecifications } from './conformance-world';
 import { readPackageManifest } from './package-manifest';
 import { present } from './present-value';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const PACKAGE = join(import.meta.dirname, '..');
 const plan = present(
   readFeatureVariants(PACKAGE),
@@ -59,7 +59,7 @@ test('the five features in release part 113 retain all 141 cases across bounded 
   ] as const;
   let previousCases = 0;
   for (const [name, index, count] of failed) {
-    const uri = `specs/play/${name}`;
+    const uri = `product/play/specs/${name}`;
     const source = readFileSync(join(ROOT, uri), 'utf8');
     const scenarios = parseFeature(source, uri).scenarios;
     const variants = conformanceVariants(uri);

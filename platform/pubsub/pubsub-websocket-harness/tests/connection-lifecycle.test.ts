@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createNoopLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
+import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import type {
   OpenSocket,
   SocketHandlers,
-} from '@pkgs/pubsub-websocket-shared-ts/socket';
-import { encodeFrame } from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/socket';
+import { encodeFrame } from '@platform/pubsub-websocket-shared/wire';
 import { loopbackHub } from './loopback-hub';
 
 async function settle(): Promise<void> {

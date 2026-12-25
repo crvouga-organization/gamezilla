@@ -1,6 +1,6 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Assert } from '@platform/assert-shared/assert';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   createContext,
   createMemo,

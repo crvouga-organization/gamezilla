@@ -1,13 +1,13 @@
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import {
   wordTiles3GameShared,
   wordTiles4GameShared,
   wordTilesGameShared,
-} from '@libs/word-tiles-shared-ts/word-tiles-game';
+} from '@product/word-tiles-shared/word-tiles-game';
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
-} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+} from '@product/word-tiles-shared/word-tiles-lexicon';
 import {
   WORD_TILES_2_FIXTURES,
   WORD_TILES_3_FIXTURES,

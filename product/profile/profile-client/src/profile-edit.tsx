@@ -1,4 +1,4 @@
-import { PrimaryJourney } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { PrimaryJourney } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { ProfileEditScreen } from './profile-edit-screen';
 

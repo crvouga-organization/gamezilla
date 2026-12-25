@@ -1,8 +1,8 @@
 // @io-wall-ok scheduling
 
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import type { WaitPump } from '@pkgs/ui-testing-root-shared-ts/wait';
+import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { WaitPump } from '@platform/ui-testing-shared/wait';
 
 type UnderlyingScheduler = Session['scheduler']['underlying'];
 

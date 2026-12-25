@@ -6,43 +6,43 @@ import {
   projectTurboDryRun,
 } from './turbo-dry-run-projection';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 function fixtureDryRun() {
   const dryRunJson = JSON.stringify({
     tasks: [
       {
-        taskId: '@libs/tools-harness-ts#tc',
+        taskId: '@platform/workspace-cli-harness#tc',
         hash: 'h1',
         command: 'bun run tc',
-        directory: 'libs/tools-harness-ts',
+        directory: 'platform/build/workspace-cli-harness',
         dependencies: [],
         inputs: { 'scripts/a.ts': '1' },
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@libs/tools-harness-ts#lint',
+        taskId: '@platform/workspace-cli-harness#lint',
         hash: 'h2',
         command: 'bun run lint',
-        directory: 'libs/tools-harness-ts',
+        directory: 'platform/build/workspace-cli-harness',
         dependencies: [],
         inputs: { 'scripts/a.ts': '1' },
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@apps/product-ts#tc',
+        taskId: '@apps/stack#tc',
         hash: 'h3',
         command: 'bun run tc',
-        directory: 'apps/product-ts',
+        directory: 'apps/stack',
         dependencies: [],
         inputs: { 'src/a.ts': '1' },
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@pkgs/ui-testing-bun-webview-server-ts#test',
+        taskId: '@platform/ui-testing-bun-webview-server#test',
         hash: 'h4',
         command: 'bun test',
-        directory: 'pkgs/ui-testing-bun-webview-server-ts',
+        directory: 'platform/testing/ui-testing-bun-webview-server',
         dependencies: [],
         inputs: { 'src/v.ts': '1' },
         cache: { status: 'MISS' },
@@ -73,14 +73,14 @@ describe('turbo-ci-plan honest PR planning', () => {
         captureDryRun: fixtureDryRun,
       });
       expect(plan?.toExecute.map((t) => t.taskId)).toEqual([
-        '@libs/tools-harness-ts#tc',
-        '@libs/tools-harness-ts#lint',
-        '@apps/product-ts#tc',
+        '@platform/workspace-cli-harness#tc',
+        '@platform/workspace-cli-harness#lint',
+        '@apps/stack#tc',
       ]);
       const output = writes.join('');
       expect(output).not.toContain('outside PR compute budget');
       expect(output).toContain('::warning::');
-      expect(output).toContain('@pkgs/ui-testing-bun-webview-server-ts#test');
+      expect(output).toContain('@platform/ui-testing-bun-webview-server#test');
     } finally {
       spy.mockRestore();
     }
@@ -150,7 +150,7 @@ describe('turbo-ci-plan unmeasured task costs', () => {
   test('partitionPrTasks weights unmeasured verify:bundle-budget ahead of lint tasks', () => {
     const tasks: DryRunTask[] = [
       '@product/a#lint',
-      '@apps/product-ts#verify:bundle-budget',
+      '@apps/stack#verify:bundle-budget',
       '@product/b#lint',
       '@product/c#tc',
     ].map((taskId) => ({
@@ -166,10 +166,7 @@ describe('turbo-ci-plan unmeasured task costs', () => {
     const s2 = partitionPrTasks(tasks, { index: 2, total: 2 }, {}).map(
       (t) => t.taskId
     );
-    expect(s1).toEqual([
-      '@apps/product-ts#verify:bundle-budget',
-      '@product/b#lint',
-    ]);
+    expect(s1).toEqual(['@apps/stack#verify:bundle-budget', '@product/b#lint']);
     expect(s2).toEqual(['@product/c#tc', '@product/a#lint']);
   });
 });
@@ -177,7 +174,7 @@ describe('turbo-ci-plan unmeasured task costs', () => {
 describe('turbo-ci-plan task cost floors', () => {
   test('partitionPrTasks isolates tools-harness-ts#test using its floor even when recorded low', () => {
     const tasks: DryRunTask[] = [
-      '@libs/tools-harness-ts#test',
+      '@platform/workspace-cli-harness#test',
       '@product/a#tc',
       '@product/b#tc',
       '@product/c#lint',
@@ -189,7 +186,7 @@ describe('turbo-ci-plan task cost floors', () => {
       dependencies: [],
     }));
     const recorded = {
-      '@libs/tools-harness-ts#test': 4,
+      '@platform/workspace-cli-harness#test': 4,
       '@product/a#tc': 15,
       '@product/b#tc': 15,
       '@product/c#lint': 4,
@@ -200,7 +197,7 @@ describe('turbo-ci-plan task cost floors', () => {
     const s2 = partitionPrTasks(tasks, { index: 2, total: 2 }, recorded).map(
       (t) => t.taskId
     );
-    expect(s1).toEqual(['@libs/tools-harness-ts#test']);
+    expect(s1).toEqual(['@platform/workspace-cli-harness#test']);
     expect(s2).toEqual(['@product/a#tc', '@product/b#tc', '@product/c#lint']);
   });
 
@@ -258,9 +255,9 @@ describe('turbo-ci-plan sharded planOrNull', () => {
       );
       const ids = shards.flatMap(executedIds);
       expect(ids.sort()).toEqual([
-        '@apps/product-ts#tc',
-        '@libs/tools-harness-ts#lint',
-        '@libs/tools-harness-ts#tc',
+        '@apps/stack#tc',
+        '@platform/workspace-cli-harness#lint',
+        '@platform/workspace-cli-harness#tc',
       ]);
       expect(new Set(ids).size).toBe(3);
     } finally {
@@ -273,9 +270,9 @@ test('large app and harness type checks occupy separate runners before sharing o
   const names = ['games', 'battleship', 'connect-four', 'numberlink'];
   const total = names.length + 1;
   const tasks: DryRunTask[] = [
-    '@libs/tools-harness-ts#test',
-    '@apps/product-ts#verify:worker-bundle',
-    '@apps/product-ts#tc',
+    '@platform/workspace-cli-harness#test',
+    '@apps/stack#verify:worker-bundle',
+    '@apps/stack#tc',
     ...names.map((name) => '@product/' + name + '-harness#tc'),
   ].map((taskId) => ({
     taskId,
@@ -303,17 +300,17 @@ test('large app and harness type checks occupy separate runners before sharing o
 });
 
 test.each([
-  '@libs/connect-four-harness-ts#test',
-  '@libs/game-matchmaking-harness-ts#test',
+  '@product/connect-four-harness#test',
+  '@product/game-matchmaking-harness#test',
 ])(
   'slow suites including %s spread across runners and the longest avoids preflight',
   (suite) => {
     const tasks = [
-      '@libs/quoridor-harness-ts#test',
-      '@libs/battleship-client-ts#test',
-      '@libs/games-harness-ts#tc',
-      '@libs/light-cycles-harness-ts#tc',
-      '@libs/chess-root-harness-ts#test',
+      '@product/quoridor-harness#test',
+      '@product/battleship-client#test',
+      '@product/game-plugins-harness#tc',
+      '@product/light-cycles-harness#tc',
+      '@product/chess-root-harness#test',
       suite,
     ].map((taskId) => ({
       taskId,
@@ -330,7 +327,7 @@ test.each([
         shard.filter((task) => task.taskId.endsWith('#test'))
       ).toHaveLength(1);
     expect(shards[0]?.map((task) => task.taskId)).not.toContain(
-      '@libs/quoridor-harness-ts#test'
+      '@product/quoridor-harness#test'
     );
     expect(shards.flat()).toHaveLength(tasks.length);
   }
@@ -339,11 +336,11 @@ test.each([
 test('all PR checks consuming the same web build run on one shard', () => {
   const tasks = ['bundle-budget', 'worker-bundle', 'worker-retirement'].map(
     (name) => ({
-      taskId: '@apps/product-ts#verify:' + name,
+      taskId: '@apps/stack#verify:' + name,
       hash: name,
       command: 'bun run',
-      directory: 'apps/product-ts',
-      dependencies: ['@apps/product-ts#build'],
+      directory: 'apps/stack',
+      dependencies: ['@apps/stack#build'],
     })
   );
   const shards = Array.from({ length: 4 }, (_, i) =>
@@ -363,8 +360,8 @@ test('cached shared libraries cannot crowd client type checks onto the same runn
   const tasks = [
     ...clients.map((name) => '@product/' + name + '-client#tc'),
     ...clients.map((name) => '@product/' + name + '-shared#tc'),
-    '@libs/tools-harness-ts#test',
-    '@libs/games-harness-ts#tc',
+    '@platform/workspace-cli-harness#test',
+    '@product/game-plugins-harness#tc',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -389,7 +386,7 @@ test('cached shared libraries cannot crowd client type checks onto the same runn
 
 test('the root harness gets a runner before client lint checks fill it', () => {
   const tasks = [
-    '@libs/harness-ts#tc',
+    '@product/test-world-harness#tc',
     '@product/alpha-harness#tc',
     '@product/beta-harness#tc',
     '@product/gamma-harness#tc',
@@ -412,9 +409,9 @@ test('the root harness gets a runner before client lint checks fill it', () => {
 
 test('a cold suite and its type check use different runners at similar load', () => {
   const tasks = [
-    '@libs/battleship-client-ts#test',
-    '@libs/quoridor-harness-ts#test',
-    '@libs/quoridor-harness-ts#tc',
+    '@product/battleship-client#test',
+    '@product/quoridor-harness#test',
+    '@product/quoridor-harness#tc',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
@@ -428,13 +425,13 @@ test('a cold suite and its type check use different runners at similar load', ()
   for (const shard of shards)
     expect(
       shard.filter((task) =>
-        task.taskId.startsWith('@libs/quoridor-harness-ts#')
+        task.taskId.startsWith('@product/quoridor-harness#')
       )
     ).toHaveLength(1);
 });
 
 test('nested Bun workers leave room for the other checks on a cold runner', () => {
-  const parallel = '@pkgs/chess-board-root-harness-ts#test';
+  const parallel = '@product/chess-board-harness#test';
   const tasks = [
     parallel,
     ...['a', 'b', 'c', 'd'].map((name) => '@product/' + name + '-harness#test'),
@@ -466,7 +463,7 @@ test('parallel Bun suites still share the remaining runner capacity with small c
   const tasks = Array.from({ length: 41 }, (_, index) => {
     const taskId =
       index === 0
-        ? '@pkgs/chess-board-root-harness-ts#test'
+        ? '@product/chess-board-harness#test'
         : '@product/feature-' + String(index) + '-client#lint';
     return {
       taskId,

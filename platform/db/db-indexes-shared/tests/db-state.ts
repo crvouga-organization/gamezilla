@@ -1,13 +1,13 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import { present } from '@platform/assert-shared/present';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
 import type {
   IndexDefinition,
   IndexInfo,
   OwnedMeta,
   TableInfo,
   UsageInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 import fc from 'fast-check';
 import { RECORDED_EPOCH } from './recording-port';
 import type { GenSchema } from './schema';

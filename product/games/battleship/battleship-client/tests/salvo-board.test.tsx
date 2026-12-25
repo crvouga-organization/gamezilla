@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
-import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import { BattleshipBoard } from '@product/battleship-client/battleship-board';
+import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { byTestId, renderBoard } from './render';

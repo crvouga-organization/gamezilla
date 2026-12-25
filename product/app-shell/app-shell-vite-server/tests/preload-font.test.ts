@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fontPreloadTags } from '@pkgs/vite-workspace-resolver-server-ts/preload-font';
+import { fontPreloadTags } from '@product/app-shell-vite-server/preload-font';
 
 describe('fontPreloadTags', () => {
   const bundle = {

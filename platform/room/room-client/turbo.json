@@ -4,15 +4,15 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/attribute-shared-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/keyword-shared-ts#src",
-        "@pkgs/kv-root-shared-ts#src",
-        "@pkgs/message-shared-ts#src",
-        "@pkgs/room-root-shared-ts#src",
-        "@pkgs/solid-context-client-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/uuid-shared#src"
       ]
     }
   }

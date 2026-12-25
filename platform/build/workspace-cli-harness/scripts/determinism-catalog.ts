@@ -41,19 +41,19 @@ export const GLOBAL_OBJECTS: ReadonlySet<string> = new Set([
 
 export const CAPABILITY_ADVICE: Readonly<Record<Capability, string>> = {
   clock:
-    'take the instant as an argument or inject Clock (@pkgs/clock-shared-ts); wall clocks exist only at declared boundaries',
+    'take the instant as an argument or inject Clock (@platform/clock-shared); wall clocks exist only at declared boundaries',
   timers:
-    'inject Timers (@pkgs/clock-shared-ts) so a harness can advance virtual time',
+    'inject Timers (@platform/clock-shared) so a harness can advance virtual time',
   scheduling:
     'yielding to the host event loop is allowed only in the named quiescence and scheduling modules; take the continuation as a parameter',
   random:
-    'take a seed or inject random / createId (@pkgs/uuid-shared-ts); production entropy is read only at a declared boundary',
+    'take a seed or inject random / createId (@platform/uuid-shared); production entropy is read only at a declared boundary',
   network:
-    'inject an HttpClient (@pkgs/http-client-shared-ts) or a transport port; sockets open only at a declared boundary',
+    'inject an HttpClient (@platform/http-client-shared) or a transport port; sockets open only at a declared boundary',
   filesystem:
-    'inject an ObjectStore (@pkgs/object-store-root-shared-ts); the file system is touched only at a declared boundary',
+    'inject an ObjectStore (@platform/object-store-shared); the file system is touched only at a declared boundary',
   process:
-    'pass the argument, working directory or process fact in as a value from the entry point (@pkgs/os-server-ts for spawning)',
+    'pass the argument, working directory or process fact in as a value from the entry point (@platform/os-server for spawning)',
   environment:
     'read the variable once at the entry point and pass the value (or a typed config) down',
   build:
@@ -61,9 +61,9 @@ export const CAPABILITY_ADVICE: Readonly<Record<Capability, string>> = {
   storage:
     'go through the local SQLite database and mutations, or a storage port injected from the entry point',
   coordination:
-    'take TabLocks or TabChannels (@pkgs/browser-root-shared-ts) as an argument; only an adapter in @pkgs/browser-client-ts reaches locks, channels, workers and service workers',
+    'take TabLocks or TabChannels (@platform/browser-shared) as an argument; only an adapter in @platform/browser-client reaches locks, channels, workers and service workers',
   lifecycle:
-    'take a PageLifecycle (@pkgs/browser-root-shared-ts/page-lifecycle) as an argument, or call webPageLifecycle() (@pkgs/browser-client-ts) at the entry point',
+    'take a PageLifecycle (@platform/browser-shared/page-lifecycle) as an argument, or call webPageLifecycle() (@platform/browser-client) at the entry point',
   platform:
     'read the observation at the entry point (a device or viewport port) and pass it in as a value',
   locale:

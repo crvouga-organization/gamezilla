@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { balanceShards, type VerifyTask } from './verify-shards';
 import { verifyStages } from './verify-stages';
@@ -13,7 +13,7 @@ function task(taskId: string, dependencies: string[] = []): VerifyTask {
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'libs/games-harness-ts',
+    directory: 'product/game-catalog/game-plugins-harness',
     seconds: 1,
     durationSource: 'history',
   };
@@ -139,7 +139,7 @@ const GAME_PART_SECONDS = [
 
 // regression: nested-spec-prerequisite-binds-all-shards
 test('staged shared spec preparation leaves all 181 game parts independently schedulable', () => {
-  const owner = '@libs/games-harness-ts';
+  const owner = '@product/game-plugins-harness';
   const generator = {
     ...task(`${owner}#generate:feature-variants`),
     hit: true,
@@ -161,7 +161,7 @@ test('staged shared spec preparation leaves all 181 game parts independently sch
     prepare,
     ...parts,
     task(`${owner}#test`, [generator.taskId]),
-    task('@libs/harness-ts#test', [generator.taskId]),
+    task('@product/test-world-harness#test', [generator.taskId]),
   ];
   const plan = balanceShards(tasks, 64, 720);
   const prerequisites = present(
@@ -195,8 +195,8 @@ test('staged shared spec preparation leaves all 181 game parts independently sch
 
 // regression: verify-private-generator-inputs-make-spec-consumers
 test('a shared producer brings its private generators along instead of becoming a fan-in', () => {
-  const owner = '@libs/games-harness-ts';
-  const identity = task('@libs/release-gate-harness-ts#generate:identity');
+  const owner = '@product/game-plugins-harness';
+  const identity = task('@product/release-gate-harness#generate:identity');
   const sounds = task('//#task:sounds:generate', [identity.taskId]);
   const tokens = task('//#task:tokens:generate', [identity.taskId]);
   const i18n = task('//#task:i18n:compile', [identity.taskId]);
@@ -218,7 +218,7 @@ test('a shared producer brings its private generators along instead of becoming 
     prepare,
     ...parts,
     task(`${owner}#test`, [generator.taskId]),
-    task('@libs/harness-ts#test', [generator.taskId]),
+    task('@product/test-world-harness#test', [generator.taskId]),
   ];
   for (const order of [tasks, [...tasks].reverse()]) {
     const stages = verifyStages(order);

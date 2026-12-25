@@ -9,7 +9,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { executionId, files } from '@pkgs/experience-harness-ts/artifacts';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { executionId, files } from '@product/experience-harness/artifacts';
 import {
   coverageReport,
   type Feedback,
@@ -18,10 +20,8 @@ import {
   type Manifest,
   manifest,
   type Scenario,
-} from '@pkgs/experience-harness-ts/contracts';
-import { screenReport } from '@pkgs/experience-harness-ts/screen-report';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+} from '@product/experience-harness/contracts';
+import { screenReport } from '@product/experience-harness/screen-report';
 import { root, storage } from './environment';
 import { compare, version } from './repository';
 import { coverage } from './spec-coverage';
@@ -285,7 +285,7 @@ function read(lib: Library, url: URL, req: Request) {
     Bun.file(
       join(
         root,
-        'apps/review-harness-ts/.cache/dist',
+        'apps/review-console/.cache/dist',
         path === '/' ? 'index.html' : path
       )
     )

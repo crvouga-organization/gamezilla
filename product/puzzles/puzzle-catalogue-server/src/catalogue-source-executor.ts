@@ -1,31 +1,31 @@
-import { CatalogueSourceError } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-csv-scan';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
+import type {
+  AuthorizeCtx,
+  OperationHandle,
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import {
+  continueOperation,
+  rejectOperation,
+} from '@platform/sync-engine-server/operation-errors';
+import { decideForActor } from '@product/permissions-shared/decide-for-actor';
+import { requireGrantDecision } from '@product/permissions-shared/mutation-permission';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { decideInQuery } from '@product/permissions-shared/query-permission';
+import { CatalogueSourceError } from '@product/puzzle-import-shared/catalogue-csv-scan';
 import {
   type CatalogueSourceOffer,
   catalogueSourceFilePrefix,
   savedCatalogueSourceKey,
   savedCatalogueSourceSchema,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
+} from '@product/puzzle-import-shared/catalogue-load';
 import {
   catalogueSource,
   uploadCatalogueSource,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { decideForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import { requireGrantDecision } from '@libs/permissions-shared-ts/mutation-permission';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { decideInQuery } from '@libs/permissions-shared-ts/query-permission';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import type {
-  AuthorizeCtx,
-  OperationHandle,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import {
-  continueOperation,
-  rejectOperation,
-} from '@pkgs/sync-engine-server-ts/operation-errors';
+} from '@product/puzzle-import-shared/catalogue-source-contracts';
 import {
   FIRST_SLICE,
   runSlice,

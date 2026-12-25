@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import type { ExploratoryFinding } from '@pkgs/exploratory-testing-shared-ts/exploratory-finding';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import type { ExploratoryFinding } from '@platform/exploratory-testing-shared/exploratory-finding';
 import {
   DEFECT_SEARCH,
   findDefect,
-} from '@pkgs/exploratory-testing-shared-ts/find-defect';
+} from '@platform/exploratory-testing-shared/find-defect';
 import type { Defect } from './shared-tally';
 import { tallyTarget } from './shared-tally-target';
 

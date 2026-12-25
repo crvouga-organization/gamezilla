@@ -1,5 +1,5 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { OBJECT_TARGET, objectTarget } from '../src/object-target';
 import type { ObjectParts } from '../src/object-world';
 import { USERS } from '../src/object-world';

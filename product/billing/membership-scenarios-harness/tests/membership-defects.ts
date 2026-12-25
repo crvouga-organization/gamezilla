@@ -1,7 +1,7 @@
-import type { HarnessBillingProvider } from '@libs/harness-ts/billing';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { HarnessBillingProvider } from '@product/test-world-harness/billing';
 import type { Answer, MembershipServer } from '../src/membership-server';
 import { MEMBERSHIP_TARGET, membershipTarget } from '../src/membership-target';
 import type { MembershipParts } from '../src/membership-world';

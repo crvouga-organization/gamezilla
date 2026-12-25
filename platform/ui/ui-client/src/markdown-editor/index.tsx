@@ -1,10 +1,10 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+import { useClock } from '@platform/clock-client/solid';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import type {
   MarkdownEditorCommand,
   MarkdownEditorProps,
-} from '@pkgs/ui-root-shared-ts/markdown-editor-types';
+} from '@platform/ui-shared/markdown-editor-types';
 import { defaultMarkdownParser, schema } from 'prosemirror-markdown';
 import type { Command, Selection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

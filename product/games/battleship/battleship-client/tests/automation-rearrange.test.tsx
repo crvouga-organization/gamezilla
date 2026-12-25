@@ -1,17 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
-import { battleshipAutomation } from '@libs/battleship-shared-ts/battleship-automation';
-import { placeShipOnSetupBoard } from '@libs/battleship-shared-ts/battleship-setup-gestures';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createSolidDomDriver,
   type SolidDomDriver,
-} from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+} from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { BattleshipSetupBoard } from '@product/battleship-client/battleship-setup-board';
+import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
+import { placeShipOnSetupBoard } from '@product/battleship-shared/battleship-setup-gestures';
 import { createSignal } from 'solid-js';
 
 const BLUE =

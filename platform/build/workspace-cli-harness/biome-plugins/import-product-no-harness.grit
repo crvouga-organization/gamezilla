@@ -1,13 +1,13 @@
 language js
 
 file($body) where {
-  $body <: includes "@pkgs/harness-root-shared-ts",
+  $body <: includes "@platform/test-runtime-shared",
   $body <: contains bubble or {
     JsModuleSource() as $src,
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"]@pkgs/harness-root-shared-ts(?:/[^'\"]*)?['\"]$",
-    register_diagnostic(span=$src, message="@pkgs/harness-root-shared-ts is harness-only. Product apps and non-test product libs receive unpacked clock/timers/createId/random/http; only src/harness/, tests and @apps/product-ts may import @pkgs/harness-root-shared-ts.", severity="error")
+    $src <: r"^['\"]@platform/test-runtime-shared(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="@platform/test-runtime-shared is harness-only. Product apps and non-test product libs receive unpacked clock/timers/createId/random/http; only src/harness/, tests and @apps/stack may import @platform/test-runtime-shared.", severity="error")
   }
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { shotGridCells } from '@libs/battleship-client-ts/battleship-grid-cells';
-import { Waters } from '@pkgs/battleship-board-client-ts/waters';
+import { Waters } from '@product/battleship-board-client/waters';
+import { shotGridCells } from '@product/battleship-client/battleship-grid-cells';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 

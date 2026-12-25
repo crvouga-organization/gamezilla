@@ -1,5 +1,5 @@
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ScreenExampleSetup } from '../../storybook/fixtures/screen-example-game';

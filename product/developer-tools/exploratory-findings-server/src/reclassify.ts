@@ -1,4 +1,4 @@
-import type { FindingKind } from '@pkgs/exploratory-testing-shared-ts/classify';
+import type { FindingKind } from '@platform/exploratory-testing-shared/classify';
 import type { Moment } from './duplicate-plan';
 import { LABELS, labelFor, labelsIn } from './finding-labels';
 import type { ComparedFinding, FindingRecord } from './finding-record';

@@ -1,8 +1,11 @@
-import { runPrivacyJobs } from '@libs/account-privacy-harness-ts/privacy-actions';
-import { sleepThroughTime } from '@libs/harness-ts/actions';
-import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { runPrivacyJobs } from '@product/account-privacy-harness/privacy-actions';
+import { sleepThroughTime } from '@product/test-world-harness/actions';
+import {
+  pollUntil,
+  scenarioAction,
+} from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { BILLING_WAIT_MS } from './billing-gestures';
 import {
   billingProviders,

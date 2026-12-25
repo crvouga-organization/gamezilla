@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 
 function referencedColorTokens(css: string): readonly string[] {
   return [...css.matchAll(/var\((--ui-color-[\w-]+)/g)].map(

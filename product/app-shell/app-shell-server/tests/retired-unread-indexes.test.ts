@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { RETIRED_DECLARED_INDEX_NAMES } from '@libs/runtime-server-ts/reconcile-postgres';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { RETIRED_DECLARED_INDEX_NAMES } from '@product/app-shell-server/reconcile-postgres';
 
 const UNREAD_INDEXES: readonly (readonly [string, readonly string[]])[] = [
   ['outbox_events', ['type', 'created_at']],

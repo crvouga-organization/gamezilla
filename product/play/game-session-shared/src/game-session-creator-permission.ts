@@ -1,6 +1,6 @@
-import { decideResourceGrant } from '@libs/permissions-shared-ts/decide-resource-grant';
-import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameSession } from './game-session-state';
 
 const GAME_SESSION_CREATOR_KEYS: readonly AppGrantKey[] = [

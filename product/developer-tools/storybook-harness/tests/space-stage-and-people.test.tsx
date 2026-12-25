@@ -1,14 +1,14 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { labelInName, visibleText } from '@pkgs/a11y-shared-ts/name-rules';
+import { labelInName, visibleText } from '@platform/a11y-shared/name-rules';
 import {
   SpaceActionBar,
   SpaceInGameTemplate,
-} from '@pkgs/space-ui-client-ts/space-in-game-template';
-import { SpacePeopleRow } from '@pkgs/space-ui-client-ts/space-people-row';
+} from '@product/space-ui-client/space-in-game-template';
+import { SpacePeopleRow } from '@product/space-ui-client/space-people-row';
 import type {
   SpaceGame,
   SpaceGamePlay,
-} from '@pkgs/space-ui-client-ts/space-types';
+} from '@product/space-ui-client/space-types';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { renderUi } from './render';
 import { action, GUEST, ME, OTHER, people } from './space-test-fixtures';

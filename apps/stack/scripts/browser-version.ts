@@ -2,7 +2,7 @@
 import {
   chromeVersion,
   findChrome,
-} from '@pkgs/ui-testing-bun-webview-server-ts/test-browser';
+} from '@platform/ui-testing-bun-webview-server/test-browser';
 
 if (import.meta.main) {
   const path = findChrome();

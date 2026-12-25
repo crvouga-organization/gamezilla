@@ -1,12 +1,12 @@
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JoinDot, Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import type { Assert } from '@platform/assert-shared/assert';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JoinDot, Keyword } from '@platform/keyword-shared/keyword';
 import {
   assertLocalName,
   assertNamespacedKeyword,
   isNamespacedKeyword,
   joinKeywordSegments,
-} from '@pkgs/keyword-shared-ts/keyword';
+} from '@platform/keyword-shared/keyword';
 
 export type Message<P = unknown> = { type: Keyword; payload: P };
 

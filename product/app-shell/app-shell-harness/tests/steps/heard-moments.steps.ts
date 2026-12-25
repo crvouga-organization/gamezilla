@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import { letTimePass } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { recall, remember } from '@libs/harness-ts/spec-world';
 import {
   type HeardCue,
   heardCue,
   timesHeard,
-} from '@libs/runtime-harness-ts/heard-moments';
+} from '@product/app-shell-harness/heard-moments';
 import {
   joinViaLink,
   leaveSpace,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+} from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1_000;
 const HEARD_WITHIN_MS = 15 * SECOND_MS;

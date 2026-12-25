@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
 
 test('causation reconciliation preserves pre-existing pending events and indexes new families', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');

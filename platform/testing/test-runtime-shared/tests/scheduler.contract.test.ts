@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import { createRngInternal } from '@pkgs/harness-root-shared-ts/rng';
-import { createScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { createVirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler-api';
-import { createTimers } from '@pkgs/harness-root-shared-ts/timers';
-import { createTraceRecorder } from '@pkgs/harness-root-shared-ts/trace';
+import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import { createRngInternal } from '@platform/test-runtime-shared/rng';
+import { createScheduler } from '@platform/test-runtime-shared/scheduler';
+import { createVirtualScheduler } from '@platform/test-runtime-shared/scheduler-api';
+import { createTimers } from '@platform/test-runtime-shared/timers';
+import { createTraceRecorder } from '@platform/test-runtime-shared/trace';
 
 function noop(): void {}
 

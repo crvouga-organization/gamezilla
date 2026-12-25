@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   classify,
   selectSourceTables,
-} from '@pkgs/sync-engine-shared-ts/classify';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/classify';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   fastAnalyzeEntityRead,
   fastInferResultSources,

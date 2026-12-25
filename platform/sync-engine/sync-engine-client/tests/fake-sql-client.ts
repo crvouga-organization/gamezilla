@@ -1,9 +1,9 @@
 import type {
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { isRowRecords } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { isRowRecords } from '@platform/sync-engine-client/shared-watch-registry';
 
 export type FakeSqlHandlers = {
   readonly query: (

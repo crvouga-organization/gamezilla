@@ -1,10 +1,10 @@
-import { CONNECT_FOUR_HARNESS_GAME } from '@libs/connect-four-harness-ts/connect-four-harness-game';
+import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
 import {
   gameSystem,
   openGameHarness,
-} from '@libs/game-session-harness-ts/game-system';
-import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+} from '@product/game-session-harness/game-system';
+import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 
 export const CONNECT_FOUR_SYSTEM = gameSystem('connect-four', [
   CONNECT_FOUR_HARNESS_GAME,

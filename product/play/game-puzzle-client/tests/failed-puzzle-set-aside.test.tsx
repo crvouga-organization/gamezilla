@@ -1,17 +1,17 @@
 import { afterEach, expect, test } from 'bun:test';
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import { PuzzleFeedContext } from '@libs/game-puzzle-client-ts/puzzle-feed-context';
-import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
-import { usePuzzlePlacement } from '@libs/game-puzzle-client-ts/use-puzzle-placement';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { usePuzzlePlacement } from '@product/game-puzzle-client/use-puzzle-placement';
 import {
   DEFAULT_PUZZLE_FEED_CONFIG,
   type PuzzleFeedConfig,
-} from '@libs/game-puzzle-shared-ts/feed-config';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+} from '@product/game-puzzle-shared/feed-config';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { PUZZLE_NAMESPACE, PUZZLE_TURN_GAMES } from './puzzle-turn-games';

@@ -1,5 +1,5 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import { wordTilesAutomation } from './word-tiles-automation';
 import { wordTilesDaily } from './word-tiles-daily';
 import { wordTilesPuzzleContent } from './word-tiles-puzzle';

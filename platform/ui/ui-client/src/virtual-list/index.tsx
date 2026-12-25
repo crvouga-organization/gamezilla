@@ -1,6 +1,6 @@
-import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
+import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
+import { componentDataAttrs } from '@platform/ui-shared/component-id';
+import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

@@ -1,19 +1,19 @@
 {
-  "name": "@pkgs/a11y-harness-ts",
+  "name": "@platform/a11y-harness",
   "version": "0.0.0",
   "private": true,
   "sideEffects": false,
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
-    "@pkgs/a11y-shared-ts": "workspace:*",
-    "@pkgs/property-shared-ts": "workspace:*",
+    "@platform/a11y-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

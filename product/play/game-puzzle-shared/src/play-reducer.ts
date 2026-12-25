@@ -1,5 +1,5 @@
-import { createMessageRouter } from '@pkgs/message-shared-ts/router';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { RoomState } from '@platform/room-shared/types';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import {
   PuzzleHintRevealed,

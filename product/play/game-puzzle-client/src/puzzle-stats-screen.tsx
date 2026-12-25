@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { SelectReviewPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
+import { t } from '@lingui/core/macro';
+import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { SelectReviewPuzzle } from '@product/game-puzzle-shared/puzzle-review-selection';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 import {
   DefineBackButton,
   DefineSpaceTitle,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { useGameScreen } from '@libs/spaces-client-ts/use-game-screen';
-import { useSpaceRoomDispatch } from '@libs/spaces-client-ts/use-space-room-selector';
-import { t } from '@lingui/core/macro';
-import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/spaces-client/spaces-nav-context';
+import { useGameScreen } from '@product/spaces-client/use-game-screen';
+import { useSpaceRoomDispatch } from '@product/spaces-client/use-space-room-selector';
+import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';

@@ -1,4 +1,4 @@
-import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 
 const EM_DASH = '\u2014';
 

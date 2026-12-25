@@ -1,4 +1,4 @@
-import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
+import type { PlanJson } from '@product/infra-shared/plan-policy';
 import {
   dict,
   type Guard,

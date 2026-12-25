@@ -1,4 +1,4 @@
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
+import { Checkbox } from '@platform/ui-client/checkbox';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

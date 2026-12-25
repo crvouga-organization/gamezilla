@@ -1,17 +1,17 @@
-import type { Schedule } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { HubDurableObjectState } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
-import { createHubDurableObjectClass } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { HubDurableObjectState } from '@platform/pubsub-websocket-server/durable-object-hub';
+import { createHubDurableObjectClass } from '@platform/pubsub-websocket-server/durable-object-hub';
 import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
-import type { HubNamespace } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import type { OpenSocket } from '@pkgs/pubsub-websocket-shared-ts/socket';
+} from '@platform/pubsub-websocket-server/hub-http';
+import type { HubNamespace } from '@platform/pubsub-websocket-server/hub-publisher';
+import type { OpenSocket } from '@platform/pubsub-websocket-shared/socket';
 import {
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
+import type { Schedule } from '@platform/storage-scenarios-harness/postgres-cluster';
 import type { SimulatedSocket } from './simulated-socket';
 import {
   breakOff,

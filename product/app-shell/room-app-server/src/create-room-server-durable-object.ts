@@ -1,25 +1,25 @@
+import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
+import type { RoomServiceReadyContext } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
+import type { DurableObjectTelemetry } from '@platform/room-adapter-durable-object-shared/types';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import {
+  createTurnGames,
+  prepareTurnGames,
+} from '@platform/turn-game-shared/game-rules';
 import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
-} from '@libs/games-shared-ts/game-plugins';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
-import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
-import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { SPACE_ROOM_MODULE_NAME } from '@libs/spaces-shared-ts/space-room-topic';
+} from '@product/game-plugins-shared/game-plugins';
+import { createRoomService } from '@product/room-app-shared/create-room-service';
+import type { RoomServerEnv } from '@product/room-app-shared/room-server-env';
+import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import {
   ApplySpaceMembership,
   ApplySpaceRestrictions,
   ObserveSpacePresence,
-} from '@libs/spaces-shared-ts/space-service-command';
-import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
-import type { RoomServiceReadyContext } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
-import type { DurableObjectTelemetry } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import {
-  createTurnGames,
-  prepareTurnGames,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-service-command';
 import {
   type RoomAuthorityHubNamespace,
   reportRoomAuthority,

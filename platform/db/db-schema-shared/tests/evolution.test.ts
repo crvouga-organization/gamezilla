@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import type { SchemaViolation } from '@pkgs/db-schema-root-shared-ts/schema-evolution';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import type { SchemaViolation } from '@platform/db-schema-shared/schema-evolution';
 import {
   assertEvolvable,
   diffSnapshots,
-} from '@pkgs/db-schema-root-shared-ts/schema-evolution';
-import type { Snapshot } from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/schema-evolution';
+import type { Snapshot } from '@platform/db-schema-shared/types';
 
 function snap(input: Partial<Snapshot>): Snapshot {
   return {

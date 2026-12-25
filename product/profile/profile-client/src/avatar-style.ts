@@ -1,17 +1,17 @@
-import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { AvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import type { AvatarStyle } from '@product/profile-shared/dicebear-styles';
 import {
   DEFAULT_STYLE_KEY,
   loadAvatarStyle,
   loadedAvatarStyle,
   styleKeyOrDefault,
-} from '@libs/profile-shared-ts/dicebear-styles';
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
+} from '@product/profile-shared/dicebear-styles';
 import { type Accessor, createRoot, createSignal } from 'solid-js';
 
 const AVATAR_RENDERER = deferredModule(
-  () => import('@libs/profile-shared-ts/profile-dicebear')
+  () => import('@product/profile-shared/profile-dicebear')
 );
 
 const RENDERER_UNAVAILABLE_KEY = '__renderer__';

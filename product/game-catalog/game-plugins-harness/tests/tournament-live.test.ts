@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
+import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
   attemptGameSession,
   configureGameSessionChoice,
-} from '@libs/game-session-harness-ts/game-session-ui';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+} from '@product/game-session-harness/game-session-ui';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import { FOOLS_MATE } from './tournament-chess';

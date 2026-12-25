@@ -1,7 +1,7 @@
 import type {
   SpacePresencePerson,
   SpacePerson as SpaceShellPerson,
-} from '@pkgs/space-ui-client-ts/visit';
+} from '@product/space-ui-client/visit';
 
 type SpaceScreenFace = {
   readonly id: string;

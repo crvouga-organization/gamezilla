@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import sql from '@platform/sql-shared/sql';
+import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
-} from '@libs/friends-shared-ts/topic-map';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { partitionFanoutRowsByTopic } from '@pkgs/sync-engine-shared-ts/partition-fanout-rows';
-import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
+} from '@product/friends-shared/topic-map';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const CTX: TopicMapCtx = {
   actorId: 'bob',

@@ -1,5 +1,5 @@
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Schema } from '@platform/db-schema-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { sqlite } from './driver';
 
 export async function reconcileSqliteSchema(

@@ -3,9 +3,9 @@ import type {
   AsyncRunnerOptions,
   AsyncState,
   AsyncStatus,
-} from '@pkgs/async-root-shared-ts/async-runner';
-import { createAsyncRunner } from '@pkgs/async-root-shared-ts/async-runner';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+} from '@platform/async-shared/async-runner';
+import { createAsyncRunner } from '@platform/async-shared/async-runner';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { type Accessor, onCleanup } from 'solid-js';
 
 export type CreateAsyncParams<TResult, TArgs extends unknown[]> = {

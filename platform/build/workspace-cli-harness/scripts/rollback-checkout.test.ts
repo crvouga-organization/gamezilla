@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { optionalOf, requireRecord, requireString } from './checked-json';
 import { stepsIn } from './workflow-shape';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 test.each(['rollback', 'promote', 'recover'])(
   'the sparse %s checkout runs in Node without installed workspace dependencies',
@@ -40,7 +40,10 @@ test.each(['rollback', 'promote', 'recover'])(
           'node',
           '--permission',
           `--allow-fs-read=${fixture}`,
-          join(fixture, `libs/infra-server-ts/scripts/${script}.ts`),
+          join(
+            fixture,
+            `product/infrastructure/infra-server/scripts/${script}.ts`
+          ),
         ],
         {
           cwd: fixture,

@@ -1,6 +1,6 @@
-import type { BearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import { apiUrl, postJson } from './auth-client-http';
 
 export const SIGN_OUT_UNCONFIRMED_ERROR =

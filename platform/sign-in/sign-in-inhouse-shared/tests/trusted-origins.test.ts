@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildAuthTrustedOrigins,
   isTrustedCallbackUrl,
-} from '@pkgs/auth-inhouse-shared-ts/trusted-origins';
+} from '@platform/sign-in-inhouse-shared/trusted-origins';
 
 describe('localhost OAuth callback origins', () => {
   test('allows a dynamically assigned stack web origin', () => {

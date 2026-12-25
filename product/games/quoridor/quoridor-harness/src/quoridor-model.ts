@@ -1,11 +1,11 @@
+import { present } from '@platform/assert-shared/present';
 import {
   GAME_SESSION_BOARD,
   playOnGameSessionBoard,
-} from '@libs/game-session-harness-ts/game-session-moves';
-import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { QuoridorMode } from '@libs/quoridor-shared-ts/quoridor';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-harness/game-session-moves';
+import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { establishQuoridor, quoridorView } from './quoridor-actions';
 
 const QUORIDOR_ACTORS = ['alice', 'bob', 'carol', 'dave'] as const;

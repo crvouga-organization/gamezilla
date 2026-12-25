@@ -1,17 +1,17 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { IncompatibleReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import { present } from '@platform/assert-shared/present';
+import { IncompatibleReplay } from '@platform/deterministic-scenario-shared/replay';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   ScenarioContext,
   WorldStep,
-} from '@pkgs/gherkin-shared-ts/registry';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
-import type { SystemCore } from '@pkgs/harness-root-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { Action } from '@platform/test-runtime-shared/effect';
+import type { SystemCore } from '@platform/test-runtime-shared/registry';
 import {
   attachSystemRegistry,
   getSystemRegistry,
-} from '@pkgs/harness-root-shared-ts/registry';
+} from '@platform/test-runtime-shared/registry';
 import type { ProductSystem } from './define-product-system';
 import { commandName, EXAMPLE_SETUP, exampleId } from './feature-targets';
 import type { ProductHarness } from './harness';

@@ -1,7 +1,7 @@
 // @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { BunWebviewDriver } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-driver';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import { Window } from 'happy-dom';
 
 test('a browser court keeps an arrow pressed between driver calls', async () => {

@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MarkdownEditorCommand } from '@pkgs/ui-root-shared-ts/markdown-editor-types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { MarkdownEditorCommand } from '@platform/ui-shared/markdown-editor-types';
 import type { Accessor, Setter } from 'solid-js';
 import type { EditorSuggestion } from './editor-suggestions';
 

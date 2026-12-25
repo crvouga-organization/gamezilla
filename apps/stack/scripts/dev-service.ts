@@ -2,7 +2,7 @@
 
 // @io-wall-ok clock timers process
 
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { devStackOptions } from './dev-options';
 import { resolveDevRepoRoot } from './dev-repo-root';
 import { apiHealthy } from './dev-reuse-health';

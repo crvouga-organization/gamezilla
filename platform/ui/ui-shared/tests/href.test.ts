@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizePath } from '@pkgs/ui-root-shared-ts/href';
+import { normalizePath } from '@platform/ui-shared/href';
 
 // regression: trailing-slash-address-blank
 describe('a trailing slash names the same screen', () => {

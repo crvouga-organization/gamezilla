@@ -7,9 +7,9 @@
       "domain": "multiplayer",
       "system": "input-queue",
       "sources": [
-        "libs/game-simulation-shared-ts/src/simulation-engine.ts",
-        "libs/game-simulation-shared-ts/src/simulation-inputs.ts",
-        "pkgs/turn-game-shared-ts/src/simulation.ts"
+        "product/play/game-simulation-shared/src/simulation-engine.ts",
+        "product/play/game-simulation-shared/src/simulation-inputs.ts",
+        "platform/turn-game/turn-game-shared/src/simulation.ts"
       ],
       "mechanisms": ["invariant", "model-based"],
       "fidelities": ["in-process"],
@@ -29,9 +29,9 @@
       "domain": "gameplay",
       "system": "match-light-cycles-3",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -66,9 +66,9 @@
       "domain": "multiplayer",
       "system": "online-light-cycles-3",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "differential", "fault-injection"],
       "fidelities": ["in-process"],
@@ -96,9 +96,9 @@
       "domain": "gameplay",
       "system": "match-light-cycles-4",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -133,9 +133,9 @@
       "domain": "multiplayer",
       "system": "online-light-cycles-4",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "differential", "fault-injection"],
       "fidelities": ["in-process"],
@@ -163,9 +163,9 @@
       "domain": "gameplay",
       "system": "match-light-cycles",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -200,9 +200,9 @@
       "domain": "multiplayer",
       "system": "online-light-cycles",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "differential", "fault-injection"],
       "fidelities": ["in-process"],
@@ -230,9 +230,9 @@
       "domain": "resources",
       "system": "light-cycles-room-lifecycle",
       "sources": [
-        "libs/game-session-client-ts",
-        "libs/game-simulation-shared-ts",
-        "libs/light-cycles-shared-ts"
+        "product/play/game-session-client",
+        "product/play/game-simulation-shared",
+        "product/games/light-cycles/light-cycles-shared"
       ],
       "mechanisms": ["invariant", "property-based"],
       "fidelities": ["in-process"],
@@ -248,9 +248,9 @@
       "domain": "gameplay",
       "system": "match-pong",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "pkgs/turn-game-shared-ts",
-        "libs/pong-shared-ts"
+        "product/play/game-simulation-shared",
+        "platform/turn-game/turn-game-shared",
+        "product/games/pong/pong-shared"
       ],
       "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
       "fidelities": ["in-process"],
@@ -287,9 +287,9 @@
       "domain": "multiplayer",
       "system": "online-pong",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-shared-ts",
-        "libs/pong-shared-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-shared",
+        "product/games/pong/pong-shared"
       ],
       "mechanisms": ["invariant", "differential", "fault-injection"],
       "fidelities": ["in-process"],
@@ -317,10 +317,10 @@
       "domain": "multiplayer",
       "system": "pong-adverse-delivery",
       "sources": [
-        "libs/game-simulation-shared-ts",
-        "libs/game-session-client-ts",
-        "libs/pong-shared-ts",
-        "pkgs/room-root-server-ts"
+        "product/play/game-simulation-shared",
+        "product/play/game-session-client",
+        "product/games/pong/pong-shared",
+        "platform/room/room-server"
       ],
       "mechanisms": ["invariant", "fault-injection"],
       "fidelities": ["in-process"],
@@ -340,9 +340,9 @@
       "domain": "multiplayer",
       "system": "light-cycles-quad-network",
       "sources": [
-        "libs/light-cycles-harness-ts",
-        "libs/light-cycles-shared-ts",
-        "libs/game-simulation-shared-ts"
+        "product/games/light-cycles/light-cycles-harness",
+        "product/games/light-cycles/light-cycles-shared",
+        "product/play/game-simulation-shared"
       ],
       "mechanisms": ["invariant", "fault-injection", "model-based"],
       "fidelities": ["in-process"],
@@ -385,7 +385,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "published snapshots, commands, refusals and device presentations",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -397,7 +397,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input the game does not know",
-      "basis": "pkgs/turn-game-shared-ts/src/game-simulation.ts",
+      "basis": "platform/turn-game/turn-game-shared/src/game-simulation.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -409,7 +409,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moment that is refused or changed",
-      "basis": "pkgs/turn-game-shared-ts/src/game-simulation.ts: a simulation stores its state through its codec",
+      "basis": "platform/turn-game/turn-game-shared/src/game-simulation.ts: a simulation stores its state through its codec",
       "needs": [],
       "trust": "provisional"
     },
@@ -421,7 +421,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first result and the later one",
-      "basis": "specs/play/matched-game-over.feature",
+      "basis": "product/play/specs/matched-game-over.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -433,7 +433,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input that was accepted",
-      "basis": "pkgs/turn-game-shared-ts/src/simulation.ts",
+      "basis": "platform/turn-game/turn-game-shared/src/simulation.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -445,7 +445,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the device, the tick and both states",
-      "basis": "libs/game-simulation-shared-ts/src/rollback-timeline.ts",
+      "basis": "product/play/game-simulation-shared/src/rollback-timeline.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -457,7 +457,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first tick that differs and both states",
-      "basis": "pkgs/turn-game-shared-ts/src/simulation.ts: a step is a function of the state, the inputs and the tick",
+      "basis": "platform/turn-game/turn-game-shared/src/simulation.ts: a step is a function of the state, the inputs and the tick",
       "needs": [],
       "trust": "provisional"
     },
@@ -469,7 +469,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "published snapshots, commands, refusals and device presentations",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -481,7 +481,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "published snapshots, commands, refusals and device presentations",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -493,7 +493,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "published snapshots, commands, refusals and device presentations",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -505,7 +505,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input and what was wrong with it",
-      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "basis": "product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -517,7 +517,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the player and how many inputs wait",
-      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "basis": "product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -529,7 +529,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "what the game got and what it should have got",
-      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "basis": "product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts",
       "needs": [],
       "trust": "proven"
     },
@@ -541,7 +541,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the arena the rules give and the one shown",
-      "basis": "specs/light-cycles/light-cycles-crashes.feature",
+      "basis": "product/games/light-cycles/specs/light-cycles-crashes.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -553,7 +553,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the arena the rules give and the one shown",
-      "basis": "specs/light-cycles/light-cycles-riding.feature",
+      "basis": "product/games/light-cycles/specs/light-cycles-riding.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -565,7 +565,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "distinct game ids, timers, tick and room subscriptions, pending commands and queued frames",
-      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -577,7 +577,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the arena the rules give and the one shown",
-      "basis": "specs/light-cycles/light-cycles-rounds.feature",
+      "basis": "product/games/light-cycles/specs/light-cycles-rounds.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -589,7 +589,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the device and what it holds",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -601,7 +601,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the device and the moment",
-      "basis": "libs/game-simulation-shared-ts/src/simulation-replica.ts",
+      "basis": "product/play/game-simulation-shared/src/simulation-replica.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -613,7 +613,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the turn that did not count and the one that took its place",
-      "basis": "specs/light-cycles/light-cycles-riding.feature: two quick turns take effect one step after the other",
+      "basis": "product/games/light-cycles/specs/light-cycles-riding.feature: two quick turns take effect one step after the other",
       "needs": [],
       "trust": "proven"
     },
@@ -625,7 +625,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the two moments the screen showed",
-      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "basis": "product/play/game-session-harness/tests/live-network-regression.test.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -637,7 +637,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the interrupted device, both pause indicators and the score history",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -649,7 +649,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the room position, input acknowledgements and each displayed court",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -661,7 +661,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "specs/pong/pong-scoring.feature",
+      "basis": "product/games/pong/specs/pong-scoring.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -673,7 +673,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "libs/pong-shared-ts/src/pong-config.ts",
+      "basis": "product/games/pong/pong-shared/src/pong-config.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -685,7 +685,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "specs/pong/pong-shared-control.feature",
+      "basis": "product/games/pong/specs/pong-shared-control.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -697,7 +697,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "specs/pong/pong-scoring.feature",
+      "basis": "product/games/pong/specs/pong-scoring.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -709,7 +709,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "libs/pong-shared-ts/src/pong-config.ts and libs/pong-shared-ts/tests/pong-return-reference.test.ts",
+      "basis": "product/games/pong/pong-shared/src/pong-config.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts",
       "needs": [],
       "trust": "provisional"
     },
@@ -721,7 +721,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "specs/pong/pong-scoring.feature",
+      "basis": "product/games/pong/specs/pong-scoring.feature",
       "needs": [],
       "trust": "proven"
     }

@@ -1,21 +1,21 @@
-import { drainAndNotifyOutbox } from '@libs/app-root-server-ts/outbox-drain';
+import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import sql from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
+import { createCatalogueLoadConsumer } from '@product/puzzle-catalogue-server/catalogue-load-consumer';
+import { csvPartsOf } from '@product/puzzle-catalogue-server/catalogue-source-slices';
 import {
   catalogueSourcePartKey,
   savedCatalogueSourceKey,
-} from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
-import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
-import { createCatalogueLoadConsumer } from '@libs/game-puzzle-server-ts/catalogue-load-consumer';
-import { csvPartsOf } from '@libs/game-puzzle-server-ts/catalogue-source-slices';
-import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
-import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@product/puzzle-import-shared/catalogue-load';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { harnessTurnGames } from './harness-game-of';
 
 const teams = new WeakMap<ProductHarness, readonly string[]>();

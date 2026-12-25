@@ -1,38 +1,41 @@
 import { describe, expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   createArchiveMetricSource,
   ROLLUP_SCOPE_VERSION,
   rollUpHour,
-} from '@pkgs/observability-archive-shared-ts/metric-archive';
+} from '@platform/observability-archive-shared/metric-archive';
 import {
   counterIncrease,
   gaugeSeries,
   histogramCount,
   total,
-} from '@pkgs/observability-archive-shared-ts/metric-query';
-import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
+} from '@platform/observability-archive-shared/metric-query';
+import {
+  is,
+  not,
+} from '@platform/observability-archive-shared/metric-selector';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
+} from '@platform/observability-archive-shared/otlp-archive-sink';
 import {
   type MetricPoint,
   metricPointsOf,
   metricsDocumentOf,
   rollupScopeVersion,
-} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+} from '@platform/observability-archive-shared/otlp-metric-points';
 import {
   readHourDocuments,
   readJsonObject,
-} from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+} from '@platform/observability-archive-shared/telemetry-archive';
 import {
   HOUR_MS,
   hourPrefix,
   hoursCovering,
   rawKey,
   rollupKey,
-} from '@pkgs/observability-archive-shared-ts/telemetry-archive-keys';
+} from '@platform/observability-archive-shared/telemetry-archive-keys';
 
 const T0 = Date.UTC(2026, 11, 1, 10, 0, 0);
 const MIN = 60_000;

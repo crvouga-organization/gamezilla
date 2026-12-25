@@ -2,8 +2,8 @@
 // @io-wall-ok filesystem process environment
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
-import { STACKS } from '@libs/infra-shared-ts/tofu-command';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
+import { STACKS } from '@product/infra-shared/tofu-command';
 import { writeLine } from './stdout-line';
 import { pinnedTool } from './tofu-process';
 
@@ -52,7 +52,7 @@ async function stackOk(stack: string): Promise<boolean> {
 
 const results = await Promise.all([
   step(
-    'tofu fmt -check (run `tofu fmt -recursive libs/infra-shared-ts/tofu`)',
+    'tofu fmt -check (run `tofu fmt -recursive product/infrastructure/infra-shared/tofu`)',
     ['tofu', 'fmt', '-check', '-recursive', PATHS.tofuDir]
   ),
   step('conftest verify', ['conftest', 'verify', '--policy', POLICY_DIR]),

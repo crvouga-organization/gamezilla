@@ -1,25 +1,25 @@
-import { printBackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
+import { printBackfillExpression } from '@platform/db-schema-shared/backfill-expression';
 import type {
   SealedPlan,
   ServerOperation,
-} from '@pkgs/db-schema-root-shared-ts/operations';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
-import { assertSealedPlan } from '@pkgs/db-schema-root-shared-ts/sealed-plan';
+} from '@platform/db-schema-shared/operations';
+import { planServer } from '@platform/db-schema-shared/plan-server';
+import { assertSealedPlan } from '@platform/db-schema-shared/sealed-plan';
 import type {
   IntrospectedCatalog,
   ReadonlyDeclaredSchema,
   Schema,
-} from '@pkgs/db-schema-root-shared-ts/types';
+} from '@platform/db-schema-shared/types';
 import type {
   PostgresSqlClient,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { ident, raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql, { ident, raw } from '@platform/sql-shared/sql';
 import {
   mapSqlPerTable,
   retrySqlBounded,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/sql-shared/sql-batches';
 import {
   createSchemaSql,
   isAbandonedPostgresIndex,

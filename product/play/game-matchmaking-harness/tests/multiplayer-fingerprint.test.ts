@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { multiplayerFingerprint } from '@libs/game-matchmaking-harness-ts/multiplayer-fingerprint';
-import { present } from '@libs/game-matchmaking-harness-ts/present-value';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { multiplayerFingerprint } from '@product/game-matchmaking-harness/multiplayer-fingerprint';
+import { present } from '@product/game-matchmaking-harness/present-value';
 import fc from 'fast-check';
 import snapshots from './fixtures/multiplayer-replay-snapshots.json';
 

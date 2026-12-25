@@ -1,7 +1,4 @@
-import type {
-  SqlClient,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 
 const MAX_ATTEMPTS = 8;
 

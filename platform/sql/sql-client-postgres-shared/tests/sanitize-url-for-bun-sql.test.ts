@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { sanitizePostgresUrlForBunSql } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-bun-sql';
+import { sanitizePostgresUrlForBunSql } from '@platform/sql-client-postgres-shared/sanitize-url-for-bun-sql';
 
 describe('sanitizePostgresUrlForBunSql', () => {
   test('removes sslrootcert and related libpq TLS file params', () => {

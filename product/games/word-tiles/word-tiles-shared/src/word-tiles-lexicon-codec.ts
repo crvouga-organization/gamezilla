@@ -1,4 +1,4 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 
 export const MIN_WORD_LENGTH = 2;
 export const MAX_WORD_LENGTH = 15;

@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { workspaceName } from './workspace-model';
 export const packageField = (required = false) =>
   ({ task: 'report', subject: required ? 'cache' : 'dependencies' }) as const;

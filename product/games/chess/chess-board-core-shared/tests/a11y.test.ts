@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ChessGame } from '@pkgs/chess-board-core-shared-ts/game';
+import { ChessGame } from '@product/chess-board-core-shared/game';
 import {
   describePosition,
   speakMove,
-} from '@pkgs/chess-board-core-shared-ts/speak-move';
+} from '@product/chess-board-core-shared/speak-move';
 
 describe('speakMove', () => {
   test('quiet, capture, check, castle', () => {

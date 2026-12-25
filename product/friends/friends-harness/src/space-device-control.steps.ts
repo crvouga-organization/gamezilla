@@ -1,13 +1,16 @@
 import { expect } from 'bun:test';
-import { Given, Step, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { cutConnection, otherDevice } from '@libs/harness-ts/platform';
 import {
   deviceControlExplanation,
   deviceControlStatus,
   useThisDevice,
   useThisDeviceDisabled,
-} from '@libs/spaces-harness-ts/space-device-control-ui';
+} from '@product/spaces-harness/space-device-control-ui';
+import { Given, Step, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
 
 Step(
   '{actor} chooses Use this device on her other device',

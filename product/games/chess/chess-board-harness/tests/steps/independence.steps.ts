@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
+import type { BoardScript } from '@product/chess-board-harness/board-world';
 import {
   beginSeparateDrag,
   cancelSeparateDrag,
@@ -10,9 +10,9 @@ import {
   preparePair,
   replaceSeparatePosition,
   selectSeparatePiece,
-} from '@pkgs/chess-board-root-harness-ts/pair-actions';
-import { readPairModel } from '@pkgs/chess-board-root-harness-ts/pair-reads';
-import type { PairSide } from '@pkgs/chess-board-root-harness-ts/pair-world';
+} from '@product/chess-board-harness/pair-actions';
+import { readPairModel } from '@product/chess-board-harness/pair-reads';
+import type { PairSide } from '@product/chess-board-harness/pair-world';
 
 import { Given, Then, When } from './world';
 

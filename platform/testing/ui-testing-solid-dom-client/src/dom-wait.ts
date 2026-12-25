@@ -1,5 +1,5 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
+import type { Clock } from '@platform/clock-shared/types';
+import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
 
 export type WaitPump = () => void | Promise<void>;
 

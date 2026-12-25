@@ -1,13 +1,13 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   defineMutation,
   rememberRead,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationCtx,
   MutationDb,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@platform/sync-engine-shared/mutations-types';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type * as z from 'zod';
 import { readContentAttempt } from './attempt-store';
 import type { ContentAttempt } from './attempt-types';

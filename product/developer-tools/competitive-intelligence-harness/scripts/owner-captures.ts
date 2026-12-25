@@ -5,7 +5,7 @@ import {
   adoptCaptures,
   imagePath,
   type OwnerCapture,
-} from '@libs/competitive-intelligence-shared-ts/knowledge-publication';
+} from '@product/competitive-intelligence-shared/knowledge-publication';
 import sharp from 'sharp';
 import {
   differenceHash,

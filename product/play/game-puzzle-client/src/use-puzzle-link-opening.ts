@@ -1,14 +1,14 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { hasPendingPlay } from '@libs/game-puzzle-shared-ts/derive';
-import { LINKED_PUZZLE_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
-import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
-import { useCheckConnection } from '@libs/spaces-client-ts/use-check-connection';
-import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
-import { useStartSpace } from '@libs/spaces-client-ts/use-start-space';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type { Decision } from '@platform/policy-shared/decision';
+import sql from '@platform/sql-shared/sql';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { hasPendingPlay } from '@product/game-puzzle-shared/derive';
+import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
+import { spaceGameHref } from '@product/spaces-client/space-routes';
+import { useCheckConnection } from '@product/spaces-client/use-check-connection';
+import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
+import { useStartSpace } from '@product/spaces-client/use-start-space';
 import {
   type Accessor,
   createEffect,

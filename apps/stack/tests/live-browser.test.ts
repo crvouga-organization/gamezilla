@@ -4,27 +4,27 @@ import { runInNewContext } from 'node:vm';
 import {
   browserNetworkEvidence,
   readSyncResponseEvidence,
-} from '@apps/product-ts/browser-network-evidence';
-import { EVIDENCE_DIR, emulateOffline } from '@apps/product-ts/live-browser';
-import { openBrowserTab } from '@apps/product-ts/live-browser-tab';
-import { LIVE_CRASH_EVIDENCE_SCRIPT } from '@apps/product-ts/live-crash-evidence';
+} from '@apps/stack/browser-network-evidence';
+import { EVIDENCE_DIR, emulateOffline } from '@apps/stack/live-browser';
+import { openBrowserTab } from '@apps/stack/live-browser-tab';
+import { LIVE_CRASH_EVIDENCE_SCRIPT } from '@apps/stack/live-crash-evidence';
 import {
   createJourneyBoardCapture,
   createJourneyStepRecorder,
   type JourneyStepView,
-} from '@apps/product-ts/live-journey-step-evidence';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { LAYOUT_STABILITY_BINDING } from '@pkgs/layout-stability-shared-ts/layout-stability';
-import { layoutStabilityScript } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
+} from '@apps/stack/live-journey-step-evidence';
+import { present } from '@platform/assert-shared/present';
+import { LAYOUT_STABILITY_BINDING } from '@platform/layout-stability-shared/layout-stability';
+import { layoutStabilityScript } from '@platform/layout-stability-shared/layout-stability-monitor';
 import {
   readObjectBytes,
   readUtf8,
-} from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+} from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   frameMonitorScript,
   MAIN_THREAD_FRAME_BINDING,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-monitor';
+} from '@platform/ui-testing-bun-webview-server/chrome-frame-monitor';
 
 type NetworkListener = (event: { data: unknown }) => void;
 

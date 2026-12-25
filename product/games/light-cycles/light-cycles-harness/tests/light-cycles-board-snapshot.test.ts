@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesBoardFacts } from '@libs/light-cycles-harness-ts/light-cycles-board-view';
+import { lightCyclesBoardFacts } from '@product/light-cycles-harness/light-cycles-board-view';
 
 const BOARD = 'game-session-board';
 

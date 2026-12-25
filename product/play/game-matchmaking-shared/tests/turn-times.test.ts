@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import {
   decodeTurnTimes,
   encodeTurnTime,
   spendMultiplayerClock,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+} from '@product/game-matchmaking-shared/multiplayer-clock';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 
 test('all four opening moves are unmeasured and the winning turn is timed', () => {

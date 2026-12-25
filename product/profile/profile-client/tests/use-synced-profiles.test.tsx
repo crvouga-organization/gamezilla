@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import { profilesByIds } from '@libs/profile-shared-ts/profiles-by-ids-query';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush, Show } from 'solid-js';

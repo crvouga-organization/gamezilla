@@ -2,7 +2,7 @@ import type {
   PaddleCustomData,
   PaddlePrice,
   PaddleProduct,
-} from '@pkgs/billing-paddle-shared-ts/wire';
+} from '@platform/payments-paddle-shared/wire';
 
 export type JsonRecord = Record<string, unknown>;
 

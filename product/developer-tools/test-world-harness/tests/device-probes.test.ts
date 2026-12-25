@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { TEST_DEVICE_PORTS_GLOBAL } from '@libs/app-root-client-ts/test-device-ports';
-import { webviewDevice } from '@libs/harness-ts/device-probes';
+import { TEST_DEVICE_PORTS_GLOBAL } from '@product/app-root-client/test-device-ports';
+import { webviewDevice } from '@product/test-world-harness/device-probes';
 
 const HOOK = `globalThis.${TEST_DEVICE_PORTS_GLOBAL}`;
 

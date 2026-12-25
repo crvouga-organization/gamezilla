@@ -1,4 +1,4 @@
-import type { DriverNode } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { DriverNode } from '@platform/ui-testing-shared/driver';
 
 export type RegionMarkers = Readonly<Record<string, string>>;
 export type VisibleRegion = (

@@ -1,6 +1,6 @@
-import { ACCOUNT_PROOF_MAX_AGE_MS } from '@libs/permissions-shared-ts/privacy-permission';
 import { t } from '@lingui/core/macro';
-import type { DenialReason } from '@pkgs/permissions-shared-ts/policy';
+import type { DenialReason } from '@platform/policy-shared/policy';
+import { ACCOUNT_PROOF_MAX_AGE_MS } from '@product/permissions-shared/privacy-permission';
 
 const PROOF_MINUTES = ACCOUNT_PROOF_MAX_AGE_MS / 60_000;
 

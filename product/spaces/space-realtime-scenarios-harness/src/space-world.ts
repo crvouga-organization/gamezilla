@@ -1,25 +1,25 @@
-import { SpaceRoomFactory } from '@libs/spaces-client-ts/create-space-room';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
 import type {
   HarnessRoomClientPorts,
   RoomHarnessPeople,
   RoomHarnessServerPorts,
-} from '@pkgs/room-root-harness-ts/api';
-import { bootRoomHarness } from '@pkgs/room-root-harness-ts/boot';
-import { NEARBY } from '@pkgs/room-root-harness-ts/connection-faults';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import { canonicalRoomJson } from '@pkgs/room-root-shared-ts/hash-room-state';
-import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-harness/api';
+import { bootRoomHarness } from '@platform/room-harness/boot';
+import { NEARBY } from '@platform/room-harness/connection-faults';
+import type { RoomHarness } from '@platform/room-harness/harness';
+import { canonicalRoomJson } from '@platform/room-shared/hash-room-state';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { RoomModule, RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import type { SpaceAudit } from './space-audit';
 import { createSpaceAudit } from './space-audit';
 import type { DeviceConnections } from './space-device-connection';

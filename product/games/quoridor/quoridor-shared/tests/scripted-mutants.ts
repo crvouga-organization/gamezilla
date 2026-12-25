@@ -1,13 +1,15 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const movement = 'libs/quoridor-shared-ts/src/quoridor-movement.ts';
-const walls = 'libs/quoridor-shared-ts/src/quoridor-walls.ts';
-const geometry = 'libs/quoridor-shared-ts/src/quoridor-geometry.ts';
-const engine = 'libs/quoridor-shared-ts/src/quoridor.ts';
-const rules = 'libs/quoridor-shared-ts/src/quoridor-rules.ts';
+const movement =
+  'product/games/quoridor/quoridor-shared/src/quoridor-movement.ts';
+const walls = 'product/games/quoridor/quoridor-shared/src/quoridor-walls.ts';
+const geometry =
+  'product/games/quoridor/quoridor-shared/src/quoridor-geometry.ts';
+const engine = 'product/games/quoridor/quoridor-shared/src/quoridor.ts';
+const rules = 'product/games/quoridor/quoridor-shared/src/quoridor-rules.ts';
 const test = 'tests/board-oracle.test.ts';
 const jumps = {
   test,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { decodePosition, encodePosition } from '../src/word-tiles-position';
 import { WORD_TILES_RULES, wordTilesHands } from '../src/word-tiles-rules';
 

@@ -1,25 +1,3 @@
-import {
-  type ConnectFour,
-  decodeConnectFour,
-  dropDisc,
-  playStep,
-  winningDrops,
-} from '@libs/connect-four-shared-ts/connect-four';
-import {
-  type DropEvaluation,
-  evaluateDrops,
-} from '@libs/connect-four-shared-ts/connect-four-bot';
-import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import {
-  type EndgameChoice,
-  exactEndgame,
-} from '@libs/connect-four-shared-ts/connect-four-endgame';
-import {
-  type ConnectFourStep,
-  formatRulesAction,
-} from '@libs/connect-four-shared-ts/connect-four-steps';
-import { evaluateVariantSteps } from '@libs/connect-four-shared-ts/connect-four-variant-bot';
-import { winningSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
 import {
   type CompanionRemark,
@@ -27,8 +5,30 @@ import {
   isRegretted,
   type MoveGrade,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-companion';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import {
+  type ConnectFour,
+  decodeConnectFour,
+  dropDisc,
+  playStep,
+  winningDrops,
+} from '@product/connect-four-shared/connect-four';
+import {
+  type DropEvaluation,
+  evaluateDrops,
+} from '@product/connect-four-shared/connect-four-bot';
+import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
+import {
+  type EndgameChoice,
+  exactEndgame,
+} from '@product/connect-four-shared/connect-four-endgame';
+import {
+  type ConnectFourStep,
+  formatRulesAction,
+} from '@product/connect-four-shared/connect-four-steps';
+import { evaluateVariantSteps } from '@product/connect-four-shared/connect-four-variant-bot';
+import { winningSteps } from '@product/connect-four-shared/connect-four-variants';
 import { connectFourCompanionTip } from './connect-four-companion';
 import { connectFourHint } from './connect-four-hints';
 

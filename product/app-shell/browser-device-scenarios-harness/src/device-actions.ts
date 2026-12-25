@@ -1,4 +1,4 @@
-import { AWAKE, tabAt } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { AWAKE, tabAt } from '@platform/browser-model-harness/browser-tabs';
 import {
   browserAction,
   LONGEST_PAUSE_MS,
@@ -7,13 +7,13 @@ import {
   tabsIn,
   tabTroubles,
   visitingActions,
-} from '@pkgs/browser-model-harness-ts/tab-actions';
-import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+} from '@platform/browser-model-harness/tab-actions';
+import { killTab } from '@platform/browser-model-harness/tab-moves';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import { addNote, signIn } from './device-work';
 import type { DeviceApp, DeviceWorld } from './device-world';

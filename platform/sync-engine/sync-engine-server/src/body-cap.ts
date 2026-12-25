@@ -1,4 +1,4 @@
-import { PAYLOAD_TOO_LARGE } from '@pkgs/sync-engine-shared-ts/v2';
+import { PAYLOAD_TOO_LARGE } from '@platform/sync-engine-shared/v2';
 import { bodyLimit } from 'hono/body-limit';
 
 export function syncBodyCap(maxBytes: number) {

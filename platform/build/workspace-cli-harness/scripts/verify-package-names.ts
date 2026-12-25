@@ -7,14 +7,14 @@ import { LICENSE_FILE, packageLicenseViolations } from './package-licensing';
 import { workspaceLayoutViolations } from './workspace-layout';
 import { repositoryWorkspace } from './workspace-model';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 const model = repositoryWorkspace();
 const packages = model.packages.map(({ raw, dir }) => ({ ...raw, dir }));
 const violations = workspaceLayoutViolations(model);
 if (violations.length > 0) {
   console.error(
-    `package names (libs/tools-harness-ts/scripts/package-names.ts):\n  ${violations.join('\n  ')}`
+    `package names (platform/build/workspace-cli-harness/scripts/package-names.ts):\n  ${violations.join('\n  ')}`
   );
   process.exit(1);
 }

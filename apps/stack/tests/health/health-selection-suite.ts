@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { join, relative } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   allSpecs,
   parseCli,
@@ -18,14 +18,17 @@ export function runHealthSelectionTests(): void {
 
 function defineSelectionTests(): void {
   describe('health runs features, health --objectives runs objectives', () => {
-    const feature = join(REPO_ROOT, 'specs/app-shell/serving-people.feature');
+    const feature = join(
+      REPO_ROOT,
+      'product/app-shell/specs/serving-people.feature'
+    );
     const objective = join(
       REPO_ROOT,
-      'specs/app-shell/availability.openslo.yaml'
+      'product/app-shell/specs/availability.openslo.yaml'
     );
     const journeys = join(
       REPO_ROOT,
-      'specs/journeys/critical-journeys.feature'
+      'product/journeys/specs/critical-journeys.feature'
     );
     const all = [feature, objective, journeys];
     const select = (argv: readonly string[]) =>
@@ -46,26 +49,34 @@ function defineSelectionTests(): void {
     });
 
     test("a named spec must be of the run's kind", () => {
-      expect(select(['specs/app-shell/availability.openslo.yaml'])).toEqual({
-        ok: false,
-        error:
-          'specs/app-shell/availability.openslo.yaml is an objective file: run it with --objectives',
-      });
       expect(
-        select(['--objectives', 'specs/app-shell/serving-people.feature'])
+        select(['product/app-shell/specs/availability.openslo.yaml'])
       ).toEqual({
         ok: false,
         error:
-          'specs/app-shell/serving-people.feature is not an objective file',
+          'product/app-shell/specs/availability.openslo.yaml is an objective file: run it with --objectives',
       });
       expect(
-        select(['--objectives', 'specs/app-shell/availability.openslo.yaml'])
+        select([
+          '--objectives',
+          'product/app-shell/specs/serving-people.feature',
+        ])
+      ).toEqual({
+        ok: false,
+        error:
+          'product/app-shell/specs/serving-people.feature is not an objective file',
+      });
+      expect(
+        select([
+          '--objectives',
+          'product/app-shell/specs/availability.openslo.yaml',
+        ])
       ).toEqual({ ok: true, specs: [objective] });
     });
 
     test('objectives take no tags, and named specs must be live', () => {
       expect(select(['--objectives', '--tags', '@synthetic']).ok).toBe(false);
-      expect(select(['specs/play/puzzle-play.feature']).ok).toBe(false);
+      expect(select(['product/play/specs/puzzle-play.feature']).ok).toBe(false);
     });
   });
 }
@@ -76,16 +87,26 @@ function defineSyntheticTests(): void {
 
     test('a live run sees journeys, every synthetic feature, and the live objective', () => {
       const specs = allSpecs().map(uri);
-      expect(specs).toContain('specs/journeys/critical-journeys.feature');
-      expect(specs).toContain('specs/app-shell/reaching-the-app.feature');
-      expect(specs).toContain('specs/auth/sign-in.feature');
-      expect(specs).toContain('specs/billing/payments.feature');
-      expect(specs).toContain('specs/spaces/spaces.feature');
-      expect(specs).toContain('specs/spaces/live-updates.feature');
-      expect(specs).toContain('specs/profile/finding-a-person.feature');
-      expect(specs).toContain('specs/app-shell/availability.openslo.yaml');
-      expect(specs).toContain('specs/app-shell/request-success.openslo.yaml');
-      expect(specs).toContain('specs/app-shell/request-speed.openslo.yaml');
+      expect(specs).toContain(
+        'product/journeys/specs/critical-journeys.feature'
+      );
+      expect(specs).toContain(
+        'product/app-shell/specs/reaching-the-app.feature'
+      );
+      expect(specs).toContain('product/auth/specs/sign-in.feature');
+      expect(specs).toContain('product/billing/specs/payments.feature');
+      expect(specs).toContain('product/spaces/specs/spaces.feature');
+      expect(specs).toContain('product/spaces/specs/live-updates.feature');
+      expect(specs).toContain('product/profile/specs/finding-a-person.feature');
+      expect(specs).toContain(
+        'product/app-shell/specs/availability.openslo.yaml'
+      );
+      expect(specs).toContain(
+        'product/app-shell/specs/request-success.openslo.yaml'
+      );
+      expect(specs).toContain(
+        'product/app-shell/specs/request-speed.openslo.yaml'
+      );
       expect(specs.some((path) => path.startsWith('specs/health/'))).toBe(
         false
       );
@@ -93,9 +114,13 @@ function defineSyntheticTests(): void {
 
     test('--synthetic keeps tagged features and drops journeys and objectives', () => {
       const specs = scopedSpecs(parseCli(['--synthetic'])).map(uri);
-      expect(specs).toContain('specs/app-shell/serving-people.feature');
-      expect(specs).not.toContain('specs/journeys/critical-journeys.feature');
-      expect(specs).not.toContain('specs/app-shell/availability.openslo.yaml');
+      expect(specs).toContain('product/app-shell/specs/serving-people.feature');
+      expect(specs).not.toContain(
+        'product/journeys/specs/critical-journeys.feature'
+      );
+      expect(specs).not.toContain(
+        'product/app-shell/specs/availability.openslo.yaml'
+      );
       expect(specs.every((path) => path.endsWith('.feature'))).toBe(true);
     });
 
@@ -112,16 +137,16 @@ function defineReleaseAndTargetTests(): void {
     for (const path of release) expect(hourly).toContain(path);
     for (const path of [
       ...RELEASE_JOURNEYS,
-      'specs/app-shell/reaching-the-app.feature',
-      'specs/spaces/live-updates.feature',
-      'specs/billing/payments.feature',
+      'product/app-shell/specs/reaching-the-app.feature',
+      'product/spaces/specs/live-updates.feature',
+      'product/billing/specs/payments.feature',
     ])
       expect(release).toContain(path);
     for (const path of [
-      'specs/battleship/battleship-health.feature',
-      'specs/connect-four/connect-four-health.feature',
-      'specs/quoridor/quoridor-health.feature',
-      'specs/app-shell/declared-environment.feature',
+      'product/games/battleship/specs/battleship-health.feature',
+      'product/games/connect-four/specs/connect-four-health.feature',
+      'product/games/quoridor/specs/quoridor-health.feature',
+      'product/app-shell/specs/declared-environment.feature',
     ]) {
       expect(hourly).toContain(path);
       expect(release).not.toContain(path);

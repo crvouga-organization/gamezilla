@@ -17,7 +17,7 @@ import {
   safeStringify,
   stringifyForCopy,
   toggleExpansion,
-} from '@pkgs/ui-devtools-shared-ts/json-view-logic';
+} from '@platform/ui-devtools-shared/json-view-logic';
 
 describe('classifyValue / isContainer', () => {
   test('classifies primitives and object-likes', () => {

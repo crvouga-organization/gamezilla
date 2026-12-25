@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import {
   REPLAY_SCHEMA,
   REPLAY_VERSION,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
-import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
-import { scenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+} from '@platform/deterministic-scenario-shared/replay';
+import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
+import { regressionCase } from '@platform/regression-testing-harness/regression-case';
+import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
+import { scenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
 import { readCatalog, readEarlierCatalog } from '../src/catalog-format';
 import type { Retirement } from '../src/coverage-ratchet';
 import { coverageLosses, readRetirements } from '../src/coverage-ratchet';
@@ -211,7 +211,8 @@ test('a retirement with a reason and evidence is accepted', () => {
     {
       retired: 'target test/dice',
       reason: 'The die was replaced by a deck, which has its own target.',
-      evidence: 'libs/scenario-catalog-harness-ts/tests/dice-target.ts',
+      evidence:
+        'product/developer-tools/scenario-catalog-harness/tests/dice-target.ts',
     },
   ]);
   const after = scenarioCatalog([], [sevenWasRolled()]);

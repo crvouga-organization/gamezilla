@@ -125,7 +125,7 @@ function withReadRetries(ports: CatchUpPorts): CatchUpPorts {
 
 async function main(): Promise<number> {
   const envFile = new URL(
-    '../../infra-shared-ts/tofu/envs/prd.tfvars.json',
+    '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url
   );
   const { workerName } = productTargets(

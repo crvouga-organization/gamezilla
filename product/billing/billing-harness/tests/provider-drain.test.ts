@@ -1,6 +1,6 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 import { expect, spyOn, test } from 'bun:test';
-import { productExtra } from '@libs/harness-ts/harness';
+import { productExtra } from '@product/test-world-harness/harness';
 import { openHarness } from './open-billing-harness';
 
 test.each(['google', 'apple'] as const)(

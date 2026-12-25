@@ -1,4 +1,4 @@
-import { controlSize } from '@pkgs/ui-root-shared-ts/sizes';
+import { controlSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import {
   children,

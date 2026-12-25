@@ -1,15 +1,15 @@
-import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
-import { idpSchema } from '@pkgs/auth-inhouse-shared-ts/tables';
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
-import { entityStoreSchema } from '@pkgs/entity-store-shared-ts/tables';
-import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
-import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import type { Schema } from '@platform/db-schema-shared/types';
+import { entityStoreSchema } from '@platform/entity-store-shared/tables';
+import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
+import { kvSchema } from '@platform/kv-shared/tables';
+import { createLogger } from '@platform/logger-shared/logger';
+import { matchmakingSchema } from '@platform/matchmaking-sql-shared/tables';
+import { outboxSchema } from '@platform/outbox-shared/tables';
+import { idpSchema } from '@platform/sign-in-inhouse-shared/tables';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
 
 type SchemaContext = {
   readonly sqlClient: SqlClient;

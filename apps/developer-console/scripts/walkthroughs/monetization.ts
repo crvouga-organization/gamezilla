@@ -1,8 +1,8 @@
-import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
-import { expectPlusPrices } from '@libs/runtime-harness-ts/billing-gestures';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
+import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
+import type { Director } from '@product/walkthrough-harness/director';
 import { authenticate } from './actions/people';
 import { activateTrial, membership, subscribe } from './membership';
 

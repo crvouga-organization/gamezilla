@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
-import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
+import sql from '@platform/sql-shared/sql';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import {
   moveStarDeductions,
   savedStars,
   solveStars,
   twoStarMoveLimit,
-} from '@libs/game-puzzle-shared-ts/puzzle-stars';
-import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+} from '@product/game-puzzle-shared/puzzle-stars';
+import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';
 

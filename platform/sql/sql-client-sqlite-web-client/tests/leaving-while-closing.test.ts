@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createLeaderTransport } from '@pkgs/sql-client-sqlite-web-client-ts/db-host-leader';
-import { createSharedWorkerTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
+import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { fakeOwnerRuntime, installFakeBrowser, settle } from './fake-browser';
 
 test.each(['shared worker', 'leader election'] as const)(

@@ -1,17 +1,17 @@
 // @io-wall-ok network timers
 
-import { AfterFirstScreenIdle } from '@libs/app-root-client-ts/after-first-screen-idle';
+import { assert } from '@platform/assert-shared/singleton';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { AfterFirstScreenIdle } from '@product/app-root-client/after-first-screen-idle';
 import {
   type ColdSpacesIntent,
   ColdSpacesShell,
   type ColdSpacesShellProps,
   deferredModule,
-} from '@libs/app-root-client-ts/cold-spaces-shell';
-import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
-import { AfterReveal, BrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
+} from '@product/app-root-client/cold-spaces-shell';
+import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
+import { renderApplication } from '@product/ui-shell-client/browser-entry';
+import { AfterReveal, BrowserOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
 import type {

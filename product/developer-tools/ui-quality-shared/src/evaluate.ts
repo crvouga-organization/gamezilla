@@ -1,7 +1,7 @@
 import {
   geometryViolations,
   obstructionViolations,
-} from '@pkgs/a11y-shared-ts/geometry-audit';
+} from '@platform/a11y-shared/geometry-audit';
 import {
   evaluateRenderedContrast,
   evaluateSurfaceSeparation,

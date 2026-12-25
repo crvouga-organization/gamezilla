@@ -1,4 +1,4 @@
-import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import { changePuzzleAttemptMutation } from './change-attempt-mutation';
 import { choosePuzzleContinuationMutation } from './choose-attempt-position-mutation';
 import { restartPuzzleAttemptMutation } from './restart-attempt-mutation';

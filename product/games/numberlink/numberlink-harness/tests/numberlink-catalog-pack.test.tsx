@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { packProgressOnDevice } from '@libs/game-puzzle-harness-ts/content-game-reads';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { packProgressOnDevice } from '@product/game-puzzle-harness/content-game-reads';
 import {
   contentDeviceOffline,
   reopenContentDevice,
-} from '@libs/game-puzzle-harness-ts/offline-actions';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+} from '@product/game-puzzle-harness/offline-actions';
+import { titleText } from '@product/game-puzzle-harness/title-text';
 import {
   NUMBERLINK_CATALOG_TARGET,
   openNewPack,

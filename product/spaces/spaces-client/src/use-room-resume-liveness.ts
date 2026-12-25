@@ -1,6 +1,6 @@
-import { useAppLifecycle } from '@pkgs/device-client-ts/solid';
-import { onAppResume } from '@pkgs/device-shared-ts/web-app-lifecycle';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
+import { useAppLifecycle } from '@platform/device-client/solid';
+import { onAppResume } from '@platform/device-shared/web-app-lifecycle';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import { type Accessor, createEffect } from 'solid-js';
 
 export function useRoomResumeLiveness(

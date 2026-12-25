@@ -1,5 +1,5 @@
-import type { PongSide } from '@libs/pong-shared-ts/pong-state';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import type { PongSide } from '@product/pong-shared/pong-state';
 import type { Broken } from './arcade-match';
 import type { PongMoment } from './pong-court';
 import { broken, COURT, NEAR, SIDES } from './pong-court';

@@ -1,15 +1,15 @@
-import { useConfigService } from '@libs/auth-client-ts/config-service-context';
-import { useMyDeviceId } from '@libs/auth-client-ts/use-current-user';
+import { useHttpClient } from '@platform/http-context-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import {
   useFreshAuthToken,
   useGetFreshAuthToken,
-} from '@libs/auth-client-ts/use-fresh-auth-token';
-import { SPACE_ROOM_MODULE_NAME } from '@libs/spaces-shared-ts/space-room-topic';
+} from '@product/auth-client/use-fresh-auth-token';
+import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import {
   apiUrlToRoomAdmissionUrl,
   requestRoomTicket,
-} from '@libs/spaces-shared-ts/space-room-url';
-import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
+} from '@product/spaces-shared/space-room-url';
 import { type Accessor, untrack } from 'solid-js';
 
 export type SpaceRoomAdmission =

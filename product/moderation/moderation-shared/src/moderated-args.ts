@@ -1,7 +1,7 @@
 import {
   type ModeratedTextRule,
   registerModeratedText,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+} from '@platform/sync-engine-shared/define-mutation';
 import * as z from 'zod';
 import type { ContentKind } from './policy';
 

@@ -1,50 +1,50 @@
-import { LINKED_MULTIPLAYER_PARAM } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
-import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-client';
-import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
-import { LINKED_DAILY_PARAM } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
-import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { QuickStartContext } from '@libs/quick-play-client-ts/quick-start-context';
-import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';
-import {
-  SPACE_GAME_PARAM,
-  spaceDetailHref,
-} from '@libs/spaces-client-ts/space-routes';
-import { useSpaceSessionUi } from '@libs/spaces-client-ts/space-session-ui-context';
-import {
-  DefineBackButton,
-  GameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import type {
-  GameScreen,
-  VisitedGameScreen,
-} from '@libs/spaces-client-ts/use-game-screen';
-import {
-  GameScreenProvider,
-  useVisitedGameScreen,
-} from '@libs/spaces-client-ts/use-game-screen';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import { useQuickStartVisit } from '@libs/spaces-client-ts/use-quick-start-visit';
-import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { useShownChoice } from '@pkgs/clock-client-ts/solid';
-import {
-  GameDestination,
-  GameHubDeck,
-  GameSubject,
-} from '@pkgs/game-ui-client-ts/game-subject';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useShownChoice } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   useLocalSearchParams,
   useNavigationState,
   useRouter,
-} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
+import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
+import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
+import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
+import {
+  GameDestination,
+  GameHubDeck,
+  GameSubject,
+} from '@product/game-ui-client/game-subject';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { QuickStartContext } from '@product/quick-play-client/quick-start-context';
+import { SpaceOffer } from '@product/spaces-client/space-offer-context';
+import {
+  SPACE_GAME_PARAM,
+  spaceDetailHref,
+} from '@product/spaces-client/space-routes';
+import { useSpaceSessionUi } from '@product/spaces-client/space-session-ui-context';
+import {
+  DefineBackButton,
+  GameChoicesName,
+} from '@product/spaces-client/spaces-nav-context';
+import type {
+  GameScreen,
+  VisitedGameScreen,
+} from '@product/spaces-client/use-game-screen';
+import {
+  GameScreenProvider,
+  useVisitedGameScreen,
+} from '@product/spaces-client/use-game-screen';
+import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import { useQuickStartVisit } from '@product/spaces-client/use-quick-start-visit';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
 import { LessonBesidePlay, useMyLessonProgress } from './game-classroom-screen';

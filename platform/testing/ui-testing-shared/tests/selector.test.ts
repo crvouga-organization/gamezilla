@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import {
   formatTestId,
   formatTestIdPath,
-} from '@pkgs/ui-testing-root-shared-ts/format';
-import { testIdSelector } from '@pkgs/ui-testing-root-shared-ts/selector';
+} from '@platform/ui-testing-shared/format';
+import { testIdSelector } from '@platform/ui-testing-shared/selector';
 
 describe('testId helpers', () => {
   it('builds a testId selector object', () => {

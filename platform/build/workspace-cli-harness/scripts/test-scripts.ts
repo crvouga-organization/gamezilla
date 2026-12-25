@@ -12,9 +12,10 @@ export const GATE_TEST_SCRIPTS = [
 
 export const POSIX_TEST_SCRIPT = 'test:posix';
 
-const SPEC_RUNNER = 'libs/harness-ts/scripts/test-spec.ts';
+const SPEC_RUNNER =
+  'product/developer-tools/test-world-harness/scripts/test-spec.ts';
 const HARNESS_DIR = 'tests/harness/';
-const HARNESS_PRELOAD = '@libs/harness-ts/preload';
+const HARNESS_PRELOAD = '@product/test-world-harness/preload';
 
 const BANNED_FLAGS: readonly { readonly flag: string; readonly why: string }[] =
   [
@@ -37,8 +38,8 @@ const PULL_REQUEST_SUITE =
   /^tests\/(?:(?:[\w-]+-)?exploratory(?:-[\w-]+)?|regression)\.test\.ts$/;
 
 const NATIVE_RUNNERS = [
-  'libs/tools-harness-ts/scripts/swift-task.ts test',
-  'libs/tools-harness-ts/scripts/xcode-task.ts test',
+  'platform/build/workspace-cli-harness/scripts/swift-task.ts test',
+  'platform/build/workspace-cli-harness/scripts/xcode-task.ts test',
 ] as const;
 const NATIVE_TEST_FILE = /^tests\/.*\.swift$/;
 
@@ -119,7 +120,7 @@ const CONTRACT_PART_SCRIPT = /^test:contract:[0-4]$/;
 function solidWithoutCompilerConfig(script: string, config: string): boolean {
   return (
     /(?:^|\s)bun\s/.test(script) &&
-    script.includes('@pkgs/bun-test-solid-client-ts/') &&
+    script.includes('@platform/bun-test-solid-client/') &&
     /--tsconfig-override(?:=|\s+)(\S+)/.exec(script)?.[1] !== config
   );
 }

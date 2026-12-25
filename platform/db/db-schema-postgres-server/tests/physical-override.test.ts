@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
-import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
-import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
-import { logicalTypeMatch } from '@pkgs/db-schema-root-shared-ts/compatibility';
-import { defineSchema } from '@pkgs/db-schema-root-shared-ts/define-schema';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
+import { postgres } from '@platform/db-schema-postgres-shared/driver';
+import { logicalTypeMatch } from '@platform/db-schema-shared/compatibility';
+import { defineSchema } from '@platform/db-schema-shared/define-schema';
+import { planServer } from '@platform/db-schema-shared/plan-server';
 
 describe('postgres logical type vs physical catalog type', () => {
   test('logical integer matches bigint, not int4', () => {

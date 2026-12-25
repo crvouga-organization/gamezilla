@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { defineSchema } from '@pkgs/db-schema-root-shared-ts/define-schema';
-import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { asSchemaIdent } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
-import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { defineSchema } from '@platform/db-schema-shared/define-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { asSchemaIdent } from '@platform/db-schema-shared/index-fingerprint';
+import { planClient } from '@platform/db-schema-shared/plan-client';
+import { planServer } from '@platform/db-schema-shared/plan-server';
 import { addedColumns, catalog, declared, table } from './planner-fixtures';
 
 describe('planClient — a rename whose source column never existed', () => {

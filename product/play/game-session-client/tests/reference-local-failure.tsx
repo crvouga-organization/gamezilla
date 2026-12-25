@@ -1,28 +1,28 @@
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import type { Logger } from '@platform/logger-shared/logger';
+import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { IdProvider } from '@platform/uuid-client/solid';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
-import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 import { raceGame } from './reference-race-game';

@@ -1,19 +1,19 @@
 import { expect } from 'bun:test';
-import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
-import { joinPuzzleTeam } from '@libs/game-session-harness-ts/catalogue-load';
-import { prepareChosenPuzzleFile } from '@libs/game-session-harness-ts/puzzle-file-setup';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
+import { joinPuzzleTeam } from '@product/game-session-harness/catalogue-load';
+import { prepareChosenPuzzleFile } from '@product/game-session-harness/puzzle-file-setup';
 import {
   followPuzzleImport,
   untilPuzzleImport,
-} from '@libs/game-session-harness-ts/puzzle-import-ui';
-import { openLoaderPlace } from '@libs/game-session-harness-ts/puzzle-loader-places';
+} from '@product/game-session-harness/puzzle-import-ui';
+import { openLoaderPlace } from '@product/game-session-harness/puzzle-loader-places';
 import {
   inspectPuzzleSource,
   readPuzzleSource,
-} from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
+} from '@product/game-session-harness/puzzle-source-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
   '{actor} is on the team for this environment',

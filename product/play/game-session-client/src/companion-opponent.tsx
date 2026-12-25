@@ -1,15 +1,15 @@
 import { t } from '@lingui/core/macro';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTimers } from '@platform/clock-client/solid';
 import {
   type BotDifficulty,
   type GameBotChoices,
   type GameSide,
   gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
+} from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useRandom } from '@platform/uuid-client/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Show, untrack } from 'solid-js';
 import type { AnalysisLine } from './companion-analysis';

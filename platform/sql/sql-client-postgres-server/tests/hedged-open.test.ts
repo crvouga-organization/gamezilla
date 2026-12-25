@@ -2,15 +2,15 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   openPgClient,
   openPgClientWithReadLanes,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+} from '@platform/sql-client-postgres-server/connect';
+import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 
 const dbScope = createPostgresDbScope('public');
 

@@ -1,4 +1,4 @@
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 import type { HarnessClient } from './client';
 import type { HarnessNet } from './net-effect';
 import type { SyncNetwork } from './network';

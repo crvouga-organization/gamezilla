@@ -1,10 +1,10 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { WindowSeparatorFrame } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { WindowSeparatorFrame } from '@platform/ui-devtools-shared/window-layout-geometry';
 import {
   WINDOW_SEPARATOR_KEYSHORTCUTS,
   windowSeparatorKeyCommand,
-} from '@pkgs/ui-devtools-shared-ts/window-layout-keyboard';
-import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-devtools-shared/window-layout-keyboard';
+import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import styles from '../window-manager/window-manager.module.css';

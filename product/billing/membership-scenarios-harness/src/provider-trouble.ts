@@ -1,7 +1,7 @@
 import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
-} from '@libs/harness-ts/billing';
+} from '@product/test-world-harness/billing';
 import type { ProviderHop } from './membership-server';
 import { placeOf } from './provider-record';
 

@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsGameClient } from '@libs/hearts-client-ts/hearts-game-client';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { assertGameSettings } from '@product/game-menu-client/game-settings';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsGameClient } from '@product/hearts-client/hearts-game-client';
 import {
   heartsPreferences,
   heartsSettings,
-} from '@libs/hearts-client-ts/hearts-preferences';
+} from '@product/hearts-client/hearts-preferences';
 import {
   preferenceKv,
   type SavedPreferences,
-} from '@libs/hearts-client-ts/hearts-saved-preferences';
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/hearts-client/hearts-saved-preferences';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { fireEvent } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { flush } from 'solid-js';

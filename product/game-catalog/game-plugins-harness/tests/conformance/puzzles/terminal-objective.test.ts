@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
+import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';
 import { present } from '../../present-value';
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';

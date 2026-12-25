@@ -82,7 +82,8 @@ export const MANDATED_DEPLOYMENTS_PER_DAY = 500;
 
 export const MANDATED_ROLLBACK_SECONDS = 30;
 
-export const BUDGETS_PATH = 'libs/tools-harness-ts/ci-budgets.json';
+export const BUDGETS_PATH =
+  'platform/build/workspace-cli-harness/ci-budgets.json';
 
 const isNumber: Guard<number> = (value): value is number =>
   typeof value === 'number' && Number.isFinite(value);

@@ -1,7 +1,7 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { DriverNode } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { present } from '@platform/assert-shared/present';
+import type { DriverNode } from '@platform/ui-testing-shared/driver';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export type PongPaddle = 'left' | 'right';
 export type PongStage =

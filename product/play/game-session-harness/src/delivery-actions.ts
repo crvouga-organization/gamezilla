@@ -1,12 +1,12 @@
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/game-simulation-shared/simulation-messages';
 import type { NetworkSurface } from './live-network-system';
 import { decode, type RaceState } from './network-race';
 import { simulationDeviceRoom } from './simulation-device-room';

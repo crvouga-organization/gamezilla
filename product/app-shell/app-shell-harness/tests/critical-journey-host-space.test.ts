@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { hostSpace } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type {
   Driver,
   DriverNode,
   DriverWaitOptions,
   WaitState,
   WaitTextCondition,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@platform/ui-testing-shared/driver';
+import { hostSpace } from '@product/app-shell-harness/journey-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const HOST = 'OldMink726';
 

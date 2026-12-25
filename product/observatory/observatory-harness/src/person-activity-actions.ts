@@ -1,5 +1,5 @@
-import { seekGameOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 
 const WAITING_MS = 15_000;
 

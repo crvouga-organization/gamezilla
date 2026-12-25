@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { projectMembershipChange } from '@libs/billing-server-ts/apply-membership-change';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import type {
   SubscriptionChange,
   SubscriptionStatus,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/payments-shared/subscription';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { projectMembershipChange } from '@product/billing-server/apply-membership-change';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import fc from 'fast-check';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111414';

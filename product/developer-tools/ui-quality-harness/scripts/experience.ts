@@ -2,30 +2,30 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { capture } from '@pkgs/experience-coverage-harness-ts/experience-capture';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { capture } from '@product/experience-coverage-harness/experience-capture';
 import {
   compareImages,
   complete,
   history,
   readHistory,
-} from '@pkgs/experience-coverage-harness-ts/experience-evidence';
+} from '@product/experience-coverage-harness/experience-evidence';
 import {
   enumerateStory,
   environments,
   planExperience,
   regressions,
   unverified,
-} from '@pkgs/experience-coverage-harness-ts/experience-plan';
-import { inventory } from '@pkgs/experience-coverage-harness-ts/inventory';
-import { storyCatalog } from '@pkgs/experience-coverage-harness-ts/story-catalog';
+} from '@product/experience-coverage-harness/experience-plan';
+import { inventory } from '@product/experience-coverage-harness/inventory';
+import { storyCatalog } from '@product/experience-coverage-harness/story-catalog';
 import {
   type ScreenReport,
   screenReport,
-} from '@pkgs/experience-harness-ts/screen-report';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+} from '@product/experience-harness/screen-report';
 import { identifyBundle, verifyCapture } from './ci-size';
 
-const root = resolve(import.meta.dir, '../../..');
+const root = resolve(import.meta.dir, '../../../..');
 const string = { type: 'string' } as const;
 const flag = { type: 'boolean' } as const;
 const { values } = parseArgs({
@@ -50,7 +50,7 @@ if (values.help) {
 Build and capture with bun run experience:coverage --policy smoke
 Use a configured identity. Placeholder copy fails the runtime check.
 
-After building Storybook, run bun pkgs/ui-quality-harness-ts/scripts/experience.ts
+After building Storybook, run bun product/developer-tools/ui-quality-harness/scripts/experience.ts
   --list --policy sweep --seed 0    JSON inventory, gaps, profile grid and selected keys
   --story screens-games-chess-board--opening --list    All profiles for one fixture
   --key screens-games-chess-board--opening@320x568-light-iphone --out .cache/repro
@@ -59,8 +59,8 @@ After building Storybook, run bun pkgs/ui-quality-harness-ts/scripts/experience.
   --key KEY --critique              Send a synthetic frame and accessibility context
                                     to the configured UI Quality VLM for two reviews
 
-Register game openings in experience-coverage-harness-ts/src/inventory.ts.
-Keep game and role matrices in ui-quality-shared-ts/src/presets.ts.
+Register game openings in product/developer-tools/experience-coverage-harness/src/inventory.ts.
+Keep game and role matrices in product/developer-tools/ui-quality-shared/src/presets.ts.
 PR and merge smoke sample owners and roles plus fixed regressions. Scheduled sweep
 adds each story and globals at a rotating profile plus every canonical space viewpoint.
 Full adds every canonical case. Use consecutive seeds for complete profile rotation.
@@ -85,7 +85,7 @@ if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 16)
   throw Error('Expected 1 to 16 browser pages');
 const directory = resolve(
   values['storybook-dir'] ??
-    join(root, 'pkgs/ui-root-harness-ts/.cache/storybook')
+    join(root, 'product/developer-tools/storybook-harness/.cache/storybook')
 );
 const out = resolve(values.out ?? join(root, '.cache/experience-coverage'));
 const stories = storyCatalog(

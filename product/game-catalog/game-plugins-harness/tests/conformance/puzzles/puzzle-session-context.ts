@@ -1,6 +1,6 @@
-import { SubmitPuzzleMove } from '@libs/game-puzzle-shared-ts/play-messages';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RoomState } from '@platform/room-shared/types';
+import { SubmitPuzzleMove } from '@product/game-puzzle-shared/play-messages';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { apply, puzzleCase, type send, started } from './puzzle-room';
 
 export const errorOf = (result: ReturnType<typeof send>) =>

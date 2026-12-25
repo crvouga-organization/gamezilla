@@ -2,7 +2,7 @@ import type {
   SpaceGameAction,
   SpacePerson,
   SpaceViewerCan,
-} from '@pkgs/space-ui-client-ts/space-types';
+} from '@product/space-ui-client/space-types';
 
 export const GUEST: SpaceViewerCan = {
   chooseGame: false,

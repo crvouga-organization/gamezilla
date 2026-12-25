@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   MAX_MUTATIONS_BATCH,
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
 
 export type QueryBatchItem = {
   readonly name: string;

@@ -1,11 +1,11 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { plural } from '@lingui/core/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type SpaceFeedItem,
   spaceFeedPeople,
-} from '@libs/spaces-shared-ts/space-feed';
-import { plural } from '@lingui/core/macro';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { SpaceEvent } from '@pkgs/ui-records-client-ts/history';
+} from '@product/spaces-shared/space-feed';
+import type { SpaceEvent } from '@product/ui-records-client/history';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useSpacePeople } from './use-space-people';

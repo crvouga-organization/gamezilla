@@ -1,5 +1,5 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import { defaultMarkdownParser, schema } from 'prosemirror-markdown';
 import { DOMSerializer } from 'prosemirror-model';
 import { createEffect } from 'solid-js';

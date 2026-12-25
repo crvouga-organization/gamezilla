@@ -6,8 +6,8 @@ import {
   expectTypeOf,
   it,
 } from 'bun:test';
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { JoinDot, Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import { Assert } from '@platform/assert-shared/assert';
+import type { JoinDot, Keyword } from '@platform/keyword-shared/keyword';
 import {
   asKeyword,
   CLOJURE_NAMESPACED_KEYWORD_REGEX,
@@ -17,7 +17,7 @@ import {
   KEYWORD_NAMESPACE_MAX_SEGMENTS,
   KEYWORD_SEGMENT_MAX_LENGTH,
   KEYWORD_SEGMENT_MIN_LENGTH,
-} from '@pkgs/keyword-shared-ts/keyword';
+} from '@platform/keyword-shared/keyword';
 
 const testCrashHandler = { dispose: (): void => undefined };
 beforeAll(() => {

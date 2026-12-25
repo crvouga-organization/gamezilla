@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-
+import { present } from '@platform/assert-shared/present';
 import {
   configsEqual,
   DEFAULT_AVATAR_STYLE,
   parseAvatarConfig,
   serializeAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/profile-shared/avatar-config';
 
 describe('avatar config spec values', () => {
   test('pins the default DiceBear style', () => {

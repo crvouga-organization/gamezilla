@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { AttributeState } from '@pkgs/attribute-shared-ts/attribute';
+import { assert } from '@platform/assert-shared/singleton';
+import type { AttributeState } from '@platform/attribute-shared/attribute';
 import type { DistanceFormula, RadiusOptions } from './types';
 
 export type NumericTermWire = {

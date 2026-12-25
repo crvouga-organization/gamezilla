@@ -1,52 +1,52 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import {
+  matchmakingMatched,
+  matchmakingOwners,
+  matchmakingRequests,
+  matchmakingWaiting,
+} from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
   OPPONENT_TIME_CONTROL_KEY,
-} from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
-import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-search-shared/search-config';
+import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   EVERYONE_LEFT,
   MATCH_AWAY_CLAIM_MS,
   MATCH_PRESENCE_KEY,
   type MatchPresence,
   STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
-import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
+} from '@product/game-matchmaking-shared/match-presence';
+import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
 import {
   STAND_IN_PLAY_MS,
   TURN_GRACE_MS,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   claimWinMutation,
   takeSeatBackMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
-import { pairScore } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
-import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
-import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+} from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { pairScore } from '@product/game-matchmaking-shared/rate-finished-game';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  matchmakingMatched,
-  matchmakingOwners,
-  matchmakingRequests,
-  matchmakingWaiting,
-} from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';

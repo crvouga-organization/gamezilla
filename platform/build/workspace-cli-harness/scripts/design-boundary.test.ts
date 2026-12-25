@@ -7,7 +7,7 @@ import {
   viewTransitionApiViolations,
 } from './design-boundary';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = join(import.meta.dir, '../../../..');
 
 function trackedFiles(): string[] {
   return Bun.spawnSync(
@@ -37,12 +37,12 @@ describe('the design system owns every aesthetic', () => {
   });
 
   test.each([
-    'libs/product-brand-shared-ts/src/synthetic-identity.ts',
-    'pkgs/chess-board-root-harness-ts/src/options-model.ts',
-    'pkgs/ui-root-harness-ts/storybook/account-face.ts',
-    'pkgs/sync-engine-harness-ts/scripts/fault-evidence.ts',
-    'libs/release-gate-harness-ts/scripts/proof-bundle.ts',
-    'pkgs/ui-testing-solid-dom-shared-ts/src/serialize-dom-html.ts',
+    'product/brand/product-brand-shared/src/synthetic-identity.ts',
+    'product/games/chess/chess-board-harness/src/options-model.ts',
+    'product/developer-tools/storybook-harness/storybook/account-face.ts',
+    'platform/sync-engine/sync-engine-harness/scripts/fault-evidence.ts',
+    'product/developer-tools/release-gate-harness/scripts/proof-bundle.ts',
+    'platform/testing/ui-testing-solid-dom-shared/src/serialize-dom-html.ts',
   ])('reporting or fixture code at %s cannot choose its own colors', (path) => {
     expect(
       boundaryViolations([{ path, text: "const bg='#0000ff'" }])
@@ -77,7 +77,7 @@ describe('what the guard refuses', () => {
     ).toHaveLength(1);
     expect(
       hits(
-        'apps/product-client-ts/index.html',
+        'apps/client/index.html',
         'matchMedia("(prefers-color-scheme: light)")'
       )
     ).toHaveLength(1);
@@ -103,7 +103,7 @@ describe('what the guard refuses', () => {
       )
     ).toEqual([]);
     expect(
-      hits('pkgs/ui-root-client-ts/src/a.css', 'a { color: #ff0000; }')
+      hits('platform/ui/ui-client/src/a.css', 'a { color: #ff0000; }')
     ).toEqual([]);
   });
 
@@ -136,7 +136,7 @@ describe('view-transition ownership', () => {
     expect(
       viewTransitionApiViolations([
         {
-          path: 'pkgs/ui-root-client-ts/src/view-transition.ts',
+          path: 'platform/ui/ui-client/src/view-transition.ts',
           text: 'doc.startViewTransition(() => {});',
         },
       ])

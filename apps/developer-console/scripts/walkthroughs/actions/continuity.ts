@@ -1,18 +1,18 @@
+import { expect } from '@playwright/test';
 import {
   playGameSessionE4,
   resignGameSession,
   startReadyGame,
-} from '@libs/runtime-harness-ts/game-session-journey';
-import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
-import { tapFindOpponent } from '@libs/runtime-harness-ts/multiplayer-journey';
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+} from '@product/app-shell-harness/game-session-journey';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
+import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
   Player,
-} from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
-import { expect } from '@playwright/test';
+} from '@product/walkthrough-harness/director';
 import { opening } from './matches';
 import { accounts } from './people';
 import { join, presence, queue } from './play';

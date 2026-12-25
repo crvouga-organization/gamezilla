@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 
 test('the least recently used entry is evicted first and reported', () => {
   const evicted: string[] = [];

@@ -1,6 +1,6 @@
-import type { MutationTraceIndex } from '@pkgs/observability-root-shared-ts/mutation-trace-index';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { MutationTraceIndex } from '@platform/observability-shared/mutation-trace-index';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 
 const MAX_TRACE_IDS = 16;
 

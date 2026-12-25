@@ -3,21 +3,21 @@
 import { describe, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import type { Obligation } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-import type { Overlap } from '@pkgs/dmn-shared-ts/analyze';
-import { gaps, overlaps } from '@pkgs/dmn-shared-ts/analyze';
-import { generateCases } from '@pkgs/dmn-shared-ts/cases';
+import { recordEvidence } from '@platform/conformance-server/evidence-store';
+import type { Obligation } from '@platform/conformance-shared/evidence';
+import { sha256 } from '@platform/conformance-shared/evidence';
+import type { Overlap } from '@platform/dmn-shared/analyze';
+import { gaps, overlaps } from '@platform/dmn-shared/analyze';
+import { generateCases } from '@platform/dmn-shared/cases';
 import {
   bindingProblems,
   compareLayer,
   formatMismatches,
-} from '@pkgs/dmn-shared-ts/compare';
-import type { DmnDecision, DmnDefinitions } from '@pkgs/dmn-shared-ts/model';
-import { findDecision, parseDmn } from '@pkgs/dmn-shared-ts/model';
-import type { DecisionBinding } from '@pkgs/dmn-shared-ts/registry';
-import { decisionBinding } from '@pkgs/dmn-shared-ts/registry';
+} from '@platform/dmn-shared/compare';
+import type { DmnDecision, DmnDefinitions } from '@platform/dmn-shared/model';
+import { findDecision, parseDmn } from '@platform/dmn-shared/model';
+import type { DecisionBinding } from '@platform/dmn-shared/registry';
+import { decisionBinding } from '@platform/dmn-shared/registry';
 
 export type RunDecisionSpecOptions = {
   readonly packageName: string;

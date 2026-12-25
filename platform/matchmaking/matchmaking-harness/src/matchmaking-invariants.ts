@@ -1,5 +1,5 @@
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import { unmatchedGroup } from './matchmaking-judge';
 import type { MatchmakingRule } from './matchmaking-ledger';
 import { waitsOf } from './matchmaking-ledger';
@@ -12,7 +12,7 @@ type Declared = Pick<
   'id' | 'contract' | 'severity' | 'basis' | 'scope' | 'evidence'
 >;
 
-const SPECS = 'specs/matchmaking';
+const SPECS = 'platform/matchmaking/specs';
 
 const STEP = {
   timing: 'step',

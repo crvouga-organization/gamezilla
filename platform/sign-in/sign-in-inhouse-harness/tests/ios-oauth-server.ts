@@ -1,9 +1,10 @@
 // @io-wall-ok network clock
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { googleEndpointsFor } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';

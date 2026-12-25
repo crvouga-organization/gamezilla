@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
-import { acceptFriendRequestMutation } from '@libs/friends-shared-ts/accept-friend-request-mutation';
-import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
-import { cancelFriendRequestMutation } from '@libs/friends-shared-ts/cancel-friend-request-mutation';
-import { declineFriendRequestMutation } from '@libs/friends-shared-ts/decline-friend-request-mutation';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { cancelFriendRequestMutation } from '@product/friends-shared/cancel-friend-request-mutation';
+import { declineFriendRequestMutation } from '@product/friends-shared/decline-friend-request-mutation';
 import {
   FRIENDS_ALREADY_FRIENDS,
   FRIENDS_BLOCKED,
@@ -12,18 +14,16 @@ import {
   FRIENDS_REQUEST_EXISTS,
   FRIENDS_REQUESTS_DISABLED,
   FRIENDS_SELF,
-} from '@libs/friends-shared-ts/friends-mutation-codes';
+} from '@product/friends-shared/friends-mutation-codes';
 import {
   BlockChanged,
   FriendRequestAccepted,
   FriendRequestClosed,
   FriendRequestSent,
-} from '@libs/friends-shared-ts/friends-outbox-messages';
-import { removeFriendMutation } from '@libs/friends-shared-ts/remove-friend-mutation';
-import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
-import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/friends-shared/friends-outbox-messages';
+import { removeFriendMutation } from '@product/friends-shared/remove-friend-mutation';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
 import {
   ALICE,
   BOB,

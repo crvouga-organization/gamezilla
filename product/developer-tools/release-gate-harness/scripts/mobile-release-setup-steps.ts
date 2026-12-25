@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import {
   appleClient,
   configureIdentifier,

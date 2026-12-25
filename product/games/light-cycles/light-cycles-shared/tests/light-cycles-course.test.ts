@@ -1,32 +1,32 @@
 import { expect, test } from 'bun:test';
-import { resolveMovement } from '@libs/light-cycles-shared-ts/light-cycles-collision';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { present } from '@platform/assert-shared/present';
+import { resolveMovement } from '@product/light-cycles-shared/light-cycles-collision';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   courseLayout,
   gateExit,
-} from '@libs/light-cycles-shared-ts/light-cycles-course';
+} from '@product/light-cycles-shared/light-cycles-course';
 import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
-import { stepCell } from '@libs/light-cycles-shared-ts/light-cycles-heading';
+} from '@product/light-cycles-shared/light-cycles-game';
+import { stepCell } from '@product/light-cycles-shared/light-cycles-heading';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 import {
   finishLightCyclesRound,
   retireLightCyclesRider,
   startNextLightCyclesRound,
-} from '@libs/light-cycles-shared-ts/light-cycles-round';
+} from '@product/light-cycles-shared/light-cycles-round';
 import {
   createSpaceSearch,
   openCellIndex,
-} from '@libs/light-cycles-shared-ts/light-cycles-space';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/light-cycles-shared/light-cycles-space';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 
 const config = lightCyclesConfig();
 const step = createLightCyclesStep(config);

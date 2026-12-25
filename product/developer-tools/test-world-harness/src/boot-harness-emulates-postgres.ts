@@ -1,15 +1,15 @@
 // @io-wall-ok process
 import { join } from 'node:path';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
-import { ensureHarnessEmulatesPostgresSeedBuffer } from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import { ensureHarnessEmulatesPostgresSeedBuffer } from '@platform/sql-client-harness/boot-harness-emulates-postgres';
 import type { HarnessComposition } from './composition';
 import { compositionMigratePostgres } from './migrate-composition';
 import { harnessPostgresSeedFingerprintSource } from './postgres-seed-fingerprint';
 import { withSeedRebuildLock } from './seed-rebuild-lock';
 
-const REPO_ROOT = join(__dirname, '../../..');
+const REPO_ROOT = join(__dirname, '../../../..');
 
 function cacheDir(): string {
   return join(process.cwd(), '.cache');

@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
 import { Chess } from 'chess.js';
 
 const CASTLES =

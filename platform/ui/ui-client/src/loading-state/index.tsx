@@ -1,7 +1,7 @@
 // @io-wall-ok build
-import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { hotAssert } from '@platform/assert-shared/hot-asserts';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { onSettled, Show } from 'solid-js';
 import type { SpinnerProps } from '../spinner/index';

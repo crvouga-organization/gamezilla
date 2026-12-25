@@ -1,16 +1,13 @@
-import type { TestLocalSql } from '@libs/app-root-shared-ts/test-local-sql';
-import { TEST_LOCAL_SQL_GLOBAL } from '@libs/app-root-shared-ts/test-local-sql';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type {
-  RunResult,
-  SqlTx,
-} from '@pkgs/sql-client-root-shared-ts/interface';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import type { RunResult, SqlTx } from '@platform/sql-client-shared/interface';
 import type {
   ExecuteSqlStatements,
   SqlStatementOutput,
-} from '@pkgs/sql-client-root-shared-ts/statements';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
+} from '@platform/sql-client-shared/statements';
+import type { Sql } from '@platform/sql-shared/sql';
+import { waitUntil } from '@platform/ui-testing-shared/wait';
+import type { TestLocalSql } from '@product/app-root-shared/test-local-sql';
+import { TEST_LOCAL_SQL_GLOBAL } from '@product/app-root-shared/test-local-sql';
 
 type Evaluate = { evaluate(script: string): Promise<unknown> };
 

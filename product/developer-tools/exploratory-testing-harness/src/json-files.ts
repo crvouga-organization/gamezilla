@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
 
 export function readJsonFile(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));

@@ -1,15 +1,15 @@
 import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import type { BoardMove } from '@product/quoridor-board-client/position';
+import {
   decodeQuoridor,
   playQuoridor,
   type Quoridor,
   quoridorCellName,
-} from '@libs/quoridor-shared-ts/quoridor';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
-import type { BoardMove } from '@pkgs/quoridor-board-client-ts/position';
+} from '@product/quoridor-shared/quoridor';
 import {
   type Accessor,
   createMemo,

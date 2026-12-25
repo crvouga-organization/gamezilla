@@ -1,11 +1,11 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import { classify } from '@pkgs/sync-engine-shared-ts/classify';
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
-import { topicsFromWriteCapture } from '@pkgs/sync-engine-shared-ts/topic-map';
-import type { WriteCaptureBag } from '@pkgs/sync-engine-shared-ts/write-capture';
-import { createWriteCaptureBag } from '@pkgs/sync-engine-shared-ts/write-capture';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import { classify } from '@platform/sync-engine-shared/classify';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
+import type { WriteCaptureBag } from '@platform/sync-engine-shared/write-capture';
+import { createWriteCaptureBag } from '@platform/sync-engine-shared/write-capture';
 import type { ProductHarness } from './harness';
 
 type CaptureScope = { readonly wrap: (db: SqlClient) => SqlClient };

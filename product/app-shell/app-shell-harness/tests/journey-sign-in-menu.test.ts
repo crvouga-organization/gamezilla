@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { confirmSignedIn } from '@libs/runtime-harness-ts/journey-gestures';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+import { confirmSignedIn } from '@product/app-shell-harness/journey-gestures';
+import { Handles } from '@product/test-ids-shared/handles';
 
 type MenuState = {
   menu: boolean;

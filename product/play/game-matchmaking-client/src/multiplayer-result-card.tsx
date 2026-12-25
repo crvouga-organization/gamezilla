@@ -2,7 +2,7 @@ import {
   type Competitor,
   type MatchVerdict,
   Outcome,
-} from '@pkgs/game-ui-client-ts/game-result/completion';
+} from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

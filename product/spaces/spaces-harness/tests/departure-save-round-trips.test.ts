@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
-import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
-import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
+import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 
 const NOW = Date.parse('2026-12-17T00:00:00.000Z');
 const SPACE = 'f724f291-a735-477a-b014-e07c4d070f8c';

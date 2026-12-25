@@ -1,7 +1,7 @@
-import { readPrivacyStatus } from '@libs/account-privacy-shared-ts/privacy-status';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { readPrivacyStatus } from '@product/account-privacy-shared/privacy-status';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export function exportCategories(s: ProductHarness): string[] {
   return s.harness.composition.app.accountPrivacy.map(

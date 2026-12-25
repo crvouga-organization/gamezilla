@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
-import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import { present } from '@platform/assert-shared/present';
+import type { Tampering } from '@platform/browser-model-harness/browser';
+import type { BrowserKind } from '@platform/browser-model-harness/browser-kinds';
 import { answersOf } from '../src/contract';
 import { CONTRACT_CASES } from '../src/contract-cases';
 import {

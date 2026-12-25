@@ -1,6 +1,6 @@
-import '@apps/product-api-ts/worker';
-import { runHttpInvocation } from '@pkgs/http-client-shared-ts/run-http-invocation';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
+import '@apps/api/worker';
+import { runHttpInvocation } from '@platform/http-client-shared/run-http-invocation';
+import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 
 const http = createScopedHttpClient({
   fetch: async (input) => new Response(String(input)),

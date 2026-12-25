@@ -5,11 +5,11 @@ import {
   prepareChosenRecoveryPuzzle,
   republishChosenRecoveryPuzzle,
   withdrawChosenRecoveryPuzzle,
-} from '@libs/game-puzzle-harness-ts/publication-recovery-actions';
+} from '@product/game-puzzle-harness/publication-recovery-actions';
 import {
   publicationRefusalVisible,
   publicationWaitingVisible,
-} from '@libs/game-puzzle-harness-ts/publication-recovery-screen-observations';
+} from '@product/game-puzzle-harness/publication-recovery-screen-observations';
 import { Given, Then } from './world';
 
 Given(

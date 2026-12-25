@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { readGameSessionIdentity } from '@libs/game-session-harness-ts/game-session-identity';
-import { readGameSessionName } from '@libs/game-session-harness-ts/game-session-names';
-import { readGameSessionInvitation } from '@libs/game-session-harness-ts/game-session-reads';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { readGameSessionIdentity } from '@product/game-session-harness/game-session-identity';
+import { readGameSessionName } from '@product/game-session-harness/game-session-names';
+import { readGameSessionInvitation } from '@product/game-session-harness/game-session-reads';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryGame } from '../game-suite';
 

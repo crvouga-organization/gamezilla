@@ -1,4 +1,4 @@
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@platform/os-server/tool-form';
 import { report } from '../tool-reports';
 
 function feedback(data: FormData) {
@@ -7,7 +7,7 @@ function feedback(data: FormData) {
     throw new SetupError('Check the report ID.');
   return [
     'bun',
-    'pkgs/feedback-server-ts/scripts/reports.ts',
+    'product/feedback/feedback-server/scripts/reports.ts',
     ...(id ? ['--inspect', id] : ['--list']),
   ];
 }

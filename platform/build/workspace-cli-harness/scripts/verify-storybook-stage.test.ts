@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { jsonField, jsonRecordField, jsonString } from './json-fields';
 import {
   STORYBOOK_GENERAL_PARTS,
@@ -15,9 +15,9 @@ import {
   requiredTasks,
 } from './verify-stage-cache';
 
-const OWNER = '@pkgs/ui-root-harness-ts';
+const OWNER = '@product/storybook-harness';
 const UI_HARNESS = new URL(
-  '../../../pkgs/ui-root-harness-ts/',
+  '../../../../product/developer-tools/storybook-harness/',
   import.meta.url
 );
 const JOURNEYS = "'storybook integration: quoridor overhaul (classic|hill) '";
@@ -43,7 +43,7 @@ function storybookTasks(
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'pkgs/ui-root-harness-ts',
+    directory: 'product/developer-tools/storybook-harness',
     seconds: 1,
     durationSource: 'fallback',
     dependencies: stringsIn(

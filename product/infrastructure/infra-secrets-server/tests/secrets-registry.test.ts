@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { FOUNDATION_SECRETS } from '@libs/infra-shared-ts/foundation-secrets';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
+import { SECRETS } from '@product/infra-secrets-server/registry';
+import { FOUNDATION_SECRETS } from '@product/infra-shared/foundation-secrets';
 
 const byName = new Map(SECRETS.map((s) => [s.name, s]));
 

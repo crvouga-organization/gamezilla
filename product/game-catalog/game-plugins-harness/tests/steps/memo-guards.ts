@@ -1,13 +1,13 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { GameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
-import {
-  type GameSession,
-  gameSessionSchema,
-} from '@libs/game-session-shared-ts/game-session-state';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { GameSessionProbe } from '@product/game-session-harness/game-session-probe';
+import {
+  type GameSession,
+  gameSessionSchema,
+} from '@product/game-session-shared/game-session-state';
 
 export type Guard<T> = (value: unknown) => value is T;
 

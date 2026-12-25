@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
 import {
   ensureDeliveries,
   hasMissingDeliveries,
-} from '@pkgs/outbox-shared-ts/ensure-deliveries';
+} from '@platform/outbox-shared/ensure-deliveries';
 import { openDueWork, Ping } from './due-work-fixture';
 
 test('a retry and a deferred event become due at their own availability time', async () => {

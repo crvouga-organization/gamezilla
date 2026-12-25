@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { ClosureWorld } from '@pkgs/conformance-shared-ts/closure';
-import { closureProblems } from '@pkgs/conformance-shared-ts/closure';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import type { ClosureWorld } from '@platform/conformance-shared/closure';
+import { closureProblems } from '@platform/conformance-shared/closure';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import type { WorldShape } from './fixtures/world';
 import { closedWorld } from './fixtures/world';

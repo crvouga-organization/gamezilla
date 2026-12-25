@@ -1,31 +1,31 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
-import { traceSampleRatioForEnv } from '@apps/product-api-ts/telemetry-config';
-import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
-import {
-  PLANETSCALE_TIERS,
-  PROVIDER_PRICING,
-} from '@libs/infra-cost-shared-ts/infra-cost-model';
-import {
-  MEASURED_COST_LIMITS,
-  PRODUCTION_DATABASE_TIER,
-} from '@libs/infra-cost-shared-ts/infra-cost-usage';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { GLOBAL } from '@libs/infra-shared-ts/global';
-import type { Block } from '@libs/infra-shared-ts/hcl-ast';
-import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
-import { parseConfig } from '@libs/infra-shared-ts/hcl-parse';
-import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
-import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
+import { traceSampleRatioForEnv } from '@apps/api/telemetry-config';
+import { present } from '@platform/assert-shared/present';
 import {
   readWorkspaces,
   workspaceFiles,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { MAX_DATABASE_BYTES } from '@pkgs/observability-cli-shared-ts/db-physical-hygiene';
+} from '@platform/fs-server/workspaces';
+import { MAX_DATABASE_BYTES } from '@platform/observability-cli-shared/db-physical-hygiene';
+import { readDeploymentProtection } from '@product/app-root-shared/env';
+import {
+  PLANETSCALE_TIERS,
+  PROVIDER_PRICING,
+} from '@product/infra-cost-shared/infra-cost-model';
+import {
+  MEASURED_COST_LIMITS,
+  PRODUCTION_DATABASE_TIER,
+} from '@product/infra-cost-shared/infra-cost-usage';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import { GLOBAL } from '@product/infra-shared/global';
+import type { Block } from '@product/infra-shared/hcl-ast';
+import { evaluate } from '@product/infra-shared/hcl-eval';
+import { parseConfig } from '@product/infra-shared/hcl-parse';
+import { sourceFiles } from '@product/infra-shared/infra-source';
+import { renderWranglerConfig } from '@product/infra-shared/wrangler';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { Glob } from 'bun';
 import { isJsonRecord } from '../scripts/json-shape';
 import {
@@ -34,7 +34,7 @@ import {
 } from '../src/retained-assets';
 
 const REPO = new URL('../../../', import.meta.url).pathname;
-const TOFU = join(REPO, 'libs/infra-shared-ts/tofu/');
+const TOFU = join(REPO, 'product/infrastructure/infra-shared/tofu/');
 const text = (path: string) => Bun.file(path).text();
 const production = present(ENV_FILES['prd'], 'production environment');
 
@@ -77,7 +77,7 @@ const UNBILLED_SETTINGS = new Set([
 
 async function productionConfig() {
   const committed: unknown = Bun.TOML.parse(
-    await text(join(REPO, 'apps/product-ts/wrangler.toml'))
+    await text(join(REPO, 'apps/stack/wrangler.toml'))
   );
   if (!isJsonRecord(committed)) throw new Error('wrangler.toml is not a table');
   return renderWranglerConfig(committed, production, { hyperdriveId: 'id' });
@@ -214,8 +214,8 @@ test('only archived releases and the telemetry archive expire, releases never wh
 test('nothing inside a Durable Object holds it awake on an interval', async () => {
   const timers: string[] = [];
   for (const directory of [
-    'apps/product-api-ts/src/',
-    'pkgs/pubsub-websocket-server-ts/src/',
+    'apps/api/src/',
+    'platform/pubsub/pubsub-websocket-server/src/',
   ])
     for await (const file of new Glob('**/*.ts').scan(REPO + directory))
       if (/\bsetInterval\s*\(/.test(await text(REPO + directory + file)))
@@ -230,8 +230,7 @@ test('only the scheduled round answers with the status its CPU is measured by', 
   );
   const workspaces = readWorkspaces(REPO).filter(
     (workspace) =>
-      workspaceTier(workspace) !== 'apps' ||
-      workspace.path === 'apps/product-api-ts'
+      workspaceTier(workspace) !== 'apps' || workspace.path === 'apps/api'
   );
   const files = workspaceFiles(workspaces, '**/src/**/*.ts');
   expect(files.length).toBeGreaterThan(1_000);

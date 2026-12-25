@@ -2,15 +2,15 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
+import { readEvidence } from '@platform/conformance-server/evidence-store';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { runFeature } from '@platform/gherkin-server/bun-test';
+import type { ScenarioContext } from '@platform/gherkin-shared/registry';
 import {
   defineScenarioVariants,
   setWorld,
   stepsFor,
-} from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/gherkin-shared/registry';
 
 type World = { readonly variant: string; readonly testId: string };
 

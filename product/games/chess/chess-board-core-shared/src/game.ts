@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { castlingFromRookInput } from '@pkgs/chess-rules-shared-ts/moves';
+import { assert } from '@platform/assert-shared/singleton';
+import { castlingFromRookInput } from '@product/chess-rules-shared/moves';
 import { Chess, type Move as ChessJsMove, validateFen } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
 import type { Destination } from './destinations';

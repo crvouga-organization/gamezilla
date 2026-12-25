@@ -1,24 +1,24 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
-import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import type { UsernameValidationError } from '@libs/profile-shared-ts/username';
-import { validateUsername } from '@libs/profile-shared-ts/username';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/moderation-shared/policy';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import type { UsernameValidationError } from '@product/profile-shared/username';
+import { validateUsername } from '@product/profile-shared/username';
 import fc from 'fast-check';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);

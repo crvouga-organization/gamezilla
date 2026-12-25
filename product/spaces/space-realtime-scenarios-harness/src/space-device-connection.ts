@@ -1,7 +1,7 @@
-import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
-import { ROOM_WIRE_KIND } from '@pkgs/room-root-shared-ts/wire';
+import type { Clock } from '@platform/clock-shared/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import { ROOM_WIRE_KIND } from '@platform/room-shared/wire';
 
 export type DeviceConnections = {
   readonly watched: (

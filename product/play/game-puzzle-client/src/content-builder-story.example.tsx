@@ -1,5 +1,5 @@
-import { ContentAuthorScreenView } from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
-import { StoryDraftHistory } from '@libs/puzzle-workspace-client-ts/content-story.example';
+import { ContentAuthorScreenView } from '@product/puzzle-workspace-client/content-author-screen-view';
+import { StoryDraftHistory } from '@product/puzzle-workspace-client/content-story.example';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 

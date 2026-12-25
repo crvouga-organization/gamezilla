@@ -1,11 +1,11 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
-import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RunResult } from '@platform/sql-client-shared/interface';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import type { Sql } from '@platform/sql-shared/sql';
 import type { QueryRow } from './v2';
 
 const PREDICTED_SLOT = Symbol.for(
-  '@pkgs/sync-engine-shared-ts/predicted-write-slot'
+  '@platform/sync-engine-shared/predicted-write-slot'
 );
 
 export class LocalWriteReplay extends Error {

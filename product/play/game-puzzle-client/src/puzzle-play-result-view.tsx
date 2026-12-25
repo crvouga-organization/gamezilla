@@ -1,14 +1,14 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
-import { PuzzleReview } from '@pkgs/game-companion-client-ts/puzzle-tasks';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Status,
   Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import { PuzzleScore } from '@product/game-board-ui-client/composition';
+import { PuzzleReview } from '@product/game-companion-client/puzzle-tasks';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';

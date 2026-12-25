@@ -1,8 +1,8 @@
+import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
 import type { GameReplayMove } from './game-replay-screen-view';
 import { replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';

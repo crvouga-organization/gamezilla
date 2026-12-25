@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { simulationInputPolicy } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import { simulationInputPolicy } from '@platform/turn-game-shared/game-simulation';
 import { SimulationCommandOutbox } from './simulation-command-outbox';
 import {
   networkInputLead,

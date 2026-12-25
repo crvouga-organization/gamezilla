@@ -1,18 +1,18 @@
 import { expect } from 'bun:test';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
 import {
   joinGameSessions,
   playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/game-session-harness/game-session-lineup';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { present } from './present-value';
 import { acceptAndStart, openTournament } from './tournament-ui';
 

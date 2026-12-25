@@ -5,7 +5,7 @@ import {
   setPendingSignupUsername,
   sharePendingSignupUsername,
   takePendingSignupUsername,
-} from '@libs/auth-shared-ts/pending-signup-username';
+} from '@product/auth-shared/pending-signup-username';
 
 describe('pendingSignupUsername', () => {
   const owner = {};

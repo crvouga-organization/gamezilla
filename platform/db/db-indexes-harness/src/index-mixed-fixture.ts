@@ -1,8 +1,8 @@
-import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import { ownedIndexName } from '@platform/db-indexes-shared/naming';
 import type {
   IndexDefinition,
   IndexInfo,
-} from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-shared/types';
 import { HARNESS_STATS_EPOCH } from './db';
 import type { SafetyFixture } from './index-safety-fixtures';
 import {

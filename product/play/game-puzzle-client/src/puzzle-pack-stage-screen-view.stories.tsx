@@ -1,5 +1,5 @@
-import { StoryCountingPlayer } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { StoryCountingPlayer } from '@product/puzzle-workspace-client/content-story.example';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

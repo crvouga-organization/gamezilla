@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { copiedMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-game-record';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import { copiedMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-game-record';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { Chess } from 'chess.js';
 import { openConformanceHarness } from './conformance-world';
 import { openReplay } from './open-replay';

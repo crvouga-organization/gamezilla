@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { chessPuzzleLastMove } from '@libs/chess-puzzle-shared-ts/last-move';
+import { chessPuzzleLastMove } from '@product/chess-puzzle-shared/last-move';
 
 // regression: puzzle-last-move-unmarked
 test("the line's last action marks its from and to squares", () => {

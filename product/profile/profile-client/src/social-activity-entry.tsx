@@ -1,18 +1,17 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Destination,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import {
   puzzleTitleText,
   spaceTitleText,
   usernameText,
-} from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
-import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Destination,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
+import type { ActivityFeedItem } from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
 import type { ActivityCluster } from './social-activity-timeline';

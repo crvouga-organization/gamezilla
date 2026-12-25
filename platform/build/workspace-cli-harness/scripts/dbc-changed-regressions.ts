@@ -45,7 +45,7 @@ export function dbcChangedRegressionErrors(input: {
   for (const path of input.changedPaths) {
     if (
       !isProdSrcPath(path) ||
-      path.startsWith('pkgs/assert-root-shared-ts/')
+      path.startsWith('platform/std/assert-shared/')
     ) {
       continue;
     }

@@ -1,7 +1,4 @@
-import type {
-  ColorTone,
-  IconSizeToken,
-} from '@pkgs/ui-root-shared-ts/token-names';
+import type { ColorTone, IconSizeToken } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';

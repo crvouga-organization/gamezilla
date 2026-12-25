@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { openConformanceHarness as openHarness } from './conformance-world';
 import { present } from './present-value';
 

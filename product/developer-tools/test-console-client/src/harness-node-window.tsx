@@ -1,13 +1,13 @@
 import {
   coerceDebuggerView,
   viewsForKind,
-} from '@pkgs/harness-console-shared-ts/debugger-views';
-import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
-import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { Investigations } from '@pkgs/ui-devtools-client-ts/inspector';
-import { TaskScope } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/test-console-shared/debugger-views';
+import type { HarnessPanelRef } from '@platform/test-console-shared/harness-windows';
+import type { ProductHarnessSession } from '@platform/test-console-shared/ports';
+import { Investigations } from '@platform/ui-devtools-client/inspector';
+import { TaskScope } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Match, Show, Switch } from 'solid-js';
 import type {

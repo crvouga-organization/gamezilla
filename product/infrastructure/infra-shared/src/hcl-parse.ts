@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import { type Frame, runFrames } from './explicit-frames';
 import type { Accessor, Block, Body, Expr } from './hcl-ast';
 import type { TemplatePart, Token } from './hcl-lex';

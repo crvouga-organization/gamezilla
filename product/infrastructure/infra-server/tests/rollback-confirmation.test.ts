@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import {
   DEFAULT_CANARY_POLICY,
   versionOverride,
-} from '@libs/infra-server-ts/canary';
-import { sha256 } from '@libs/infra-server-ts/cloudflare-wire';
-import { promote } from '@libs/infra-server-ts/promote';
+} from '@product/infra-server/canary';
+import { sha256 } from '@product/infra-server/cloudflare-wire';
+import { promote } from '@product/infra-server/promote';
 import {
   type CloudflareCall,
   healthy,
   rollback,
-} from '@libs/infra-server-ts/rollback';
+} from '@product/infra-server/rollback';
 import {
   deployed,
   NEW_VERSION,

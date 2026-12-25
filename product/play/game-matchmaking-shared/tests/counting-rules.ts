@@ -1,4 +1,4 @@
-import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRules } from '@platform/turn-game-shared/game-rules';
 
 export function countingRules(id: string): GameRules {
   const position = (count: number) => `${id}:${count}`;

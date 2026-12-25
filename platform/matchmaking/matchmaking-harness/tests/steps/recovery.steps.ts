@@ -1,23 +1,23 @@
 import { expect } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import {
   deviceConnected,
   deviceView,
-} from '@pkgs/matchmaking-root-harness-ts/devices';
+} from '@platform/matchmaking-harness/devices';
 import {
   changeRange,
   connection,
   pairUp,
   setAvailable,
   stop,
-} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+} from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   lastBegin,
   lastOffline,
   participantIds,
   privateStatus,
-} from '@pkgs/matchmaking-root-harness-ts/observations';
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
+} from '@platform/matchmaking-harness/observations';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
 import { waitsForMatch } from './matchmaking.steps';
 import type { MatchmakingSteps } from './world';
 import { Given, repeatFirst, Then, When } from './world';

@@ -1,1 +1,1 @@
-export const TAILWIND_CSS_SPECIFIER = '@pkgs/tailwind-shared-ts/tailwind.css';
+export const TAILWIND_CSS_SPECIFIER = '@platform/tailwind-shared/tailwind.css';

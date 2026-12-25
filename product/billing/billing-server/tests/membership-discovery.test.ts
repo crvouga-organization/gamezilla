@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { MEMBERSHIP_FULL_SCAN_INTERVAL_MS } from '@libs/billing-shared-ts/membership-discovery';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { MEMBERSHIP_FULL_SCAN_INTERVAL_MS } from '@product/billing-shared/membership-discovery';
 import fc from 'fast-check';
 import {
   DAY_MS,

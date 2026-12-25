@@ -3,15 +3,15 @@ import { workspace } from './workspace-tools';
 const STAGES = new Set(['pr', 'release', 'nightly']);
 
 export const PR_ROOT_TASKS: readonly string[] = [
-  '@libs/tools-harness-ts#verify:root-lint',
-  '@libs/tools-harness-ts#ci:syncpack',
-  '@libs/tools-harness-ts#ci:workspace-lifecycle',
-  '@libs/tools-harness-ts#ci:cache-hygiene',
-  '@libs/tools-harness-ts#ci:package-names',
-  '@libs/tools-harness-ts#ci:technology-footprint',
+  '@platform/workspace-cli-harness#verify:root-lint',
+  '@platform/workspace-cli-harness#ci:syncpack',
+  '@platform/workspace-cli-harness#ci:workspace-lifecycle',
+  '@platform/workspace-cli-harness#ci:cache-hygiene',
+  '@platform/workspace-cli-harness#ci:package-names',
+  '@platform/workspace-cli-harness#ci:technology-footprint',
   ...workspace.verification.prRoot,
-  '@libs/tools-harness-ts#verify:workflow-security',
-  '@libs/tools-harness-ts#verify:holdouts',
+  '@platform/workspace-cli-harness#verify:workflow-security',
+  '@platform/workspace-cli-harness#verify:holdouts',
 ];
 
 export const PR_TASKS: readonly string[] = [
@@ -24,8 +24,8 @@ export const PR_TASKS: readonly string[] = [
   'test:unit:3',
   'test:unit:4',
   ...workspace.verification.prPackages,
-  '@libs/tools-harness-ts#verify:secrets',
-  '@libs/tools-harness-ts#verify:actionlint',
+  '@platform/workspace-cli-harness#verify:secrets',
+  '@platform/workspace-cli-harness#verify:actionlint',
 ];
 
 export function ciStageTasks(
@@ -37,10 +37,10 @@ export function ciStageTasks(
     throw new Error(`Unknown CI stage: ${stage}`);
   if (stage === 'release' || (stage === 'nightly' && visualMatrix)) {
     const filtered = catalog.filter(
-      (task) => !task.startsWith('@pkgs/ui-root-harness-ts#ci:storybook:')
+      (task) => !task.startsWith('@product/storybook-harness#ci:storybook:')
     );
     return stage === 'nightly'
-      ? [...filtered, '@pkgs/ui-root-harness-ts#storybook:coverage']
+      ? [...filtered, '@product/storybook-harness#storybook:coverage']
       : filtered;
   }
   return stage === 'pr'

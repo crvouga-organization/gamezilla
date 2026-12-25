@@ -1,8 +1,8 @@
-import { MoveStrip } from '@pkgs/game-ui-client-ts/move-strip';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Code, P } from '@pkgs/ui-root-client-ts/text';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { Pressable } from '@platform/ui-client/pressable';
+import { Code, P } from '@platform/ui-client/text';
+import { MoveStrip } from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 

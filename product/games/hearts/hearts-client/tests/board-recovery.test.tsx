@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { fireEvent } from '@solidjs/testing-library';
 import { createStore, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';

@@ -1,7 +1,7 @@
-import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { Option } from '@platform/ui-semantic-client/semantic-collection';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
+import { Handles } from '@product/test-ids-shared/handles';
 import { type Accessor, createMemo } from 'solid-js';
 
 type FriendOptions = {

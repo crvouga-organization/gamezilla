@@ -1,5 +1,5 @@
-import type { DeliveryWorkflow } from '@libs/infra-shared-ts/infra-delivery';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
+import type { DeliveryWorkflow } from '@product/infra-shared/infra-delivery';
 import { logoSvg } from './infra-render-logo';
 import { esc } from './infra-render-text';
 import type {

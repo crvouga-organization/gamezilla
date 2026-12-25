@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createHttpRequestControls } from '@libs/harness-ts/http-request-controls';
+import { createHttpRequestControls } from '@product/test-world-harness/http-request-controls';
 
 function backend() {
   const seen: string[] = [];

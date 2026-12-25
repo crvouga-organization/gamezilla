@@ -3,8 +3,8 @@ import {
   isConcurrentlyUnsupportedError,
   renderCreateIndexSql,
   renderDropIndexSql,
-} from '@pkgs/db-indexes-postgres-shared-ts/render-ddl';
-import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
+} from '@platform/db-indexes-postgres-shared/render-ddl';
+import { asOwnedIndexName } from '@platform/db-indexes-shared/types';
 
 const def = {
   table: 'notes',

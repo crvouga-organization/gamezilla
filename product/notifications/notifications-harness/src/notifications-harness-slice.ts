@@ -1,8 +1,7 @@
-import type { HarnessSlice } from '@libs/harness-ts/slices';
-
-import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
-import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
+import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
+import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
+import type { HarnessSlice } from '@product/test-world-harness/slices';
 import { NOTIFICATIONS_HARNESS_ACTIONS } from './notifications-actions';
 
 export const NOTIFICATIONS_HARNESS_SLICE: HarnessSlice = {

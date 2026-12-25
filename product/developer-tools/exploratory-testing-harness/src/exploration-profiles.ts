@@ -1,5 +1,5 @@
-import type { ExplorationStrategy } from '@pkgs/exploratory-testing-shared-ts/strategies';
-import { EXPLORATION_STRATEGIES } from '@pkgs/exploratory-testing-shared-ts/strategies';
+import type { ExplorationStrategy } from '@platform/exploratory-testing-shared/strategies';
+import { EXPLORATION_STRATEGIES } from '@platform/exploratory-testing-shared/strategies';
 
 export const PROFILES = ['quick', 'standard', 'deep'] as const;
 export type ProfileName = (typeof PROFILES)[number];

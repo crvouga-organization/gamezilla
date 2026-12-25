@@ -11,8 +11,8 @@ import {
   noticeText,
   screenshotsText,
   waitingText,
-} from '@pkgs/feedback-client-ts/copy';
-import { SUBJECT_FEEDBACK } from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-client/copy';
+import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report';
 
 const NOTICES: readonly BugReportNotice[] = [
   'describe',

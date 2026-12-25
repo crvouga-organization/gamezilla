@@ -5,26 +5,26 @@ import { availableParallelism } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  closeWorkerPage,
-  openWorkerPage,
-  showStory,
-  startStaticStorybook,
-  type WorkerPageHandle,
-} from '@pkgs/experience-coverage-harness-ts/browser-pool';
-import { storyIframeUrl } from '@pkgs/experience-coverage-harness-ts/manifest';
-import {
-  collectScenarios,
-  storyCatalog,
-} from '@pkgs/experience-coverage-harness-ts/story-catalog';
-import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceCategory,
   workspaceFiles,
   workspaceOwner,
   workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
-import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
+} from '@platform/fs-server/workspaces';
+import {
+  closeWorkerPage,
+  openWorkerPage,
+  showStory,
+  startStaticStorybook,
+  type WorkerPageHandle,
+} from '@product/experience-coverage-harness/browser-pool';
+import { storyIframeUrl } from '@product/experience-coverage-harness/manifest';
+import {
+  collectScenarios,
+  storyCatalog,
+} from '@product/experience-coverage-harness/story-catalog';
+import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
 import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
@@ -98,7 +98,9 @@ const scenarios = collectScenarios({
   stories: storyCatalog(
     JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'))
   ).filter((story) => {
-    const owner = ownerOf(join('pkgs/ui-root-harness-ts', story.importPath));
+    const owner = ownerOf(
+      join('product/developer-tools/storybook-harness', story.importPath)
+    );
     return (
       owner !== undefined && (paths.length === 0 || libraries.has(owner.path))
     );

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import { createClient } from '@libs/app-root-client-ts/create-client';
-import { APP_SUB_CLIENTS } from '@libs/runtime-client-ts/app-sub-clients';
-import { APP } from '@libs/runtime-shared-ts/app-subs';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { createClient } from '@product/app-root-client/create-client';
+import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
+import { APP } from '@product/app-shell-shared/app-subs';
+import { Handles } from '@product/test-ids-shared/handles';
 import { memoryHistory } from '@solidjs/router';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 

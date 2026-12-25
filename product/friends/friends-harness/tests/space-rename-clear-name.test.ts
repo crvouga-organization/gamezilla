@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import { renameSpace, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { spaceNameShown } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
+import { renameSpace, startSpace } from '@product/spaces-harness/space-actions';
+import { spaceNameShown } from '@product/spaces-harness/spaces-ui-reads';
+import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openHarness } from './open-friends-harness';
 
 test('a host clears the space name and the space is named after them again', async () => {

@@ -1,13 +1,9 @@
-import { ActionBar } from '@pkgs/ui-root-client-ts/action-bar';
-import { useActionBarChrome } from '@pkgs/ui-root-client-ts/action-bar-chrome';
-import type { ActionBarItem } from '@pkgs/ui-root-client-ts/action-bar-logic';
-import {
-  CodeIcon,
-  SettingsIcon,
-  UserIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { ActionBar } from '@platform/ui-client/action-bar';
+import { useActionBarChrome } from '@platform/ui-client/action-bar-chrome';
+import type { ActionBarItem } from '@platform/ui-client/action-bar-logic';
+import { CodeIcon, SettingsIcon, UserIcon } from '@platform/ui-client/icons';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

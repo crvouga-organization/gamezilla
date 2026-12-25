@@ -1,31 +1,31 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
-import type { PersonScope } from '@libs/permissions-shared-ts/access-scope';
-import { decideGrantsForActor } from '@libs/permissions-shared-ts/decide-for-actor';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import {
+  wireCount,
+  wireInstant,
+} from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import {
+  DEFAULT_QUERY_LIMIT,
+  type QueryCtx,
+} from '@platform/sync-engine-shared/queries-types';
+import { writtenText } from '@product/moderation-shared/user-written';
+import type { PersonScope } from '@product/permissions-shared/access-scope';
+import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   hasCachedAccess,
   readAccess,
-} from '@libs/permissions-shared-ts/read-access';
+} from '@product/permissions-shared/read-access';
 import {
   type UserProfileViewResult,
   userProfileView,
-} from '@libs/profile-shared-ts/social-result-queries';
+} from '@product/profile-shared/social-result-queries';
 import {
   formatVisibleLocation,
   type PlayStyle,
   type SocialPrivacySettings,
-} from '@libs/profile-shared-ts/social-types';
-import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  wireCount,
-  wireInstant,
-} from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import {
-  DEFAULT_QUERY_LIMIT,
-  type QueryCtx,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/profile-shared/social-types';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
 import { privacyFromRow } from './social-privacy-db';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { boardShownIn } from '@libs/battleship-harness-ts/battleship-boards-shown';
+import { boardShownIn } from '@product/battleship-harness/battleship-boards-shown';
 
 function cell(inner: string): string {
   return `<button data-testid="board-own-a1" data-tone="alert" aria-label="A1 hit" aria-disabled="false">${inner}</button>`;

@@ -1,11 +1,11 @@
-import type { ContentHarness } from '@libs/game-puzzle-harness-ts/content-system';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
 import {
   exampleSetup,
   scriptLifecycle,
-} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
-import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@platform/deterministic-scenario-shared/script-lifecycle';
+import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
+import type { ContentHarness } from '@product/game-puzzle-harness/content-system';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 
 type ContentWorld = { readonly s: SystemScript<ContentHarness> };
 export const { Given, When, Then } = stepsFor<ContentWorld>();

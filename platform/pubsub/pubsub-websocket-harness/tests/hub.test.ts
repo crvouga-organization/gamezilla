@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   type HubSocket,
   PubSubHub,
-} from '@pkgs/pubsub-websocket-server-ts/hub';
+} from '@platform/pubsub-websocket-server/hub';
 import {
   decodeHubGrants,
   encodeHubGrants,
-} from '@pkgs/pubsub-websocket-server-ts/hub-http';
-import { createMemoryHubStore } from '@pkgs/pubsub-websocket-server-ts/memory-hub-store';
+} from '@platform/pubsub-websocket-server/hub-http';
+import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
 import {
   encodeFrame,
   parseHubFrame,
-} from '@pkgs/pubsub-websocket-shared-ts/wire';
+} from '@platform/pubsub-websocket-shared/wire';
 
 function hubWith(connIds: readonly string[]) {
   const sent = new Map<string, string[]>();

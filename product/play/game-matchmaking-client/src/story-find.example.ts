@@ -1,4 +1,4 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { createSignal } from 'solid-js';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 

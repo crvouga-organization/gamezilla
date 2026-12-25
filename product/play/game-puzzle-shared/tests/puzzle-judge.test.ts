@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
+import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';
 import {
   positionAt,
   setupPuzzle,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { actionsSolvePuzzle } from '@libs/game-puzzle-shared-ts/solved-line';
+} from '@product/game-puzzle-shared/puzzle-setup';
+import { actionsSolvePuzzle } from '@product/game-puzzle-shared/solved-line';
 import { PILE_GAME as game } from './pile-game';
 
 describe('a puzzle of a game the platform knows nothing about', () => {

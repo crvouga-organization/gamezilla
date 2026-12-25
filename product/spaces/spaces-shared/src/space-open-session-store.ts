@@ -1,9 +1,9 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { assert } from '@platform/assert-shared/singleton';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import type {
   SessionIdentity,
   SessionIdentityPort,
-} from '@pkgs/uuid-shared-ts/session-identity';
+} from '@platform/uuid-shared/session-identity';
 
 function sessionKey(spaceId: string, installId: string): string {
   return JSON.stringify([installId, spaceId]);

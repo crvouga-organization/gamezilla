@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
+import { present } from '@platform/assert-shared/present';
+import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
 import {
   analyzeIndexability,
   assertIndexableWorkload,
-} from '@pkgs/db-indexes-root-shared-ts/indexability';
-import { pkSchemaIndexes } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/db-indexes-shared/indexability';
+import { pkSchemaIndexes } from '@platform/db-indexes-shared/schema-coverage';
+import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 function stmt(sql: string) {

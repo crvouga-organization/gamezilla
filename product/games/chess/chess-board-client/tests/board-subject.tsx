@@ -1,6 +1,6 @@
-import type { BoardMotionEnvironment } from '@pkgs/chess-board-root-shared-ts/board-motion';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import type { BoardMotionEnvironment } from '@product/chess-board-shared/board-motion';
+import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 import { BoardMotionProvider } from '../src/board-motion-context';

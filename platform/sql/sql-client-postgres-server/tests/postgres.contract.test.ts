@@ -2,17 +2,17 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import {
   createPgPool,
   isLoopbackPostgresUrl,
   openPgClient,
-} from '@pkgs/sql-client-postgres-server-ts/connect';
-import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
-import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-postgres-server/connect';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
 
 const TEST_SCHEMA = 'acme_test_scope';
 const REMOTE_DB_TIMEOUT_MS = 30_000;

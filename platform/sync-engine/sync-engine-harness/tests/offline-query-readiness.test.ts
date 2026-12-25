@@ -1,10 +1,10 @@
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 
 // regression: offline-lookups-pretend-answered
 test('offline startup settles but an unanswered lookup stays pending until reconnect', async () => {

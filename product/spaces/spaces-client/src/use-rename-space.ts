@@ -1,6 +1,6 @@
-import { AnnounceRenamed } from '@libs/spaces-shared-ts/space-log-messages';
-import { renameSpaceMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
-import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
+import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 import { useSpaceRoomDispatch } from './use-space-room-selector';
 
 export function useRenameSpace() {

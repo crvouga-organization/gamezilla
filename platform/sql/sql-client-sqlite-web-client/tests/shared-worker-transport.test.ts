@@ -1,33 +1,33 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
-import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { holdLivenessLock } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
+import { createInMemoryPage } from '@platform/browser-shared/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Timers } from '@platform/clock-shared/types';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { holdLivenessLock } from '@platform/sql-client-sqlite-web-client/broker-liveness';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,
-} from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
+} from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import {
   canUseSharedWorker,
   createSharedWorkerTransport,
   type WebSqlTransport,
-} from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
+} from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import {
   releaseOnFreeze,
   releaseOnPageHide,
-} from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
+} from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import {
   type BrokerCore,
   type BrokerLiveness,
   createBrokerCore,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
+} from '@platform/sql-client-sqlite-web-shared/broker-core';
 import type {
   ConnectResult,
   DbChangedNotify,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 const noop = (): void => undefined;
 

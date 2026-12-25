@@ -1,5 +1,5 @@
-import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
-import type { Message } from '@pkgs/message-shared-ts/message';
+import type { Message } from '@platform/message-shared/message';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 import type { SpacePlace } from './space-people';
 
 export type SpaceArrival = {

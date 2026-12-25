@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { useDeviceId } from '@libs/auth-client-ts/use-device-id';
-import { shouldEnterOwnLiveSpace } from '@libs/spaces-shared-ts/reopen-lost-host-session';
-import type { SpacePresence } from '@libs/spaces-shared-ts/resolve-space-presence';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { useDeviceId } from '@product/auth-client/use-device-id';
+import { shouldEnterOwnLiveSpace } from '@product/spaces-shared/reopen-lost-host-session';
+import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import {
   isViewerSpaceHost,
   resolveSpacePresence,
-} from '@libs/spaces-shared-ts/resolve-space-presence';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+} from '@product/spaces-shared/resolve-space-presence';
 import { type Accessor, createMemo } from 'solid-js';
 
 type PresenceRow = {

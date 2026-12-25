@@ -1,7 +1,7 @@
-import { LegalPreservation } from '@libs/account-privacy-server-ts/legal-preservation';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { LegalPreservation } from '@product/account-privacy-server/legal-preservation';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 function preservation(s: ProductHarness) {
   return new LegalPreservation(s.harness.serverSql.sqlClient, {

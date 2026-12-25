@@ -1,6 +1,6 @@
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
+import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 
-import { PUZZLE_PLAY_STATUS } from '@libs/game-puzzle-shared-ts/play-attr';
+import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
 import { type Accessor, createEffect, untrack } from 'solid-js';
 
 type PuzzleFeedback = {

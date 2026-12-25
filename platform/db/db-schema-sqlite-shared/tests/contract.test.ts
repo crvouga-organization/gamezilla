@@ -1,6 +1,6 @@
-import { runDbSchemaContractTests } from '@pkgs/db-schema-root-shared-ts/contract-suite';
-import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { runDbSchemaContractTests } from '@platform/db-schema-shared/contract-suite';
+import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 
 runDbSchemaContractTests({
   name: 'emulates-sqlite',

@@ -1,5 +1,5 @@
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export async function multiplayerClient(s: ProductHarness, actor: string) {
   const live = await s.harness.spawnClient(actor);

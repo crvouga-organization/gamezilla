@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { assertDatabaseName } from '@pkgs/sql-root-shared-ts/assert-database-name';
-import { assertOffsetLimitFragment } from '@pkgs/sql-root-shared-ts/assert-offset-limit-fragment';
-import { assertOrderByFragment } from '@pkgs/sql-root-shared-ts/assert-order-by-fragment';
+import { assertDatabaseName } from '@platform/sql-shared/assert-database-name';
+import { assertOffsetLimitFragment } from '@platform/sql-shared/assert-offset-limit-fragment';
+import { assertOrderByFragment } from '@platform/sql-shared/assert-order-by-fragment';
 import {
   bulk,
   empty,
@@ -12,7 +12,7 @@ import {
   retypeSql,
   sql,
   unsafe,
-} from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-shared/sql';
 
 describe('sql composition and flattening', () => {
   test('formats placeholders for sqlite, named and postgres dialects and inspects cleanly', () => {

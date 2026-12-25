@@ -1,8 +1,8 @@
-import { SPACE_STORY_VIEWPOINTS } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import {
   supportsPreview,
   viewports,
-} from '@pkgs/ui-root-client-ts/testing/examples/conditions';
+} from '@platform/ui-client/testing/examples/conditions';
+import { SPACE_STORY_VIEWPOINTS } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 
 type StoryEntry = {
   readonly id: string;

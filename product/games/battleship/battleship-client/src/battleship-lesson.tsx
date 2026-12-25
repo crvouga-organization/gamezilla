@@ -1,34 +1,33 @@
+import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   orthogonalNeighbours,
   SHIPS,
-} from '@libs/battleship-shared-ts/battleship-board';
+} from '@product/battleship-shared/battleship-board';
 import {
   allPlacements,
   type PlacedShip,
-} from '@libs/battleship-shared-ts/battleship-fleet';
+} from '@product/battleship-shared/battleship-fleet';
 import {
   availableRound,
   decodeBattleshipPosition,
   encodeBattleshipPosition,
   type Shot,
-} from '@libs/battleship-shared-ts/battleship-position';
+} from '@product/battleship-shared/battleship-position';
 import {
   type BattleMode,
   parseProposal,
   roundCells,
-} from '@libs/battleship-shared-ts/battleship-rounds';
+} from '@product/battleship-shared/battleship-rounds';
 import {
   battleshipRules,
   resolveBattleshipShot,
-} from '@libs/battleship-shared-ts/battleship-rules';
-
+} from '@product/battleship-shared/battleship-rules';
 import {
   type GameLesson,
   type LessonStep,
   practiceBoard,
-} from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+} from '@product/how-to-play-client/lesson';
 import {
   encodeDraft,
   parseDraft,

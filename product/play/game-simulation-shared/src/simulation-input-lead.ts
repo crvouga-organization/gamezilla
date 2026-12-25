@@ -1,5 +1,5 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 
 const INITIAL_LEAD_TICKS = 3;
 const SAFETY_TICKS = 2;

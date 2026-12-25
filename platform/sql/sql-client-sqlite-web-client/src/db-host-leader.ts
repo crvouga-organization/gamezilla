@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
-import type { TabLockOptions } from '@pkgs/browser-root-shared-ts/tab-locks';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import { webTabChannels } from '@platform/browser-client/web-tab-channels';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { TabChannel } from '@platform/browser-shared/tab-channels';
+import type { TabLockOptions } from '@platform/browser-shared/tab-locks';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   isDbChanged,
   isRpcRequest,
   isRpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/broker-message-guards';
+} from '@platform/sql-client-sqlite-web-shared/broker-message-guards';
 import type {
   BrokerToTabMessage,
   ConnectResult,
@@ -16,7 +16,7 @@ import type {
   PendingRpc,
   RpcOp,
   RpcRequest,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   awaitRpcResponse,
   createRpcIdFactory,
@@ -24,7 +24,7 @@ import {
   responseTxId,
   settleRpcResponse,
   unwrapRpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,

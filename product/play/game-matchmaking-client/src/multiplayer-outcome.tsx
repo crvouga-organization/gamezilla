@@ -1,21 +1,21 @@
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/game-state';
+import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   matchDrawn,
   matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
+} from '@product/game-matchmaking-shared/match-winners';
 import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
-import type { Competitor } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import type { Competitor } from '@product/game-ui-client/game-result/completion';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import {

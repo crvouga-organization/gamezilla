@@ -1,11 +1,11 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { Assert } from '@platform/assert-shared/assert';
+import type { Clock } from '@platform/clock-shared/types';
 import {
   applyRoomEffects,
   type RoomEffectContext,
   type RoomEffectHandler,
-} from '@pkgs/room-root-shared-ts/handler';
-import type { RoomEffect } from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/handler';
+import type { RoomEffect } from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 

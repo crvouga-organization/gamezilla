@@ -2,14 +2,14 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import ts from 'typescript';
 
 const tempDirs: string[] = [];
-const REPO_ROOT = path.resolve(import.meta.dir, '../../..');
+const REPO_ROOT = path.resolve(import.meta.dir, '../../../..');
 const GENERATED_PATH = path.resolve(
   REPO_ROOT,
-  'pkgs/sounds-shared-ts/src/sounds.generated'
+  'platform/sounds/sounds-shared/src/sounds.generated'
 );
 
 afterEach(async () => {
@@ -37,8 +37,10 @@ async function typecheckSnippet(code: string): Promise<{
     skipLibCheck: true,
     baseUrl: REPO_ROOT,
     paths: {
-      '@pkgs/turn-game-shared-ts/*': ['pkgs/turn-game-shared-ts/src/*.ts'],
-      '@pkgs/ui-root-shared-ts/*': ['pkgs/ui-root-shared-ts/src/*.ts'],
+      '@platform/turn-game-shared/*': [
+        'platform/turn-game/turn-game-shared/src/*.ts',
+      ],
+      '@platform/ui-shared/*': ['platform/ui/ui-shared/src/*.ts'],
     },
   };
   const program = ts.createProgram([entry], options);

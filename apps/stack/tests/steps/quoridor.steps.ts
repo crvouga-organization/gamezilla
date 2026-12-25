@@ -1,16 +1,16 @@
 import {
-  QUORIDOR_HILL_PLAYABLE,
-  QUORIDOR_PLAYABLE,
-} from '@libs/quoridor-harness-ts/quoridor-playable';
-import {
   observeGameJourney,
   playGameJourney,
-} from '@libs/runtime-harness-ts/game-journey';
+} from '@product/app-shell-harness/game-journey';
 import {
   observeGameSessionPartyJourney,
   type PublicGameSession,
   playGameSessionPartyJourney,
-} from '@libs/runtime-harness-ts/game-session-party-journey';
+} from '@product/app-shell-harness/game-session-party-journey';
+import {
+  QUORIDOR_HILL_PLAYABLE,
+  QUORIDOR_PLAYABLE,
+} from '@product/quoridor-harness/quoridor-playable';
 import { Then, When } from './define';
 
 function isPublicGameSession(value: unknown): value is PublicGameSession {

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { multiplayerRoomGrants } from '@libs/game-session-server-ts/multiplayer-room-server';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const NOW_MS = Date.parse('2026-12-18T17:00:00.000Z');
 const NOW_ISO = new Date(NOW_MS).toISOString();

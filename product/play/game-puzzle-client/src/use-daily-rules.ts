@@ -1,7 +1,7 @@
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
+import { isTurnRules } from '@platform/turn-game-shared/game-rules';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 
 export function useDailyRules(allowed: () => boolean) {

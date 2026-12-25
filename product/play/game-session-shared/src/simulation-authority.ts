@@ -1,8 +1,21 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomCommand, RoomError } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type {
+  SimulationInputPolicy,
+  SimulationRounds,
+} from '@platform/turn-game-shared/game-simulation';
+import type {
+  SimulationCodec,
+  SimulationInput,
+  SimulationSnapshot,
+} from '@platform/turn-game-shared/simulation';
 import {
   driveSimulation,
   type SimulationDriverPorts,
-} from '@libs/game-simulation-shared-ts/simulation-driver';
-import type { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+} from '@product/game-simulation-shared/simulation-driver';
+import type { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   RequestSimulationSnapshot,
   type SimulationInputPayload,
@@ -10,20 +23,7 @@ import {
   type SimulationSnapshotPayload,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { RoomCommand, RoomError } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type {
-  SimulationInputPolicy,
-  SimulationRounds,
-} from '@pkgs/turn-game-shared-ts/game-simulation';
-import type {
-  SimulationCodec,
-  SimulationInput,
-  SimulationSnapshot,
-} from '@pkgs/turn-game-shared-ts/simulation';
+} from '@product/game-simulation-shared/simulation-messages';
 import { SimulationInputProcessing } from './simulation-input-processing';
 
 export type SimulationAuthorityRules<S, I> = {

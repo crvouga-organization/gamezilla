@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { CircleCheckIcon } from '@pkgs/ui-root-client-ts/icons';
+import { CircleCheckIcon } from '@platform/ui-client/icons';
 import {
   Timeline,
   TimelineEntry,
   TimelineGroup,
-} from '@pkgs/ui-root-client-ts/list';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/list';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);

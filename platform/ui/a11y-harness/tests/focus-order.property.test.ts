@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   nextInFocusOrder,
   sequentialFocusOrder,
-} from '@pkgs/a11y-shared-ts/focus';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/a11y-shared/focus';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { page } from './dom';
 import type { NodeSpec } from './tree-arbitrary';

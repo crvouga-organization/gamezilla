@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
-import { gameBotLaws } from '@libs/game-session-harness-ts/game-bot-laws';
-import { WORD_TILES_HARNESS_GAME } from '@libs/word-tiles-harness-ts/word-tiles-harness-game';
+import { gameBotLaws } from '@product/game-session-harness/game-bot-laws';
+import { WORD_TILES_HARNESS_GAME } from '@product/word-tiles-harness/word-tiles-harness-game';
 
 // regression: word-tiles-nightly-bot-corpus
 test('the pinned nightly Word Tiles bot corpus keeps every move legal', async () => {

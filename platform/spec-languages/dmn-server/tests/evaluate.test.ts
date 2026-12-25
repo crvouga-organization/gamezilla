@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evaluateDecision } from '@pkgs/dmn-shared-ts/evaluate';
-import { parseDmn } from '@pkgs/dmn-shared-ts/model';
+import { evaluateDecision } from '@platform/dmn-shared/evaluate';
+import { parseDmn } from '@platform/dmn-shared/model';
 
 import { decisionOf } from './fixtures/table';
 

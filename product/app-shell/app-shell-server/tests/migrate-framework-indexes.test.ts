@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
+import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 // regression: deploy-missing-framework-indexes
 test.each([false, true])(

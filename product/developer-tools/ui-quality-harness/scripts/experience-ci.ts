@@ -9,16 +9,16 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { complete } from '@pkgs/experience-coverage-harness-ts/experience-evidence';
+import { complete } from '@product/experience-coverage-harness/experience-evidence';
 import {
   planExperience,
   unverified,
-} from '@pkgs/experience-coverage-harness-ts/experience-plan';
-import { storyCatalog } from '@pkgs/experience-coverage-harness-ts/story-catalog';
+} from '@product/experience-coverage-harness/experience-plan';
+import { storyCatalog } from '@product/experience-coverage-harness/story-catalog';
 import {
   type ScreenReport,
   screenReport,
-} from '@pkgs/experience-harness-ts/screen-report';
+} from '@product/experience-harness/screen-report';
 
 export type ExperienceRun = {
   readonly policy: 'smoke' | 'sweep';

@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   canonicalJson,
   hashResultSnapshot,
-} from '@pkgs/sync-engine-shared-ts/canonical';
-import type { SnapshotRow } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+} from '@platform/sync-engine-shared/canonical';
+import type { SnapshotRow } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import {
   deniedSnapshotWrite,
   entitySnapshotWrite,
@@ -11,7 +11,7 @@ import {
   parseStoredSources,
   resultSnapshotWrite,
   storedResultIsIntact,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
+} from '@platform/sync-engine-snapshots-client/query-snapshots';
 
 const wire = {
   value: { finished: 0, won: 0, tags: ['a'] },

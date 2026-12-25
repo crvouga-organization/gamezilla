@@ -1,14 +1,14 @@
-import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
-import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
-import type { EmailInboxEmulator } from '@pkgs/auth-inhouse-server-ts/email-inbox-emulator';
-import { IdentityLinker } from '@pkgs/auth-inhouse-server-ts/identity-linker';
-import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
-import { fieldOf } from '@pkgs/auth-inhouse-server-ts/json-record';
-import { SYNTHETIC_MONITOR_CODE_PATH } from '@pkgs/auth-inhouse-shared-ts/synthetic-monitor';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import type { EmailInboxEmulator } from '@platform/sign-in-inhouse-server/email-inbox-emulator';
+import { IdentityLinker } from '@platform/sign-in-inhouse-server/identity-linker';
+import { googleEndpointsFor } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { fieldOf } from '@platform/sign-in-inhouse-server/json-record';
+import { SYNTHETIC_MONITOR_CODE_PATH } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { Fabric } from './email-link-fixture';
 import {
   CALLBACK_URL,

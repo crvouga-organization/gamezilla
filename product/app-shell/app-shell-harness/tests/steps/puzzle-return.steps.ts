@@ -1,3 +1,4 @@
+import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   feed,
   help,
@@ -5,14 +6,13 @@ import {
   limit,
   practice,
   savedWrong,
-} from '@libs/runtime-harness-ts/journey-puzzle-return';
-import { watch } from '@libs/runtime-harness-ts/journey-puzzle-watch';
+} from '@product/app-shell-harness/journey-puzzle-return';
+import { watch } from '@product/app-shell-harness/journey-puzzle-watch';
 import {
   type AppWorld,
   finish,
   start,
-} from '@libs/runtime-harness-ts/journey-route';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+} from '@product/app-shell-harness/journey-route';
 
 const { When, Then } = stepsFor<AppWorld>();
 When(

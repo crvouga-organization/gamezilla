@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { breakpoint } from '@pkgs/ui-root-shared-ts/breakpoints';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
+import { breakpoint } from '@platform/ui-shared/breakpoints';
+import { COLOR_PALETTE } from '@platform/ui-shared/color-palette';
 
 const SRC = join(import.meta.dir, '..', 'src');
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
 import {
   contentQueryId,
   contentQueryPublishedAt,

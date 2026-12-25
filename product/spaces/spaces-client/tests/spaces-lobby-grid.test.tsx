@@ -1,19 +1,19 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
 import {
   preloadSpacesList,
   SpacesLobbyView,
-} from '@libs/spaces-client-ts/spaces-lobby-view';
+} from '@product/spaces-client/spaces-lobby-view';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
   JOINED_SPACE,
   LOBBY_SPACES,
-} from '@libs/spaces-client-ts/spaces-story.example';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

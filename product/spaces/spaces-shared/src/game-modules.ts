@@ -1,4 +1,4 @@
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import type { GameDefinition, SharedGameModule } from './game';
 export function gameModules(
   games: readonly GameDefinition[]

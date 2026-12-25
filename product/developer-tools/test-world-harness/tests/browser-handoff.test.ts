@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createHarnessBrowser } from '@libs/harness-ts/browser';
+import { createHarnessBrowser } from '@product/test-world-harness/browser';
 
 test('the actor browser finishes a cross-origin HTML callback without a second form submission', async () => {
   const callback = 'https://app.example.invalid/sso-callback';

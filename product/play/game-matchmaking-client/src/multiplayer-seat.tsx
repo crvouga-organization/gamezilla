@@ -1,26 +1,26 @@
-import type {
-  MultiplayerGame,
-  MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  awaitingSetups,
-  setupReadySides,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
-import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { t } from '@lingui/core/macro';
-import { Player } from '@pkgs/game-ui-client-ts/participants';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   Status,
   Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-status';
+import type {
+  MultiplayerGame,
+  MultiplayerSide,
+} from '@product/game-matchmaking-shared/game-state';
+import {
+  awaitingSetups,
+  setupReadySides,
+} from '@product/game-matchmaking-shared/game-state';
+import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { Player } from '@product/game-ui-client/participants';
+import { AccountAutomationLabel } from '@product/profile-client/account-automation-label';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';

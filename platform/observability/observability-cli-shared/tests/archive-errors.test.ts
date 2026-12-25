@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
-import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
-import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
-import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
+import { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
+import { parseArgs } from '@platform/observability-cli-shared/args';
+import { runCommand } from '@platform/observability-cli-shared/commands';
 
 const ENV = 'prd';
 

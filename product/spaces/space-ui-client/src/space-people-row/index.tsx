@@ -1,10 +1,10 @@
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
-import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
+import { PlusIcon } from '@platform/ui-client/icons';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';

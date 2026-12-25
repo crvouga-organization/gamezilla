@@ -5,12 +5,12 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 
 afterEach(() => metrics.disable());
 

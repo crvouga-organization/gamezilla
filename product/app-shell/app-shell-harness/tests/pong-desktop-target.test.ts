@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { createPongJourneyGuide } from '@libs/runtime-harness-ts/pong-journey-court';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { createPongJourneyGuide } from '@product/app-shell-harness/pong-journey-court';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 // regression: pong-wide-journey-awaits-hidden-slider

@@ -1,10 +1,10 @@
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { isPlainRecord } from '@pkgs/message-shared-ts/message';
-import { AddOne, gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
+import type { Message } from '@platform/message-shared/message';
+import { isPlainRecord } from '@platform/message-shared/message';
+import { AddOne, gameRoomModule } from '@platform/room-harness/game-room';
+import { RoomServer } from '@platform/room-server/room-server';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { RoomModule, RoomState } from '@platform/room-shared/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { CountingRoomStorage } from './counting-room-storage';
 import { testPorts } from './ports';
 

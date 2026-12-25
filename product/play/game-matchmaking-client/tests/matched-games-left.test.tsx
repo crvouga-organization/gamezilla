@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import type { MatchedGamesLeftView } from '@libs/game-matchmaking-client-ts/matchmaking-home-view';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
+import type { MatchedGamesLeftView } from '@product/game-matchmaking-client/matchmaking-home-view';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
 

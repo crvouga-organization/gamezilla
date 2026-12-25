@@ -1,4 +1,4 @@
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 
 export const PEOPLE = ['ann', 'bob', 'cat', 'dan'] as const;
 

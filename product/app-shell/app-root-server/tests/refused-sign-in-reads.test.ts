@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { resolveSaveAuth } from '@libs/app-root-server-ts/resolve-save-auth';
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { resolveSaveAuth } from '@product/app-root-server/resolve-save-auth';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111';
 const NO_AUTH_SERVER = {

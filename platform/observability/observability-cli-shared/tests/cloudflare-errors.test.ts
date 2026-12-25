@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readCloudflareErrors } from '@pkgs/observability-cli-shared-ts/cloudflare-errors';
+import { readCloudflareErrors } from '@platform/observability-cli-shared/cloudflare-errors';
 
 // regression: platform-termination-missing-from-investigation
 test('retained platform failures remain readable without an application trace', async () => {

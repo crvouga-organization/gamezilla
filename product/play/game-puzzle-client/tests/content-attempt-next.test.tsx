@@ -1,43 +1,43 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { ContentAttemptControls } from '@libs/game-puzzle-client-ts/content-attempt-controls';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Decision } from '@platform/policy-shared/decision';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { ContentAttemptControls } from '@product/game-puzzle-client/content-attempt-controls';
 import {
   ContentAttemptNext,
   ContentAttemptNextButton,
-} from '@libs/game-puzzle-client-ts/content-attempt-next';
+} from '@product/game-puzzle-client/content-attempt-next';
 import {
   type AttemptPack,
   useAttemptPack,
-} from '@libs/game-puzzle-client-ts/content-attempt-standing';
-import { ContentPackOverviewView } from '@libs/game-puzzle-client-ts/content-pack-overview';
+} from '@product/game-puzzle-client/content-attempt-standing';
+import { ContentPackOverviewView } from '@product/game-puzzle-client/content-pack-overview';
 import {
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
-import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+} from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
+import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   type ContentGame,
   ContentGameProvider,
-} from '@libs/puzzle-draft-client-ts/game-context';
+} from '@product/puzzle-draft-client/game-context';
 import {
   ContentLibraryProvider,
   type ContentLibraryState,
-} from '@libs/puzzle-draft-client-ts/library-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
-import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+} from '@product/puzzle-draft-client/library-context';
 import {
   cleanup,
   fireEvent,

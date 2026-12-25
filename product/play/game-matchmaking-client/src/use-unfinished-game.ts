@@ -1,21 +1,21 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerLinkRoute } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerLinkRoute } from '@product/game-matchmaking-shared/multiplayer-link';
 import {
   multiplayerOwner,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { useEnsureGamesLoaded } from '@libs/spaces-client-ts/game-registry-source';
-import { spaceDetailHref } from '@libs/spaces-client-ts/space-routes';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
+import { spaceDetailHref } from '@product/spaces-client/space-routes';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { timeControlText } from './time-control-name';
 

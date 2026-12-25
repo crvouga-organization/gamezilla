@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+import { AppFrame } from '@platform/ui-client/app-frame';
 import {
   AppFrameChromeProvider,
   useSetAppFrameHeader,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { TopBar } from '@pkgs/ui-root-client-ts/top-bar';
-import { TopBarTitle } from '@pkgs/ui-root-client-ts/top-bar-title';
+} from '@platform/ui-client/app-frame-chrome';
+import { TopBar } from '@platform/ui-client/top-bar';
+import { TopBarTitle } from '@platform/ui-client/top-bar-title';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 

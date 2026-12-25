@@ -1,4 +1,4 @@
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@platform/message-shared/message';
 
 const simulation = createMessageNamespace('game-simulation');
 

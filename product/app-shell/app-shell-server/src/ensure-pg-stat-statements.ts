@@ -1,8 +1,8 @@
-import { pgStatStatementsExtensionSql } from '@pkgs/db-schema-postgres-shared-ts/emit';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { pgStatStatementsExtensionSql } from '@platform/db-schema-postgres-shared/emit';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 
 type PresentRow = { readonly present: boolean | string };
 

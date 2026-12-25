@@ -4,11 +4,11 @@ import {
   pressTile,
   rebase,
   toggleExchange,
-} from '@libs/word-tiles-client-ts/word-tiles-candidate';
+} from '@product/word-tiles-client/word-tiles-candidate';
 import {
   encodePosition,
   newPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+} from '@product/word-tiles-shared/word-tiles-position';
 
 test('accepted exchange settles selection; refusal keeps the chosen tiles', () => {
   // regression: word-tiles-exchange-mode-after-acceptance

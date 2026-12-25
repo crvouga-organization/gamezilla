@@ -1,10 +1,10 @@
-import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import type {
   PuzzleContent,
   PuzzleMoveTarget,
-} from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/puzzle-content';
+import { recordDailyResult } from '@product/game-puzzle-daily-shared/record-daily-result';
 import type { ContentAttempt } from './attempt-types';
 import { bundledPuzzleId } from './bundled-content';
 import { solveStars } from './puzzle-stars';

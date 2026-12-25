@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   type Change,
@@ -27,8 +27,8 @@ type Task = {
 const NO_OP = '<NONEXISTENT>';
 const SOURCE_A = ['package.json', 'src/a.ts'];
 const SOURCE_B = ['package.json', 'src/b.ts'];
-const SECRETS = '@libs/tools-harness-ts#verify:secrets';
-const ACTIONLINT = '@libs/tools-harness-ts#verify:actionlint';
+const SECRETS = '@platform/workspace-cli-harness#verify:secrets';
+const ACTIONLINT = '@platform/workspace-cli-harness#verify:actionlint';
 
 const GRAPH: readonly Task[] = [
   {
@@ -50,7 +50,7 @@ const GRAPH: readonly Task[] = [
       'tests/a.test.ts',
       posix.relative(
         'product/play/a',
-        'libs/tools-harness-ts/biome-plugins/no-bare-io.grit'
+        'platform/build/workspace-cli-harness/biome-plugins/no-bare-io.grit'
       ),
     ],
   },
@@ -103,26 +103,26 @@ const GRAPH: readonly Task[] = [
     dependencies: ['@x/ui#storybook:build'],
   },
   {
-    taskId: '@pkgs/ui-testing-bun-webview-server-ts#test',
-    directory: 'pkgs/ui-testing-bun-webview-server-ts',
+    taskId: '@platform/ui-testing-bun-webview-server#test',
+    directory: 'platform/testing/ui-testing-bun-webview-server',
     inputs: ['src/view.ts'],
   },
   {
-    taskId: '@pkgs/quint-server-ts#test',
-    directory: 'pkgs/quint-server-ts',
+    taskId: '@platform/quint-server#test',
+    directory: 'platform/spec-languages/quint-server',
     inputs: ['src/quint.ts'],
   },
   {
     taskId: SECRETS,
-    directory: 'libs/tools-harness-ts',
+    directory: 'platform/build/workspace-cli-harness',
     inputs: ['scripts/verify-secrets.ts'],
   },
   {
     taskId: ACTIONLINT,
-    directory: 'libs/tools-harness-ts',
+    directory: 'platform/build/workspace-cli-harness',
     inputs: [
       posix.relative(
-        'libs/tools-harness-ts',
+        'platform/build/workspace-cli-harness',
         '.github/workflows/verify-pr.yml'
       ),
     ],
@@ -134,9 +134,9 @@ const PACKAGES = new Set([
   'platform/db/c',
   'platform/db/slow',
   'platform/db/ui',
-  'pkgs/ui-testing-bun-webview-server-ts',
-  'pkgs/quint-server-ts',
-  'libs/tools-harness-ts',
+  'platform/testing/ui-testing-bun-webview-server',
+  'platform/spec-languages/quint-server',
+  'platform/build/workspace-cli-harness',
 ]);
 const COSTS = { '@x/slow#test': PR_TASK_SECONDS + 1, '@x/c#test': 3 };
 
@@ -189,7 +189,9 @@ test('a test-only change verifies only its own package', () => {
 
 test('a shared input outside the package reaches the tasks that declare it', () => {
   expect(
-    verified('libs/tools-harness-ts/biome-plugins/no-bare-io.grit')
+    verified(
+      'platform/build/workspace-cli-harness/biome-plugins/no-bare-io.grit'
+    )
   ).toEqual(['@x/a#lint', SECRETS]);
   expect(verified('.github/workflows/verify-pr.yml')).toEqual([
     SECRETS,
@@ -233,7 +235,7 @@ test('root configuration, global inputs and deletions outside every package reac
     { path: 'turbo.json', deleted: false },
     { path: 'bunfig.toml', deleted: false },
     { path: 'tsconfig.base.json', deleted: false },
-    { path: 'specs/play/old.feature', deleted: true },
+    { path: 'product/play/specs/old.feature', deleted: true },
     { path: 'product/play/removed/src/index.ts', deleted: true },
   ]) {
     const selection = select([change]);
@@ -247,8 +249,8 @@ test('a task that cannot finish inside the job waits for Release', () => {
   expect(selection.deferred).toEqual([
     ['@x/slow#test', `measured ${String(PR_TASK_SECONDS + 1)}s`],
     ['@x/ui#test', 'needs @x/ui#storybook:build first'],
-    ['@pkgs/ui-testing-bun-webview-server-ts#test', 'drives a browser'],
-    ['@pkgs/quint-server-ts#test', 'runs the model-checking solver'],
+    ['@platform/ui-testing-bun-webview-server#test', 'drives a browser'],
+    ['@platform/quint-server#test', 'runs the model-checking solver'],
   ]);
 });
 
@@ -261,11 +263,11 @@ test('more changes never verify less', () => {
     'platform/db/c/turbo.json',
     'platform/db/slow/src/slow.ts',
     'platform/db/ui/src/ui.tsx',
-    'libs/tools-harness-ts/biome-plugins/no-bare-io.grit',
+    'platform/build/workspace-cli-harness/biome-plugins/no-bare-io.grit',
     '.github/workflows/verify-pr.yml',
     'README.md',
     'bun.lock',
-    'specs/play/old.feature',
+    'product/play/specs/old.feature',
   ];
   const change = fc.record({
     path: fc.constantFrom(...paths),
@@ -352,10 +354,10 @@ test('infrastructure tests run on PR only when product infrastructure paths chan
               ),
             })),
             {
-              taskId: '@libs/infra-server-ts#test',
-              hash: '@libs/infra-server-ts#test',
+              taskId: '@product/infra-server#test',
+              hash: '@product/infra-server#test',
               command: 'bun test',
-              directory: 'libs/infra-server-ts',
+              directory: 'product/infrastructure/infra-server',
               dependencies: [],
               inputs: { 'policy/stateful.rego': 'h' },
             },
@@ -366,31 +368,31 @@ test('infrastructure tests run on PR only when product infrastructure paths chan
       changes.map((c) => c.path)
     );
   const infraChange: Change = {
-    path: 'libs/infra-server-ts/policy/stateful.rego',
+    path: 'product/infrastructure/infra-server/policy/stateful.rego',
     deleted: false,
   };
   const onInfraChange = selectPrTasks(
     makeDryRun([infraChange]),
     [infraChange],
     {
-      packages: new Set([...PACKAGES, 'libs/infra-server-ts']),
+      packages: new Set([...PACKAGES, 'product/infrastructure/infra-server']),
       costs: COSTS,
     }
   );
   expect(onInfraChange.tasks.map((t) => t.taskId)).toContain(
-    '@libs/infra-server-ts#test'
+    '@product/infra-server#test'
   );
   const globalChange: Change = { path: 'package.json', deleted: false };
   const onGlobalChange = selectPrTasks(
     makeDryRun([globalChange]),
     [globalChange],
     {
-      packages: new Set([...PACKAGES, 'libs/infra-server-ts']),
+      packages: new Set([...PACKAGES, 'product/infrastructure/infra-server']),
       costs: COSTS,
     }
   );
   expect(onGlobalChange.deferred).toContainEqual([
-    '@libs/infra-server-ts#test',
+    '@product/infra-server#test',
     'validates infrastructure with OpenTofu and Conftest',
   ]);
 });
@@ -426,45 +428,45 @@ function selectWithExtraTask(
 test('formal-toolchain tasks wait for Release instead of running on PR', () => {
   const result = selectWithExtraTask(
     {
-      taskId: '@pkgs/db-schema-root-harness-ts#test',
-      directory: 'pkgs/db-schema-root-harness-ts',
+      taskId: '@platform/db-schema-harness#test',
+      directory: 'platform/db/db-schema-harness',
       inputs: ['tests/a.test.ts'],
     },
-    'pkgs/db-schema-root-harness-ts',
-    [{ path: 'pkgs/db-schema-root-harness-ts/tests/a.test.ts', deleted: false }]
+    'platform/db/db-schema-harness',
+    [{ path: 'platform/db/db-schema-harness/tests/a.test.ts', deleted: false }]
   );
   expect(result.deferred).toContainEqual([
-    '@pkgs/db-schema-root-harness-ts#test',
+    '@platform/db-schema-harness#test',
     'runs formal verification toolchains',
   ]);
   expect(result.tasks.map((t) => t.taskId)).not.toContain(
-    '@pkgs/db-schema-root-harness-ts#test'
+    '@platform/db-schema-harness#test'
   );
 });
 
 test('bundle-budget runs on product, client, bundler plugin, and root changes', () => {
   const task: Task = {
-    taskId: '@apps/product-ts#verify:bundle-budget',
-    directory: 'apps/product-ts',
+    taskId: '@apps/stack#verify:bundle-budget',
+    directory: 'apps/stack',
     inputs: [
       'src/app.ts',
-      '../../libs/spaces-client-ts/src/view.ts',
-      '../../pkgs/vite-workspace-resolver-server-ts/src/opening-chunks.ts',
+      '../../product/spaces/spaces-client/src/view.ts',
+      '../../product/app-shell/app-shell-vite-server/src/opening-chunks.ts',
     ],
   };
   for (const path of [
-    'libs/spaces-client-ts/src/view.ts',
-    'apps/product-ts/src/app.ts',
-    'pkgs/vite-workspace-resolver-server-ts/src/opening-chunks.ts',
+    'product/spaces/spaces-client/src/view.ts',
+    'apps/stack/src/app.ts',
+    'product/app-shell/app-shell-vite-server/src/opening-chunks.ts',
     'package.json',
   ]) {
-    const result = selectWithExtraTask(task, 'apps/product-ts', [
+    const result = selectWithExtraTask(task, 'apps/stack', [
       { path, deleted: false },
     ]);
     expect(
       result.tasks.map((t) => t.taskId),
       path
-    ).toContain('@apps/product-ts#verify:bundle-budget');
+    ).toContain('@apps/stack#verify:bundle-budget');
   }
 });
 

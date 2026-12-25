@@ -1,4 +1,4 @@
-import { arbJsonValue } from '@pkgs/property-shared-ts/json';
+import { arbJsonValue } from '@platform/property-shared/json';
 import fc from 'fast-check';
 import type { LogicalColumnType } from './canonical-dump';
 

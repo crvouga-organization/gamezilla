@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { AnonUserService } from '@libs/auth-shared-ts/anon-user-service';
-import { SessionAuth } from '@libs/auth-shared-ts/session-middleware';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { AnonUserService } from '@product/auth-shared/anon-user-service';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 test('an install header cannot authenticate its signed-in owner', async () => {
   // regression: install-header-impersonated-account

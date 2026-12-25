@@ -1,6 +1,6 @@
-import { billingSummary } from '@libs/billing-shared-ts/billing-summary-query';
-import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { billingSummary } from '@product/billing-shared/billing-summary-query';
+import type { MembershipRow } from '@product/billing-shared/membership-row';
 import { type Accessor, createMemo } from 'solid-js';
 import {
   membershipRowOf,

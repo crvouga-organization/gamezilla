@@ -1,23 +1,23 @@
 #!/usr/bin/env bun
+import { field, SetupError } from '@platform/os-server/tool-form';
+import { SECRETS } from '@product/infra-secrets-server/registry';
+import {
+  exportSecretsMapLive,
+  setSecretIn,
+} from '@product/infra-secrets-server/secrets-io';
+import type { Secret } from '@product/infra-secrets-shared/secret';
+import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
+import {
+  isSharedSecret,
+  SHARED_SECRETS_ENV,
+} from '@product/infra-secrets-shared/shared-secrets';
 // @io-wall-ok filesystem process environment
 import {
   LOCAL_SECRETS_ENV,
   type SecretsEnv,
   secretsEnv,
-} from '@libs/infra-shared-ts/envs';
-import { GITHUB_REPOSITORY } from '@libs/infra-shared-ts/global';
-import { SECRETS } from '@libs/secrets-server-ts/registry';
-import {
-  exportSecretsMapLive,
-  setSecretIn,
-} from '@libs/secrets-server-ts/secrets-io';
-import type { Secret } from '@libs/secrets-shared-ts/secret';
-import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
-import {
-  isSharedSecret,
-  SHARED_SECRETS_ENV,
-} from '@libs/secrets-shared-ts/shared-secrets';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+} from '@product/infra-shared/envs';
+import { GITHUB_REPOSITORY } from '@product/infra-shared/global';
 
 type SeedArgs = {
   readonly env: SecretsEnv;

@@ -2,16 +2,16 @@ import { expect } from 'bun:test';
 import {
   inMatchedGame,
   matchedGameOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
 import {
   multiplayerText,
   multiplayerView,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { openFindingAnOpponentIfAny } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponentIfAny } from '@product/game-matchmaking-harness/opponent-seeking';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import { isMultiplayerGame } from './memo-guards';
 

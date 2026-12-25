@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import {
   cleanup,
   fireEvent,

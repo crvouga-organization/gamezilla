@@ -1,20 +1,20 @@
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
-import type { TurnOperation } from '@pkgs/game-ui-client-ts/game-command';
-import { usePerspective } from '@pkgs/space-ui-client-ts/visit';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   GameFrameAction,
   GameFrameBoardProps,
   GameFrameBoardSession,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import type {
   GameArrival,
   GameSimulationControls,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
+import { gameSessionPlayingSide } from '@product/game-session-shared/game-session-state';
+import type { TurnOperation } from '@product/game-ui-client/game-command';
+import { usePerspective } from '@product/space-ui-client/visit';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { type JSX, mergeProps } from '@solidjs/web';
 import {
   type Accessor,

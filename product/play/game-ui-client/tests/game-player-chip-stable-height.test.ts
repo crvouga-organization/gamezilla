@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 function rule(sheet: string, selector: string): string {
@@ -13,7 +13,7 @@ function rule(sheet: string, selector: string): string {
 }
 
 const SHEET =
-  'pkgs/game-ui-client-ts/src/game-player-rail/game-player-rail.module.css';
+  'product/play/game-ui-client/src/game-player-rail/game-player-rail.module.css';
 
 // regression: player-chip-grows-when-a-badge-appears
 test('a player chip leaves room for its name and one line of facts, badge or none', () => {
@@ -22,7 +22,7 @@ test('a player chip leaves room for its name and one line of facts, badge or non
     'min-height: 3.5rem;'
   );
   const badge = /min-height: (var\(--ui-space-[a-z0-9]+\));/.exec(
-    rule(read('pkgs/ui-root-client-ts/skin.css'), '.badge')
+    rule(read('platform/ui/ui-client/skin.css'), '.badge')
   )?.[1];
   expect(badge).toBeDefined();
   expect(rule(sheet, '.chipFacts')).toContain(`min-height: ${badge ?? ''};`);

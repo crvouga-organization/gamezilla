@@ -1,7 +1,7 @@
-import { PaddleCourt } from '@pkgs/game-board-ui-client-ts/paddle-court';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { StackVertical } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
+import { PaddleCourt } from '@product/game-board-ui-client/paddle-court';
 import { createSignal, For } from 'solid-js';
 
 type Paddles = NonNullable<Parameters<typeof PaddleCourt>[0]['paddles']>;

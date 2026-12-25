@@ -1,7 +1,7 @@
 import {
   type FeatureFlagOverrides,
   parseFeatureFlagOverrides,
-} from '@libs/app-config-shared-ts/feature-flags';
+} from '@product/app-config-shared/feature-flags';
 import type { ApiWorkerEnv } from './env';
 
 export function readFeatureFlagOverrides(

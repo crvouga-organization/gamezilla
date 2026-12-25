@@ -1,27 +1,27 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   type RewardProvider,
   RewardProviderRoot,
-} from '@pkgs/device-client-ts/solid';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { HouseIcon } from '@pkgs/ui-root-client-ts/icons-opening';
+} from '@platform/device-client/solid';
+import type { IconComponent } from '@platform/ui-client/create-icon';
+import { HouseIcon } from '@platform/ui-client/icons-opening';
 import {
   GamesArt,
   NotificationsArt,
   ProfileArt,
   SearchArt,
-} from '@pkgs/ui-root-client-ts/illustration-nav';
+} from '@platform/ui-client/illustration-nav';
 import {
   OpeningDirectory,
   type OpeningTopic,
-} from '@pkgs/ui-root-client-ts/opening-directory';
+} from '@platform/ui-client/opening-directory';
 import {
   type Opening,
   OpeningContext,
-} from '@pkgs/ui-root-client-ts/render-application';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { finishOpeningAfterFonts } from '@pkgs/ui-root-shared-ts/fonts';
+} from '@platform/ui-client/render-application';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { finishOpeningAfterFonts } from '@platform/ui-shared/fonts';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 import {
@@ -465,7 +465,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
 }
 
 const webPlayer = deferredModule(
-  () => import('@pkgs/device-client-ts/wall-h5-reward')
+  () => import('@platform/device-client/wall-h5-reward')
 );
 
 function browserRewards(): RewardProvider {

@@ -1,11 +1,11 @@
-import { chessGameShared } from '@libs/chess-game-shared-ts/chess-game';
+import { t } from '@lingui/core/macro';
+import { chessGameShared } from '@product/chess-game-shared/chess-game';
 import {
   type GameLesson,
   practiceBoard,
   turnLessonSequence,
   turnLessonStep,
-} from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
+} from '@product/how-to-play-client/lesson';
 import { ChessGameBoard, chessMoveSquares } from './chess-game-presentation';
 
 const rules = chessGameShared.turnGame.rules;

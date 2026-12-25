@@ -1,14 +1,14 @@
 import { t } from '@lingui/core/macro';
-import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
-import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
+import { createMediaQuery } from '@platform/ui-client/media-query';
 import {
   createFrameResizeObserver,
   settleBeforePaint,
-} from '@pkgs/ui-root-client-ts/observe-element-resize';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@platform/ui-client/observe-element-resize';
+import { StackVertical } from '@platform/ui-client/stack';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

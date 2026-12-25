@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import '@libs/app-root-client-ts/app-shell-provider';
+import '@product/app-root-client/app-shell-provider';
 import { i18n } from '@lingui/core';
 
 // regression: inactive-i18n-blank-app-shell

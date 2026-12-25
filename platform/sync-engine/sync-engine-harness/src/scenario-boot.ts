@@ -1,16 +1,15 @@
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
+import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import { asSeededRng } from '@platform/test-runtime-shared/rng';
 import type {
   Ports,
   Runtime,
   Session,
-} from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import type { MutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@platform/test-runtime-shared/runtime-types';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { SyncHarnessRuntime } from './api';
 import type { SyncArgs } from './args';
 import type { SyncBootDeps } from './boot-deps';

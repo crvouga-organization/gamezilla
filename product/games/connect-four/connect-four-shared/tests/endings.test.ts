@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   dropDisc,
   newConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
-import { chooseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/connect-four-shared/connect-four';
+import { chooseConnectFourColumn } from '@product/connect-four-shared/connect-four-bot';
 
 test.each([0, 1, 2, 3, 4, 5, 6])(
   'the first disc reaches the floor in column %s',

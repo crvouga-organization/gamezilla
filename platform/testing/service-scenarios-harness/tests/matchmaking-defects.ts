@@ -1,21 +1,21 @@
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { ratingWithin } from '@pkgs/matchmaking-root-harness-ts/attrs';
-import type { MatchmakingParts } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
-import { delegating } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { ratingWithin } from '@platform/matchmaking-harness/attrs';
+import type { MatchmakingParts } from '@platform/matchmaking-harness/matchmaking-world';
+import { delegating } from '@platform/matchmaking-harness/matchmaking-world';
 import {
   MATCHMAKING_TARGET,
   matchmakingDefinition,
-} from '@pkgs/matchmaking-root-harness-ts/system';
-import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
-import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
-import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
+} from '@platform/matchmaking-harness/system';
+import { MatchmakingDevice } from '@platform/matchmaking-shared/device';
+import type { CurrentSearch } from '@platform/matchmaking-shared/identity';
+import type { Matchmaking } from '@platform/matchmaking-shared/matchmaking';
 import type {
   DistanceFormula,
   StatusResult,
-} from '@pkgs/matchmaking-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/matchmaking-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 type Fault = (server: Matchmaking, index: number) => Partial<Matchmaking>;
 

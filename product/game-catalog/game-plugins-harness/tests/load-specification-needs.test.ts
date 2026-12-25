@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { specificationNeedsIn } from '@libs/games-harness-ts/load-specification-needs';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { specificationNeedsIn } from '@product/game-plugins-harness/load-specification-needs';
 
 const isNeed = (value: string): value is 'turns' | 'two seats' =>
   value === 'turns' || value === 'two seats';

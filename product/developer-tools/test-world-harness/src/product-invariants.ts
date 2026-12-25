@@ -1,8 +1,8 @@
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   getSystemRegistry,
   type SystemCore,
-} from '@pkgs/harness-root-shared-ts/registry';
+} from '@platform/test-runtime-shared/registry';
 import type { ProductHarness } from './harness';
 
 const STEP_CLAIMS: readonly Omit<
@@ -18,7 +18,8 @@ const STEP_CLAIMS: readonly Omit<
     scope: 'every device, after every step',
     severity: 'critical',
     evidence: 'the device and the error it shows',
-    basis: 'libs/harness-ts/src/define-product-system.ts',
+    basis:
+      'product/developer-tools/test-world-harness/src/define-product-system.ts',
   },
   {
     id: 'app.account-menu-stays-in-reach',
@@ -30,7 +31,8 @@ const STEP_CLAIMS: readonly Omit<
     scope: 'the device in use, after every step',
     severity: 'high',
     evidence: 'the device and where it is',
-    basis: 'libs/harness-ts/src/define-product-system.ts',
+    basis:
+      'product/developer-tools/test-world-harness/src/define-product-system.ts',
   },
   {
     id: 'app.search-answers',
@@ -41,7 +43,7 @@ const STEP_CLAIMS: readonly Omit<
     scope: 'the device in use, after every step',
     severity: 'medium',
     evidence: 'the device whose search is still loading',
-    basis: 'libs/search-harness-ts/src/search-properties.ts',
+    basis: 'product/search/search-harness/src/search-properties.ts',
   },
   {
     id: 'app.next-puzzle-differs',
@@ -52,7 +54,7 @@ const STEP_CLAIMS: readonly Omit<
     scope: 'a device that moves on from a puzzle',
     severity: 'medium',
     evidence: 'the puzzle before and after',
-    basis: 'libs/chess-puzzle-harness-ts/src/chess-properties.ts',
+    basis: 'product/games/chess/chess-puzzle-harness/src/chess-properties.ts',
   },
 ];
 

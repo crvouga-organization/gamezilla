@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@platform/sync-engine-shared/predicted-write';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
 import {
   archiveNotification,
   dismissNotification,
   markAllNotificationsRead,
   markNotificationRead,
-} from '@libs/notifications-shared-ts/notification-mutations';
-import { inboxListSql } from '@libs/notifications-shared-ts/notifications-queries';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  createPredictedWriteSlot,
-  predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
+} from '@product/notifications-shared/notification-mutations';
+import { inboxListSql } from '@product/notifications-shared/notifications-queries';
+import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
 import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
 import { required } from './required';

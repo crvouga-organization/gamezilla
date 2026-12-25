@@ -1,6 +1,6 @@
-import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
-import { JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
-import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
+import { JORDAN } from '@product/spaces-client/spaces-story.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';

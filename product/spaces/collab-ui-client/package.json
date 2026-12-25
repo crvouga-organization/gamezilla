@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/collab-ui-client-ts",
+  "name": "@product/collab-ui-client",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -12,20 +12,20 @@
     "./testing/examples": "./src/directory/example-ids.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/async-root-client-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
-    "@pkgs/game-ui-client-ts": "workspace:*",
-    "@pkgs/i18n-shared-ts": "workspace:*",
-    "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/room-root-shared-ts": "workspace:*",
-    "@pkgs/space-ui-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/space-ui-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"

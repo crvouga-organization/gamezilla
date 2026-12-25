@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TRAIL_PALETTE } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
 import {
   COLOR_PALETTES,
   isColorTokenName,
-} from '@pkgs/ui-root-shared-ts/color-palette';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
-import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
+} from '@platform/ui-shared/color-palette';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
+import { TRAIL_PALETTE } from '@product/game-ui-client/game-tile/puzzle-art';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 function tokenHex(scheme: ColorScheme, name: string): string {
@@ -31,7 +31,7 @@ function contrast(a: string, b: string): number {
 }
 
 const sheet = read(
-  'pkgs/game-board-ui-client-ts/src/trail-arena/trail-arena.module.css'
+  'product/play/game-board-ui-client/src/trail-arena/trail-arena.module.css'
 );
 const surfaceBlock =
   renderTokensCss()
@@ -112,7 +112,7 @@ test('keyboard focus thickens the arena wall and keeps it visible', () => {
   const focusedWall = '.arena:focus-visible .wall';
   expect(tokenOf(focusedWall, 'stroke')).toBe('focus-ring');
   const material = read(
-    'pkgs/game-board-ui-client-ts/src/trail-arena/parts.tsx'
+    'product/play/game-board-ui-client/src/trail-arena/parts.tsx'
   );
   const deck =
     material.split('`${props.id}-deck`')[1]?.split('<SvgFinish')[0] ?? '';

@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
-import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppPreferences } from '@platform/design-system-client/application-host';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

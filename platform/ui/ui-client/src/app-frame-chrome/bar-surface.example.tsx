@@ -1,7 +1,7 @@
-import { AppBar, Bar, LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
-import { BottomTabBar } from '@pkgs/ui-root-client-ts/bottom-tab-bar';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { AppBar, Bar, LiveSpacePill } from '@platform/ui-client/app-bar';
+import { AppLogo } from '@platform/ui-client/app-logo';
+import { BottomTabBar } from '@platform/ui-client/bottom-tab-bar';
+import { Button } from '@platform/ui-client/button';
 import {
   BellIcon,
   LayoutGridIcon,
@@ -10,9 +10,9 @@ import {
   SearchIcon,
   UserIcon,
   UsersIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+} from '@platform/ui-client/icons';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';

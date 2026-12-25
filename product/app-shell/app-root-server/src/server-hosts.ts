@@ -1,4 +1,4 @@
-import type { ExternalReads } from '@pkgs/sync-engine-results-shared-ts/result-runner';
+import type { ExternalReads } from '@platform/sync-engine-results-shared/result-runner';
 import type { ExternalEventHost } from './external-event-host';
 import type { OperationHost } from './operation-host';
 

@@ -1,6 +1,6 @@
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import { heartsGameShared } from '@product/hearts-shared/hearts-game';
 import { heartsLesson } from './hearts-lesson';
 import { heartsSettings } from './hearts-preferences';
 import { heartsPresentation } from './hearts-presentation';

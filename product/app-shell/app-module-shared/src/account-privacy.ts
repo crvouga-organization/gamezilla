@@ -1,12 +1,12 @@
 import {
   createMessageNamespace,
   isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+} from '@platform/message-shared/message';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type {
   MutationAuthorize,
   MutationCtx,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 
 export type AccountWithdrawal = { readonly accountId: string };
 export const accountWithdrawalChanged = createMessageNamespace(

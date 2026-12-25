@@ -1,16 +1,16 @@
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import { t } from '@lingui/core/macro';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   courseLayout,
   stepDestination,
   stormSnapshot,
-} from '@libs/light-cycles-shared-ts/light-cycles-course';
-import type { LightCyclesHeading } from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
-import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { t } from '@lingui/core/macro';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/light-cycles-shared/light-cycles-course';
+import type { LightCyclesHeading } from '@product/light-cycles-shared/light-cycles-heading';
+import { openCellIndex } from '@product/light-cycles-shared/light-cycles-space';
+import { arenaGates } from '@product/light-cycles-shared/light-cycles-spawns';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import { courseModifiers, LAYOUT_LABEL } from './light-cycles-course-label';
 import {
   crashText,

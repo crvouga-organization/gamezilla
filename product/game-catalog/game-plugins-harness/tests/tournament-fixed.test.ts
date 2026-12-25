@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { bringToFront } from '@libs/harness-ts/observations';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { bringToFront } from '@product/test-world-harness/observations';
 import {
   openConformanceHarness,
   turnConformanceGameOf,

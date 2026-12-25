@@ -29,11 +29,13 @@ type Directive = {
 
 type DirectiveVerdict = (directive: Directive) => boolean | undefined;
 
-const PG_OVERLOAD_PATH = 'pkgs/sql-client-postgres-shared-ts/src/pg-types.ts';
-const JEST_DOM_PATH = 'pkgs/bun-test-solid-client-ts/src/jest-dom.d.ts';
+const PG_OVERLOAD_PATH =
+  'platform/sql/sql-client-postgres-shared/src/pg-types.ts';
+const JEST_DOM_PATH =
+  'platform/testing/bun-test-solid-client/src/jest-dom.d.ts';
 const JEST_DOM_DIRECTIVE =
   /^\/\* oxlint-(?:dis|en)able typescript\/consistent-type-definitions, typescript\/no-empty-object-type \*\/$/;
-const ICONS_PATH = 'pkgs/ui-root-client-ts/src/icons.ts';
+const ICONS_PATH = 'platform/ui/ui-client/src/icons.ts';
 const ICONS_LICENSE = '/*! Microsoft Fluent UI System Icons,';
 const REGRESSION_PREFIX = '// regression: ';
 

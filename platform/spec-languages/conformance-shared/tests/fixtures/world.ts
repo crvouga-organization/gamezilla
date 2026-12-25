@@ -1,17 +1,17 @@
 import type {
   ClosureWorld,
   DecisionFacts,
-} from '@pkgs/conformance-shared-ts/closure';
-import type { Capability } from '@pkgs/conformance-shared-ts/manifest';
+} from '@platform/conformance-shared/closure';
+import type { Capability } from '@platform/conformance-shared/manifest';
 import {
   FAIL_STATES,
   REQUIREMENTS,
-} from '@pkgs/conformance-shared-ts/manifest';
+} from '@platform/conformance-shared/manifest';
 import type {
   ProofTable,
   SpecFile,
   SpecFileKind,
-} from '@pkgs/conformance-shared-ts/proofs';
+} from '@platform/conformance-shared/proofs';
 
 export type WorldShape = {
   readonly contexts: readonly string[];

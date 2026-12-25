@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { PRUNE_EVERY_MINUTES } from '@libs/app-root-server-ts/scheduled-outbox-round';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { present } from '@platform/assert-shared/present';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
 import type { Change, Table, Trace } from './database';
 import { changesBetween, NO_TROUBLE, plain, write } from './database';
 import type { Verdict, Verdicts } from './product-server';

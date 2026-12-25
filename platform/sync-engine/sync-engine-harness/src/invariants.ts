@@ -1,10 +1,10 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 
 import {
   TIGER_INVARIANTS,
   type TigerInvariant,
-} from '@pkgs/sync-engine-shared-ts/tiger-invariants';
+} from '@platform/sync-engine-shared/tiger-invariants';
 import type { InvariantViolation } from './invariant-tracker';
 import {
   checkCheckpointMonotonicPerScope,

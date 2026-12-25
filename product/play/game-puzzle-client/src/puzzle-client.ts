@@ -1,13 +1,13 @@
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
+import type { CompanionMood } from '@platform/turn-game-shared/game-companion';
 import type {
   GameBoardProps,
   GameStudyProps,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { PuzzleMarks } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-presentation';
+import type { PuzzleMarks } from '@platform/turn-game-shared/game-puzzles';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { CatalogueLoadCopy } from './catalogue-load-client';

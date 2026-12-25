@@ -1,4 +1,4 @@
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { type Accessor, createEffect } from 'solid-js';
 import type { BillingView } from './billing-view-model';
 import { refreshMembership } from './refresh-membership';

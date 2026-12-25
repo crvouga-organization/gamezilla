@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
   SimulationInputRelayed,
   SimulationStateChanged,
   SubmitSimulationInput,
-} from '@libs/game-simulation-shared-ts/simulation-messages';
-import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
-import { PONG_CONFIG } from '@libs/pong-shared-ts/pong-config';
-import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
-import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Message } from '@pkgs/message-shared-ts/message';
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
+import { PONG_CONFIG } from '@product/pong-shared/pong-config';
+import { pongGameShared } from '@product/pong-shared/pong-game';
+import type { PongState } from '@product/pong-shared/pong-state';
 
 const SEED = 'pong-opponent';
 const EPOCH = 'game:1:0';

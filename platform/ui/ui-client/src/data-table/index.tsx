@@ -1,4 +1,4 @@
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { OutdatedNotice } from '../action-notice/index';

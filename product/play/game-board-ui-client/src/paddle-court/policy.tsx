@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import type { LayoutMode } from '@platform/ui-client/layout-props';
 
 export function paddlePlan(
   mode: LayoutMode,

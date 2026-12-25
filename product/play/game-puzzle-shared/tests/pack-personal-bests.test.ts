@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
-import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import sql from '@platform/sql-shared/sql';
+import { FIRST_DAILY_DAY } from '@platform/turn-game-shared/daily-puzzles';
+import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
+import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
 import {
   CATALOG,
   DETOUR,

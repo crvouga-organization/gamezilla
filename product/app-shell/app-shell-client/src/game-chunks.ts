@@ -24,17 +24,19 @@ export const clientOpeningGroups = (
     {
       name: 'opening-ui-root',
       match: (id: string) =>
-        id.includes('/pkgs/ui-root-client-ts/') &&
+        id.includes('/platform/ui/ui-client/') &&
         !id.includes('illustration-item=') &&
         !id.includes('/assets/fluent-emoji/'),
     },
     {
       name: 'opening-recovery',
       match: (id: string) =>
-        id.includes('/pkgs/ui-recovery-client-ts/') ||
-        id.includes('/pkgs/kv-web-client-ts/') ||
-        id.includes('/libs/product-identity-shared-ts/') ||
-        id.endsWith('/libs/app-root-client-ts/src/local-db-boot-marker.ts'),
+        id.includes('/platform/ui/ui-recovery-client/') ||
+        id.includes('/platform/kv/kv-web-client/') ||
+        id.includes('/product/brand/product-identity-shared/') ||
+        id.endsWith(
+          '/product/app-shell/app-root-client/src/local-db-boot-marker.ts'
+        ),
     },
     {
       name: 'opening-app',
@@ -43,57 +45,57 @@ export const clientOpeningGroups = (
   ] as const;
 
 export const CLIENT_BOOT_ENTRIES = [
-  '/libs/runtime-shared-ts/src/app-subs-boot.ts',
-  '/libs/app-env-client-ts/src/create-local-sync-engine.ts',
+  '/product/app-shell/app-shell-shared/src/app-subs-boot.ts',
+  '/product/app-shell/app-env-client/src/create-local-sync-engine.ts',
 ] as const;
 
 export const GAME_PLUGIN_STAGE = 'game-plugins';
 const GAME_PLUGIN_ENTRIES = [
-  '/libs/runtime-client-ts/src/game-plugins-bundle.ts',
+  '/product/app-shell/app-shell-client/src/game-plugins-bundle.ts',
 ] as const;
 export const NAVIGATION_STAGE = 'navigation';
 
 const NAVIGATION_ENTRIES = [
-  '/libs/runtime-client-ts/src/search-with-games.tsx',
-  '/libs/spaces-client-ts/src/space.tsx',
-  '/libs/runtime-shared-ts/src/app-subs-mutations.ts',
+  '/product/app-shell/app-shell-client/src/search-with-games.tsx',
+  '/product/spaces/spaces-client/src/space.tsx',
+  '/product/app-shell/app-shell-shared/src/app-subs-mutations.ts',
 ] as const;
 
 const RETURNING_BOOT_ENTRIES = [
-  '/apps/product-ts/src/boot.ts',
-  '/apps/product-ts/src/full-browser-runtime.tsx',
+  '/apps/stack/src/boot.ts',
+  '/apps/stack/src/full-browser-runtime.tsx',
   ...CLIENT_BOOT_ENTRIES,
-  '/libs/profile-client-ts/src/ensure-profile.ts',
-  '/libs/moderation-shared-ts/src/moderation-rules.ts',
-  '/pkgs/sync-engine-shared-ts/src/write-capture.ts',
-  '/pkgs/sync-engine-client-ts/src/apply-queued-mutation.ts',
+  '/product/profile/profile-client/src/ensure-profile.ts',
+  '/product/moderation/moderation-shared/src/moderation-rules.ts',
+  '/platform/sync-engine/sync-engine-shared/src/write-capture.ts',
+  '/platform/sync-engine/sync-engine-client/src/apply-queued-mutation.ts',
 ] as const;
 
 export const CLIENT_STAGES = {
   returning: RETURNING_BOOT_ENTRIES,
   [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
   [NAVIGATION_STAGE]: [
-    '/libs/spaces-shared-ts/src/load-game-plugins.ts',
+    '/product/spaces/spaces-shared/src/load-game-plugins.ts',
     ...NAVIGATION_ENTRIES,
   ],
 };
 
 export const DEFERRED_SCREEN_ENTRIES = [
   '/@ui-sdk/core/dist/foundation/platform/announce.js',
-  '/pkgs/ui-root-client-ts/src/icons.ts',
-  '/libs/permissions-client-ts/src/use-permissions.ts',
-  '/pkgs/game-ui-client-ts/src/game-tile/index.tsx',
-  '/libs/spaces-client-ts/src/space-refused-change-notice.tsx',
-  '/libs/spaces-client-ts/src/reconcile-stopped-open-sessions.tsx',
-  '/libs/profile-client-ts/src/ensure-profile.ts',
-  '/libs/chess-game-shared-ts/src/chess-game.ts',
-  '/libs/game-catalog-shared-ts/src/turn-games.ts',
-  '/libs/profile-shared-ts/src/update-privacy-settings-mutation.ts',
-  '/libs/profile-shared-ts/src/update-profile-details-mutation.ts',
+  '/platform/ui/ui-client/src/icons.ts',
+  '/product/permissions/permissions-client/src/use-permissions.ts',
+  '/product/play/game-ui-client/src/game-tile/index.tsx',
+  '/product/spaces/spaces-client/src/space-refused-change-notice.tsx',
+  '/product/spaces/spaces-client/src/reconcile-stopped-open-sessions.tsx',
+  '/product/profile/profile-client/src/ensure-profile.ts',
+  '/product/games/chess/chess-game-shared/src/chess-game.ts',
+  '/product/game-catalog/game-catalog-shared/src/turn-games.ts',
+  '/product/profile/profile-shared/src/update-privacy-settings-mutation.ts',
+  '/product/profile/profile-shared/src/update-profile-details-mutation.ts',
   ...NAVIGATION_ENTRIES,
-  '/libs/notifications-client-ts/src/notifications.tsx',
-  '/libs/profile-client-ts/src/use-social-profile.ts',
-  '/pkgs/ui-semantic-client-ts/src/semantic-selection.tsx',
-  '/libs/profile-client-ts/src/profile-screen.tsx',
-  '/libs/profile-client-ts/src/profile-edit.tsx',
+  '/product/notifications/notifications-client/src/notifications.tsx',
+  '/product/profile/profile-client/src/use-social-profile.ts',
+  '/platform/ui/ui-semantic-client/src/semantic-selection.tsx',
+  '/product/profile/profile-client/src/profile-screen.tsx',
+  '/product/profile/profile-client/src/profile-edit.tsx',
 ] as const;

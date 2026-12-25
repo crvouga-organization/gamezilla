@@ -1,6 +1,6 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   pushFrameEvidence,
   syncRequestEvidence,

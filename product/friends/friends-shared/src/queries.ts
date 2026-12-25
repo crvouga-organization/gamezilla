@@ -2,8 +2,8 @@ import {
   userActivityFeed,
   userFriendsList,
   userProfileView,
-} from '@libs/profile-shared-ts/social-result-queries';
-import { searchPeople } from '@libs/user-search-shared-ts/search-people-query';
+} from '@product/profile-shared/social-result-queries';
+import { searchPeople } from '@product/user-search-shared/search-people-query';
 import { friendRequests } from './friend-requests-query';
 import { friendships } from './friendships-query';
 import { recommendedFriends } from './recommended-friends-query';

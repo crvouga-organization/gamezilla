@@ -1,12 +1,12 @@
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { GameCapability } from '@pkgs/turn-game-shared-ts/game-rules';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { GameCapability } from '@platform/turn-game-shared/game-rules';
 import {
   GAME_CAPABILITIES,
   gameSides,
   offeredCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   executionGameProblems,
   suiteCaseProblems,
@@ -116,7 +116,7 @@ export function sharedSpecificationNeeds(
   const needs = SHARED_SPECIFICATIONS[sharedSpecificationStem(specUri)];
   if (needs === undefined)
     throw new Error(
-      `${specUri}: list the capabilities it shows in SHARED_SPECIFICATIONS (@libs/games-harness-ts/game-conformance)`
+      `${specUri}: list the capabilities it shows in SHARED_SPECIFICATIONS (@product/game-plugins-harness/game-conformance)`
     );
   return needs;
 }
@@ -268,7 +268,7 @@ export function enrollmentProblems(
   for (const game of registered)
     if (!harnessIds.has(game.id))
       out.push(
-        `"${game.id}" is in PLAYABLE_GAME_DEFINITIONS but not HARNESS_GAMES — add its HarnessGame to HARNESS_GAMES (@libs/games-harness-ts/harness-games) so the shared suites hold it`
+        `"${game.id}" is in PLAYABLE_GAME_DEFINITIONS but not HARNESS_GAMES — add its HarnessGame to HARNESS_GAMES (@product/game-plugins-harness/harness-games) so the shared suites hold it`
       );
   for (const game of harness)
     if (!registeredIds.has(game.shared.id))
@@ -299,14 +299,14 @@ export function specificationTableProblems(
   for (const uri of specUris)
     if (table[sharedSpecificationStem(uri)] === undefined)
       out.push(
-        `${uri}: list the capabilities it shows in SHARED_SPECIFICATIONS (@libs/games-harness-ts/game-conformance)`
+        `${uri}: list the capabilities it shows in SHARED_SPECIFICATIONS (@product/game-plugins-harness/game-conformance)`
       );
   const traits = Object.keys(GAME_TRAITS).join(', ');
   for (const [stem, needs] of Object.entries(table)) {
     const entry = `SHARED_SPECIFICATIONS["${stem}"]`;
     if (!stems.has(stem))
       out.push(
-        `${entry} names no specification in specs/play — remove it, or restore the specification`
+        `${entry} names no specification in product/play/specs — remove it, or restore the specification`
       );
     if (needs.length === 0)
       out.push(`${entry} lists nothing — list the capabilities it shows`);
@@ -350,7 +350,7 @@ function missingEvidenceProblems(
     ).map((area) =>
       area === 'rules'
         ? `${row.game} is held to no rules suite — every game is; add one under tests/conformance/rules/`
-        : `${row.game} offers ${area} but no shared suite or specification requires a case of it — add a suite under tests/conformance/${area}/ or list a specs/play specification showing it in SHARED_SPECIFICATIONS`
+        : `${row.game} offers ${area} but no shared suite or specification requires a case of it — add a suite under tests/conformance/${area}/ or list a product/play/specs specification showing it in SHARED_SPECIFICATIONS`
     )
   );
 }

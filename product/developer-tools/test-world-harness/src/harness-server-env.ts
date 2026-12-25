@@ -1,16 +1,16 @@
-import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import {
   type createInMemoryBus,
   createInMemoryPubSub,
-} from '@pkgs/pubsub-root-shared-ts/in-memory';
-import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/pubsub-shared/in-memory';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
 import { gatedPubSub } from './notification-channels';
 import type { SharedServerServices } from './shared-server-services';
 

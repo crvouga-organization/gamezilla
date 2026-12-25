@@ -1,6 +1,6 @@
-import { gameSessionPositionAt } from '@libs/game-session-shared-ts/game-session-position';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { gameSessionPositionAt } from '@product/game-session-shared/game-session-position';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
 import { historyPublicLog, playedThrough } from './history-public-log';
 import type { GameSessionScreenModel } from './use-game-session-screen';

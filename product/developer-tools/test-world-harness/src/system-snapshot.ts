@@ -1,16 +1,16 @@
-import type { Client } from '@libs/app-root-client-ts/create-client';
-import type {
-  HarnessSystemSnapshot,
-  HarnessSystemSnapshotClientSlice,
-} from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { HARNESS_SYSTEM_SNAPSHOT_VERSION } from '@pkgs/harness-console-shared-ts/system-snapshot';
-import { dumpData, loadData } from '@pkgs/sql-client-root-shared-ts/port';
+import { dumpData, loadData } from '@platform/sql-client-shared/port';
 import type {
   SqlDataDump,
   SqlTableDump,
-} from '@pkgs/sql-client-root-shared-ts/types';
-import { getLocalSchemaTargetVersion } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
-import { FRAMEWORK_CACHE_TABLE_NAMES } from '@pkgs/sync-engine-shared-ts/framework-server-ddl';
+} from '@platform/sql-client-shared/types';
+import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-migrate';
+import { FRAMEWORK_CACHE_TABLE_NAMES } from '@platform/sync-engine-shared/framework-server-ddl';
+import type {
+  HarnessSystemSnapshot,
+  HarnessSystemSnapshotClientSlice,
+} from '@platform/test-console-shared/system-snapshot';
+import { HARNESS_SYSTEM_SNAPSHOT_VERSION } from '@platform/test-console-shared/system-snapshot';
+import type { Client } from '@product/app-root-client/create-client';
 import {
   applyCheckpointFaults,
   collectRooms,
@@ -191,7 +191,7 @@ function assertRestorableSnapshot(snapshot: HarnessSystemSnapshot): void {
   const required = getLocalSchemaTargetVersion();
   if (snapshot.localSchemaVersion !== required) {
     throw new Error(
-      `restoreSystemSnapshot: schema v${String(required)} required, snapshot v${String(snapshot.localSchemaVersion)} — run bun run --filter @apps/product-ts snapshot`
+      `restoreSystemSnapshot: schema v${String(required)} required, snapshot v${String(snapshot.localSchemaVersion)} — run bun run --filter @apps/stack snapshot`
     );
   }
 }

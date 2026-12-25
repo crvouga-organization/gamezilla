@@ -1,5 +1,5 @@
-import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
-import type { ColorTone } from '@pkgs/ui-root-shared-ts/token-names';
+import { componentId } from '@platform/ui-shared/component-id';
+import type { ColorTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

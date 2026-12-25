@@ -1,6 +1,6 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import { ObjectStoreWithPrefix } from '@platform/object-store-shared/impl-with-prefix';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 
 const PREFIX = 'shared/';
 

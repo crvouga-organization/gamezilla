@@ -1,19 +1,19 @@
-import { pairGameOpponents } from '@libs/game-matchmaking-harness-ts/multiplayer-fixtures';
+import type { MeasureContext } from '@platform/openslo-shared/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import {
   multiplayerText,
   multiplayerView,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { requestGameOpponent } from '@libs/game-matchmaking-harness-ts/multiplayer-search-ui';
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
 import {
   givenGameSpace,
   openFindingAnOpponent,
-} from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
-import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { MeasureContext } from '@pkgs/openslo-shared-ts/registry';
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-harness/opponent-seeking';
+import { defaultMatchChoice } from '@product/game-matchmaking-shared/match-choice';
+import type { HarnessGame } from '@product/game-session-harness/harness-game';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { gamesHeldTo, openConformanceHarness } from '../conformance-world';
 
 async function gameReadyTime(game: HarnessGame, endMs: number) {
@@ -64,7 +64,9 @@ async function gameReadyTime(game: HarnessGame, endMs: number) {
 
 async function readyTimes(context: MeasureContext) {
   const samples = [];
-  for (const game of gamesHeldTo('specs/play/matched-game-ready.openslo.yaml'))
+  for (const game of gamesHeldTo(
+    'product/play/specs/matched-game-ready.openslo.yaml'
+  ))
     samples.push(await gameReadyTime(game, context.endMs));
   return { kind: 'samples' as const, samples };
 }

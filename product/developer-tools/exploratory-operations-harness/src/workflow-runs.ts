@@ -1,5 +1,5 @@
-import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import { readGitHub } from '@libs/exploratory-findings-server-ts/gh-command';
+import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
+import { readGitHub } from '@product/exploratory-findings-server/gh-command';
 import * as z from 'zod';
 
 const RUN = z.object({

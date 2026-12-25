@@ -1,5 +1,5 @@
-import type { PointerButton } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+import type { PointerButton } from '@platform/ui-testing-shared/driver';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import type { BunWebView } from './bun-webview-host';
 
 function pointerCounterScript(selector: string | undefined): string {

@@ -4,7 +4,7 @@ import {
   nextInFocusOrder,
   parseTabIndex,
   sequentialFocusOrder,
-} from '@pkgs/a11y-shared-ts/focus';
+} from '@platform/a11y-shared/focus';
 import { byId, page } from './dom';
 
 function ids(elements: readonly Element[]): string[] {

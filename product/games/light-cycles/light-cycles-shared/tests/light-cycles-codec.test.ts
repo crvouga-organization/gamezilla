@@ -1,23 +1,23 @@
 import { expect, test } from 'bun:test';
-import { lightCyclesCodec } from '@libs/light-cycles-shared-ts/light-cycles-codec';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { lightCyclesCodec } from '@product/light-cycles-shared/light-cycles-codec';
 import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
+} from '@product/light-cycles-shared/light-cycles-config';
 import {
   decodeLightCyclesPosition,
   lightCyclesPositionCodec,
-} from '@libs/light-cycles-shared-ts/light-cycles-position';
+} from '@product/light-cycles-shared/light-cycles-position';
 import {
   decodeTrailRuns,
   encodeTrailRuns,
-} from '@libs/light-cycles-shared-ts/light-cycles-rle';
+} from '@product/light-cycles-shared/light-cycles-rle';
 import {
   initialLightCyclesState,
   type LightCyclesState,
-} from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/light-cycles-shared/light-cycles-state';
 import fc from 'fast-check';
 import {
   playBots,

@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import type {
   ObjectStore,
   StoredObject,
-} from '@pkgs/object-store-root-shared-ts/interface';
-import { assertTraceHasSpan } from '@pkgs/observability-root-shared-ts/assert-trace';
-import { LocalExplorerTraceStore } from '@pkgs/observability-root-shared-ts/local-explorer';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
+} from '@platform/object-store-shared/interface';
+import { assertTraceHasSpan } from '@platform/observability-shared/assert-trace';
+import { LocalExplorerTraceStore } from '@platform/observability-shared/local-explorer';
+import { NdjsonTraceStore } from '@platform/observability-shared/ndjson';
 
 function memoryStore(files: Readonly<Record<string, string>>): ObjectStore {
   const values = new Map(Object.entries(files));

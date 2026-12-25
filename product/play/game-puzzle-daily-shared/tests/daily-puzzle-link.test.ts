@@ -3,7 +3,7 @@ import {
   dailyNumberOfParam,
   dailyPuzzleDaysPath,
   dailyPuzzlePath,
-} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
+} from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 
 describe('daily puzzle link', () => {
   test('a link names the game and the number of the day', () => {

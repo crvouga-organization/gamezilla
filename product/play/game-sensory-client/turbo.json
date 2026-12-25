@@ -4,16 +4,16 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/browser-client-ts#src",
-        "@pkgs/clock-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
-        "@pkgs/device-client-ts#src",
-        "@pkgs/device-shared-ts#src",
-        "@pkgs/sounds-client-ts#src",
-        "@pkgs/sounds-shared-ts#src",
-        "@pkgs/turn-game-client-ts#src",
-        "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@platform/browser-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-client#src",
+        "@platform/device-shared#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-client#src",
+        "@product/turn-game-client#src"
       ]
     }
   }

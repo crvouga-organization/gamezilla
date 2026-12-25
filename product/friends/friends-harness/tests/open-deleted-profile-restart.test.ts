@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { openDeletedProfile } from '@libs/friends-harness-ts/deleted-device';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openDeletedProfile } from '@product/friends-harness/deleted-device';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 const MAX_SHELL_STEPS = 200;
 

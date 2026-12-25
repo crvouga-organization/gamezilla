@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
-} from '@libs/moderation-shared-ts/policy';
-import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
-import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
-import { PROFILE_QUERIES } from '@libs/profile-shared-ts/queries';
-import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@product/moderation-shared/policy';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { PROFILE_QUERIES } from '@product/profile-shared/queries';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 test('every profile snapshot carries the current username uniqueness value', async () => {
   // regression: profile-snapshot-stale-username-claim

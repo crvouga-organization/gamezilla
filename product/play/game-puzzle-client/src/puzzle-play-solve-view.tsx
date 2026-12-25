@@ -1,8 +1,8 @@
-import { PuzzleTasks } from '@pkgs/game-companion-client-ts/puzzle-tasks';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { PuzzleTasks } from '@product/game-companion-client/puzzle-tasks';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 

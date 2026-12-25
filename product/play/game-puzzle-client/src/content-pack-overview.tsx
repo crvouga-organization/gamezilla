@@ -1,29 +1,29 @@
-import {
-  type PackPuzzleProgress,
-  packProgress,
-} from '@libs/game-puzzle-shared-ts/pack-progress';
-import {
-  type ContentText,
-  useContentText,
-} from '@libs/moderation-client-ts/use-content-text';
-import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
-import { Challenges } from '@pkgs/game-board-ui-client-ts/composition';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
+import { Progress } from '@platform/ui-semantic-client/semantic-session';
 import {
   Alert,
   Empty,
   Loading,
   Subject,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { Challenges } from '@product/game-board-ui-client/composition';
+import {
+  type PackPuzzleProgress,
+  packProgress,
+} from '@product/game-puzzle-shared/pack-progress';
+import {
+  type ContentText,
+  useContentText,
+} from '@product/moderation-client/use-content-text';
+import { useContentGame } from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { ContentUnavailable } from '@product/puzzle-publication-client/content-unavailable';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';

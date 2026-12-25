@@ -1,15 +1,15 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { type KeyHint, KeyHints } from '@platform/ui-client/key-hints';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import {
   Narrative,
   Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, For, Show } from 'solid-js';
 import { TrailArena } from '../trail-arena/index';

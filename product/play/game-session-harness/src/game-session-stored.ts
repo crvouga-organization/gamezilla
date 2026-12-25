@@ -1,6 +1,6 @@
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export function readStoredGameSessions(s: ProductHarness, spaceId: string) {
   const state = s.harness.roomNode.inspect(`space:${spaceId}`)?.committedState;

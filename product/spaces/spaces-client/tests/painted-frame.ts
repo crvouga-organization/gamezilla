@@ -1,4 +1,4 @@
-import type { FramePort } from '@pkgs/clock-client-ts/solid';
+import type { FramePort } from '@platform/clock-client/solid';
 
 export function paintedFrame() {
   const waiting = new Map<number, (at: number) => void>();

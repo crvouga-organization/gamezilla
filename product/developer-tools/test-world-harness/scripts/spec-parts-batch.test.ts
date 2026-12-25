@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { partsOf, type SpecUnit } from '@libs/harness-ts/spec-parts';
+import { partsOf, type SpecUnit } from '@product/test-world-harness/spec-parts';
 
 test('a complete assignment reads its inventory once across sixty-four parts', () => {
   // regression: spec-parts-repeats-suite-planning

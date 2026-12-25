@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { line960, start960 } from '@pkgs/chess-rules-shared-ts/chess960';
-import { readNotation, writePgn } from '@pkgs/chess-rules-shared-ts/notation';
+import { line960, start960 } from '@product/chess-rules-shared/chess960';
+import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
 
 test('all Scharnagl starts use opposite bishops and bracket the king with rooks', () => {
   const seen = new Set<string>();

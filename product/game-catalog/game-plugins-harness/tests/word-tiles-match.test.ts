@@ -1,33 +1,36 @@
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   groupBoards,
   groupMatchedGame,
   move,
   resignation,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerRatingAt } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerRatingAt } from '@product/game-matchmaking-harness/multiplayer-reads';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   multiplayerPeople,
   multiplayerSideOf,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   openGameChoice,
   pickGame,
-} from '@libs/game-session-harness-ts/game-navigation';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { chooseGameMode } from '@libs/harness-ts/game-tiles';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, signedInAccountOf } from '@libs/harness-ts/identity';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-session-harness/game-navigation';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { chooseGameMode } from '@product/test-world-harness/game-tiles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorLocalSql,
+  signedInAccountOf,
+} from '@product/test-world-harness/identity';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
@@ -149,7 +152,7 @@ function matchWorld(s: OpenHarness, id: string, label: string): HarnessWorld {
     s,
     memo: new Map(),
     ctx: {
-      packageName: '@libs/games-harness-ts',
+      packageName: '@product/game-plugins-harness',
       featureUri: 'word-tiles-match',
       featureName: 'Matched Word Tiles',
       scenarioName: 'Play a rated game with private hands',

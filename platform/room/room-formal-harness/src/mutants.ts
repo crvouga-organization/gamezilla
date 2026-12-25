@@ -6,9 +6,9 @@ import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
-} from '@pkgs/fs-server-ts/workspaces';
-import { capture } from '@pkgs/os-server-ts/command';
-import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/fs-server/workspaces';
+import { capture } from '@platform/os-server/command';
+import { failedTestRun } from '@platform/property-shared/mutation-runner';
 import { PACKAGE_ROOT } from './formal-tools';
 
 const REPO_ROOT = findWorkspaceRoot(PACKAGE_ROOT);
@@ -18,7 +18,7 @@ const HARNESS_ARGS = [
   '--conditions=browser',
   '--conditions=development',
   '--preload',
-  '@pkgs/bun-test-solid-client-ts/preload',
+  '@platform/bun-test-solid-client/preload',
 ];
 
 const WORKSPACES = readWorkspaces(REPO_ROOT);
@@ -31,8 +31,8 @@ export type Mutant = {
   readonly replace: string;
   readonly killedBy: {
     readonly package:
-      | '@pkgs/room-root-harness-ts'
-      | '@pkgs/room-formal-harness-ts';
+      | '@platform/room-harness'
+      | '@platform/room-formal-harness';
     readonly file: string;
   };
 };
@@ -44,7 +44,7 @@ function testArguments(
   testPackage: Mutant['killedBy']['package'],
   file: string
 ): readonly string[] {
-  if (testPackage === '@pkgs/room-formal-harness-ts')
+  if (testPackage === '@platform/room-formal-harness')
     return ['test', '--tsconfig-override', config, join('tests', file)];
   const args = [...HARNESS_ARGS];
   args[1] = config;

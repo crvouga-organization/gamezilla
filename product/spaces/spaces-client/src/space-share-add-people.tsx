@@ -1,19 +1,19 @@
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { usernameText } from '@libs/moderation-shared-ts/display';
-import {
-  storedText,
-  type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
-import { useKnownUserProfiles } from '@libs/user-search-client-ts/use-known-user-profiles';
-import {
-  UserSearchDenied,
-  useDebouncedUserSearchEffect,
-} from '@libs/user-search-client-ts/use-user-search';
 import {
   type CreateAsyncResult,
   createAsync,
-} from '@pkgs/async-root-client-ts/solid';
-import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
+} from '@platform/async-client/solid';
+import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameText } from '@product/moderation-shared/display';
+import {
+  storedText,
+  type UserWritten,
+} from '@product/moderation-shared/user-written';
+import { useKnownUserProfiles } from '@product/user-search-client/use-known-user-profiles';
+import {
+  UserSearchDenied,
+  useDebouncedUserSearchEffect,
+} from '@product/user-search-client/use-user-search';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import type {

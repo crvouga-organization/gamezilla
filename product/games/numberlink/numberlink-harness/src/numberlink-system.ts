@@ -1,16 +1,16 @@
-import { applyNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-state';
+import { present } from '@platform/assert-shared/present';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { applyNumberlinkAction } from '@product/numberlink-shared/numberlink-state';
 import type {
   NumberlinkAction,
   NumberlinkDefinition,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@product/numberlink-shared/numberlink-types';
 import { checkDrawing } from './drawing-model';
 import {
   NUMBERLINK_EXAMPLES,
@@ -133,7 +133,10 @@ export const NUMBERLINK: SystemDefinition<NumberlinkHarness> = {
   id: 'games/numberlink/drawing',
   title: 'Numberlink path editing and full-board coverage',
   domain: 'gameplay',
-  sources: ['libs/numberlink-harness-ts', 'libs/numberlink-shared-ts'],
+  sources: [
+    'product/games/numberlink/numberlink-harness',
+    'product/games/numberlink/numberlink-shared',
+  ],
   mechanisms: ['invariant', 'model-based'],
   simulation:
     'Draws on the example boards with the shipped rules. Pointer handling, storage and pack selection are outside this target.',
@@ -144,7 +147,7 @@ export const NUMBERLINK: SystemDefinition<NumberlinkHarness> = {
       contract:
         'Drawing respects endpoints and coverage, cuts only crossed paths, and leaves refused strokes unapplied.',
       basis:
-        'specs/numberlink/draw-paths.feature and specs/numberlink/complete-and-edit.feature',
+        'product/games/numberlink/specs/draw-paths.feature and product/games/numberlink/specs/complete-and-edit.feature',
       evidence: 'the stroke, its refusal and the paths before and after it',
       scope: 'the current drawing on a rectangular example board',
       domain: 'gameplay',

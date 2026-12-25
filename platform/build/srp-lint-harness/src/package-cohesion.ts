@@ -70,7 +70,7 @@ function countNonTypeDependencies(manifest: SrpManifest): number {
   const ignored = new Set([
     'typescript',
     '@typescript/native',
-    '@pkgs/assert-root-shared-ts',
+    '@platform/assert-shared',
   ]);
   for (const section of [manifest.dependencies, manifest.devDependencies]) {
     for (const dep of Object.keys(section ?? {})) {

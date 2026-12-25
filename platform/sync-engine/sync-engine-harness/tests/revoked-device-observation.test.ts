@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readOrElseWhenClosed } from '@pkgs/sync-engine-harness-ts/invariants';
+import { readOrElseWhenClosed } from '@platform/sync-engine-harness/invariants';
 
 const closedDatabase = () =>
   Promise.reject(new Error('Cannot use a closed database'));

@@ -1,10 +1,10 @@
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { PairedPanels } from '@platform/ui-client/paired-panels';
 import {
   CellGridBoard,
   type CellGridCell,
   type CellGridTone,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
+} from '@product/game-board-ui-client/cell-grid-board';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 

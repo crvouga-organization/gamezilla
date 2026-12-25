@@ -4,7 +4,7 @@ import {
   judgeMeasuredCost,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
-} from '@libs/infra-cost-shared-ts/infra-cost-usage';
+} from '@product/infra-cost-shared/infra-cost-usage';
 
 const quiet: MeasuredUsage = {
   days: MEASURED_COST_DAYS,

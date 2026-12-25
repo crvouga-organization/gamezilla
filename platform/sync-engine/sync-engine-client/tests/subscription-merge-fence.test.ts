@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql, { raw } from '@platform/sql-shared/sql';
 import {
   type MergeApplierDeps,
   withMergeSingleFlight,
-} from '@pkgs/sync-engine-client-ts/merge';
+} from '@platform/sync-engine-client/merge';
 import {
   applySweepResponses,
   type SubscriptionSweepContext,
   type SweepEntry,
-} from '@pkgs/sync-engine-client-ts/subscription-runtime-sweep';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
-import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+} from '@platform/sync-engine-client/subscription-runtime-sweep';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
+import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
+import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 
 function mergeDepsOver(db: SqlClientImplEmulatesSqlite): MergeApplierDeps {
   return {

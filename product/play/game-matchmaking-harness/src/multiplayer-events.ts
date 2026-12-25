@@ -1,14 +1,14 @@
-import { acceptGameMatch } from '@libs/game-matchmaking-shared-ts/match-handoff';
+import type { MatchFormation } from '@platform/matchmaking-sql-shared/match-pass';
+import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { acceptGameMatch } from '@product/game-matchmaking-shared/match-handoff';
 import {
   OpponentRequested,
   OpponentRetryDue,
-} from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
-import type { MatchFormation } from '@pkgs/matchmaking-sql-shared-ts/match-pass';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@product/game-matchmaking-shared/opponent-requested';
+import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import { multiplayerClient } from './multiplayer-client';
 import type { MultiplayerCommand } from './multiplayer-commands';
 import { sendMultiplayerCommand } from './multiplayer-commands';

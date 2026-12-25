@@ -1,7 +1,7 @@
-import { Spacer } from '@pkgs/ui-root-client-ts/spacer';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { SPACE_TOKENS } from '@pkgs/ui-root-shared-ts/token-names';
+import { Spacer } from '@platform/ui-client/spacer';
+import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
+import { Surface } from '@platform/ui-client/surface';
+import { SPACE_TOKENS } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

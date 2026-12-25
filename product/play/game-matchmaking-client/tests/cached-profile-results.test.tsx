@@ -1,32 +1,32 @@
 import { afterEach, expect, test } from 'bun:test';
-import { MultiplayerRatingsView } from '@libs/game-matchmaking-client-ts/multiplayer-ratings-view';
-import { SyncedMatchActivity } from '@libs/game-matchmaking-client-ts/profile-match-activity';
-import { SyncedMatchLeaderboard } from '@libs/game-matchmaking-client-ts/profile-match-leaderboard';
-import { useProfileMatchGame } from '@libs/game-matchmaking-client-ts/use-profile-match-game';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { sessionQuery } from '@platform/sync-engine-results-shared/session-queries';
+import { hashResultSnapshot } from '@platform/sync-engine-shared/canonical';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
+import type {
+  QueryRequestItem,
+  QueryResponse,
+} from '@platform/sync-engine-shared/v2';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { MultiplayerRatingsView } from '@product/game-matchmaking-client/multiplayer-ratings-view';
+import { SyncedMatchActivity } from '@product/game-matchmaking-client/profile-match-activity';
+import { SyncedMatchLeaderboard } from '@product/game-matchmaking-client/profile-match-leaderboard';
+import { useProfileMatchGame } from '@product/game-matchmaking-client/use-profile-match-game';
 import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
   PROFILE_MATCH_QUERIES,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { sessionQuery } from '@pkgs/sync-engine-results-shared-ts/session-queries';
-import { hashResultSnapshot } from '@pkgs/sync-engine-shared-ts/canonical';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';

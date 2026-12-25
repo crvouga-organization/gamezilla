@@ -1,7 +1,7 @@
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import type {
   ExplorationBatchReport,
   ObservedFailure,

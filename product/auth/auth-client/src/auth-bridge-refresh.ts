@@ -1,24 +1,24 @@
+import type { Timers } from '@platform/clock-shared/types';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import type { HttpFetch } from '@platform/http-client-shared/types';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_REFRESHED_AT_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import { ensureAnonAuth } from '@libs/auth-shared-ts/ensure-anon-auth-fetch';
+} from '@product/auth-shared/auth-storage-keys';
+import { ensureAnonAuth } from '@product/auth-shared/ensure-anon-auth-fetch';
 import {
   isUnauthorizedRefreshError,
   refreshAuth,
-} from '@libs/auth-shared-ts/refresh-auth-fetch';
-import { shouldBindAnonUserAfterEnsure } from '@libs/auth-shared-ts/resolve-client-identity';
-import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
+} from '@product/auth-shared/refresh-auth-fetch';
+import { shouldBindAnonUserAfterEnsure } from '@product/auth-shared/resolve-client-identity';
+import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import {
   clearSignedOutNotice,
   recordSignedOutNotice,
-} from '@libs/auth-shared-ts/signed-out-notice';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@product/auth-shared/signed-out-notice';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
 

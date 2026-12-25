@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   type ConnectFour,
   decodeConnectFour,
@@ -7,13 +9,11 @@ import {
   legalColumns,
   newConnectFour,
   replayConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
+} from '@product/connect-four-shared/connect-four';
 import {
   type BotDifficulty,
   chooseConnectFourColumn,
-} from '@libs/connect-four-shared-ts/connect-four-bot';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@product/connect-four-shared/connect-four-bot';
 import fc from 'fast-check';
 
 function isFourLine(a: number, b: number): boolean {

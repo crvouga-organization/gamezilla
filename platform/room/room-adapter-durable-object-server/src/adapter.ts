@@ -1,28 +1,28 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   ResolvedAdapterConfig,
   RoomServiceReadyContext,
-} from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
-import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
+} from '@platform/room-adapter-durable-object-shared/adapter-base-types';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import type {
   DurableObjectClass,
   DurableObjectInstanceState,
   DurableObjectTelemetry,
-} from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import { ROOM_GRANTS_HEADER } from '@pkgs/room-root-server-ts/grants-header';
-import type { RoomEffectHandler } from '@pkgs/room-root-shared-ts/handler';
-import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
-import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
+} from '@platform/room-adapter-durable-object-shared/types';
+import { ROOM_GRANTS_HEADER } from '@platform/room-server/grants-header';
+import type { RoomEffectHandler } from '@platform/room-shared/handler';
+import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomModuleName,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { RoomDurableObjectAdapterBase } from './adapter-base';
 
 const DEFAULT_IDENTITY_HEADER = 'x-actor-id' as const;

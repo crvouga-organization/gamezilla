@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { requestOutboxRegistry } from '@libs/app-root-server-ts/outbox-drain';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { requestOutboxRegistry } from '@product/app-root-server/outbox-drain';
 
 test('request drains exclude telemetry network delivery and preserve product work', () => {
   const all = new OutboxConsumerRegistry();

@@ -1,4 +1,5 @@
-export const ALERT_QUERY_LAUNCHER = 'libs/secrets-server-ts/scripts/obs.ts';
+export const ALERT_QUERY_LAUNCHER =
+  'product/infrastructure/infra-secrets-server/scripts/obs.ts';
 
 export function alertObsCommand(
   args: readonly string[],

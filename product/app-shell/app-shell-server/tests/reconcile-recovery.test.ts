@@ -3,27 +3,27 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
-import { claimPostgresDataRelease } from '@libs/runtime-server-ts/migrate';
-import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
-import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import {
   type ClaimRow,
   completeHeldClaim,
   leaseDueDeliveries,
   OUTBOX_DELIVERY_LEASE_MS,
   type PendingEventRow,
-} from '@pkgs/outbox-shared-ts/delivery-claim';
+} from '@platform/outbox-shared/delivery-claim';
 import {
   openEmulatesDatabase,
   startEmulatesPostgres,
-} from '@pkgs/postgres-emulates-server-ts/start';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/postgres-emulates-server/start';
+import { createPgPool } from '@platform/sql-client-postgres-server/connect';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { claimPostgresDataRelease } from '@product/app-shell-server/migrate';
+import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
+import { reconcilePostgres } from '@product/app-shell-server/reconcile-postgres';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const dbScope = appPostgresDbScope();
 const logger = createNoopLogger();

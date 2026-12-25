@@ -1,18 +1,18 @@
-import { PONG_CONFIG } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
+import { t } from '@lingui/core/macro';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { PONG_CONFIG } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import {
   otherPongSide,
   type PongSide,
   type PongState,
-} from '@libs/pong-shared-ts/pong-state';
+} from '@product/pong-shared/pong-state';
 import {
   effectivePongConfig,
   pointValue,
   winsPointTarget,
-} from '@libs/pong-shared-ts/pong-variant';
-import { t } from '@lingui/core/macro';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/pong-shared/pong-variant';
 
 function matchPoint(state: PongState, own: PongSide): GameCompanionTip | null {
   const points = state.phase === 'playing' ? pointValue(state) : 1;

@@ -1,34 +1,34 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import { requirePresent } from '@product/app-shell-harness/present-value';
 import {
   noLocalReports,
   sharedBlockStored,
-} from '@libs/friends-harness-ts/relationship-reads';
+} from '@product/friends-harness/relationship-reads';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   authorJourneyPuzzle,
   createJourneyDraft,
   publishJourneyDraft,
-} from '@libs/game-puzzle-harness-ts/content-journey-authoring';
+} from '@product/game-puzzle-harness/content-journey-authoring';
 import {
   type ContentJourneyDevice,
   contentAttribute,
   contentTap,
   leaveContentStage,
   openContentPlace,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { discoverJourneyContent } from '@libs/game-puzzle-harness-ts/content-journey-discovery';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
-import { SOKOBAN_JOURNEY_BOARD } from '@libs/sokoban-harness-ts/sokoban-journey-board';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@product/game-puzzle-harness/content-journey-device';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
+import { SOKOBAN_JOURNEY_BOARD } from '@product/sokoban-harness/sokoban-journey-board';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openHarness } from './open-app-harness';
 
 const gameId = 'sokoban';

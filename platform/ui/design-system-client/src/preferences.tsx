@@ -1,6 +1,6 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { ThemePreferenceRow } from '@platform/ui-client/theme-controls';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { HapticsPreferenceRow } from './preference-switches';

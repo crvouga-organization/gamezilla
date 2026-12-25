@@ -1,7 +1,7 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { OwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import type { BrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
-import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import type { BrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
+import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 
 type Sent = { readonly postMessage: (data: unknown) => void };
 type Inbox = { onmessage: ((event: { data: unknown }) => void) | null };

@@ -1,42 +1,42 @@
-import type { GameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import {
-  assertHarnessGame,
-  sameCuesEveryMove,
-} from '@libs/game-session-harness-ts/harness-game';
-import type { TurnGame } from '@libs/game-session-shared-ts/game-definition';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   createAudioPlayer,
   createPlayFromStartHandles,
   useOptionalSoundsPreference,
-} from '@pkgs/sounds-client-ts/solid';
-import { soundPrimaryUrlForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
+} from '@platform/sounds-client/solid';
+import { soundPrimaryUrlForEvent } from '@platform/sounds-shared/sound-evidence';
 import {
   boardOnly,
   fixedPlayers,
   standardSeats,
   standingsFromWinner,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type {
   PuzzleRecord,
   PuzzleRecordVerdict,
   PuzzlesCapability,
-} from '@pkgs/turn-game-shared-ts/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzles';
 import type {
   GameRules,
   GameSide,
   PlayedPosition,
   TurnGameCapabilities,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
 import {
   requireTwoPlayerSide,
   TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+} from '@platform/turn-game-shared/game-rules';
+import { Pressable } from '@platform/ui-client/pressable';
+import type { GameClient } from '@product/game-menu-client/game-client';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import {
+  assertHarnessGame,
+  sameCuesEveryMove,
+} from '@product/game-session-harness/harness-game';
+import type { TurnGame } from '@product/game-session-shared/game-definition';
+import { defineGame } from '@product/game-session-shared/game-definition';
 import type { JSX } from '@solidjs/web';
 import { createEffect, For, untrack } from 'solid-js';
 import { COUNTING_RACE_FIXTURES } from './counting-race-fixtures';

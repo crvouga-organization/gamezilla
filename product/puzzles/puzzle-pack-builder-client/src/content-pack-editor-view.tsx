@@ -1,23 +1,23 @@
-import {
-  ContentRowCaption,
-  ContentStatusChip,
-} from '@libs/puzzle-publication-client-ts/content-chips';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Publication } from '@pkgs/ui-records-client-ts/library';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
   EntryOperation,
   Options,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
 import {
   Region,
   Related,
   Section,
-} from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-section';
+import { Empty, Failure } from '@platform/ui-semantic-client/semantic-state';
+import {
+  ContentRowCaption,
+  ContentStatusChip,
+} from '@product/puzzle-publication-client/content-chips';
+import { Publication } from '@product/ui-records-client/library';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';

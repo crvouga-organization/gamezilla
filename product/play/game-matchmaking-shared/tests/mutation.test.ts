@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { matchmakingCampaign } from './scripted-mutants';
 
 test('multiplayer clock and rating properties kill every scripted mutation', () => {

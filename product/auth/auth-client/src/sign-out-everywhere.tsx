@@ -1,8 +1,7 @@
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { UnsharedChangesNote } from './unshared-changes-note';

@@ -1,8 +1,8 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type ClipboardCopy,
   CopyToClipboardField,
-} from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
+} from '@platform/ui-client/copy-to-clipboard-field';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

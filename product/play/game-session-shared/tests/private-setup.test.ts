@@ -1,33 +1,33 @@
 import { expect, test } from 'bun:test';
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import {
   ChangeGameSession,
   PlayGameSessionBot,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
+} from '@product/game-session-shared/game-session-commands';
+import { soloGameSession } from '@product/game-session-shared/game-session-local';
 import {
   GameSessionSetupChosen,
   GameSessionSetupsAttr,
   ownGameSessionSetup,
-} from '@libs/game-session-shared-ts/game-session-setup';
+} from '@product/game-session-shared/game-session-setup';
 import {
   type GameSession,
   GameSessionsAttr,
   gameSessionAwaitingSetup,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+} from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import {
   createSpaceModule,
   type SpaceModule,
-} from '@libs/spaces-shared-ts/space-module';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-module';
 import { commandSequence } from './command-sequence';
 import { bots as raceBots, rules as raceRules } from './reference-game';
 import { secretPickBots, secretPickRules } from './secret-pick';

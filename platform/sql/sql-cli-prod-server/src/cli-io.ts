@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 import { tmpdir } from 'node:os';
-import { wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { wallTimers } from '@platform/clock-shared/wall';
 import {
   PROD_SQL_HELP,
   parseProdSqlOptions,
-} from '@pkgs/sql-cli-prod-shared-ts/cli-options';
+} from '@platform/sql-cli-prod-shared/cli-options';
 import {
   type ClientPorts,
   queryProduction,
   rotateRunnerKey,
-} from '@pkgs/sql-cli-prod-shared-ts/client';
-import { renderProdSqlResult } from '@pkgs/sql-cli-prod-shared-ts/render';
+} from '@platform/sql-cli-prod-shared/client';
+import { renderProdSqlResult } from '@platform/sql-cli-prod-shared/render';
 import { artifactDownloader } from './artifact-io';
 import { gh } from './gh-io';
 
@@ -35,7 +35,7 @@ async function main(): Promise<number> {
   if (options.rotate) {
     const publicKey = await rotateRunnerKey(ports);
     process.stdout.write(
-      `Stored the runner private key. Commit this public key in pkgs/sql-cli-prod-shared-ts/src/runner-key.ts:\n${publicKey}\n`
+      `Stored the runner private key. Commit this public key in platform/sql/sql-cli-prod-shared/src/runner-key.ts:\n${publicKey}\n`
     );
     return 0;
   }

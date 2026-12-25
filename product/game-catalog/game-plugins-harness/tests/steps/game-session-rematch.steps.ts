@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
-import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-state';
-import { Given, Then } from '@libs/harness-ts/define';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { recordedLine } from '@product/game-session-harness/played-rules';
+import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
+import { Given, Then } from '@product/test-world-harness/define';
 import {
   chosen,
   current,

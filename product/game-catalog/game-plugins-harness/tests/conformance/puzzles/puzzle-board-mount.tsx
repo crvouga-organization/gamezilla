@@ -1,23 +1,23 @@
-import type {
-  PuzzleBoardMarks,
-  PuzzleBoardProps,
-} from '@libs/game-puzzle-client-ts/puzzle-client';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@pkgs/sounds-client-ts/solid';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+} from '@platform/sounds-client/solid';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import {
   type ThemeLayout,
   ThemeProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import type { SolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+} from '@platform/ui-client/theme-context';
+import type { SolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import type {
+  PuzzleBoardMarks,
+  PuzzleBoardProps,
+} from '@product/game-puzzle-client/puzzle-client';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 
 export const PUZZLE_BOARD = 'conformance-puzzle-board';
 export const UNMARKED: PuzzleBoardMarks = {

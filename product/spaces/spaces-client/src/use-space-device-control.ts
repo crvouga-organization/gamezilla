@@ -1,16 +1,16 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import type { RoomActor } from '@platform/room-shared/types';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   isViewingSpaceClient,
   spaceDeviceClientId,
-} from '@libs/spaces-device-shared-ts/space-presence-client-id';
+} from '@product/spaces-device-shared/space-presence-client-id';
 import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
-} from '@libs/spaces-shared-ts/space-device-control';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+} from '@product/spaces-shared/space-device-control';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createMemo } from 'solid-js';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {

@@ -1,29 +1,29 @@
-import {
-  LIGHT_CYCLES_CONFIG,
-  LIGHT_CYCLES_RIDERS,
-  LIGHT_CYCLES_SEATS,
-  type LightCyclesRiderCount,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import {
-  lightCyclesDuelShared,
-  lightCyclesQuadShared,
-  lightCyclesTrioShared,
-} from '@libs/light-cycles-shared-ts/light-cycles-game';
-import { arenaSizeOf } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameFrame,
   type GameFrameAction,
   type GameFrameBoardProps,
   type GameFrameBoardSession,
   standingsByScore,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/turn-game-shared/game-frame';
+import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import {
+  LIGHT_CYCLES_CONFIG,
+  LIGHT_CYCLES_RIDERS,
+  LIGHT_CYCLES_SEATS,
+  type LightCyclesRiderCount,
+} from '@product/light-cycles-shared/light-cycles-config';
+import {
+  lightCyclesDuelShared,
+  lightCyclesQuadShared,
+  lightCyclesTrioShared,
+} from '@product/light-cycles-shared/light-cycles-game';
+import { arenaSizeOf } from '@product/light-cycles-shared/light-cycles-spawns';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';

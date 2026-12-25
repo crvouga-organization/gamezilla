@@ -1,9 +1,9 @@
+import { t } from '@lingui/core/macro';
 import {
   DefineBackButton,
   DefineSpaceTitle,
   useGameChoicesName,
-} from '@libs/spaces-client-ts/spaces-nav-context';
-import { t } from '@lingui/core/macro';
+} from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
 

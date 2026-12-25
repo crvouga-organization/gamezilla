@@ -1,28 +1,28 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import type {
   ExecuteCtx,
   ExecuteEnv,
   MutationExecutor,
   MutationExecutorRegistry,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
+} from '@platform/sync-engine-results-shared/mutation-executor';
 import {
   hasActionMarker,
   isActionRequired,
-} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { MAX_OPERATION_RESULT_BYTES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
-import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
-import { isMutationError } from '@pkgs/sync-engine-shared-ts/failures';
+} from '@platform/sync-engine-results-shared/mutation-executor';
+import { MAX_OPERATION_RESULT_BYTES } from '@platform/sync-engine-results-shared/operation-outcome';
+import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import { isMutationError } from '@platform/sync-engine-shared/failures';
 import type {
   MutationAuthorize,
   MutationEnv,
   MutationRegistry,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+} from '@platform/sync-engine-shared/mutations-types';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { blobReaderFor, unavailableBlobReader } from './blob-claims';
 import { OperationFault } from './operation-errors';
 import { operationHandle } from './operation-steps';

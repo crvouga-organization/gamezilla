@@ -2,7 +2,7 @@ import {
   createAlwaysAvailableOrigin,
   type OriginAvailability,
   type OriginAvailabilityPhase,
-} from '@pkgs/http-client-shared-ts/origin-availability';
+} from '@platform/http-client-shared/origin-availability';
 
 export function createOriginDouble(initial: OriginAvailabilityPhase): {
   readonly availability: OriginAvailability;

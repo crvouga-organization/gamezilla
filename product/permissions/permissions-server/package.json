@@ -1,5 +1,5 @@
 {
-  "name": "@libs/permissions-server-ts",
+  "name": "@product/permissions-server",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,19 +10,19 @@
     ]
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/app-config-server-ts": "workspace:*",
-    "@libs/app-config-shared-ts": "workspace:*",
-    "@libs/permissions-shared-ts": "workspace:*",
-    "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/pubsub-root-shared-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "@pkgs/sync-engine-server-ts": "workspace:*"
+    "@platform/clock-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@product/app-config-server": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

@@ -1,6 +1,6 @@
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
-import type { Layer } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
+import { recordEvidence } from '@platform/conformance-server/evidence-store';
+import type { Layer } from '@platform/conformance-shared/evidence';
+import { sha256 } from '@platform/conformance-shared/evidence';
 
 export type ScenarioVerdict = {
   readonly reportDir: string;

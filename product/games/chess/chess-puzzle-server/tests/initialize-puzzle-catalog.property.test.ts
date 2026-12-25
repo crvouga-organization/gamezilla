@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
-import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { writeUtf8 } from '@platform/object-store-shared/helpers';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
+import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@product/chess-puzzle-server/load-file-constants';
 import fc from 'fast-check';
 import { csv, openCatalog } from './initialize-puzzle-catalog-fixture';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { tapRandomFleetIfPressable } from '@libs/battleship-harness-ts/battleship-actions';
+import { tapRandomFleetIfPressable } from '@product/battleship-harness/battleship-actions';
 
 // regression: battleship-random-fleet-disabled-tap
 test('asking for a random fleet while ready leaves the disabled control unpressed', async () => {

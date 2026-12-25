@@ -1,12 +1,12 @@
-import { tournamentResults } from '@libs/game-session-shared-ts/competition-results';
+import { assert } from '@platform/assert-shared/singleton';
+import type { RoomState } from '@platform/room-shared/types';
+import { tournamentResults } from '@product/game-session-shared/competition-results';
 import {
   type GameSession,
   GameSessionsAttr,
   gameSessionTerminal,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+} from '@product/game-session-shared/game-session-state';
+import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
 
 export type TournamentAward = {
   readonly points: number | null;

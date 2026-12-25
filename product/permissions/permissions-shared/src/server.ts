@@ -1,18 +1,18 @@
-import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
-import type { DecisionOutput } from '@pkgs/dmn-shared-ts/evaluate';
-import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { assert } from '@platform/assert-shared/singleton';
+import type { TableDef } from '@platform/db-schema-shared/define-table';
+import type { DecisionOutput } from '@platform/dmn-shared/evaluate';
+import type { DecisionLayer } from '@platform/dmn-shared/registry';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import type {
   Mutation,
   MutationAuthorize,
   MutationCtx,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { authorizeAppMutation } from './authorize-app-mutation';
 import { MUTATION_ACTIONS } from './mutation-actions';
 import type { CaseInput } from './people';

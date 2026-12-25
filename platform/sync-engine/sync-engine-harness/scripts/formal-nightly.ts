@@ -4,7 +4,7 @@ import {
   readTlcManifest,
   runTlcPool,
   tlcPassed,
-} from '@pkgs/sync-engine-harness-ts/formal-tools';
+} from '@platform/sync-engine-harness/formal-tools';
 
 const NIGHTLY_LIMITS = { heapMb: 3072, timeoutMs: 25 * 60_000 };
 

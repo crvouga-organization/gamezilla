@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
+import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
+import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
 
 function press(
   target: HTMLElement,

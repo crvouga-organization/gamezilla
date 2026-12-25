@@ -1,15 +1,15 @@
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { Sql } from '@platform/sql-shared/sql';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryCtx,
   QueryDef,
-} from '@pkgs/sync-engine-shared-ts/queries-types';
-import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/queries-types';
+import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export async function computeLocalScopeHash(args: {
   readonly db: SqlClient;

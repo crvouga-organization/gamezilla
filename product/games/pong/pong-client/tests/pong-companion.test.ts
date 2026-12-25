@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { pongConfig } from '@libs/pong-shared-ts/pong-config';
-import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
-import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { freshVariant } from '@libs/pong-shared-ts/pong-variant';
+import { pongConfig } from '@product/pong-shared/pong-config';
+import { pongPositionCodec } from '@product/pong-shared/pong-game';
+import { initialPongState } from '@product/pong-shared/pong-state';
+import { freshVariant } from '@product/pong-shared/pong-variant';
 import { pongCompanionTip } from '../src/pong-companion';
 
 test('Pong reads the lead from our paddle and checks the scoring variant for match point', () => {

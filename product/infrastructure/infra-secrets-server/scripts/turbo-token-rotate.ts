@@ -1,17 +1,20 @@
 #!/usr/bin/env bun
-import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
-// @io-wall-ok process filesystem
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { fieldOf, stringOf } from '@libs/secrets-server-ts/json-shape';
+import { command } from '@platform/os-server/setup-command';
+import { field, SetupError } from '@platform/os-server/tool-form';
+import { fieldOf, stringOf } from '@product/infra-secrets-server/json-shape';
 import {
   exportOwnSecretsLive,
   setSecretIn,
-} from '@libs/secrets-server-ts/secrets-io';
-import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
-import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
-import { TURBO_TEAM, TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
-import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+} from '@product/infra-secrets-server/secrets-io';
+import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
+import { SHARED_SECRETS_ENV } from '@product/infra-secrets-shared/shared-secrets';
+import {
+  TURBO_TEAM,
+  TURBO_TOKEN,
+} from '@product/infra-secrets-shared/turbo-token';
+import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
+// @io-wall-ok process filesystem
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { storeCacheToken } from './cache-token-file';
 
 const name = NAMESPACE + ' turbo remote cache (' + TURBO_TEAM + ')';

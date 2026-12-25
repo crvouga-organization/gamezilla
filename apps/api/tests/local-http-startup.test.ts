@@ -3,8 +3,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 // regression: local-auth-http-scope-cross-talk
 // regression: server-startup-fixture-encoded-path

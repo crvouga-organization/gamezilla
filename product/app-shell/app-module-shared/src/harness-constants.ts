@@ -1,4 +1,4 @@
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 
 export const HARNESS_AUTH_SECRET = 'harness-auth-secret-0123456789abcdef012345';
 

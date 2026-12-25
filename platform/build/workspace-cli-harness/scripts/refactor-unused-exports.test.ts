@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   buildRepoReferenceIndex,
   refactorUnusedExportsInText,
@@ -139,7 +139,7 @@ test('resolves package.json exports mapping outside src/ to protect consumers', 
   const file = 'platform/db/demo-client/tests/example-host.tsx';
   const text = 'export const ExampleHost = 1;\nexport const deadItem = 2;\n';
   const consumer = {
-    path: 'pkgs/ui-root-harness-ts/storybook/preview.tsx',
+    path: 'product/developer-tools/storybook-harness/storybook/preview.tsx',
     text: "import { ExampleHost } from '@platform/demo-client/testing/examples';\nexport const p = ExampleHost;\n",
   };
   const exportsMap = new Map([

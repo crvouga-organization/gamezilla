@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { HOST, PEOPLE } from './space-people';
 
 export type Place = 'out' | 'listed' | 'in';

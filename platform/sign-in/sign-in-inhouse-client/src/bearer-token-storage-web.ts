@@ -1,9 +1,9 @@
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import { clearPrefix } from '@platform/browser-shared/storage-area';
 import {
   type AuthClientStorage,
   createInMemoryAuthClientStorage,
-} from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
+} from '@platform/sign-in-inhouse-shared/bearer-token-store';
 
 export function createNamespacedAuthClientStorage(
   namespace: string

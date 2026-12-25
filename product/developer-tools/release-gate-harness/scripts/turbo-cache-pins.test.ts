@@ -1,7 +1,10 @@
 // @io-wall-ok clock timers random network
 import { describe, expect, test } from 'bun:test';
-import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
-import { turboChildEnv } from '@libs/tools-harness-ts/turbo-ci-run';
+import { turboChildEnv } from '@platform/workspace-cli-harness/turbo-ci-run';
+import {
+  TURBO_API,
+  TURBO_TEAM,
+} from '@product/infra-secrets-shared/turbo-token';
 
 describe('turbo-ci-run child env', () => {
   test('sets the Vercel TURBO_API and TURBO_TEAM when a token is present', () => {

@@ -1,19 +1,19 @@
-import { unknownWords } from '@libs/word-tiles-shared-ts/word-tiles-placement';
-import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { INITIAL_WORD_TILES_PUZZLE_STATE } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+import { plural, t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Selection } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { WordPlay } from '@product/game-board-ui-client/letters';
+import { unknownWords } from '@product/word-tiles-shared/word-tiles-placement';
+import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-position';
+import { INITIAL_WORD_TILES_PUZZLE_STATE } from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   type ScoringPlay,
   scoringPlays,
-} from '@libs/word-tiles-shared-ts/word-tiles-review';
-import { plural, t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@product/word-tiles-shared/word-tiles-review';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { boardCells } from './word-tiles-cells';
 import type { WordTilesDraft } from './word-tiles-draft';

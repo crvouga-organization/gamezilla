@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { flush } from 'solid-js';
 import {
   type AnalysisSource,

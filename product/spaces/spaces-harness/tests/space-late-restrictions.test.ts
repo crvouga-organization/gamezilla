@@ -1,27 +1,27 @@
 import { expect, test } from 'bun:test';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
-import { BlockChanged } from '@libs/friends-shared-ts/friends-outbox-messages';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
-import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
-import { registerSpaceRestrictions } from '@libs/spaces-server-ts/space-restrictions';
-import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
-import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { ApplySpaceRestrictions } from '@libs/spaces-shared-ts/space-service-command';
-import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
-import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { Outbox } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationCtx,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
+import { BlockChanged } from '@product/friends-shared/friends-outbox-messages';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { registerSpaceRestrictions } from '@product/spaces-server/space-restrictions';
+import { registerSpaceWithdrawal } from '@product/spaces-server/space-withdrawal-consumer';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { ApplySpaceRestrictions } from '@product/spaces-shared/space-service-command';
+import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 
 const SPACE = 'f724f291-a735-477a-b014-e07c4d070f8c';
 const HOST = 'bd77dc60-49af-491b-91d4-21e8856ca939';

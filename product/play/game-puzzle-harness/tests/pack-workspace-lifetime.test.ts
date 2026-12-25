@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
-import { arrangePackDraft } from '@libs/game-puzzle-harness-ts/pack-actions';
-import { previewDuringPackReorder } from '@libs/game-puzzle-harness-ts/pack-workspace-actions';
-import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
+import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
+import { arrangePackDraft } from '@product/game-puzzle-harness/pack-actions';
+import { previewDuringPackReorder } from '@product/game-puzzle-harness/pack-workspace-actions';
 
 test('preview cannot unmount the pack editor while its chosen order is being saved', async () => {
   // regression: builder-pack-preview-locked-by-puzzle-readable

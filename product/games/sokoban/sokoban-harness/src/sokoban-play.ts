@@ -1,17 +1,17 @@
-import { attemptOnDevice } from '@libs/game-puzzle-harness-ts/content-game-reads';
-import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
-import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { attemptOnDevice } from '@product/game-puzzle-harness/content-game-reads';
+import { titleText } from '@product/game-puzzle-harness/title-text';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   decodeSokobanAction,
   decodeSokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-position';
-import { solveSokoban } from '@libs/sokoban-shared-ts/sokoban-solver';
+} from '@product/sokoban-shared/sokoban-position';
+import { solveSokoban } from '@product/sokoban-shared/sokoban-solver';
 import type {
   SokobanDirection,
   SokobanPosition,
-} from '@libs/sokoban-shared-ts/sokoban-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+} from '@product/sokoban-shared/sokoban-types';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import {

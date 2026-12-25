@@ -1,6 +1,6 @@
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
-import { type Line, square } from '@pkgs/experience-harness-ts/chess';
+import { type Line, square } from '@product/experience-harness/chess';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Player } from '@product/walkthrough-harness/director';
 
 export async function playLine(
   d: Director,

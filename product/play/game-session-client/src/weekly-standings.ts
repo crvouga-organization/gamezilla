@@ -5,4 +5,4 @@ export {
   WEEK,
   weeklyResults,
   weekStart,
-} from '@libs/game-session-shared-ts/competition-results';
+} from '@product/game-session-shared/competition-results';

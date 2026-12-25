@@ -1,26 +1,26 @@
-import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
-import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { checkoutExecutor } from '@libs/billing-server-ts/checkout-executor';
-import { portalExecutor } from '@libs/billing-server-ts/portal-executor';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
+import { OperationFault } from '@platform/sync-engine-server/operation-errors';
+import { billingCustomerLinkProvider } from '@product/auth-shared/external-account-providers';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { checkoutExecutor } from '@product/billing-server/checkout-executor';
+import { portalExecutor } from '@product/billing-server/portal-executor';
 import {
   openBillingPortal as openPortalMutation,
   startCheckout,
-} from '@libs/billing-shared-ts/billing-operations';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { paymentsOfferedOf } from '@libs/permissions-shared-ts/people';
+} from '@product/billing-shared/billing-operations';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { paymentsOfferedOf } from '@product/permissions-shared/people';
 import type {
   ServerCase,
   ServerOperation,
-} from '@libs/permissions-shared-ts/server';
+} from '@product/permissions-shared/server';
 import {
   authorizeOperation,
   OperationRefused,
-} from '@libs/permissions-shared-ts/server';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { OperationFault } from '@pkgs/sync-engine-server-ts/operation-errors';
+} from '@product/permissions-shared/server';
 
 export const BILLING_ROUTE_TABLES = [
   ...BILLING_TABLES,

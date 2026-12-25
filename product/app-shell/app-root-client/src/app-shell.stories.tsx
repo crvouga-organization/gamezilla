@@ -1,16 +1,16 @@
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import { EXAMPLE_MEMBERSHIP_SUB } from '@libs/auth-client-ts/example-accounts.example';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
-} from '@pkgs/device-shared-ts/network-state';
-import { PrimaryJourney } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/device-shared/network-state';
+import { PrimaryJourney } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
+import { defineSubClient } from '@product/app-module-client/client';
+import { composeSubs } from '@product/app-module-shared/compose';
+import { EXAMPLE_MEMBERSHIP_SUB } from '@product/auth-client/example-accounts.example';
+import { AUTH_SUB } from '@product/auth-shared/sub';
+import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

@@ -1,9 +1,10 @@
 import {
   type Mutant,
   runMutations,
-} from '@pkgs/property-shared-ts/mutation-runner';
+} from '@platform/property-shared/mutation-runner';
 
-const file = 'libs/connect-four-shared-ts/src/connect-four.ts';
+const file =
+  'product/games/connect-four/connect-four-shared/src/connect-four.ts';
 const test = 'tests/variant-replay.property.test.ts';
 const evidence = /\(fail\) variant histories preserve independent gravity/;
 export const scoring = {

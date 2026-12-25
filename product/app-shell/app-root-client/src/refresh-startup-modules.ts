@@ -1,6 +1,6 @@
 // @io-wall-ok network
 
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { Timers } from '@platform/clock-shared/types';
 
 export const MODULE_REFRESH_TIMEOUT_MS = 5_000;
 

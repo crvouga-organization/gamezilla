@@ -1,22 +1,22 @@
+import { t } from '@lingui/core/macro';
+import type { GameSeatStat } from '@platform/turn-game-shared/game-frame';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import type {
   GameSession,
   GameSessionParticipant,
   GameSessionSide,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import {
   GAME_SESSION_SIDES,
   gameSessionAwaitingSetup,
   gameSessionSetupReadySides,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { t } from '@lingui/core/macro';
-import type { GamePlayerState } from '@pkgs/game-ui-client-ts/participants';
+} from '@product/game-session-shared/game-session-state';
+import type { GamePlayerState } from '@product/game-ui-client/participants';
 import {
   useGamePresentation,
   useTurnGames,
-} from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import type { GameSeatStat } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 import { type Accessor, createMemo } from 'solid-js';
 import type { FrameBoard } from './game-frame-play';
 import { useFramePlayerPress } from './game-frame-player-press';

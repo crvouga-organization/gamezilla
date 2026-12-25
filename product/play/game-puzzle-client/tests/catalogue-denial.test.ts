@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { denialWithWayForward } from '@libs/game-puzzle-client-ts/catalogue-denial';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
+import { denialWithWayForward } from '@product/game-puzzle-client/catalogue-denial';
 
 const BARE: DenialView = {
   subject: 'permission',

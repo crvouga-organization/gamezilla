@@ -1,22 +1,22 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import { defineProductSystem } from '@libs/harness-ts/define-product-system';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { accountIdOf } from '@libs/harness-ts/identity';
-import { openHarness } from '@libs/harness-ts/open-harness';
-import { composeHarnessSlices } from '@libs/harness-ts/slices';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import { turnSpaceDiscovery } from '@libs/spaces-harness-ts/space-actions';
-import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
+import { FRIENDS_SUB } from '@product/friends-shared/sub';
+import { PROFILE_SUB } from '@product/profile-shared/sub';
+import { turnSpaceDiscovery } from '@product/spaces-harness/space-actions';
+import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorPage } from '@product/test-world-harness/actor-page';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { defineProductSystem } from '@product/test-world-harness/define-product-system';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
+import { openHarness } from '@product/test-world-harness/open-harness';
+import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 const system = defineProductSystem(
   composeHarnessSlices('spaces', [

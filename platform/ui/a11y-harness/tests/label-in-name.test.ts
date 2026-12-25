@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { labelInName, visibleText } from '@pkgs/a11y-shared-ts/name-rules';
+import { labelInName, visibleText } from '@platform/a11y-shared/name-rules';
 import { byId, page } from './dom';
 
 function button(body: string, name = 'Saving') {

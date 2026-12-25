@@ -2,20 +2,20 @@ import { expect, test } from 'bun:test';
 import {
   encodeSqlDumpCell,
   toBindValue,
-} from '@pkgs/sql-client-root-shared-ts/cell-codec';
-import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
+} from '@platform/sql-client-shared/cell-codec';
+import { SqlClientImplAgnostic } from '@platform/sql-client-shared/impl-agnostic';
 import {
   dumpData,
   listUserTables,
   loadData,
-} from '@pkgs/sql-client-root-shared-ts/port';
+} from '@platform/sql-client-shared/port';
 import {
   executeSqlStatements,
   runSqlStatements,
   runWithSqlSavepoint,
   SQL_BATCH_LIMIT,
-} from '@pkgs/sql-client-root-shared-ts/statements';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/statements';
+import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
 
 test('restoring a filtered application snapshot preserves Unicode, nulls, empty tables and unrelated data', async () => {

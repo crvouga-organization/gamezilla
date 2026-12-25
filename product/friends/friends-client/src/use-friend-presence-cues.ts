@@ -1,7 +1,7 @@
-import type { Friend } from '@libs/friends-shared-ts/friends-types';
-import type { FriendLiveSpace } from '@libs/spaces-client-ts/use-friend-live-space';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import type { Friend } from '@product/friends-shared/friends-types';
+import type { FriendLiveSpace } from '@product/spaces-client/use-friend-live-space';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   type FriendPresence,

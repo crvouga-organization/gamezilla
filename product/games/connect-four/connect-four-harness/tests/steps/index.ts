@@ -1,5 +1,5 @@
-import '@libs/harness-ts/platform';
-import { useHarnessWorld } from '@libs/harness-ts/spec-world';
+import '@product/test-world-harness/platform';
+import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import { CONNECT_FOUR_SYSTEM } from '../open-connect-four-harness';
 
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);

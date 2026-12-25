@@ -1,5 +1,5 @@
-import { connectFourGameShared } from '@libs/connect-four-shared-ts/connect-four-game';
-import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
+import { connectFourGameShared } from '@product/connect-four-shared/connect-four-game';
+import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import { CONNECT_FOUR_FIXTURES } from './connect-four-fixtures';
 
 export const CONNECT_FOUR_PLAYABLE: PlayableGame = {

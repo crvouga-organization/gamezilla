@@ -1,11 +1,11 @@
-import { Given, Then } from '@libs/harness-ts/define';
-import type { Actor } from '@libs/harness-ts/parameter-types';
-import { openSettings } from '@libs/harness-ts/shell-actions';
 import {
   setVolumeInSettings,
   volumeOfferedInSettings,
   volumeShownInSettings,
-} from '@libs/runtime-harness-ts/app-settings';
+} from '@product/app-shell-harness/app-settings';
+import { Given, Then } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { openSettings } from '@product/test-world-harness/shell-actions';
 
 Given(
   '{actor} has set the volume to {int} percent in Settings',

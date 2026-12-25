@@ -1,11 +1,11 @@
-import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { S3SecretName } from '@pkgs/object-store-s3-shared-ts/s3-config';
-import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
+import { present } from '@platform/assert-shared/present';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import { S3SecretName } from '@platform/object-store-s3-shared/s3-config';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SecretStore } from '@platform/secret-store-shared/interface';
+import { appObjectStoreRootPrefix } from '@product/infra-storage-shared/scope';
 import { lazyS3ObjectStore } from './lazy-object-store';
 import { createSharedDataStore } from './shared-data-store';
 import { SharedObjectStore } from './shared-object-store';
@@ -47,7 +47,7 @@ async function createEnvironmentObjectStore(
     if (options.requireCredentials === true) {
       throw new Error(
         `S3 credentials required but missing: ${missing.join(', ')}. ` +
-          'Run under `bun run libs/secrets-server-ts/scripts/secrets-run.ts` with SECRETS_ENV=dev.'
+          'Run under `bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts` with SECRETS_ENV=dev.'
       );
     }
     log.warn('S3 credentials missing — using in-memory object store', {

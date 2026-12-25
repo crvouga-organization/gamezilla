@@ -2,29 +2,29 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  puzzleContentAttemptsOwned,
-  puzzleContentPackProgress,
-} from '@libs/game-puzzle-shared-ts/attempt-query';
-import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
-import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { openPgClient } from '@platform/sql-client-postgres-server/connect';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   packProgressBundleSql,
   unfinishedPackAttemptsBundleSql,
-} from '@libs/runtime-server-ts/puzzle-attempt-bundle-sql';
+} from '@product/app-shell-server/puzzle-attempt-bundle-sql';
 import {
   serverPuzzleContentAttemptsOwned,
   serverPuzzleContentOwned,
   serverPuzzleContentPackProgress,
-} from '@libs/runtime-server-ts/puzzle-server-queries';
-import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
-import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
+} from '@product/app-shell-server/puzzle-server-queries';
+import {
+  puzzleContentAttemptsOwned,
+  puzzleContentPackProgress,
+} from '@product/game-puzzle-shared/attempt-query';
+import { puzzleContentOwned } from '@product/game-puzzle-shared/content-queries';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 
 function createMockWaveCtx(
   respond: (q: Sql<unknown>) => readonly Record<string, unknown>[]

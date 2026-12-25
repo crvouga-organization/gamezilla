@@ -1,9 +1,12 @@
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront, visible } from '@libs/harness-ts/observations';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { isRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
-import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
+import { isRecordingHaptics } from '@platform/device-shared/haptics';
+import { ElementNotFoundError } from '@platform/ui-testing-shared/element-not-found-error';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  bringToFront,
+  visible,
+} from '@product/test-world-harness/observations';
 import { isPuzzleSetupShown } from './puzzle-places';
 import { readPuzzleBoardPosition } from './puzzle-probe';
 import { stripProbe } from './puzzle-screen-shared';

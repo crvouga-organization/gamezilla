@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wireCount } from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
-import { computedAsOf } from '@pkgs/sync-engine-shared-ts/result-query';
+import sql from '@platform/sql-shared/sql';
+import { wireCount } from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { computedAsOf } from '@platform/sync-engine-shared/result-query';
 import * as z from 'zod';
 import {
   insertGame,

@@ -1,14 +1,14 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
+import { assert } from '@platform/assert-shared/singleton';
+import { exceedsClientFrameLimit } from '@platform/room-shared/bounds';
 import type {
   RoomAttachment,
   RoomPeer,
-} from '@pkgs/room-root-shared-ts/room-server-types';
-import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
+} from '@platform/room-shared/room-server-types';
+import { isReservedRoomIdentity } from '@platform/room-shared/service-identity';
 import type {
   ClientTransport,
   ClientTransportHandlers,
-} from '@pkgs/room-root-shared-ts/transport';
+} from '@platform/room-shared/transport';
 export type LoopbackRoomHost = { attach(attachment: RoomAttachment): RoomPeer };
 
 export type LoopbackRoomTransportArgs = {

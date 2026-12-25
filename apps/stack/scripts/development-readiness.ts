@@ -1,4 +1,4 @@
-import { databaseUrlFor } from '@pkgs/postgres-local-shared-ts/ports';
+import { databaseUrlFor } from '@platform/postgres-local-shared/ports';
 import type { ServiceContext } from './dev-services';
 import type { StackManifest } from './manifest';
 import type { StackPlan } from './stack-plan';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import { acceptFleet, randomFleet } from '../src/battleship-fleet';
 import {
   readBattleshipPosition,

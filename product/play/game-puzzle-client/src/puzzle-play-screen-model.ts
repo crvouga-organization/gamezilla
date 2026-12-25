@@ -1,17 +1,17 @@
-import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
-import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
-import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
-import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
-import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
-import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
+import type { CompanionMood } from '@platform/turn-game-shared/game-companion';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import type {
   CompanionPrompt,
   CompanionSpeaker,
-} from '@pkgs/game-companion-client-ts/guidance';
-import type { PuzzleMoveNavProps } from '@pkgs/game-companion-client-ts/review';
-import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@product/game-companion-client/guidance';
+import type { PuzzleMoveNavProps } from '@product/game-companion-client/review';
+import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
+import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
+import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
+import type { PuzzleStatusKind } from '@product/game-puzzle-shared/status-kind';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { SprintMode } from './puzzle-sprint';

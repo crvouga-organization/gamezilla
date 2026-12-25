@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import ts from 'typescript';
 import { imports, source } from './storybook-source';
 

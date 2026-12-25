@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { createCompanionDialogue } from '@pkgs/game-companion-shared-ts/companion-dialogue';
-import { companionScript } from '@pkgs/tts-root-shared-ts/companion-script';
+import { companionScript } from '@platform/tts-shared/companion-script';
 import {
   type CompanionPrompt,
   CompanionVoiceProvider,
-} from '@pkgs/ui-root-client-ts/companion-voice';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+} from '@platform/ui-client/companion-voice';
+import { SpeakingAvatar } from '@platform/ui-client/speaking-avatar';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { createCompanionDialogue } from '@product/game-companion-shared/companion-dialogue';
 import { createEffect, createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 

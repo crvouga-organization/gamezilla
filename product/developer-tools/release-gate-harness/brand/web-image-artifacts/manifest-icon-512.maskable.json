@@ -1,5 +1,5 @@
 {
-  "path": "apps/product-client-ts/public/pwa/manifest-icon-512.maskable.png",
+  "path": "apps/client/public/pwa/manifest-icon-512.maskable.png",
   "width": 512,
   "height": 512,
   "splash": false

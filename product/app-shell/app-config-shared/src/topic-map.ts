@@ -1,4 +1,4 @@
-import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { ClientConfigKey } from './client-config-keys';
 import { clientConfigTopic } from './sync-topics';
 

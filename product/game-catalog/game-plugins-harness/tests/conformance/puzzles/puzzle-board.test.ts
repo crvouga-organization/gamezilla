@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import type { SolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
+import type { SolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { forEveryTurnGame } from '../game-suite';
 import type { MountedBoardProps } from './puzzle-board-mount';
 import {

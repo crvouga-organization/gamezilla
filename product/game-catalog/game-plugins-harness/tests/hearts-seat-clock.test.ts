@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
-import { readGameSessionSeconds } from '@libs/game-session-harness-ts/game-session-clocks';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { splitCommittedProposal } from '@libs/game-session-harness-ts/played-rules';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { HEARTS_PLAYABLE } from '@libs/hearts-harness-ts/hearts-playable';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { readGameSessionSeconds } from '@product/game-session-harness/game-session-clocks';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { configureGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import { splitCommittedProposal } from '@product/game-session-harness/played-rules';
+import { HEARTS_PLAYABLE } from '@product/hearts-harness/hearts-playable';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 

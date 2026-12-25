@@ -1,27 +1,27 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { BillingApp } from '@libs/billing-server-ts/billing-app';
-import { recordReconciliationRound } from '@libs/billing-server-ts/reconciliation-metrics';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { context, metrics, propagation, trace } from '@opentelemetry/api';
 import {
   AggregationTemporality,
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
   CallbackResult,
   SubscriptionBilling,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
-import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/payments-shared/subscription';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { BillingApp } from '@product/billing-server/billing-app';
+import { recordReconciliationRound } from '@product/billing-server/reconciliation-metrics';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 const NOW = Date.parse('2026-10-01T00:00:00.000Z');
 

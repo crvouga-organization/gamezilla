@@ -1,8 +1,8 @@
 import {
   semanticSpecFor,
   semanticTierGain,
-} from '@pkgs/sounds-shared-ts/semantic-sound';
-import type { UiCue, UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/sounds-shared/semantic-sound';
+import type { UiCue, UiCuePort } from '@platform/ui-client/theme-context';
 
 export const TICK_QUIET_MS = 45;
 export const OUTCOME_QUIET_MS = 250;

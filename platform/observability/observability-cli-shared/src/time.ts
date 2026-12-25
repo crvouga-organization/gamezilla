@@ -1,4 +1,4 @@
-import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
+import type { TimeRange } from '@platform/observability-shared/types';
 
 const UNIT_MS: ReadonlyMap<string, number> = new Map([
   ['m', 60_000],

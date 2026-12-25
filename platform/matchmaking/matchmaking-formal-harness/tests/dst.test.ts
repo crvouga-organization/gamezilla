@@ -3,17 +3,17 @@ import {
   ENGINES,
   joinInput,
   openLobby,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby';
+} from '@platform/matchmaking-formal-harness/lobby';
 import {
   matchedRows,
   truthy,
   waitingRows,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby-rows';
+} from '@platform/matchmaking-formal-harness/lobby-rows';
 import {
   runSchedule,
   scheduleArb,
-} from '@pkgs/matchmaking-formal-harness-ts/lobby-world';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/matchmaking-formal-harness/lobby-world';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 const RUNS: Readonly<Record<string, number>> = {

@@ -1,12 +1,12 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   WINDOW_EDGES,
   type WindowGroup,
   windowById,
   windowSplits,
-} from '@pkgs/ui-devtools-shared-ts/window-layout';
-import { windowNeighbor } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+} from '@platform/ui-devtools-shared/window-layout';
+import { windowNeighbor } from '@platform/ui-devtools-shared/window-layout-geometry';
+import type { Option } from '@platform/ui-semantic-client/semantic-collection';
 import {
   useWindowManager,
   type WindowManagerApi,

@@ -1,32 +1,32 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { DealtHandsRules } from '@platform/turn-game-shared/game-rules';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   type Card,
   cardPoints,
   DEAL_POINTS,
   isCard,
   suitOf,
-} from '@libs/hearts-shared-ts/hearts-cards';
+} from '@product/hearts-shared/hearts-cards';
 import {
   readHidden,
   twoOfClubsSeat,
-} from '@libs/hearts-shared-ts/hearts-hidden';
+} from '@product/hearts-shared/hearts-hidden';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsFormat,
   type HeartsPosition,
   type Seat,
-} from '@libs/hearts-shared-ts/hearts-position';
-import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import {
   seatToPlay,
   takenPoints,
   tricksOf,
-} from '@libs/hearts-shared-ts/hearts-tricks';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import type { DealtHandsRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+} from '@product/hearts-shared/hearts-tricks';
 import fc from 'fast-check';
 
 type Play = DealtHandsRules['resolve'];

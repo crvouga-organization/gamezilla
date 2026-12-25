@@ -2,7 +2,7 @@
 import type {
   ListenOptions,
   PageLifecycle,
-} from '@pkgs/browser-root-shared-ts/page-lifecycle';
+} from '@platform/browser-shared/page-lifecycle';
 import { maybeMissing } from './maybe-missing';
 
 type PageEvent = Event & { readonly persisted?: boolean };

@@ -1,5 +1,5 @@
-import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import type { RoomActor } from '@platform/room-shared/types';
 
 export type LogLine = {
   readonly seq: number;

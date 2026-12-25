@@ -1,5 +1,5 @@
-import { refreshAuth } from '@libs/auth-shared-ts/refresh-auth-fetch';
-import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
+import { useHttpClient } from '@platform/http-context-client/solid';
+import { refreshAuth } from '@product/auth-shared/refresh-auth-fetch';
 import { useAuthClientPort } from './auth-client-provider';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
 import { useConfigService } from './config-service-context';

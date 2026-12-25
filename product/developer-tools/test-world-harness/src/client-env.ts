@@ -1,45 +1,45 @@
 // @io-wall-ok dynamic
 
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { assembleClientEnv } from '@libs/app-root-client-ts/assemble-client-env';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import {
-  createAppBearerTokenStore,
-  createSecureStoreAuthClientStorage,
-} from '@libs/app-root-shared-ts/auth-client-storage';
-import {
-  DEVICE_ID_KEY,
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-  SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
-import {
-  setPendingSignupUsername,
-  sharePendingSignupUsername,
-} from '@libs/auth-shared-ts/pending-signup-username';
-import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
   networkStateWifi,
-} from '@pkgs/device-shared-ts/network-state';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { KvImplWebNamespaced } from '@pkgs/kv-web-client-ts/impl-kv-web-namespaced';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { createInMemoryBus } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { createNamespacedWebSecureStorage } from '@pkgs/secure-storage-web-client-ts/impl-web';
-import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
+} from '@platform/device-shared/network-state';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { KvImplWebNamespaced } from '@platform/kv-web-client/impl-kv-web-namespaced';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { createInMemoryBus } from '@platform/pubsub-shared/in-memory';
+import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import type { ServerHttp } from '@product/app-module-shared/sync';
+import { assembleClientEnv } from '@product/app-root-client/assemble-client-env';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
+import {
+  createAppBearerTokenStore,
+  createSecureStoreAuthClientStorage,
+} from '@product/app-root-shared/auth-client-storage';
+import {
+  DEVICE_ID_KEY,
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import {
+  setPendingSignupUsername,
+  sharePendingSignupUsername,
+} from '@product/auth-shared/pending-signup-username';
 import type { HarnessAccountReadyDelays } from './account-ready-delay';
 import { accountReadyDelayFetch } from './account-ready-delay';
 import type { HarnessAppBuilds } from './app-build';

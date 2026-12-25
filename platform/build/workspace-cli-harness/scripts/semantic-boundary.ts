@@ -25,10 +25,10 @@ import { walkSyntaxTree } from './source-imports';
 import { stateContractViolations } from './state-contract';
 import { sourceOwner } from './workspace-model';
 
-const ENTRY = '@pkgs/ui-shell-client-ts/report-entry';
+const ENTRY = '@product/ui-shell-client/report-entry';
 const RENDER_PACKAGES = new Set([
   ...Array.from(DESIGN_SYSTEM_PACKAGES, (path) => path.split('/').at(-1)),
-  'pkgs/device-capacitor-client-ts'.split('/').at(-1),
+  'platform/device/device-capacitor-client'.split('/').at(-1),
 ]);
 const UI_LIBRARY =
   /^(?:@ui-sdk|@kobalte|@ark-ui|@radix-ui|@mui|@chakra-ui|@emotion|@headlessui|@hope-ui|@suid|emulates\/(?:ui|notifications\/ui)|@pandacss|@vanilla-extract|@stitches|@floating-ui|framer-motion|motion|solid-styled-components|styled-components|solid-styled|@tailwindcss|tailwindcss|lucide-solid|solid-icons)(?:\/|$)/;
@@ -200,12 +200,12 @@ function inspectModule(
   report: Report
 ) {
   if (
-    name === '@pkgs/ui-root-shared-ts/document-build' &&
+    name === '@platform/ui-shared/document-build' &&
     sourceOwner(node.getSourceFile().fileName)?.layer !== 'server'
   )
     return report(ref, 'private-module', name);
   if (
-    name === '@pkgs/tailwind-shared-ts/compiler' &&
+    name === '@platform/tailwind-shared/compiler' &&
     sourceOwner(node.getSourceFile().fileName)?.layer === 'server' &&
     ts.isExportDeclaration(node)
   )
@@ -422,7 +422,7 @@ export function toolScript(path: string) {
   );
 }
 export function semanticFindings(file: DesignSource): Finding[] {
-  if (file.path.startsWith('apps/review-harness-ts/'))
+  if (file.path.startsWith('apps/review-console/'))
     return inspectSemanticSource(file).filter(
       (f) => f.kind === 'private-module'
     );

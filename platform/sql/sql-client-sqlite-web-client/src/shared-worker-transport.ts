@@ -1,14 +1,14 @@
 // @io-wall-ok random
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { joinSharedWorker } from '@pkgs/browser-client-ts/web-tab-workers';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { assert } from '@platform/assert-shared/singleton';
+import { joinSharedWorker } from '@platform/browser-client/web-tab-workers';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
 import {
   isDbChanged,
   isRpcRequest,
   isRpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/broker-message-guards';
+} from '@platform/sql-client-sqlite-web-shared/broker-message-guards';
 import type {
   BrokerToTabMessage,
   ConnectResult,
@@ -16,7 +16,7 @@ import type {
   PendingRpc,
   RpcOp,
   RpcRequest,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   awaitRpcResponse,
   CONNECT_HANDSHAKE_ATTEMPTS,
@@ -28,13 +28,13 @@ import {
   responseTxId,
   settleRpcResponse,
   unwrapRpcResponse,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostPageLockPrefix,
   sqlDbHostSharedWorkerName,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
-import { workerScriptLoadError } from '@pkgs/sql-client-sqlite-web-shared-ts/worker-script-load-error';
+} from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
+import { workerScriptLoadError } from '@platform/sql-client-sqlite-web-shared/worker-script-load-error';
 import {
   defaultLocks,
   type HeldLock,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { PathGridBoard } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { createPathGridPointer } from '@pkgs/game-board-ui-client-ts/path-grid-pointer';
+import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
+import { createPathGridPointer } from '@product/game-board-ui-client/path-grid-pointer';
 import { fireEvent } from '@solidjs/testing-library';
 import { renderUi as render } from './render';
 

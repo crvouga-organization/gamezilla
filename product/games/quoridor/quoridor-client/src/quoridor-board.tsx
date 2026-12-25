@@ -1,27 +1,27 @@
-import {
-  type Quoridor,
-  quoridorCellName,
-  quoridorMustPass,
-} from '@libs/quoridor-shared-ts/quoridor';
-import { collectReview } from '@libs/quoridor-shared-ts/quoridor-review';
 import { t } from '@lingui/core/macro';
-import {
-  QuoridorInteraction,
-  QuoridorPosition,
-  QuoridorTurn,
-} from '@pkgs/quoridor-board-client-ts/position';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type {
   GameFrameAction,
   GameFrameBoardSession,
-} from '@pkgs/turn-game-shared-ts/game-frame';
+} from '@platform/turn-game-shared/game-frame';
 import {
   Activate,
   Command,
   useContinuation,
-} from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import {
+  QuoridorInteraction,
+  QuoridorPosition,
+  QuoridorTurn,
+} from '@product/quoridor-board-client/position';
+import {
+  type Quoridor,
+  quoridorCellName,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import { collectReview } from '@product/quoridor-shared/quoridor-review';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
+import { confirmOfferedPosition } from '@product/chess-board-harness/authority-actions';
 import {
   beginDrag,
   configureBoard,
@@ -11,13 +11,13 @@ import {
   reduceMotion,
   replacePosition,
   setupBoard,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+} from '@product/chess-board-harness/chess-board';
 import {
   dragPiece,
   dropHeldPieceAtRatio,
-} from '@pkgs/chess-board-root-harness-ts/interaction-actions';
-import { readCompletedFeedback } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { CAPTURE } from '@pkgs/chess-board-root-harness-ts/positions';
+} from '@product/chess-board-harness/interaction-actions';
+import { readCompletedFeedback } from '@product/chess-board-harness/interaction-reads';
+import { CAPTURE } from '@product/chess-board-harness/positions';
 import { Chess } from 'chess.js';
 
 test.each([

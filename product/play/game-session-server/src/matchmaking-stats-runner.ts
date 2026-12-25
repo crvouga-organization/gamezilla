@@ -1,13 +1,13 @@
+import sql from '@platform/sql-shared/sql';
+import { wireCount } from '@platform/sync-engine-results-shared/result-values';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
-} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { wireCount } from '@pkgs/sync-engine-results-shared-ts/result-values';
-import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { queryRequires } from '@product/permissions-shared/query-permission';
 import type {
   LazyMatchRulesSource,
   MatchControlCatalog,

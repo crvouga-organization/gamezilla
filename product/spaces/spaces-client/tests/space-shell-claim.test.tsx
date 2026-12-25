@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   ClaimSpaceShell,
   SpaceShellClaimFrame,
   type SpaceShellSlot,
-} from '@pkgs/space-ui-client-ts/testing';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+} from '@product/space-ui-client/testing';
 
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

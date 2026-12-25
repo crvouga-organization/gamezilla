@@ -1,13 +1,13 @@
-import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   Activity,
   useSpaceSessionStatus,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
+} from '@platform/ui-semantic-client/semantic-session';
 import {
   type DenialView,
   Loading,
   Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+} from '@platform/ui-semantic-client/semantic-state';
+import { useResultReveal } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

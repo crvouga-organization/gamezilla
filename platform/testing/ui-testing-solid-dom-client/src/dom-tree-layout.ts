@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
-import type { ElementLayout } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { assert } from '@platform/assert-shared/singleton';
+import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
+import type { ElementLayout } from '@platform/ui-testing-shared/driver';
 import { drainBounded } from './dom-bounds';
 import { installElementLayout } from './dom-layout';
 

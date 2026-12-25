@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { ReplayPlan } from '@pkgs/quint-server-ts/trace-runs';
-import { sliceReplays } from '@pkgs/quint-server-ts/trace-runs';
+import { present } from '@platform/assert-shared/present';
+import type { ReplayPlan } from '@platform/quint-server/trace-runs';
+import { sliceReplays } from '@platform/quint-server/trace-runs';
 import type { PlannedModel, SpecUnit } from './spec-parts';
 import {
   MODEL_FILE_REPLAYS,
@@ -147,7 +147,10 @@ describe('a planned model that overfills one file', () => {
       determinism: false,
       variants: 1,
     };
-    const units = plannedModelUnits('specs/play/secret-choices.qnt', wide);
+    const units = plannedModelUnits(
+      'product/play/specs/secret-choices.qnt',
+      wide
+    );
     expect(sum(units, 'pr')).toBe(2);
     expect(sum(units, 'nightly')).toBe(128);
     expect(units.length).toBe(2);
@@ -175,8 +178,14 @@ describe('a planned model measured heavier', () => {
       variants: 1,
     };
     const heavy: PlannedModel = { ...wide, nightlyReplayCost: 4 };
-    const light = plannedModelUnits('specs/play/secret-choices.qnt', wide);
-    const units = plannedModelUnits('specs/play/secret-choices.qnt', heavy);
+    const light = plannedModelUnits(
+      'product/play/specs/secret-choices.qnt',
+      wide
+    );
+    const units = plannedModelUnits(
+      'product/play/specs/secret-choices.qnt',
+      heavy
+    );
     expect(light.length).toBe(3);
     expect(units.length).toBe(9);
     expect(sum(units, 'pr')).toBe(sum(light, 'pr'));
@@ -239,7 +248,7 @@ function sliceIndexesOf(parts: readonly (readonly SpecUnit[])[]): unknown[][] {
 describe('partOf', () => {
   // regression: github-chess-spec-trace-batch-timeout
   test('sixty-four parts preserve all 256 matched-game traces in smaller batches', () => {
-    const units = specUnits('specs/play/matched-game.qnt', '', 64);
+    const units = specUnits('product/play/specs/matched-game.qnt', '', 64);
     const parts = Array.from({ length: 64 }, (_, index) =>
       partOf(units, { index, count: 64 })
     );
@@ -252,8 +261,10 @@ describe('partOf', () => {
 
   // regression: github-matchmaking-spec-single-part-timeout
   test('eight matchmaking parts replay all 128 traces exactly once', () => {
-    const units = specUnits('specs/matchmaking/matching.qnt', '', 8);
-    expect(units).toEqual(specUnits('specs/matchmaking/matching.qnt', '', 1));
+    const units = specUnits('platform/matchmaking/specs/matching.qnt', '', 8);
+    expect(units).toEqual(
+      specUnits('platform/matchmaking/specs/matching.qnt', '', 1)
+    );
     const parts = Array.from({ length: 8 }, (_, index) =>
       partOf(units, { index, count: 8 })
     );
@@ -270,7 +281,7 @@ describe('partOf board parts', () => {
   test('eight board parts retain every unit of the original seven-model suite', () => {
     const original = Array.from(
       { length: 7 },
-      (_, i) => `specs/chess/model-${i}.qnt`
+      (_, i) => `product/games/chess/specs/model-${i}.qnt`
     ).flatMap((path) => specUnits(path, '', 1));
     const split = [...new Set(original.map((u) => u.path))].flatMap((path) =>
       specUnits(path, '', 8)
@@ -328,9 +339,9 @@ describe('partOf bounded batches', () => {
     // regression: spec-model-part-budget
     // regression: spec-task-batches-over-budget
     const models = [
-      'specs/friends/friendship.qnt',
-      'specs/spaces/space-hosting.qnt',
-      'specs/spaces/space-recovery.qnt',
+      'product/friends/specs/friendship.qnt',
+      'product/spaces/specs/space-hosting.qnt',
+      'product/spaces/specs/space-recovery.qnt',
     ];
     const units = models.flatMap((path) => specUnits(path, '', 64));
     const parts = Array.from({ length: 64 }, (_, index) =>

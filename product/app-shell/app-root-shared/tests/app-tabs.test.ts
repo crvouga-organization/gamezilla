@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isAppTabActive } from '@libs/app-root-shared-ts/is-app-tab-active';
+import { isAppTabActive } from '@product/app-root-shared/is-app-tab-active';
 
 describe('isAppTabActive', () => {
   test('root tab matches only the root path', () => {

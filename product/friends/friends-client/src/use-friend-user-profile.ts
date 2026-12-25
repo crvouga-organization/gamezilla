@@ -1,16 +1,16 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
-import { usernameLabel } from '@libs/moderation-shared-ts/display';
-import type { AppModeration } from '@libs/moderation-shared-ts/policy';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { usernameLabel } from '@product/moderation-shared/display';
+import type { AppModeration } from '@product/moderation-shared/policy';
 import {
   markWritten,
   type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
-import { useMyProfileId } from '@libs/profile-client-ts/public-use-my-profile-id';
-import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+} from '@product/moderation-shared/user-written';
+import { useMyProfileId } from '@product/profile-client/public-use-my-profile-id';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 
 export function readRouteParam(value: string | string[] | undefined): string {

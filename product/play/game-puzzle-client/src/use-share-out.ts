@@ -1,6 +1,6 @@
-import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useClipboard } from '@platform/device-client/solid';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 
 export type ShareOut = {
   readonly path: string;

@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-import { activeSecretsEnv } from '@libs/secrets-shared-ts/secret';
+import { activeSecretsEnv } from '@product/infra-secrets-shared/secret';
 import { SECRETS } from './registry';
 import { exportSecretsMapLive, fetchSecret } from './secrets-io';
 

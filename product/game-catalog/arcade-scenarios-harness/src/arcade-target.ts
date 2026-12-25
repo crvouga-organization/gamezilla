@@ -1,12 +1,12 @@
-import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
-import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import {
   type SystemTarget,
   systemTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+} from '@platform/deterministic-scenario-shared/system-target';
+import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
+import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
 import { ARCADE_ACTIONS } from './arcade-actions';
 import type { ArcadeLaw } from './arcade-invariants';
 import { ARCADE_INVARIANTS } from './arcade-invariants';
@@ -32,8 +32,8 @@ export function arcadeTarget(
     title: `${game.label}: one match on a server and on every player’s device`,
     domain: 'gameplay',
     sources: [
-      'libs/game-simulation-shared-ts',
-      'pkgs/turn-game-shared-ts',
+      'product/play/game-simulation-shared',
+      'platform/turn-game/turn-game-shared',
       ...rulesPackages(game.shared.registration.rules),
     ],
     mechanisms: ['invariant', 'model-based', 'metamorphic', 'differential'],

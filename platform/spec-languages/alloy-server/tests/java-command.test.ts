@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { javaCommand } from '@pkgs/alloy-server-ts/java-command';
+import { javaCommand } from '@platform/alloy-server/java-command';
 
 // regression: alloy-macos-java-launcher
 test('the pinned JVM wins over the macOS launcher without JAVA_HOME', () => {

@@ -1,16 +1,16 @@
-import { hasExclusiveFileHandles } from '@pkgs/browser-client-ts/web-private-files';
-import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
-import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
+import { hasExclusiveFileHandles } from '@platform/browser-client/web-private-files';
+import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import type { TabLocks } from '@platform/browser-shared/tab-locks';
 import type {
   Sqlite3Static,
   WasmDatabase,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
-import { Oo1SqlClient } from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
+} from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
+import { Oo1SqlClient } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import type {
   SqliteWorkerBackend,
   SqliteWorkerOpenedDatabase,
-} from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
-import { assertDatabaseName } from '@pkgs/sql-root-shared-ts/assert-database-name';
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import { assertDatabaseName } from '@platform/sql-shared/assert-database-name';
 
 type SahPoolUtil = Awaited<ReturnType<Sqlite3Static['installOpfsSAHPoolVfs']>>;
 

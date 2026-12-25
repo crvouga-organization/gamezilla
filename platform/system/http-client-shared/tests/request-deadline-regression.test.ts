@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 
 // regression: stalled-response-keeps-choice-working
 test('a stalled mutation transport settles even when it ignores cancellation', async () => {

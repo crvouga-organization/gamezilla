@@ -1,7 +1,7 @@
-import type { HeadingSize } from '@pkgs/ui-root-client-ts/heading';
-import { H1, H2, H3, H4, H5, H6 } from '@pkgs/ui-root-client-ts/heading';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import type { HeadingSize } from '@platform/ui-client/heading';
+import { H1, H2, H3, H4, H5, H6 } from '@platform/ui-client/heading';
+import { StackVertical } from '@platform/ui-client/stack';
+import { Text } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

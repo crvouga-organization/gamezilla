@@ -1,20 +1,20 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { FrameTable } from '@libs/game-session-client-ts/game-frame-view-types';
-import { sideRecord } from '@libs/game-session-client-ts/game-session-side-record';
-import { useSideClock } from '@libs/game-session-client-ts/game-session-status';
-import {
-  type GameSession,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   GAME_SIDES,
   type GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import type { FrameTable } from '@product/game-session-client/game-frame-view-types';
+import { sideRecord } from '@product/game-session-client/game-session-side-record';
+import { useSideClock } from '@product/game-session-client/game-session-status';
+import {
+  type GameSession,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { useParticipant } from '@product/game-ui-client/participants';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FrameScenario, frameProps, playSeat, status } from './frame-fixture';

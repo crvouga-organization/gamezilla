@@ -1,6 +1,6 @@
-import { Handles as H } from '@libs/test-ids-shared-ts/handles';
-import type { Director, Plan } from '@libs/walkthrough-harness-ts/director';
-import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
+import { journey, spaceRoutes } from '@product/experience-harness/catalog';
+import { Handles as H } from '@product/test-ids-shared/handles';
+import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { hosting } from './actions/variants';
 
 async function stalemate(d: Director) {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import { render } from '@solidjs/testing-library';
 
 const stage = await Bun.file(

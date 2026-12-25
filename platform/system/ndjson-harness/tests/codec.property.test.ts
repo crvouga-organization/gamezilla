@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   isNdjsonFrame,
   NdjsonStreamDecoder,
-} from '@pkgs/ndjson-shared-ts/decode';
-import { encodeNdjsonFrame } from '@pkgs/ndjson-shared-ts/encode';
-import type { NdjsonFrame } from '@pkgs/ndjson-shared-ts/frames';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+} from '@platform/ndjson-shared/decode';
+import { encodeNdjsonFrame } from '@platform/ndjson-shared/encode';
+import type { NdjsonFrame } from '@platform/ndjson-shared/frames';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import { arbNdjsonFrame, splitBytes } from './ndjson-frame-arbitraries';
 

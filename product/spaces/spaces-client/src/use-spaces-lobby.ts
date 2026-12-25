@@ -1,5 +1,5 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import {
   type Accessor,
   createEffect,

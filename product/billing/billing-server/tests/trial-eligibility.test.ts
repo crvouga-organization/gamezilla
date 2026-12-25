@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { startCheckout } from '@libs/billing-shared-ts/billing-operations';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createSubscriptionProviders } from '@platform/payments-shared/providers';
+import type {
+  StartCheckoutInput,
+  SubscriptionBilling,
+} from '@platform/payments-shared/subscription';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { createExternalReads } from '@platform/sync-engine-server/external-reads';
+import { runQuery } from '@platform/sync-engine-server/run-query';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { startCheckout } from '@product/billing-shared/billing-operations';
 import {
   BillingSummary,
   type BillingSummaryValue,
   billingSummary,
-} from '@libs/billing-shared-ts/billing-summary-query';
-import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
-import type {
-  StartCheckoutInput,
-  SubscriptionBilling,
-} from '@pkgs/billing-root-shared-ts/subscription';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
-import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
-import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+} from '@product/billing-shared/billing-summary-query';
 import { billingSummaryRunner } from '../src/billing-summary-runner';
 import { engineScope, NOW_MS } from './billing-engine';
 import { linkCustomer, stubProvider } from './stub-provider';

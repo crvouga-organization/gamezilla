@@ -7,7 +7,7 @@ import {
   START_FEN,
   serializeFen,
   sideToMoveOf,
-} from '@pkgs/chess-rules-shared-ts/fen';
+} from '@product/chess-rules-shared/fen';
 
 function errorField(fen: string): string | null {
   const result = parseFen(fen);

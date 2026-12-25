@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderToolDocument } from '@pkgs/ui-tools-server-ts/setup';
+import { renderToolDocument } from '@platform/ui-tools-server/setup';
 import { reportPage } from './tool-output';
 import { traceArgs } from './tool-traces';
 import billing from './tools/billing';

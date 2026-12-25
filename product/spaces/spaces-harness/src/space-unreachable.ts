@@ -1,8 +1,8 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import { caps } from '@libs/harness-ts/observations';
-import { HARNESS_ROOM_HOST_ID } from '@libs/harness-ts/server-nodes';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { caps } from '@product/test-world-harness/observations';
+import { HARNESS_ROOM_HOST_ID } from '@product/test-world-harness/server-nodes';
 
 function spaceIdOf(link: string): string {
   const id = link.slice('/space/'.length);

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   createInMemoryBus,
   createInMemoryPublishOnlyPubSub,
   createInMemoryPubSub,
   InMemoryPubSub,
-} from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
-import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
+} from '@platform/pubsub-shared/in-memory';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import { PubSubNotSupportedError } from '@platform/pubsub-shared/pubsub-not-supported-error';
 
 const logger = createNoopLogger();
 const NOOP = () => undefined;

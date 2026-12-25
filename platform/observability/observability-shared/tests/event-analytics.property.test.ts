@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { logicalEvents } from '@pkgs/observability-root-shared-ts/event-analytics';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { logicalEvents } from '@platform/observability-shared/event-analytics';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 
 function replicate<T extends object>(event: T, copies: number): T[] {

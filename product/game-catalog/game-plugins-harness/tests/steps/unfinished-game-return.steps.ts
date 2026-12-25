@@ -1,31 +1,31 @@
 import { expect } from 'bun:test';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   type ReturnOffered,
   returnToGame,
   returnToGameOffered,
   seekOpponentOffered,
-} from '@libs/game-matchmaking-harness-ts/return-to-game';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
+} from '@product/game-matchmaking-harness/return-to-game';
+import { pickGame } from '@product/game-session-harness/game-navigation';
 import {
   attemptGoBackToGameChoice,
   pickGameOffered,
-} from '@libs/game-session-harness-ts/space-game-choice';
-import {
-  returnToTabs,
-  signInWithGoogle,
-  signInWithGoogleAsAccount,
-} from '@libs/harness-ts/auth-actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { otherDevice } from '@libs/harness-ts/platform';
-import { focusActor } from '@libs/harness-ts/shell-actions';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-session-harness/space-game-choice';
 import {
   returnToLobby,
   startSpace,
   stopSpace,
-} from '@libs/spaces-harness-ts/space-actions';
+} from '@product/spaces-harness/space-actions';
+import {
+  returnToTabs,
+  signInWithGoogle,
+  signInWithGoogleAsAccount,
+} from '@product/test-world-harness/auth-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { anotherGame, gameOf } from './game-world';
 import { actingDevice } from './matched-game';
 

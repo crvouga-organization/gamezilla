@@ -1,6 +1,6 @@
 // @io-wall-ok timers
-import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
+import type { ClientEnv } from '@product/app-env-client/client-env';
+import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
 
 export function harnessFramePort(
   clock: ClientEnv['clock'],

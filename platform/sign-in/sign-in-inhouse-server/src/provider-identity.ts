@@ -1,8 +1,8 @@
-import type { ProviderTokenRevocation } from '@pkgs/auth-root-shared-ts/auth-provider-module';
+import type { ProviderTokenRevocation } from '@platform/sign-in-shared/auth-provider-module';
 import type {
   OauthProviderId,
   SignInMethodId,
-} from '@pkgs/auth-root-shared-ts/sign-in-method';
+} from '@platform/sign-in-shared/sign-in-method';
 
 export type ProviderIdentity = {
   readonly provider: SignInMethodId;

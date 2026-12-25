@@ -1,4 +1,4 @@
-import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
 
 export type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
 

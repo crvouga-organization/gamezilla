@@ -1,5 +1,5 @@
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { isOutboxRecurringSlot } from '@pkgs/outbox-shared-ts/recurring';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import { isOutboxRecurringSlot } from '@platform/outbox-shared/recurring';
 
 const MINUTE_MS = 60_000;
 

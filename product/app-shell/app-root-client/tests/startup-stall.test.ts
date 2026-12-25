@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   STARTUP_AUTO_RELOAD_MS,
   STARTUP_CEILING_MS,
   STARTUP_SLOW_MS,
   watchStartupStall,
-} from '@libs/app-root-client-ts/startup-stall';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@product/app-root-client/startup-stall';
 
 afterEach(() => {
   document.body.replaceChildren();

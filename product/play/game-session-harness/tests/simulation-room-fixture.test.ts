@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   simulationRoomChoice,
   simulationRoomFixture,
   simulationRoomGame,
-} from '@libs/game-session-harness-ts/simulation-room-fixture';
+} from '@product/game-session-harness/simulation-room-fixture';
 import {
   ChangeGameSession,
   ChangeLocalGameSession,
-} from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { networkRace } from '../src/network-race';
 
 const clock = { now: () => 0 };

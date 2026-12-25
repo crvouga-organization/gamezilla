@@ -114,10 +114,10 @@ function parseArgs(argv: readonly string[]): CliOptions {
 }
 
 function distDirFor(dist: 'web' | 'standalone'): string {
-  const repoRoot = resolve(import.meta.dirname, '../../../..');
+  const repoRoot = resolve(import.meta.dirname, '../../../../..');
   return join(
     repoRoot,
-    dist === 'web' ? 'apps/product-ts/dist' : 'apps/product-client-ts/dist'
+    dist === 'web' ? 'apps/stack/dist' : 'apps/client/dist'
   );
 }
 

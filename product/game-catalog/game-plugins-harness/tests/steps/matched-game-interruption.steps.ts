@@ -1,22 +1,22 @@
 import { expect } from 'bun:test';
-import { givenMultiplayerClock } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { givenMultiplayerClock } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   bothBoards,
   matchedGameOf,
   pairOf,
   resignation,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
+} from '@product/game-matchmaking-harness/matched-game-world';
 import {
   clockChoiceOfSpeed,
   multiplayerCanLeave,
   multiplayerClockSeconds,
   multiplayerPauseShown,
   setMultiplayerAvailability,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-availability';
-import { passMultiplayerDays } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { Given, Then, When } from '@libs/harness-ts/define';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-availability';
+import { passMultiplayerDays } from '@product/game-matchmaking-harness/multiplayer-time';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import { firstMoves, pairedAt, told } from './matched-game';
 import { deviceOffline } from './matched-game-connection';

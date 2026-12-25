@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 // regression: multiseat-colour-balance

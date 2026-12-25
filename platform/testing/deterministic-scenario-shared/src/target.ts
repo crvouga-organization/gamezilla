@@ -1,8 +1,8 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
-import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
-import type { Capability } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Timers } from '@platform/clock-shared/types';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import type { Rng } from '@platform/test-runtime-shared/rng';
+import type { Capability } from '@platform/test-runtime-shared/runtime-types';
 import type { Arbitrary } from 'fast-check';
 import type { ScenarioOutcome } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';

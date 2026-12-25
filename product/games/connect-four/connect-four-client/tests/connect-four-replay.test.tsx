@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   decodeConnectFour,
   encodeConnectFour,
-} from '@libs/connect-four-shared-ts/connect-four';
+} from '@product/connect-four-shared/connect-four';
 import {
   type ConnectFourConfig,
   encodeConfigTag,
-} from '@libs/connect-four-shared-ts/connect-four-config';
-import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
-import { formatRulesAction } from '@libs/connect-four-shared-ts/connect-four-steps';
+} from '@product/connect-four-shared/connect-four-config';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
+import { formatRulesAction } from '@product/connect-four-shared/connect-four-steps';
 import {
   replaySteps,
   winningSteps,
-} from '@libs/connect-four-shared-ts/connect-four-variants';
-import { renderCompanionReview } from '@libs/game-session-client-ts/companion-review-story.example';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/connect-four-shared/connect-four-variants';
+import { renderCompanionReview } from '@product/game-session-client/companion-review-story.example';
 import { createSignal, flush, Loading } from 'solid-js';
 import { ConnectFourGameBoard } from '../src/connect-four-frame';
 import { connectFourPresentation } from '../src/connect-four-presentation';

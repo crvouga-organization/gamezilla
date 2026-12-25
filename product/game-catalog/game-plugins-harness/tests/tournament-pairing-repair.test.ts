@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { gameSessionStartable } from '@libs/game-session-shared-ts/game-session-state';
-import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
+import { gameSessionStartable } from '@product/game-session-shared/game-session-state';
+import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { tournamentRoom } from './tournament-room';
 
 function swiss(game: string, options?: string[]) {

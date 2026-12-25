@@ -1,4 +1,4 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
 import type { PlacedLetter } from './word-tiles-action';
 import {
   bonusSquareAt,

@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { MultiplayerRatingView } from '@libs/game-matchmaking-client-ts/multiplayer-ratings';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { MultiplayerRatingView } from '@product/game-matchmaking-client/multiplayer-ratings';
 import {
   LEARNING_GAMES,
   suggestedStakes,
   usePreferredStakes,
-} from '@libs/game-matchmaking-client-ts/use-preferred-stakes';
-import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+} from '@product/game-matchmaking-client/use-preferred-stakes';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

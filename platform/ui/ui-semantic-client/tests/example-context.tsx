@@ -1,15 +1,15 @@
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { AppFrame } from '@platform/ui-client/app-frame';
+import { StaticAppRouterProvider } from '@platform/ui-client/app-router';
+import { DismissibleBannerPortalProvider } from '@platform/ui-client/dismissible-top-banner';
+import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
-export { SettledConnection } from '@pkgs/ui-root-client-ts/status-icon-slot';
+export { SettledConnection } from '@platform/ui-client/status-icon-slot';
 export {
   advanceStoryTime,
   outlastLoadingDelay,
-} from '@pkgs/ui-root-client-ts/story-time';
+} from '@platform/ui-client/story-time';
 
 function AccountContext(props: { children: JSX.Element }): JSX.Element {
   return (

@@ -1,4 +1,4 @@
-import { bindObjectives } from '@pkgs/openslo-shared-ts/registry';
+import { bindObjectives } from '@platform/openslo-shared/registry';
 import {
   REQUEST_ALERTING,
   REQUESTS_NOW_MS,

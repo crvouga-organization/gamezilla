@@ -1,16 +1,16 @@
-import { writtenText } from '@libs/moderation-shared-ts/user-written';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { Emblem } from '@platform/ui-semantic-client/semantic-identity';
+import { writtenText } from '@product/moderation-shared/user-written';
 import {
   createDefaultAvatarConfig,
   serializeDefaultAvatarConfig,
-} from '@libs/profile-shared-ts/avatar-config';
+} from '@product/profile-shared/avatar-config';
 import type {
   ActivityFeedItem,
   UserFriendEntry,
   UserFriendsListResult,
   UserProfileViewResult,
-} from '@libs/profile-shared-ts/social-result-queries';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+} from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
 import { DeviceAvatar } from './device-avatar';
 import {

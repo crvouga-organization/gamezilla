@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-cards';
-import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
+import { useSpaceCardsComplete } from '@product/collab-ui-client/space-cards';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 test('loaded card actions remain ready and release their listing dependency', async () => {

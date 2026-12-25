@@ -1,4 +1,4 @@
-import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import { actionLayout } from './word-tiles-action';
 import type { PlacementScore } from './word-tiles-placement';
 import { playEncoded } from './word-tiles-play';

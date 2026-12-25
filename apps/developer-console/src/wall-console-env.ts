@@ -1,8 +1,9 @@
 // @io-wall-ok random
-import { i18n } from '@libs/app-root-shared-ts/i18n';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createBrowserObjectStore } from '@pkgs/object-store-opfs-client-ts/wall-browser-fs';
+
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createBrowserObjectStore } from '@platform/object-store-opfs-client/wall-browser-fs';
+import { i18n } from '@product/app-root-shared/i18n';
 import { bootProductHarnessSession } from './boot-product-harness';
 import { openEmulatorGateway } from './emulator-gateway';
 import { openNotificationsEmulator } from './notifications-emulator';

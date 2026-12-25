@@ -1,16 +1,16 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   isDescribed,
   MAX_DESCRIPTION_LENGTH,
   MAX_SCREENSHOTS,
   pictureType,
-} from '@pkgs/feedback-shared-ts/bug-report';
+} from '@product/feedback-shared/bug-report';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   FeedbackCategory,
   ScreenshotFile,
-} from '@pkgs/feedback-shared-ts/types';
+} from '@product/feedback-shared/types';
 import * as support from './controller-support';
 import type { BugReportNotice } from './copy';
 import * as draftFiles from './draft-files';

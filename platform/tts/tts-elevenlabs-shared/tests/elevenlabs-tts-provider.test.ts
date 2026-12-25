@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { ElevenLabsTtsProvider } from '@pkgs/tts-elevenlabs-shared-ts/elevenlabs-tts-provider';
-import { Voices } from '@pkgs/tts-root-shared-ts/tts-voice';
+import { ElevenLabsTtsProvider } from '@platform/tts-elevenlabs-shared/elevenlabs-tts-provider';
+import { Voices } from '@platform/tts-shared/tts-voice';
 
 test('requests mp3_44100_192 first and falls back to mp3_44100_128 on 403', async () => {
   const formats: string[] = [];

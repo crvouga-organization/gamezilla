@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import type {
   FrameNext,
   FrameRematch,
-} from '@libs/game-session-client-ts/game-frame-view-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/game-session-client/game-frame-view-types';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { mountFrame } from './frame-fixture';

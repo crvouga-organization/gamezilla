@@ -1,8 +1,8 @@
-import type { ServerHttp } from '@libs/sub-shared-ts/sync';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
-} from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/v2';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 
 export type HarnessAppBuild = 'current' | 'outdated';
 

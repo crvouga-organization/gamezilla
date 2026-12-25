@@ -1,6 +1,6 @@
-import { defineGame } from '@libs/game-session-shared-ts/game-definition';
-import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
 import { bots, rules } from './reference-game';
 
 export function isolatedFrameworkProof() {

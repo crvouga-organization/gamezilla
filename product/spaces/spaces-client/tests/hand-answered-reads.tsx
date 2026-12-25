@@ -1,12 +1,12 @@
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Sql } from '@platform/sql-shared/sql';
 import {
   createSqlWatchRegistry,
   isRowRecords,
-} from '@pkgs/sync-engine-client-ts/shared-watch-registry';
-import { queryTableNames } from '@pkgs/sync-engine-client-ts/sql-watch';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
+} from '@platform/sync-engine-client/shared-watch-registry';
+import { queryTableNames } from '@platform/sync-engine-client/sql-watch';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { flush } from 'solid-js';
 import { answeredEmpty, syncEngineDouble } from './sync-engine-double';
 

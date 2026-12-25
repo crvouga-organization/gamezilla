@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { battleshipLesson } from '@libs/battleship-client-ts/battleship-lesson';
-import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { battleshipRules } from '@libs/battleship-shared-ts/battleship-rules';
-import { salvoShotCount } from '@libs/battleship-shared-ts/battleship-salvo';
+import { battleshipLesson } from '@product/battleship-client/battleship-lesson';
+import { decodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
+import { battleshipRules } from '@product/battleship-shared/battleship-rules';
+import { salvoShotCount } from '@product/battleship-shared/battleship-salvo';
 
 function lesson(id: string) {
   const step = battleshipLesson.find((entry) => entry.id === id);

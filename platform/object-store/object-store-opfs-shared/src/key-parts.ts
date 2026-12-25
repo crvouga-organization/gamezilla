@@ -1,4 +1,4 @@
-import { assertLogicalObjectKey } from '@pkgs/object-store-root-shared-ts/namespace-guard';
+import { assertLogicalObjectKey } from '@platform/object-store-shared/namespace-guard';
 
 export type KeyParts = {
   readonly parentSegments: readonly string[];

@@ -1,5 +1,5 @@
-import { createDomainEvent } from '@libs/observability-shared-ts/domain-event';
-import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createDomainEvent } from '@product/infra-observability-shared/domain-event';
 
 const attributes = {
   'puzzle.id': { type: 'string', required: true },

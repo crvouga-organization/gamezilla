@@ -1,15 +1,15 @@
 {
-  "name": "@apps/product-client-swift",
+  "name": "@apps/client-swift",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "bun run ../../libs/tools-harness-ts/scripts/xcode-task.ts build",
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
-    "test": "bun run ../../libs/tools-harness-ts/scripts/xcode-task.ts test"
+    "build": "bun run ../../platform/build/workspace-cli-harness/scripts/xcode-task.ts build",
+    "lint": "bun run ../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "test": "bun run ../../platform/build/workspace-cli-harness/scripts/xcode-task.ts test"
   },
   "dependencies": {
-    "@pkgs/clock-shared-swift": "workspace:*",
-    "@pkgs/ui-semantic-client-swift": "workspace:*"
+    "@platform/clock-shared-swift": "workspace:*",
+    "@product/ui-semantic-client-swift": "workspace:*"
   },
   "category": "client",
   "language": "swift",

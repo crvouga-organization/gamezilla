@@ -33,11 +33,11 @@ export function createStatementCache<Connection extends object, Statement>(
 }
 
 const REQUEST_SCOPE_SYMBOL = Symbol.for(
-  '@pkgs/sql-client-root-shared-ts/request-read-scope'
+  '@platform/sql-client-shared/request-read-scope'
 );
 
 export const RETRIES_CONFLICTS_SYMBOL = Symbol.for(
-  '@pkgs/sql-client-root-shared-ts/retries-conflicting-transactions'
+  '@platform/sql-client-shared/retries-conflicting-transactions'
 );
 
 class RequestReadScopeBox {

@@ -1,7 +1,7 @@
 import type {
   SubscriptionProviderEnv,
   SubscriptionProviderModule,
-} from '@pkgs/billing-root-shared-ts/provider-module';
+} from '@platform/payments-shared/provider-module';
 
 import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
 import {

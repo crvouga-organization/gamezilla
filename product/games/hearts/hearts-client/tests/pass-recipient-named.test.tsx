@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   encodeHearts,
   INITIAL_HEARTS,
-} from '@libs/hearts-shared-ts/hearts-position';
+} from '@product/hearts-shared/hearts-position';
 import {
   passActionTo,
   passHeadingTo,

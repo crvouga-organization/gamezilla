@@ -1,42 +1,42 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type AttemptLibrary,
   projectAttemptPosition,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
+} from '@product/game-puzzle-shared/attempt-library';
 import {
   type ContentLibrary,
   discoverContent,
   workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
+} from '@product/game-puzzle-shared/content-library';
+import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import type {
   ContentKind,
   ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
+} from '@product/game-puzzle-shared/content-types';
 import {
   indexedPackProgress,
   indexPacks,
   type PackIndex,
-} from '@libs/game-puzzle-shared-ts/pack-progress';
+} from '@product/game-puzzle-shared/pack-progress';
 import {
   type ContentText,
   useContentText,
-} from '@libs/moderation-client-ts/use-content-text';
-import { useDecision } from '@libs/permissions-client-ts/use-can';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
+} from '@product/moderation-client/use-content-text';
+import { useDecision } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
 import {
   useContentGame,
   useContentPlace,
-} from '@libs/puzzle-draft-client-ts/game-context';
-import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+} from '@product/puzzle-draft-client/game-context';
+import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import {
   byContentId,
   type ContentPages,
-} from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { useQuickStart } from '@libs/quick-play-client-ts/quick-start-context';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@product/puzzle-draft-client/use-content-pages';
+import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
+import { useQuickStart } from '@product/quick-play-client/quick-start-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

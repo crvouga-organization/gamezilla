@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { defineSubClient } from '@libs/sub-client-ts/client';
-import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { defineSubClient } from '@product/app-module-client/client';
+import { composeSubClients } from '@product/app-module-client/compose-client';
 import { render } from '@solidjs/testing-library';
 import { createContext, useContext } from 'solid-js';
 

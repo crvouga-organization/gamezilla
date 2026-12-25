@@ -1,11 +1,11 @@
-import type { IdentityResolver } from '@pkgs/observability-root-shared-ts/identity-resolver';
-import type { PgStatsSource } from '@pkgs/observability-root-shared-ts/pg-stats';
+import type { IdentityResolver } from '@platform/observability-shared/identity-resolver';
+import type { PgStatsSource } from '@platform/observability-shared/pg-stats';
 import type {
   SearchOptions,
   TimeRange,
   TraceRef,
   TraceStore,
-} from '@pkgs/observability-root-shared-ts/types';
+} from '@platform/observability-shared/types';
 import type { ObsArgs } from './args';
 import { stringFlag } from './args';
 import { emptyResult } from './empty-result';

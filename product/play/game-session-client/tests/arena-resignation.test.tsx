@@ -1,28 +1,25 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  createFrameConfirm,
-  FrameConfirmDialog,
-} from '@libs/game-session-client-ts/game-frame-shell';
-import { useLeavePlay } from '@libs/game-session-client-ts/game-session-screen';
-import {
-  type GameSession,
-  newGameSession,
-} from '@libs/game-session-shared-ts/game-session-state';
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
-import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  OFFLINE_STATUS,
-  readable,
-} from '@pkgs/room-root-client-ts/room-client';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
 import {
   type AnyRoomClient,
   RoomClientsProvider,
-} from '@pkgs/room-root-client-ts/room-clients-context';
-import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@platform/room-client/room-clients-context';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  createFrameConfirm,
+  FrameConfirmDialog,
+} from '@product/game-session-client/game-frame-shell';
+import { useLeavePlay } from '@product/game-session-client/game-session-screen';
+import {
+  type GameSession,
+  newGameSession,
+} from '@product/game-session-shared/game-session-state';
+import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 

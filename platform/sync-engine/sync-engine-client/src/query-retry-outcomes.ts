@@ -1,5 +1,5 @@
-import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { Timers } from '@platform/clock-shared/types';
+import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 
 type Listener = (notice: QueryRetryNotice | null) => void;
 type NoticeObserver = (scope: string, notice: QueryRetryNotice | null) => void;

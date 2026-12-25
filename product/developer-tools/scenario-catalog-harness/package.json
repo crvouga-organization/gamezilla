@@ -1,5 +1,5 @@
 {
-  "name": "@libs/scenario-catalog-harness-ts",
+  "name": "@product/scenario-catalog-harness",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,18 +7,18 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/regression-testing-harness-ts": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/fs-server-ts": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import {
-  createMatchedGameReady,
-  type MatchedGameSeen,
-} from '@libs/game-matchmaking-client-ts/use-matched-game-ready';
-import {
   createExperienceRecorder,
   installExperience,
-} from '@pkgs/observability-root-shared-ts/experience-metrics';
+} from '@platform/observability-shared/experience-metrics';
+import {
+  createMatchedGameReady,
+  type MatchedGameSeen,
+} from '@product/game-matchmaking-client/use-matched-game-ready';
 
 const silent = { play: () => undefined };
 

@@ -1,37 +1,37 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-shared/interface';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
   propagateRequestMeta,
-} from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
-import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
+} from '@platform/sql-client-shared/statement-cache';
+import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { retrySqlBounded } from '@platform/sql-shared/sql-batches';
 import type {
   Mutation,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
 import {
   createPredictedWriteSlot,
   LocalWriteReplay,
   type PredictedWriteSlot,
   predictedWriteRows,
-} from '@pkgs/sync-engine-shared-ts/predicted-write';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+} from '@platform/sync-engine-shared/predicted-write';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import type {
   AstMutationFallback,
   WrappedMutationDb,
   WriteCaptureSnapshot,
-} from '@pkgs/sync-engine-shared-ts/write-capture';
-import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
-import { linkMutationBlobs } from '@pkgs/sync-engine-snapshots-client-ts/mutation-blob-links';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
-import { createUuidV7 } from '@pkgs/uuid-shared-ts/uuid-v7';
+} from '@platform/sync-engine-shared/write-capture';
+import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import { linkMutationBlobs } from '@platform/sync-engine-snapshots-client/mutation-blob-links';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { assertUuid } from '@platform/uuid-shared/uuid';
+import { createUuidV7 } from '@platform/uuid-shared/uuid-v7';
 import { bindTxToDb } from './merge-upsert';
 import { buildOptimisticOwnRowStatements } from './optimistic-own-rows';
 

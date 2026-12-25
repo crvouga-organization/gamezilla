@@ -15,21 +15,21 @@ export async function checkGeneratedFiles(
   const checks = [
     {
       rel: 'sounds.lock.json',
-      display: 'pkgs/sounds-shared-ts/sounds.lock.json',
+      display: 'platform/sounds/sounds-shared/sounds.lock.json',
       expected: serializeLockfile(lockfile),
       code: 'STALE_LOCKFILE',
       reason: 'sounds.lock.json does not match the canonical lockfile.',
     },
     {
       rel: 'sounds.schema.json',
-      display: 'pkgs/sounds-shared-ts/sounds.schema.json',
+      display: 'platform/sounds/sounds-shared/sounds.schema.json',
       expected: serializeCatalogJsonSchema(),
       code: 'STALE_SCHEMA',
       reason: 'sounds.schema.json is missing or out of date.',
     },
     {
       rel: path.join('src', 'sounds.generated.ts'),
-      display: 'pkgs/sounds-shared-ts/src/sounds.generated.ts',
+      display: 'platform/sounds/sounds-shared/src/sounds.generated.ts',
       expected: generateClientSource(catalog, lockfile),
       code: 'STALE_GENERATED_CLIENT',
       reason: 'sounds.generated.ts is missing, stale, or manually modified.',
@@ -58,19 +58,19 @@ export async function persistWarmOutputs(
   const outputs = [
     {
       abs: path.join(rootDir, 'sounds.lock.json'),
-      display: 'pkgs/sounds-shared-ts/sounds.lock.json',
+      display: 'platform/sounds/sounds-shared/sounds.lock.json',
       content: serializeLockfile(nextLock),
     },
     {
       abs: path.join(rootDir, 'sounds.schema.json'),
-      display: 'pkgs/sounds-shared-ts/sounds.schema.json',
+      display: 'platform/sounds/sounds-shared/sounds.schema.json',
       content: serializeCatalogJsonSchema(),
     },
     ...(canGenerateClient
       ? [
           {
             abs: path.join(rootDir, 'src', 'sounds.generated.ts'),
-            display: 'pkgs/sounds-shared-ts/src/sounds.generated.ts',
+            display: 'platform/sounds/sounds-shared/src/sounds.generated.ts',
             content: generateClientSource(catalog, nextLock),
           },
         ]

@@ -1,9 +1,9 @@
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { ResumePlace } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { usePathname } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { createKvState } from '@platform/kv-client/solid';
+import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { ResumePlace } from '@platform/ui-semantic-client/semantic-collection';
+import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 

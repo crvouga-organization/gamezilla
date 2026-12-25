@@ -1,8 +1,8 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { present } from '@platform/assert-shared/present';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Belief } from './belief';
 import { takeTurn } from './errands';
 import type { JourneyWorld } from './journey-world';

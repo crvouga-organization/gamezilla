@@ -5,7 +5,7 @@ import {
   puzzleLink,
   puzzleLinkPath,
   puzzleLinkPathOf,
-} from '@libs/game-puzzle-shared-ts/puzzle-link';
+} from '@product/game-puzzle-shared/puzzle-link';
 
 describe('puzzle link', () => {
   test('the same puzzle always has the same link', () => {

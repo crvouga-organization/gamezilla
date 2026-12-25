@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { flush } from 'solid-js';
 import { createAnalysisLine } from '../src/companion-analysis';
 import { createRehearsal, rehearsalSides } from '../src/companion-rehearsal';

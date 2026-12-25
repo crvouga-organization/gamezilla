@@ -1,16 +1,16 @@
 // @io-wall-ok clock timers platform
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { readDomInventoryScript } from '@pkgs/ui-testing-root-shared-ts/dom-inventory';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { readDomInventoryScript } from '@platform/ui-testing-shared/dom-inventory';
 import type {
   ActiveFocus,
   Driver,
   DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
-import type { Inventory } from '@pkgs/ui-testing-root-shared-ts/inventory';
-import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { DRIVER_KEY_TO_DOM } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { UiTestError } from '@pkgs/ui-testing-root-shared-ts/ui-test-error';
+} from '@platform/ui-testing-shared/driver';
+import type { Inventory } from '@platform/ui-testing-shared/inventory';
+import type { DriverKey } from '@platform/ui-testing-shared/keys';
+import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
+import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import { pressBrowserKey } from './browser-key';
 import {
   BunWebviewDriverNode,

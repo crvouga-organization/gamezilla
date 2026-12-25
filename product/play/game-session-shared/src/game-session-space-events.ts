@@ -1,15 +1,15 @@
-import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
-import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
+import type { Message } from '@platform/message-shared/message';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceHostObserved,
   SpaceMembersRoomAttr,
   SpaceSeatLeft,
   spaceSeatMemberIds,
-} from '@libs/spaces-shared-ts/space-members-messages';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/spaces-shared/space-members-messages';
 import { withdrawArena } from './arena-membership';
 import {
   changeGameSessionAbsence,

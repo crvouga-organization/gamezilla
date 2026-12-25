@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { liveWatchState } from '@libs/observatory-client-ts/live-watch-state';
-import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
+import { liveWatchState } from '@product/observatory-client/live-watch-state';
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
 
 const ENTRY: OnlineNowEntry = {
   sessionId: '5b0e7c2a-0000-4000-8000-0000000000a1',

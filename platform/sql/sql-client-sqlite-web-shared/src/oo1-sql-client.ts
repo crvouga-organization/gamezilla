@@ -1,10 +1,10 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   RunResult,
   SqlClient,
-} from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/sql-client-shared/interface';
+import type { Sql, Value } from '@platform/sql-shared/sql';
 import type sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import type { BindableValue } from '@sqlite.org/sqlite-wasm';
 import { createRowReader, type RowReader } from './oo1-rows';

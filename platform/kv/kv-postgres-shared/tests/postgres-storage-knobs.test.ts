@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { applyKvStorageOptimizations } from '@pkgs/kv-postgres-shared-ts/postgres-storage-knobs';
-import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { applyKvStorageOptimizations } from '@platform/kv-postgres-shared/postgres-storage-knobs';
+import { createLogger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 const SQL_CLIENT_METHODS = [
   'connect',

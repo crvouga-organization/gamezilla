@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
-import type { PersonData } from '@pkgs/observability-root-shared-ts/person-types';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { present } from '@platform/assert-shared/present';
+import { findPersonTrouble } from '@platform/observability-shared/person-trouble';
+import type { PersonData } from '@platform/observability-shared/person-types';
+import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 import {
   ADA,

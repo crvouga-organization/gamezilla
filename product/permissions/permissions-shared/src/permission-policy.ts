@@ -1,9 +1,9 @@
 import type {
   PermissionPolicy,
   RoleSpec,
-} from '@pkgs/permissions-shared-ts/policy';
-import { definePolicy } from '@pkgs/permissions-shared-ts/policy';
-import type { QuotaGrant } from '@pkgs/permissions-shared-ts/quota-window';
+} from '@platform/policy-shared/policy';
+import { definePolicy } from '@platform/policy-shared/policy';
+import type { QuotaGrant } from '@platform/policy-shared/quota-window';
 import type {
   AppLimit,
   AppPermission,

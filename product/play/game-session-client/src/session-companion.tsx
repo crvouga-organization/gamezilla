@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
+import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
 import {
   type CompanionPrompt,
   Guidance,
-} from '@pkgs/game-companion-client-ts/guidance';
-import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+} from '@product/game-companion-client/guidance';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';

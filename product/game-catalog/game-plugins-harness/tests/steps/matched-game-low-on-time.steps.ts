@@ -1,24 +1,24 @@
 import { expect } from 'bun:test';
-import { givenMultiplayerClock } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
+import { givenMultiplayerClock } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   acceptedMoves,
   bothBoards,
   matchedGameOf,
   pairOf,
   viewerOf,
-} from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { joinMultiplayerSpace } from '@libs/game-matchmaking-harness-ts/multiplayer-board';
+} from '@product/game-matchmaking-harness/matched-game-world';
+import { joinMultiplayerSpace } from '@product/game-matchmaking-harness/multiplayer-board';
 import {
   lowOnTimeWarningsHeard,
   shownMultiplayerClockLow,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-low-on-time';
-import { shownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
-import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { lowOnTimeLimitMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { Given, Then } from '@libs/harness-ts/define';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
-import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+} from '@product/game-matchmaking-harness/multiplayer-low-on-time';
+import { shownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { passMultiplayerTime } from '@product/game-matchmaking-harness/multiplayer-time';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { lowOnTimeLimitMs } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { Given, Then } from '@product/test-world-harness/define';
+import { readSoundsOn } from '@product/test-world-harness/sounds-preference';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import {
   firstMoves,

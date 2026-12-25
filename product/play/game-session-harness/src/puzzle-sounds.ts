@@ -1,7 +1,7 @@
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { soundSourceKey } from '@libs/harness-ts/sound-source';
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import type { GameCue } from '@platform/turn-game-shared/game-cue';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { soundSourceKey } from '@product/test-world-harness/sound-source';
 import { cuesOfSources } from './game-cues-heard';
 import type { PuzzleSoundKind, TurnHarnessGame } from './harness-game';
 import { turnHarnessGameOf } from './harness-game-of';

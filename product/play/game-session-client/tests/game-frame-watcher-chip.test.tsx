@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   FRAME_NO_NEXT,
   FRAME_NO_PLAY,
-} from '@libs/game-session-client-ts/game-frame-empty';
+} from '@product/game-session-client/game-frame-empty';
 import type {
   FramePlaySeat,
   FrameRecord,
-} from '@libs/game-session-client-ts/game-frame-view-types';
-import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+} from '@product/game-session-client/game-frame-view-types';
+import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FrameScenario } from './frame-fixture';

@@ -53,26 +53,32 @@ const SAMPLE_TS = `
 `;
 
 test('filters test files and fixtures out of TS source scanning', () => {
-  expect(isSourceTsFile('libs/billing-shared-ts/src/tables.ts')).toBe(true);
-  expect(isSourceTsFile('libs/billing-shared-ts/tests/tables.test.ts')).toBe(
-    false
-  );
-  expect(isSourceTsFile('libs/billing-shared-ts/src/tables.test.tsx')).toBe(
-    false
-  );
-  expect(isSourceTsFile('libs/billing-shared-ts/src/foo.stories.tsx')).toBe(
-    false
+  expect(isSourceTsFile('product/billing/billing-shared/src/tables.ts')).toBe(
+    true
   );
   expect(
-    isSourceTsFile('libs/tools-harness-ts/reorg/fixtures-validate/a.ts')
+    isSourceTsFile('product/billing/billing-shared/tests/tables.test.ts')
+  ).toBe(false);
+  expect(
+    isSourceTsFile('product/billing/billing-shared/src/tables.test.tsx')
+  ).toBe(false);
+  expect(
+    isSourceTsFile('product/billing/billing-shared/src/foo.stories.tsx')
+  ).toBe(false);
+  expect(
+    isSourceTsFile(
+      'platform/build/workspace-cli-harness/reorg/fixtures-validate/a.ts'
+    )
   ).toBe(false);
   expect(isSourceTsFile('node_modules/pkg/index.ts')).toBe(false);
 });
 
 test('excludes repo paths and workspace package names from emitted values', () => {
-  expect(isExcludedValue('@libs/billing-shared-ts')).toBe(true);
+  expect(isExcludedValue('@product/billing-shared')).toBe(true);
   expect(isExcludedValue('@pkgs/observability')).toBe(true);
-  expect(isExcludedValue('libs/billing-shared-ts/src/tables.ts')).toBe(true);
+  expect(isExcludedValue('product/billing/billing-shared/src/tables.ts')).toBe(
+    true
+  );
   expect(isExcludedValue('product/billing/billing-shared')).toBe(true);
   expect(isExcludedValue('billing_subscriptions')).toBe(false);
   expect(isExcludedValue('/api/health')).toBe(false);

@@ -22,12 +22,12 @@ function expandAliasWildcards(target: string, segment: string): string {
 describe('client-critical-path-imports', () => {
   test('collectStaticSpecifiers skips type-only and dynamic imports', () => {
     const specs = collectStaticSpecifiers(`
-      import type { Foo } from '@libs/chess-puzzle-client-ts/x';
+      import type { Foo } from '@product/chess-puzzle-client/x';
       import { bar } from './bar';
       export { baz } from '../baz';
       import './side';
       const x = import('./lazy');
-      void lazy(() => import('@libs/chess-puzzle-client-ts/y'));
+      void lazy(() => import('@product/chess-puzzle-client/y'));
     `);
     expect(specs.sort()).toEqual(['./bar', './side', '../baz'].sort());
   });
@@ -40,43 +40,39 @@ describe('client-critical-path-imports', () => {
 
   // regression: flat-package-critical-path-boundaries
   test('allows eager product imports while excluding harness modules', () => {
-    expect(isDeniedSpecifier('@libs/chess-puzzle-client-ts/x')).toBe(false);
-    expect(isDeniedSpecifier('@libs/games-client-ts/game-plugins.client')).toBe(
-      false
-    );
+    expect(isDeniedSpecifier('@product/chess-puzzle-client/x')).toBe(false);
     expect(
-      isDeniedSpecifier(
-        '@pkgs/harness-console-client-ts/product-harness-screen'
-      )
+      isDeniedSpecifier('@product/game-plugins-client/game-plugins.client')
+    ).toBe(false);
+    expect(
+      isDeniedSpecifier('@product/test-console-client/product-harness-screen')
     ).toBe(true);
     expect(isDeniedSpecifier('@sqlite.org/sqlite-wasm')).toBe(false);
-    expect(isDeniedSpecifier('@libs/spaces-client-ts/x')).toBe(false);
+    expect(isDeniedSpecifier('@product/spaces-client/x')).toBe(false);
   });
 
   test('allows eager chess and SQLite paths', () => {
     expect(
-      isDeniedResolvedPath('/repo/libs/game-session-client-ts/src/board.tsx')
-    ).toBe(false);
-    expect(
       isDeniedResolvedPath(
-        '/repo/apps/product-client-ts/public/sql-workers/sqlite3.wasm'
+        '/repo/product/play/game-session-client/src/board.tsx'
       )
     ).toBe(false);
     expect(
-      isDeniedResolvedPath('/repo/apps/product-client-ts/src/main.tsx')
+      isDeniedResolvedPath('/repo/apps/client/public/sql-workers/sqlite3.wasm')
     ).toBe(false);
+    expect(isDeniedResolvedPath('/repo/apps/client/src/main.tsx')).toBe(false);
   });
 });
 
 test('the boot graph traverses explicit package exports without source aliases', () => {
-  const fromFile = join(REPO_ROOT, 'apps/product-client-ts/src/main.tsx');
-  const specifier = '@pkgs/ui-shell-client-ts/tasks';
+  const fromFile = join(REPO_ROOT, 'apps/client/src/main.tsx');
+  const specifier = '@product/ui-shell-client/tasks';
   expect(
     resolveImport({ specifier, repoRoot: REPO_ROOT, fromFile, aliases: [] })
-  ).toBe(join(REPO_ROOT, 'pkgs/ui-shell-client-ts/src/tasks.tsx'));
+  ).toBe(join(REPO_ROOT, 'product/app-shell/ui-shell-client/src/tasks.tsx'));
   expect(
     resolveImport({
-      specifier: '@pkgs/ui-shell-client-ts/private-content-host',
+      specifier: '@product/ui-shell-client/private-content-host',
       repoRoot: REPO_ROOT,
       fromFile,
       aliases: [],
@@ -87,21 +83,21 @@ test('the boot graph traverses explicit package exports without source aliases',
 describe('client-critical-path resolution', () => {
   test('resolveImport maps workspace aliases and relatives', () => {
     const root = mkdtempSync(join(tmpdir(), 'crit-path-'));
-    const src = join(root, 'apps/product-client-ts/src');
+    const src = join(root, 'apps/client/src');
     mkdirSync(src, { recursive: true });
     const entry = join(src, 'main.tsx');
     const child = join(src, 'child.ts');
     writeFileSync(entry, '');
     writeFileSync(child, '');
-    const libDir = join(root, 'libs/spaces-client-ts/src');
+    const libDir = join(root, 'product/spaces/spaces-client/src');
     mkdirSync(libDir, { recursive: true });
     const libFile = join(libDir, 'spaces-screen.tsx');
     writeFileSync(libFile, '');
 
     const aliases = [
       {
-        pattern: '@libs/spaces-client-ts/*',
-        targets: ['libs/spaces-client-ts/src/*'],
+        pattern: '@product/spaces-client/*',
+        targets: ['product/spaces/spaces-client/src/*'],
       },
     ];
     expect(
@@ -114,7 +110,7 @@ describe('client-critical-path resolution', () => {
     ).toBe(child);
     expect(
       resolveImport({
-        specifier: '@libs/spaces-client-ts/spaces-screen',
+        specifier: '@product/spaces-client/spaces-screen',
         fromFile: entry,
         repoRoot: root,
         aliases,
@@ -125,15 +121,18 @@ describe('client-critical-path resolution', () => {
   // regression: feedback-opfs-client-path
   test('the client resolves feedback evidence storage', () => {
     const aliases = loadPathAliases(
-      join(REPO_ROOT, 'apps/product-client-ts/tsconfig.json')
+      join(REPO_ROOT, 'apps/client/tsconfig.json')
     );
     const pattern = aliases.find(
-      (alias) => alias.pattern === '@pkgs/object-store-opfs-shared-ts/*'
+      (alias) => alias.pattern === '@platform/object-store-opfs-shared/*'
     )?.targets[0];
     const target = expandAliasWildcards(pattern ?? '', 'impl-cache-api');
     expect(target.includes('*')).toBe(false);
-    expect(resolve(REPO_ROOT, 'apps/product-client-ts', `${target}.ts`)).toBe(
-      join(REPO_ROOT, 'pkgs/object-store-opfs-shared-ts/src/impl-cache-api.ts')
+    expect(resolve(REPO_ROOT, 'apps/client', `${target}.ts`)).toBe(
+      join(
+        REPO_ROOT,
+        'platform/object-store/object-store-opfs-shared/src/impl-cache-api.ts'
+      )
     );
   });
 
@@ -148,12 +147,12 @@ describe('client-critical-path resolution', () => {
 describe('client-critical-path denylist', () => {
   test('keeps the puzzle-pack catalogs and seed lists out of every client graph', () => {
     for (const denied of [
-      '@libs/sokoban-shared-ts/sokoban-seed-packs',
+      '@product/sokoban-shared/sokoban-seed-packs',
       './numberlink-seed-packs',
-      '@libs/games-shared-ts/game-puzzle-packs',
-      '@libs/sokoban-shared-ts/sokoban-catalog',
+      '@product/game-plugins-shared/game-puzzle-packs',
+      '@product/sokoban-shared/sokoban-catalog',
       './numberlink-catalog',
-      '@libs/numberlink-shared-ts/numberlink-catalog.ts',
+      '@product/numberlink-shared/numberlink-catalog.ts',
       './catalog/boxoban.json',
       './numberlink-catalog.json',
       './numberlink-tsunagi-catalog.json',
@@ -166,10 +165,10 @@ describe('client-critical-path denylist', () => {
 
   test('allows the inline starter pack a lesson teaches from', () => {
     for (const allowed of [
-      '@libs/sokoban-shared-ts/sokoban-starter-pack',
-      '@libs/numberlink-shared-ts/numberlink-catalog-puzzle',
-      '@libs/sokoban-shared-ts/sokoban-puzzle-content',
-      '@libs/game-puzzle-shared-ts/content-queries',
+      '@product/sokoban-shared/sokoban-starter-pack',
+      '@product/numberlink-shared/numberlink-catalog-puzzle',
+      '@product/sokoban-shared/sokoban-puzzle-content',
+      '@product/game-puzzle-shared/content-queries',
       './catalog/warehouse-notes',
     ])
       expect({ allowed, is: isDeniedSpecifier(allowed) }).toEqual({
@@ -186,7 +185,7 @@ describe('client-critical-path walk', () => {
       join(root, 'package.json'),
       JSON.stringify({ workspaces: [] })
     );
-    const src = join(root, 'apps/product-client-ts/src');
+    const src = join(root, 'apps/client/src');
     mkdirSync(src, { recursive: true });
     writeFileSync(
       join(src, 'main.tsx'),
@@ -212,15 +211,15 @@ describe('client-critical-path walk', () => {
   });
 
   test('walkCriticalPath reports denylist static imports', () => {
-    const denied = '@pkgs/harness-console-client-ts/product-harness-screen';
+    const denied = '@product/test-console-client/product-harness-screen';
     const root = mkdtempSync(join(tmpdir(), 'crit-walk-'));
     writeFileSync(
       join(root, 'package.json'),
       JSON.stringify({ workspaces: [] })
     );
-    const src = join(root, 'apps/product-client-ts/src/shell');
+    const src = join(root, 'apps/client/src/shell');
     mkdirSync(src, { recursive: true });
-    const entry = join(root, 'apps/product-client-ts/src/main.tsx');
+    const entry = join(root, 'apps/client/src/main.tsx');
     const shell = join(src, 'app.tsx');
     writeFileSync(entry, `import { App } from './shell/app';\n`);
     writeFileSync(shell, `import { ProductHarnessScreen } from '${denied}';\n`);

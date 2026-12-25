@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   timeControlText,
   timeControlWords,
-} from '@libs/game-matchmaking-client-ts/time-control-name';
+} from '@product/game-matchmaking-client/time-control-name';
 
 // regression: untimed-match-shows-play-as-clock
 test('an untimed match choice names no clock', () => {

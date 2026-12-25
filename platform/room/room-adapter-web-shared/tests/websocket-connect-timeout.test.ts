@@ -1,8 +1,8 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { WebSocketRoomTransport } from '@platform/room-adapter-web-shared/websocket-transport';
 import { Socket } from './reference-websocket';
 
 function createConnectTimeoutRig(connectTimeoutMs = 10_000) {

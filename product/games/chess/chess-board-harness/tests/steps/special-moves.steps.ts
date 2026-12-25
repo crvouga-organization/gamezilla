@@ -1,30 +1,30 @@
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { setupBoard } from '@pkgs/chess-board-root-harness-ts/chess-board';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { setupBoard } from '@product/chess-board-harness/chess-board';
 import {
   cancelPromotion,
   choosePromotion,
   setupPendingPromotion,
-} from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/interaction-actions';
 import type {
   PromotionName,
   Side,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-fixtures';
 import {
   CASTLE_ACROSS_CHECK,
   castlingConfig,
   EN_PASSANT,
   EXPIRED_EN_PASSANT,
   WHITE_PROMOTION,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-fixtures';
 import {
   readActivityMoves,
   readAnnouncement,
   readInteraction,
   readPiece,
   readPromotionChoices,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { pressBoardKey } from '@pkgs/chess-board-root-harness-ts/options-actions';
+} from '@product/chess-board-harness/interaction-reads';
+import { pressBoardKey } from '@product/chess-board-harness/options-actions';
 
 import { Given, Then, When } from './world';
 

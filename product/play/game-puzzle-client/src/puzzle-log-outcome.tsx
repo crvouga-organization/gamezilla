@@ -1,6 +1,6 @@
-import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';

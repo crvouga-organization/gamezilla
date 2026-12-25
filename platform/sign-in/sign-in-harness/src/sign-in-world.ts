@@ -1,30 +1,30 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { startActor } from '@pkgs/auth-inhouse-harness-ts/actor';
-import { createAuthModel } from '@pkgs/auth-inhouse-harness-ts/model';
-import { startStore } from '@pkgs/auth-inhouse-harness-ts/nodes';
+import { assert } from '@platform/assert-shared/singleton';
+import { startActor } from '@platform/sign-in-inhouse-harness/actor';
+import { createAuthModel } from '@platform/sign-in-inhouse-harness/model';
+import { startStore } from '@platform/sign-in-inhouse-harness/nodes';
 import {
   DIRECTORIES,
   emailOfEntry,
-} from '@pkgs/auth-inhouse-harness-ts/providers';
+} from '@platform/sign-in-inhouse-harness/providers';
 import type {
   ActorState,
   AuthFabric,
   AuthStore,
   AuthSurface,
-} from '@pkgs/auth-inhouse-harness-ts/types';
-import { AUTH_PENDING_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { AuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+} from '@platform/sign-in-inhouse-harness/types';
+import { AUTH_PENDING_LINK_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { AuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { createInMemoryAuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import type {
   Serve,
   ServerTrouble,
-} from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import { createServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
-import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
-import { createTurnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+} from '@platform/sql-client-harness/server-trouble';
+import { createServerTrouble } from '@platform/sql-client-harness/server-trouble';
+import type { Turnstile } from '@platform/sql-client-harness/turnstile';
+import { createTurnstile } from '@platform/sql-client-harness/turnstile';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { adoptAll, adoptSignIns } from './sign-in-adoption';
 import type { Facts, Performed } from './sign-in-judge';
 import { judge } from './sign-in-judge';

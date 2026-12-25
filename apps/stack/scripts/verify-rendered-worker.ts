@@ -3,11 +3,11 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import type { WranglerConfig } from '@libs/infra-shared-ts/wrangler';
-import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import { ENV_FILES } from '@product/infra-shared/envs';
+import type { WranglerConfig } from '@product/infra-shared/wrangler';
+import { renderWranglerConfig } from '@product/infra-shared/wrangler';
 import { requireRecord } from './json-shape';
 
 const PACKAGE_DIR = join(import.meta.dir, '..');

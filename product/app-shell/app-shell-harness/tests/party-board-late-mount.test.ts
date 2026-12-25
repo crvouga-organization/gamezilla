@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import type {
-  Driver,
-  DriverNode,
-} from '@pkgs/ui-testing-root-shared-ts/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import type { PublicGameSession } from '../src/game-session-party-journey';
 import { readPublicGameSession } from '../src/game-session-party-turn';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';

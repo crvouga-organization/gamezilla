@@ -28,7 +28,9 @@ describe('platform-sdk-import', () => {
     expect(rulesHit("await import('@capacitor/keyboard');")).toEqual([
       'platform-sdk-import',
     ]);
-    expect(rulesHit(text, { pkgDir: 'pkgs/device-client-ts' })).toEqual([]);
+    expect(rulesHit(text, { pkgDir: 'platform/device/device-client' })).toEqual(
+      []
+    );
   });
 
   test('ordinary imports are untouched', () => {
@@ -42,13 +44,11 @@ describe('router-import', () => {
       'router-import',
     ]);
     expect(
-      rulesHit(
-        "import { useRouter } from '@pkgs/ui-root-client-ts/app-router';"
-      )
+      rulesHit("import { useRouter } from '@platform/ui-client/app-router';")
     ).toEqual([]);
     expect(
       rulesHit("import { useParams } from '@solidjs/router';", {
-        pkgDir: 'pkgs/ui-root-client-ts',
+        pkgDir: 'platform/ui/ui-client',
       })
     ).toEqual([]);
   });
@@ -82,12 +82,12 @@ describe('viewport-read', () => {
   test('a web adapter package is the platform wall for the browser', () => {
     expect(
       rulesHit("window.addEventListener('storage', f);", {
-        pkgDir: 'pkgs/secure-storage-web-client-ts',
+        pkgDir: 'platform/secrets/secure-storage-web-client',
       })
     ).toEqual([]);
     expect(
       rulesHit('navigator.vibrate(5);', {
-        pkgDir: 'pkgs/secure-storage-web-client-ts',
+        pkgDir: 'platform/secrets/secure-storage-web-client',
       })
     ).toEqual(['direct-haptics']);
   });
@@ -95,7 +95,7 @@ describe('viewport-read', () => {
   test('the design system owns the viewport', () => {
     expect(
       rulesHit('const w = window.innerWidth;', {
-        pkgDir: 'pkgs/ui-root-client-ts',
+        pkgDir: 'platform/ui/ui-client',
       })
     ).toEqual([]);
   });
@@ -124,7 +124,9 @@ describe('direct-haptics vibration', () => {
     expect(rulesHit('navigator.vibrate(10);')).toEqual(['direct-haptics']);
     expect(rulesHit('navigator.vibrate?.(10);')).toEqual(['direct-haptics']);
     expect(
-      rulesHit('navigator.vibrate(10);', { pkgDir: 'pkgs/device-client-ts' })
+      rulesHit('navigator.vibrate(10);', {
+        pkgDir: 'platform/device/device-client',
+      })
     ).toEqual([]);
   });
 });
@@ -132,28 +134,28 @@ describe('direct-haptics vibration', () => {
 describe('direct-haptics imports', () => {
   test('low-level haptic imports stay inside haptic owners', () => {
     expect(
-      rulesHit("import { useHaptics } from '@pkgs/device-client-ts/solid';")
+      rulesHit("import { useHaptics } from '@platform/device-client/solid';")
     ).toEqual(['direct-haptics']);
     expect(
       rulesHit(
-        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
-        { pkgDir: 'pkgs/chess-board-root-client-ts' }
+        "import { useOptionalHaptics } from '@platform/device-client/solid';",
+        { pkgDir: 'product/games/chess/chess-board-client' }
       )
     ).toEqual(['direct-haptics']);
     expect(
       rulesHit(
-        "import { HapticsProvider } from '@pkgs/device-client-ts/solid';",
-        { pkgDir: 'pkgs/ui-root-client-ts' }
+        "import { HapticsProvider } from '@platform/device-client/solid';",
+        { pkgDir: 'platform/ui/ui-client' }
       )
     ).toEqual(['direct-haptics']);
     expect(
       rulesHit(
-        "import { createVibrationHaptics } from '@pkgs/device-shared-ts/haptics';"
+        "import { createVibrationHaptics } from '@platform/device-shared/haptics';"
       )
     ).toEqual(['direct-haptics']);
     expect(
       rulesHit(
-        "import { createPolicedHaptics } from '@pkgs/device-shared-ts/haptic-policy';"
+        "import { createPolicedHaptics } from '@platform/device-shared/haptic-policy';"
       )
     ).toEqual(['direct-haptics']);
   });
@@ -161,24 +163,24 @@ describe('direct-haptics imports', () => {
   test('approved haptic owners and type-only imports are allowed', () => {
     expect(
       rulesHit(
-        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
-        { pkgDir: 'pkgs/design-system-client-ts' }
+        "import { useOptionalHaptics } from '@platform/device-client/solid';",
+        { pkgDir: 'platform/ui/design-system-client' }
       )
     ).toEqual([]);
     expect(
       rulesHit(
-        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
-        { pkgDir: 'pkgs/game-sensory-client-ts' }
+        "import { useOptionalHaptics } from '@platform/device-client/solid';",
+        { pkgDir: 'product/play/game-sensory-client' }
       )
     ).toEqual([]);
     expect(
       rulesHit(
-        "import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';"
+        "import type { HapticsPort } from '@platform/device-shared/haptics';"
       )
     ).toEqual([]);
     expect(
       rulesHit(
-        "import { type HapticsPort } from '@pkgs/device-shared-ts/haptics';"
+        "import { type HapticsPort } from '@platform/device-shared/haptics';"
       )
     ).toEqual([]);
   });
@@ -236,7 +238,7 @@ describe('gesture-recognizer', () => {
   test('board packages that own a gesture may recognize it', () => {
     expect(
       rulesHit("el.addEventListener('pointerdown', start);", {
-        pkgDir: 'pkgs/chess-board-root-client-ts',
+        pkgDir: 'product/games/chess/chess-board-client',
       })
     ).toEqual([]);
   });
@@ -373,10 +375,10 @@ describe('messages and scope', () => {
   });
 
   test('only client packages are governed, and only their production source', () => {
-    expect(isPlatformGoverned('libs/spaces-client-ts')).toBe(true);
-    expect(isPlatformGoverned('apps/product-client-ts')).toBe(true);
-    expect(isPlatformGoverned('libs/spaces-harness-ts')).toBe(false);
-    expect(isPlatformGoverned('libs/spaces-server-ts')).toBe(false);
+    expect(isPlatformGoverned('product/spaces/spaces-client')).toBe(true);
+    expect(isPlatformGoverned('apps/client')).toBe(true);
+    expect(isPlatformGoverned('product/spaces/spaces-harness')).toBe(false);
+    expect(isPlatformGoverned('product/spaces/spaces-server')).toBe(false);
     expect(
       platformSources([
         { path: 'src/a.ts', text: '' },
@@ -392,16 +394,16 @@ describe('messages and scope', () => {
 
 describe('direct-sound-playback rules', () => {
   const engine =
-    "import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';";
+    "import { useOptionalSoundEngine } from '@platform/sounds-client/solid';";
 
   test('a feature cannot reach the engine, the players or the sound table', () => {
     const sources = [
       engine,
-      "import { createAudioPlayer } from '@pkgs/sounds-client-ts/solid';",
-      "import { Sounds } from '@pkgs/sounds-shared-ts/sound-id';",
-      "import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';",
-      "import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';",
-      "import { decideFeedback } from '@pkgs/sounds-shared-ts/feedback-decision';",
+      "import { createAudioPlayer } from '@platform/sounds-client/solid';",
+      "import { Sounds } from '@platform/sounds-shared/sound-id';",
+      "import { soundAssetUrls } from '@platform/sounds-shared/sound-urls';",
+      "import { sounds } from '@platform/sounds-shared/sounds.generated';",
+      "import { decideFeedback } from '@platform/sounds-shared/feedback-decision';",
     ];
     for (const source of sources)
       expect(rulesHit(source)).toEqual(['direct-sound-playback']);
@@ -419,24 +421,26 @@ describe('direct-sound-playback rules', () => {
     ]);
     expect(
       rulesHit("import click from './click.mp3';", {
-        pkgDir: 'pkgs/sounds-shared-ts',
+        pkgDir: 'platform/sounds/sounds-shared',
       })
     ).toEqual([]);
   });
 
   test('the packages that own sound may play it', () => {
-    expect(rulesHit(engine, { pkgDir: 'libs/app-root-client-ts' })).toEqual([
-      'direct-sound-playback',
-    ]);
-    expect(rulesHit(engine, { pkgDir: 'pkgs/sounds-client-ts' })).toEqual([]);
     expect(
-      rulesHit(engine, { pkgDir: 'pkgs/design-system-client-ts' })
+      rulesHit(engine, { pkgDir: 'product/app-shell/app-root-client' })
+    ).toEqual(['direct-sound-playback']);
+    expect(
+      rulesHit(engine, { pkgDir: 'platform/sounds/sounds-client' })
     ).toEqual([]);
-    expect(rulesHit(engine, { pkgDir: 'pkgs/game-sensory-client-ts' })).toEqual(
-      []
-    );
     expect(
-      rulesHit(engine, { pkgDir: 'pkgs/chess-board-root-client-ts' })
+      rulesHit(engine, { pkgDir: 'platform/ui/design-system-client' })
+    ).toEqual([]);
+    expect(
+      rulesHit(engine, { pkgDir: 'product/play/game-sensory-client' })
+    ).toEqual([]);
+    expect(
+      rulesHit(engine, { pkgDir: 'product/games/chess/chess-board-client' })
     ).toEqual([]);
   });
 });
@@ -445,32 +449,32 @@ describe('direct-sound-playback preference and types', () => {
   test('type-only imports remain allowed while preference hooks stay inside sound owners', () => {
     expect(
       rulesHit(
-        "import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';"
+        "import { useSoundsPreference } from '@platform/sounds-client/solid';"
       )
     ).toEqual(['direct-sound-playback']);
     expect(
       rulesHit(
-        "import { useOptionalSoundsPreference } from '@pkgs/sounds-client-ts/solid';"
+        "import { useOptionalSoundsPreference } from '@platform/sounds-client/solid';"
       )
     ).toEqual(['direct-sound-playback']);
     expect(
       rulesHit(
-        "import { SoundsPreferenceProvider } from '@pkgs/sounds-client-ts/solid';"
+        "import { SoundsPreferenceProvider } from '@platform/sounds-client/solid';"
       )
     ).toEqual(['direct-sound-playback']);
     expect(
       rulesHit(
-        "import { useOptionalAudioPlaybackPort } from '@pkgs/sounds-client-ts/solid';"
+        "import { useOptionalAudioPlaybackPort } from '@platform/sounds-client/solid';"
       )
     ).toEqual(['direct-sound-playback']);
     expect(
       rulesHit(
-        "import type { SoundId } from '@pkgs/sounds-shared-ts/sound-id';"
+        "import type { SoundId } from '@platform/sounds-shared/sound-id';"
       )
     ).toEqual([]);
     expect(
       rulesHit(
-        "import type { SoundsPreference } from '@pkgs/sounds-client-ts/solid';"
+        "import type { SoundsPreference } from '@platform/sounds-client/solid';"
       )
     ).toEqual([]);
   });
@@ -480,10 +484,10 @@ describe('navigation transition boundaries', () => {
   test('forbids direct startViewTransition calls across client packages', () => {
     const code = 'document.startViewTransition(() => update());';
     expect(rulesHit(code)).toEqual(['direct-view-transition']);
-    expect(rulesHit(code, { pkgDir: 'libs/app-root-client-ts' })).toEqual([
-      'direct-view-transition',
-    ]);
-    expect(rulesHit(code, { pkgDir: 'pkgs/ui-root-client-ts' })).toEqual([
+    expect(
+      rulesHit(code, { pkgDir: 'product/app-shell/app-root-client' })
+    ).toEqual(['direct-view-transition']);
+    expect(rulesHit(code, { pkgDir: 'platform/ui/ui-client' })).toEqual([
       'direct-view-transition',
     ]);
   });
@@ -494,7 +498,7 @@ describe('navigation transition boundaries', () => {
     ]);
     expect(
       rulesHit("import { Transition } from 'solid-transition-group';", {
-        pkgDir: 'pkgs/ui-root-client-ts',
+        pkgDir: 'platform/ui/ui-client',
       })
     ).toEqual(['animation-library-import']);
   });
@@ -507,7 +511,7 @@ describe('direct-clipboard and direct-geolocation', () => {
     ]);
     expect(
       rulesHit('navigator.clipboard.writeText("hi");', {
-        pkgDir: 'pkgs/device-client-ts',
+        pkgDir: 'platform/device/device-client',
       })
     ).toEqual([]);
   });
@@ -518,7 +522,7 @@ describe('direct-clipboard and direct-geolocation', () => {
     ).toEqual(['direct-geolocation']);
     expect(
       rulesHit('navigator.geolocation.getCurrentPosition(ok, err);', {
-        pkgDir: 'libs/app-root-client-ts',
+        pkgDir: 'product/app-shell/app-root-client',
       })
     ).toEqual([]);
   });

@@ -28,7 +28,7 @@ function run(tool: string, args: readonly string[]): Promise<boolean> {
 
 export function solidTargets(pkg: string): readonly string[] {
   const scope = readChecked(
-    'libs/tools-harness-ts/port/solid-scope.json',
+    'platform/build/workspace-cli-harness/port/solid-scope.json',
     isSolidScope
   );
   return [

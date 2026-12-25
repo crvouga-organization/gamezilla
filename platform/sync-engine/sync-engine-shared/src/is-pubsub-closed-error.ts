@@ -1,4 +1,4 @@
-import { PubSubClosedError } from '@pkgs/pubsub-root-shared-ts/pubsub-closed-error';
+import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
 import { errorChainMessageMatches } from './error-cause-chain';
 
 const SQLITE_CLOSED_PATTERN =

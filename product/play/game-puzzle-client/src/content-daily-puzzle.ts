@@ -1,15 +1,15 @@
 import {
-  type AttemptLibrary,
-  chooseAttemptOpening,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
-import { bundledDocumentId } from '@libs/game-puzzle-shared-ts/bundled-content';
-import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import {
   dailyPuzzleIdOf,
   UTC_DAY_MS,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+} from '@platform/turn-game-shared/daily-puzzles';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import {
+  type AttemptLibrary,
+  chooseAttemptOpening,
+} from '@product/game-puzzle-shared/attempt-library';
+import { bundledDocumentId } from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
   matchesPackItem,
   shippedPackItems,

@@ -1,4 +1,4 @@
-import { Workspace } from '@pkgs/game-ui-client-ts/fixtures/compact-inset-workspace';
+import { Workspace } from '@product/game-ui-client/fixtures/compact-inset-workspace';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameScreen } from './index';

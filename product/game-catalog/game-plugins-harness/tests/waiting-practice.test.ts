@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   answerPractice,
   canPractice,
@@ -7,9 +8,8 @@ import {
   practiceHand,
   practiceStanding,
   startPractice,
-} from '@libs/game-matchmaking-client-ts/waiting-practice';
-import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-matchmaking-client/waiting-practice';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { present } from './present-value';
 
 const games = createTurnGames(

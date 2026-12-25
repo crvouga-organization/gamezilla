@@ -7,7 +7,7 @@ import {
   mergeStagedViolations,
   ownershipViolations,
   stagedViolations,
-} from '@libs/tools-harness-ts/spec-ownership';
+} from '@platform/workspace-cli-harness/spec-ownership';
 
 export {
   type Commit,
@@ -15,9 +15,9 @@ export {
   mergeStagedViolations,
   ownershipViolations,
   stagedViolations,
-} from '@libs/tools-harness-ts/spec-ownership';
+} from '@platform/workspace-cli-harness/spec-ownership';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 function changedPaths(ref: string): readonly string[] {
   return git(['diff', '--cached', '--name-only', ref])

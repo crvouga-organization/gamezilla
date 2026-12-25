@@ -10,7 +10,7 @@ import {
   secretScanningAlertFromApi,
 } from './security-alert-plan';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 
 function codeAlert(number: number, ruleId = 'js/sql-injection') {
   return {

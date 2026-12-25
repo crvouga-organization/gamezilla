@@ -1,4 +1,4 @@
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 
 export const S3SecretName = {
   accessKeyId: 'S3_ACCESS_KEY_ID',

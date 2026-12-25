@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
-import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
-import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
-import type { Card } from '@libs/hearts-shared-ts/hearts-cards';
-import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { TableParticipants } from '@pkgs/game-ui-client-ts/participants';
-import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TableParticipants } from '@product/game-ui-client/participants';
+import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { heartsFrame } from '@product/hearts-client/hearts-frame';
+import type { Card } from '@product/hearts-shared/hearts-cards';
+import { encodeHearts } from '@product/hearts-shared/hearts-position';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, gameSideOf, renderBoard } from './render';

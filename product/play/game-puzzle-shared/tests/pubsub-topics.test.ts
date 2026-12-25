@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import {
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
-} from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
-import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
-import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+} from '@product/game-puzzle-shared/content-topic-map';
+import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { GAME_PUZZLE_SERVER } from '@product/game-puzzle-shared/puzzle-sub-server';
 
 test('every device is granted the puzzle catalogue topic its queries subscribe to', async () => {
   const topics = await GAME_PUZZLE_SERVER.pubsubTopics?.({

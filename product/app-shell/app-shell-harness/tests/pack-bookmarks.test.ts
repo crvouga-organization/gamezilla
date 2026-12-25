@@ -1,22 +1,22 @@
-import '@libs/harness-ts/preload';
+import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { openContentPlace } from '@libs/game-puzzle-harness-ts/content-journey-device';
-import { startJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
-import { restartApp } from '@libs/harness-ts/actions';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { openContentLibrary } from '@libs/runtime-harness-ts/content-library-navigation';
-import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
-import { requirePresent } from '@libs/runtime-harness-ts/present-value';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
+import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
+import { requirePresent } from '@product/app-shell-harness/present-value';
+import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import { openContentPlace } from '@product/game-puzzle-harness/content-journey-device';
+import { startJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
 import {
   returnToOwnSpace,
   startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+} from '@product/spaces-harness/space-actions';
+import { restartApp } from '@product/test-world-harness/actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openHarness } from './open-app-harness';
 
 const actor = 'alice';

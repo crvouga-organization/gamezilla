@@ -2,29 +2,29 @@ import {
   type AppRouter,
   AppRouterProvider,
   StaticAppRouterProvider,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { ScreenFocusProvider } from '@pkgs/ui-root-client-ts/screen-focus';
+} from '@platform/ui-client/app-router';
+import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
+import { ScreenFocusProvider } from '@platform/ui-client/screen-focus';
 import {
   createScrollMemory,
   ScreenKeyContext,
   ScrollMemoryContext,
-} from '@pkgs/ui-root-client-ts/scroll';
-import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+} from '@platform/ui-client/scroll';
+import { SpinnerProvider } from '@platform/ui-client/spinner-context';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { TestViewportProvider } from '@platform/ui-client/test-viewport';
 import {
   ThemeProvider,
   type UiCuePort,
   UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-slow-loading';
-import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
+} from '@platform/ui-client/theme-context';
+import { ToastProvider } from '@platform/ui-client/toaster';
+import { LOADING_FACE_DELAY_MS } from '@platform/ui-client/use-slow-loading';
+import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 
-export type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
+export type { UiCue } from '@platform/ui-client/theme-context';
 
 type Subject = { readonly children: JSX.Element };
 type Scope =
@@ -135,7 +135,7 @@ export {
   createSettledConnectionCause,
   hearConnection,
   useConnectionCues,
-} from '@pkgs/ui-root-client-ts/status-icon-slot';
+} from '@platform/ui-client/status-icon-slot';
 
 export function TaskHistory(
   props: Subject & { readonly current?: () => string }
@@ -166,4 +166,4 @@ export function LaunchContext(
 export function reachPendingState(clock: { advance: (ms: number) => void }) {
   clock.advance(LOADING_FACE_DELAY_MS);
 }
-export { hrefToPath } from '@pkgs/ui-root-shared-ts/href';
+export { hrefToPath } from '@platform/ui-shared/href';

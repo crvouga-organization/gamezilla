@@ -1,10 +1,10 @@
-import { SpacePeopleRow } from '@pkgs/space-ui-client-ts/space-people-row';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
+import { SpacePeopleRow } from '@product/space-ui-client/space-people-row';
 import type {
   SpaceGameSeat,
   SpacePerson,
-} from '@pkgs/space-ui-client-ts/space-types';
-import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 
 const PERSON = { kind: 'person' } as const;

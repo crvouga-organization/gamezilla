@@ -6,12 +6,12 @@ import {
   items,
   text,
   texts,
-} from '@libs/game-session-formal-harness-ts/formal-json';
-import { TLA_DIR } from '@libs/game-session-formal-harness-ts/paths';
+} from '@product/game-session-formal-harness/formal-json';
+import { TLA_DIR } from '@product/game-session-formal-harness/paths';
 import {
   runTlc,
   TLC_TIMEOUT_MS,
-} from '@libs/game-session-formal-harness-ts/tlc';
+} from '@product/game-session-formal-harness/tlc';
 
 const manifestJson: unknown = JSON.parse(
   readFileSync(join(TLA_DIR, 'manifest.json'), 'utf8')

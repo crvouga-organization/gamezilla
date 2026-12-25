@@ -13,43 +13,49 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
-import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { readWorkspaces } from '@platform/fs-server/workspaces';
+import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
+import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type { ScannedFile } from './brand-policy';
 import { oldBrandTraces } from './rebrand';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = join(import.meta.dirname, '../../../..');
 const COPY_ROOT = { path: '' };
 const PROBE_CONFIG = { json: '' };
 
 const SUITES: readonly (readonly [string, readonly string[]])[] = [
-  ['libs/product-identity-shared-ts', ['bun', 'test', 'tests/']],
-  ['libs/product-brand-shared-ts', ['bun', 'test', 'tests/']],
+  ['product/brand/product-identity-shared', ['bun', 'test', 'tests/']],
+  ['product/brand/product-brand-shared', ['bun', 'test', 'tests/']],
   [
-    'libs/release-gate-harness-ts',
+    'product/developer-tools/release-gate-harness',
     ['bun', 'test', 'scripts/brand-image-artifacts.test.ts'],
   ],
-  ['libs/infra-shared-ts', ['bun', 'test', 'tests']],
-  ['libs/infra-server-ts', ['bun', 'test', 'tests']],
-  ['libs/observability-shared-ts', ['bun', 'test', 'tests']],
-  ['libs/observability-server-ts', ['bun', 'test', 'tests']],
-  ['libs/moderation-shared-ts', ['bun', 'test', 'tests']],
-  ['libs/app-root-shared-ts', ['bun', 'test', 'tests']],
-  ['libs/billing-shared-ts', ['bun', 'test', 'tests']],
+  ['product/infrastructure/infra-shared', ['bun', 'test', 'tests']],
+  ['product/infrastructure/infra-server', ['bun', 'test', 'tests']],
   [
-    'libs/app-root-client-ts',
+    'product/infrastructure/infra-observability-shared',
+    ['bun', 'test', 'tests'],
+  ],
+  [
+    'product/infrastructure/infra-observability-server',
+    ['bun', 'test', 'tests'],
+  ],
+  ['product/moderation/moderation-shared', ['bun', 'test', 'tests']],
+  ['product/app-shell/app-root-shared', ['bun', 'test', 'tests']],
+  ['product/billing/billing-shared', ['bun', 'test', 'tests']],
+  [
+    'product/app-shell/app-root-client',
     [
       'bun',
       'test',
       '--tsconfig-override',
-      posix.relative('libs/app-root-client-ts', 'tsconfig.json'),
+      posix.relative('product/app-shell/app-root-client', 'tsconfig.json'),
       '--conditions=browser',
       '--conditions=development',
       '--preload',
-      '@pkgs/bun-test-solid-client-ts/preload',
+      '@platform/bun-test-solid-client/preload',
       'tests',
     ],
   ],
@@ -162,13 +168,17 @@ try {
     [
       'bun',
       'run',
-      'libs/release-gate-harness-ts/scripts/generate-brand-artifacts.ts',
+      'product/developer-tools/release-gate-harness/scripts/generate-brand-artifacts.ts',
     ],
     'regenerate brand artifacts'
   );
   run(
     copy,
-    ['bun', 'run', 'libs/observability-server-ts/scripts/slo-generate.ts'],
+    [
+      'bun',
+      'run',
+      'product/infrastructure/infra-observability-server/scripts/slo-generate.ts',
+    ],
     'regenerate SLO artifacts'
   );
 
@@ -177,12 +187,12 @@ try {
     [
       'bun',
       'run',
-      'libs/secrets-server-ts/scripts/configured-command.ts',
+      'product/infrastructure/infra-secrets-server/scripts/configured-command.ts',
       'bun',
       '--cwd',
-      'libs/secrets-server-ts',
+      'product/infrastructure/infra-secrets-server',
       '-e',
-      'import { PRODUCT } from "@libs/product-identity-shared-ts/product-identity"; import { requireConfiguredIdentity } from "@libs/product-brand-shared-ts/identity-input"; requireConfiguredIdentity(process.env.PRODUCT_IDENTITY_JSON, PRODUCT); if(!PRODUCT.brand.markSvg) throw new Error("configured identity did not reach child");',
+      'import { PRODUCT } from "@product/product-identity-shared/product-identity"; import { requireConfiguredIdentity } from "@product/product-brand-shared/identity-input"; requireConfiguredIdentity(process.env.PRODUCT_IDENTITY_JSON, PRODUCT); if(!PRODUCT.brand.markSvg) throw new Error("configured identity did not reach child");',
     ],
     'configured command supplies identity before product imports'
   );
@@ -194,7 +204,7 @@ try {
         `  ${trace.path}:${String(trace.line)}: still says "${trace.spelling}"`
       );
     throw new Error(
-      `rebrand: ${String(traces.length)} place(s) kept the old brand by hand (libs/release-gate-harness-ts/scripts/brand-policy.ts)`
+      `rebrand: ${String(traces.length)} place(s) kept the old brand by hand (product/developer-tools/release-gate-harness/scripts/brand-policy.ts)`
     );
   }
   process.stdout.write(
@@ -206,14 +216,14 @@ try {
     [
       'bun',
       'run',
-      'libs/release-gate-harness-ts/scripts/verify-brand-policy.ts',
+      'product/developer-tools/release-gate-harness/scripts/verify-brand-policy.ts',
     ],
     'brand policy for the new brand'
   );
   for (const [dir, command] of SUITES)
     run(join(copy, dir), command, `${dir} tests`);
   run(
-    join(copy, 'apps/product-client-ts'),
+    join(copy, 'apps/client'),
     ['bun', 'x', 'vite', 'build', '--logLevel', 'error'],
     'web client build'
   );

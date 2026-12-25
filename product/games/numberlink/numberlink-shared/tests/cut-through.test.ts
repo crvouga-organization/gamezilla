@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
-} from '@libs/numberlink-shared-ts/numberlink-drawing';
+} from '@product/numberlink-shared/numberlink-drawing';
 import {
   applyNumberlinkAction,
   createNumberlinkPreview,
-} from '@libs/numberlink-shared-ts/numberlink-state';
+} from '@product/numberlink-shared/numberlink-state';
 import type {
   Cell,
   NumberlinkDefinition,
   NumberlinkState,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+} from '@product/numberlink-shared/numberlink-types';
 import { rowBoard } from './numberlink-fixtures';
 
 const BOARD = rowBoard(5, 4).definition;

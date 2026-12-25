@@ -1,36 +1,36 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import {
   awaitingSetups,
   bothHaveMoved,
   type MultiplayerGame,
   setupReadySides,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@product/game-matchmaking-shared/game-state';
 import {
   standInSides,
   stayedPeople,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   matchDrawn,
   matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
+} from '@product/game-matchmaking-shared/match-winners';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+} from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
   isDailyTimeControl,
   timeControlOf,
-} from '@libs/game-matchmaking-shared-ts/time-control';
+} from '@product/game-matchmaking-shared/time-control';
 import {
   type NextActor,
   TurnUpdate,
-} from '@pkgs/game-ui-client-ts/game-command';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+} from '@product/game-ui-client/game-command';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
+import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';

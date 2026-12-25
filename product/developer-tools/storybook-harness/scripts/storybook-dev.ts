@@ -18,7 +18,7 @@ const READY_POLL_LIMIT = 1_000_000;
 const WEB_WAIT_LIMIT = 150;
 
 const pkg = join(import.meta.dirname, '..');
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const network = storybookNetwork(process.env);
 const localUrl = `http://${network.host}:${network.port}`;
 const manifestPath = join(pkg, '.cache/storybook-dev.json');

@@ -1,4 +1,4 @@
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { HarnessSql } from './sql-types';
 
 type SeedableRng = Session['ports']['rng'] & {

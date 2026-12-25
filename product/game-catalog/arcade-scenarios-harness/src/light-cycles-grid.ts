@@ -1,8 +1,8 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
 const COUNTDOWN = 90;
 const PAUSE = 60;

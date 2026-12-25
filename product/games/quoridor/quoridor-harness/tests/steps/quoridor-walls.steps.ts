@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { Given, Then, When } from '@libs/harness-ts/define';
 import {
   placeQuoridorWall,
   quoridorWallEdges,
-} from '@libs/quoridor-harness-ts/quoridor-actions';
+} from '@product/quoridor-harness/quoridor-actions';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { setupQuoridor, viewQuoridor } from './quoridor-world';
 
 Given('Alice has a Classic Quoridor game with a horizontal wall at b4', (w) =>

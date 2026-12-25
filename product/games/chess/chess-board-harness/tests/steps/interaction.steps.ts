@@ -1,28 +1,25 @@
 import './parameter-types';
 import { expect } from 'bun:test';
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import {
-  readBoard,
-  readProbe,
-} from '@pkgs/chess-board-root-harness-ts/chess-board';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { readBoard, readProbe } from '@product/chess-board-harness/chess-board';
 import {
   dragPiece,
   dropHeldPiece,
   dropHeldPieceOutside,
-} from '@pkgs/chess-board-root-harness-ts/interaction-actions';
+} from '@product/chess-board-harness/interaction-actions';
 import type {
   PieceName,
   Side,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-fixtures';
 import {
   PINNED_KNIGHT,
   ROOK_CHECK,
-} from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
+} from '@product/chess-board-harness/interaction-fixtures';
 import {
   readActivityMoves,
   readInteraction,
   readPiece,
-} from '@pkgs/chess-board-root-harness-ts/interaction-reads';
+} from '@product/chess-board-harness/interaction-reads';
 
 import { Then, When } from './world';
 

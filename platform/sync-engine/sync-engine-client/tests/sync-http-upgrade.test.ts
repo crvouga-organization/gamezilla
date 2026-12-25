@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createSyncHttpClient,
   SyncApiAuthError,
-} from '@pkgs/sync-engine-client-ts/sync-http-client';
+} from '@platform/sync-engine-client/sync-http-client';
 
 function clientWithRefusal(
   reason: string,

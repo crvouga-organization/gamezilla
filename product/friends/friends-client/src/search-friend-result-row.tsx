@@ -1,13 +1,13 @@
-import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { useModeration } from '@libs/moderation-client-ts/moderation-context';
-import { placeText } from '@libs/moderation-shared-ts/display';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
-import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { userSearchHighlightQuery } from '@libs/user-search-shared-ts/user-search-match';
-import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { placeText } from '@product/moderation-shared/display';
+import { storedText } from '@product/moderation-shared/user-written';
+import type { PlayStyle } from '@product/profile-shared/social-types';
+import { Handles } from '@product/test-ids-shared/handles';
+import { userSearchHighlightQuery } from '@product/user-search-shared/user-search-match';
+import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 

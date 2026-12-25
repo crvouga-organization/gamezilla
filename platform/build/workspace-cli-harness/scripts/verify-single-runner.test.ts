@@ -8,11 +8,11 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { asArrayOf, asRecord, asString, requiredField } from './json-checks';
 
-const repo = join(import.meta.dir, '../../..');
+const repo = join(import.meta.dir, '../../../..');
 
 function fixture(dir: string) {
   const json = (path: string, data: unknown) =>
@@ -29,14 +29,14 @@ function fixture(dir: string) {
     tasks: {
       build: { inputs: ['build.ts'], outputs: [] },
       'verify:worker-bundle': {
-        dependsOn: ['@apps/product-ts#build'],
+        dependsOn: ['@apps/stack#build'],
         inputs: ['check.ts', 'generated.txt'],
         outputs: [],
       },
     },
   });
   json('apps/product/package.json', {
-    name: '@apps/product-ts',
+    name: '@apps/stack',
     scripts: { build: 'bun build.ts' },
   });
   json('apps/admin/package.json', {
@@ -66,7 +66,7 @@ test('a cold build can generate a file before verification while Turbo records t
         join(repo, 'node_modules/.bin/turbo'),
         [
           'run',
-          '@apps/product-ts#build',
+          '@apps/stack#build',
           '@apps/admin-api-ts#verify:worker-bundle',
           '--framework-inference=false',
           '--cache=local:rw',

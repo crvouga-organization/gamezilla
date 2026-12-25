@@ -2,9 +2,12 @@
 
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readWorkspaces, workspaceByName } from '@pkgs/fs-server-ts/workspaces';
-import { capture } from '@pkgs/os-server-ts/command';
-import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
+import {
+  readWorkspaces,
+  workspaceByName,
+} from '@platform/fs-server/workspaces';
+import { capture } from '@platform/os-server/command';
+import { failedTestRun } from '@platform/property-shared/mutation-runner';
 import { PACKAGE_ROOT, REPO_ROOT } from './toolchain';
 
 const WORKSPACES = readWorkspaces(REPO_ROOT);

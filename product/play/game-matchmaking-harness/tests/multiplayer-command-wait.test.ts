@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { describeCommandWait } from '@libs/game-matchmaking-harness-ts/multiplayer-command-wait';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   syncEngineMutations,
   syncEngineMutationsApplied,
   syncEngineWriteRejections,
-} from '@pkgs/sync-engine-shared-ts/tables';
+} from '@platform/sync-engine-shared/tables';
+import { describeCommandWait } from '@product/game-matchmaking-harness/multiplayer-command-wait';
+import { openConformanceDb } from '@product/permissions-shared/world';
 
 // regression: refused-move-timeout-lacks-request-evidence
 test('a refused opening move timeout identifies its own device and server records', async () => {

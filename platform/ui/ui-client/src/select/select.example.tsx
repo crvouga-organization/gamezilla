@@ -1,5 +1,5 @@
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import type { SelectOption } from '@pkgs/ui-root-shared-ts/select-types';
+import { Select } from '@platform/ui-client/select';
+import type { SelectOption } from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';

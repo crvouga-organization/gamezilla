@@ -1,12 +1,12 @@
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { deviceChoices } from '@platform/kv-client/device-choices';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
   ADJUSTABLE_CLOCKS,
   DEFAULT_TIME_CONTROL,
   TIME_CONTROLS,
-} from '@libs/game-matchmaking-shared-ts/time-control';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+} from '@product/game-matchmaking-shared/time-control';
 import type { Accessor } from 'solid-js';
 import type { MultiplayerData } from './use-multiplayer-data';
 

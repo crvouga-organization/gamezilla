@@ -2,14 +2,14 @@ import { afterEach, expect, test } from 'bun:test';
 import {
   frameOpenSides,
   useFrameViewer,
-} from '@libs/game-session-client-ts/game-frame-viewer';
-import { frameReservedChoices } from '@libs/game-session-client-ts/use-frame-seats';
-import { configureGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
+} from '@product/game-session-client/game-frame-viewer';
+import { frameReservedChoices } from '@product/game-session-client/use-frame-seats';
+import { configureGameSession } from '@product/game-session-shared/game-session-configuration';
 import {
   type GameSession,
   newGameSession,
   OPEN_GAME_SESSION_SIDE,
-} from '@libs/game-session-shared-ts/game-session-state';
+} from '@product/game-session-shared/game-session-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';

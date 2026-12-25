@@ -1,14 +1,14 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   TTS_AUDIO_INDEX_KEY,
   TtsAudioCache,
-} from '@pkgs/tts-root-client-ts/tts-audio-cache';
+} from '@platform/tts-client/tts-audio-cache';
 import {
   TTS_LIVE_OBJECT_URLS,
   TtsClient,
-} from '@pkgs/tts-root-client-ts/tts-client';
-import { Voices } from '@pkgs/tts-root-shared-ts/tts-voice';
+} from '@platform/tts-client/tts-client';
+import { Voices } from '@platform/tts-shared/tts-voice';
 
 class CountingStore extends ObjectStoreImplInMemory {
   listings = 0;

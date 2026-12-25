@@ -2,12 +2,12 @@
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import {
   drawModelInstances,
   instancesReplayPlan,
-} from '@pkgs/quint-server-ts/model-instances';
-import { quintBinding } from '@pkgs/quint-shared-ts/registry';
+} from '@platform/quint-server/model-instances';
+import { quintBinding } from '@platform/quint-shared/registry';
 import type { ReplayPlans } from './replay-plans';
 import { REPLAY_PLAN_PATH, readReplayPlans } from './replay-plans';
 import type { PlannedModel } from './spec-parts';
@@ -23,7 +23,7 @@ export function formatReplayPlans(plans: ReplayPlans): string {
 }
 
 async function writePlans(dir: string): Promise<void> {
-  const root = resolve(import.meta.dirname, '../../..');
+  const root = resolve(import.meta.dirname, '../../../..');
   const entry = join(dir, 'tests/quint/index.ts');
   if (!existsSync(entry)) throw new Error(`${dir}: no tests/quint/index.ts`);
   await import(entry);

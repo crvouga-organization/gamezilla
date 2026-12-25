@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { OpeningContext } from '@pkgs/ui-root-client-ts/render-application';
-import { OpeningStep } from '@pkgs/ui-shell-client-ts/opening';
+import { OpeningContext } from '@platform/ui-client/render-application';
+import { OpeningStep } from '@product/ui-shell-client/opening';
 import { render } from '@solidjs/web';
 import { flush } from 'solid-js';
 

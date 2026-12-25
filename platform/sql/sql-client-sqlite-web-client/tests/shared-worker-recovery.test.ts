@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { OwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
-import { createSharedWorkerTransport } from '@pkgs/sql-client-sqlite-web-client-ts/shared-worker-transport';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import type { FakeBrowser } from './fake-browser';
 import {
   fakeOwnerRuntime,

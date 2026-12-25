@@ -1,6 +1,6 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { missingAt } from './fidelity-gaps';
 import type { ScenarioOutcome } from './outcome';
 import type { Scenario } from './scenario';

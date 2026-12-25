@@ -1,16 +1,16 @@
-import type { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
-import { canonicalRoomJson } from '@pkgs/room-root-shared-ts/hash-room-state';
-import type { TigerInvariant } from '@pkgs/room-root-shared-ts/tiger-invariants';
+import type { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
+import type { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomServer } from '@platform/room-server/room-server';
+import { canonicalRoomJson } from '@platform/room-shared/hash-room-state';
+import type { TigerInvariant } from '@platform/room-shared/tiger-invariants';
 import type {
   LogEntry,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
-} from '@pkgs/room-root-shared-ts/types';
+} from '@platform/room-shared/types';
 import { foldLog } from './wait-for-idle';
 
 export type RoomInvariantViolation = {

@@ -5,7 +5,7 @@ import {
   MeterProvider,
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
-import { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+import { createDeltaJsonMetricExporter } from '@platform/observability-runtime-shared/worker-exporters';
 
 test('delta JSON metric exporter requests delta temporality and serializes OTLP JSON histograms', async () => {
   const sent: string[] = [];

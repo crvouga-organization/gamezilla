@@ -1,22 +1,22 @@
 import {
   useClock,
   useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
+} from '@platform/clock-client/solid';
+import { useOptionalHaptics } from '@platform/device-client/solid';
 import {
   createGatedHaptics,
   type HapticsPort,
-} from '@pkgs/device-shared-ts/haptics';
+} from '@platform/device-shared/haptics';
 import {
   SoundEngineProvider,
   useOptionalSoundEngine,
-} from '@pkgs/sounds-client-ts/solid';
-import type { SoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
+} from '@platform/sounds-client/solid';
+import type { SoundEngine } from '@platform/sounds-shared/sound-engine';
 import {
   type UiCuePort,
   useOptionalColorScheme,
   useOptionalReducedMotion,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { useOptionalHapticsPreference } from './haptics-preference';

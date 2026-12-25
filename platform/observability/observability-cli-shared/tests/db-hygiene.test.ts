@@ -6,7 +6,7 @@ import {
   indexHygieneQuery,
   resolvePgStatStatementsRelation,
   statementHygieneQuery,
-} from '@pkgs/observability-cli-shared-ts/db-hygiene';
+} from '@platform/observability-cli-shared/db-hygiene';
 
 const HEALTHY_STATEMENTS: DbHygieneSnapshot['statements'] = [
   {

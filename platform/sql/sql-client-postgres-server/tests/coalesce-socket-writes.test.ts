@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import {
   type CoalescedWriteStream,
   coalesceSocketWrites,
-} from '@pkgs/sql-client-postgres-server-ts/coalesce-socket-writes';
-import { createPgClientSession } from '@pkgs/sql-client-postgres-server-ts/pg-client-session';
+} from '@platform/sql-client-postgres-server/coalesce-socket-writes';
+import { createPgClientSession } from '@platform/sql-client-postgres-server/pg-client-session';
 
 const require = createRequire(import.meta.url);
 

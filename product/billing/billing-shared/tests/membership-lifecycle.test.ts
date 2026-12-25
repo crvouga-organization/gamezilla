@@ -1,34 +1,34 @@
 import { expect, test } from 'bun:test';
-import { authExternalAccounts } from '@libs/auth-shared-ts/tables';
+import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { authExternalAccounts } from '@product/auth-shared/tables';
 import {
   BILLING_PRIVACY,
   closeAccountMembership,
-} from '@libs/billing-shared-ts/account-privacy';
+} from '@product/billing-shared/account-privacy';
 import {
   BillingSummary,
   billingSummary,
-} from '@libs/billing-shared-ts/billing-summary-query';
-import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
+} from '@product/billing-shared/billing-summary-query';
+import { CustomerLinks } from '@product/billing-shared/customer-links';
 import {
   governingRow,
   rowConfirmationChangesAtMs,
   rowGrantsMembership,
   rowMembershipConfirmation,
   rowMembershipLapsesAtMs,
-} from '@libs/billing-shared-ts/governing-row';
-import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
-import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
-import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+} from '@product/billing-shared/governing-row';
+import { MembershipRepository } from '@product/billing-shared/membership-repository';
+import { mySubscription } from '@product/billing-shared/my-subscription-query';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
-} from '@libs/permissions-shared-ts/world';
-import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+} from '@product/permissions-shared/world';
 
 const day = 86_400_000;
 const confirmed = new Date(CASE_NOW_MS).toISOString();

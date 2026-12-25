@@ -1,5 +1,5 @@
-import { privacyContact } from '@libs/product-brand-shared-ts/brand-html';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { privacyContact } from '@product/product-brand-shared/brand-html';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { LegalScreenView } from './legal-screen-view';
 import { PRIVACY_POLICY } from './privacy-policy';
 

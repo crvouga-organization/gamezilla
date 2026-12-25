@@ -1,7 +1,7 @@
 import { expect, it } from 'bun:test';
-import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Assert } from '@platform/assert-shared/assert';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

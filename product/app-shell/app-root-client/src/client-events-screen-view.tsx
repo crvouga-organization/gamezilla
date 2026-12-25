@@ -1,7 +1,7 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 
-import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 

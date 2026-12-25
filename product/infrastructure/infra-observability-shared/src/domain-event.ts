@@ -1,11 +1,11 @@
-import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import { sha256 } from '@noble/hashes/sha2.js';
 import type {
   EventContract,
   EventPayload,
-} from '@pkgs/observability-root-shared-ts/event-contract';
-import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
-import type { OutboxSendCtx } from '@pkgs/outbox-shared-ts/types';
+} from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import type { OutboxSendCtx } from '@platform/outbox-shared/types';
+import { technicalKey } from '@product/product-identity-shared/technical-names';
 
 type DomainEventContext = OutboxSendCtx & {
   readonly env: {

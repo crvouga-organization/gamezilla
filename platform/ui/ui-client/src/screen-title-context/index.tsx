@@ -1,4 +1,4 @@
-import { shouldShowTopBarTitle } from '@pkgs/ui-root-shared-ts/screen-title-reveal';
+import { shouldShowTopBarTitle } from '@platform/ui-shared/screen-title-reveal';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

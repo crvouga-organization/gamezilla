@@ -1,23 +1,23 @@
-import { chosen } from '@libs/game-scenarios-harness-ts/draws';
-import { analyzeSokobanDeadlock } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
-import { solveSokobanByPushes } from '@libs/sokoban-shared-ts/sokoban-push-solver';
-import {
-  checkSokobanBoardSolvability,
-  sokobanPuzzleContent,
-} from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import {
-  solveSokoban,
-  solveSokobanOptimalMoves,
-} from '@libs/sokoban-shared-ts/sokoban-solver';
-import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
-import { columnOf, rowOf } from '@libs/turn-game-scenarios-harness-ts/counting';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type {
   PropertyDefinition,
   PropertyInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import { propertyTarget } from '@pkgs/deterministic-scenario-shared-ts/property-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+} from '@platform/deterministic-scenario-shared/property-target';
+import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { chosen } from '@product/game-scenarios-harness/draws';
+import { analyzeSokobanDeadlock } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
+import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
+import {
+  checkSokobanBoardSolvability,
+  sokobanPuzzleContent,
+} from '@product/sokoban-shared/sokoban-puzzle-content';
+import {
+  solveSokoban,
+  solveSokobanOptimalMoves,
+} from '@product/sokoban-shared/sokoban-solver';
+import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
+import { columnOf, rowOf } from '@product/turn-game-scenarios-harness/counting';
 import fc from 'fast-check';
 import type { Survey, Visit } from './crate-search';
 import { surveyed } from './crate-search';
@@ -50,7 +50,7 @@ const PLENTY = 200_000;
 const WEIGHTS = [1, 3, 5] as const;
 const MOST_HINTS = 300;
 const BASIS =
-  'specs/sokoban/move-and-push.feature and complete-puzzles.feature, searched exhaustively';
+  'product/games/sokoban/specs/move-and-push.feature and complete-puzzles.feature, searched exhaustively';
 
 export const SHIPPED_SOLVERS: SokobanSolvers = {
   search: solveSokoban,
@@ -394,9 +394,9 @@ export function sokobanSolverTarget(
       'sokoban: solvers, hints and the board check against exhaustive search',
     domain: 'gameplay',
     sources: [
-      'libs/puzzle-models-harness-ts',
-      'libs/sokoban-shared-ts',
-      'libs/sokoban-mechanics-shared-ts',
+      'product/game-catalog/puzzle-models-harness',
+      'product/games/sokoban/sokoban-shared',
+      'product/games/sokoban/sokoban-mechanics-shared',
     ],
     mechanisms: ['property-based', 'model-based', 'metamorphic'],
     input: fc.array(fc.nat({ max: 999 }), { minLength: 8, maxLength: 60 }),

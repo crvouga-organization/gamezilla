@@ -1,5 +1,5 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import { present } from '@platform/assert-shared/present';
+import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
 import { driveSchema } from './light-cycles-arcade';
 import {
   LIGHT_CYCLES_SEAT_ORDER,

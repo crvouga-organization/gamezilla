@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
-import { useConnectionNoticeLabel } from '@libs/app-root-client-ts/connection-copy';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   CONNECTION_SETTLE_MS,
   TaskContext,
-} from '@pkgs/ui-semantic-client-ts/testing';
-import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/tasks';
+} from '@platform/ui-semantic-client/testing';
+import type { ConnectionCause } from '@product/app-root-client/connection-cause';
+import { useConnectionNoticeLabel } from '@product/app-root-client/connection-copy';
+import { Handles } from '@product/test-ids-shared/handles';
+import { ConnectionHealth } from '@product/ui-shell-client/tasks';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';

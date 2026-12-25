@@ -1,11 +1,11 @@
 import type {
   OriginAvailability,
   OriginAvailabilitySnapshot,
-} from '@pkgs/http-client-shared-ts/origin-availability';
-import { createAlwaysAvailableOrigin } from '@pkgs/http-client-shared-ts/origin-availability';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+} from '@platform/http-client-shared/origin-availability';
+import { createAlwaysAvailableOrigin } from '@platform/http-client-shared/origin-availability';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { defineContext } from '@platform/solid-context-client/define-context';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import type { JSX } from '@solidjs/web';
 import type { Accessor, ParentProps } from 'solid-js';
 

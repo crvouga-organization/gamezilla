@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { present } from '@platform/assert-shared/present';
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import {
   type RaceState,
   raceStep,

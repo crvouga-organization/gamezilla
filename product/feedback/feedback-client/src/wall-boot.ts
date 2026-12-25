@@ -1,11 +1,11 @@
 // @io-wall-ok random platform
 
-import { webCacheStorage } from '@pkgs/browser-client-ts/web-cache-storage';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { captureEvidence } from '@pkgs/ui-shell-client-ts/evidence';
+import { webCacheStorage } from '@platform/browser-client/web-cache-storage';
+import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/impl-cache-api';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { captureEvidence } from '@product/ui-shell-client/evidence';
 import { browserDetails } from './browser-details';
 import { mountBugReports } from './mount-bug-reports';
 import type { ConnectionPort } from './ports';

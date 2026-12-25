@@ -1,6 +1,6 @@
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EyeIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { EyeIcon } from '@platform/ui-client/icons';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {

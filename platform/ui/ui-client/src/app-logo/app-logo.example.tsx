@@ -1,4 +1,4 @@
-import { AppLogo } from '@pkgs/ui-root-client-ts/app-logo';
+import { AppLogo } from '@platform/ui-client/app-logo';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 

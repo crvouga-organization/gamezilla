@@ -1,16 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useMultiplayerGameView } from '@libs/game-matchmaking-client-ts/use-multiplayer-game-view';
-import { useOwnBoard } from '@libs/game-matchmaking-client-ts/use-own-board';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   createTurnGames,
   type GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@platform/turn-game-shared/game-rules';
+import { useMultiplayerGameView } from '@product/game-matchmaking-client/use-multiplayer-game-view';
+import { useOwnBoard } from '@product/game-matchmaking-client/use-own-board';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import {
   type Block,

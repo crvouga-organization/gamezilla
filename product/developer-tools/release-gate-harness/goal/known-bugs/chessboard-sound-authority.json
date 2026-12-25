@@ -1,4 +1,4 @@
 {
   "summary": "A parent cannot disable board sounds.",
-  "regressionTest": "specs/chess/board-sound.feature"
+  "regressionTest": "product/games/chess/specs/board-sound.feature"
 }

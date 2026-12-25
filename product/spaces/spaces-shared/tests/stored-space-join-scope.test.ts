@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { storedSpaceJoinScope } from '@libs/spaces-shared-ts/stored-space-join-scope';
-import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
+import { storedSpaceJoinScope } from '@product/spaces-shared/stored-space-join-scope';
 
 test('a listed member is a guest only while joined, and a removed member loses admission', async () => {
   const db = SqlClientImplEmulatesPostgres.open({

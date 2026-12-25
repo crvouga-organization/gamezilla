@@ -1,11 +1,11 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   scriptedRandom,
   splitCommittedProposal,
-} from '@libs/game-session-harness-ts/played-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+} from '@product/game-session-harness/played-rules';
 import fc from 'fast-check';
 import { chosen, drawsFrom, nextPick, pickBelow } from './draws';
 import { configurationWords } from './option-words';

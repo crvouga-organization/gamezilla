@@ -1,20 +1,20 @@
 import { expect, test } from 'bun:test';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   BUG_REPORT_ACCOUNT_CONTEXT,
   useBugReportAccount,
-} from '@libs/auth-client-ts/bug-report-account';
+} from '@product/auth-client/bug-report-account';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
-} from '@libs/auth-shared-ts/auth-storage-keys';
+} from '@product/auth-shared/auth-storage-keys';
 import {
   feedbackContextProviders,
   feedbackCredentials,
-} from '@pkgs/feedback-shared-ts/context';
-import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
-import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
-import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+} from '@product/feedback-shared/context';
 import { render } from '@solidjs/testing-library';
 
 const ALICE = '22222222-2222-4222-8222-222222222222';

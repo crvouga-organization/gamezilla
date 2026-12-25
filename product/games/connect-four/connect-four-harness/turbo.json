@@ -10,11 +10,11 @@
     },
     "src": {
       "dependsOn": [
-        "@libs/connect-four-client-ts#src",
-        "@libs/connect-four-shared-ts#src",
-        "@libs/game-session-harness-ts#src",
-        "@libs/harness-ts#src",
-        "@pkgs/assert-root-shared-ts#src"
+        "@platform/assert-shared#src",
+        "@product/connect-four-client#src",
+        "@product/connect-four-shared#src",
+        "@product/game-session-harness#src",
+        "@product/test-world-harness#src"
       ]
     }
   }

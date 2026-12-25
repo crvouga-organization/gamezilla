@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
-import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
-import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
-import { inputs } from '@pkgs/experience-harness-ts/input-contracts';
+import { specKeyPath } from '@platform/conformance-server/spec-locations';
+import type { Library, Manifest } from '@product/experience-harness/contracts';
+import { inputs } from '@product/experience-harness/input-contracts';
 import { browserPath } from '../../scripts/walkthroughs/environment';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../../..');
@@ -109,10 +109,10 @@ try {
   await page.getByRole('textbox', { name: 'Search' }).fill('host-migration');
   await expect(page.locator('article')).toHaveCount(1);
   const search = page.getByRole('textbox', { name: 'Search' });
-  await search.fill('specs/play/game-session-privacy.feature');
+  await search.fill('product/play/specs/game-session-privacy.feature');
   const row = page
     .locator('article')
-    .filter({ hasText: 'specs/play/game-session-privacy.feature' });
+    .filter({ hasText: 'product/play/specs/game-session-privacy.feature' });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Recorded step · verified');
   await row.locator('summary').click();

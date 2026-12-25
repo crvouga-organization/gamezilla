@@ -1,5 +1,5 @@
-import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { SPINNING } from '@pkgs/browser-model-harness-ts/browser-workers';
+import { SPINNING } from '@platform/browser-model-harness/browser-workers';
+import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import { DATABASE } from './browser-page';
 import type { AppPage, World } from './browser-world';
 import type { KeptRow } from './kept-rows';

@@ -1,5 +1,5 @@
 {
-  "name": "@pkgs/vite-exports-server-ts",
+  "name": "@platform/vite-exports-server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,13 +8,13 @@
     "./depth-first": "./src/depth-first.ts"
   },
   "scripts": {
-    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "lint": "bun run ../workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/fs-server-ts": "workspace:*",
-    "@pkgs/os-shared-ts": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/os-shared": "workspace:*",
     "vite": "catalog:"
   },
   "devDependencies": {

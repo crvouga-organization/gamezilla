@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
-import { FileDropZone } from '@pkgs/ui-root-client-ts/file-drop-zone';
-import { FilePicker } from '@pkgs/ui-root-client-ts/file-picker';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { FileDropZone } from '@platform/ui-client/file-drop-zone';
+import { FilePicker } from '@platform/ui-client/file-picker';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';

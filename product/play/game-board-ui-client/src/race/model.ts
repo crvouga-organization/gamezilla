@@ -1,4 +1,4 @@
-import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import type { LayoutMode } from '@platform/ui-client/layout-props';
 import type { JSX } from '@solidjs/web';
 import type {
   ArcadePanel,

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
-import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
-import { createTtsPlayerController } from '@pkgs/tts-root-client-ts/tts-player-controller';
+import { present } from '@platform/assert-shared/present';
+import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
+import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
+import { createTtsPlayerController } from '@platform/tts-client/tts-player-controller';
 
 const flush = async (): Promise<void> => {
   await Promise.resolve();

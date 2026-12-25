@@ -1,8 +1,8 @@
-import { resolveConfig } from '@pkgs/db-indexes-root-shared-ts/config';
-import { isOwnedName } from '@pkgs/db-indexes-root-shared-ts/naming';
-import type { ReconcileReport } from '@pkgs/db-indexes-root-shared-ts/types';
-import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { resolveConfig } from '@platform/db-indexes-shared/config';
+import { isOwnedName } from '@platform/db-indexes-shared/naming';
+import type { ReconcileReport } from '@platform/db-indexes-shared/types';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type { IndexSafety } from './index-safety-system';
 import { checkTuning } from './index-tuning';
 
@@ -98,7 +98,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
     scope: 'all plans, attempted writes and stored indexes',
     evidence: 'the protected index or out-of-scope action',
     severity: 'critical',
-    basis: 'specs/db/ownership.feature',
+    basis: 'platform/db/specs/ownership.feature',
     check: ({ surface }) => checkProtection(surface),
   },
   {
@@ -108,7 +108,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'Planning never attempts a write or changes the catalog, usage or retirement data.',
     scope: 'every planning request',
     evidence: 'the catalog or write attempts after planning',
-    basis: 'specs/db/ownership.feature',
+    basis: 'platform/db/specs/ownership.feature',
     check: ({ surface }) => {
       if (surface.planningChanged)
         throw new BrokenContract(
@@ -124,7 +124,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'Completed builds respect the configured limit and completed creates and drops agree with the catalog.',
     scope: 'every reported run',
     evidence: 'the build count or incorrectly reported action',
-    basis: 'specs/db/budgets.feature',
+    basis: 'platform/db/specs/budgets.feature',
     check: ({ surface }) => checkReport(surface),
   },
   {
@@ -135,7 +135,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
     scope: 'changing workloads with a one-day retirement window',
     evidence:
       'an index, usage count or retirement time that differs from the model',
-    basis: 'specs/db/retirement.feature',
+    basis: 'platform/db/specs/retirement.feature',
     check: ({ surface }) => checkTuning(surface),
   },
   {
@@ -147,7 +147,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'A fresh reconciler with adequate budget finishes every desired build after faults cease.',
     scope: 'the catalog after fault-free recovery',
     evidence: 'unfinished work or a missing or invalid desired index',
-    basis: 'specs/db/persisted-interruption.feature',
+    basis: 'platform/db/specs/persisted-interruption.feature',
     check: ({ surface }) => checkRecovery(surface),
   },
 ];

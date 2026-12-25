@@ -1,21 +1,21 @@
-import { isGuestUser } from '@libs/auth-shared-ts/anon-user-service';
-import type { AppAuth } from '@libs/auth-shared-ts/auth-context';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 import {
   decideLimit,
   decideQuota,
   quotaWindowOf,
-} from '@pkgs/permissions-shared-ts/decision';
-import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
-import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
-import type { Subject } from '@pkgs/permissions-shared-ts/subject';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+} from '@platform/policy-shared/decision';
+import type { PolicyVersion } from '@platform/policy-shared/policy';
+import { policyAt } from '@platform/policy-shared/policy';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import type { Subject } from '@platform/policy-shared/subject';
+import sql from '@platform/sql-shared/sql';
 import type {
   MutationDb,
   MutationEnv,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { isGuestUser } from '@product/auth-shared/anon-user-service';
+import type { AppAuth } from '@product/auth-shared/auth-context';
 import { sqlWindowStartIso, unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
 import { ACTION, LIMIT, ROLE } from './permission-catalog';
